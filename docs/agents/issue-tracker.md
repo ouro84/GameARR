@@ -12,7 +12,7 @@ Issues and specs for this repo live as GitHub issues. Use the `gh` CLI for all o
 - **Apply / remove labels**: `gh issue edit <number> --add-label "..."` / `--remove-label "..."`
 - **Close**: `gh issue close <number> --comment "..."`
 
-Infer the repo from `git remote -v`; `gh` does this automatically when run inside a clone.
+The repo is `ouro84/GameARR`: pass `-R ouro84/GameARR` to every `gh` command. This clone also has an `upstream` remote pointing to `Sonarr/Sonarr`, and `gh` prefers `upstream` over `origin` when it infers the repo, so without `-R` issues would target Sonarr.
 
 ## Pull requests as a triage surface
 
