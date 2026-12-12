@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-12-12T20:37:20.199Z",
+        "reason": "Upstream Sonarr login/logout pages imported as-is; user asked to keep Sonarr's visual design (DA) in the fork"
+      }
+    ]
+  }
+}

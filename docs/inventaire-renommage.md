@@ -9,7 +9,7 @@ La colonne « Nature » est une proposition. Certains modules ne se renomment pa
 | Lot | Dossiers | Lignes (code + tests) | Nature |
 |---|---|---|---|
 | B1 Modèle | `Core/Tv`, `Core.Test/TvTests` | 1 231 + 1 301 | Restructurer : Series/Season/Episode → Game/Port/Content, profil et dossier racine portés par le Port |
-| B2 Base de données | `Core/Datastore` (233 migrations), `Core.Test/Datastore` | 588 + 451 | À décider : renommer ou repartir d'un schéma neuf |
+| B2 Base de données | `Core/Datastore` (233 migrations), `Core.Test/Datastore` | 588 + 451 | Remplacer les 233 migrations par une migration initiale au schéma GameARR (ADR 0004) |
 | B3 Métadonnées | `Core/MetadataSource` (SkyHook/TVDB) | 150 + 72 | Réécrire : fournisseur IGDB (ADR 0003) |
 | B4 Parser | `Core/Parser` | 866 + 2 300 | Réécrire : noms de releases de jeux (plateforme, région, format) |
 | B5 Scene/XEM | `Core/DataAugmentation` (Scene, Xem, DailySeries) | 170 + 165 | Supprimer : propre à la TV |
@@ -21,10 +21,10 @@ La colonne « Nature » est une proposition. Certains modules ne se renomment pa
 | B11 Listes d'import | `Core/ImportLists` | 253 + 234 | Trier : supprimer AniList, MyAnimeList, Simkl, Trakt, Tmdb, Plex, Sonarr ; garder Custom et Rss |
 | B12 Notifications | `Core/Notifications` | 977 + 119 | Renommer les messages ; supprimer Plex, Xbmc, MediaBrowser, Trakt |
 | B13 Extras | `Core/Extras` (sous-titres, NFO Kodi) | 799 + 266 | Supprimer ou réduire aux jaquettes |
-| B14 Traductions | `Core/Localization` (29 langues ; `en.json` : 479 lignes) | 8 177 | Renommer `en.json` ; à décider pour les 28 autres langues |
+| B14 Traductions | `Core/Localization` (29 langues ; `en.json` : 479 lignes) | 8 177 | Renommer `en.json`, créer `fr.json`, supprimer les 27 autres langues (ADR 0004) |
 | B15 Annexes | `Statistics`, `SeriesStats`, `History`, `Blocklisting`, `Housekeeping`, `HealthCheck`, `MediaCover`, `AutoTagging`, `RootFolders`, `Configuration`, `Validation`, divers | ≈ 1 000 + ≈ 900 | Renommer |
 | B16 API v5 | `Sonarr.Api.V5` | 1 675 | Renommer routes et ressources |
-| B17 API v3 | `Sonarr.Api.V3` | 1 466 | À décider : supprimer ou renommer |
+| B17 API v3 | `Sonarr.Api.V3` | 1 466 | Supprimer (ADR 0004) |
 | B18 Autres tests | `Integration.Test`, `Api.Test`, `Common.Test`, `Automation.Test`, `Host*`, `Http*` | ≈ 370 | Renommer avec le lot testé |
 
 ## Frontend (`frontend/src`)

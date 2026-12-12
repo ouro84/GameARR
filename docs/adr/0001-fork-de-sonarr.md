@@ -9,7 +9,7 @@ GameARR est un fork de Sonarr (C#/.NET, React, GPLv3), pas de Radarr ni une ré�
 
 ## Correspondance des termes
 
-L'UI est renommée dès le départ. Le code est renommé module par module : on renomme le module qu'on touche. Le renommage doit être complet (code, schéma de base, routes API, clés i18n) avant la sortie de la v1. Tant qu'il n'y a pas d'utilisateurs, renommer la base et l'API ne coûte rien ; après, chaque renommage exige une migration et casse les clients de l'API. Juste après l'import, un inventaire des modules concernés produit une issue par module dans le jalon v1. Un compteur des anciens termes tourne en CI et doit atteindre zéro pour publier la v1, hors exceptions listées (migrations historiques, mentions de Sonarr dans la licence).
+L'UI est renommée dès le départ. Le code est renommé module par module : on renomme le module qu'on touche. Le renommage doit être complet (code, schéma de base, routes API, clés i18n) avant la sortie de la v1. Tant qu'il n'y a pas d'utilisateurs, renommer la base et l'API ne coûte rien ; après, chaque renommage exige une migration et casse les clients de l'API. Juste après l'import, un inventaire des modules concernés produit une issue par module dans le jalon v1. Un compteur des anciens termes tourne en CI et doit atteindre zéro pour publier la v1, hors exceptions listées dans `scripts/legacy-terms.sh` (licence, crédits amont). Base retenue : Sonarr `v5.0.0.3119` (.NET 10, front TypeScript), préférée à la dernière stable v4 qui tourne sur .NET 6, hors support.
 
 | Sonarr (code) | Domaine (GLOSSARY.md) | Code GameARR |
 |---|---|---|
