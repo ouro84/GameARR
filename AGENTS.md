@@ -6,33 +6,89 @@ des Portages, les épisodes des Contenus.
 
 ## Vocabulaire
 
-Lis `GLOSSARY.md` avant de nommer quoi que ce soit (classe, issue, test,
-libellé d'UI) et emploie ses termes.
+Le glossaire fait loi : lis `GLOSSARY.md` avant de nommer quoi que ce
+soit (classe, issue, test, libellé d'UI) et emploie ses termes tels quels.
+Pour un concept absent du glossaire, propose un terme à l'utilisateur.
 
 ## Code hérité de Sonarr
 
 Le code parle encore `Series`/`Season`/`Episode`. Quand tu modifies un
 module, renomme ses identifiants selon la table de
-`docs/adr/0001-fork-de-sonarr.md`. Le compteur CI des anciens termes doit
-atteindre zéro avant la sortie de la v1. Le remote `upstream` pointe vers
+`docs/adr/0001-fork-de-sonarr.md`. Le compteur `scripts/legacy-terms.sh`
+doit atteindre zéro avant la sortie de la v1 ; le découpage en lots est
+dans `docs/inventaire-renommage.md`. Le remote `upstream` pointe vers
 Sonarr : sers-t'en pour piocher un correctif, jamais pour fusionner une
 branche.
 
 ## Décisions
 
-Les ADR de `docs/adr/` fixent le périmètre (émulateurs, métadonnées,
-fork). Avant de proposer un changement d'architecture, lis ceux qui le
-concernent et signale tout conflit. Le PRD courant est dans `docs/prd/`.
+Les ADR (`docs/adr/`) et le PRD (`docs/prd/`) fixent le périmètre : lis
+ceux qui touchent ta tâche avant de coder. Ils changent seulement avec
+l'accord de l'utilisateur. Si ta tâche contredit un ADR, arrête-toi et
+signale le conflit. Une option écartée dans un ADR revient seulement
+avec un élément nouveau.
+
+## Faits
+
+Mesure plutôt que deviner (comportement d'IGDB, d'un indexeur, de
+Prowlarr). Consigne le fait mesuré avec sa source et sa date ; un fait
+non vérifié s'écrit « À CONFIRMER ».
+
+## Flux de travail
+
+- Une issue, une branche `<type>/<n°issue>-<slug>`
+  (ex. `refactor/12-notifications`), une PR vers `main`. `main` ne reçoit
+  que des merges de PR.
+- Commits conventionnels en anglais : `feat`, `fix`, `refactor`, `test`,
+  `docs`, `chore`.
+- PR courtes : un lot de l'inventaire peut se livrer en plusieurs PR.
+- Avant d'ouvrir une PR, build, tests et lint passent en local, backend
+  et frontend. Merge seulement sur CI verte ; si elle échoue, remonte le
+  check, le log et la cause probable, et laisse l'utilisateur trancher.
+- Un piège ou une convention découverte met à jour ce fichier dans la
+  même PR.
+- Pas de changelog avant la v1 : `CHANGELOG.md` (format Keep a Changelog)
+  démarre à la première release.
+
+## Code
+
+- Toute erreur est loggée ou remontée ; chaque `catch` traite ou relance.
+- Les fichiers générés se régénèrent par leur script.
+- Tests unitaires sans réseau, sur des fixtures de vraies réponses
+  (IGDB, indexeurs).
 
 ## Langue
 
-Docs projet (PRD, ADR, glossaire) en français. Code, commentaires,
-commits et API en anglais.
+Réponds à l'utilisateur en français. Docs projet (PRD, ADR, glossaire)
+en français. Code, commentaires, commits et API en anglais.
 
 ## Secrets
 
 Les clés IGDB (Client ID, Client Secret Twitch) vivent dans `.env`,
-ignoré par git. Lis-les depuis l'environnement.
+ignoré par git ; `.env.example` liste les variables sans valeurs. Une
+clé manquante produit une erreur explicite au démarrage.
+
+## Poste de travail
+
+Windows avec Avast, qui intercepte le TLS : une erreur de certificat
+(restore NuGet, yarn) vient d'abord de là. Écris les fichiers en UTF-8
+sans BOM avec des fins de ligne LF ; PowerShell `>` et `Set-Content`
+produisent un autre encodage.
+
+## graphify
+
+Le graphe de connaissances du code vit dans `graphify-out/`, généré
+localement et hors de git.
+
+- Pour une question sur le code, lance d'abord
+  `graphify query "<question>"` si `graphify-out/graph.json` existe ;
+  `graphify path "<A>" "<B>"` pour un lien entre deux notions,
+  `graphify explain "<notion>"` pour une notion précise.
+- Lis `graphify-out/GRAPH_REPORT.md` seulement pour une revue
+  d'architecture large.
+- Après une modification de code, lance `graphify update .` (AST seul,
+  sans coût d'API) ; après un renommage qui supprime du code, ajoute
+  `--force`.
 
 ## Agent skills
 

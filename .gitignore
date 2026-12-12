@@ -171,3 +171,6 @@ frontend/src/**/*.module.css.d.ts
 
 # GameARR
 .env
+
+# graphify - generated locally, contains absolute local paths
+graphify-out/
