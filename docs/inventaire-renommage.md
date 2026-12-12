@@ -21,7 +21,7 @@ La colonne « Nature » est une proposition. Certains modules ne se renomment pa
 | B11 Listes d'import | `Core/ImportLists` | 253 + 234 | Trier : supprimer AniList, MyAnimeList, Simkl, Trakt, Tmdb, Plex, Sonarr ; garder Custom et Rss |
 | B12 Notifications | `Core/Notifications` | 977 + 119 | Renommer les messages ; supprimer Plex, Xbmc, MediaBrowser, Trakt |
 | B13 Extras | `Core/Extras` (sous-titres, NFO Kodi) | 799 + 266 | Supprimer ou réduire aux jaquettes |
-| B14 Traductions | `Core/Localization` (29 langues ; `en.json` : 479 lignes) | 8 177 | Renommer `en.json`, créer `fr.json`, supprimer les 27 autres langues (ADR 0004) |
+| B14 Traductions | `Core/Localization` (45 langues ; `en.json` : 479 lignes) | 8 177 | Renommer `en.json` et `fr.json`, supprimer les 43 autres langues (ADR 0004) |
 | B15 Annexes | `Statistics`, `SeriesStats`, `History`, `Blocklisting`, `Housekeeping`, `HealthCheck`, `MediaCover`, `AutoTagging`, `RootFolders`, `Configuration`, `Validation`, divers | ≈ 1 000 + ≈ 900 | Renommer |
 | B16 API v5 | `Sonarr.Api.V5` | 1 675 | Renommer routes et ressources |
 | B17 API v3 | `Sonarr.Api.V3` | 1 466 | Supprimer (ADR 0004) |
