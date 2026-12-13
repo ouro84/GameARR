@@ -1,14 +1,11 @@
-using System;
-using System.Linq;
 using System.Threading;
 using NLog;
 using NUnit.Framework;
-using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Datastore;
 using NzbDrone.Core.Datastore.Migration.Framework;
-using NzbDrone.Core.Indexers.Newznab;
 using NzbDrone.Test.Common;
 using NzbDrone.Test.Common.Datastore;
+using RestSharp;
 
 namespace NzbDrone.Integration.Test
 {
@@ -18,8 +15,6 @@ namespace NzbDrone.Integration.Test
         protected static int StaticPort = 8989;
 
         protected NzbDroneRunner _runner;
-
-        public override string SeriesRootFolder => GetTempDirectory("SeriesRootFolder");
 
         protected int Port { get; private set; }
 
@@ -48,28 +43,8 @@ namespace NzbDrone.Integration.Test
 
         protected override void InitializeTestTarget()
         {
-            // Make sure tasks have been initialized so the config put below doesn't cause errors
-            WaitForCompletion(() => Tasks.All().SelectList(x => x.TaskName).Contains("RssSync"));
-
-            var indexer = Indexers.Schema().FirstOrDefault(i => i.Implementation == nameof(Newznab));
-
-            if (indexer == null)
-            {
-                throw new NullReferenceException("Expected valid indexer schema, found null");
-            }
-
-            indexer.EnableRss = false;
-            indexer.EnableInteractiveSearch = false;
-            indexer.EnableAutomaticSearch = false;
-            indexer.ConfigContract = nameof(NewznabSettings);
-            indexer.Implementation = nameof(Newznab);
-            indexer.Name = "NewznabTest";
-            indexer.Protocol = Core.Indexers.DownloadProtocol.Usenet;
-
-            // Change Console Log Level to Debug so we get more details.
-            var config = HostConfig.Get(1);
-            config.ConsoleLogLevel = "Debug";
-            HostConfig.Put(config);
+            // Make sure scheduled tasks have been initialized before running any test
+            WaitForCompletion(() => RestClient.Execute(new RestRequest("system/task")).Content?.Contains("RssSync") == true);
         }
 
         protected override void StopTestTarget()
