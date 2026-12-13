@@ -40,4 +40,4 @@ La colonne « Nature » est une proposition. Certains modules ne se renomment pa
 
 ## Hors comptage
 
-Le script ne compte pas la marque héritée : namespaces `NzbDrone.*` et `Sonarr.*`, noms de projets, `Sonarr.sln`, `README.md`, workflows `.github/` qui ciblent l'organisation Sonarr (`deploy.yml`, `no_autopilot.yml`, labelers…). Ce chantier est distinct.
+Le script ne compte pas la marque héritée : namespaces `NzbDrone.*` et `Sonarr.*`, noms de projets, `Sonarr.sln`, logo, templates d'issue et de PR de `.github/`. Ce chantier est distinct.
