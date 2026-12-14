@@ -20,6 +20,11 @@ dans `docs/inventaire-renommage.md`. Le remote `upstream` pointe vers
 Sonarr : sers-t'en pour piocher un correctif, jamais pour fusionner une
 branche.
 
+Le préfixe d'API du frontend vient aussi du backend :
+`window.Sonarr.apiRoot`, servi par
+`src/Sonarr.Http/Frontend/InitializeJsonController.cs`. Un grep sur
+`frontend/` ne le trouve pas.
+
 ## Décisions
 
 Les ADR (`docs/adr/`) et le PRD (`docs/prd/`) fixent le périmètre : lis
@@ -81,6 +86,20 @@ Windows avec Avast, qui intercepte le TLS : une erreur de certificat
 (restore NuGet, yarn) vient d'abord de là. Écris les fichiers en UTF-8
 sans BOM avec des fins de ligne LF ; PowerShell `>` et `Set-Content`
 produisent un autre encodage.
+
+- Le SDK .NET (version de `global.json`) est installé dans
+  `~/.dotnet`, hors du `PATH` : `export PATH="$HOME/.dotnet:$PATH"`.
+- `yarn` n'est pas installé : passe par `corepack yarn`. Un
+  `yarn install` qui échoue sur « trouble with your network
+  connection » passe avec `--network-timeout 600000`.
+- `jq` n'est pas installé : filtre le JSON de `gh` avec son option
+  `--jq`.
+- Builde toujours `src/Sonarr.sln`. Un `.csproj` seul produit environ
+  540 fausses erreurs StyleCop SA1200.
+- Ne lance jamais deux suites de tests en même temps sur le poste :
+  les tests vérifient les logs (« 0 Warn(s) were expected ») et
+  partagent des ressources. Mesuré le 2026-12-13 : 35 échecs en
+  parallèle, 0 en série.
 
 ## graphify
 

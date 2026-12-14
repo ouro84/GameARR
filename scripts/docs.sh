@@ -61,7 +61,6 @@ generateDocs() {
   fi
 }
 
-generateDocs v3 src/Sonarr.Api.V3/openapi.json
 generateDocs v5 src/Sonarr.Api.V5/openapi.json
 
 exit 0
