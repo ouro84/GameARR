@@ -11,17 +11,12 @@ public class UiSettingsController : SettingsController<UiSettingsResource>
     public UiSettingsController(IConfigFileProvider configFileProvider, IConfigService configService)
         : base(configFileProvider, configService)
     {
-        SharedValidator.RuleFor(c => c.UiLanguage).Custom((value, context) =>
-        {
-            if (!Language.All.Any(o => o.Id == value))
-            {
-                context.AddFailure("Invalid UI Language value");
-            }
-        });
-
+        // Only English and French translations ship (ADR 0004). The frontend
+        // offers the same two languages: keep in sync with UI_LANGUAGE_NAMES in
+        // frontend/src/Settings/UI/UISettings.tsx.
         SharedValidator.RuleFor(c => c.UiLanguage)
-                       .GreaterThanOrEqualTo(1)
-                       .WithMessage("The UI Language value cannot be less than 1");
+                       .Must(value => value == Language.English.Id || value == Language.French.Id)
+                       .WithMessage("UI Language must be English or French");
 
         SharedValidator.RuleFor(c => c.HeaderColor)
                        .Must(value => value is "gradient" or "fullColor")

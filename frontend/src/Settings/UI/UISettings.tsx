@@ -85,6 +85,11 @@ const headerColorOptions: EnhancedSelectInputValue<string>[] = [
   },
 ];
 
+// Only English and French translations ship (ADR 0004). The API rejects any
+// other UI language: keep in sync with the UiLanguage rule in
+// src/Sonarr.Api.V5/Settings/UiSettingsController.cs.
+const UI_LANGUAGE_NAMES = ['English', 'French'];
+
 function UISettings() {
   const {
     data: languageItems = [],
@@ -116,12 +121,14 @@ function UISettings() {
   const error = languagesError || settingsError;
 
   const languages = useMemo(() => {
-    return languageItems.map((item) => {
-      return {
-        key: item.id,
-        value: item.name,
-      };
-    });
+    return languageItems
+      .filter((item) => UI_LANGUAGE_NAMES.includes(item.name))
+      .map((item) => {
+        return {
+          key: item.id,
+          value: item.name,
+        };
+      });
   }, [languageItems]);
 
   // Must stay in sync with the theme selectors in frontend/src/Styles/Themes/themes.css.
@@ -318,10 +325,9 @@ function UISettings() {
                     isWarning={true}
                   />
                   <FormInput
-                    type={inputTypes.LANGUAGE_SELECT}
+                    type={inputTypes.SELECT}
                     name="uiLanguage"
-                    includeOriginal={false}
-                    includeUnknown={false}
+                    values={languages}
                     onChange={handleInputChange}
                     {...settings.uiLanguage}
                     errors={
