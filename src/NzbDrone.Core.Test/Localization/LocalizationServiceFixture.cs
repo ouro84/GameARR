@@ -42,13 +42,15 @@ namespace NzbDrone.Core.Test.Localization
         }
 
         [Test]
-        public void should_get_string_in_norwegian()
+        public void should_fall_back_to_english_if_language_has_no_translation_file()
         {
-            Mocker.GetMock<IConfigService>().Setup(m => m.UILanguage).Returns((int)Language.Norwegian);
+            Mocker.GetMock<IConfigService>().Setup(m => m.UILanguage).Returns((int)Language.German);
 
             var localizedString = Subject.GetLocalizedString("UiLanguage");
 
-            localizedString.Should().Be("Grensesnittspråk");
+            localizedString.Should().Be("UI Language");
+
+            ExceptionVerification.ExpectedErrors(1);
         }
 
         [Test]

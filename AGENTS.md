@@ -119,6 +119,11 @@ produisent un autre encodage.
   les tests vérifient les logs (« 0 Warn(s) were expected ») et
   partagent des ressources. Mesuré le 2026-12-13 : 35 échecs en
   parallèle, 0 en série.
+- Le premier test d'un processus `dotnet test` ne capte pas les logs :
+  un test qui attend une erreur loggée (`ExpectedErrors(1)`) échoue
+  s'il tourne en premier, par exemple seul derrière un `--filter`.
+  Élargis le filtre à une fixture qui le précède (mesuré le
+  2026-12-14 sur `LocalizationServiceFixture`).
 
 ## graphify
 
