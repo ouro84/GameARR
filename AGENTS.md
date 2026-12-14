@@ -20,6 +20,17 @@ dans `docs/inventaire-renommage.md`. Le remote `upstream` pointe vers
 Sonarr : sers-t'en pour piocher un correctif, jamais pour fusionner une
 branche.
 
+L'ordre des lots vit dans GitHub, en dépendances `blocked_by` : un lot
+est prêt quand tous ses bloqueurs sont fermés. Une arête de politique
+(signalée par un commentaire sur l'issue) se lève seulement avec
+l'accord de l'utilisateur.
+
+Les clés i18n suivent leur code : un lot qui renomme un module renomme
+aussi ses clés dans `en.json` et `fr.json` ; un lot qui supprime du code
+retire les clés devenues orphelines, après un `git grep` sans appelant.
+Une clé construite dynamiquement (préfixe de fournisseur) se vérifie à
+la main.
+
 Le préfixe d'API du frontend vient aussi du backend :
 `window.Sonarr.apiRoot`, servi par
 `src/Sonarr.Http/Frontend/InitializeJsonController.cs`. Un grep sur
@@ -57,6 +68,14 @@ non vérifié s'écrit « À CONFIRMER ».
   ne lance que `ci-ok`. Un nouveau job obligatoire s'ajoute aux `needs`
   de `ci-ok`, jamais comme check obligatoire séparé : un job sauté par
   le filtre resterait « en attente » et bloquerait la PR.
+- Ne passe pas une PR en « prête » dans la même seconde qu'un push :
+  laisse GitHub enregistrer le commit avant de déclencher la CI.
+- Deux lots au plus en parallèle : l'un en direct, l'autre par un
+  sous-agent dans un worktree. Le sous-agent commite en local sur
+  `<type>/<n°issue>-<slug>`, ne pousse pas et ne lance pas
+  `scripts/check.sh` ; la session principale pousse, rebase et merge.
+  Deux lots en parallèle ne partagent aucun fichier, sauf un fichier
+  généré, qui se régénère par son script au rebase.
 - Un piège ou une convention découverte met à jour ce fichier dans la
   même PR.
 - Pas de changelog avant la v1 : `CHANGELOG.md` (format Keep a Changelog)

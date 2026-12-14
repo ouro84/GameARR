@@ -2,6 +2,8 @@
 
 Base : Sonarr `v5.0.0.3119`. Comptage au moment de l'import : **40 220 lignes** dans **1 559 fichiers** contiennent `series`, `season` ou `episode` (insensible à la casse). Le chiffre à jour se lit avec `scripts/legacy-terms.sh` (`--total` pour le seul total). Cible : 0 avant la sortie de la v1 (ADR 0001).
 
+L'ordre des lots vit dans GitHub, en dépendances natives `blocked_by` (voir `docs/agents/issue-tracker.md`, « Frontier query ») : un lot est prêt quand tous ses bloqueurs sont fermés. Principes (tour 2, 2026-12-14) : les suppressions d'abord, puis B2 et B1 seuls sous gel backend, puis les autres lots par paires.
+
 La colonne « Nature » est une proposition. Certains modules ne se renomment pas : ils se réécrivent (la logique est propre à la TV) ou disparaissent.
 
 ## Backend (code + tests)
@@ -18,10 +20,13 @@ La colonne « Nature » est une proposition. Certains modules ne se renomment pa
 | B8 Décision | `Core/DecisionEngine`, `Core/CustomFormats`, `Core/Profiles` | 525 + 1 572 | Adapter : Profil de préférences |
 | B9 Téléchargement | `Core/Download`, `Core/Queue` | 720 + 1 151 | Renommer |
 | B10 Recherche | `Core/IndexerSearch`, `Core/Indexers` | 681 + 587 | Adapter : catégories Newznab jeux (1000 Console, 4000 PC) au lieu de 5000 TV |
-| B11 Listes d'import | `Core/ImportLists` | 253 + 234 | Trier : supprimer AniList, MyAnimeList, Simkl, Trakt, Tmdb, Plex, Sonarr ; garder Custom et Rss |
-| B12 Notifications | `Core/Notifications` | 977 + 119 | Renommer les messages ; supprimer Plex, Xbmc, MediaBrowser, Trakt |
-| B13 Extras | `Core/Extras` (sous-titres, NFO Kodi) | 799 + 266 | Supprimer ou réduire aux jaquettes |
-| B14 Traductions | `Core/Localization` (45 langues ; `en.json` : 479 lignes) | 8 177 | Renommer `en.json` et `fr.json`, supprimer les 43 autres langues (ADR 0004) |
+| B11 Listes d'import | `Core/ImportLists` | 253 + 234 | Trier : supprimer AniList, MyAnimeList, Simkl, Trakt, Tmdb, Plex, Sonarr et Rss (watchlist Plex seule) ; garder le socle et Custom |
+| B11b Listes d'import | `Core/ImportLists` (socle conservé) | 147 | Renommer, après B1 |
+| B12 Notifications | `Core/Notifications` | 977 + 119 | Supprimer Plex, Xbmc, MediaBrowser/Emby, Trakt, après B11 (`ImportLists/Plex` utilise `Notifications.Plex`) |
+| B12b Notifications | `Core/Notifications` | — | Renommer les messages, après B1 |
+| B13 Extras | `Core/Extras` (sous-titres, NFO Kodi) | 799 + 266 | Supprimer entièrement (jaquettes : idée hors v1) |
+| B14 Traductions | `Core/Localization` (45 langues ; `en.json` : 479 lignes) | 8 177 | Supprimer les 43 autres langues (ADR 0004) ; langue d'UI limitée à English et Français |
+| B14b Traductions | `en.json`, `fr.json` | 425 clés | Renommer les clés restantes, en dernier ; les autres clés se renomment avec le lot qui touche leur code |
 | B15 Annexes | `Statistics`, `SeriesStats`, `History`, `Blocklisting`, `Housekeeping`, `HealthCheck`, `MediaCover`, `AutoTagging`, `RootFolders`, `Configuration`, `Validation`, divers | ≈ 1 000 + ≈ 900 | Renommer |
 | B16 API v5 | `Sonarr.Api.V5` | 1 675 | Renommer routes et ressources |
 | B17 API v3 | `Sonarr.Api.V3` | 1 466 | Supprimer (ADR 0004) |
