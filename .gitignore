@@ -174,3 +174,6 @@ frontend/src/**/*.module.css.d.ts
 
 # graphify - generated locally, contains absolute local paths
 graphify-out/
+
+# Claude Code agent worktrees
+.claude/worktrees/

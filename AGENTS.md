@@ -42,9 +42,16 @@ non vérifié s'écrit « À CONFIRMER ».
 - Commits conventionnels en anglais : `feat`, `fix`, `refactor`, `test`,
   `docs`, `chore`.
 - PR courtes : un lot de l'inventaire peut se livrer en plusieurs PR.
-- Avant d'ouvrir une PR, build, tests et lint passent en local, backend
-  et frontend. Merge seulement sur CI verte ; si elle échoue, remonte le
-  check, le log et la cause probable, et laisse l'utilisateur trancher.
+- Ouvre la PR en brouillon : la CI ignore les brouillons. Lance
+  `scripts/check.sh`, qui rejoue la CI en local (build, tests et lint,
+  backend et frontend), puis passe la PR en « prête » seulement s'il est
+  vert. Merge seulement sur CI verte (check `ci-ok`, seul check
+  obligatoire) ; si elle échoue, remonte le check, le log et la cause
+  probable, et laisse l'utilisateur trancher.
+- La CI (`.github/workflows/ci.yml`) filtre par chemin : une PR de doc
+  ne lance que `ci-ok`. Un nouveau job obligatoire s'ajoute aux `needs`
+  de `ci-ok`, jamais comme check obligatoire séparé : un job sauté par
+  le filtre resterait « en attente » et bloquerait la PR.
 - Un piège ou une convention découverte met à jour ce fichier dans la
   même PR.
 - Pas de changelog avant la v1 : `CHANGELOG.md` (format Keep a Changelog)
