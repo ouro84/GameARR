@@ -19,8 +19,10 @@ on:
       - ready_for_review
   workflow_dispatch:
 
+# The draft flag is part of the group: a run triggered while the PR was a
+# draft (all jobs skipped) must not cancel the run triggered by "ready".
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}-${{ github.event.pull_request.draft }}
   cancel-in-progress: true
 
 permissions:
