@@ -7,9 +7,9 @@
 # solution in Debug. With --no-build it reuses the build already in
 # _output (for example the Release build of scripts/check.sh).
 #
-# The CLI starts the whole application: database migrations, default user
-# and settings. Its data folder is a throwaway folder on Linux and macOS,
-# but %ProgramData%\Sonarr on Windows, which the CLI cannot redirect.
+# The CLI builds the host through SwaggerHostFactory (src/NzbDrone.Console)
+# without starting the application, in a throwaway data folder that the
+# script deletes on exit.
 set -e
 
 FRAMEWORK="net10.0"
@@ -66,60 +66,32 @@ fi
 dotnet new tool-manifest --force
 dotnet tool install --version 10.3.1 Swashbuckle.AspNetCore.Cli
 
-# Stops the CLI and the "_tofile" child process it starts.
-stopProcessTree() {
-  local pid=$1
-  local outputFile=$2
+# Throwaway data folder for SwaggerHostFactory, deleted on every exit.
+dataFolder=$(mktemp -d)
+trap 'rm -rf "$dataFolder"' EXIT
+trap 'exit 130' INT TERM
 
-  if [ -r "/proc/$pid/winpid" ] && command -v taskkill >/dev/null; then
-    # Git Bash: kill alone would leave the native child running.
-    taskkill //F //T //PID "$(cat "/proc/$pid/winpid")" >/dev/null 2>&1 || true
-  fi
-
-  if command -v pkill >/dev/null; then
-    pkill -f "_tofile --output ./$outputFile" || true
-  fi
-
-  kill "$pid" 2>/dev/null || true
-  wait "$pid" 2>/dev/null || true
-}
+if command -v cygpath >/dev/null; then
+  # Git Bash: Sonarr only accepts Windows paths with backslashes.
+  SONARR_OPENAPI_DATA_FOLDER=$(cygpath -w "$dataFolder")
+else
+  SONARR_OPENAPI_DATA_FOLDER=$dataFolder
+fi
+export SONARR_OPENAPI_DATA_FOLDER
 
 generateDocs() {
   local version=$1
   local outputFile=$2
-  local timeout=300
-  local log dataFolder pid waited=0
-
-  log=$(mktemp)
-  dataFolder=$(mktemp -d)
 
   # Remove the openapi.json file so we can check if it was created
   rm -f $outputFile
 
-  # The application keeps running once the file is written: wait for the
-  # CLI's success line, then stop it. No browser, and on Linux and macOS
-  # a throwaway data folder (XDG_CONFIG_HOME is ignored on Windows).
-  Sonarr__App__LaunchBrowser=false XDG_CONFIG_HOME="$dataFolder" \
-    dotnet tool run swagger tofile --output ./$outputFile "$outputFolder/$FRAMEWORK/$RUNTIME/$application" $version > "$log" 2>&1 &
-  pid=$!
+  dotnet tool run swagger tofile --output ./$outputFile "$outputFolder/$FRAMEWORK/$RUNTIME/$application" $version
 
-  until grep -q "successfully written" "$log" || ! kill -0 "$pid" 2>/dev/null || [ "$waited" -ge "$timeout" ]; do
-    sleep 1
-    waited=$((waited + 1))
-  done
-
-  stopProcessTree "$pid" "$outputFile"
-  rm -rf "$dataFolder"
-
-  if ! grep -q "successfully written" "$log" || [ ! -f $outputFile ]; then
-    cat "$log"
-    rm -f "$log"
-    echo "$outputFile not written after ${waited}s (timeout ${timeout}s), see the log above"
+  if [ ! -f $outputFile ]; then
+    echo "$outputFile not found, check logs for errors"
     exit 1
   fi
-
-  grep "successfully written" "$log"
-  rm -f "$log"
 }
 
 generateDocs v5 src/Sonarr.Api.V5/openapi.json
