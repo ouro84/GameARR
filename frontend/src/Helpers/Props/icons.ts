@@ -11,7 +11,6 @@ import {
   Calculator,
   Calendar,
   CalendarDays,
-  Captions,
   ChartColumn,
   Check,
   ChevronDown,
@@ -77,7 +76,6 @@ import {
   Menu,
   Minus,
   Monitor,
-  Network,
   Pause,
   Play,
   Plus,
@@ -115,7 +113,6 @@ import {
 export const ACTIONS = EllipsisVertical;
 export const ACTIVITY = Clock;
 export const ADD = Plus;
-export const ALTERNATE_TITLES = Captions;
 export const ADVANCED_SETTINGS = Settings;
 export const ARROW_LEFT = CircleChevronLeft;
 export const ARROW_RIGHT = CircleChevronRight;
@@ -208,7 +205,6 @@ export const ROOT_FOLDER = FolderTree;
 export const RSS = Rss;
 export const SAVE = Save;
 export const SEASON_TYPE = ListOrdered;
-export const SCENE_MAPPING = Network;
 export const SCHEDULED = Clock;
 export const SCORE = UserPlus;
 export const SEARCH = Search;

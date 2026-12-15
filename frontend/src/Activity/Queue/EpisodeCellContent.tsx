@@ -34,7 +34,6 @@ export default function EpisodeCellContent({
         episodeNumber={episode.episodeNumber}
         absoluteEpisodeNumber={episode.absoluteEpisodeNumber}
         seriesType={series?.seriesType}
-        alternateTitles={series?.alternateTitles}
         sceneSeasonNumber={episode.sceneSeasonNumber}
         sceneEpisodeNumber={episode.sceneEpisodeNumber}
         sceneAbsoluteEpisodeNumber={episode.sceneAbsoluteEpisodeNumber}
@@ -53,7 +52,6 @@ export default function EpisodeCellContent({
         episodeNumber={firstEpisode.episodeNumber}
         absoluteEpisodeNumber={firstEpisode.absoluteEpisodeNumber}
         seriesType={series?.seriesType}
-        alternateTitles={series?.alternateTitles}
         sceneSeasonNumber={firstEpisode.sceneSeasonNumber}
         sceneEpisodeNumber={firstEpisode.sceneEpisodeNumber}
         sceneAbsoluteEpisodeNumber={firstEpisode.sceneAbsoluteEpisodeNumber}
@@ -65,7 +63,6 @@ export default function EpisodeCellContent({
         episodeNumber={lastEpisode.episodeNumber}
         absoluteEpisodeNumber={lastEpisode.absoluteEpisodeNumber}
         seriesType={series?.seriesType}
-        alternateTitles={series?.alternateTitles}
         sceneSeasonNumber={lastEpisode.sceneSeasonNumber}
         sceneEpisodeNumber={lastEpisode.sceneEpisodeNumber}
         sceneAbsoluteEpisodeNumber={lastEpisode.sceneAbsoluteEpisodeNumber}

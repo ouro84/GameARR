@@ -796,7 +796,6 @@ export const useSaveSeries = () => {
   const saveSeries = useCallback(
     (
       {
-        alternateTitles,
         images,
         seasons,
         seasonTypes,
@@ -1037,13 +1036,8 @@ export const useSaveSeriesEditor = () => {
             const updatedSeriesData = updatedSeriesById.get(series.id);
 
             if (updatedSeriesData) {
-              const {
-                alternateTitles,
-                images,
-                rootFolderPath,
-                statistics,
-                ...propsToUpdate
-              } = updatedSeriesData;
+              const { images, rootFolderPath, statistics, ...propsToUpdate } =
+                updatedSeriesData;
 
               return { ...series, ...propsToUpdate };
             }

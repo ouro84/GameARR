@@ -2,9 +2,8 @@ import React from 'react';
 import Icon from 'Components/Icon';
 import Popover from 'Components/Tooltip/Popover';
 import { icons, kinds, tooltipPositions } from 'Helpers/Props';
-import { AlternateTitle, SeriesType } from 'Series/Series';
+import { SeriesType } from 'Series/Series';
 import padNumber from 'Utilities/Number/padNumber';
-import filterAlternateTitles from 'Utilities/Series/filterAlternateTitles';
 import translate from 'Utilities/String/translate';
 import SceneInfo from './SceneInfo';
 import styles from './EpisodeNumber.module.css';
@@ -34,9 +33,7 @@ export interface EpisodeNumberProps {
   sceneSeasonNumber?: number;
   sceneEpisodeNumber?: number;
   sceneAbsoluteEpisodeNumber?: number;
-  useSceneNumbering?: boolean;
   unverifiedSceneNumbering?: boolean;
-  alternateTitles?: AlternateTitle[];
   seriesType?: SeriesType;
   showSeasonNumber?: boolean;
 }
@@ -49,26 +46,15 @@ function EpisodeNumber(props: EpisodeNumberProps) {
     sceneSeasonNumber,
     sceneEpisodeNumber,
     sceneAbsoluteEpisodeNumber,
-    useSceneNumbering = false,
     unverifiedSceneNumbering = false,
-    alternateTitles: seriesAlternateTitles = [],
     seriesType,
     showSeasonNumber = false,
   } = props;
 
-  const alternateTitles = filterAlternateTitles(
-    seriesAlternateTitles,
-    null,
-    useSceneNumbering,
-    seasonNumber,
-    sceneSeasonNumber
-  );
-
   const hasSceneInformation =
     sceneSeasonNumber !== undefined ||
     sceneEpisodeNumber !== undefined ||
-    (seriesType === 'anime' && sceneAbsoluteEpisodeNumber !== undefined) ||
-    !!alternateTitles.length;
+    (seriesType === 'anime' && sceneAbsoluteEpisodeNumber !== undefined);
 
   const warningMessage = getWarningMessage(
     unverifiedSceneNumbering,
@@ -101,12 +87,9 @@ function EpisodeNumber(props: EpisodeNumberProps) {
           title={translate('SceneInformation')}
           body={
             <SceneInfo
-              seasonNumber={seasonNumber}
-              episodeNumber={episodeNumber}
               sceneSeasonNumber={sceneSeasonNumber}
               sceneEpisodeNumber={sceneEpisodeNumber}
               sceneAbsoluteEpisodeNumber={sceneAbsoluteEpisodeNumber}
-              alternateTitles={alternateTitles}
               seriesType={seriesType}
             />
           }

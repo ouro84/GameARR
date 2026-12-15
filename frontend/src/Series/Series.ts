@@ -55,14 +55,6 @@ export interface Ratings {
   value: number;
 }
 
-export interface AlternateTitle {
-  seasonNumber: number;
-  sceneSeasonNumber?: number;
-  title: string;
-  sceneOrigin: 'unknown' | 'unknown:tvdb' | 'mixed' | 'tvdb';
-  comment?: string;
-}
-
 export interface SeriesAddOptions {
   monitor: SeriesMonitor;
   searchForMissingEpisodes: boolean;
@@ -84,7 +76,6 @@ export interface SeasonType {
 
 interface Series extends ModelBase {
   added: string;
-  alternateTitles: AlternateTitle[];
   certification: string;
   cleanTitle: string;
   ended: boolean;

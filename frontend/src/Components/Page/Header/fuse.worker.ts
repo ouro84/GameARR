@@ -12,7 +12,6 @@ const fuseOptions = {
   minMatchCharLength: 1,
   keys: [
     'title',
-    'alternateTitles.title',
     'translations.title',
     'tvdbId',
     'tvMazeId',
