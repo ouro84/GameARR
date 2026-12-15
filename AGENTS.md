@@ -141,11 +141,17 @@ produisent un autre encodage.
   s'écrit « 0 Erreur(s) », « Réussi! - échec : 0 ». Un `grep` sur
   `error` ou `Build succeeded` ne trouve pas le bilan ; lis le code
   de sortie ou cherche `Erreur(s)` (mesuré le 2026-12-15).
-- `scripts/docs.sh` démarre l'application entière (migrations,
-  utilisateur par défaut) ; sous Windows, elle écrit dans
-  `C:\ProgramData\Sonarr`, que le CLI Swashbuckle ne laisse pas
-  rediriger. Ne le lance pas si un vrai Sonarr utilise ce dossier
-  (mesuré le 2026-12-15).
+- `scripts/docs.sh` ne démarre pas l'application : le CLI Swashbuckle
+  construit l'hôte par `SwaggerHostFactory` (`src/NzbDrone.Console`),
+  dans un dossier de données jetable passé par
+  `SONARR_OPENAPI_DATA_FOLDER` et supprimé en fin de script. Sans
+  cette classe, le CLI lançait l'app entière (migrations, navigateur)
+  dans `C:\ProgramData\Sonarr` (mesuré le 2026-12-15).
+- Pour lancer l'app depuis Git Bash avec `/data=` : préfixe
+  `MSYS_NO_PATHCONV=1`, sinon Git Bash réécrit l'argument et l'app
+  retombe sur `C:\ProgramData\Sonarr` ; passe un chemin de
+  `cygpath -w`, car l'app refuse `C:/…` au démarrage (mesuré le
+  2026-12-15).
 - `openapi.json` ne dépend pas de la configuration de build : sous
   Windows, le build Release de `check.sh` et le build Debug de
   `docs.sh` donnent le même fichier octet pour octet, comme deux
