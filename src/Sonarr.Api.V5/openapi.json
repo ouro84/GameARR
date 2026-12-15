@@ -9196,24 +9196,6 @@
             "format": "int32",
             "nullable": true
           },
-          "sceneAbsoluteEpisodeNumber": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
-          },
-          "sceneEpisodeNumber": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
-          },
-          "sceneSeasonNumber": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
-          },
-          "unverifiedSceneNumbering": {
-            "type": "boolean"
-          },
           "endTime": {
             "type": "string",
             "format": "date-time",
@@ -10140,7 +10122,6 @@
           "unpacking",
           "existingFileHasMoreEpisodes",
           "splitEpisode",
-          "unverifiedSceneMapping",
           "notQualityUpgrade",
           "notRevisionUpgrade",
           "notCustomFormatUpgrade",
@@ -12952,9 +12933,6 @@
           },
           "monitorNewItems": {
             "$ref": "#/components/schemas/NewItemMonitorTypes"
-          },
-          "useSceneNumbering": {
-            "type": "boolean"
           },
           "runtime": {
             "type": "integer",
