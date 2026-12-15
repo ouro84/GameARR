@@ -69,7 +69,6 @@ namespace NzbDrone.Core.IndexerSearch
             if (series.SeriesType == SeriesTypes.Anime)
             {
                 if (episode.SeasonNumber == 0 &&
-                    episode.SceneAbsoluteEpisodeNumber == null &&
                     episode.AbsoluteEpisodeNumber == null)
                 {
                     // Search for special episodes in season 0 that don't have absolute episode numbers
@@ -122,10 +121,10 @@ namespace NzbDrone.Core.IndexerSearch
 
             var downloadDecisions = new List<DownloadDecision>();
 
-            // Group the episodes by scene season number, in 99% of cases this will result in 1 group
+            // Group the episodes by season number, in 99% of cases this will result in 1 group
             foreach (var episodesInSeason in GroupBySeasonNumber(episodes))
             {
-                var searchSeasonNumber = GetSeasonNumber(episodesInSeason.First());
+                var searchSeasonNumber = episodesInSeason.First().SeasonNumber;
 
                 if (searchSeasonNumber == 0)
                 {
@@ -138,7 +137,7 @@ namespace NzbDrone.Core.IndexerSearch
                 {
                     var searchSpec = Get<SingleEpisodeSearchCriteria>(series, episodesInSeason, monitoredOnly, userInvokedSearch, interactiveSearch);
                     searchSpec.SeasonNumber = searchSeasonNumber;
-                    searchSpec.EpisodeNumber = episodesInSeason[0].SceneEpisodeNumber ?? episodesInSeason[0].EpisodeNumber;
+                    searchSpec.EpisodeNumber = episodesInSeason[0].EpisodeNumber;
 
                     var decisions = await Dispatch(indexer => indexer.Fetch(searchSpec), searchSpec);
                     downloadDecisions.AddRange(decisions);
@@ -158,21 +157,16 @@ namespace NzbDrone.Core.IndexerSearch
 
         private static List<List<Episode>> GroupBySeasonNumber(List<Episode> episodes)
         {
-            return episodes.GroupBy(GetSeasonNumber)
+            return episodes.GroupBy(e => e.SeasonNumber)
                            .Select(g => g.Distinct().ToList())
                            .ToList();
-        }
-
-        private static int GetSeasonNumber(Episode episode)
-        {
-            return episode.SceneSeasonNumber ?? episode.SeasonNumber;
         }
 
         private async Task<List<DownloadDecision>> SearchSingle(Series series, Episode episode, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch)
         {
             var searchSpec = Get<SingleEpisodeSearchCriteria>(series, new List<Episode> { episode }, monitoredOnly, userInvokedSearch, interactiveSearch);
-            searchSpec.SeasonNumber = GetSeasonNumber(episode);
-            searchSpec.EpisodeNumber = episode.SceneEpisodeNumber ?? episode.EpisodeNumber;
+            searchSpec.SeasonNumber = episode.SeasonNumber;
+            searchSpec.EpisodeNumber = episode.EpisodeNumber;
 
             var downloadDecisions = await Dispatch(indexer => indexer.Fetch(searchSpec), searchSpec);
 
@@ -196,9 +190,9 @@ namespace NzbDrone.Core.IndexerSearch
 
             searchSpec.IsSeasonSearch = isSeasonSearch;
 
-            searchSpec.SeasonNumber = episode.SceneSeasonNumber ?? episode.SeasonNumber;
-            searchSpec.EpisodeNumber = episode.SceneEpisodeNumber ?? episode.EpisodeNumber;
-            searchSpec.AbsoluteEpisodeNumber = episode.SceneAbsoluteEpisodeNumber ?? episode.AbsoluteEpisodeNumber ?? 0;
+            searchSpec.SeasonNumber = episode.SeasonNumber;
+            searchSpec.EpisodeNumber = episode.EpisodeNumber;
+            searchSpec.AbsoluteEpisodeNumber = episode.AbsoluteEpisodeNumber ?? 0;
 
             var downloadDecisions = await Dispatch(indexer => indexer.Fetch(searchSpec), searchSpec);
 
@@ -255,7 +249,7 @@ namespace NzbDrone.Core.IndexerSearch
             foreach (var episodesInSeason in GroupBySeasonNumber(episodesToSearch))
             {
                 var searchSpec = Get<AnimeSeasonSearchCriteria>(series, episodesInSeason, monitoredOnly, userInvokedSearch, interactiveSearch);
-                searchSpec.SeasonNumber = GetSeasonNumber(episodesInSeason.First());
+                searchSpec.SeasonNumber = episodesInSeason.First().SeasonNumber;
 
                 var decisions = await Dispatch(indexer => indexer.Fetch(searchSpec), searchSpec);
                 downloadDecisions.AddRange(decisions);

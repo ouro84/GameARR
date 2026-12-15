@@ -113,7 +113,6 @@ interface Series extends ModelBase {
   tvMazeId: number;
   tvRageId: number;
   tmdbId: number;
-  useSceneNumbering: boolean;
   seasonType: string;
   seasonTypes: SeasonType[];
   translations: Translation[];

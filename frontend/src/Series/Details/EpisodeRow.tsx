@@ -33,15 +33,11 @@ interface EpisodeRowProps {
   seasonNumber: number;
   episodeNumber: number;
   absoluteEpisodeNumber?: number;
-  sceneSeasonNumber?: number;
-  sceneEpisodeNumber?: number;
-  sceneAbsoluteEpisodeNumber?: number;
   airDateUtc?: string;
   runtime?: number;
   finaleType?: string;
   title: string;
   isSaving?: boolean;
-  unverifiedSceneNumbering?: boolean;
   // episodeFilePath?: string;
   // episodeFileRelativePath?: string;
   // episodeFileSize?: number;
@@ -66,14 +62,10 @@ function EpisodeRow({
   seasonNumber,
   episodeNumber,
   absoluteEpisodeNumber,
-  sceneSeasonNumber,
-  sceneEpisodeNumber,
-  sceneAbsoluteEpisodeNumber,
   airDateUtc,
   runtime,
   finaleType,
   title,
-  unverifiedSceneNumbering,
   isSaving,
   // episodeFilePath,
   // episodeFileRelativePath,
@@ -138,11 +130,7 @@ function EpisodeRow({
                 seasonNumber={seasonNumber}
                 episodeNumber={episodeNumber}
                 absoluteEpisodeNumber={absoluteEpisodeNumber}
-                unverifiedSceneNumbering={unverifiedSceneNumbering}
                 seriesType={seriesType}
-                sceneSeasonNumber={sceneSeasonNumber}
-                sceneEpisodeNumber={sceneEpisodeNumber}
-                sceneAbsoluteEpisodeNumber={sceneAbsoluteEpisodeNumber}
               />
             </TableRowCell>
           );

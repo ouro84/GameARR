@@ -24,7 +24,6 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.Search.SingleEpisodeSearchMatch
                 SeasonNumbers = [5],
                 EpisodeNumbers = [1]
             };
-            _remoteEpisode.MappedSeasonNumber = 5;
 
             _searchCriteria.SeasonNumber = 5;
             _searchCriteria.EpisodeNumber = 1;
@@ -35,27 +34,6 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.Search.SingleEpisodeSearchMatch
         public void should_return_false_if_season_does_not_match()
         {
             _remoteEpisode.ParsedEpisodeInfo.SeasonNumbers = [10];
-            _remoteEpisode.MappedSeasonNumber = 10;
-
-            Subject.IsSatisfiedBy(_remoteEpisode, _information).Accepted.Should().BeFalse();
-        }
-
-        [Test]
-        public void should_return_true_if_season_matches_after_scenemapping()
-        {
-            _remoteEpisode.ParsedEpisodeInfo.SeasonNumbers = [10];
-            _remoteEpisode.MappedSeasonNumber = 5; // 10 -> 5 mapping
-            _searchCriteria.SeasonNumber = 10; // searching by tvdb 5 = 10 scene
-
-            Subject.IsSatisfiedBy(_remoteEpisode, _information).Accepted.Should().BeTrue();
-        }
-
-        [Test]
-        public void should_return_false_if_season_does_not_match_after_scenemapping()
-        {
-            _remoteEpisode.ParsedEpisodeInfo.SeasonNumbers = [10];
-            _remoteEpisode.MappedSeasonNumber = 6; // 9 -> 5 mapping
-            _searchCriteria.SeasonNumber = 9; // searching by tvdb 5 = 9 scene
 
             Subject.IsSatisfiedBy(_remoteEpisode, _information).Accepted.Should().BeFalse();
         }

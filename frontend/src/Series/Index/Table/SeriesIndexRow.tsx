@@ -138,7 +138,6 @@ function SeriesIndexRow(props: SeriesIndexRowProps) {
     originalLanguage,
     certification,
     year,
-    useSceneNumbering,
     language,
     seasonType,
     seasonTypes,
@@ -537,20 +536,6 @@ function SeriesIndexRow(props: SeriesIndexRowProps) {
 
         if (name === 'tags') {
           return <TagsCell key={name} className={styles[name]} tags={tags} />;
-        }
-
-        if (name === 'useSceneNumbering') {
-          return (
-            <VirtualTableRowCell key={name} className={styles[name]}>
-              <CheckInput
-                className={styles.checkInput}
-                name="useSceneNumbering"
-                value={useSceneNumbering}
-                isDisabled={true}
-                onChange={checkInputCallback}
-              />
-            </VirtualTableRowCell>
-          );
         }
 
         if (name === 'monitorNewItems') {

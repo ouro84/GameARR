@@ -379,22 +379,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
 
             var result = Subject.Map(_parsedEpisodeInfo, _series.TvdbId, _series.TvRageId, _series.ImdbId, _series.TmdbId);
 
-            result.MappedSeasonNumber.Should().Be(1);
             result.Episodes.Select(e => e.SeasonNumber).Should().Equal(1, 2);
-        }
-
-        [Test]
-        public void should_map_the_first_season_of_a_multi_season_pack()
-        {
-            GivenMatchByTvdbId();
-
-            _parsedEpisodeInfo.SeasonNumbers = [1, 2];
-            _parsedEpisodeInfo.EpisodeNumbers = [];
-            _parsedEpisodeInfo.FullSeason = true;
-
-            var result = Subject.Map(_parsedEpisodeInfo, _series.TvdbId, _series.TvRageId, _series.ImdbId, _series.TmdbId);
-
-            result.MappedSeasonNumber.Should().Be(1);
         }
 
         [Test]
