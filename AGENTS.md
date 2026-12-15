@@ -99,6 +99,12 @@ non vérifié s'écrit « À CONFIRMER ».
   `scripts/check.sh backend` échouent si le fichier commité diffère ;
   quand le job échoue, il publie l'artefact `openapi`, la version
   générée sous Linux.
+- Le schéma de la base vit dans une seule migration,
+  `Datastore/Migration/1000_initial_schema.cs` (ADR 0004).
+  `.Unique()` sur une colonne FluentMigrator crée déjà, sous SQLite,
+  la contrainte `UNIQUE` et l'index `IX_<Table>_<Colonne>` : un
+  `Create.Index` du même nom en plus fait échouer la migration
+  (« index … already exists », mesuré le 2026-12-15).
 - Tests unitaires sans réseau, sur des fixtures de vraies réponses
   (IGDB, indexeurs).
 

@@ -114,8 +114,8 @@ namespace NzbDrone.Core.Test.Framework
 
             var factory = Mocker.Resolve<DbFactory>();
 
-            // If a special migration test or log migration then create new
-            if (migrationContext.BeforeMigration != null || _databaseType == DatabaseType.PostgreSQL)
+            // Postgres always gets a new database
+            if (_databaseType == DatabaseType.PostgreSQL)
             {
                 return factory.Create(migrationContext);
             }

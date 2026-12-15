@@ -33,11 +33,6 @@ namespace NzbDrone.Core.Datastore.Migration.Framework
 
         public override void Up()
         {
-            if (MigrationContext.Current.BeforeMigration != null)
-            {
-                MigrationContext.Current.BeforeMigration(this);
-            }
-
             switch (MigrationContext.Current.MigrationType)
             {
                 case MigrationType.Main:

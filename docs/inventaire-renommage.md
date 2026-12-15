@@ -10,8 +10,8 @@ La colonne « Nature » est une proposition. Certains modules ne se renomment pa
 
 | Lot | Dossiers | Lignes (code + tests) | Nature |
 |---|---|---|---|
-| B1 Modèle | `Core/Tv`, `Core.Test/TvTests` | 1 231 + 1 301 | Restructurer : Series/Season/Episode → Game/Port/Content, profil et dossier racine portés par le Port |
-| B2 Base de données | `Core/Datastore` (233 migrations), `Core.Test/Datastore` | 588 + 451 | Remplacer les 233 migrations par une migration initiale au schéma GameARR (ADR 0004) |
+| B1 Modèle | `Core/Tv`, `Core.Test/TvTests`, et le reste de `Core/Datastore` et `Core.Test/Datastore` laissé par B2 | 1 231 + 1 301 | Restructurer : Series/Season/Episode → Game/Port/Content, profil et dossier racine portés par le Port. Modifier la migration initiale en place : tables et colonnes aux noms du glossaire |
+| B2 Base de données | `Core/Datastore` (233 migrations), `Core.Test/Datastore` | 588 + 451 | Remplacer les 233 migrations par une migration initiale unique (ADR 0004). Tables et colonnes gardent les noms du modèle jusqu'à B1 |
 | B3 Métadonnées | `Core/MetadataSource` (SkyHook/TVDB) | 150 + 72 | Réécrire : fournisseur IGDB (ADR 0003) |
 | B4 Parser | `Core/Parser` | 866 + 2 300 | Réécrire : noms de releases de jeux (plateforme, région, format) |
 | B5 Scene/XEM | `Core/DataAugmentation` (Scene, Xem, DailySeries) | 170 + 165 | Supprimer : propre à la TV |
