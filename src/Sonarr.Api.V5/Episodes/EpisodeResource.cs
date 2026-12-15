@@ -26,10 +26,6 @@ namespace Sonarr.Api.V5.Episodes
         public bool HasFile { get; set; }
         public bool Monitored { get; set; }
         public int? AbsoluteEpisodeNumber { get; set; }
-        public int? SceneAbsoluteEpisodeNumber { get; set; }
-        public int? SceneEpisodeNumber { get; set; }
-        public int? SceneSeasonNumber { get; set; }
-        public bool UnverifiedSceneNumbering { get; set; }
         public DateTime? EndTime { get; set; }
         public DateTime? GrabDate { get; set; }
         public SeriesResource? Series { get; set; }
@@ -67,10 +63,6 @@ namespace Sonarr.Api.V5.Episodes
                 HasFile = model.HasFile,
                 Monitored = model.Monitored,
                 AbsoluteEpisodeNumber = model.AbsoluteEpisodeNumber,
-                SceneAbsoluteEpisodeNumber = model.SceneAbsoluteEpisodeNumber,
-                SceneEpisodeNumber = model.SceneEpisodeNumber,
-                SceneSeasonNumber = model.SceneSeasonNumber,
-                UnverifiedSceneNumbering = model.UnverifiedSceneNumbering,
 
                 // Series = model.Series.MapToResource(),
             };

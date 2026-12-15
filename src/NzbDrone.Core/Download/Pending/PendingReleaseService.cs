@@ -380,13 +380,11 @@ namespace NzbDrone.Core.Download.Pending
                     ReleaseSource = release.AdditionalInfo?.ReleaseSource ?? ReleaseSourceType.Unknown,
                     ParsedEpisodeInfo = release.ParsedEpisodeInfo,
                     Release = release.Release,
-                    MappedSeasonNumber = release.ParsedEpisodeInfo.SeasonNumbers.Any() ? release.ParsedEpisodeInfo.SeasonNumbers.First() : null,
                     Episodes = new List<Episode>()
                 };
 
                 if (knownRemoteEpisodes != null && knownRemoteEpisodes.TryGetValue(release.Release.Title, out var knownRemoteEpisode))
                 {
-                    release.RemoteEpisode.MappedSeasonNumber = knownRemoteEpisode.MappedSeasonNumber;
                     release.RemoteEpisode.Episodes = knownRemoteEpisode.Episodes;
                 }
                 else if (ValidateParsedEpisodeInfo.ValidateForSeriesType(release.ParsedEpisodeInfo, series))
@@ -395,7 +393,6 @@ namespace NzbDrone.Core.Download.Pending
                     {
                         var remoteEpisode = _parsingService.Map(release.ParsedEpisodeInfo, series);
 
-                        release.RemoteEpisode.MappedSeasonNumber = remoteEpisode.MappedSeasonNumber;
                         release.RemoteEpisode.Episodes = remoteEpisode.Episodes;
                     }
                     catch (InvalidOperationException ex)

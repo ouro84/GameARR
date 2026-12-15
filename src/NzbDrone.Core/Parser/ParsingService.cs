@@ -151,15 +151,10 @@ namespace NzbDrone.Core.Parser
 
         private RemoteEpisode Map(ParsedEpisodeInfo parsedEpisodeInfo, int tvdbId, int tvRageId, string imdbId, int tmdbId, Series series, SearchCriteriaBase searchCriteria)
         {
-            int? seasonNumber = parsedEpisodeInfo.SeasonNumbers.Any() ? parsedEpisodeInfo.SeasonNumbers.First() : null;
-
             var remoteEpisode = new RemoteEpisode
             {
-                ParsedEpisodeInfo = parsedEpisodeInfo,
-                MappedSeasonNumber = seasonNumber
+                ParsedEpisodeInfo = parsedEpisodeInfo
             };
-
-            var sceneSource = true;
 
             if (series == null)
             {
@@ -177,16 +172,10 @@ namespace NzbDrone.Core.Parser
             {
                 remoteEpisode.Series = series;
 
-                // Non-official order doesn't support scene numbering
-                if (series.SeasonType != SeasonType.Official)
-                {
-                    sceneSource = false;
-                }
-
-                if (remoteEpisode.MappedSeasonNumber.HasValue &&
+                if (parsedEpisodeInfo.SeasonNumbers.Any() &&
                     ValidateParsedEpisodeInfo.ValidateForSeriesType(parsedEpisodeInfo, series))
                 {
-                    remoteEpisode.Episodes = GetEpisodes(parsedEpisodeInfo, series, remoteEpisode.MappedSeasonNumber.Value, sceneSource, searchCriteria);
+                    remoteEpisode.Episodes = GetEpisodes(parsedEpisodeInfo, series, parsedEpisodeInfo.SeasonNumbers.First(), searchCriteria);
                 }
             }
 
@@ -220,19 +209,19 @@ namespace NzbDrone.Core.Parser
                 return new List<Episode>();
             }
 
-            return GetEpisodes(parsedEpisodeInfo, series, parsedEpisodeInfo.SeasonNumbers.First(), sceneSource, searchCriteria);
+            return GetEpisodes(parsedEpisodeInfo, series, parsedEpisodeInfo.SeasonNumbers.First(), searchCriteria);
         }
 
-        private List<Episode> GetEpisodes(ParsedEpisodeInfo parsedEpisodeInfo, Series series, int mappedSeasonNumber, bool sceneSource, SearchCriteriaBase searchCriteria)
+        private List<Episode> GetEpisodes(ParsedEpisodeInfo parsedEpisodeInfo, Series series, int seasonNumber, SearchCriteriaBase searchCriteria)
         {
             if (parsedEpisodeInfo.FullSeason)
             {
                 if (parsedEpisodeInfo.IsMultiSeason)
                 {
-                    return GetMultiSeasonEpisodes(parsedEpisodeInfo, series, sceneSource);
+                    return GetMultiSeasonEpisodes(parsedEpisodeInfo, series);
                 }
 
-                return GetSeasonEpisodes(series, mappedSeasonNumber, sceneSource);
+                return GetSeasonEpisodes(series, seasonNumber);
             }
 
             if (parsedEpisodeInfo.IsDaily)
@@ -249,7 +238,7 @@ namespace NzbDrone.Core.Parser
 
             if (parsedEpisodeInfo.IsAbsoluteNumbering)
             {
-                return GetAnimeEpisodes(series, parsedEpisodeInfo, mappedSeasonNumber, sceneSource, searchCriteria);
+                return GetAnimeEpisodes(series, parsedEpisodeInfo);
             }
 
             if (parsedEpisodeInfo.IsPossibleSceneSeasonSpecial)
@@ -258,17 +247,16 @@ namespace NzbDrone.Core.Parser
 
                 if (parsedSpecialEpisodeInfo != null)
                 {
-                    // Use the season number and disable scene source since the season/episode numbers that were returned are not scene numbers
-                    return GetStandardEpisodes(series, parsedSpecialEpisodeInfo, parsedSpecialEpisodeInfo.SeasonNumbers.First(), false, searchCriteria);
+                    return GetStandardEpisodes(series, parsedSpecialEpisodeInfo, parsedSpecialEpisodeInfo.SeasonNumbers.First(), searchCriteria);
                 }
             }
 
-            if (parsedEpisodeInfo.Special && mappedSeasonNumber != 0)
+            if (parsedEpisodeInfo.Special && seasonNumber != 0)
             {
                 return new List<Episode>();
             }
 
-            return GetStandardEpisodes(series, parsedEpisodeInfo, mappedSeasonNumber, sceneSource, searchCriteria);
+            return GetStandardEpisodes(series, parsedEpisodeInfo, seasonNumber, searchCriteria);
         }
 
         public ParsedEpisodeInfo ParseSpecialEpisodeTitle(ParsedEpisodeInfo parsedEpisodeInfo, string releaseTitle, int tvdbId, int tvRageId, string imdbId, int tmdbId, SearchCriteriaBase searchCriteria = null)
@@ -332,39 +320,19 @@ namespace NzbDrone.Core.Parser
             return ParseSpecialEpisodeTitle(parsedEpisodeInfo, releaseTitle, series);
         }
 
-        private List<Episode> GetSeasonEpisodes(Series series, int mappedSeasonNumber, bool sceneSource)
+        private List<Episode> GetSeasonEpisodes(Series series, int seasonNumber)
         {
-            if (series.UseSceneNumbering && sceneSource)
-            {
-                var episodes = _episodeService.GetEpisodesBySceneSeason(series.Id, mappedSeasonNumber);
-
-                // If episodes were found by the scene season number return them, otherwise fallback to look-up by season number
-                if (episodes.Any())
-                {
-                    return episodes;
-                }
-            }
-
-            return _episodeService.GetEpisodesBySeason(series.Id, mappedSeasonNumber);
+            return _episodeService.GetEpisodesBySeason(series.Id, seasonNumber);
         }
 
-        private List<Episode> GetMultiSeasonEpisodes(ParsedEpisodeInfo parsedEpisodeInfo, Series series, bool sceneSource)
+        private List<Episode> GetMultiSeasonEpisodes(ParsedEpisodeInfo parsedEpisodeInfo, Series series)
         {
             var seriesEpisodes = _episodeService.GetEpisodeBySeries(series.Id);
             var episodes = new List<Episode>();
 
             foreach (var seasonNumber in parsedEpisodeInfo.SeasonNumbers)
             {
-                var seasonEpisodes = series.UseSceneNumbering && sceneSource
-                    ? seriesEpisodes.Where(e => e.SceneSeasonNumber == seasonNumber).ToList()
-                    : [];
-
-                if (seasonEpisodes.Empty())
-                {
-                    seasonEpisodes = seriesEpisodes.Where(e => e.SeasonNumber == seasonNumber).ToList();
-                }
-
-                episodes.AddRange(seasonEpisodes);
+                episodes.AddRange(seriesEpisodes.Where(e => e.SeasonNumber == seasonNumber));
             }
 
             return episodes.DistinctBy(e => e.Id).ToList();
@@ -372,15 +340,6 @@ namespace NzbDrone.Core.Parser
 
         public ParsedEpisodeInfo ParseSpecialEpisodeTitle(ParsedEpisodeInfo parsedEpisodeInfo, string releaseTitle, Series series)
         {
-            // SxxE00 episodes can carry scene numbering, don't use episode title parsing in that case.
-            if (parsedEpisodeInfo != null && parsedEpisodeInfo.IsPossibleSceneSeasonSpecial && series.UseSceneNumbering)
-            {
-                if (_episodeService.FindEpisodesBySceneNumbering(series.Id, parsedEpisodeInfo.SeasonNumbers.First(), 0).Any())
-                {
-                    return parsedEpisodeInfo;
-                }
-            }
-
             // find special episode in series season 0
             var episode = _episodeService.FindEpisodeByTitle(series.Id, 0, releaseTitle);
 
@@ -657,7 +616,7 @@ namespace NzbDrone.Core.Parser
             return episodeInfo;
         }
 
-        private List<Episode> GetAnimeEpisodes(Series series, ParsedEpisodeInfo parsedEpisodeInfo, int seasonNumber, bool sceneSource, SearchCriteriaBase searchCriteria)
+        private List<Episode> GetAnimeEpisodes(Series series, ParsedEpisodeInfo parsedEpisodeInfo)
         {
             var result = new List<Episode>();
 
@@ -669,29 +628,6 @@ namespace NzbDrone.Core.Parser
                 {
                     var episode = _episodeService.FindEpisode(series.Id, 0, absoluteEpisodeNumber);
                     episodes.AddIfNotNull(episode);
-                }
-                else if (sceneSource)
-                {
-                    if (parsedEpisodeInfo.SeasonNumbers.FirstOrDefault() > 1 && parsedEpisodeInfo.EpisodeNumbers.Empty())
-                    {
-                        episodes = _episodeService.FindEpisodesBySceneNumbering(series.Id, parsedEpisodeInfo.SeasonNumbers.First(), absoluteEpisodeNumber);
-
-                        if (episodes.Empty())
-                        {
-                            var episode = _episodeService.FindEpisode(series.Id, parsedEpisodeInfo.SeasonNumbers.First(), absoluteEpisodeNumber);
-                            episodes.AddIfNotNull(episode);
-                        }
-                    }
-                    else
-                    {
-                        episodes = _episodeService.FindEpisodesBySceneNumbering(series.Id, absoluteEpisodeNumber);
-
-                        // Don't allow multiple results: an absolute number alone is ambiguous across seasons.
-                        if (episodes.Count > 1)
-                        {
-                            episodes.Clear();
-                        }
-                    }
                 }
 
                 if (episodes.Empty())
@@ -715,7 +651,7 @@ namespace NzbDrone.Core.Parser
             return result;
         }
 
-        private List<Episode> GetStandardEpisodes(Series series, ParsedEpisodeInfo parsedEpisodeInfo, int mappedSeasonNumber, bool sceneSource, SearchCriteriaBase searchCriteria)
+        private List<Episode> GetStandardEpisodes(Series series, ParsedEpisodeInfo parsedEpisodeInfo, int seasonNumber, SearchCriteriaBase searchCriteria)
         {
             var result = new List<Episode>();
 
@@ -726,44 +662,16 @@ namespace NzbDrone.Core.Parser
 
             foreach (var episodeNumber in parsedEpisodeInfo.EpisodeNumbers)
             {
-                if (series.UseSceneNumbering && sceneSource)
-                {
-                    var episodes = new List<Episode>();
-
-                    if (searchCriteria != null)
-                    {
-                        episodes = searchCriteria.Episodes.Where(e => e.SceneSeasonNumber == parsedEpisodeInfo.SeasonNumbers.FirstOrDefault(-1) &&
-                                                                      e.SceneEpisodeNumber == episodeNumber).ToList();
-                    }
-
-                    if (!episodes.Any())
-                    {
-                        episodes = _episodeService.FindEpisodesBySceneNumbering(series.Id, mappedSeasonNumber, episodeNumber);
-                    }
-
-                    if (episodes != null && episodes.Any())
-                    {
-                        _logger.Debug("Using Scene to TVDB Mapping for: {0} - Scene: {1}x{2:00} - TVDB: {3}",
-                                    series.Title,
-                                    episodes.First().SceneSeasonNumber,
-                                    episodes.First().SceneEpisodeNumber,
-                                    string.Join(", ", episodes.Select(e => string.Format("{0}x{1:00}", e.SeasonNumber, e.EpisodeNumber))));
-
-                        result.AddRange(episodes);
-                        continue;
-                    }
-                }
-
                 Episode episodeInfo = null;
 
                 if (searchCriteria != null)
                 {
-                    episodeInfo = searchCriteria.Episodes.SingleOrDefault(e => e.SeasonNumber == mappedSeasonNumber && e.EpisodeNumber == episodeNumber);
+                    episodeInfo = searchCriteria.Episodes.SingleOrDefault(e => e.SeasonNumber == seasonNumber && e.EpisodeNumber == episodeNumber);
                 }
 
                 if (episodeInfo == null)
                 {
-                    episodeInfo = _episodeService.FindEpisode(series.Id, mappedSeasonNumber, episodeNumber);
+                    episodeInfo = _episodeService.FindEpisode(series.Id, seasonNumber, episodeNumber);
                 }
 
                 if (episodeInfo != null)

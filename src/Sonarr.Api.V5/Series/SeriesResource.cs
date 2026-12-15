@@ -34,7 +34,6 @@ public class SeriesResource : RestResource
     public bool SeasonFolder { get; set; }
     public bool Monitored { get; set; }
     public NewItemMonitorTypes MonitorNewItems { get; set; }
-    public bool UseSceneNumbering { get; set; }
     public int Runtime { get; set; }
     public int TvdbId { get; set; }
     public int TvRageId { get; set; }
@@ -95,7 +94,6 @@ public static class SeriesResourceMapper
             SeasonFolder = model.SeasonFolder,
             Monitored = model.Monitored,
             MonitorNewItems = model.MonitorNewItems,
-            UseSceneNumbering = model.UseSceneNumbering,
             Runtime = model.Runtime,
             TvdbId = model.TvdbId,
             TvRageId = model.TvRageId,
@@ -142,7 +140,6 @@ public static class SeriesResourceMapper
             SeasonFolder = resource.SeasonFolder,
             Monitored = resource.Monitored,
             MonitorNewItems = resource.MonitorNewItems,
-            UseSceneNumbering = resource.UseSceneNumbering,
             Runtime = resource.Runtime,
             TvdbId = resource.TvdbId,
             TvRageId = resource.TvRageId,

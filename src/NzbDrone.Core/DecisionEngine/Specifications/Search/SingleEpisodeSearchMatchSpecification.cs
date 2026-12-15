@@ -41,13 +41,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.Search
 
         private DownloadSpecDecision IsSatisfiedBy(RemoteEpisode remoteEpisode, SingleEpisodeSearchCriteria singleEpisodeSpec)
         {
-            var seasonNumbers = remoteEpisode.ParsedEpisodeInfo.SeasonNumbers;
-
-            var seasonMatches = seasonNumbers.Count > 0
-                ? seasonNumbers.Contains(singleEpisodeSpec.SeasonNumber)
-                : singleEpisodeSpec.SeasonNumber == remoteEpisode.MappedSeasonNumber;
-
-            if (!seasonMatches)
+            if (!remoteEpisode.ParsedEpisodeInfo.SeasonNumbers.Contains(singleEpisodeSpec.SeasonNumber))
             {
                 _logger.Debug("Season number does not match searched season number, skipping.");
                 return DownloadSpecDecision.Reject(DownloadRejectionReason.WrongSeason, "Wrong season");

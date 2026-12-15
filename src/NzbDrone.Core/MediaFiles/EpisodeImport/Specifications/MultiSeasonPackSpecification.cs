@@ -46,7 +46,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Specifications
                 // Packs often restart absolute numbering each season, so the folder is the only hint of which season the file belongs to
                 var folderSeason = GetFolderSeason(localEpisode.Path);
 
-                if (folderSeason.HasValue && !localEpisode.Episodes.All(e => e.SeasonNumber == folderSeason || e.SceneSeasonNumber == folderSeason))
+                if (folderSeason.HasValue && !localEpisode.Episodes.All(e => e.SeasonNumber == folderSeason))
                 {
                     _logger.Debug("File in multi-season pack is in a season {0} folder, but its absolute episode number maps to a different season", folderSeason);
 
