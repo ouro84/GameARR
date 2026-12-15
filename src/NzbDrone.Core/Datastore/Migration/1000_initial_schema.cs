@@ -34,7 +34,7 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("ReleaseType").AsInt32().NotNullable().WithDefaultValue(0)
                 .WithColumn("Source").AsString().Nullable();
 
-            Create.Index("IX_Blacklist_SeriesId").OnTable("Blocklist")
+            Create.Index("IX_Blocklist_SeriesId").OnTable("Blocklist")
                 .OnColumn("SeriesId").Ascending();
 
             Create.TableForModel("Commands")
@@ -186,11 +186,11 @@ namespace NzbDrone.Core.Datastore.Migration
 
             Create.Index("IX_History_DownloadId_Date").OnTable("History")
                 .OnColumn("DownloadId").Ascending()
-                .OnColumn("Date").Ascending();
+                .OnColumn("Date").Descending();
 
             Create.Index("IX_History_EpisodeId_Date").OnTable("History")
                 .OnColumn("EpisodeId").Ascending()
-                .OnColumn("Date").Ascending();
+                .OnColumn("Date").Descending();
 
             Create.Index("IX_History_EventType").OnTable("History")
                 .OnColumn("EventType").Ascending();
