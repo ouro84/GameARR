@@ -127,7 +127,6 @@ export function appRouteElements() {
 
       <Route path="/settings/connect" element={<NotificationSettings />} />
 
-
       <Route
         path="/settings/metadatasource"
         element={<MetadataSourceSettings />}
