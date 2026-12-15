@@ -1,6 +1,5 @@
 {
   "About": "About",
-  "Absolute": "Absolute",
   "AbsoluteEpisodeNumber": "Absolute Episode Number",
   "AbsoluteEpisodeNumbers": "Absolute Episode Number(s)",
   "Actions": "Actions",
@@ -1869,9 +1868,6 @@
   "SaveChanges": "Save Changes",
   "SaveSettings": "Save Settings",
   "Scene": "Scene",
-  "SceneInformation": "Scene Information",
-  "SceneNumberNotVerified": "Scene number hasn't been verified yet",
-  "SceneNumbering": "Scene Numbering",
   "Scheduled": "Scheduled",
   "Score": "Score",
   "Script": "Script",
