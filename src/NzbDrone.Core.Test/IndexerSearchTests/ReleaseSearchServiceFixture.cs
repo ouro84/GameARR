@@ -49,7 +49,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                 .Returns(_series);
 
             Mocker.GetMock<IContentService>()
-                .Setup(v => v.GetEpisodesBySeason(_series.Id, It.IsAny<int>()))
+                .Setup(v => v.GetContentsByPort(_series.Id, It.IsAny<int>()))
                 .Returns<int, int>((i, j) => _episodes.Where(d => d.SeasonNumber == j).ToList());
         }
 

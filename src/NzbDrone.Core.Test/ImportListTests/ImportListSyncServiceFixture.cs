@@ -269,7 +269,7 @@ namespace NzbDrone.Core.Test.ImportListTests
             Subject.Execute(_commandAll);
 
             Mocker.GetMock<IAddGameService>()
-                  .Verify(v => v.AddSeries(It.Is<List<Game>>(t => t.Count == 2 &&
+                  .Verify(v => v.AddGames(It.Is<List<Game>>(t => t.Count == 2 &&
                                                                     t.Single(s => s.TvdbId == 1).Tags.SetEquals(new[] { 1, 2 }) &&
                                                                     t.Single(s => s.TvdbId == 2).Tags.SetEquals(new[] { 1 })),
                                            It.IsAny<bool>()));
@@ -524,7 +524,7 @@ namespace NzbDrone.Core.Test.ImportListTests
             Subject.Execute(_commandAll);
 
             Mocker.GetMock<IAddGameService>()
-                  .Verify(v => v.AddSeries(It.Is<List<Game>>(s => s.Count == 1), true), Times.Once());
+                  .Verify(v => v.AddGames(It.Is<List<Game>>(s => s.Count == 1), true), Times.Once());
         }
 
         [Test]
@@ -543,7 +543,7 @@ namespace NzbDrone.Core.Test.ImportListTests
             Subject.Execute(_commandAll);
 
             Mocker.GetMock<IAddGameService>()
-                  .Verify(v => v.AddSeries(It.Is<List<Game>>(s => s.Count == 4), true), Times.Once());
+                  .Verify(v => v.AddGames(It.Is<List<Game>>(s => s.Count == 4), true), Times.Once());
         }
 
         [Test]
@@ -562,7 +562,7 @@ namespace NzbDrone.Core.Test.ImportListTests
             Subject.Execute(_commandAll);
 
             Mocker.GetMock<IAddGameService>()
-                  .Verify(v => v.AddSeries(It.Is<List<Game>>(s => s.Count == 1), true), Times.Once());
+                  .Verify(v => v.AddGames(It.Is<List<Game>>(s => s.Count == 1), true), Times.Once());
         }
 
         [Test]
@@ -581,7 +581,7 @@ namespace NzbDrone.Core.Test.ImportListTests
             Subject.Execute(_commandAll);
 
             Mocker.GetMock<IAddGameService>()
-                  .Verify(v => v.AddSeries(It.Is<List<Game>>(s => s.Count == 3), true), Times.Once());
+                  .Verify(v => v.AddGames(It.Is<List<Game>>(s => s.Count == 3), true), Times.Once());
         }
 
         [Test]
@@ -610,7 +610,7 @@ namespace NzbDrone.Core.Test.ImportListTests
                   .Verify(v => v.SearchForNewSeriesByImdbId(It.IsAny<string>(), It.IsAny<Language>()), Times.Once());
 
             Mocker.GetMock<IAddGameService>()
-                .Verify(v => v.AddSeries(It.Is<List<Game>>(t => t.Count == 1), It.IsAny<bool>()));
+                .Verify(v => v.AddGames(It.Is<List<Game>>(t => t.Count == 1), It.IsAny<bool>()));
         }
 
         [Test]
@@ -624,7 +624,7 @@ namespace NzbDrone.Core.Test.ImportListTests
             Subject.Execute(_commandAll);
 
             Mocker.GetMock<IAddGameService>()
-                  .Verify(v => v.AddSeries(It.Is<List<Game>>(t => t.Count == 0), It.IsAny<bool>()));
+                  .Verify(v => v.AddGames(It.Is<List<Game>>(t => t.Count == 0), It.IsAny<bool>()));
         }
 
         [TestCase(MonitorTypes.None, false)]
@@ -639,7 +639,7 @@ namespace NzbDrone.Core.Test.ImportListTests
             Subject.Execute(_commandAll);
 
             Mocker.GetMock<IAddGameService>()
-                  .Verify(v => v.AddSeries(It.Is<List<Game>>(t => t.Count == 1 && t.First().Monitored == expectedSeriesMonitored), It.IsAny<bool>()));
+                  .Verify(v => v.AddGames(It.Is<List<Game>>(t => t.Count == 1 && t.First().Monitored == expectedSeriesMonitored), It.IsAny<bool>()));
         }
 
         [Test]
@@ -653,7 +653,7 @@ namespace NzbDrone.Core.Test.ImportListTests
             Subject.Execute(_commandAll);
 
             Mocker.GetMock<IAddGameService>()
-                  .Verify(v => v.AddSeries(It.Is<List<Game>>(t => t.Count == 0), It.IsAny<bool>()));
+                  .Verify(v => v.AddGames(It.Is<List<Game>>(t => t.Count == 0), It.IsAny<bool>()));
         }
 
         [Test]
@@ -674,7 +674,7 @@ namespace NzbDrone.Core.Test.ImportListTests
             Subject.Execute(_commandAll);
 
             Mocker.GetMock<IAddGameService>()
-                  .Verify(v => v.AddSeries(It.Is<List<Game>>(t => t.Count == 0), It.IsAny<bool>()));
+                  .Verify(v => v.AddGames(It.Is<List<Game>>(t => t.Count == 0), It.IsAny<bool>()));
         }
 
         [Test]
@@ -713,7 +713,7 @@ namespace NzbDrone.Core.Test.ImportListTests
             Subject.Execute(_commandAll);
 
             Mocker.GetMock<IAddGameService>()
-                .Verify(v => v.AddSeries(It.Is<List<Game>>(t => t.Count == 0), It.IsAny<bool>()));
+                .Verify(v => v.AddGames(It.Is<List<Game>>(t => t.Count == 0), It.IsAny<bool>()));
         }
 
         [Test]

@@ -69,7 +69,7 @@ namespace NzbDrone.Core.MediaFiles
         public List<RenameEpisodeFilePreview> GetRenamePreviews(int seriesId, int seasonNumber)
         {
             var series = _seriesService.GetGame(seriesId);
-            var episodes = _episodeService.GetEpisodesBySeason(seriesId, seasonNumber);
+            var episodes = _episodeService.GetContentsByPort(seriesId, seasonNumber);
             var files = _mediaFileService.GetFilesBySeason(seriesId, seasonNumber);
 
             return GetPreviews(series, episodes, files)

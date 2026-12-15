@@ -119,7 +119,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 .Returns<Quality>(v => Quality.DefaultQualityDefinitions.First(c => c.Quality == v));
 
             Mocker.GetMock<IContentService>().Setup(
-                s => s.GetEpisodesBySeason(It.IsAny<int>(), It.IsAny<int>()))
+                s => s.GetContentsByPort(It.IsAny<int>(), It.IsAny<int>()))
                 .Returns(_episodes);
         }
 

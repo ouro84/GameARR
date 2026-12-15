@@ -25,7 +25,7 @@ namespace NzbDrone.Core.Tv
         PagingSpec<Content> ContentsWhereCutoffUnmet(PagingSpec<Content> pagingSpec, List<QualitiesBelowCutoff> qualitiesBelowCutoff, bool includeSpecials, HashSet<int> seriesTags = null, List<int> quality = null);
         List<Content> ContentsBetweenDates(DateTime startDate, DateTime endDate, bool includeUnmonitored, bool includeSpecials);
         void SetMonitoredFlat(Content episode, bool monitored);
-        void SetMonitoredBySeason(int seriesId, int seasonNumber, bool monitored);
+        void SetMonitoredByPort(int seriesId, int seasonNumber, bool monitored);
         void SetMonitored(IEnumerable<int> ids, bool monitored);
         List<int> SetMonitored(int seriesId, MonitorTypes monitor, int firstSeason, int lastSeason);
         void SetFileId(Content episode, int fileId);
@@ -158,7 +158,7 @@ namespace NzbDrone.Core.Tv
             ModelUpdated(episode, true);
         }
 
-        public void SetMonitoredBySeason(int seriesId, int seasonNumber, bool monitored)
+        public void SetMonitoredByPort(int seriesId, int seasonNumber, bool monitored)
         {
             using (var conn = _database.OpenConnection())
             {
@@ -184,7 +184,7 @@ namespace NzbDrone.Core.Tv
             {
                 SetMonitoredWhere(conn, null, "\"SeriesId\" = @seriesId AND \"SeasonNumber\" = 0", monitor == MonitorTypes.MonitorSpecials, parameters);
 
-                return GetSeasonNumbersWithMonitoredEpisodes(conn, seriesId);
+                return GetPlatformIdsWithMonitoredContents(conn, seriesId);
             }
 
             if (monitor == MonitorTypes.None)
@@ -237,7 +237,7 @@ namespace NzbDrone.Core.Tv
             }
             else
             {
-                return GetSeasonNumbersWithMonitoredEpisodes(conn, seriesId);
+                return GetPlatformIdsWithMonitoredContents(conn, seriesId);
             }
 
             using (var tran = conn.BeginTransaction(IsolationLevel.ReadCommitted))
@@ -247,7 +247,7 @@ namespace NzbDrone.Core.Tv
                 tran.Commit();
             }
 
-            return GetSeasonNumbersWithMonitoredEpisodes(conn, seriesId);
+            return GetPlatformIdsWithMonitoredContents(conn, seriesId);
         }
 
         public void SetFileId(Content episode, int fileId)
@@ -377,7 +377,7 @@ namespace NzbDrone.Core.Tv
             return string.Format("({0})", string.Join(" OR ", clauses));
         }
 
-        private List<int> GetSeasonNumbersWithMonitoredEpisodes(IDbConnection conn, int seriesId)
+        private List<int> GetPlatformIdsWithMonitoredContents(IDbConnection conn, int seriesId)
         {
             return conn.Query<int>("SELECT DISTINCT \"SeasonNumber\" FROM \"Episodes\" WHERE \"SeriesId\" = @seriesId AND \"Monitored\" = @monitored",
                 new { seriesId, monitored = true }).ToList();

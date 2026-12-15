@@ -16,8 +16,8 @@ namespace NzbDrone.Core.Tv
 {
     public interface IAddGameService
     {
-        Game AddSeries(Game newSeries);
-        List<Game> AddSeries(List<Game> newSeries, bool ignoreErrors = false);
+        Game AddGame(Game newSeries);
+        List<Game> AddGames(List<Game> newSeries, bool ignoreErrors = false);
     }
 
     public class AddGameService : IAddGameService
@@ -41,7 +41,7 @@ namespace NzbDrone.Core.Tv
             _logger = logger;
         }
 
-        public Game AddSeries(Game newSeries)
+        public Game AddGame(Game newSeries)
         {
             Ensure.That(newSeries, () => newSeries).IsNotNull();
 
@@ -54,7 +54,7 @@ namespace NzbDrone.Core.Tv
             return newSeries;
         }
 
-        public List<Game> AddSeries(List<Game> newSeries, bool ignoreErrors = false)
+        public List<Game> AddGames(List<Game> newSeries, bool ignoreErrors = false)
         {
             var added = DateTime.UtcNow;
             var seriesToAdd = new List<Game>();

@@ -250,7 +250,7 @@ namespace NzbDrone.Core.Tv
 
                     if (storedSeason != null && season.Monitored != storedSeason.Monitored)
                     {
-                        _episodeService.SetEpisodeMonitoredBySeason(series.Id, season.SeasonNumber, season.Monitored);
+                        _episodeService.SetContentMonitoredByPort(series.Id, season.SeasonNumber, season.Monitored);
                         episodeMonitoredChanged = true;
                     }
                 }

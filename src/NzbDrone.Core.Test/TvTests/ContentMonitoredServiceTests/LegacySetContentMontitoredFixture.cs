@@ -72,7 +72,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
         [Test]
         public void should_be_able_to_monitor_series_without_changing_episodes()
         {
-            Subject.SetEpisodeMonitoredStatus(_series, null);
+            Subject.SetContentMonitoredStatus(_series, null);
 
             Mocker.GetMock<IGameService>()
                   .Verify(v => v.UpdateGame(It.IsAny<Game>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Once());
@@ -84,7 +84,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
         [Test]
         public void should_be_able_to_monitor_all_episodes()
         {
-            Subject.SetEpisodeMonitoredStatus(_series, new MonitoringOptions());
+            Subject.SetContentMonitoredStatus(_series, new MonitoringOptions());
 
             Mocker.GetMock<IContentService>()
                   .Verify(v => v.UpdateContents(It.Is<List<Content>>(l => l.All(e => e.Monitored))));
@@ -99,7 +99,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
                                         IgnoreEpisodesWithoutFiles = false
                                     };
 
-            Subject.SetEpisodeMonitoredStatus(_series, monitoringOptions);
+            Subject.SetContentMonitoredStatus(_series, monitoringOptions);
 
             VerifyMonitored(e => !e.HasFile);
             VerifyNotMonitored(e => e.HasFile);
@@ -114,7 +114,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
                 IgnoreEpisodesWithoutFiles = true
             };
 
-            Subject.SetEpisodeMonitoredStatus(_series, monitoringOptions);
+            Subject.SetContentMonitoredStatus(_series, monitoringOptions);
 
             VerifyMonitored(e => e.AirDateUtc.HasValue && e.AirDateUtc.Value.After(DateTime.UtcNow));
             VerifyMonitored(e => !e.AirDateUtc.HasValue);
@@ -132,7 +132,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
                 IgnoreEpisodesWithoutFiles = false
             };
 
-            Subject.SetEpisodeMonitoredStatus(_series, monitoringOptions);
+            Subject.SetContentMonitoredStatus(_series, monitoringOptions);
 
             VerifyNotMonitored(e => e.SeasonNumber == 0);
         }
@@ -148,7 +148,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
                 IgnoreEpisodesWithoutFiles = true
             };
 
-            Subject.SetEpisodeMonitoredStatus(_series, monitoringOptions);
+            Subject.SetContentMonitoredStatus(_series, monitoringOptions);
 
             VerifyNotMonitored(e => e.SeasonNumber == 0);
         }
@@ -181,7 +181,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
                 IgnoreEpisodesWithoutFiles = true
             };
 
-            Subject.SetEpisodeMonitoredStatus(_series, monitoringOptions);
+            Subject.SetContentMonitoredStatus(_series, monitoringOptions);
 
             VerifySeasonMonitored(n => n.SeasonNumber == 2);
             VerifySeasonNotMonitored(n => n.SeasonNumber == 1);
@@ -192,7 +192,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
         {
             _series.Seasons.ForEach(s => s.Monitored = false);
 
-            Subject.SetEpisodeMonitoredStatus(_series, new MonitoringOptions());
+            Subject.SetContentMonitoredStatus(_series, new MonitoringOptions());
 
             Mocker.GetMock<IContentService>()
                   .Verify(v => v.UpdateContents(It.Is<List<Content>>(l => l.All(e => !e.Monitored))));
@@ -226,7 +226,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
                   .Setup(s => s.GetContentByGame(It.IsAny<int>()))
                   .Returns(episodes);
 
-            Subject.SetEpisodeMonitoredStatus(_series, new MonitoringOptions
+            Subject.SetContentMonitoredStatus(_series, new MonitoringOptions
                                                        {
                                                            IgnoreEpisodesWithFiles = true,
                                                            IgnoreEpisodesWithoutFiles = false

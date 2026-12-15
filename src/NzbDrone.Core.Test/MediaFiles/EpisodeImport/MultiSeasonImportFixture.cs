@@ -81,7 +81,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
                   .Returns<int, int, int>((_, s, e) => _episodes.SingleOrDefault(x => x.SeasonNumber == s && x.EpisodeNumber == e));
 
             Mocker.GetMock<IContentService>()
-                  .Setup(s => s.GetEpisodesBySeason(1, It.IsAny<int>()))
+                  .Setup(s => s.GetContentsByPort(1, It.IsAny<int>()))
                   .Returns<int, int>((_, s) => _episodes.Where(x => x.SeasonNumber == s).ToList());
 
             Mocker.GetMock<IContentService>()

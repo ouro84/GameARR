@@ -112,7 +112,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
                   .Returns(EpisodeTitleRequiredType.BulkSeasonReleases);
 
             Mocker.GetMock<IContentService>()
-                  .Setup(s => s.GetEpisodesBySeason(It.IsAny<int>(), It.IsAny<int>()))
+                  .Setup(s => s.GetContentsByPort(It.IsAny<int>(), It.IsAny<int>()))
                   .Returns(Builder<Content>.CreateListOfSize(5).BuildList());
 
             Subject.IsSatisfiedBy(_localEpisode, null).Accepted.Should().BeTrue();
@@ -126,7 +126,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
                   .Returns(EpisodeTitleRequiredType.BulkSeasonReleases);
 
             Mocker.GetMock<IContentService>()
-                  .Setup(s => s.GetEpisodesBySeason(It.IsAny<int>(), It.IsAny<int>()))
+                  .Setup(s => s.GetContentsByPort(It.IsAny<int>(), It.IsAny<int>()))
                   .Returns(Builder<Content>.CreateListOfSize(5)
                                            .All()
                                            .With(e => e.AirDateUtc == _localEpisode.Episodes.First().AirDateUtc)
@@ -145,7 +145,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
                   .Returns(EpisodeTitleRequiredType.BulkSeasonReleases);
 
             Mocker.GetMock<IContentService>()
-                  .Setup(s => s.GetEpisodesBySeason(It.IsAny<int>(), It.IsAny<int>()))
+                  .Setup(s => s.GetContentsByPort(It.IsAny<int>(), It.IsAny<int>()))
                   .Returns(Builder<Content>.CreateListOfSize(5)
                                            .All()
                                            .With(e => e.AirDateUtc = _localEpisode.Episodes.First().AirDateUtc)
@@ -164,7 +164,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
                   .Returns(EpisodeTitleRequiredType.BulkSeasonReleases);
 
             Mocker.GetMock<IContentService>()
-                  .Setup(s => s.GetEpisodesBySeason(It.IsAny<int>(), It.IsAny<int>()))
+                  .Setup(s => s.GetContentsByPort(It.IsAny<int>(), It.IsAny<int>()))
                   .Returns(Builder<Content>.CreateListOfSize(5)
                                            .All()
                                            .With(e => e.Title  = "TBA")

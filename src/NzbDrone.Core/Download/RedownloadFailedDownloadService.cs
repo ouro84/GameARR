@@ -63,7 +63,7 @@ namespace NzbDrone.Core.Download
 
             foreach (var season in _episodeService.GetContents(message.EpisodeIds).GroupBy(e => e.SeasonNumber))
             {
-                var episodesInSeason = _episodeService.GetEpisodesBySeason(message.SeriesId, season.Key);
+                var episodesInSeason = _episodeService.GetContentsByPort(message.SeriesId, season.Key);
 
                 if (season.Count() == episodesInSeason.Count)
                 {

@@ -51,7 +51,7 @@ public class SeasonPassController : Controller
                 series.Monitored = false;
             }
 
-            _episodeMonitoredService.SetEpisodeMonitoredStatus(series, resource.MonitoringOptions.ToModel());
+            _episodeMonitoredService.SetContentMonitoredStatus(series, resource.MonitoringOptions.ToModel());
         }
 
         return TypedResults.NoContent();

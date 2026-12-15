@@ -8,7 +8,7 @@ namespace NzbDrone.Core.Tv
 {
     public interface IContentMonitoredService
     {
-        void SetEpisodeMonitoredStatus(Game series, MonitoringOptions monitoringOptions);
+        void SetContentMonitoredStatus(Game series, MonitoringOptions monitoringOptions);
     }
 
     public class ContentMonitoredService : IContentMonitoredService
@@ -24,7 +24,7 @@ namespace NzbDrone.Core.Tv
             _logger = logger;
         }
 
-        public void SetEpisodeMonitoredStatus(Game series, MonitoringOptions monitoringOptions)
+        public void SetContentMonitoredStatus(Game series, MonitoringOptions monitoringOptions)
         {
             // Update the series without changing the episodes
             if (monitoringOptions == null)
@@ -36,7 +36,7 @@ namespace NzbDrone.Core.Tv
             // Fallback for v2 endpoints
             if (monitoringOptions.Monitor == MonitorTypes.Unknown)
             {
-                LegacySetEpisodeMonitoredStatus(series, monitoringOptions);
+                LegacySetContentMonitoredStatus(series, monitoringOptions);
                 return;
             }
 
@@ -90,7 +90,7 @@ namespace NzbDrone.Core.Tv
             _seriesService.UpdateGame(series, false);
         }
 
-        private void LegacySetEpisodeMonitoredStatus(Game series, MonitoringOptions monitoringOptions)
+        private void LegacySetContentMonitoredStatus(Game series, MonitoringOptions monitoringOptions)
         {
             _logger.Debug("[{0}] Setting episode monitored status.", series.Title);
 
@@ -99,23 +99,23 @@ namespace NzbDrone.Core.Tv
             if (monitoringOptions.IgnoreEpisodesWithFiles)
             {
                 _logger.Debug("Unmonitoring Episodes with Files");
-                ToggleEpisodesMonitoredState(episodes.Where(e => e.HasFile), false);
+                ToggleContentsMonitoredState(episodes.Where(e => e.HasFile), false);
             }
             else
             {
                 _logger.Debug("Monitoring Episodes with Files");
-                ToggleEpisodesMonitoredState(episodes.Where(e => e.HasFile), true);
+                ToggleContentsMonitoredState(episodes.Where(e => e.HasFile), true);
             }
 
             if (monitoringOptions.IgnoreEpisodesWithoutFiles)
             {
                 _logger.Debug("Unmonitoring Episodes without Files");
-                ToggleEpisodesMonitoredState(episodes.Where(e => !e.HasFile && e.AirDateUtc.HasValue && e.AirDateUtc.Value.Before(DateTime.UtcNow)), false);
+                ToggleContentsMonitoredState(episodes.Where(e => !e.HasFile && e.AirDateUtc.HasValue && e.AirDateUtc.Value.Before(DateTime.UtcNow)), false);
             }
             else
             {
                 _logger.Debug("Monitoring Episodes without Files");
-                ToggleEpisodesMonitoredState(episodes.Where(e => !e.HasFile && e.AirDateUtc.HasValue && e.AirDateUtc.Value.Before(DateTime.UtcNow)), true);
+                ToggleContentsMonitoredState(episodes.Where(e => !e.HasFile && e.AirDateUtc.HasValue && e.AirDateUtc.Value.Before(DateTime.UtcNow)), true);
             }
 
             var lastSeason = series.Seasons.Select(s => s.SeasonNumber).MaxOrDefault();
@@ -129,7 +129,7 @@ namespace NzbDrone.Core.Tv
                 if (!season.Monitored)
                 {
                     _logger.Debug("Unmonitoring all episodes in season {0}", season.SeasonNumber);
-                    ToggleEpisodesMonitoredState(episodes.Where(e => e.SeasonNumber == season.SeasonNumber), false);
+                    ToggleContentsMonitoredState(episodes.Where(e => e.SeasonNumber == season.SeasonNumber), false);
                 }
 
                 // If the season is not the latest season and all it's episodes are unmonitored the season will be unmonitored
@@ -149,7 +149,7 @@ namespace NzbDrone.Core.Tv
             _seriesService.UpdateGame(series, false);
         }
 
-        private void ToggleEpisodesMonitoredState(IEnumerable<Content> episodes, bool monitored)
+        private void ToggleContentsMonitoredState(IEnumerable<Content> episodes, bool monitored)
         {
             foreach (var episode in episodes)
             {
@@ -157,10 +157,10 @@ namespace NzbDrone.Core.Tv
             }
         }
 
-        private void ToggleEpisodesMonitoredState(List<Content> episodes, Func<Content, bool> predicate)
+        private void ToggleContentsMonitoredState(List<Content> episodes, Func<Content, bool> predicate)
         {
-            ToggleEpisodesMonitoredState(episodes.Where(predicate), true);
-            ToggleEpisodesMonitoredState(episodes.Where(e => !predicate(e)), false);
+            ToggleContentsMonitoredState(episodes.Where(predicate), true);
+            ToggleContentsMonitoredState(episodes.Where(e => !predicate(e)), false);
         }
     }
 }

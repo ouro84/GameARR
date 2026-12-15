@@ -22,7 +22,7 @@ namespace NzbDrone.Core.Tv
         Content FindContent(int seriesId, string date, int? part);
         List<Content> GetContentByGame(int seriesId);
         List<Content> GetContentsByGames(List<int> seriesIds);
-        List<Content> GetEpisodesBySeason(int seriesId, int seasonNumber);
+        List<Content> GetContentsByPort(int seriesId, int seasonNumber);
         List<Content> ContentsWithFiles(int seriesId);
         PagingSpec<Content> ContentsWithoutFiles(PagingSpec<Content> pagingSpec, bool includeSpecials, HashSet<int> seriesTags = null);
         List<Content> GetContentsByFileId(int episodeFileId);
@@ -35,7 +35,7 @@ namespace NzbDrone.Core.Tv
         void InsertMany(List<Content> episodes);
         void UpdateMany(List<Content> episodes);
         void DeleteMany(List<Content> episodes);
-        void SetEpisodeMonitoredBySeason(int seriesId, int seasonNumber, bool monitored);
+        void SetContentMonitoredByPort(int seriesId, int seasonNumber, bool monitored);
         List<int> SetContentMonitoredByGame(int seriesId, MonitorTypes monitor, int firstSeason, int lastSeason);
     }
 
@@ -95,7 +95,7 @@ namespace NzbDrone.Core.Tv
             return _episodeRepository.GetContentsByGameIds(seriesIds).ToList();
         }
 
-        public List<Content> GetEpisodesBySeason(int seriesId, int seasonNumber)
+        public List<Content> GetContentsByPort(int seriesId, int seasonNumber)
         {
             return _episodeRepository.GetContents(seriesId, seasonNumber);
         }
@@ -179,9 +179,9 @@ namespace NzbDrone.Core.Tv
             _eventAggregator.PublishEvent(new GameContentsMonitoredChangedEvent(seriesIds));
         }
 
-        public void SetEpisodeMonitoredBySeason(int seriesId, int seasonNumber, bool monitored)
+        public void SetContentMonitoredByPort(int seriesId, int seasonNumber, bool monitored)
         {
-            _episodeRepository.SetMonitoredBySeason(seriesId, seasonNumber, monitored);
+            _episodeRepository.SetMonitoredByPort(seriesId, seasonNumber, monitored);
         }
 
         public List<int> SetContentMonitoredByGame(int seriesId, MonitorTypes monitor, int firstSeason, int lastSeason)

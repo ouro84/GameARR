@@ -89,7 +89,7 @@ namespace NzbDrone.Core.IndexerSearch
 
         public async Task<List<DownloadDecision>> SeasonSearch(int seriesId, int seasonNumber, bool missingOnly, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch)
         {
-            var episodes = _episodeService.GetEpisodesBySeason(seriesId, seasonNumber);
+            var episodes = _episodeService.GetContentsByPort(seriesId, seasonNumber);
 
             if (missingOnly)
             {
@@ -241,7 +241,7 @@ namespace NzbDrone.Core.IndexerSearch
                 .ToList();
 
             var seasonEpisodes = episodes.Select(e => e.SeasonNumber).Distinct()
-                .SelectMany(seasonNumber => _episodeService.GetEpisodesBySeason(series.Id, seasonNumber))
+                .SelectMany(seasonNumber => _episodeService.GetContentsByPort(series.Id, seasonNumber))
                 .ToList();
 
             var allEpisodesAiredOrAiringSoon = seasonEpisodes.All(ep => ep.AirDateUtc.HasValue && !ep.AirDateUtc.Value.After(DateTime.UtcNow.AddHours(24)));

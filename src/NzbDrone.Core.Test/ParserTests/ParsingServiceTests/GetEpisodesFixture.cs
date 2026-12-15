@@ -331,13 +331,13 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             GivenFullSeason();
 
             Mocker.GetMock<IContentService>()
-                .Setup(s => s.GetEpisodesBySeason(_series.Id, _parsedEpisodeInfo.SeasonNumbers.First()))
+                .Setup(s => s.GetContentsByPort(_series.Id, _parsedEpisodeInfo.SeasonNumbers.First()))
                 .Returns(_episodes);
 
             Subject.GetEpisodes(_parsedEpisodeInfo, _series, true, null);
 
             Mocker.GetMock<IContentService>()
-                .Verify(v => v.GetEpisodesBySeason(It.IsAny<int>(), It.IsAny<int>()), Times.Once);
+                .Verify(v => v.GetContentsByPort(It.IsAny<int>(), It.IsAny<int>()), Times.Once);
         }
 
         [Test]
@@ -356,7 +356,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
                 .Verify(v => v.GetContentByGame(_series.Id), Times.Once);
 
             Mocker.GetMock<IContentService>()
-                .Verify(v => v.GetEpisodesBySeason(It.IsAny<int>(), It.IsAny<int>()), Times.Never);
+                .Verify(v => v.GetContentsByPort(It.IsAny<int>(), It.IsAny<int>()), Times.Never);
         }
 
         [Test]

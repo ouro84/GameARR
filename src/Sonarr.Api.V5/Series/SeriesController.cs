@@ -190,7 +190,7 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
     [Produces("application/json")]
     public Results<Created<SeriesResource>, NotFound> AddSeries([FromBody] SeriesResource seriesResource)
     {
-        var series = _addSeriesService.AddSeries(seriesResource.ToModel());
+        var series = _addSeriesService.AddGame(seriesResource.ToModel());
 
         return TypedCreated(series.Id);
     }

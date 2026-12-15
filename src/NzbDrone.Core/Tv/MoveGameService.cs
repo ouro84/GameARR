@@ -36,7 +36,7 @@ namespace NzbDrone.Core.Tv
             _logger = logger;
         }
 
-        private void MoveSingleSeries(Game series, string sourcePath, string destinationPath, int? index = null, int? total = null)
+        private void MoveSingleGame(Game series, string sourcePath, string destinationPath, int? index = null, int? total = null)
         {
             if (!sourcePath.IsPathValid(PathValidationType.CurrentOs))
             {
@@ -115,7 +115,7 @@ namespace NzbDrone.Core.Tv
         public void Execute(MoveSeriesCommand message)
         {
             var series = _seriesService.GetGame(message.SeriesId);
-            MoveSingleSeries(series, message.SourcePath, message.DestinationPath);
+            MoveSingleGame(series, message.SourcePath, message.DestinationPath);
         }
 
         public void Execute(BulkMoveSeriesCommand message)
@@ -131,7 +131,7 @@ namespace NzbDrone.Core.Tv
                 var series = _seriesService.GetGame(s.SeriesId);
                 var destinationPath = Path.Combine(destinationRootFolder, _filenameBuilder.GetSeriesFolder(series));
 
-                MoveSingleSeries(series, s.SourcePath, destinationPath, index, seriesToMove.Count);
+                MoveSingleGame(series, s.SourcePath, destinationPath, index, seriesToMove.Count);
             }
 
             _logger.ProgressInfo("Finished moving {0} series to '{1}'", seriesToMove.Count, destinationRootFolder);

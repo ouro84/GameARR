@@ -10,7 +10,7 @@ namespace NzbDrone.Core.Tv
 {
     public interface IRefreshContentService
     {
-        void RefreshEpisodeInfo(Game series, IEnumerable<Content> remoteEpisodes);
+        void RefreshContentInfo(Game series, IEnumerable<Content> remoteEpisodes);
     }
 
     public class RefreshContentService : IRefreshContentService
@@ -26,7 +26,7 @@ namespace NzbDrone.Core.Tv
             _logger = logger;
         }
 
-        public void RefreshEpisodeInfo(Game series, IEnumerable<Content> remoteEpisodes)
+        public void RefreshContentInfo(Game series, IEnumerable<Content> remoteEpisodes)
         {
             _logger.Info("Starting episode info refresh for: {0}", series);
             var successCount = 0;
@@ -45,7 +45,7 @@ namespace NzbDrone.Core.Tv
                 dupeFreeRemoteEpisodes = MapAbsoluteEpisodeNumbers(dupeFreeRemoteEpisodes);
             }
 
-            var orderedEpisodes = OrderEpisodes(series, dupeFreeRemoteEpisodes).ToList();
+            var orderedEpisodes = OrderContents(series, dupeFreeRemoteEpisodes).ToList();
             var episodesPerSeason = orderedEpisodes.GroupBy(s => s.SeasonNumber).ToDictionary(g => g.Key, g => g.Count());
             var latestSeason = seasons.MaxBy(s => s.SeasonNumber);
 
@@ -115,7 +115,7 @@ namespace NzbDrone.Core.Tv
                 }
             }
 
-            UnmonitorReaddedEpisodes(series, newList, hasExisting);
+            UnmonitorReaddedContents(series, newList, hasExisting);
 
             var allEpisodes = new List<Content>();
             allEpisodes.AddRange(newList);
@@ -154,7 +154,7 @@ namespace NzbDrone.Core.Tv
             return season == null || season.Monitored;
         }
 
-        private void UnmonitorReaddedEpisodes(Game series, List<Content> episodes, bool hasExisting)
+        private void UnmonitorReaddedContents(Game series, List<Content> episodes, bool hasExisting)
         {
             if (series.AddOptions != null)
             {
@@ -235,7 +235,7 @@ namespace NzbDrone.Core.Tv
                                  .ToList();
         }
 
-        private IEnumerable<Content> OrderEpisodes(Game series, List<Content> episodes)
+        private IEnumerable<Content> OrderContents(Game series, List<Content> episodes)
         {
             if (series.SeriesType == SeriesTypes.Anime)
             {

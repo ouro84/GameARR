@@ -9,7 +9,7 @@ namespace NzbDrone.Core.Tv
 {
     public interface IContentCutoffService
     {
-        PagingSpec<Content> EpisodesWhereCutoffUnmet(PagingSpec<Content> pagingSpec, HashSet<int> seriesTags = null, List<int> quality = null);
+        PagingSpec<Content> ContentsWhereCutoffUnmet(PagingSpec<Content> pagingSpec, HashSet<int> seriesTags = null, List<int> quality = null);
     }
 
     public class ContentCutoffService : IContentCutoffService
@@ -23,7 +23,7 @@ namespace NzbDrone.Core.Tv
             _qualityProfileService = qualityProfileService;
         }
 
-        public PagingSpec<Content> EpisodesWhereCutoffUnmet(PagingSpec<Content> pagingSpec, HashSet<int> seriesTags = null, List<int> quality = null)
+        public PagingSpec<Content> ContentsWhereCutoffUnmet(PagingSpec<Content> pagingSpec, HashSet<int> seriesTags = null, List<int> quality = null)
         {
             var qualitiesBelowCutoff = new List<QualitiesBelowCutoff>();
             var profiles = _qualityProfileService.All();

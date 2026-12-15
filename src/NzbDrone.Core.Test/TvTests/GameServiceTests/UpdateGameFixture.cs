@@ -58,7 +58,7 @@ namespace NzbDrone.Core.Test.TvTests.GameServiceTests
             Subject.UpdateGame(_fakeSeries);
 
             Mocker.GetMock<IContentService>()
-                  .Verify(v => v.SetEpisodeMonitoredBySeason(_fakeSeries.Id, It.IsAny<int>(), It.IsAny<bool>()), Times.Never());
+                  .Verify(v => v.SetContentMonitoredByPort(_fakeSeries.Id, It.IsAny<int>(), It.IsAny<bool>()), Times.Never());
         }
 
         [Test]
@@ -73,10 +73,10 @@ namespace NzbDrone.Core.Test.TvTests.GameServiceTests
             Subject.UpdateGame(_fakeSeries);
 
             Mocker.GetMock<IContentService>()
-                  .Verify(v => v.SetEpisodeMonitoredBySeason(_fakeSeries.Id, seasonNumber, monitored), Times.Once());
+                  .Verify(v => v.SetContentMonitoredByPort(_fakeSeries.Id, seasonNumber, monitored), Times.Once());
 
             Mocker.GetMock<IContentService>()
-                  .Verify(v => v.SetEpisodeMonitoredBySeason(_fakeSeries.Id, It.IsAny<int>(), It.IsAny<bool>()), Times.Once());
+                  .Verify(v => v.SetContentMonitoredByPort(_fakeSeries.Id, It.IsAny<int>(), It.IsAny<bool>()), Times.Once());
         }
 
         [Test]

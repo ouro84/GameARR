@@ -32,7 +32,7 @@ namespace NzbDrone.Core.Test.Download
                   .Returns<IEnumerable<int>>(ids => _episodes.Where(e => ids.Contains(e.Id)).ToList());
 
             Mocker.GetMock<IContentService>()
-                  .Setup(s => s.GetEpisodesBySeason(1, It.IsAny<int>()))
+                  .Setup(s => s.GetContentsByPort(1, It.IsAny<int>()))
                   .Returns<int, int>((_, seasonNumber) => _episodes.Where(e => e.SeasonNumber == seasonNumber).ToList());
         }
 

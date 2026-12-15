@@ -35,7 +35,7 @@ public class EpisodeController : EpisodeControllerWithSignalR
         {
             if (seasonNumber.HasValue)
             {
-                return TypedResults.Ok(MapToResource(_episodeService.GetEpisodesBySeason(seriesId.Value, seasonNumber.Value), includeSeries, includeEpisodeFile, includeImages));
+                return TypedResults.Ok(MapToResource(_episodeService.GetContentsByPort(seriesId.Value, seasonNumber.Value), includeSeries, includeEpisodeFile, includeImages));
             }
 
             return TypedResults.Ok(MapToResource(_episodeService.GetContentByGame(seriesId.Value), includeSeries, includeEpisodeFile, includeImages));

@@ -217,7 +217,7 @@ namespace NzbDrone.Core.IndexerSearch
                 pagingSpec.FilterExpressions.Add(e => message.SeriesType.Contains(e.Series.SeriesType));
             }
 
-            var episodes = _episodeCutoffService.EpisodesWhereCutoffUnmet(pagingSpec, message.SeriesTags, message.Quality).Records.ToList();
+            var episodes = _episodeCutoffService.ContentsWhereCutoffUnmet(pagingSpec, message.SeriesTags, message.Quality).Records.ToList();
             var queue = GetQueuedEpisodeIds();
             var cutoffUnmet = episodes.Where(e => !queue.Contains(e.Id)).ToList();
 

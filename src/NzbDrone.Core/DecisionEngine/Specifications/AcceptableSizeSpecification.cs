@@ -44,7 +44,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
             if (seriesRuntime == 0)
             {
                 var firstSeasonNumber = subject.Series.Seasons.Where(s => s.SeasonNumber > 0).Min(s => s.SeasonNumber);
-                var pilotEpisode = _episodeService.GetEpisodesBySeason(subject.Series.Id, firstSeasonNumber).First();
+                var pilotEpisode = _episodeService.GetContentsByPort(subject.Series.Id, firstSeasonNumber).First();
 
                 if (subject.Episodes.First().SeasonNumber == pilotEpisode.SeasonNumber)
                 {

@@ -330,7 +330,7 @@ namespace NzbDrone.Core.Parser
 
         private List<Content> GetSeasonEpisodes(Game series, int seasonNumber)
         {
-            return _episodeService.GetEpisodesBySeason(series.Id, seasonNumber);
+            return _episodeService.GetContentsByPort(series.Id, seasonNumber);
         }
 
         private List<Content> GetMultiSeasonEpisodes(ParsedEpisodeInfo parsedEpisodeInfo, Game series)
