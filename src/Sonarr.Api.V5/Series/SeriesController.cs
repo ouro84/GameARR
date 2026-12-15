@@ -4,7 +4,6 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.TPL;
-using NzbDrone.Core.DataAugmentation.Scene;
 using NzbDrone.Core.Datastore;
 using NzbDrone.Core.Datastore.Events;
 using NzbDrone.Core.MediaCover;
@@ -40,7 +39,6 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
     private readonly ISeriesService _seriesService;
     private readonly IAddSeriesService _addSeriesService;
     private readonly ISeriesStatisticsService _seriesStatisticsService;
-    private readonly ISceneMappingService _sceneMappingService;
     private readonly ISeriesTranslationService _seriesTranslationService;
     private readonly IMapCoversToLocal _coverMapper;
     private readonly IRootFolderService _rootFolderService;
@@ -51,7 +49,6 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
                         ISeriesService seriesService,
                         IAddSeriesService addSeriesService,
                         ISeriesStatisticsService seriesStatisticsService,
-                        ISceneMappingService sceneMappingService,
                         ISeriesTranslationService seriesTranslationService,
                         IMapCoversToLocal coverMapper,
                         IRootFolderService rootFolderService,
@@ -70,7 +67,6 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
         _seriesService = seriesService;
         _addSeriesService = addSeriesService;
         _seriesStatisticsService = seriesStatisticsService;
-        _sceneMappingService = sceneMappingService;
         _seriesTranslationService = seriesTranslationService;
 
         _coverMapper = coverMapper;
@@ -135,7 +131,6 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
 
         MapCoversToLocal(seriesResources.ToArray());
         LinkSeriesStatistics(seriesResources, seriesStats.ToDictionary(x => x.SeriesId));
-        PopulateAlternateTitles(seriesResources);
         PopulateTranslations(seriesResources);
         seriesResources.ForEach(LinkRootFolderPath);
 
@@ -259,7 +254,6 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
         var resource = series.ToResource(includeSeasonImages);
         MapCoversToLocal(resource);
         FetchAndLinkSeriesStatistics(resource);
-        PopulateAlternateTitles(resource);
         PopulateTranslations(resource);
         LinkRootFolderPath(resource);
 
@@ -332,26 +326,6 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
     private void PopulateTranslations(SeriesResource resource)
     {
         resource.Translations = _seriesTranslationService.GetTranslations(resource.Id).ToResource();
-    }
-
-    private void PopulateAlternateTitles(List<SeriesResource> resources)
-    {
-        foreach (var resource in resources)
-        {
-            PopulateAlternateTitles(resource);
-        }
-    }
-
-    private void PopulateAlternateTitles(SeriesResource resource)
-    {
-        var mappings = _sceneMappingService.FindByTvdbId(resource.TvdbId);
-
-        if (mappings == null)
-        {
-            return;
-        }
-
-        resource.AlternateTitles = mappings.ConvertAll(AlternateTitleResourceMapper.ToResource);
     }
 
     private void LinkRootFolderPath(SeriesResource resource)

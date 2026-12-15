@@ -102,7 +102,6 @@ function MissingRow({
                 episodeNumber={episodeNumber}
                 absoluteEpisodeNumber={absoluteEpisodeNumber}
                 seriesType={series.seriesType}
-                alternateTitles={series.alternateTitles}
                 sceneSeasonNumber={sceneSeasonNumber}
                 sceneEpisodeNumber={sceneEpisodeNumber}
                 sceneAbsoluteEpisodeNumber={sceneAbsoluteEpisodeNumber}

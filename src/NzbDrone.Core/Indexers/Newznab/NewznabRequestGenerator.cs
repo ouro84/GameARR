@@ -5,7 +5,6 @@ using NLog;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Http;
 using NzbDrone.Common.Instrumentation;
-using NzbDrone.Core.DataAugmentation.Scene;
 using NzbDrone.Core.IndexerSearch.Definitions;
 using NzbDrone.Core.ThingiProvider;
 using NzbDrone.Core.Tv;
@@ -231,31 +230,17 @@ namespace NzbDrone.Core.Indexers.Newznab
 
             var categories = GetSearchCategories(searchCriteria);
 
-            if (searchCriteria.SearchMode.HasFlag(SearchMode.SearchID) || searchCriteria.SearchMode == SearchMode.Default)
-            {
-                AddTvIdPageableRequests(pageableRequests,
-                    categories,
-                    searchCriteria,
-                    $"&season={NewznabifySeasonNumber(searchCriteria.SeasonNumber)}&ep={searchCriteria.EpisodeNumber}");
-            }
-
-            if (searchCriteria.SearchMode.HasFlag(SearchMode.SearchTitle))
-            {
-                AddTitlePageableRequests(pageableRequests,
-                    categories,
-                    searchCriteria,
-                    $"&season={NewznabifySeasonNumber(searchCriteria.SeasonNumber)}&ep={searchCriteria.EpisodeNumber}");
-            }
+            AddTvIdPageableRequests(pageableRequests,
+                categories,
+                searchCriteria,
+                $"&season={NewznabifySeasonNumber(searchCriteria.SeasonNumber)}&ep={searchCriteria.EpisodeNumber}");
 
             pageableRequests.AddTier();
 
-            if (searchCriteria.SearchMode == SearchMode.Default)
-            {
-                AddTitlePageableRequests(pageableRequests,
-                    categories,
-                    searchCriteria,
-                    $"&season={NewznabifySeasonNumber(searchCriteria.SeasonNumber)}&ep={searchCriteria.EpisodeNumber}");
-            }
+            AddTitlePageableRequests(pageableRequests,
+                categories,
+                searchCriteria,
+                $"&season={NewznabifySeasonNumber(searchCriteria.SeasonNumber)}&ep={searchCriteria.EpisodeNumber}");
 
             return pageableRequests;
         }
@@ -278,31 +263,17 @@ namespace NzbDrone.Core.Indexers.Newznab
                 return pageableRequests;
             }
 
-            if (searchCriteria.SearchMode.HasFlag(SearchMode.SearchID) || searchCriteria.SearchMode == SearchMode.Default)
-            {
-                AddTvIdPageableRequests(pageableRequests,
-                    Settings.Categories,
-                    searchCriteria,
-                    $"&season={NewznabifySeasonNumber(searchCriteria.SeasonNumber)}");
-            }
-
-            if (searchCriteria.SearchMode.HasFlag(SearchMode.SearchTitle))
-            {
-                AddTitlePageableRequests(pageableRequests,
-                    Settings.Categories,
-                    searchCriteria,
-                    $"&season={NewznabifySeasonNumber(searchCriteria.SeasonNumber)}");
-            }
+            AddTvIdPageableRequests(pageableRequests,
+                Settings.Categories,
+                searchCriteria,
+                $"&season={NewznabifySeasonNumber(searchCriteria.SeasonNumber)}");
 
             pageableRequests.AddTier();
 
-            if (searchCriteria.SearchMode == SearchMode.Default)
-            {
-                AddTitlePageableRequests(pageableRequests,
-                    Settings.Categories,
-                    searchCriteria,
-                    $"&season={NewznabifySeasonNumber(searchCriteria.SeasonNumber)}");
-            }
+            AddTitlePageableRequests(pageableRequests,
+                Settings.Categories,
+                searchCriteria,
+                $"&season={NewznabifySeasonNumber(searchCriteria.SeasonNumber)}");
 
             return pageableRequests;
         }
@@ -325,31 +296,17 @@ namespace NzbDrone.Core.Indexers.Newznab
                 return pageableRequests;
             }
 
-            if (searchCriteria.SearchMode.HasFlag(SearchMode.SearchID) || searchCriteria.SearchMode == SearchMode.Default)
-            {
-                AddTvIdPageableRequests(pageableRequests,
-                    Settings.Categories,
-                    searchCriteria,
-                    $"&season={searchCriteria.AirDate:yyyy}&ep={searchCriteria.AirDate:MM}/{searchCriteria.AirDate:dd}");
-            }
-
-            if (searchCriteria.SearchMode.HasFlag(SearchMode.SearchTitle))
-            {
-                AddTitlePageableRequests(pageableRequests,
-                    Settings.Categories,
-                    searchCriteria,
-                    $"&season={searchCriteria.AirDate:yyyy}&ep={searchCriteria.AirDate:MM}/{searchCriteria.AirDate:dd}");
-            }
+            AddTvIdPageableRequests(pageableRequests,
+                Settings.Categories,
+                searchCriteria,
+                $"&season={searchCriteria.AirDate:yyyy}&ep={searchCriteria.AirDate:MM}/{searchCriteria.AirDate:dd}");
 
             pageableRequests.AddTier();
 
-            if (searchCriteria.SearchMode == SearchMode.Default)
-            {
-                AddTitlePageableRequests(pageableRequests,
-                    Settings.Categories,
-                    searchCriteria,
-                    $"&season={searchCriteria.AirDate:yyyy}&ep={searchCriteria.AirDate:MM}/{searchCriteria.AirDate:dd}");
-            }
+            AddTitlePageableRequests(pageableRequests,
+                Settings.Categories,
+                searchCriteria,
+                $"&season={searchCriteria.AirDate:yyyy}&ep={searchCriteria.AirDate:MM}/{searchCriteria.AirDate:dd}");
 
             return pageableRequests;
         }
@@ -372,31 +329,17 @@ namespace NzbDrone.Core.Indexers.Newznab
                 return pageableRequests;
             }
 
-            if (searchCriteria.SearchMode.HasFlag(SearchMode.SearchID) || searchCriteria.SearchMode == SearchMode.Default)
-            {
-                AddTvIdPageableRequests(pageableRequests,
-                    Settings.Categories,
-                    searchCriteria,
-                    $"&season={searchCriteria.Year}");
-            }
-
-            if (searchCriteria.SearchMode.HasFlag(SearchMode.SearchTitle))
-            {
-                AddTitlePageableRequests(pageableRequests,
-                    Settings.Categories,
-                    searchCriteria,
-                    $"&season={searchCriteria.Year}");
-            }
+            AddTvIdPageableRequests(pageableRequests,
+                Settings.Categories,
+                searchCriteria,
+                $"&season={searchCriteria.Year}");
 
             pageableRequests.AddTier();
 
-            if (searchCriteria.SearchMode == SearchMode.Default)
-            {
-                AddTitlePageableRequests(pageableRequests,
-                    Settings.Categories,
-                    searchCriteria,
-                    $"&season={searchCriteria.Year}");
-            }
+            AddTitlePageableRequests(pageableRequests,
+                Settings.Categories,
+                searchCriteria,
+                $"&season={searchCriteria.Year}");
 
             return pageableRequests;
         }
@@ -456,7 +399,6 @@ namespace NzbDrone.Core.Indexers.Newznab
             }
 
             var queryTitles = TextSearchEngine == "raw" ? searchCriteria.AllSceneTitles : searchCriteria.CleanSceneTitles;
-            var seasonQueryTitles = TextSearchEngine == "raw" ? searchCriteria.AllSeasonSceneTitles : searchCriteria.CleanSeasonSceneTitles;
 
             if (Settings.AnimeStandardFormatSearch)
             {
@@ -468,15 +410,7 @@ namespace NzbDrone.Core.Indexers.Newznab
 
             foreach (var queryTitle in queryTitles)
             {
-                if (seasonQueryTitles.Contains(queryTitle, StringComparer.InvariantCultureIgnoreCase))
-                {
-                    // A season title alias already identifies the season, no need to add a season number.
-                    pageableRequests.Add(GetPagedRequests(MaxPages,
-                        Settings.AnimeCategories,
-                        "search",
-                        $"&q={NewsnabifyTitle(queryTitle)}"));
-                }
-                else if (Settings.AnimeStandardFormatSearch)
+                if (Settings.AnimeStandardFormatSearch)
                 {
                     pageableRequests.Add(GetPagedRequests(MaxPages,
                         Settings.AnimeCategories,

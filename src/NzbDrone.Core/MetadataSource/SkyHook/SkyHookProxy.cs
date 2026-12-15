@@ -8,7 +8,6 @@ using NzbDrone.Common.Cloud;
 using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Http;
-using NzbDrone.Core.DataAugmentation.DailySeries;
 using NzbDrone.Core.Exceptions;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaCover;
@@ -23,19 +22,16 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
         private readonly IHttpClient _httpClient;
         private readonly Logger _logger;
         private readonly ISeriesService _seriesService;
-        private readonly IDailySeriesService _dailySeriesService;
         private readonly IHttpRequestBuilderFactory _requestBuilder;
 
         public SkyHookProxy(IHttpClient httpClient,
                             ISonarrCloudRequestBuilder requestBuilder,
                             ISeriesService seriesService,
-                            IDailySeriesService dailySeriesService,
                             Logger logger)
         {
             _httpClient = httpClient;
             _logger = logger;
             _seriesService = seriesService;
-            _dailySeriesService = dailySeriesService;
             _requestBuilder = requestBuilder.SkyHookTvdb;
         }
 
@@ -258,11 +254,6 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
             if (show.ContentRating.IsNotNullOrWhiteSpace())
             {
                 series.Certification = show.ContentRating.ToUpper();
-            }
-
-            if (_dailySeriesService.IsDailySeries(series.TvdbId))
-            {
-                series.SeriesType = SeriesTypes.Daily;
             }
 
             series.Actors = show.Actors.Select(MapActors).ToList();

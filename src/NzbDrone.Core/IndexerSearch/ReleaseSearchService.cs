@@ -6,12 +6,10 @@ using System.Threading.Tasks;
 using NLog;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Instrumentation.Extensions;
-using NzbDrone.Core.DataAugmentation.Scene;
 using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.Exceptions;
 using NzbDrone.Core.Indexers;
 using NzbDrone.Core.IndexerSearch.Definitions;
-using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Tv;
 
@@ -28,21 +26,18 @@ namespace NzbDrone.Core.IndexerSearch
     public class ReleaseSearchService : ISearchForReleases
     {
         private readonly IIndexerFactory _indexerFactory;
-        private readonly ISceneMappingService _sceneMapping;
         private readonly ISeriesService _seriesService;
         private readonly IEpisodeService _episodeService;
         private readonly IMakeDownloadDecision _makeDownloadDecision;
         private readonly Logger _logger;
 
         public ReleaseSearchService(IIndexerFactory indexerFactory,
-                                ISceneMappingService sceneMapping,
                                 ISeriesService seriesService,
                                 IEpisodeService episodeService,
                                 IMakeDownloadDecision makeDownloadDecision,
                                 Logger logger)
         {
             _indexerFactory = indexerFactory;
-            _sceneMapping = sceneMapping;
             _seriesService = seriesService;
             _episodeService = episodeService;
             _makeDownloadDecision = makeDownloadDecision;
@@ -125,32 +120,33 @@ namespace NzbDrone.Core.IndexerSearch
                 return await SearchDailySeason(series, episodes, monitoredOnly, userInvokedSearch, interactiveSearch);
             }
 
-            var mappings = GetSceneSeasonMappings(series, episodes);
-
             var downloadDecisions = new List<DownloadDecision>();
 
-            foreach (var mapping in mappings)
+            // Group the episodes by scene season number, in 99% of cases this will result in 1 group
+            foreach (var episodesInSeason in GroupBySeasonNumber(episodes))
             {
-                if (mapping.SeasonNumber == 0)
+                var searchSeasonNumber = GetSeasonNumber(episodesInSeason.First());
+
+                if (searchSeasonNumber == 0)
                 {
                     // search for special episodes in season 0
-                    downloadDecisions.AddRange(await SearchSpecial(series, mapping.Episodes, monitoredOnly, userInvokedSearch, interactiveSearch));
+                    downloadDecisions.AddRange(await SearchSpecial(series, episodesInSeason, monitoredOnly, userInvokedSearch, interactiveSearch));
                     continue;
                 }
 
-                if (mapping.Episodes.Count == 1)
+                if (episodesInSeason.Count == 1)
                 {
-                    var searchSpec = Get<SingleEpisodeSearchCriteria>(series, mapping, monitoredOnly, userInvokedSearch, interactiveSearch);
-                    searchSpec.SeasonNumber = mapping.SeasonNumber;
-                    searchSpec.EpisodeNumber = mapping.EpisodeMapping.EpisodeNumber;
+                    var searchSpec = Get<SingleEpisodeSearchCriteria>(series, episodesInSeason, monitoredOnly, userInvokedSearch, interactiveSearch);
+                    searchSpec.SeasonNumber = searchSeasonNumber;
+                    searchSpec.EpisodeNumber = episodesInSeason[0].SceneEpisodeNumber ?? episodesInSeason[0].EpisodeNumber;
 
                     var decisions = await Dispatch(indexer => indexer.Fetch(searchSpec), searchSpec);
                     downloadDecisions.AddRange(decisions);
                 }
                 else
                 {
-                    var searchSpec = Get<SeasonSearchCriteria>(series, mapping, monitoredOnly, userInvokedSearch, interactiveSearch);
-                    searchSpec.SeasonNumber = mapping.SeasonNumber;
+                    var searchSpec = Get<SeasonSearchCriteria>(series, episodesInSeason, monitoredOnly, userInvokedSearch, interactiveSearch);
+                    searchSpec.SeasonNumber = searchSeasonNumber;
 
                     var decisions = await Dispatch(indexer => indexer.Fetch(searchSpec), searchSpec);
                     downloadDecisions.AddRange(decisions);
@@ -160,193 +156,25 @@ namespace NzbDrone.Core.IndexerSearch
             return DeDupeDecisions(downloadDecisions);
         }
 
-        private List<SceneSeasonMapping> GetSceneSeasonMappings(Series series, List<Episode> episodes)
+        private static List<List<Episode>> GroupBySeasonNumber(List<Episode> episodes)
         {
-            var dict = new Dictionary<SceneSeasonMapping, SceneSeasonMapping>();
-
-            var sceneMappings = _sceneMapping.FindByTvdbId(series.TvdbId);
-
-            // Group the episode by SceneSeasonNumber/SeasonNumber, in 99% of cases this will result in 1 groupedEpisode
-            var groupedEpisodes = episodes.ToLookup(v => ((v.SceneSeasonNumber ?? v.SeasonNumber) * 100000) + v.SeasonNumber);
-
-            foreach (var groupedEpisode in groupedEpisodes)
-            {
-                var episodeMappings = GetSceneEpisodeMappings(series, groupedEpisode.First(), sceneMappings);
-
-                foreach (var episodeMapping in episodeMappings)
-                {
-                    var seasonMapping = new SceneSeasonMapping
-                    {
-                        Episodes = groupedEpisode.ToList(),
-                        EpisodeMapping = episodeMapping,
-                        SceneTitles = episodeMapping.SceneTitles,
-                        SeasonSceneTitles = episodeMapping.SeasonSceneTitles,
-                        SearchMode = episodeMapping.SearchMode,
-                        SeasonNumber = episodeMapping.SeasonNumber
-                    };
-
-                    if (dict.TryGetValue(seasonMapping, out var existing))
-                    {
-                        existing.Episodes.AddRange(seasonMapping.Episodes);
-                        existing.SceneTitles.AddRange(seasonMapping.SceneTitles);
-                        existing.SeasonSceneTitles.AddRange(seasonMapping.SeasonSceneTitles);
-                    }
-                    else
-                    {
-                        dict[seasonMapping] = seasonMapping;
-                    }
-                }
-            }
-
-            foreach (var item in dict)
-            {
-                item.Value.Episodes = item.Value.Episodes.Distinct().ToList();
-                item.Value.SceneTitles = item.Value.SceneTitles.Distinct(StringComparer.InvariantCultureIgnoreCase).ToList();
-                item.Value.SeasonSceneTitles = item.Value.SeasonSceneTitles.Distinct(StringComparer.InvariantCultureIgnoreCase).ToList();
-            }
-
-            return dict.Values.ToList();
+            return episodes.GroupBy(GetSeasonNumber)
+                           .Select(g => g.Distinct().ToList())
+                           .ToList();
         }
 
-        private List<SceneEpisodeMapping> GetSceneEpisodeMappings(Series series, Episode episode)
+        private static int GetSeasonNumber(Episode episode)
         {
-            var dict = new Dictionary<SceneEpisodeMapping, SceneEpisodeMapping>();
-
-            var sceneMappings = _sceneMapping.FindByTvdbId(series.TvdbId);
-
-            var episodeMappings = GetSceneEpisodeMappings(series, episode, sceneMappings);
-
-            foreach (var episodeMapping in episodeMappings)
-            {
-                if (dict.TryGetValue(episodeMapping, out var existing))
-                {
-                    existing.SceneTitles.AddRange(episodeMapping.SceneTitles);
-                    existing.SeasonSceneTitles.AddRange(episodeMapping.SeasonSceneTitles);
-                }
-                else
-                {
-                    dict[episodeMapping] = episodeMapping;
-                }
-            }
-
-            foreach (var item in dict)
-            {
-                item.Value.SceneTitles = item.Value.SceneTitles.Distinct(StringComparer.InvariantCultureIgnoreCase).ToList();
-                item.Value.SeasonSceneTitles = item.Value.SeasonSceneTitles.Distinct(StringComparer.InvariantCultureIgnoreCase).ToList();
-            }
-
-            return dict.Values.ToList();
-        }
-
-        private IEnumerable<SceneEpisodeMapping> GetSceneEpisodeMappings(Series series, Episode episode, List<SceneMapping> sceneMappings)
-        {
-            var includeGlobal = true;
-
-            foreach (var sceneMapping in sceneMappings)
-            {
-                // There are two kinds of mappings:
-                // - Mapped on Release Season Number with sceneMapping.SceneSeasonNumber specified and optionally sceneMapping.SeasonNumber. This translates via episode.SceneSeasonNumber/SeasonNumber to specific episodes.
-                // - Mapped on Episode Season Number with optionally sceneMapping.SeasonNumber. This translates from episode.SceneSeasonNumber/SeasonNumber to specific releases. (Filter by episode.SeasonNumber or globally)
-
-                var ignoreSceneNumbering = sceneMapping.SceneOrigin == "tvdb" || sceneMapping.SceneOrigin == "unknown:tvdb";
-                var mappingSceneSeasonNumber = sceneMapping.SceneSeasonNumber.NonNegative();
-                var mappingSeasonNumber = sceneMapping.SeasonNumber.NonNegative();
-
-                // Select scene or tvdb on the episode
-                var mappedSeasonNumber = ignoreSceneNumbering ? episode.SeasonNumber : (episode.SceneSeasonNumber ?? episode.SeasonNumber);
-                var releaseSeasonNumber = sceneMapping.SceneSeasonNumber.NonNegative() ?? mappedSeasonNumber;
-
-                if (mappingSceneSeasonNumber.HasValue)
-                {
-                    // Apply the alternative mapping (release to scene/tvdb)
-                    var mappedAltSeasonNumber = sceneMapping.SeasonNumber.NonNegative() ?? sceneMapping.SceneSeasonNumber.NonNegative() ?? mappedSeasonNumber;
-
-                    // Check if the mapping applies to the current season
-                    if (mappedAltSeasonNumber != mappedSeasonNumber)
-                    {
-                        continue;
-                    }
-                }
-                else
-                {
-                    // Check if the mapping applies to the current season
-                    if (mappingSeasonNumber.HasValue && mappingSeasonNumber.Value != episode.SeasonNumber)
-                    {
-                        continue;
-                    }
-                }
-
-                if (sceneMapping.SearchTerm == series.Title && sceneMapping.FilterRegex.IsNullOrWhiteSpace())
-                {
-                    // Disable the implied mapping if we have an explicit mapping by the same name
-                    includeGlobal = false;
-                }
-
-                var isSeasonTitle = mappingSceneSeasonNumber.HasValue && series.CleanTitle != sceneMapping.SearchTerm.CleanSeriesTitle();
-
-                // By default we do a alt title search in case indexers don't have the release properly indexed.  Services can override this behavior.
-                var searchMode = sceneMapping.SearchMode ?? (isSeasonTitle ? SearchMode.SearchTitle : SearchMode.Default);
-
-                var seasonSceneTitles = isSeasonTitle ? new List<string> { sceneMapping.SearchTerm } : new List<string>();
-
-                if (ignoreSceneNumbering)
-                {
-                    yield return new SceneEpisodeMapping
-                    {
-                        Episode = episode,
-                        SearchMode = searchMode,
-                        SceneTitles = new List<string> { sceneMapping.SearchTerm },
-                        SeasonSceneTitles = seasonSceneTitles,
-                        SeasonNumber = releaseSeasonNumber,
-                        EpisodeNumber = episode.EpisodeNumber,
-                        AbsoluteEpisodeNumber = episode.AbsoluteEpisodeNumber
-                    };
-                }
-                else
-                {
-                    yield return new SceneEpisodeMapping
-                    {
-                        Episode = episode,
-                        SearchMode = searchMode,
-                        SceneTitles = new List<string> { sceneMapping.SearchTerm },
-                        SeasonSceneTitles = seasonSceneTitles,
-                        SeasonNumber = releaseSeasonNumber,
-                        EpisodeNumber = episode.SceneEpisodeNumber ?? episode.EpisodeNumber,
-                        AbsoluteEpisodeNumber = episode.SceneAbsoluteEpisodeNumber ?? episode.AbsoluteEpisodeNumber
-                    };
-                }
-            }
-
-            if (includeGlobal)
-            {
-                yield return new SceneEpisodeMapping
-                {
-                    Episode = episode,
-                    SearchMode = SearchMode.Default,
-                    SceneTitles = new List<string> { series.Title },
-                    SeasonSceneTitles = new List<string>(),
-                    SeasonNumber = episode.SceneSeasonNumber ?? episode.SeasonNumber,
-                    EpisodeNumber = episode.SceneEpisodeNumber ?? episode.EpisodeNumber,
-                    AbsoluteEpisodeNumber = episode.SceneSeasonNumber ?? episode.AbsoluteEpisodeNumber
-                };
-            }
+            return episode.SceneSeasonNumber ?? episode.SeasonNumber;
         }
 
         private async Task<List<DownloadDecision>> SearchSingle(Series series, Episode episode, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch)
         {
-            var mappings = GetSceneEpisodeMappings(series, episode);
+            var searchSpec = Get<SingleEpisodeSearchCriteria>(series, new List<Episode> { episode }, monitoredOnly, userInvokedSearch, interactiveSearch);
+            searchSpec.SeasonNumber = GetSeasonNumber(episode);
+            searchSpec.EpisodeNumber = episode.SceneEpisodeNumber ?? episode.EpisodeNumber;
 
-            var downloadDecisions = new List<DownloadDecision>();
-
-            foreach (var mapping in mappings)
-            {
-                var searchSpec = Get<SingleEpisodeSearchCriteria>(series, mapping, monitoredOnly, userInvokedSearch, interactiveSearch);
-                searchSpec.SeasonNumber = mapping.SeasonNumber;
-                searchSpec.EpisodeNumber = mapping.EpisodeNumber;
-
-                var decisions = await Dispatch(indexer => indexer.Fetch(searchSpec), searchSpec);
-                downloadDecisions.AddRange(decisions);
-            }
+            var downloadDecisions = await Dispatch(indexer => indexer.Fetch(searchSpec), searchSpec);
 
             return DeDupeDecisions(downloadDecisions);
         }
@@ -424,29 +252,10 @@ namespace NzbDrone.Core.IndexerSearch
 
             var allEpisodesAiredOrAiringSoon = seasonEpisodes.All(ep => ep.AirDateUtc.HasValue && !ep.AirDateUtc.Value.After(DateTime.UtcNow.AddHours(24)));
 
-            var seasonMappings = GetSceneSeasonMappings(series, episodesToSearch);
-
-            var seasonsToSearch = seasonMappings
-                .GroupBy(ep => ep.SeasonNumber)
-                .Select(epList => epList.First())
-                .ToList();
-
-            foreach (var season in seasonsToSearch)
+            foreach (var episodesInSeason in GroupBySeasonNumber(episodesToSearch))
             {
-                var searchSpec = Get<AnimeSeasonSearchCriteria>(series, season, monitoredOnly, userInvokedSearch, interactiveSearch);
-                searchSpec.SeasonNumber = season.SeasonNumber;
-
-                searchSpec.SceneTitles = seasonMappings
-                    .Where(m => m.SeasonNumber == season.SeasonNumber)
-                    .SelectMany(m => m.SceneTitles)
-                    .Distinct(StringComparer.InvariantCultureIgnoreCase)
-                    .ToList();
-
-                searchSpec.SeasonSceneTitles = seasonMappings
-                    .Where(m => m.SeasonNumber == season.SeasonNumber)
-                    .SelectMany(m => m.SeasonSceneTitles)
-                    .Distinct(StringComparer.InvariantCultureIgnoreCase)
-                    .ToList();
+                var searchSpec = Get<AnimeSeasonSearchCriteria>(series, episodesInSeason, monitoredOnly, userInvokedSearch, interactiveSearch);
+                searchSpec.SeasonNumber = GetSeasonNumber(episodesInSeason.First());
 
                 var decisions = await Dispatch(indexer => indexer.Fetch(searchSpec), searchSpec);
                 downloadDecisions.AddRange(decisions);
@@ -497,50 +306,8 @@ namespace NzbDrone.Core.IndexerSearch
             var spec = new TSpec();
 
             spec.Series = series;
-            spec.SceneTitles = _sceneMapping.GetSceneNames(series.TvdbId,
-                                                           episodes.Select(e => e.SeasonNumber).Distinct().ToList(),
-                                                           episodes.Select(e => e.SceneSeasonNumber ?? e.SeasonNumber).Distinct().ToList());
-
+            spec.SceneTitles = new List<string> { series.Title };
             spec.Episodes = episodes;
-            spec.MonitoredEpisodesOnly = monitoredOnly;
-            spec.UserInvokedSearch = userInvokedSearch;
-            spec.InteractiveSearch = interactiveSearch;
-
-            if (!spec.SceneTitles.Contains(series.Title, StringComparer.InvariantCultureIgnoreCase))
-            {
-                spec.SceneTitles.Add(series.Title);
-            }
-
-            return spec;
-        }
-
-        private TSpec Get<TSpec>(Series series, SceneEpisodeMapping mapping, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch)
-            where TSpec : SearchCriteriaBase, new()
-        {
-            var spec = new TSpec();
-
-            spec.Series = series;
-            spec.SceneTitles = mapping.SceneTitles;
-            spec.SearchMode = mapping.SearchMode;
-
-            spec.Episodes = new List<Episode> { mapping.Episode };
-            spec.MonitoredEpisodesOnly = monitoredOnly;
-            spec.UserInvokedSearch = userInvokedSearch;
-            spec.InteractiveSearch = interactiveSearch;
-
-            return spec;
-        }
-
-        private TSpec Get<TSpec>(Series series, SceneSeasonMapping mapping, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch)
-            where TSpec : SearchCriteriaBase, new()
-        {
-            var spec = new TSpec();
-
-            spec.Series = series;
-            spec.SceneTitles = mapping.SceneTitles;
-            spec.SearchMode = mapping.SearchMode;
-
-            spec.Episodes = mapping.Episodes;
             spec.MonitoredEpisodesOnly = monitoredOnly;
             spec.UserInvokedSearch = userInvokedSearch;
             spec.InteractiveSearch = interactiveSearch;

@@ -87,10 +87,8 @@ function EpisodeRow({
 }: EpisodeRowProps) {
   const {
     title: seriesTitle,
-    useSceneNumbering,
     monitored: seriesMonitored,
     seriesType,
-    alternateTitles = [],
   } = useSingleSeries(seriesId)!;
   const episodeFile = useEpisodeFile(episodeFileId);
 
@@ -140,13 +138,11 @@ function EpisodeRow({
                 seasonNumber={seasonNumber}
                 episodeNumber={episodeNumber}
                 absoluteEpisodeNumber={absoluteEpisodeNumber}
-                useSceneNumbering={useSceneNumbering}
                 unverifiedSceneNumbering={unverifiedSceneNumbering}
                 seriesType={seriesType}
                 sceneSeasonNumber={sceneSeasonNumber}
                 sceneEpisodeNumber={sceneEpisodeNumber}
                 sceneAbsoluteEpisodeNumber={sceneAbsoluteEpisodeNumber}
-                alternateTitles={alternateTitles}
               />
             </TableRowCell>
           );

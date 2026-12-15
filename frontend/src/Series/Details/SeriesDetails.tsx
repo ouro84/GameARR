@@ -12,7 +12,6 @@ import CommandNames from 'Commands/CommandNames';
 import { useCommands, useExecuteCommand } from 'Commands/useCommands';
 import Alert from 'Components/Alert';
 import HeartRating from 'Components/HeartRating';
-import Icon from 'Components/Icon';
 import Label from 'Components/Label';
 import IconButton from 'Components/Link/IconButton';
 import Link from 'Components/Link/Link';
@@ -25,7 +24,6 @@ import PageToolbar from 'Components/Page/Toolbar/PageToolbar';
 import PageToolbarSeparator from 'Components/Page/Toolbar/PageToolbarSeparator';
 import PageToolbarSpacer from 'Components/Page/Toolbar/PageToolbarSpacer';
 import ToolbarItem from 'Components/Page/Toolbar/ToolbarItem';
-import Popover from 'Components/Tooltip/Popover';
 import Tooltip from 'Components/Tooltip/Tooltip';
 import useEpisodes from 'Episode/useEpisodes';
 import useEpisodeFiles from 'EpisodeFile/useEpisodeFiles';
@@ -55,11 +53,9 @@ import {
   registerPagePopulator,
   unregisterPagePopulator,
 } from 'Utilities/pagePopulator';
-import filterAlternateTitles from 'Utilities/Series/filterAlternateTitles';
 import getSeriesPath from 'Utilities/Series/getSeriesPath';
 import translate from 'Utilities/String/translate';
 import toggleSelected from 'Utilities/Table/toggleSelected';
-import SeriesAlternateTitles from './SeriesAlternateTitles';
 import SeriesDetailsLinks from './SeriesDetailsLinks';
 import SeriesDetailsPath from './SeriesDetailsPath';
 import SeriesDetailsProvider from './SeriesDetailsProvider';
@@ -235,18 +231,6 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
   });
   const wasRefreshing = usePrevious(isRefreshing);
   const wasRenaming = usePrevious(isRenaming);
-
-  const alternateTitles = useMemo(() => {
-    if (!series) {
-      return [];
-    }
-
-    return filterAlternateTitles(
-      series.alternateTitles,
-      series.title,
-      series.useSceneNumbering
-    );
-  }, [series]);
 
   const handleOrganizePress = useCallback(() => {
     setIsOrganizeModalOpen(true);
@@ -606,23 +590,6 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
                 <div className={styles.titleRow}>
                   <div className={styles.titleContainer}>
                     <div className={styles.title}>{title}</div>
-
-                    {alternateTitles.length ? (
-                      <div className={styles.alternateTitlesIconContainer}>
-                        <Popover
-                          anchor={
-                            <Icon name={icons.ALTERNATE_TITLES} size={18} />
-                          }
-                          title={translate('AlternateTitles')}
-                          body={
-                            <SeriesAlternateTitles
-                              alternateTitles={alternateTitles}
-                            />
-                          }
-                          position={tooltipPositions.BOTTOM}
-                        />
-                      </div>
-                    ) : null}
                   </div>
 
                   <div className={styles.seriesNavigationButtons}>

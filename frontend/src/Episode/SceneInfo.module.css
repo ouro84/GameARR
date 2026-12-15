@@ -13,8 +13,3 @@
 .description {
   margin-left: 100px;
 }
-
-.comment {
-  color: var(--darkGray);
-  font-size: var(--smallFontSize);
-}

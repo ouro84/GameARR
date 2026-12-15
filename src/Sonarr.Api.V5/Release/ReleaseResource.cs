@@ -3,7 +3,6 @@ using NzbDrone.Core.Languages;
 using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Tv;
 using Sonarr.Api.V5.CustomFormats;
-using Sonarr.Api.V5.Series;
 using Sonarr.Http.REST;
 
 namespace Sonarr.Api.V5.Release;
@@ -26,7 +25,6 @@ public class ReleaseResource : RestResource
     public int ReleaseWeight { get; set; }
     public List<CustomFormatResource>? CustomFormats { get; set; }
     public int CustomFormatScore { get; set; }
-    public AlternateTitleResource? SceneMapping { get; set; }
 }
 
 public static class ReleaseResourceMapper
@@ -53,7 +51,6 @@ public static class ReleaseResourceMapper
             DownloadAllowed = remoteEpisode.DownloadAllowed,
             CustomFormatScore = remoteEpisode.CustomFormatScore,
             CustomFormats = remoteEpisode.CustomFormats?.ToResource(false),
-            SceneMapping = remoteEpisode.SceneMapping?.ToResource(),
         };
     }
 

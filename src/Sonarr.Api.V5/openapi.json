@@ -7937,34 +7937,6 @@
         },
         "additionalProperties": false
       },
-      "AlternateTitleResource": {
-        "type": "object",
-        "properties": {
-          "title": {
-            "type": "string",
-            "nullable": true
-          },
-          "seasonNumber": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
-          },
-          "sceneSeasonNumber": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
-          },
-          "sceneOrigin": {
-            "type": "string",
-            "nullable": true
-          },
-          "comment": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
       "ApiInfoResource": {
         "type": "object",
         "properties": {
@@ -8959,7 +8931,6 @@
           "unknown",
           "unknownSeries",
           "unknownEpisode",
-          "matchesAnotherSeries",
           "unableToParse",
           "error",
           "decisionError",
@@ -9018,7 +8989,6 @@
           "repackUnknownReleaseGroup",
           "repackReleaseGroupDoesNotMatch",
           "existingFileHasMoreEpisodes",
-          "ambiguousNumbering",
           "notSeasonPack",
           "splitEpisode",
           "minimumSeeders",
@@ -11262,9 +11232,6 @@
           "isSeasonExtra": {
             "type": "boolean"
           },
-          "isSeasonTitle": {
-            "type": "boolean"
-          },
           "isSplitEpisode": {
             "type": "boolean"
           },
@@ -12447,9 +12414,6 @@
           "customFormatScore": {
             "type": "integer",
             "format": "int32"
-          },
-          "sceneMapping": {
-            "$ref": "#/components/schemas/AlternateTitleResource"
           }
         },
         "additionalProperties": false
@@ -12883,13 +12847,6 @@
           },
           "title": {
             "type": "string",
-            "nullable": true
-          },
-          "alternateTitles": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/AlternateTitleResource"
-            },
             "nullable": true
           },
           "sortTitle": {

@@ -120,7 +120,6 @@ function HistoryRow(props: HistoryRowProps) {
                 episodeNumber={episode.episodeNumber}
                 absoluteEpisodeNumber={episode.absoluteEpisodeNumber}
                 seriesType={series.seriesType}
-                alternateTitles={series.alternateTitles}
                 sceneSeasonNumber={episode.sceneSeasonNumber}
                 sceneEpisodeNumber={episode.sceneEpisodeNumber}
                 sceneAbsoluteEpisodeNumber={episode.sceneAbsoluteEpisodeNumber}

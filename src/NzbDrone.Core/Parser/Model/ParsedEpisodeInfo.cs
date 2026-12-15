@@ -23,7 +23,6 @@ namespace NzbDrone.Core.Parser.Model
         public bool IsPartialSeason { get; set; }
         public bool IsMultiSeason => SeasonNumbers.Count > 1;
         public bool IsSeasonExtra { get; set; }
-        public bool IsSeasonTitle { get; set; }
         public bool IsSplitEpisode { get; set; }
         public bool IsMiniSeries { get; set; }
         public bool Special { get; set; }
