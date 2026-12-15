@@ -78,6 +78,14 @@ non vérifié s'écrit « À CONFIRMER ».
   généré, qui se régénère par son script au rebase.
 - Un piège ou une convention découverte met à jour ce fichier dans la
   même PR.
+- Un problème trouvé en cours de lot se règle dans la PR du lot s'il
+  vient du lot, ou s'il tient en un commit dans des fichiers déjà
+  touchés (clé orpheline, code devenu mort). Une petite suite d'une
+  issue fermée passe par une branche rattachée à cette issue, sans
+  nouvelle issue. On ouvre une issue seulement pour du travail à faire
+  avant la v1, et on lui donne aussitôt sa place dans les `blocked_by`.
+  Une idée hors v1 va dans la section « Idées » du PRD (accord de
+  l'utilisateur requis), pas dans une issue.
 - Pas de changelog avant la v1 : `CHANGELOG.md` (format Keep a Changelog)
   démarre à la première release.
 
