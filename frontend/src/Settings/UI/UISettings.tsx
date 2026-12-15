@@ -88,7 +88,11 @@ const headerColorOptions: EnhancedSelectInputValue<string>[] = [
 // Only English and French translations ship (ADR 0004). The API rejects any
 // other UI language: keep in sync with the UiLanguage rule in
 // src/Sonarr.Api.V5/Settings/UiSettingsController.cs.
-const UI_LANGUAGE_NAMES = ['English', 'French'];
+// API language name -> name shown, in the language itself whatever the UI language.
+const UI_LANGUAGE_NAMES: Record<string, string> = {
+  English: 'English',
+  French: 'Français',
+};
 
 function UISettings() {
   const {
@@ -122,11 +126,11 @@ function UISettings() {
 
   const languages = useMemo(() => {
     return languageItems
-      .filter((item) => UI_LANGUAGE_NAMES.includes(item.name))
+      .filter((item) => item.name in UI_LANGUAGE_NAMES)
       .map((item) => {
         return {
           key: item.id,
-          value: item.name,
+          value: UI_LANGUAGE_NAMES[item.name],
         };
       });
   }, [languageItems]);
