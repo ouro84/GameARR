@@ -22,7 +22,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
             var seasons = 4;
 
             _series = Builder<Series>.CreateNew()
-                                     .With(s => s.Seasons = Builder<Season>.CreateListOfSize(seasons)
+                                     .With(s => s.Seasons = Builder<Port>.CreateListOfSize(seasons)
                                                                            .All()
                                                                            .With(n => n.Monitored = true)
                                                                            .Build()
@@ -66,7 +66,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
                 episode.SeasonNumber = 0;
             }
 
-            _series.Seasons = new List<Season> { new Season { Monitored = false, SeasonNumber = 0 } };
+            _series.Seasons = new List<Port> { new Port { Monitored = false, SeasonNumber = 0 } };
         }
 
         [Test]
@@ -156,7 +156,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
         [Test]
         public void should_not_monitor_season_when_all_episodes_are_monitored_except_latest_season()
         {
-            _series.Seasons = Builder<Season>.CreateListOfSize(2)
+            _series.Seasons = Builder<Port>.CreateListOfSize(2)
                                              .All()
                                              .With(n => n.Monitored = true)
                                              .Build()
@@ -202,7 +202,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
         public void should_should_not_monitor_episodes_if_season_is_not_monitored()
         {
             _series = Builder<Series>.CreateNew()
-                                     .With(s => s.Seasons = Builder<Season>.CreateListOfSize(2)
+                                     .With(s => s.Seasons = Builder<Port>.CreateListOfSize(2)
                                                                            .TheFirst(1)
                                                                            .With(n => n.Monitored = true)
                                                                            .TheLast(1)
@@ -250,13 +250,13 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
                 .Verify(v => v.UpdateEpisodes(It.Is<List<Content>>(l => l.Where(predicate).All(e => !e.Monitored))));
         }
 
-        private void VerifySeasonMonitored(Func<Season, bool> predicate)
+        private void VerifySeasonMonitored(Func<Port, bool> predicate)
         {
             Mocker.GetMock<ISeriesService>()
                   .Verify(v => v.UpdateSeries(It.Is<Series>(s => s.Seasons.Where(predicate).All(n => n.Monitored)), It.IsAny<bool>(), It.IsAny<bool>()));
         }
 
-        private void VerifySeasonNotMonitored(Func<Season, bool> predicate)
+        private void VerifySeasonNotMonitored(Func<Port, bool> predicate)
         {
             Mocker.GetMock<ISeriesService>()
                   .Verify(v => v.UpdateSeries(It.Is<Series>(s => s.Seasons.Where(predicate).All(n => !n.Monitored)), It.IsAny<bool>(), It.IsAny<bool>()));

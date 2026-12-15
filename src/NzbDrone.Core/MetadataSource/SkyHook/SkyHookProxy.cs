@@ -315,9 +315,9 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
             return episode;
         }
 
-        private static Season MapSeason(SeasonResource seasonResource)
+        private static Port MapSeason(SeasonResource seasonResource)
         {
-            return new Season
+            return new Port
             {
                 SeasonNumber = seasonResource.SeasonNumber,
                 Title = seasonResource.Title,

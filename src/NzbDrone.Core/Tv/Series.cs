@@ -16,7 +16,7 @@ namespace NzbDrone.Core.Tv
             Actors = new List<Actor>();
             SeasonTypes = new List<SeasonType>();
             Translations = new List<SeriesTranslation>();
-            Seasons = new List<Season>();
+            Seasons = new List<Port>();
             Tags = new HashSet<int>();
             OriginalLanguage = Language.English;
             MalIds = new HashSet<int>();
@@ -66,7 +66,7 @@ namespace NzbDrone.Core.Tv
         public string SeasonType { get; set; }
         public List<SeasonType> SeasonTypes { get; set; }
         public List<SeriesTranslation> Translations { get; set; }
-        public List<Season> Seasons { get; set; }
+        public List<Port> Seasons { get; set; }
         public HashSet<int> Tags { get; set; }
         public AddSeriesOptions AddOptions { get; set; }
 

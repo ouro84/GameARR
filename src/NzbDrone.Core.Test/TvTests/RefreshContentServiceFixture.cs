@@ -130,8 +130,8 @@ namespace NzbDrone.Core.Test.TvTests
         public void should_not_change_monitored_status_for_existing_episodes()
         {
             var series = GetSeries();
-            series.Seasons = new List<Season>();
-            series.Seasons.Add(new Season { SeasonNumber = 1, Monitored = false });
+            series.Seasons = new List<Port>();
+            series.Seasons.Add(new Port { SeasonNumber = 1, Monitored = false });
 
             var episodes = GetEpisodes();
 
@@ -150,8 +150,8 @@ namespace NzbDrone.Core.Test.TvTests
         public void should_not_set_monitored_status_for_old_episodes_to_false_if_episodes_existed()
         {
             var series = GetSeries();
-            series.Seasons = new List<Season>();
-            series.Seasons.Add(new Season { SeasonNumber = 1, Monitored = true });
+            series.Seasons = new List<Port>();
+            series.Seasons.Add(new Port { SeasonNumber = 1, Monitored = true });
 
             var episodes = GetEpisodes().OrderBy(v => v.SeasonNumber).ThenBy(v => v.EpisodeNumber).Take(5).ToList();
 
@@ -402,8 +402,8 @@ namespace NzbDrone.Core.Test.TvTests
         public void should_monitor_new_episode_if_season_is_monitored()
         {
             var series = GetSeries();
-            series.Seasons = new List<Season>();
-            series.Seasons.Add(new Season { SeasonNumber = 1, Monitored = true });
+            series.Seasons = new List<Port>();
+            series.Seasons.Add(new Port { SeasonNumber = 1, Monitored = true });
 
             var episodes = Builder<Content>.CreateListOfSize(2)
                 .All()
@@ -432,8 +432,8 @@ namespace NzbDrone.Core.Test.TvTests
         public void should_not_monitor_new_episode_if_season_is_not_monitored()
         {
             var series = GetSeries();
-            series.Seasons = new List<Season>();
-            series.Seasons.Add(new Season { SeasonNumber = 1, Monitored = false });
+            series.Seasons = new List<Port>();
+            series.Seasons.Add(new Port { SeasonNumber = 1, Monitored = false });
 
             var episodes = Builder<Content>.CreateListOfSize(2)
                 .All()

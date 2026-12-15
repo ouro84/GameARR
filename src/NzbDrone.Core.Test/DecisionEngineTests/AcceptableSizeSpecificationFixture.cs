@@ -29,7 +29,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void Setup()
         {
             _series = Builder<Series>.CreateNew()
-                                    .With(s => s.Seasons = Builder<Season>.CreateListOfSize(2).Build().ToList())
+                                    .With(s => s.Seasons = Builder<Port>.CreateListOfSize(2).Build().ToList())
                                     .With(c => c.QualityProfile = (LazyLoaded<QualityProfile>)new QualityProfile
                                     {
                                         Cutoff = Quality.SDTV.Id, Items = new List<QualityProfileQualityItem>

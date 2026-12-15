@@ -22,16 +22,16 @@ namespace NzbDrone.Core.Test.TvTests.SeriesServiceTests
             _fakeSeries = Builder<Series>.CreateNew().Build();
             _existingSeries = Builder<Series>.CreateNew().Build();
 
-            _fakeSeries.Seasons = new List<Season>
+            _fakeSeries.Seasons = new List<Port>
             {
-                new Season { SeasonNumber = 1, Monitored = true },
-                new Season { SeasonNumber = 2, Monitored = true }
+                new Port { SeasonNumber = 1, Monitored = true },
+                new Port { SeasonNumber = 2, Monitored = true }
             };
 
-            _existingSeries.Seasons = new List<Season>
+            _existingSeries.Seasons = new List<Port>
             {
-                new Season { SeasonNumber = 1, Monitored = true },
-                new Season { SeasonNumber = 2, Monitored = true }
+                new Port { SeasonNumber = 1, Monitored = true },
+                new Port { SeasonNumber = 2, Monitored = true }
             };
 
             Mocker.GetMock<IAutoTaggingService>()

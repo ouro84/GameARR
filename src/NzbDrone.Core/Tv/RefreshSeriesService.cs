@@ -141,7 +141,7 @@ namespace NzbDrone.Core.Tv
             return series;
         }
 
-        private List<Season> UpdateSeasons(Series series, Series seriesInfo)
+        private List<Port> UpdateSeasons(Series series, Series seriesInfo)
         {
             var seasons = seriesInfo.Seasons.DistinctBy(s => s.SeasonNumber).ToList();
 

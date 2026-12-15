@@ -27,7 +27,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                       {
                           Id = 1,
                           Title = "Title",
-                          Seasons = new List<Season>(),
+                          Seasons = new List<Port>(),
                           QualityProfile = new LazyLoaded<QualityProfile>(Builder<QualityProfile>.CreateNew().With(q => q.UpgradeAllowed = true).Build())
                       };
 
@@ -47,10 +47,10 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         [Test]
         public void should_only_include_monitored_seasons()
         {
-            _series.Seasons = new List<Season>
+            _series.Seasons = new List<Port>
                               {
-                                  new Season { SeasonNumber = 0, Monitored = false },
-                                  new Season { SeasonNumber = 1, Monitored = true }
+                                  new Port { SeasonNumber = 0, Monitored = false },
+                                  new Port { SeasonNumber = 1, Monitored = true }
                               };
 
             Subject.Execute(new SeriesSearchCommand { SeriesId = _series.Id, Trigger = CommandTrigger.Manual });
@@ -62,10 +62,10 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         [Test]
         public void should_only_search_missing_if_profile_does_not_allow_upgrades()
         {
-            _series.Seasons = new List<Season>
+            _series.Seasons = new List<Port>
             {
-                new Season { SeasonNumber = 0, Monitored = false },
-                new Season { SeasonNumber = 1, Monitored = true }
+                new Port { SeasonNumber = 0, Monitored = false },
+                new Port { SeasonNumber = 1, Monitored = true }
             };
 
             _series.QualityProfile.Value.UpgradeAllowed = false;
@@ -81,11 +81,11 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         {
             var seasonOrder = new List<int>();
 
-            _series.Seasons = new List<Season>
+            _series.Seasons = new List<Port>
                               {
-                                  new Season { SeasonNumber = 3, Monitored = true },
-                                  new Season { SeasonNumber = 1, Monitored = true },
-                                  new Season { SeasonNumber = 2, Monitored = true }
+                                  new Port { SeasonNumber = 3, Monitored = true },
+                                  new Port { SeasonNumber = 1, Monitored = true },
+                                  new Port { SeasonNumber = 2, Monitored = true }
                               };
 
             Mocker.GetMock<ISearchForReleases>()

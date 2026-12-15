@@ -3,9 +3,9 @@ using NzbDrone.Core.Datastore;
 
 namespace NzbDrone.Core.Tv
 {
-    public class Season : IEmbeddedDocument
+    public class Port : IEmbeddedDocument
     {
-        public Season()
+        public Port()
         {
             Images = new List<MediaCover.MediaCover>();
         }

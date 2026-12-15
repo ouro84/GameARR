@@ -50,9 +50,9 @@ namespace NzbDrone.Core.Organizer
                 TvdbId = 12345,
                 TvMazeId = 54321,
                 TmdbId = 11223,
-                Seasons = new List<Season>
+                Seasons = new List<Port>
                 {
-                    new Season
+                    new Port
                     {
                         SeasonNumber = 1,
                         Title = "Part 1"
@@ -69,9 +69,9 @@ namespace NzbDrone.Core.Organizer
                 TvdbId = 12345,
                 TvMazeId = 54321,
                 TmdbId = 11223,
-                Seasons = new List<Season>
+                Seasons = new List<Port>
                 {
-                    new Season
+                    new Port
                     {
                         SeasonNumber = 1,
                         Title = "Part 1"
@@ -88,9 +88,9 @@ namespace NzbDrone.Core.Organizer
                 TvdbId = 12345,
                 TvMazeId = 54321,
                 TmdbId = 11223,
-                Seasons = new List<Season>
+                Seasons = new List<Port>
                 {
-                    new Season
+                    new Port
                     {
                         SeasonNumber = 1,
                         Title = "Part 1"

@@ -18,11 +18,11 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
         {
             _series = Builder<Series>.CreateNew()
                                      .With(s => s.Status = SeriesStatusType.Continuing)
-                                     .With(s => s.Seasons = new List<Season>
+                                     .With(s => s.Seasons = new List<Port>
                                                             {
-                                                                new Season { SeasonNumber = 0, Monitored = true },
-                                                                new Season { SeasonNumber = 1, Monitored = true },
-                                                                new Season { SeasonNumber = 2, Monitored = true }
+                                                                new Port { SeasonNumber = 0, Monitored = true },
+                                                                new Port { SeasonNumber = 1, Monitored = true },
+                                                                new Port { SeasonNumber = 2, Monitored = true }
                                                             })
                                      .Build();
 

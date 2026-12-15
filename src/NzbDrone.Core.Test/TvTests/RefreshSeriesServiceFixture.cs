@@ -26,7 +26,7 @@ namespace NzbDrone.Core.Test.TvTests
         [SetUp]
         public void Setup()
         {
-            var season1 = Builder<Season>.CreateNew()
+            var season1 = Builder<Port>.CreateNew()
                                          .With(s => s.SeasonNumber = 1)
                                          .Build();
 
@@ -34,7 +34,7 @@ namespace NzbDrone.Core.Test.TvTests
                                      .With(s => s.Status = SeriesStatusType.Continuing)
                                      .With(s => s.Language = Language.English)
                                      .With(s => s.SeasonType = SeasonType.Official)
-                                     .With(s => s.Seasons = new List<Season>
+                                     .With(s => s.Seasons = new List<Port>
                                                             {
                                                                 season1
                                                             })
@@ -66,7 +66,7 @@ namespace NzbDrone.Core.Test.TvTests
             _series.MonitorNewItems = NewItemMonitorTypes.All;
 
             var newSeriesInfo = _series.JsonClone();
-            newSeriesInfo.Seasons.Add(Builder<Season>.CreateNew()
+            newSeriesInfo.Seasons.Add(Builder<Port>.CreateNew()
                                          .With(s => s.SeasonNumber = 2)
                                          .Build());
 
@@ -84,7 +84,7 @@ namespace NzbDrone.Core.Test.TvTests
             _series.MonitorNewItems = NewItemMonitorTypes.None;
 
             var newSeriesInfo = _series.JsonClone();
-            newSeriesInfo.Seasons.Add(Builder<Season>.CreateNew()
+            newSeriesInfo.Seasons.Add(Builder<Port>.CreateNew()
                 .With(s => s.SeasonNumber = 2)
                 .Build());
 
@@ -100,7 +100,7 @@ namespace NzbDrone.Core.Test.TvTests
         public void should_not_monitor_new_special_season_automatically()
         {
             var series = _series.JsonClone();
-            series.Seasons.Add(Builder<Season>.CreateNew()
+            series.Seasons.Add(Builder<Port>.CreateNew()
                                          .With(s => s.SeasonNumber = 0)
                                          .Build());
 
@@ -209,15 +209,15 @@ namespace NzbDrone.Core.Test.TvTests
         public void should_not_throw_if_duplicate_season_is_in_existing_info()
         {
             var newSeriesInfo = _series.JsonClone();
-            newSeriesInfo.Seasons.Add(Builder<Season>.CreateNew()
+            newSeriesInfo.Seasons.Add(Builder<Port>.CreateNew()
                                          .With(s => s.SeasonNumber = 2)
                                          .Build());
 
-            _series.Seasons.Add(Builder<Season>.CreateNew()
+            _series.Seasons.Add(Builder<Port>.CreateNew()
                                          .With(s => s.SeasonNumber = 2)
                                          .Build());
 
-            _series.Seasons.Add(Builder<Season>.CreateNew()
+            _series.Seasons.Add(Builder<Port>.CreateNew()
                                          .With(s => s.SeasonNumber = 2)
                                          .Build());
 
@@ -233,11 +233,11 @@ namespace NzbDrone.Core.Test.TvTests
         public void should_filter_duplicate_seasons()
         {
             var newSeriesInfo = _series.JsonClone();
-            newSeriesInfo.Seasons.Add(Builder<Season>.CreateNew()
+            newSeriesInfo.Seasons.Add(Builder<Port>.CreateNew()
                                          .With(s => s.SeasonNumber = 2)
                                          .Build());
 
-            newSeriesInfo.Seasons.Add(Builder<Season>.CreateNew()
+            newSeriesInfo.Seasons.Add(Builder<Port>.CreateNew()
                                          .With(s => s.SeasonNumber = 2)
                                          .Build());
 

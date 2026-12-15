@@ -28,7 +28,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void Setup()
         {
             _series = Builder<Series>.CreateNew()
-                                    .With(s => s.Seasons = Builder<Season>.CreateListOfSize(1).Build().ToList())
+                                    .With(s => s.Seasons = Builder<Port>.CreateListOfSize(1).Build().ToList())
                                     .With(s => s.SeriesType = SeriesTypes.Standard)
                                     .Build();
 

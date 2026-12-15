@@ -143,7 +143,7 @@ namespace NzbDrone.Core.Tv
             }
         }
 
-        private bool GetMonitoredStatus(Content episode, IEnumerable<Season> seasons, Series series)
+        private bool GetMonitoredStatus(Content episode, IEnumerable<Port> seasons, Series series)
         {
             if (episode.EpisodeNumber == 0 && episode.SeasonNumber != 1)
             {

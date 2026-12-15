@@ -32,9 +32,9 @@ namespace NzbDrone.Core.Test.OrganizerTests
 
             var series = new Series
             {
-                Title = seriesTitle, Seasons = new List<Season>
+                Title = seriesTitle, Seasons = new List<Port>
                 {
-                    new Season
+                    new Port
                     {
                         SeasonNumber = seasonNumber,
                         Title = $"Part {seasonNumber}?"
@@ -55,9 +55,9 @@ namespace NzbDrone.Core.Test.OrganizerTests
             var series = new Series
             {
                 Title = "Series Title",
-                Seasons = new List<Season>
+                Seasons = new List<Port>
                 {
-                    new Season
+                    new Port
                     {
                         SeasonNumber = seasonNumber,
                         Title = null
@@ -79,9 +79,9 @@ namespace NzbDrone.Core.Test.OrganizerTests
             var series = new Series
             {
                 Title = "Series Title",
-                Seasons = new List<Season>
+                Seasons = new List<Port>
                 {
-                    new Season
+                    new Port
                     {
                         SeasonNumber = seasonNumber,
                         Title = null
@@ -102,9 +102,9 @@ namespace NzbDrone.Core.Test.OrganizerTests
             var series = new Series
             {
                 Title = "Series Title",
-                Seasons = new List<Season>
+                Seasons = new List<Port>
                 {
-                    new Season
+                    new Port
                     {
                         SeasonNumber = seasonNumber,
                         Title = "Partial Title"
@@ -125,9 +125,9 @@ namespace NzbDrone.Core.Test.OrganizerTests
             var series = new Series
             {
                 Title = "Series Title",
-                Seasons = new List<Season>
+                Seasons = new List<Port>
                 {
-                    new Season
+                    new Port
                     {
                         SeasonNumber = seasonNumber,
                         Title = "Partial Title"
