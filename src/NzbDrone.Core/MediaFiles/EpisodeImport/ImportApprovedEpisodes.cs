@@ -5,7 +5,6 @@ using NLog;
 using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Download;
-using NzbDrone.Core.Extras;
 using NzbDrone.Core.History;
 using NzbDrone.Core.MediaFiles.Commands;
 using NzbDrone.Core.MediaFiles.Events;
@@ -25,8 +24,6 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
     {
         private readonly IUpgradeMediaFiles _episodeFileUpgrader;
         private readonly IMediaFileService _mediaFileService;
-        private readonly IExtraService _extraService;
-        private readonly IExistingExtraFiles _existingExtraFiles;
         private readonly IDiskProvider _diskProvider;
         private readonly IHistoryService _historyService;
         private readonly IEventAggregator _eventAggregator;
@@ -35,8 +32,6 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
 
         public ImportApprovedEpisodes(IUpgradeMediaFiles episodeFileUpgrader,
                                       IMediaFileService mediaFileService,
-                                      IExtraService extraService,
-                                      IExistingExtraFiles existingExtraFiles,
                                       IDiskProvider diskProvider,
                                       IHistoryService historyService,
                                       IEventAggregator eventAggregator,
@@ -45,8 +40,6 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
         {
             _episodeFileUpgrader = episodeFileUpgrader;
             _mediaFileService = mediaFileService;
-            _extraService = extraService;
-            _existingExtraFiles = existingExtraFiles;
             _diskProvider = diskProvider;
             _historyService = historyService;
             _eventAggregator = eventAggregator;
@@ -148,24 +141,6 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
 
                     episodeFile = _mediaFileService.Add(episodeFile);
                     importResults.Add(new ImportResult(importDecision, episodeFile));
-
-                    if (newDownload)
-                    {
-                        if (localEpisode.ScriptImported)
-                        {
-                            _existingExtraFiles.ImportExtraFiles(localEpisode.Series, localEpisode.PossibleExtraFiles, localEpisode.FileNameBeforeRename);
-
-                            if (localEpisode.FileNameBeforeRename != episodeFile.RelativePath)
-                            {
-                                _extraService.MoveFilesAfterRename(localEpisode.Series, episodeFile);
-                            }
-                        }
-
-                        if (!localEpisode.ScriptImported || localEpisode.ShouldImportExtras)
-                        {
-                            _extraService.ImportEpisode(localEpisode, episodeFile, copyOnly);
-                        }
-                    }
 
                     _eventAggregator.PublishEvent(new EpisodeImportedEvent(localEpisode, episodeFile, oldFiles, newDownload, downloadClientItem));
                 }

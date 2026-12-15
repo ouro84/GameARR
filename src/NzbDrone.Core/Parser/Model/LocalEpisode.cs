@@ -42,9 +42,6 @@ namespace NzbDrone.Core.Parser.Model
         public bool ScriptImported { get; set; }
         public string FileNameBeforeRename { get; set; }
         public string FileNameUsedForCustomFormatCalculation { get; set; }
-        public bool ShouldImportExtras { get; set; }
-        public List<string> PossibleExtraFiles { get; set; }
-        public SubtitleTitleInfo SubtitleInfo { get; set; }
 
         public int SeasonNumber
         {

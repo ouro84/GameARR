@@ -66,12 +66,6 @@ function buildSections(): SectionEntry[] {
       summary: translate('ConnectSettingsSummary'),
     },
     {
-      to: '/settings/metadata',
-      iconName: icons.CLIPBOARD,
-      title: translate('Metadata'),
-      summary: translate('MetadataSettingsSeriesSummary'),
-    },
-    {
       to: '/settings/metadatasource',
       iconName: icons.GLOBE,
       title: translate('MetadataSource'),

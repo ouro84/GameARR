@@ -33,7 +33,7 @@ namespace NzbDrone.Core.Test.TvTests
                   .Setup(s => s.PublishEvent(It.IsAny<SeriesAddCompletedEvent>()))
                   .Callback(() => calls.Add("addCompleted"));
 
-            Subject.Handle(new SeriesScannedEvent(series, new List<string>()));
+            Subject.Handle(new SeriesScannedEvent(series));
 
             calls.Should().Equal("search", "addCompleted");
         }

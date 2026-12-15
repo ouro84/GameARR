@@ -35,7 +35,6 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IRootFolderService _rootFolderService;
         private readonly IConfigService _configService;
         private readonly ICommandResultReporter _commandResultReporter;
-        private readonly IEventAggregator _eventAggregator;
         private readonly Logger _logger;
 
         public MediaFileDeletionService(IDiskProvider diskProvider,
@@ -45,7 +44,6 @@ namespace NzbDrone.Core.MediaFiles
                                         IRootFolderService rootFolderService,
                                         IConfigService configService,
                                         ICommandResultReporter commandResultReporter,
-                                        IEventAggregator eventAggregator,
                                         Logger logger)
         {
             _diskProvider = diskProvider;
@@ -55,7 +53,6 @@ namespace NzbDrone.Core.MediaFiles
             _rootFolderService = rootFolderService;
             _configService = configService;
             _commandResultReporter = commandResultReporter;
-            _eventAggregator = eventAggregator;
             _logger = logger;
         }
 
@@ -95,8 +92,6 @@ namespace NzbDrone.Core.MediaFiles
 
             // Delete the episode file from the database to clean it up even if the file was already deleted
             _mediaFileService.Delete(episodeFile, DeleteMediaFileReason.Manual);
-
-            _eventAggregator.PublishEvent(new DeleteCompletedEvent());
         }
 
         public void Execute(DeleteSeriesFilesCommand message)
@@ -206,8 +201,6 @@ namespace NzbDrone.Core.MediaFiles
                     {
                         _recycleBinProvider.DeleteFolder(series.Path);
                     }
-
-                    _eventAggregator.PublishEvent(new DeleteCompletedEvent());
                 }
             }
         }

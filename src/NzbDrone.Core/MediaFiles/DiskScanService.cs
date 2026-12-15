@@ -24,7 +24,6 @@ namespace NzbDrone.Core.MediaFiles
     {
         void Scan(Series series);
         string[] GetVideoFiles(string path, bool allDirectories = true);
-        string[] GetNonVideoFiles(string path, bool allDirectories = true);
         List<string> FilterPaths(string basePath, IEnumerable<string> files, bool filterExtras = true);
     }
 
@@ -121,7 +120,7 @@ namespace NzbDrone.Core.MediaFiles
                 }
 
                 CleanMediaFiles(series, new List<string>());
-                CompletedScanning(series, new List<string>());
+                CompletedScanning(series);
 
                 return;
             }
@@ -176,15 +175,7 @@ namespace NzbDrone.Core.MediaFiles
 
             RemoveEmptySeriesFolder(series.Path);
 
-            var possibleExtraFiles = new List<string>();
-
-            if (_diskProvider.FolderExists(series.Path))
-            {
-                var extraFiles = GetNonVideoFiles(series.Path);
-                possibleExtraFiles = FilterPaths(series.Path, extraFiles);
-            }
-
-            CompletedScanning(series, possibleExtraFiles);
+            CompletedScanning(series);
         }
 
         private void CleanMediaFiles(Series series, List<string> mediaFileList)
@@ -193,10 +184,10 @@ namespace NzbDrone.Core.MediaFiles
             _mediaFileTableCleanupService.Clean(series, mediaFileList);
         }
 
-        private void CompletedScanning(Series series, List<string> possibleExtraFiles)
+        private void CompletedScanning(Series series)
         {
             _logger.Info("Completed scanning disk for {0}", series.Title);
-            _eventAggregator.PublishEvent(new SeriesScannedEvent(series, possibleExtraFiles));
+            _eventAggregator.PublishEvent(new SeriesScannedEvent(series));
         }
 
         public string[] GetVideoFiles(string path, bool allDirectories = true)
@@ -210,21 +201,6 @@ namespace NzbDrone.Core.MediaFiles
 
             _logger.Trace("{0} files were found in {1}", filesOnDisk.Count, path);
             _logger.Debug("{0} video files were found in {1}", mediaFileList.Count, path);
-
-            return mediaFileList.ToArray();
-        }
-
-        public string[] GetNonVideoFiles(string path, bool allDirectories = true)
-        {
-            _logger.Debug("Scanning '{0}' for non-video files", path);
-
-            var filesOnDisk = _diskProvider.GetFiles(path, allDirectories).ToList();
-
-            var mediaFileList = filesOnDisk.Where(file => !MediaFileExtensions.Extensions.Contains(Path.GetExtension(file)))
-                                           .ToList();
-
-            _logger.Trace("{0} files were found in {1}", filesOnDisk.Count, path);
-            _logger.Debug("{0} non-video files were found in {1}", mediaFileList.Count, path);
 
             return mediaFileList.ToArray();
         }

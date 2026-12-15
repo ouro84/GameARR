@@ -15,8 +15,6 @@ export interface MediaManagementSettingsModel {
   copyUsingHardlinks: boolean;
   useScriptImport: boolean;
   scriptImportPath: string;
-  importExtraFiles: boolean;
-  extraFileExtensions: string;
   userRejectedExtensions: string;
   autoUnmonitorPreviouslyDownloadedEpisodes: boolean;
   downloadPropersAndRepacks: string;

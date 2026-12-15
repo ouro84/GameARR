@@ -240,20 +240,6 @@ namespace NzbDrone.Core.Configuration
             set { SetValue("ScriptImportPath", value); }
         }
 
-        public bool ImportExtraFiles
-        {
-            get { return GetValueBoolean("ImportExtraFiles", false); }
-
-            set { SetValue("ImportExtraFiles", value); }
-        }
-
-        public string ExtraFileExtensions
-        {
-            get { return GetValue("ExtraFileExtensions", "srt"); }
-
-            set { SetValue("ExtraFileExtensions", value); }
-        }
-
         public RescanAfterRefreshType RescanAfterRefresh
         {
             get { return GetValueEnum("RescanAfterRefresh", RescanAfterRefreshType.Always); }
@@ -394,13 +380,6 @@ namespace NzbDrone.Core.Configuration
             get { return GetValueInt("PreferredMetadataLanguage", (int)Language.English); }
 
             set { SetValue("PreferredMetadataLanguage", value); }
-        }
-
-        public bool CleanupMetadataImages
-        {
-            get { return GetValueBoolean("CleanupMetadataImages", true); }
-
-            set { SetValue("CleanupMetadataImages", value); }
         }
 
         public string PlexClientIdentifier => GetValue("PlexClientIdentifier", Guid.NewGuid().ToString(), true);
