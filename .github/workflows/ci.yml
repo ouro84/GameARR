@@ -54,6 +54,8 @@ jobs:
             backend:
               - 'src/**'
               - 'global.json'
+              - 'scripts/docs.sh'
+              - 'scripts/check-openapi.sh'
               - '.github/workflows/ci.yml'
             frontend:
               - 'frontend/**'
@@ -101,6 +103,40 @@ jobs:
         run: |
           chmod +x Sonarr.Test.Dummy ffprobe
           dotnet test ./Sonarr.*.Test.dll --filter "$UNIT_TEST_FILTER" --logger "GitHubActions;summary.includeSkippedTests=true"
+
+  # openapi.json is generated: regenerate it and fail if the committed file
+  # differs. A pull request that changes the API commits the new file.
+  openapi:
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/packages.lock.json', '**/*.csproj', '**/Directory.*.props') }}
+          restore-keys: ${{ runner.os }}-nuget-
+
+      - name: Check openapi.json
+        run: bash scripts/check-openapi.sh
+
+      - name: Upload regenerated openapi.json
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: openapi
+          path: src/Sonarr.Api.V5/openapi.json
+          if-no-files-found: ignore
 
   frontend:
     needs: changes
@@ -162,16 +198,16 @@ jobs:
           echo "Legacy terms: $total lines"
 
   ci-ok:
-    needs: [changes, backend, frontend, legacy-terms]
+    needs: [changes, backend, openapi, frontend, legacy-terms]
     if: always() && github.event.pull_request.draft != true
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Check required jobs
         env:
-          RESULTS: ${{ needs.changes.result }} ${{ needs.backend.result }} ${{ needs.frontend.result }}
+          RESULTS: ${{ needs.changes.result }} ${{ needs.backend.result }} ${{ needs.openapi.result }} ${{ needs.frontend.result }}
         run: |
-          echo "changes, backend, frontend: $RESULTS"
+          echo "changes, backend, openapi, frontend: $RESULTS"
           for result in $RESULTS; do
             case "$result" in
               success|skipped) ;;

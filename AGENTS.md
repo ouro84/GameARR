@@ -93,6 +93,12 @@ non vérifié s'écrit « À CONFIRMER ».
 
 - Toute erreur est loggée ou remontée ; chaque `catch` traite ou relance.
 - Les fichiers générés se régénèrent par leur script.
+- `src/Sonarr.Api.V5/openapi.json` est généré : une PR qui change
+  l'API v5 (route, ressource, valeur d'énumération) commite le fichier
+  régénéré par `scripts/check-openapi.sh`. Le job CI `openapi` et
+  `scripts/check.sh backend` échouent si le fichier commité diffère ;
+  quand le job échoue, il publie l'artefact `openapi`, la version
+  générée sous Linux.
 - Tests unitaires sans réseau, sur des fixtures de vraies réponses
   (IGDB, indexeurs).
 
@@ -136,6 +142,23 @@ produisent un autre encodage.
   s'écrit « 0 Erreur(s) », « Réussi! - échec : 0 ». Un `grep` sur
   `error` ou `Build succeeded` ne trouve pas le bilan ; lis le code
   de sortie ou cherche `Erreur(s)` (mesuré le 2026-12-15).
+- `scripts/docs.sh` ne démarre pas l'application : le CLI Swashbuckle
+  construit l'hôte par `SwaggerHostFactory` (`src/NzbDrone.Console`),
+  dans un dossier de données jetable passé par
+  `SONARR_OPENAPI_DATA_FOLDER` et supprimé en fin de script. Sans
+  cette classe, le CLI lançait l'app entière (migrations, navigateur)
+  dans `C:\ProgramData\Sonarr` (mesuré le 2026-12-15).
+- Pour lancer l'app depuis Git Bash avec `/data=` : préfixe
+  `MSYS_NO_PATHCONV=1`, sinon Git Bash réécrit l'argument et l'app
+  retombe sur `C:\ProgramData\Sonarr` ; passe un chemin de
+  `cygpath -w`, car l'app refuse `C:/…` au démarrage (mesuré le
+  2026-12-15).
+- `openapi.json` ne dépend pas de la configuration de build : sous
+  Windows, le build Release de `check.sh` et le build Debug de
+  `docs.sh` donnent le même fichier octet pour octet, comme deux
+  générations successives. Le fichier généré sous Windows ne diffère
+  de la dernière version générée sous Linux que par les changements
+  d'API (mesuré le 2026-12-15).
 
 ## graphify
 
