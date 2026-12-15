@@ -99,6 +99,11 @@ non vérifié s'écrit « À CONFIRMER ».
   `scripts/check.sh backend` échouent si le fichier commité diffère ;
   quand le job échoue, il publie l'artefact `openapi`, la version
   générée sous Linux.
+- Un type C# exposé par une ressource v5 (énumération, objet imbriqué)
+  donne son nom à un schéma d'`openapi.json` : le renommer change
+  l'API, même si le JSON échangé reste le même. `SeriesStatusType` et
+  `AddSeriesOptions` (`Core/Tv`) sont dans ce cas (mesuré le
+  2026-12-15).
 - Le schéma de la base vit dans une seule migration,
   `Datastore/Migration/1000_initial_schema.cs` (ADR 0004).
   `.Unique()` sur une colonne FluentMigrator crée déjà, sous SQLite,
