@@ -126,7 +126,7 @@ namespace NzbDrone.Core.Test.Qualities
                 SortDirection = SortDirection.Ascending
             };
 
-            var result = Mocker.Resolve<ContentRepository>().EpisodesWhereCutoffUnmet(spec, qualitiesBelowCutoff, false);
+            var result = Mocker.Resolve<ContentRepository>().ContentsWhereCutoffUnmet(spec, qualitiesBelowCutoff, false);
 
             result.Records.Select(e => e.EpisodeFileId)
                   .Should().Equal(sdFile.Id, hdFile.Id, webFile.Id);

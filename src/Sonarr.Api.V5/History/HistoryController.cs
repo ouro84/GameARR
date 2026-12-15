@@ -117,7 +117,7 @@ public class HistoryController : Controller
     [Produces("application/json")]
     public Ok<List<HistoryResource>> GetSeriesHistory(int seriesId, EpisodeHistoryEventType? eventType = null, [FromQuery] HistorySubresource[]? includeSubresources = null)
     {
-        var series = _seriesService.GetSeries(seriesId);
+        var series = _seriesService.GetGame(seriesId);
         var includeSeries = includeSubresources.Contains(HistorySubresource.Series);
         var includeEpisode = includeSubresources.Contains(HistorySubresource.Episode);
 
@@ -133,7 +133,7 @@ public class HistoryController : Controller
     [Produces("application/json")]
     public Ok<List<HistoryResource>> GetSeasonHistory(int seriesId, int seasonNumber, EpisodeHistoryEventType? eventType = null, [FromQuery] HistorySubresource[]? includeSubresources = null)
     {
-        var series = _seriesService.GetSeries(seriesId);
+        var series = _seriesService.GetGame(seriesId);
         var includeSeries = includeSubresources.Contains(HistorySubresource.Series);
         var includeEpisode = includeSubresources.Contains(HistorySubresource.Episode);
 
@@ -149,8 +149,8 @@ public class HistoryController : Controller
     [Produces("application/json")]
     public Ok<List<HistoryResource>> GetEpisodeHistory(int episodeId, EpisodeHistoryEventType? eventType = null, [FromQuery] HistorySubresource[]? includeSubresources = null)
     {
-        var episode = _episodeService.GetEpisode(episodeId);
-        var series = _seriesService.GetSeries(episode.SeriesId);
+        var episode = _episodeService.GetContent(episodeId);
+        var series = _seriesService.GetGame(episode.SeriesId);
         var includeSeries = includeSubresources.Contains(HistorySubresource.Series);
         var includeEpisode = includeSubresources.Contains(HistorySubresource.Episode);
 

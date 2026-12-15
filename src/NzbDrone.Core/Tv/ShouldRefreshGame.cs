@@ -31,7 +31,7 @@ namespace NzbDrone.Core.Tv
                     return true;
                 }
 
-                var episodes = _episodeService.GetEpisodeBySeries(series.Id);
+                var episodes = _episodeService.GetContentByGame(series.Id);
 
                 var atLeastOneAiredEpisodeWithoutTitle = episodes.Any(e =>
                     e.SeasonNumber > 0 &&

@@ -22,7 +22,7 @@ public class SeasonPassController : Controller
     [Consumes("application/json")]
     public NoContent UpdateAll([FromBody] SeasonPassResource resource)
     {
-        var seriesToUpdate = _seriesService.GetSeries(resource.Series.Select(s => s.Id));
+        var seriesToUpdate = _seriesService.GetGames(resource.Series.Select(s => s.Id));
 
         foreach (var s in resource.Series)
         {

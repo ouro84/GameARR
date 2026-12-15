@@ -77,7 +77,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
             };
 
             Mocker.GetMock<IContentService>()
-                  .Setup(s => s.FindEpisode(1, It.IsAny<int>(), It.IsAny<int>()))
+                  .Setup(s => s.FindContent(1, It.IsAny<int>(), It.IsAny<int>()))
                   .Returns<int, int, int>((_, s, e) => _episodes.SingleOrDefault(x => x.SeasonNumber == s && x.EpisodeNumber == e));
 
             Mocker.GetMock<IContentService>()
@@ -85,7 +85,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
                   .Returns<int, int>((_, s) => _episodes.Where(x => x.SeasonNumber == s).ToList());
 
             Mocker.GetMock<IContentService>()
-                  .Setup(s => s.GetEpisodeBySeries(1))
+                  .Setup(s => s.GetContentByGame(1))
                   .Returns(() => _episodes);
 
             Mocker.GetMock<IGameService>()

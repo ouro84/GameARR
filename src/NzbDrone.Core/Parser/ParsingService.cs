@@ -144,8 +144,8 @@ namespace NzbDrone.Core.Parser
             return new RemoteEpisode
                    {
                        ParsedEpisodeInfo = parsedEpisodeInfo,
-                       Series = _seriesService.GetSeries(seriesId),
-                       Episodes = _episodeService.GetEpisodes(episodeIds)
+                       Series = _seriesService.GetGame(seriesId),
+                       Episodes = _episodeService.GetContents(episodeIds)
                    };
         }
 
@@ -335,7 +335,7 @@ namespace NzbDrone.Core.Parser
 
         private List<Content> GetMultiSeasonEpisodes(ParsedEpisodeInfo parsedEpisodeInfo, Game series)
         {
-            var seriesEpisodes = _episodeService.GetEpisodeBySeries(series.Id);
+            var seriesEpisodes = _episodeService.GetContentByGame(series.Id);
             var episodes = new List<Content>();
 
             foreach (var seasonNumber in parsedEpisodeInfo.SeasonNumbers)
@@ -349,7 +349,7 @@ namespace NzbDrone.Core.Parser
         public ParsedEpisodeInfo ParseSpecialEpisodeTitle(ParsedEpisodeInfo parsedEpisodeInfo, string releaseTitle, Game series)
         {
             // find special episode in series season 0
-            var episode = _episodeService.FindEpisodeByTitle(series.Id, 0, releaseTitle);
+            var episode = _episodeService.FindContentByTitle(series.Id, 0, releaseTitle);
 
             if (episode != null)
             {
@@ -618,7 +618,7 @@ namespace NzbDrone.Core.Parser
 
             if (episodeInfo == null)
             {
-                episodeInfo = _episodeService.FindEpisode(series.Id, airDate, part);
+                episodeInfo = _episodeService.FindContent(series.Id, airDate, part);
             }
 
             return episodeInfo;
@@ -634,18 +634,18 @@ namespace NzbDrone.Core.Parser
 
                 if (parsedEpisodeInfo.Special)
                 {
-                    var episode = _episodeService.FindEpisode(series.Id, 0, absoluteEpisodeNumber);
+                    var episode = _episodeService.FindContent(series.Id, 0, absoluteEpisodeNumber);
                     episodes.AddIfNotNull(episode);
                 }
                 else if (sceneSource && parsedEpisodeInfo.SeasonNumbers.FirstOrDefault() > 1 && parsedEpisodeInfo.EpisodeNumbers.Empty())
                 {
-                    var episode = _episodeService.FindEpisode(series.Id, parsedEpisodeInfo.SeasonNumbers.First(), absoluteEpisodeNumber);
+                    var episode = _episodeService.FindContent(series.Id, parsedEpisodeInfo.SeasonNumbers.First(), absoluteEpisodeNumber);
                     episodes.AddIfNotNull(episode);
                 }
 
                 if (episodes.Empty())
                 {
-                    var episode = _episodeService.FindEpisode(series.Id, absoluteEpisodeNumber);
+                    var episode = _episodeService.FindContent(series.Id, absoluteEpisodeNumber);
                     episodes.AddIfNotNull(episode);
                 }
 
@@ -684,7 +684,7 @@ namespace NzbDrone.Core.Parser
 
                 if (episodeInfo == null)
                 {
-                    episodeInfo = _episodeService.FindEpisode(series.Id, seasonNumber, episodeNumber);
+                    episodeInfo = _episodeService.FindContent(series.Id, seasonNumber, episodeNumber);
                 }
 
                 if (episodeInfo != null)

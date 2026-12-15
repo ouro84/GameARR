@@ -32,7 +32,7 @@ namespace NzbDrone.Core.IndexerSearch
 
         public void Execute(SeriesSearchCommand message)
         {
-            var series = _seriesService.GetSeries(message.SeriesId);
+            var series = _seriesService.GetGame(message.SeriesId);
             var downloadedCount = 0;
             var userInvokedSearch = message.Trigger == CommandTrigger.Manual;
             var profile = series.QualityProfile.Value;
@@ -41,7 +41,7 @@ namespace NzbDrone.Core.IndexerSearch
             {
                 _logger.Debug("No seasons of {0} are monitored, searching for all monitored episodes", series.Title);
 
-                var episodes = _episodeService.GetEpisodeBySeries(series.Id)
+                var episodes = _episodeService.GetContentByGame(series.Id)
                     .Where(e => e.Monitored &&
                                 !e.HasFile &&
                                 e.AirDateUtc.HasValue &&

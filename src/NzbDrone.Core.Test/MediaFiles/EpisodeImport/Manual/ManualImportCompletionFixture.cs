@@ -41,11 +41,11 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Manual
             _completedEvents = new List<DownloadCompletedEvent>();
 
             Mocker.GetMock<IGameService>()
-                  .Setup(s => s.GetSeries(It.IsAny<int>()))
+                  .Setup(s => s.GetGame(It.IsAny<int>()))
                   .Returns<int>(id => _series.Single(s => s.Id == id));
 
             Mocker.GetMock<IContentService>()
-                  .Setup(s => s.GetEpisodes(It.IsAny<IEnumerable<int>>()))
+                  .Setup(s => s.GetContents(It.IsAny<IEnumerable<int>>()))
                   .Returns<IEnumerable<int>>(ids => ids.Select(id => new Content { Id = id, SeriesId = id }).ToList());
 
             Mocker.GetMock<IAggregationService>()

@@ -80,10 +80,10 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Manual
 
         public List<ManualImportItem> GetMediaFiles(int seriesId, int? seasonNumber)
         {
-            var series = _seriesService.GetSeries(seriesId);
+            var series = _seriesService.GetGame(seriesId);
             var directoryInfo = new DirectoryInfo(series.Path);
             var seriesFiles = seasonNumber.HasValue ? _mediaFileService.GetFilesBySeason(seriesId, seasonNumber.Value) : _mediaFileService.GetFilesBySeries(seriesId);
-            var episodes = _episodeService.GetEpisodeBySeries(series.Id);
+            var episodes = _episodeService.GetContentByGame(series.Id);
 
             var items = seriesFiles.Select(episodeFile => MapItem(episodeFile, series, directoryInfo.Name, episodes)).ToList();
 
@@ -144,7 +144,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Manual
         public ManualImportItem ReprocessItem(string path, string downloadId, int seriesId, int? seasonNumber, List<int> episodeIds, string releaseGroup, QualityModel quality, List<Language> languages, int indexerFlags, ReleaseType releaseType)
         {
             var rootFolder = Path.GetDirectoryName(path);
-            var series = _seriesService.GetSeries(seriesId);
+            var series = _seriesService.GetGame(seriesId);
 
             var languageParse = LanguageParser.ParseLanguages(path);
 
@@ -157,7 +157,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Manual
             if (episodeIds.Any())
             {
                 var downloadClientItem = GetTrackedDownload(downloadId)?.DownloadItem;
-                var episodes = _episodeService.GetEpisodes(episodeIds);
+                var episodes = _episodeService.GetContents(episodeIds);
                 var finalReleaseGroup = releaseGroup ?? Parser.ReleaseGroupParser.ParseReleaseGroup(path);
                 var finalQuality = quality.Quality == Quality.Unknown ? QualityParser.ParseQuality(path) : quality;
                 var finalLanguages =
@@ -245,7 +245,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Manual
 
             if (seriesId.HasValue)
             {
-                series = _seriesService.GetSeries(seriesId.Value);
+                series = _seriesService.GetGame(seriesId.Value);
             }
             else
             {
@@ -515,8 +515,8 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Manual
                 _logger.ProgressTrace("Processing file {0} of {1}", i + 1, message.Files.Count);
 
                 var file = message.Files[i];
-                var series = _seriesService.GetSeries(file.SeriesId);
-                var episodes = _episodeService.GetEpisodes(file.EpisodeIds);
+                var series = _seriesService.GetGame(file.SeriesId);
+                var episodes = _episodeService.GetContents(file.EpisodeIds);
                 var fileEpisodeInfo = Parser.Parser.ParsePath(file.Path) ?? new ParsedEpisodeInfo();
                 var existingFile = series.Path.IsParentPath(file.Path);
 

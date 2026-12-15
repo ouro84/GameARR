@@ -122,8 +122,8 @@ public class ReleaseController : RestController<ReleaseResource>
                     ReleaseSource = remoteEpisode.ReleaseSource
                 };
 
-                remoteEpisode.Series = _seriesService.GetSeries(overrideInfo.SeriesId!.Value);
-                remoteEpisode.Episodes = _episodeService.GetEpisodes(overrideInfo.EpisodeIds);
+                remoteEpisode.Series = _seriesService.GetGame(overrideInfo.SeriesId!.Value);
+                remoteEpisode.Episodes = _episodeService.GetContents(overrideInfo.EpisodeIds);
                 remoteEpisode.ParsedEpisodeInfo.Quality = overrideInfo.Quality;
                 remoteEpisode.Languages = overrideInfo.Languages;
             }
@@ -132,14 +132,14 @@ public class ReleaseController : RestController<ReleaseResource>
             {
                 if (release.SearchInfo?.EpisodeId.HasValue == true)
                 {
-                    var episode = _episodeService.GetEpisode(release.SearchInfo.EpisodeId.Value);
+                    var episode = _episodeService.GetContent(release.SearchInfo.EpisodeId.Value);
 
-                    remoteEpisode.Series = _seriesService.GetSeries(episode.SeriesId);
+                    remoteEpisode.Series = _seriesService.GetGame(episode.SeriesId);
                     remoteEpisode.Episodes = new List<Content> { episode };
                 }
                 else if (release.SearchInfo?.SeriesId.HasValue == true)
                 {
-                    var series = _seriesService.GetSeries(release.SearchInfo.SeriesId.Value);
+                    var series = _seriesService.GetGame(release.SearchInfo.SeriesId.Value);
                     var episodes = _parsingService.GetEpisodes(remoteEpisode.ParsedEpisodeInfo, series, true);
 
                     if (episodes.Empty())
@@ -161,7 +161,7 @@ public class ReleaseController : RestController<ReleaseResource>
 
                 if (episodes.Empty() && release.SearchInfo?.EpisodeId.HasValue == true)
                 {
-                    var episode = _episodeService.GetEpisode(release.SearchInfo.EpisodeId.Value);
+                    var episode = _episodeService.GetContent(release.SearchInfo.EpisodeId.Value);
 
                     episodes = new List<Content> { episode };
                 }

@@ -16,11 +16,11 @@ namespace NzbDrone.Core.Tv
 {
     public interface IGameService
     {
-        Game GetSeries(int seriesId);
-        List<Game> GetSeries(IEnumerable<int> seriesIds);
-        List<Game> FindSeries(IEnumerable<int> seriesIds);
-        Game AddSeries(Game newSeries);
-        List<Game> AddSeries(List<Game> newSeries);
+        Game GetGame(int seriesId);
+        List<Game> GetGames(IEnumerable<int> seriesIds);
+        List<Game> FindGames(IEnumerable<int> seriesIds);
+        Game AddGame(Game newSeries);
+        List<Game> AddGames(List<Game> newSeries);
         Game FindByTvdbId(int tvdbId);
         List<Game> FindByTvRageId(int tvRageId);
         List<Game> FindByImdbId(string imdbId);
@@ -29,18 +29,18 @@ namespace NzbDrone.Core.Tv
         List<Game> FindAllByTitle(string title, int year);
         Game FindByTitleInexact(string title);
         Game FindByPath(string path);
-        void DeleteSeries(List<int> seriesIds, bool deleteFiles, bool addImportListExclusion);
-        List<Game> GetAllSeries();
-        List<Game> GetSeriesByStatus(SeriesStatusType status);
+        void DeleteGames(List<int> seriesIds, bool deleteFiles, bool addImportListExclusion);
+        List<Game> GetAllGames();
+        List<Game> GetGamesByStatus(SeriesStatusType status);
         Dictionary<int, int> AllSeriesTvdbIds();
-        Dictionary<int, string> GetAllSeriesPaths();
-        Dictionary<int, List<int>> GetAllSeriesTags();
+        Dictionary<int, string> GetAllGamePaths();
+        Dictionary<int, List<int>> GetAllGameTags();
         List<Game> AllForTag(int tagId);
-        Dictionary<int, int> GetAllSeriesQualityProfiles();
-        Game UpdateSeries(Game series, bool updateEpisodesToMatchSeason = true, bool publishUpdatedEvent = true);
-        List<Game> UpdateSeries(List<Game> series, bool moveFiles);
-        Game UpdateSeries(Game series, string sourcePath, string destinationPath, bool moveFiles);
-        bool SeriesPathExists(string folder);
+        Dictionary<int, int> GetAllGameQualityProfiles();
+        Game UpdateGame(Game series, bool updateEpisodesToMatchSeason = true, bool publishUpdatedEvent = true);
+        List<Game> UpdateGames(List<Game> series, bool moveFiles);
+        Game UpdateGame(Game series, string sourcePath, string destinationPath, bool moveFiles);
+        bool GamePathExists(string folder);
         void RemoveAddOptions(Game series);
         bool UpdateAutoTaggingTags(Game series);
         void UpdateTags(List<Game> series);
@@ -73,30 +73,30 @@ namespace NzbDrone.Core.Tv
             _logger = logger;
         }
 
-        public Game GetSeries(int seriesId)
+        public Game GetGame(int seriesId)
         {
             return _seriesRepository.Get(seriesId);
         }
 
-        public List<Game> GetSeries(IEnumerable<int> seriesIds)
+        public List<Game> GetGames(IEnumerable<int> seriesIds)
         {
             return _seriesRepository.Get(seriesIds).ToList();
         }
 
-        public List<Game> FindSeries(IEnumerable<int> seriesIds)
+        public List<Game> FindGames(IEnumerable<int> seriesIds)
         {
             return _seriesRepository.FindByIds(seriesIds.ToList());
         }
 
-        public Game AddSeries(Game newSeries)
+        public Game AddGame(Game newSeries)
         {
             _seriesRepository.Insert(newSeries);
-            _eventAggregator.PublishEvent(new GameAddedEvent(GetSeries(newSeries.Id)));
+            _eventAggregator.PublishEvent(new GameAddedEvent(GetGame(newSeries.Id)));
 
             return newSeries;
         }
 
-        public List<Game> AddSeries(List<Game> newSeries)
+        public List<Game> AddGames(List<Game> newSeries)
         {
             _seriesRepository.InsertMany(newSeries);
             _eventAggregator.PublishEvent(new GameImportedEvent(newSeries.Select(s => s.Id).ToList()));
@@ -191,19 +191,19 @@ namespace NzbDrone.Core.Tv
             return _seriesRepository.FindAllByTitle(title.CleanSeriesTitle(), year);
         }
 
-        public void DeleteSeries(List<int> seriesIds, bool deleteFiles, bool addImportListExclusion)
+        public void DeleteGames(List<int> seriesIds, bool deleteFiles, bool addImportListExclusion)
         {
             var series = _seriesRepository.Get(seriesIds).ToList();
             _seriesRepository.DeleteMany(seriesIds);
             _eventAggregator.PublishEvent(new GameDeletedEvent(series, deleteFiles, addImportListExclusion));
         }
 
-        public List<Game> GetAllSeries()
+        public List<Game> GetAllGames()
         {
             return _seriesRepository.All().ToList();
         }
 
-        public List<Game> GetSeriesByStatus(SeriesStatusType status)
+        public List<Game> GetGamesByStatus(SeriesStatusType status)
         {
             return _seriesRepository.FindByStatus(status);
         }
@@ -213,32 +213,32 @@ namespace NzbDrone.Core.Tv
             return _seriesRepository.AllSeriesTvdbIds();
         }
 
-        public Dictionary<int, string> GetAllSeriesPaths()
+        public Dictionary<int, string> GetAllGamePaths()
         {
-            return _seriesRepository.AllSeriesPaths();
+            return _seriesRepository.AllGamePaths();
         }
 
-        public Dictionary<int, List<int>> GetAllSeriesTags()
+        public Dictionary<int, List<int>> GetAllGameTags()
         {
-            return _seriesRepository.AllSeriesTags();
+            return _seriesRepository.AllGameTags();
         }
 
-        public Dictionary<int, int> GetAllSeriesQualityProfiles()
+        public Dictionary<int, int> GetAllGameQualityProfiles()
         {
-            return _seriesRepository.AllSeriesQualityProfiles();
+            return _seriesRepository.AllGameQualityProfiles();
         }
 
         public List<Game> AllForTag(int tagId)
         {
-            return GetAllSeries().Where(s => s.Tags.Contains(tagId))
+            return GetAllGames().Where(s => s.Tags.Contains(tagId))
                                  .ToList();
         }
 
         // updateEpisodesToMatchSeason is an override for EpisodeMonitoredService to use so a change via Season pass doesn't get nuked by the seasons loop.
         // TODO: Remove when seasons are split from series (or we come up with a better way to address this)
-        public Game UpdateSeries(Game series, bool updateEpisodesToMatchSeason = true, bool publishUpdatedEvent = true)
+        public Game UpdateGame(Game series, bool updateEpisodesToMatchSeason = true, bool publishUpdatedEvent = true)
         {
-            var storedSeries = GetSeries(series.Id);
+            var storedSeries = GetGame(series.Id);
 
             var episodeMonitoredChanged = false;
 
@@ -269,11 +269,11 @@ namespace NzbDrone.Core.Tv
             return updatedSeries;
         }
 
-        public List<Game> UpdateSeries(List<Game> series, bool moveFiles)
+        public List<Game> UpdateGames(List<Game> series, bool moveFiles)
         {
             _logger.Debug("Updating {0} series", series.Count);
 
-            var pendingMoveSeriesIds = GetSeriesIdsWithPendingMove();
+            var pendingMoveSeriesIds = GetGameIdsWithPendingMove();
             var moveQueue = new List<BulkMoveSeries>();
             string destinationRootFolder = null;
 
@@ -332,11 +332,11 @@ namespace NzbDrone.Core.Tv
             return series;
         }
 
-        public Game UpdateSeries(Game series, string sourcePath, string destinationPath, bool moveFiles)
+        public Game UpdateGame(Game series, string sourcePath, string destinationPath, bool moveFiles)
         {
             var queueMove = false;
 
-            if (GetSeriesIdsWithPendingMove().Contains(series.Id))
+            if (GetGameIdsWithPendingMove().Contains(series.Id))
             {
                 series.Path = sourcePath;
 
@@ -358,7 +358,7 @@ namespace NzbDrone.Core.Tv
                 _logger.Trace("Changing path for {0} to {1}", series.Title, series.Path);
             }
 
-            var updatedSeries = UpdateSeries(series, true, true);
+            var updatedSeries = UpdateGame(series, true, true);
 
             if (queueMove)
             {
@@ -374,7 +374,7 @@ namespace NzbDrone.Core.Tv
             return updatedSeries;
         }
 
-        private HashSet<int> GetSeriesIdsWithPendingMove()
+        private HashSet<int> GetGameIdsWithPendingMove()
         {
             var seriesIds = new HashSet<int>();
 
@@ -418,7 +418,7 @@ namespace NzbDrone.Core.Tv
                 return;
             }
 
-            var pendingMoveSeriesIds = GetSeriesIdsWithPendingMove();
+            var pendingMoveSeriesIds = GetGameIdsWithPendingMove();
             var staleSeries = seriesWithPendingPath.Where(s => !pendingMoveSeriesIds.Contains(s.Id)).ToList();
 
             if (staleSeries.Empty())
@@ -435,9 +435,9 @@ namespace NzbDrone.Core.Tv
             _seriesRepository.SetFields(staleSeries, s => s.PendingPath);
         }
 
-        public bool SeriesPathExists(string folder)
+        public bool GamePathExists(string folder)
         {
-            return _seriesRepository.SeriesPathExists(folder);
+            return _seriesRepository.GamePathExists(folder);
         }
 
         public void RemoveAddOptions(Game series)

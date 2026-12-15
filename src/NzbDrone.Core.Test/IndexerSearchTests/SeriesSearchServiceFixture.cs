@@ -32,7 +32,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                       };
 
             Mocker.GetMock<IGameService>()
-                  .Setup(s => s.GetSeries(It.IsAny<int>()))
+                  .Setup(s => s.GetGame(It.IsAny<int>()))
                   .Returns(_series);
 
             Mocker.GetMock<ISearchForReleases>()

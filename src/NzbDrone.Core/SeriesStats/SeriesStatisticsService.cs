@@ -30,7 +30,7 @@ namespace NzbDrone.Core.SeriesStats
         public List<SeriesStatistics> SeriesStatistics()
         {
             var seasonStatistics = _seriesStatisticsRepository.SeriesStatistics();
-            var seriesProfiles = _seriesService.GetAllSeriesQualityProfiles();
+            var seriesProfiles = _seriesService.GetAllGameQualityProfiles();
             var profiles = _qualityProfileService.All().ToDictionary(p => p.Id);
 
             return seasonStatistics

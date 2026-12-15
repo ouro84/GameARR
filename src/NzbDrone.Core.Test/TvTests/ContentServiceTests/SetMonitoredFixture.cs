@@ -49,7 +49,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentServiceTests
                   .Setup(s => s.Get(10))
                   .Returns(episode);
 
-            Subject.SetEpisodeMonitored(10, true);
+            Subject.SetContentMonitored(10, true);
 
             Mocker.GetMock<IEventAggregator>()
                   .Verify(v => v.PublishEvent(It.Is<GameContentsMonitoredChangedEvent>(e => e.SeriesIds.SequenceEqual(new[] { 5 }))), Times.Once());

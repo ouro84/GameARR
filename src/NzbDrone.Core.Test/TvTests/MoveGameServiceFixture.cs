@@ -48,7 +48,7 @@ namespace NzbDrone.Core.Test.TvTests
                        };
 
             Mocker.GetMock<IGameService>()
-                  .Setup(s => s.GetSeries(It.IsAny<int>()))
+                  .Setup(s => s.GetGame(It.IsAny<int>()))
                   .Returns(_series);
 
             Mocker.GetMock<IDiskProvider>()
@@ -83,7 +83,7 @@ namespace NzbDrone.Core.Test.TvTests
             ExceptionVerification.ExpectedErrors(1);
 
             Mocker.GetMock<IGameService>()
-                  .Verify(v => v.UpdateSeries(It.IsAny<Game>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Once());
+                  .Verify(v => v.UpdateGame(It.IsAny<Game>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Once());
         }
 
         [Test]
@@ -95,7 +95,7 @@ namespace NzbDrone.Core.Test.TvTests
                   .Verify(v => v.TransferFolder(_command.SourcePath, _command.DestinationPath, TransferMode.Move), Times.Once());
 
             Mocker.GetMock<IGameService>()
-                  .Verify(v => v.UpdateSeries(It.Is<Game>(s => s.Path == _command.DestinationPath), It.IsAny<bool>(), It.IsAny<bool>()), Times.Once());
+                  .Verify(v => v.UpdateGame(It.Is<Game>(s => s.Path == _command.DestinationPath), It.IsAny<bool>(), It.IsAny<bool>()), Times.Once());
         }
 
         [Test]
@@ -146,7 +146,7 @@ namespace NzbDrone.Core.Test.TvTests
                   .Verify(v => v.GetSeriesFolder(It.IsAny<Game>(), null), Times.Never());
 
             Mocker.GetMock<IGameService>()
-                  .Verify(v => v.UpdateSeries(It.Is<Game>(s => s.Path == _command.DestinationPath), It.IsAny<bool>(), It.IsAny<bool>()), Times.Once());
+                  .Verify(v => v.UpdateGame(It.Is<Game>(s => s.Path == _command.DestinationPath), It.IsAny<bool>(), It.IsAny<bool>()), Times.Once());
         }
 
         [Test]
@@ -164,7 +164,7 @@ namespace NzbDrone.Core.Test.TvTests
                   .Verify(v => v.TransferFolder(_command.SourcePath, _command.DestinationPath, TransferMode.Move), Times.Never());
 
             Mocker.GetMock<IGameService>()
-                  .Verify(v => v.UpdateSeries(It.Is<Game>(s => s.Path == _command.DestinationPath && s.PendingPath == null), It.IsAny<bool>(), It.IsAny<bool>()), Times.Once());
+                  .Verify(v => v.UpdateGame(It.Is<Game>(s => s.Path == _command.DestinationPath && s.PendingPath == null), It.IsAny<bool>(), It.IsAny<bool>()), Times.Once());
         }
 
         [Test]
@@ -177,7 +177,7 @@ namespace NzbDrone.Core.Test.TvTests
             ExceptionVerification.ExpectedWarns(1);
 
             Mocker.GetMock<IGameService>()
-                  .Verify(v => v.UpdateSeries(It.Is<Game>(s => s.Path == _command.DestinationPath), It.IsAny<bool>(), It.IsAny<bool>()), Times.Once());
+                  .Verify(v => v.UpdateGame(It.Is<Game>(s => s.Path == _command.DestinationPath), It.IsAny<bool>(), It.IsAny<bool>()), Times.Once());
         }
 
         [Test]
@@ -188,7 +188,7 @@ namespace NzbDrone.Core.Test.TvTests
             Subject.Execute(_command);
 
             Mocker.GetMock<IGameService>()
-                  .Verify(v => v.UpdateSeries(It.Is<Game>(s => s.PendingPath == null), It.IsAny<bool>(), It.IsAny<bool>()), Times.Once());
+                  .Verify(v => v.UpdateGame(It.Is<Game>(s => s.PendingPath == null), It.IsAny<bool>(), It.IsAny<bool>()), Times.Once());
         }
 
         [Test]
@@ -202,7 +202,7 @@ namespace NzbDrone.Core.Test.TvTests
             ExceptionVerification.ExpectedErrors(1);
 
             Mocker.GetMock<IGameService>()
-                  .Verify(v => v.UpdateSeries(It.Is<Game>(s => s.PendingPath == null), It.IsAny<bool>(), It.IsAny<bool>()), Times.Once());
+                  .Verify(v => v.UpdateGame(It.Is<Game>(s => s.PendingPath == null), It.IsAny<bool>(), It.IsAny<bool>()), Times.Once());
         }
 
         [Test]
@@ -222,7 +222,7 @@ namespace NzbDrone.Core.Test.TvTests
             });
 
             Mocker.GetMock<IGameService>()
-                  .Verify(v => v.UpdateSeries(It.Is<Game>(s => s.PendingPath == null), It.IsAny<bool>(), It.IsAny<bool>()), Times.Once());
+                  .Verify(v => v.UpdateGame(It.Is<Game>(s => s.PendingPath == null), It.IsAny<bool>(), It.IsAny<bool>()), Times.Once());
         }
     }
 }

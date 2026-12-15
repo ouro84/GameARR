@@ -48,7 +48,7 @@ namespace NzbDrone.Core.Test.DiskSpace
         private void GivenSeries(params string[] seriesPaths)
         {
             Mocker.GetMock<IGameService>()
-                .Setup(v => v.GetAllSeriesPaths())
+                .Setup(v => v.GetAllGamePaths())
                 .Returns(new Dictionary<int, string>(seriesPaths.Select((value, i) => new KeyValuePair<int, string>(i, value))));
         }
 

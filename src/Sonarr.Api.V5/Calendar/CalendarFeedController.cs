@@ -38,8 +38,8 @@ public class CalendarFeedController : Controller
             parsedTags.AddRange(tags.Split(',').Select(_tagService.GetTag).Select(t => t.Id));
         }
 
-        var episodes = _episodeService.EpisodesBetweenDates(start, end, unmonitored, includeSpecials);
-        var seriesById = _seriesService.FindSeries(episodes.Select(e => e.SeriesId).Distinct()).ToDictionary(s => s.Id);
+        var episodes = _episodeService.ContentsBetweenDates(start, end, unmonitored, includeSpecials);
+        var seriesById = _seriesService.FindGames(episodes.Select(e => e.SeriesId).Distinct()).ToDictionary(s => s.Id);
         var calendar = new Ical.Net.Calendar
         {
             ProductId = "-//sonarr.tv//Sonarr//EN"

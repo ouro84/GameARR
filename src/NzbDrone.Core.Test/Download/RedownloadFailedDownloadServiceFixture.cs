@@ -28,7 +28,7 @@ namespace NzbDrone.Core.Test.Download
                   .Returns(true);
 
             Mocker.GetMock<IContentService>()
-                  .Setup(s => s.GetEpisodes(It.IsAny<IEnumerable<int>>()))
+                  .Setup(s => s.GetContents(It.IsAny<IEnumerable<int>>()))
                   .Returns<IEnumerable<int>>(ids => _episodes.Where(e => ids.Contains(e.Id)).ToList());
 
             Mocker.GetMock<IContentService>()

@@ -352,7 +352,7 @@ namespace NzbDrone.Core.Download.Pending
                 }
             }
 
-            foreach (var series in _seriesService.GetSeries(releases.Select(v => v.SeriesId).Distinct().Where(v => !seriesMap.ContainsKey(v))))
+            foreach (var series in _seriesService.GetGames(releases.Select(v => v.SeriesId).Distinct().Where(v => !seriesMap.ContainsKey(v))))
             {
                 seriesMap[series.Id] = series;
             }

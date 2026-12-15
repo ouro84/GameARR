@@ -8,7 +8,7 @@ using NzbDrone.Core.Tv;
 namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
 {
     [TestFixture]
-    public class EpisodesBetweenDatesFixture : DbTest<ContentRepository, Content>
+    public class ContentsBetweenDatesFixture : DbTest<ContentRepository, Content>
     {
         [SetUp]
         public void Setup()
@@ -33,7 +33,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
         [Test]
         public void should_get_episodes()
         {
-            var episodes = Subject.EpisodesBetweenDates(DateTime.Today.AddDays(-1), DateTime.Today.AddDays(3), false, true);
+            var episodes = Subject.ContentsBetweenDates(DateTime.Today.AddDays(-1), DateTime.Today.AddDays(3), false, true);
             episodes.Should().HaveCount(1);
         }
     }

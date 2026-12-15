@@ -21,7 +21,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
 
             foreach (var episodeFileId in episodeFileIds)
             {
-                var episodesInFile = _episodeService.GetEpisodesByFileId(episodeFileId);
+                var episodesInFile = _episodeService.GetContentsByFileId(episodeFileId);
 
                 if (episodesInFile.Select(e => e.Id).Except(episodeIds).Any())
                 {

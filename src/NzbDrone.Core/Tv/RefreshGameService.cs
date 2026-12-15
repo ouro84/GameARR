@@ -57,7 +57,7 @@ namespace NzbDrone.Core.Tv
         {
             // Get the series before updating, that way any changes made to the series after the refresh started,
             // but before this series was refreshed won't be lost.
-            var series = _seriesService.GetSeries(seriesId);
+            var series = _seriesService.GetGame(seriesId);
 
             _logger.ProgressInfo("Updating {0}", series.Title);
 
@@ -75,7 +75,7 @@ namespace NzbDrone.Core.Tv
                 if (series.Status != SeriesStatusType.Deleted)
                 {
                     series.Status = SeriesStatusType.Deleted;
-                    _seriesService.UpdateSeries(series, publishUpdatedEvent: false);
+                    _seriesService.UpdateGame(series, publishUpdatedEvent: false);
                     _logger.Debug("Series marked as deleted on tvdb for {0}", series.Title);
                     _eventAggregator.PublishEvent(new GameUpdatedEvent(series));
                 }
@@ -131,7 +131,7 @@ namespace NzbDrone.Core.Tv
 
             series.Seasons = UpdateSeasons(series, seriesInfo);
 
-            _seriesService.UpdateSeries(series, publishUpdatedEvent: false);
+            _seriesService.UpdateGame(series, publishUpdatedEvent: false);
             _seriesTranslationService.UpdateTranslations(series.Id, seriesInfo.Translations);
             _refreshEpisodeService.RefreshEpisodeInfo(series, episodes);
 
@@ -211,7 +211,7 @@ namespace NzbDrone.Core.Tv
 
             if (tagsUpdated)
             {
-                _seriesService.UpdateSeries(series);
+                _seriesService.UpdateGame(series);
             }
         }
 
@@ -224,7 +224,7 @@ namespace NzbDrone.Core.Tv
             {
                 foreach (var seriesId in message.SeriesIds)
                 {
-                    var series = _seriesService.GetSeries(seriesId);
+                    var series = _seriesService.GetGame(seriesId);
 
                     try
                     {
@@ -254,7 +254,7 @@ namespace NzbDrone.Core.Tv
             }
             else
             {
-                var allSeries = _seriesService.GetAllSeries().OrderBy(c => c.SortTitle).ToList();
+                var allSeries = _seriesService.GetAllGames().OrderBy(c => c.SortTitle).ToList();
 
                 foreach (var series in allSeries)
                 {

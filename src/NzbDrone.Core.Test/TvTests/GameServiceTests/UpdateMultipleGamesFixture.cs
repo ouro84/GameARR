@@ -16,7 +16,7 @@ using NzbDrone.Test.Common;
 namespace NzbDrone.Core.Test.TvTests.GameServiceTests
 {
     [TestFixture]
-    public class UpdateMultipleSeriesFixture : CoreTest<GameService>
+    public class UpdateMultipleGamesFixture : CoreTest<GameService>
     {
         private List<Game> _series;
 
@@ -62,7 +62,7 @@ namespace NzbDrone.Core.Test.TvTests.GameServiceTests
         [Test]
         public void should_call_repo_updateMany()
         {
-            Subject.UpdateSeries(_series, true);
+            Subject.UpdateGames(_series, true);
 
             Mocker.GetMock<IGameRepository>().Verify(v => v.UpdateMany(_series), Times.Once());
         }
@@ -77,7 +77,7 @@ namespace NzbDrone.Core.Test.TvTests.GameServiceTests
                   .Setup(s => s.BuildPath(It.IsAny<Game>(), true))
                   .Returns<Game, bool>((s, u) => Path.Combine(s.RootFolderPath, s.Title));
 
-            Subject.UpdateSeries(_series, false).ForEach(s => s.Path.Should().StartWith(newRoot));
+            Subject.UpdateGames(_series, false).ForEach(s => s.Path.Should().StartWith(newRoot));
         }
 
         [Test]
@@ -92,7 +92,7 @@ namespace NzbDrone.Core.Test.TvTests.GameServiceTests
 
             var originalPaths = _series.ToDictionary(s => s.Id, s => s.Path);
 
-            var result = Subject.UpdateSeries(_series, true);
+            var result = Subject.UpdateGames(_series, true);
 
             result.Should().OnlyContain(s => s.Path == originalPaths[s.Id]);
         }
@@ -100,7 +100,7 @@ namespace NzbDrone.Core.Test.TvTests.GameServiceTests
         [Test]
         public void should_not_update_path_when_deferred_and_rootFolderPath_is_empty()
         {
-            var result = Subject.UpdateSeries(_series, true);
+            var result = Subject.UpdateGames(_series, true);
 
             result.ForEach(s =>
             {
@@ -127,7 +127,7 @@ namespace NzbDrone.Core.Test.TvTests.GameServiceTests
                   .Setup(s => s.GetSeriesFolder(It.IsAny<Game>(), (NamingConfig)null))
                   .Returns<Game, NamingConfig>((s, n) => s.Title);
 
-            Subject.UpdateSeries(series, false);
+            Subject.UpdateGames(series, false);
         }
 
         [Test]
@@ -143,7 +143,7 @@ namespace NzbDrone.Core.Test.TvTests.GameServiceTests
                     TagsToRemove = new HashSet<int> { 1 }
                 });
 
-            var result = Subject.UpdateSeries(_series, false);
+            var result = Subject.UpdateGames(_series, false);
 
             result[0].Tags.Should().BeEquivalentTo(new[] { 2, 3 });
         }
@@ -162,7 +162,7 @@ namespace NzbDrone.Core.Test.TvTests.GameServiceTests
 
             GivenPendingMove(_series.Select(s => s.Id));
 
-            var result = Subject.UpdateSeries(_series, true);
+            var result = Subject.UpdateGames(_series, true);
 
             ExceptionVerification.ExpectedWarns(_series.Count);
 
@@ -180,7 +180,7 @@ namespace NzbDrone.Core.Test.TvTests.GameServiceTests
                   .Setup(s => s.BuildPath(It.IsAny<Game>(), false))
                   .Returns<Game, bool>((s, u) => Path.Combine(s.RootFolderPath, s.Title));
 
-            var result = Subject.UpdateSeries(_series, true);
+            var result = Subject.UpdateGames(_series, true);
 
             result.Should().OnlyContain(s => s.PendingPath != null && s.PendingPath.StartsWith(newRoot));
         }
@@ -195,7 +195,7 @@ namespace NzbDrone.Core.Test.TvTests.GameServiceTests
                   .Setup(s => s.BuildPath(It.IsAny<Game>(), false))
                   .Returns<Game, bool>((s, u) => Path.Combine(s.RootFolderPath, s.Title));
 
-            Subject.UpdateSeries(_series, true);
+            Subject.UpdateGames(_series, true);
 
             Mocker.GetMock<IManageCommandQueue>()
                 .Verify(v => v.Push(It.Is<BulkMoveSeriesCommand>(c => c.Series.Select(m => m.SeriesId).ToList().SequenceEqual(_series.Select(s => s.Id).ToList())), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Once());
@@ -213,7 +213,7 @@ namespace NzbDrone.Core.Test.TvTests.GameServiceTests
 
             GivenPendingMove(_series.Select(s => s.Id));
 
-            Subject.UpdateSeries(_series, true);
+            Subject.UpdateGames(_series, true);
 
             ExceptionVerification.ExpectedWarns(_series.Count);
 
@@ -231,7 +231,7 @@ namespace NzbDrone.Core.Test.TvTests.GameServiceTests
                   .Setup(s => s.BuildPath(It.IsAny<Game>(), true))
                   .Returns<Game, bool>((s, u) => Path.Combine(s.RootFolderPath, s.Title));
 
-            Subject.UpdateSeries(_series, false);
+            Subject.UpdateGames(_series, false);
 
             Mocker.GetMock<IManageCommandQueue>()
                 .Verify(v => v.Push(It.IsAny<BulkMoveSeriesCommand>(), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Never());
@@ -251,7 +251,7 @@ namespace NzbDrone.Core.Test.TvTests.GameServiceTests
                 .Setup(s => s.GetTagChanges(_series[0]))
                 .Returns(new AutoTaggingChanges { TagsToAdd = new HashSet<int> { 2 } });
 
-            var result = Subject.UpdateSeries(_series, false);
+            var result = Subject.UpdateGames(_series, false);
 
             result.Should().OnlyContain(s => s.Path == originalPaths[s.Id] && s.PendingPath == pendingPath);
             result[0].Tags.Should().Contain(2);

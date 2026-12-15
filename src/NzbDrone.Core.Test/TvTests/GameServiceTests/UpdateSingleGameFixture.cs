@@ -13,7 +13,7 @@ using NzbDrone.Test.Common;
 namespace NzbDrone.Core.Test.TvTests.GameServiceTests
 {
     [TestFixture]
-    public class UpdateSingleSeriesFixture : CoreTest<GameService>
+    public class UpdateSingleGameFixture : CoreTest<GameService>
     {
         private Game _series;
 
@@ -47,7 +47,7 @@ namespace NzbDrone.Core.Test.TvTests.GameServiceTests
         {
             var destinationPath = @"C:\Test\destination".AsOsAgnostic();
 
-            var result = Subject.UpdateSeries(_series, _series.Path, destinationPath, true);
+            var result = Subject.UpdateGame(_series, _series.Path, destinationPath, true);
 
             Mocker.GetMock<IManageCommandQueue>()
                 .Verify(v => v.Push(It.Is<MoveSeriesCommand>(c => c.SeriesId == _series.Id && c.SourcePath == _series.Path && c.DestinationPath == destinationPath), It.IsAny<CommandPriority>(), CommandTrigger.Manual), Times.Once());
@@ -73,7 +73,7 @@ namespace NzbDrone.Core.Test.TvTests.GameServiceTests
                     }
                 });
 
-            var result = Subject.UpdateSeries(_series, _series.Path, @"C:\Test\new-destination".AsOsAgnostic(), true);
+            var result = Subject.UpdateGame(_series, _series.Path, @"C:\Test\new-destination".AsOsAgnostic(), true);
 
             Mocker.GetMock<IManageCommandQueue>()
                 .Verify(v => v.Push(It.IsAny<MoveSeriesCommand>(), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Never());
@@ -95,7 +95,7 @@ namespace NzbDrone.Core.Test.TvTests.GameServiceTests
                 .Returns(new List<CommandModel>());
 
             var newDestinationPath = @"C:\Test\new-destination".AsOsAgnostic();
-            var result = Subject.UpdateSeries(_series, _series.Path, newDestinationPath, true);
+            var result = Subject.UpdateGame(_series, _series.Path, newDestinationPath, true);
 
             result.PendingPath.Should().Be(newDestinationPath);
 
@@ -108,7 +108,7 @@ namespace NzbDrone.Core.Test.TvTests.GameServiceTests
         {
             var destinationPath = @"C:\Test\destination".AsOsAgnostic();
 
-            var result = Subject.UpdateSeries(_series, _series.Path, destinationPath, false);
+            var result = Subject.UpdateGame(_series, _series.Path, destinationPath, false);
 
             Mocker.GetMock<IManageCommandQueue>()
                 .Verify(v => v.Push(It.IsAny<MoveSeriesCommand>(), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Never());
@@ -122,7 +122,7 @@ namespace NzbDrone.Core.Test.TvTests.GameServiceTests
             var existingPendingPath = @"C:\Test\pending".AsOsAgnostic();
             _series.PendingPath = existingPendingPath;
 
-            var result = Subject.UpdateSeries(_series, _series.Path, @"C:\Test\destination".AsOsAgnostic(), false);
+            var result = Subject.UpdateGame(_series, _series.Path, @"C:\Test\destination".AsOsAgnostic(), false);
 
             result.PendingPath.Should().BeNull();
         }
@@ -145,7 +145,7 @@ namespace NzbDrone.Core.Test.TvTests.GameServiceTests
                     }
                 });
 
-            var result = Subject.UpdateSeries(_series, _series.Path, @"C:\Test\destination".AsOsAgnostic(), false);
+            var result = Subject.UpdateGame(_series, _series.Path, @"C:\Test\destination".AsOsAgnostic(), false);
 
             result.Path.Should().Be(originalPath);
             result.PendingPath.Should().Be(existingPendingPath);

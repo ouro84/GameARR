@@ -11,7 +11,7 @@ using NzbDrone.Core.Tv;
 namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
 {
     [TestFixture]
-    public class EpisodesRepositoryReadFixture : DbTest<ContentRepository, Content>
+    public class ContentsRepositoryReadFixture : DbTest<ContentRepository, Content>
     {
         private Game _series;
 
@@ -43,7 +43,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
 
             Db.InsertMany(episode);
 
-            var episodes = Subject.GetEpisodeByFileId(episodeFile.Id);
+            var episodes = Subject.GetContentByFileId(episodeFile.Id);
             episodes.Should().HaveCount(2);
         }
     }

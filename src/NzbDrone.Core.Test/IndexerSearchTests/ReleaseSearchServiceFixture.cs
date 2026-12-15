@@ -45,7 +45,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
             _episodes = new List<Content>();
 
             Mocker.GetMock<IGameService>()
-                .Setup(v => v.GetSeries(_series.Id))
+                .Setup(v => v.GetGame(_series.Id))
                 .Returns(_series);
 
             Mocker.GetMock<IContentService>()
@@ -160,7 +160,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                 .Build();
 
             Mocker.GetMock<IGameService>()
-                .Setup(v => v.GetSeries(_series.Id))
+                .Setup(v => v.GetGame(_series.Id))
                 .Returns(_series);
 
             WithEpisodes();
@@ -189,7 +189,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                 .Build();
 
             Mocker.GetMock<IGameService>()
-                .Setup(v => v.GetSeries(_series.Id))
+                .Setup(v => v.GetGame(_series.Id))
                 .Returns(_series);
 
             WithEpisodes();
@@ -218,7 +218,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                 .Build();
 
             Mocker.GetMock<IGameService>()
-                .Setup(v => v.GetSeries(_series.Id))
+                .Setup(v => v.GetGame(_series.Id))
                 .Returns(_series);
 
             WithEpisodes();

@@ -142,7 +142,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             GivenValidSeries();
 
             Mocker.GetMock<IGameService>()
-                  .Setup(s => s.SeriesPathExists(It.IsAny<string>()))
+                  .Setup(s => s.GamePathExists(It.IsAny<string>()))
                   .Returns(true);
 
             Mocker.GetMock<IDiskScanService>()

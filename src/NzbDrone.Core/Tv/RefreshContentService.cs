@@ -32,7 +32,7 @@ namespace NzbDrone.Core.Tv
             var successCount = 0;
             var failCount = 0;
 
-            var existingEpisodes = _episodeService.GetEpisodeBySeries(series.Id);
+            var existingEpisodes = _episodeService.GetContentByGame(series.Id);
             var seasons = series.Seasons;
             var hasExisting = existingEpisodes.Any();
 

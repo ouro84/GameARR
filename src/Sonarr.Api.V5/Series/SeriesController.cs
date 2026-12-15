@@ -126,7 +126,7 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
         }
         else
         {
-            seriesResources.AddRange(_seriesService.GetAllSeries().Select(s => s.ToResource(includeSeasonImages)));
+            seriesResources.AddRange(_seriesService.GetAllGames().Select(s => s.ToResource(includeSeasonImages)));
         }
 
         MapCoversToLocal(seriesResources.ToArray());
@@ -180,7 +180,7 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
 
     private SeriesResource? GetSeriesResourceById(int id, bool includeSeasonImages)
     {
-        var series = _seriesService.GetSeries(id);
+        var series = _seriesService.GetGame(id);
 
         return GetSeriesResource(series, includeSeasonImages);
     }
@@ -200,13 +200,13 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
     [Produces("application/json")]
     public Results<Accepted<SeriesResource>, NotFound> UpdateSeries([FromBody] SeriesResource seriesResource, [FromQuery] bool moveFiles = false)
     {
-        var series = _seriesService.GetSeries(seriesResource.Id);
+        var series = _seriesService.GetGame(seriesResource.Id);
         var sourcePath = series.Path;
         var destinationPath = seriesResource.Path;
 
         var model = seriesResource.ToModel(series);
 
-        _seriesService.UpdateSeries(model, sourcePath, destinationPath, moveFiles);
+        _seriesService.UpdateGame(model, sourcePath, destinationPath, moveFiles);
 
         return TypedAccepted(seriesResource.Id);
     }
@@ -218,7 +218,7 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
     {
         lock (_seriesLockPool.GetLock(id))
         {
-            var series = _seriesService.GetSeries(id);
+            var series = _seriesService.GetGame(id);
             var season = series.Seasons.FirstOrDefault(s => s.SeasonNumber == seasonResource.SeasonNumber);
 
             if (season == null)
@@ -228,7 +228,7 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
 
             season.Monitored = seasonResource.Monitored;
 
-            _seriesService.UpdateSeries(series);
+            _seriesService.UpdateGame(series);
 
             BroadcastResourceChange(ModelAction.Updated, GetSeriesResource(series, false)!);
 
@@ -239,7 +239,7 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
     [RestDeleteById]
     public NoContent DeleteSeries(int id, bool deleteFiles = false, bool addImportListExclusion = false)
     {
-        _seriesService.DeleteSeries(new List<int> { id }, deleteFiles, addImportListExclusion);
+        _seriesService.DeleteGames(new List<int> { id }, deleteFiles, addImportListExclusion);
 
         return TypedResults.NoContent();
     }

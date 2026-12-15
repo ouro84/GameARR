@@ -49,7 +49,7 @@ namespace NzbDrone.Core.Tv
             newSeries = SetPropertiesAndValidate(newSeries);
 
             _logger.Info("Adding Series {0} Path: [{1}]", newSeries, newSeries.Path);
-            _seriesService.AddSeries(newSeries);
+            _seriesService.AddGame(newSeries);
 
             return newSeries;
         }
@@ -101,7 +101,7 @@ namespace NzbDrone.Core.Tv
                 }
             }
 
-            return _seriesService.AddSeries(seriesToAdd);
+            return _seriesService.AddGames(seriesToAdd);
         }
 
         private Game AddSkyhookData(Game newSeries)

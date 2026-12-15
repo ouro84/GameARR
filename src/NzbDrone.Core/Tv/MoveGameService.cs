@@ -105,16 +105,16 @@ namespace NzbDrone.Core.Tv
 
         private void UpdatePath(int seriesId, string path)
         {
-            var series = _seriesService.GetSeries(seriesId);
+            var series = _seriesService.GetGame(seriesId);
 
             series.Path = path;
             series.PendingPath = null;
-            _seriesService.UpdateSeries(series);
+            _seriesService.UpdateGame(series);
         }
 
         public void Execute(MoveSeriesCommand message)
         {
-            var series = _seriesService.GetSeries(message.SeriesId);
+            var series = _seriesService.GetGame(message.SeriesId);
             MoveSingleSeries(series, message.SourcePath, message.DestinationPath);
         }
 
@@ -128,7 +128,7 @@ namespace NzbDrone.Core.Tv
             for (var index = 0; index < seriesToMove.Count; index++)
             {
                 var s = seriesToMove[index];
-                var series = _seriesService.GetSeries(s.SeriesId);
+                var series = _seriesService.GetGame(s.SeriesId);
                 var destinationPath = Path.Combine(destinationRootFolder, _filenameBuilder.GetSeriesFolder(series));
 
                 MoveSingleSeries(series, s.SourcePath, destinationPath, index, seriesToMove.Count);

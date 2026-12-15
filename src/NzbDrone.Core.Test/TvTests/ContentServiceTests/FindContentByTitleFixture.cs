@@ -10,7 +10,7 @@ using NzbDrone.Core.Tv;
 namespace NzbDrone.Core.Test.TvTests.ContentServiceTests
 {
     [TestFixture]
-    public class FindEpisodeByTitleFixture : CoreTest<ContentService>
+    public class FindContentByTitleFixture : CoreTest<ContentService>
     {
         private List<Content> _episodes;
 
@@ -30,7 +30,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentServiceTests
             }
 
             Mocker.GetMock<IContentRepository>()
-                  .Setup(s => s.GetEpisodes(It.IsAny<int>(), It.IsAny<int>()))
+                  .Setup(s => s.GetContents(It.IsAny<int>(), It.IsAny<int>()))
                   .Returns(_episodes);
         }
 
@@ -40,7 +40,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentServiceTests
             const string expectedTitle = "A Journey to the Highlands";
             GivenEpisodesWithTitles(expectedTitle);
 
-            Subject.FindEpisodeByTitle(1, 1, "Downton.Abbey.A.Journey.To.The.Highlands.720p.BluRay.x264-aAF")
+            Subject.FindContentByTitle(1, 1, "Downton.Abbey.A.Journey.To.The.Highlands.720p.BluRay.x264-aAF")
                    .Title
                    .Should()
                    .Be(expectedTitle);
@@ -52,7 +52,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentServiceTests
             const string expectedTitle = "Inside The Walking Dead: Walker University";
             GivenEpisodesWithTitles("Inside The Walking Dead", expectedTitle);
 
-            Subject.FindEpisodeByTitle(1, 1, "The.Walking.Dead.S04.Special.Inside.The.Walking.Dead.Walker.University.720p.HDTV.x264-W4F")
+            Subject.FindContentByTitle(1, 1, "The.Walking.Dead.S04.Special.Inside.The.Walking.Dead.Walker.University.720p.HDTV.x264-W4F")
                    .Title
                    .Should()
                    .Be(expectedTitle);
@@ -63,7 +63,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentServiceTests
         {
             GivenEpisodesWithTitles();
 
-            Subject.FindEpisodeByTitle(1, 1, "The.Walking.Dead.S04.Special.Inside.The.Walking.Dead.Walker.University.720p.HDTV.x264-W4F")
+            Subject.FindContentByTitle(1, 1, "The.Walking.Dead.S04.Special.Inside.The.Walking.Dead.Walker.University.720p.HDTV.x264-W4F")
                    .Should()
                    .BeNull();
         }
@@ -74,7 +74,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentServiceTests
             const string expectedTitle = "Inside The Walking Dead: Walker University";
             GivenEpisodesWithTitles("Inside The Walking Dead", expectedTitle, "Inside The Walking Dead Walker University 2");
 
-            Subject.FindEpisodeByTitle(1, 1, "The.Walking.Dead.S04E00.Inside.The.Walking.Dead.Walker.University.720p.HDTV.x264-W4F")
+            Subject.FindContentByTitle(1, 1, "The.Walking.Dead.S04E00.Inside.The.Walking.Dead.Walker.University.720p.HDTV.x264-W4F")
                    .Title
                    .Should()
                    .Be(expectedTitle);
@@ -88,7 +88,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentServiceTests
         {
             GivenEpisodesWithTitles(rejectedTitles.Concat(new[] { expectedTitle }).ToArray());
 
-            var episode = Subject.FindEpisodeByTitle(1, 0, releaseTitle);
+            var episode = Subject.FindContentByTitle(1, 0, releaseTitle);
 
             episode.Should().NotBeNull();
             episode.Title.Should().Be(expectedTitle);
@@ -102,7 +102,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentServiceTests
 
             GivenEpisodesWithTitles(title);
 
-            var episode = Subject.FindEpisodeByTitle(1, 0, releaseTitle);
+            var episode = Subject.FindContentByTitle(1, 0, releaseTitle);
 
             episode.Should().NotBeNull();
             episode.Title.Should().Be(title);

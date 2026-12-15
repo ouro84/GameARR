@@ -34,11 +34,11 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Manual
             _path = @"C:\Downloads\Series.Title.S01-S03\Series.Title.E05.mkv".AsOsAgnostic();
 
             Mocker.GetMock<IGameService>()
-                  .Setup(s => s.GetSeries(_series.Id))
+                  .Setup(s => s.GetGame(_series.Id))
                   .Returns(_series);
 
             Mocker.GetMock<IContentService>()
-                  .Setup(s => s.GetEpisodes(It.IsAny<IEnumerable<int>>()))
+                  .Setup(s => s.GetContents(It.IsAny<IEnumerable<int>>()))
                   .Returns(new List<Content> { new Content { Id = 1, SeasonNumber = 2, EpisodeNumber = 5 } });
 
             Mocker.GetMock<IAggregationService>()
