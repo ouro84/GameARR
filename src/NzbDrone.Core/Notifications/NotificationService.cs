@@ -29,11 +29,7 @@ namespace NzbDrone.Core.Notifications
           IHandle<HealthCheckFailedEvent>,
           IHandle<HealthCheckRestoredEvent>,
           IHandle<UpdateInstalledEvent>,
-          IHandle<ManualInteractionRequiredEvent>,
-          IHandleAsync<DeleteCompletedEvent>,
-          IHandleAsync<DownloadsProcessedEvent>,
-          IHandleAsync<RenameCompletedEvent>,
-          IHandleAsync<HealthCheckCompleteEvent>
+          IHandle<ManualInteractionRequiredEvent>
     {
         private readonly INotificationFactory _notificationFactory;
         private readonly INotificationStatusService _notificationStatusService;
@@ -530,41 +526,6 @@ namespace NzbDrone.Core.Notifications
                 {
                     _notificationStatusService.RecordFailure(notification.Definition.Id);
                     _logger.Warn(ex, "Unable to send OnHealthRestored notification to: " + notification.Definition.Name);
-                }
-            }
-        }
-
-        public void HandleAsync(DeleteCompletedEvent message)
-        {
-            ProcessQueue();
-        }
-
-        public void HandleAsync(DownloadsProcessedEvent message)
-        {
-            ProcessQueue();
-        }
-
-        public void HandleAsync(RenameCompletedEvent message)
-        {
-            ProcessQueue();
-        }
-
-        public void HandleAsync(HealthCheckCompleteEvent message)
-        {
-            ProcessQueue();
-        }
-
-        private void ProcessQueue()
-        {
-            foreach (var notification in _notificationFactory.GetAvailableProviders())
-            {
-                try
-                {
-                    notification.ProcessQueue();
-                }
-                catch (Exception ex)
-                {
-                    _logger.Warn(ex, "Unable to process notification queue for " + notification.Definition.Name);
                 }
             }
         }

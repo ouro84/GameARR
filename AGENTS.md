@@ -132,6 +132,10 @@ produisent un autre encodage.
   s'il tourne en premier, par exemple seul derrière un `--filter`.
   Élargis le filtre à une fixture qui le précède (mesuré le
   2026-12-14 sur `LocalizationServiceFixture`).
+- `dotnet build` et `dotnet test` répondent en français : le bilan
+  s'écrit « 0 Erreur(s) », « Réussi! - échec : 0 ». Un `grep` sur
+  `error` ou `Build succeeded` ne trouve pas le bilan ; lis le code
+  de sortie ou cherche `Erreur(s)` (mesuré le 2026-12-15).
 
 ## graphify
 
