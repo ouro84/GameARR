@@ -93,6 +93,11 @@ non vérifié s'écrit « À CONFIRMER ».
 
 - Toute erreur est loggée ou remontée ; chaque `catch` traite ou relance.
 - Les fichiers générés se régénèrent par leur script.
+- `src/Sonarr.Api.V5/openapi.json` est généré : une PR qui change
+  l'API v5 (route, ressource, valeur d'énumération) commite le fichier
+  régénéré par `scripts/check-openapi.sh`. Le job CI `openapi` et
+  `scripts/check.sh backend` échouent si le fichier commité diffère ;
+  en CI, l'artefact `openapi` contient la version générée sous Linux.
 - Tests unitaires sans réseau, sur des fixtures de vraies réponses
   (IGDB, indexeurs).
 
@@ -136,6 +141,17 @@ produisent un autre encodage.
   s'écrit « 0 Erreur(s) », « Réussi! - échec : 0 ». Un `grep` sur
   `error` ou `Build succeeded` ne trouve pas le bilan ; lis le code
   de sortie ou cherche `Erreur(s)` (mesuré le 2026-12-15).
+- `scripts/docs.sh` démarre l'application entière (migrations,
+  utilisateur par défaut) ; sous Windows, elle écrit dans
+  `C:\ProgramData\Sonarr`, que le CLI Swashbuckle ne laisse pas
+  rediriger. Ne le lance pas si un vrai Sonarr utilise ce dossier
+  (mesuré le 2026-12-15).
+- `openapi.json` ne dépend pas de la configuration de build : sous
+  Windows, le build Release de `check.sh` et le build Debug de
+  `docs.sh` donnent le même fichier octet pour octet, comme deux
+  générations successives. Le fichier généré sous Windows ne diffère
+  de la dernière version générée sous Linux que par les changements
+  d'API (mesuré le 2026-12-15).
 
 ## graphify
 
