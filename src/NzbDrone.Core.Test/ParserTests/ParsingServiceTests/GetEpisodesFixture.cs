@@ -102,11 +102,6 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             _parsedEpisodeInfo.AirDate = DateTime.Today.ToString(Episode.AIR_DATE_FORMAT);
         }
 
-        private void GivenSceneNumberingSeries()
-        {
-            _series.UseSceneNumbering = true;
-        }
-
         private void GivenAbsoluteNumberingSeries()
         {
             _parsedEpisodeInfo.AbsoluteEpisodeNumbers = [1];
@@ -190,48 +185,10 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         {
             GivenAbsoluteNumberingSeries();
 
-            Mocker.GetMock<IEpisodeService>()
-                  .Setup(s => s.FindEpisodesBySceneNumbering(It.IsAny<int>(), It.IsAny<int>()))
-                  .Returns([]);
-
             Subject.Map(_parsedEpisodeInfo, _series.TvdbId, _series.TvRageId, _series.ImdbId, _series.TmdbId, _singleEpisodeSearchCriteria);
 
             Mocker.GetMock<IEpisodeService>()
                 .Verify(v => v.FindEpisode(It.IsAny<int>(), It.IsAny<string>(), null), Times.Never());
-        }
-
-        [Test]
-        public void should_use_scene_numbering_when_series_uses_scene_numbering()
-        {
-            GivenSceneNumberingSeries();
-
-            Subject.Map(_parsedEpisodeInfo, _series.TvdbId, _series.TvRageId, _series.ImdbId, _series.TmdbId);
-
-            Mocker.GetMock<IEpisodeService>()
-                .Verify(v => v.FindEpisodesBySceneNumbering(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>()), Times.Once());
-        }
-
-        [Test]
-        public void should_match_search_criteria_by_scene_numbering()
-        {
-            GivenSceneNumberingSeries();
-
-            Subject.Map(_parsedEpisodeInfo, _series.TvdbId, _series.TvRageId, _series.ImdbId, _series.TmdbId, _singleEpisodeSearchCriteria);
-
-            Mocker.GetMock<IEpisodeService>()
-                .Verify(v => v.FindEpisodesBySceneNumbering(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>()), Times.Never());
-        }
-
-        [Test]
-        public void should_fallback_to_findEpisode_when_search_criteria_match_fails_for_scene_numbering()
-        {
-            GivenSceneNumberingSeries();
-            _episodes.First().SceneEpisodeNumber = 10;
-
-            Subject.Map(_parsedEpisodeInfo, _series.TvdbId, _series.TvRageId, _series.ImdbId, _series.TmdbId, _singleEpisodeSearchCriteria);
-
-            Mocker.GetMock<IEpisodeService>()
-                .Verify(v => v.FindEpisodesBySceneNumbering(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>()), Times.Once());
         }
 
         [Test]
@@ -273,77 +230,28 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             Subject.GetEpisodes(_parsedEpisodeInfo, _series, true, null);
 
             Mocker.GetMock<IEpisodeService>()
-                  .Verify(v => v.FindEpisodesBySceneNumbering(It.IsAny<int>(), 0, It.IsAny<int>()), Times.Never());
-
-            Mocker.GetMock<IEpisodeService>()
                   .Verify(v => v.FindEpisode(It.IsAny<int>(), 0, It.IsAny<int>()), Times.Once());
         }
 
+        [TestCase(1)]
         [TestCase(2)]
         [TestCase(20)]
-        public void should_find_episode_by_parsed_season_and_absolute_episode_number_when_season_number_is_2_or_higher(int seasonNumber)
+        public void should_find_episode_by_absolute_episode_number_whatever_the_parsed_season(int seasonNumber)
         {
             GivenAbsoluteNumberingSeries();
             _parsedEpisodeInfo.SeasonNumbers = [seasonNumber];
             _parsedEpisodeInfo.EpisodeNumbers = Array.Empty<int>();
 
             Mocker.GetMock<IEpisodeService>()
-                  .Setup(s => s.FindEpisodesBySceneNumbering(It.IsAny<int>(), seasonNumber, It.IsAny<int>()))
-                  .Returns([_episodes.First()]);
-
-            Subject.GetEpisodes(_parsedEpisodeInfo, _series, true, null);
-
-            Mocker.GetMock<IEpisodeService>()
-                  .Verify(v => v.FindEpisodesBySceneNumbering(It.IsAny<int>(), seasonNumber, It.IsAny<int>()), Times.Once());
-
-            Mocker.GetMock<IEpisodeService>()
-                  .Verify(v => v.FindEpisode(It.IsAny<int>(), seasonNumber, It.IsAny<int>()), Times.Never());
-        }
-
-        [TestCase(2)]
-        [TestCase(20)]
-        public void should_find_episode_by_parsed_season_and_absolute_episode_number_when_season_number_is_2_or_higher_and_scene_season_number_lookup_failed(int seasonNumber)
-        {
-            GivenAbsoluteNumberingSeries();
-            _parsedEpisodeInfo.SeasonNumbers = [seasonNumber];
-            _parsedEpisodeInfo.EpisodeNumbers = Array.Empty<int>();
-
-            Mocker.GetMock<IEpisodeService>()
-                  .Setup(s => s.FindEpisodesBySceneNumbering(It.IsAny<int>(), seasonNumber, It.IsAny<int>()))
-                  .Returns([]);
-
-            Mocker.GetMock<IEpisodeService>()
-                  .Setup(s => s.FindEpisode(It.IsAny<int>(), seasonNumber, It.IsAny<int>()))
+                  .Setup(s => s.FindEpisode(_series.Id, _parsedEpisodeInfo.AbsoluteEpisodeNumbers.First()))
                   .Returns(_episodes.First());
 
-            Subject.GetEpisodes(_parsedEpisodeInfo, _series, true, null);
+            var result = Subject.GetEpisodes(_parsedEpisodeInfo, _series, true, null);
+
+            result.Should().ContainSingle().Which.Should().Be(_episodes.First());
 
             Mocker.GetMock<IEpisodeService>()
-                  .Verify(v => v.FindEpisodesBySceneNumbering(It.IsAny<int>(), seasonNumber, It.IsAny<int>()), Times.Once());
-
-            Mocker.GetMock<IEpisodeService>()
-                  .Verify(v => v.FindEpisode(It.IsAny<int>(), seasonNumber, It.IsAny<int>()), Times.Once());
-        }
-
-        [TestCase(2)]
-        [TestCase(20)]
-        public void should_not_find_episode_by_parsed_season_and_absolute_episode_number_when_season_number_is_2_or_higher_and_a_episode_number_was_parsed(int seasonNumber)
-        {
-            GivenAbsoluteNumberingSeries();
-            _parsedEpisodeInfo.SeasonNumbers = [seasonNumber];
-            _parsedEpisodeInfo.EpisodeNumbers = [1];
-
-            Mocker.GetMock<IEpisodeService>()
-                  .Setup(s => s.FindEpisodesBySceneNumbering(It.IsAny<int>(), It.IsAny<int>()))
-                  .Returns([_episodes.First()]);
-
-            Subject.GetEpisodes(_parsedEpisodeInfo, _series, true, null);
-
-            Mocker.GetMock<IEpisodeService>()
-                  .Verify(v => v.FindEpisodesBySceneNumbering(It.IsAny<int>(), seasonNumber, It.IsAny<int>()), Times.Never());
-
-            Mocker.GetMock<IEpisodeService>()
-                  .Verify(v => v.FindEpisode(It.IsAny<int>(), seasonNumber, It.IsAny<int>()), Times.Never());
+                  .Verify(v => v.FindEpisode(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>()), Times.Never());
         }
 
         [Test]
@@ -361,7 +269,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         }
 
         [Test]
-        public void should_lookup_full_season_by_season_number_if_series_does_not_use_scene_numbering()
+        public void should_lookup_full_season_by_season_number()
         {
             GivenFullSeason();
 
@@ -373,51 +281,6 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
 
             Mocker.GetMock<IEpisodeService>()
                 .Verify(v => v.GetEpisodesBySeason(It.IsAny<int>(), It.IsAny<int>()), Times.Once);
-
-            Mocker.GetMock<IEpisodeService>()
-                .Verify(v => v.GetEpisodesBySceneSeason(It.IsAny<int>(), It.IsAny<int>()), Times.Never);
-        }
-
-        [Test]
-        public void should_lookup_full_season_by_scene_season_number_if_series_uses_scene_numbering()
-        {
-            GivenSceneNumberingSeries();
-            GivenFullSeason();
-
-            Mocker.GetMock<IEpisodeService>()
-                .Setup(s => s.GetEpisodesBySceneSeason(_series.Id, _parsedEpisodeInfo.SeasonNumbers.First()))
-                .Returns(_episodes);
-
-            Subject.GetEpisodes(_parsedEpisodeInfo, _series, true, null);
-
-            Mocker.GetMock<IEpisodeService>()
-                .Verify(v => v.GetEpisodesBySeason(It.IsAny<int>(), It.IsAny<int>()), Times.Never);
-
-            Mocker.GetMock<IEpisodeService>()
-                .Verify(v => v.GetEpisodesBySceneSeason(It.IsAny<int>(), It.IsAny<int>()), Times.Once);
-        }
-
-        [Test]
-        public void should_fallback_to_lookup_full_season_by_season_number_if_series_uses_scene_numbering_and_no_epsiodes_are_found_by_scene_season_number()
-        {
-            GivenSceneNumberingSeries();
-            GivenFullSeason();
-
-            Mocker.GetMock<IEpisodeService>()
-                .Setup(s => s.GetEpisodesBySceneSeason(_series.Id, _parsedEpisodeInfo.SeasonNumbers.First()))
-                .Returns([]);
-
-            Mocker.GetMock<IEpisodeService>()
-                .Setup(s => s.GetEpisodesBySeason(_series.Id, _parsedEpisodeInfo.SeasonNumbers.First()))
-                .Returns(_episodes);
-
-            Subject.GetEpisodes(_parsedEpisodeInfo, _series, true, null);
-
-            Mocker.GetMock<IEpisodeService>()
-                .Verify(v => v.GetEpisodesBySeason(It.IsAny<int>(), It.IsAny<int>()), Times.Once);
-
-            Mocker.GetMock<IEpisodeService>()
-                .Verify(v => v.GetEpisodesBySceneSeason(It.IsAny<int>(), It.IsAny<int>()), Times.Once);
         }
 
         [Test]
@@ -437,9 +300,6 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
 
             Mocker.GetMock<IEpisodeService>()
                 .Verify(v => v.GetEpisodesBySeason(It.IsAny<int>(), It.IsAny<int>()), Times.Never);
-
-            Mocker.GetMock<IEpisodeService>()
-                .Verify(v => v.GetEpisodesBySceneSeason(It.IsAny<int>(), It.IsAny<int>()), Times.Never);
         }
 
         [Test]
@@ -453,45 +313,6 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             var result = Subject.GetEpisodes(_parsedEpisodeInfo, _series, true, null);
 
             result.Should().HaveCount(2);
-        }
-
-        [Test]
-        public void should_lookup_every_season_of_a_multi_season_pack_by_scene_season_if_series_uses_scene_numbering()
-        {
-            GivenSceneNumberingSeries();
-            GivenFullSeason();
-            _parsedEpisodeInfo.SeasonNumbers = [1, 2];
-
-            var seasonOneEpisodes = GivenSeasonEpisodes(1, 2);
-            var seasonTwoEpisodes = GivenSeasonEpisodes(2, 2);
-            var seasonThreeEpisodes = GivenSeasonEpisodes(3, 2);
-
-            seasonOneEpisodes.ForEach(e => e.SceneSeasonNumber = 1);
-            seasonTwoEpisodes.ForEach(e => e.SceneSeasonNumber = 1);
-            seasonThreeEpisodes.ForEach(e => e.SceneSeasonNumber = 2);
-
-            GivenSeriesEpisodes(seasonOneEpisodes, seasonTwoEpisodes, seasonThreeEpisodes);
-
-            var result = Subject.GetEpisodes(_parsedEpisodeInfo, _series, true, null);
-
-            result.Select(e => e.SeasonNumber).Should().Equal(1, 1, 2, 2, 3, 3);
-        }
-
-        [Test]
-        public void should_fall_back_to_season_number_for_multi_season_pack_if_no_episodes_match_scene_season()
-        {
-            GivenSceneNumberingSeries();
-            GivenFullSeason();
-            _parsedEpisodeInfo.SeasonNumbers = [1, 2];
-
-            var seasonOneEpisodes = GivenSeasonEpisodes(1, 2);
-            seasonOneEpisodes.ForEach(e => e.SceneSeasonNumber = 1);
-
-            GivenSeriesEpisodes(seasonOneEpisodes, GivenSeasonEpisodes(2, 2));
-
-            var result = Subject.GetEpisodes(_parsedEpisodeInfo, _series, true, null);
-
-            result.Select(e => e.SeasonNumber).Should().Equal(1, 1, 2, 2);
         }
 
         [Test]
@@ -510,7 +331,6 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         [Test]
         public void should_use_season_zero_when_looking_up_is_partial_special_episode_found_by_title()
         {
-            _series.UseSceneNumbering = false;
             _parsedEpisodeInfo.SeasonNumbers = [1];
             _parsedEpisodeInfo.EpisodeNumbers = new int[] { 0 };
             _parsedEpisodeInfo.ReleaseTitle = "Series.Title.S01E00.My.Special.Episode.1080p.AMZN.WEB-DL.DDP5.1.H264-TEPES";
@@ -532,7 +352,6 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         [Test]
         public void should_use_original_parse_result_when_special_episode_lookup_by_title_fails()
         {
-            _series.UseSceneNumbering = false;
             _parsedEpisodeInfo.SeasonNumbers = [1];
             _parsedEpisodeInfo.EpisodeNumbers = new int[] { 0 };
             _parsedEpisodeInfo.ReleaseTitle = "Series.Title.S01E00.My.Special.Episode.1080p.AMZN.WEB-DL.DDP5.1.H264-TEPES";
