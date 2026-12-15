@@ -97,7 +97,8 @@ non vérifié s'écrit « À CONFIRMER ».
   l'API v5 (route, ressource, valeur d'énumération) commite le fichier
   régénéré par `scripts/check-openapi.sh`. Le job CI `openapi` et
   `scripts/check.sh backend` échouent si le fichier commité diffère ;
-  en CI, l'artefact `openapi` contient la version générée sous Linux.
+  quand le job échoue, il publie l'artefact `openapi`, la version
+  générée sous Linux.
 - Tests unitaires sans réseau, sur des fixtures de vraies réponses
   (IGDB, indexeurs).
 
