@@ -186,8 +186,6 @@ namespace NzbDrone.Core.MediaFiles
             _logger.ProgressInfo("Renaming {0} files for {1}", episodeFiles.Count, series.Title);
             var renamedFiles = RenameFiles(episodeFiles, series);
             _logger.ProgressInfo("{0} selected episode files renamed for {1}", renamedFiles.Count, series.Title);
-
-            _eventAggregator.PublishEvent(new RenameCompletedEvent());
         }
 
         public void Execute(RenameSeriesCommand message)
@@ -202,8 +200,6 @@ namespace NzbDrone.Core.MediaFiles
                 var renamedFiles = RenameFiles(episodeFiles, series);
                 _logger.ProgressInfo("{0} episode files renamed for {1}", renamedFiles.Count, series.Title);
             }
-
-            _eventAggregator.PublishEvent(new RenameCompletedEvent());
         }
     }
 }
