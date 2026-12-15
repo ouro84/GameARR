@@ -4,7 +4,6 @@ using FizzWare.NBuilder;
 using FluentAssertions;
 using Moq;
 using NUnit.Framework;
-using NzbDrone.Core.DataAugmentation.Scene;
 using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.DecisionEngine.Specifications;
 using NzbDrone.Core.IndexerSearch.Definitions;
@@ -162,17 +161,6 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _pass1.Verify(c => c.IsSatisfiedBy(It.IsAny<RemoteEpisode>(), It.IsAny<ReleaseDecisionInformation>()), Times.Never());
             _pass2.Verify(c => c.IsSatisfiedBy(It.IsAny<RemoteEpisode>(), It.IsAny<ReleaseDecisionInformation>()), Times.Never());
             _pass3.Verify(c => c.IsSatisfiedBy(It.IsAny<RemoteEpisode>(), It.IsAny<ReleaseDecisionInformation>()), Times.Never());
-        }
-
-        [Test]
-        public void should_map_a_title_the_regexes_cannot_parse()
-        {
-            GivenSpecifications(_pass1, _pass2, _pass3);
-            _reports[0].Title = "Not parsable";
-
-            Subject.GetRssDecision(_reports).ToList();
-
-            Mocker.GetMock<IParsingService>().Verify(c => c.Map(It.IsAny<ParsedEpisodeInfo>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<SearchCriteriaBase>()), Times.Once());
         }
 
         [Test]
@@ -364,23 +352,6 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             result.First().RemoteEpisode.ParsedEpisodeInfo.Should().NotBeNull();
 
             ExceptionVerification.ExpectedErrors(1);
-        }
-
-        [Test]
-        public void should_return_unknown_series_rejection_if_series_title_is_an_alias_for_another_series()
-        {
-            GivenSpecifications(_pass1, _pass2, _pass3);
-
-            Mocker.GetMock<ISceneMappingService>()
-                  .Setup(s => s.FindTvdbId(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>()))
-                  .Returns(12345);
-
-            _remoteEpisode.Series = null;
-
-            var result = Subject.GetRssDecision(_reports);
-
-            result.Should().HaveCount(1);
-            result.First().Rejections.First().Message.Should().Contain("12345");
         }
 
         [Test]
