@@ -54,8 +54,8 @@ namespace NzbDrone.Core.History
 
         public List<EpisodeHistory> GetBySeries(int seriesId, EpisodeHistoryEventType? eventType)
         {
-            var builder = Builder().Join<EpisodeHistory, Series>((h, a) => h.SeriesId == a.Id)
-                                   .Join<EpisodeHistory, Episode>((h, a) => h.EpisodeId == a.Id)
+            var builder = Builder().Join<EpisodeHistory, Game>((h, a) => h.SeriesId == a.Id)
+                                   .Join<EpisodeHistory, Content>((h, a) => h.EpisodeId == a.Id)
                                    .Where<EpisodeHistory>(h => h.SeriesId == seriesId);
 
             if (eventType.HasValue)
@@ -69,8 +69,8 @@ namespace NzbDrone.Core.History
         public List<EpisodeHistory> GetBySeason(int seriesId, int seasonNumber, EpisodeHistoryEventType? eventType)
         {
             var builder = Builder()
-                .Join<EpisodeHistory, Episode>((h, a) => h.EpisodeId == a.Id)
-                .Join<EpisodeHistory, Series>((h, a) => h.SeriesId == a.Id)
+                .Join<EpisodeHistory, Content>((h, a) => h.EpisodeId == a.Id)
+                .Join<EpisodeHistory, Game>((h, a) => h.SeriesId == a.Id)
                 .Where<EpisodeHistory>(h => h.SeriesId == seriesId && h.Episode.SeasonNumber == seasonNumber);
 
             if (eventType.HasValue)
@@ -78,7 +78,7 @@ namespace NzbDrone.Core.History
                 builder.Where<EpisodeHistory>(h => h.EventType == eventType);
             }
 
-            return _database.QueryJoined<EpisodeHistory, Episode>(
+            return _database.QueryJoined<EpisodeHistory, Content>(
                 builder,
                 (history, episode) =>
                 {
@@ -90,8 +90,8 @@ namespace NzbDrone.Core.History
         public List<EpisodeHistory> GetByEpisode(int episodeId, EpisodeHistoryEventType? eventType)
         {
             var builder = Builder()
-                .Join<EpisodeHistory, Series>((h, a) => h.SeriesId == a.Id)
-                .Join<EpisodeHistory, Episode>((h, a) => h.EpisodeId == a.Id)
+                .Join<EpisodeHistory, Game>((h, a) => h.SeriesId == a.Id)
+                .Join<EpisodeHistory, Content>((h, a) => h.EpisodeId == a.Id)
                 .Where<EpisodeHistory>(h => h.EpisodeId == episodeId);
 
             if (eventType.HasValue)
@@ -121,8 +121,8 @@ namespace NzbDrone.Core.History
         public List<EpisodeHistory> Since(DateTime date, EpisodeHistoryEventType? eventType)
         {
             var builder = Builder()
-                .Join<EpisodeHistory, Series>((h, a) => h.SeriesId == a.Id)
-                .Join<EpisodeHistory, Episode>((h, a) => h.EpisodeId == a.Id)
+                .Join<EpisodeHistory, Game>((h, a) => h.SeriesId == a.Id)
+                .Join<EpisodeHistory, Content>((h, a) => h.EpisodeId == a.Id)
                 .Where<EpisodeHistory>(x => x.Date >= date);
 
             if (eventType.HasValue)
@@ -130,7 +130,7 @@ namespace NzbDrone.Core.History
                 builder.Where<EpisodeHistory>(h => h.EventType == eventType);
             }
 
-            return _database.QueryJoined<EpisodeHistory, Series, Episode>(builder, (history, series, episode) =>
+            return _database.QueryJoined<EpisodeHistory, Game, Content>(builder, (history, series, episode) =>
             {
                 history.Series = series;
                 history.Episode = episode;
@@ -154,8 +154,8 @@ namespace NzbDrone.Core.History
         private SqlBuilder PagedBuilder(int[] languages, int[] qualities, bool joinQualityRanks)
         {
             var builder = Builder()
-                .Join<EpisodeHistory, Series>((h, a) => h.SeriesId == a.Id)
-                .Join<EpisodeHistory, Episode>((h, a) => h.EpisodeId == a.Id);
+                .Join<EpisodeHistory, Game>((h, a) => h.SeriesId == a.Id)
+                .Join<EpisodeHistory, Content>((h, a) => h.EpisodeId == a.Id);
 
             if (joinQualityRanks)
             {
@@ -183,7 +183,7 @@ namespace NzbDrone.Core.History
         }
 
         protected override IEnumerable<EpisodeHistory> PagedQuery(SqlBuilder builder) =>
-            _database.QueryJoined<EpisodeHistory, Series, Episode>(builder, (history, series, episode) =>
+            _database.QueryJoined<EpisodeHistory, Game, Content>(builder, (history, series, episode) =>
             {
                 history.Series = series;
                 history.Episode = episode;

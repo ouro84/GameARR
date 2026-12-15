@@ -103,21 +103,21 @@ namespace NzbDrone.Core.Datastore
 
             Mapper.Entity<EpisodeHistory>("History").RegisterModel();
 
-            Mapper.Entity<Series>("Series").RegisterModel()
+            Mapper.Entity<Game>("Series").RegisterModel()
                   .Ignore(s => s.RootFolderPath)
                   .Ignore(s => s.Translations)
                   .HasOne(s => s.QualityProfile, s => s.QualityProfileId);
 
-            Mapper.Entity<SeriesTranslation>("SeriesTranslations").RegisterModel();
+            Mapper.Entity<GameTranslation>("SeriesTranslations").RegisterModel();
 
             Mapper.Entity<EpisodeFile>("EpisodeFiles").RegisterModel()
                   .HasOne(f => f.Series, f => f.SeriesId)
                   .LazyLoad(x => x.Episodes,
-                            (db, parent) => db.Query<Episode>(new SqlBuilder(db.DatabaseType).Where<Episode>(c => c.EpisodeFileId == parent.Id)).ToList(),
+                            (db, parent) => db.Query<Content>(new SqlBuilder(db.DatabaseType).Where<Content>(c => c.EpisodeFileId == parent.Id)).ToList(),
                             t => t.Id > 0)
                   .Ignore(f => f.Path);
 
-            Mapper.Entity<Episode>("Episodes").RegisterModel()
+            Mapper.Entity<Content>("Episodes").RegisterModel()
                   .Ignore(e => e.SeriesTitle)
                   .Ignore(e => e.Series)
                   .Ignore(e => e.HasFile)

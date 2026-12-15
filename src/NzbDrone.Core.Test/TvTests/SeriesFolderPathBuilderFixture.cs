@@ -12,14 +12,14 @@ using NzbDrone.Test.Common;
 namespace NzbDrone.Core.Test.TvTests
 {
     [TestFixture]
-    public class SeriesFolderPathBuilderFixture : CoreTest<SeriesPathBuilder>
+    public class SeriesFolderPathBuilderFixture : CoreTest<GamePathBuilder>
     {
-        private Series _series;
+        private Game _series;
 
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Series>.CreateNew()
+            _series = Builder<Game>.CreateNew()
                                      .With(s => s.Title = "Series Title")
                                      .With(s => s.Path = @"C:\Test\TV\Series.Title".AsOsAgnostic())
                                      .With(s => s.RootFolderPath = null)

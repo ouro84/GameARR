@@ -17,13 +17,13 @@ namespace NzbDrone.Core.Test.NotificationTests
     [TestFixture]
     public class NotificationServiceFixture : CoreTest<NotificationService>
     {
-        private Series _series;
+        private Game _series;
         private Mock<INotification> _notification;
 
         [SetUp]
         public void Setup()
         {
-            _series = new Series { Id = 1, Title = "Series Title", Path = @"C:\TV\Series Title".AsOsAgnostic() };
+            _series = new Game { Id = 1, Title = "Series Title", Path = @"C:\TV\Series Title".AsOsAgnostic() };
 
             _notification = new Mock<INotification>();
             _notification.SetupGet(n => n.Definition).Returns(new NotificationDefinition { Id = 1, Name = "Test", OnImportComplete = true });
@@ -44,7 +44,7 @@ namespace NzbDrone.Core.Test.NotificationTests
                 Series = _series,
                 ParsedEpisodeInfo = Parser.Parser.ParseTitle(title),
                 Episodes = seasonNumbers
-                    .SelectMany(s => Enumerable.Range(1, 2).Select(e => new Episode { SeasonNumber = s, EpisodeNumber = e, Title = $"Episode {e}" }))
+                    .SelectMany(s => Enumerable.Range(1, 2).Select(e => new Content { SeasonNumber = s, EpisodeNumber = e, Title = $"Episode {e}" }))
                     .ToList()
             };
         }

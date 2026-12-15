@@ -339,7 +339,7 @@ namespace NzbDrone.Core.Notifications.Discord
             _proxy.SendPayload(payload, Settings);
         }
 
-        public override void OnRename(Series series, List<RenamedEpisodeFile> renamedFiles)
+        public override void OnRename(Game series, List<RenamedEpisodeFile> renamedFiles)
         {
             var attachments = new List<Embed>
             {
@@ -688,7 +688,7 @@ namespace NzbDrone.Core.Notifications.Discord
             return string.Format("{0} {1}", (Math.Sign(byteCount) * num).ToString(), suf[place]);
         }
 
-        private string GetLinksString(Series series)
+        private string GetLinksString(Game series)
         {
             if (series == null)
             {
@@ -709,7 +709,7 @@ namespace NzbDrone.Core.Notifications.Discord
             return string.Join(" / ", links);
         }
 
-        private string GetTitle(Series series, List<Episode> episodes)
+        private string GetTitle(Game series, List<Content> episodes)
         {
             if (series == null)
             {

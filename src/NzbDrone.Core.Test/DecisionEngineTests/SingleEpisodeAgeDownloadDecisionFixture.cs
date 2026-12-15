@@ -19,20 +19,20 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
     {
         private RemoteEpisode _parseResultMulti;
         private RemoteEpisode _parseResultSingle;
-        private Series _series;
-        private List<Episode> _episodes;
+        private Game _series;
+        private List<Content> _episodes;
         private SeasonSearchCriteria _multiSearch;
         private ReleaseDecisionInformation _multiInfo;
 
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Series>.CreateNew()
-                                    .With(s => s.Seasons = Builder<Season>.CreateListOfSize(1).Build().ToList())
+            _series = Builder<Game>.CreateNew()
+                                    .With(s => s.Seasons = Builder<Port>.CreateListOfSize(1).Build().ToList())
                                     .With(s => s.SeriesType = SeriesTypes.Standard)
                                     .Build();
 
-            _episodes = new List<Episode>();
+            _episodes = new List<Content>();
             _episodes.Add(CreateEpisodeStub(1, 400));
             _episodes.Add(CreateEpisodeStub(2, 370));
             _episodes.Add(CreateEpisodeStub(3, 340));
@@ -56,13 +56,13 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 Series = _series,
                 Release = new ReleaseInfo(),
                 ParsedEpisodeInfo = new ParsedEpisodeInfo { Quality = new QualityModel(Quality.SDTV, new Revision(version: 2)) },
-                Episodes = new List<Episode>()
+                Episodes = new List<Content>()
             };
         }
 
-        private Episode CreateEpisodeStub(int number, int age)
+        private Content CreateEpisodeStub(int number, int age)
         {
-            return new Episode()
+            return new Content()
                    {
                         SeasonNumber = 1,
                         EpisodeNumber = number,

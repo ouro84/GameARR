@@ -12,11 +12,11 @@ namespace Sonarr.Api.V5.Series;
 [V5ApiController("series")]
 public class SeriesFolderController : Controller
 {
-    private readonly ISeriesService _seriesService;
-    private readonly ISeriesTranslationService _seriesTranslationService;
+    private readonly IGameService _seriesService;
+    private readonly IGameTranslationService _seriesTranslationService;
     private readonly IBuildFileNames _fileNameBuilder;
 
-    public SeriesFolderController(ISeriesService seriesService, ISeriesTranslationService seriesTranslationService, IBuildFileNames fileNameBuilder)
+    public SeriesFolderController(IGameService seriesService, IGameTranslationService seriesTranslationService, IBuildFileNames fileNameBuilder)
     {
         _seriesService = seriesService;
         _seriesTranslationService = seriesTranslationService;

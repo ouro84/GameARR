@@ -22,15 +22,15 @@ public class HistoryController : Controller
     private readonly ICustomFormatCalculationService _formatCalculator;
     private readonly IUpgradableSpecification _upgradableSpecification;
     private readonly IFailedDownloadService _failedDownloadService;
-    private readonly ISeriesService _seriesService;
-    private readonly IEpisodeService _episodeService;
+    private readonly IGameService _seriesService;
+    private readonly IContentService _episodeService;
 
     public HistoryController(IHistoryService historyService,
                          ICustomFormatCalculationService formatCalculator,
                          IUpgradableSpecification upgradableSpecification,
                          IFailedDownloadService failedDownloadService,
-                         ISeriesService seriesService,
-                         IEpisodeService episodeService)
+                         IGameService seriesService,
+                         IContentService episodeService)
     {
         _historyService = historyService;
         _formatCalculator = formatCalculator;

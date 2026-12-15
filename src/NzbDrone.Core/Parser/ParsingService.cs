@@ -12,24 +12,24 @@ namespace NzbDrone.Core.Parser
 {
     public interface IParsingService
     {
-        Series GetSeries(string title);
+        Game GetSeries(string title);
         FindSeriesResult GetSeriesMatch(string title);
         RemoteEpisode Map(ParsedEpisodeInfo parsedEpisodeInfo, int tvdbId, int tvRageId, string imdbId, int tmdbId, SearchCriteriaBase searchCriteria = null);
-        RemoteEpisode Map(ParsedEpisodeInfo parsedEpisodeInfo, Series series);
+        RemoteEpisode Map(ParsedEpisodeInfo parsedEpisodeInfo, Game series);
         RemoteEpisode Map(ParsedEpisodeInfo parsedEpisodeInfo, int seriesId, IEnumerable<int> episodeIds);
-        List<Episode> GetEpisodes(ParsedEpisodeInfo parsedEpisodeInfo, Series series, bool sceneSource, SearchCriteriaBase searchCriteria = null);
+        List<Content> GetEpisodes(ParsedEpisodeInfo parsedEpisodeInfo, Game series, bool sceneSource, SearchCriteriaBase searchCriteria = null);
         ParsedEpisodeInfo ParseSpecialEpisodeTitle(ParsedEpisodeInfo parsedEpisodeInfo, string releaseTitle, int tvdbId, int tvRageId, string imdbId, int tmdbId, SearchCriteriaBase searchCriteria = null);
-        ParsedEpisodeInfo ParseSpecialEpisodeTitle(ParsedEpisodeInfo parsedEpisodeInfo, string releaseTitle, Series series);
+        ParsedEpisodeInfo ParseSpecialEpisodeTitle(ParsedEpisodeInfo parsedEpisodeInfo, string releaseTitle, Game series);
     }
 
     public class ParsingService : IParsingService
     {
-        private readonly IEpisodeService _episodeService;
-        private readonly ISeriesService _seriesService;
+        private readonly IContentService _episodeService;
+        private readonly IGameService _seriesService;
         private readonly Logger _logger;
 
-        public ParsingService(IEpisodeService episodeService,
-                              ISeriesService seriesService,
+        public ParsingService(IContentService episodeService,
+                              IGameService seriesService,
                               Logger logger)
         {
             _episodeService = episodeService;
@@ -37,14 +37,14 @@ namespace NzbDrone.Core.Parser
             _logger = logger;
         }
 
-        public Series GetSeries(string title)
+        public Game GetSeries(string title)
         {
             return GetSeriesMatch(title).Series;
         }
 
         public FindSeriesResult GetSeriesMatch(string title)
         {
-            var ambiguousSeries = new List<Series>();
+            var ambiguousSeries = new List<Game>();
             var result = FindSeriesByTitle(title, ambiguousSeries);
 
             if (result.Series == null && ambiguousSeries.Any())
@@ -56,7 +56,7 @@ namespace NzbDrone.Core.Parser
             return result;
         }
 
-        private FindSeriesResult FindSeriesByTitle(string title, List<Series> ambiguousSeries)
+        private FindSeriesResult FindSeriesByTitle(string title, List<Game> ambiguousSeries)
         {
             var parsedEpisodeInfo = Parser.ParseTitle(title);
 
@@ -80,20 +80,20 @@ namespace NzbDrone.Core.Parser
             return CreateResult(series, SeriesMatchType.Title);
         }
 
-        private static FindSeriesResult CreateResult(Series series, SeriesMatchType matchType)
+        private static FindSeriesResult CreateResult(Game series, SeriesMatchType matchType)
         {
             return new FindSeriesResult(series, series == null ? SeriesMatchType.Unknown : matchType);
         }
 
-        private Series GetSeriesByAllTitles(ParsedEpisodeInfo parsedEpisodeInfo, List<Series> ambiguousSeries)
+        private Game GetSeriesByAllTitles(ParsedEpisodeInfo parsedEpisodeInfo, List<Game> ambiguousSeries)
         {
             var year = parsedEpisodeInfo.SeriesTitleInfo.Year;
-            Series foundSeries = null;
+            Game foundSeries = null;
 
             // Match each title individually, they must all resolve to the same tvdbid
             foreach (var title in parsedEpisodeInfo.SeriesTitleInfo.AllTitles)
             {
-                Series series = null;
+                Game series = null;
 
                 if (year > 0)
                 {
@@ -134,7 +134,7 @@ namespace NzbDrone.Core.Parser
             return Map(parsedEpisodeInfo, tvdbId, tvRageId, imdbId, tmdbId, null, searchCriteria);
         }
 
-        public RemoteEpisode Map(ParsedEpisodeInfo parsedEpisodeInfo, Series series)
+        public RemoteEpisode Map(ParsedEpisodeInfo parsedEpisodeInfo, Game series)
         {
             return Map(parsedEpisodeInfo, 0, 0, null, 0, series, null);
         }
@@ -149,7 +149,7 @@ namespace NzbDrone.Core.Parser
                    };
         }
 
-        private RemoteEpisode Map(ParsedEpisodeInfo parsedEpisodeInfo, int tvdbId, int tvRageId, string imdbId, int tmdbId, Series series, SearchCriteriaBase searchCriteria)
+        private RemoteEpisode Map(ParsedEpisodeInfo parsedEpisodeInfo, int tvdbId, int tvRageId, string imdbId, int tmdbId, Game series, SearchCriteriaBase searchCriteria)
         {
             var remoteEpisode = new RemoteEpisode
             {
@@ -191,7 +191,7 @@ namespace NzbDrone.Core.Parser
 
             if (remoteEpisode.Episodes == null)
             {
-                remoteEpisode.Episodes = new List<Episode>();
+                remoteEpisode.Episodes = new List<Content>();
             }
 
             if (searchCriteria != null)
@@ -203,7 +203,7 @@ namespace NzbDrone.Core.Parser
             return remoteEpisode;
         }
 
-        public List<Episode> GetEpisodes(ParsedEpisodeInfo parsedEpisodeInfo, Series series, bool sceneSource, SearchCriteriaBase searchCriteria = null)
+        public List<Content> GetEpisodes(ParsedEpisodeInfo parsedEpisodeInfo, Game series, bool sceneSource, SearchCriteriaBase searchCriteria = null)
         {
             if (sceneSource)
             {
@@ -214,13 +214,13 @@ namespace NzbDrone.Core.Parser
 
             if (parsedEpisodeInfo.SeasonNumbers.Empty())
             {
-                return new List<Episode>();
+                return new List<Content>();
             }
 
             return GetEpisodes(parsedEpisodeInfo, series, parsedEpisodeInfo.SeasonNumbers.First(), sceneSource, searchCriteria);
         }
 
-        private List<Episode> GetEpisodes(ParsedEpisodeInfo parsedEpisodeInfo, Series series, int seasonNumber, bool sceneSource, SearchCriteriaBase searchCriteria)
+        private List<Content> GetEpisodes(ParsedEpisodeInfo parsedEpisodeInfo, Game series, int seasonNumber, bool sceneSource, SearchCriteriaBase searchCriteria)
         {
             if (parsedEpisodeInfo.FullSeason)
             {
@@ -238,10 +238,10 @@ namespace NzbDrone.Core.Parser
 
                 if (episodeInfo != null)
                 {
-                    return new List<Episode> { episodeInfo };
+                    return new List<Content> { episodeInfo };
                 }
 
-                return new List<Episode>();
+                return new List<Content>();
             }
 
             if (parsedEpisodeInfo.IsAbsoluteNumbering)
@@ -261,7 +261,7 @@ namespace NzbDrone.Core.Parser
 
             if (parsedEpisodeInfo.Special && seasonNumber != 0)
             {
-                return new List<Episode>();
+                return new List<Content>();
             }
 
             return GetStandardEpisodes(series, parsedEpisodeInfo, seasonNumber, searchCriteria);
@@ -328,15 +328,15 @@ namespace NzbDrone.Core.Parser
             return ParseSpecialEpisodeTitle(parsedEpisodeInfo, releaseTitle, series);
         }
 
-        private List<Episode> GetSeasonEpisodes(Series series, int seasonNumber)
+        private List<Content> GetSeasonEpisodes(Game series, int seasonNumber)
         {
             return _episodeService.GetEpisodesBySeason(series.Id, seasonNumber);
         }
 
-        private List<Episode> GetMultiSeasonEpisodes(ParsedEpisodeInfo parsedEpisodeInfo, Series series)
+        private List<Content> GetMultiSeasonEpisodes(ParsedEpisodeInfo parsedEpisodeInfo, Game series)
         {
             var seriesEpisodes = _episodeService.GetEpisodeBySeries(series.Id);
-            var episodes = new List<Episode>();
+            var episodes = new List<Content>();
 
             foreach (var seasonNumber in parsedEpisodeInfo.SeasonNumbers)
             {
@@ -346,7 +346,7 @@ namespace NzbDrone.Core.Parser
             return episodes.DistinctBy(e => e.Id).ToList();
         }
 
-        public ParsedEpisodeInfo ParseSpecialEpisodeTitle(ParsedEpisodeInfo parsedEpisodeInfo, string releaseTitle, Series series)
+        public ParsedEpisodeInfo ParseSpecialEpisodeTitle(ParsedEpisodeInfo parsedEpisodeInfo, string releaseTitle, Game series)
         {
             // find special episode in series season 0
             var episode = _episodeService.FindEpisodeByTitle(series.Id, 0, releaseTitle);
@@ -380,7 +380,7 @@ namespace NzbDrone.Core.Parser
 
         private FindSeriesResult FindSeries(ParsedEpisodeInfo parsedEpisodeInfo, int tvdbId, int tvRageId, string imdbId, int tmdbId, SearchCriteriaBase searchCriteria)
         {
-            Series series = null;
+            Game series = null;
 
             if (searchCriteria != null)
             {
@@ -444,7 +444,7 @@ namespace NzbDrone.Core.Parser
                 }
             }
 
-            var ambiguousSeries = new List<Series>();
+            var ambiguousSeries = new List<Game>();
             var matchType = SeriesMatchType.Unknown;
             series = SelectTitleMatch(_seriesService.FindAllByTitle(parsedEpisodeInfo.SeriesTitle), ambiguousSeries);
 
@@ -548,22 +548,22 @@ namespace NzbDrone.Core.Parser
             return new FindSeriesResult(series, matchType);
         }
 
-        private Series FindSeriesByTvRageId(int tvRageId, string seriesTitle, List<Series> ambiguousSeries = null)
+        private Game FindSeriesByTvRageId(int tvRageId, string seriesTitle, List<Game> ambiguousSeries = null)
         {
             return SelectSeries(_seriesService.FindByTvRageId(tvRageId), seriesTitle, ambiguousSeries);
         }
 
-        private Series FindSeriesByImdbId(string imdbId, string seriesTitle, List<Series> ambiguousSeries = null)
+        private Game FindSeriesByImdbId(string imdbId, string seriesTitle, List<Game> ambiguousSeries = null)
         {
             return SelectSeries(_seriesService.FindByImdbId(imdbId), seriesTitle, ambiguousSeries);
         }
 
-        private Series FindSeriesByTmdbId(int tmdbId, string seriesTitle, List<Series> ambiguousSeries = null)
+        private Game FindSeriesByTmdbId(int tmdbId, string seriesTitle, List<Game> ambiguousSeries = null)
         {
             return SelectSeries(_seriesService.FindByTmdbId(tmdbId), seriesTitle, ambiguousSeries);
         }
 
-        private Series SelectSeries(List<Series> matches, string seriesTitle, List<Series> ambiguousSeries)
+        private Game SelectSeries(List<Game> matches, string seriesTitle, List<Game> ambiguousSeries)
         {
             if (matches.Count <= 1)
             {
@@ -589,7 +589,7 @@ namespace NzbDrone.Core.Parser
             return null;
         }
 
-        private static Series SelectTitleMatch(List<Series> titleMatches, List<Series> ambiguousSeries)
+        private static Game SelectTitleMatch(List<Game> titleMatches, List<Game> ambiguousSeries)
         {
             if (titleMatches.Count == 1)
             {
@@ -601,14 +601,14 @@ namespace NzbDrone.Core.Parser
             return null;
         }
 
-        private static void AddAmbiguousSeries(List<Series> matches, List<Series> ambiguousSeries)
+        private static void AddAmbiguousSeries(List<Game> matches, List<Game> ambiguousSeries)
         {
             ambiguousSeries?.AddRange(matches.Where(s => ambiguousSeries.All(a => a.Id != s.Id)));
         }
 
-        private Episode GetDailyEpisode(Series series, string airDate, int? part, SearchCriteriaBase searchCriteria)
+        private Content GetDailyEpisode(Game series, string airDate, int? part, SearchCriteriaBase searchCriteria)
         {
-            Episode episodeInfo = null;
+            Content episodeInfo = null;
 
             if (searchCriteria != null)
             {
@@ -624,13 +624,13 @@ namespace NzbDrone.Core.Parser
             return episodeInfo;
         }
 
-        private List<Episode> GetAnimeEpisodes(Series series, ParsedEpisodeInfo parsedEpisodeInfo, bool sceneSource)
+        private List<Content> GetAnimeEpisodes(Game series, ParsedEpisodeInfo parsedEpisodeInfo, bool sceneSource)
         {
-            var result = new List<Episode>();
+            var result = new List<Content>();
 
             foreach (var absoluteEpisodeNumber in parsedEpisodeInfo.AbsoluteEpisodeNumbers)
             {
-                var episodes = new List<Episode>();
+                var episodes = new List<Content>();
 
                 if (parsedEpisodeInfo.Special)
                 {
@@ -664,18 +664,18 @@ namespace NzbDrone.Core.Parser
             return result;
         }
 
-        private List<Episode> GetStandardEpisodes(Series series, ParsedEpisodeInfo parsedEpisodeInfo, int seasonNumber, SearchCriteriaBase searchCriteria)
+        private List<Content> GetStandardEpisodes(Game series, ParsedEpisodeInfo parsedEpisodeInfo, int seasonNumber, SearchCriteriaBase searchCriteria)
         {
-            var result = new List<Episode>();
+            var result = new List<Content>();
 
             if (parsedEpisodeInfo.EpisodeNumbers == null)
             {
-                return new List<Episode>();
+                return new List<Content>();
             }
 
             foreach (var episodeNumber in parsedEpisodeInfo.EpisodeNumbers)
             {
-                Episode episodeInfo = null;
+                Content episodeInfo = null;
 
                 if (searchCriteria != null)
                 {

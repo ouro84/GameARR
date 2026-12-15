@@ -20,26 +20,26 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Manual
     [TestFixture]
     public class ManualImportServiceFixture : CoreTest<ManualImportService>
     {
-        private Series _series;
+        private Game _series;
         private string _path;
 
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Series>.CreateNew()
+            _series = Builder<Game>.CreateNew()
                 .With(s => s.Path = @"C:\TV\Series Title".AsOsAgnostic())
                 .With(s => s.OriginalLanguage = Language.English)
                 .Build();
 
             _path = @"C:\Downloads\Series.Title.S01-S03\Series.Title.E05.mkv".AsOsAgnostic();
 
-            Mocker.GetMock<ISeriesService>()
+            Mocker.GetMock<IGameService>()
                   .Setup(s => s.GetSeries(_series.Id))
                   .Returns(_series);
 
-            Mocker.GetMock<IEpisodeService>()
+            Mocker.GetMock<IContentService>()
                   .Setup(s => s.GetEpisodes(It.IsAny<IEnumerable<int>>()))
-                  .Returns(new List<Episode> { new Episode { Id = 1, SeasonNumber = 2, EpisodeNumber = 5 } });
+                  .Returns(new List<Content> { new Content { Id = 1, SeasonNumber = 2, EpisodeNumber = 5 } });
 
             Mocker.GetMock<IAggregationService>()
                   .Setup(s => s.Augment(It.IsAny<LocalEpisode>(), It.IsAny<DownloadClientItem>()))

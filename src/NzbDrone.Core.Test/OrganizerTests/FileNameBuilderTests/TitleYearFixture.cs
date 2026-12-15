@@ -15,19 +15,19 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
     [TestFixture]
     public class TitleYearFixture : CoreTest<FileNameBuilder>
     {
-        private Series _series;
-        private Episode _episode;
+        private Game _series;
+        private Content _episode;
         private EpisodeFile _episodeFile;
         private NamingConfig _namingConfig;
 
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Series>
+            _series = Builder<Game>
                     .CreateNew()
                     .Build();
 
-            _episode = Builder<Episode>.CreateNew()
+            _episode = Builder<Content>.CreateNew()
                             .With(e => e.Title = "City Sushi")
                             .With(e => e.SeasonNumber = 15)
                             .With(e => e.EpisodeNumber = 6)
@@ -60,7 +60,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _series.Year = year;
             _namingConfig.StandardEpisodeFormat = "{Series TitleYear}";
 
-            Subject.BuildFileName(new List<Episode> { _episode }, _series, _episodeFile)
+            Subject.BuildFileName(new List<Content> { _episode }, _series, _episodeFile)
                    .Should().Be(expected);
         }
 
@@ -71,7 +71,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _series.Year = 0;
             _namingConfig.StandardEpisodeFormat = "{Series TitleYear}";
 
-            Subject.BuildFileName(new List<Episode> { _episode }, _series, _episodeFile)
+            Subject.BuildFileName(new List<Content> { _episode }, _series, _episodeFile)
                    .Should().Be("The Alienist");
         }
     }

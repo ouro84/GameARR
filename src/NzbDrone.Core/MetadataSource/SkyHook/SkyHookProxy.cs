@@ -21,12 +21,12 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
     {
         private readonly IHttpClient _httpClient;
         private readonly Logger _logger;
-        private readonly ISeriesService _seriesService;
+        private readonly IGameService _seriesService;
         private readonly IHttpRequestBuilderFactory _requestBuilder;
 
         public SkyHookProxy(IHttpClient httpClient,
                             ISonarrCloudRequestBuilder requestBuilder,
-                            ISeriesService seriesService,
+                            IGameService seriesService,
                             Logger logger)
         {
             _httpClient = httpClient;
@@ -35,7 +35,7 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
             _requestBuilder = requestBuilder.SkyHookTvdb;
         }
 
-        public Tuple<Series, List<Episode>> GetSeriesInfo(int tvdbSeriesId, Language language, string seasonType)
+        public Tuple<Game, List<Content>> GetSeriesInfo(int tvdbSeriesId, Language language, string seasonType)
         {
             var isoLanguage = IsoLanguages.Get(language) ?? IsoLanguages.Get(Language.English);
 
@@ -64,16 +64,16 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
             var episodes = httpResponse.Resource.Episodes.Select(MapEpisode);
             var series = MapSeries(httpResponse.Resource);
 
-            return new Tuple<Series, List<Episode>>(series, episodes.ToList());
+            return new Tuple<Game, List<Content>>(series, episodes.ToList());
         }
 
-        public List<Series> SearchForNewSeriesByImdbId(string imdbId, Language language)
+        public List<Game> SearchForNewSeriesByImdbId(string imdbId, Language language)
         {
             imdbId = Parser.Parser.NormalizeImdbId(imdbId);
 
             if (imdbId == null)
             {
-                return new List<Series>();
+                return new List<Game>();
             }
 
             var results = SearchForNewSeries($"imdb:{imdbId}", language);
@@ -81,28 +81,28 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
             return results;
         }
 
-        public List<Series> SearchForNewSeriesByAniListId(int aniListId, Language language)
+        public List<Game> SearchForNewSeriesByAniListId(int aniListId, Language language)
         {
             var results = SearchForNewSeries($"anilist:{aniListId}", language);
 
             return results;
         }
 
-        public List<Series> SearchForNewSeriesByTmdbId(int tmdbId, Language language)
+        public List<Game> SearchForNewSeriesByTmdbId(int tmdbId, Language language)
         {
             var results = SearchForNewSeries($"tmdb:{tmdbId}", language);
 
             return results;
         }
 
-        public List<Series> SearchForNewSeriesByMyAnimeListId(int malId, Language language)
+        public List<Game> SearchForNewSeriesByMyAnimeListId(int malId, Language language)
         {
             var results = SearchForNewSeries($"mal:{malId}", language);
 
             return results;
         }
 
-        public List<Series> SearchForNewSeries(string title, Language language)
+        public List<Game> SearchForNewSeries(string title, Language language)
         {
             if (title.IsPathValid(PathValidationType.AnyOs))
             {
@@ -119,7 +119,7 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
 
                     if (slug.IsNullOrWhiteSpace() || slug.Any(char.IsWhiteSpace) || !int.TryParse(slug, out var tvdbId) || tvdbId <= 0)
                     {
-                        return new List<Series>();
+                        return new List<Game>();
                     }
 
                     try
@@ -128,14 +128,14 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
 
                         if (existingSeries != null)
                         {
-                            return new List<Series> { existingSeries };
+                            return new List<Game> { existingSeries };
                         }
 
-                        return new List<Series> { GetSeriesInfo(tvdbId, language, SeasonType.Official).Item1 };
+                        return new List<Game> { GetSeriesInfo(tvdbId, language, SeasonType.Official).Item1 };
                     }
                     catch (SeriesNotFoundException)
                     {
-                        return new List<Series>();
+                        return new List<Game>();
                     }
                 }
 
@@ -167,7 +167,7 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
             }
         }
 
-        private Series MapSearchResult(ShowResource show)
+        private Game MapSearchResult(ShowResource show)
         {
             var series = _seriesService.FindByTvdbId(show.TvdbId);
 
@@ -179,9 +179,9 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
             return series;
         }
 
-        private Series MapSeries(ShowResource show)
+        private Game MapSeries(ShowResource show)
         {
-            var series = new Series();
+            var series = new Game();
             series.TvdbId = show.TvdbId;
 
             if (show.TvRageId.HasValue)
@@ -214,7 +214,7 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
             series.CleanTitle = show.Title.CleanSeriesTitle();
             series.OriginalTitle = originalTitle;
             series.CleanOriginalTitle = cleanOriginalTitle;
-            series.SortTitle = SeriesTitleNormalizer.Normalize(show.Title, show.TvdbId);
+            series.SortTitle = GameTitleNormalizer.Normalize(show.Title, show.TvdbId);
 
             series.OriginalLanguage = show.OriginalLanguage.IsNotNullOrWhiteSpace() ?
                 IsoLanguages.Find(show.OriginalLanguage.ToLower())?.Language ?? Language.English :
@@ -286,9 +286,9 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
             return newActor;
         }
 
-        private static Episode MapEpisode(EpisodeResource oracleEpisode)
+        private static Content MapEpisode(EpisodeResource oracleEpisode)
         {
-            var episode = new Episode();
+            var episode = new Content();
             episode.TvdbId = oracleEpisode.TvdbId;
             episode.Overview = oracleEpisode.Overview;
             episode.SeasonNumber = oracleEpisode.SeasonNumber;
@@ -315,9 +315,9 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
             return episode;
         }
 
-        private static Season MapSeason(SeasonResource seasonResource)
+        private static Port MapSeason(SeasonResource seasonResource)
         {
-            return new Season
+            return new Port
             {
                 SeasonNumber = seasonResource.SeasonNumber,
                 Title = seasonResource.Title,
@@ -392,9 +392,9 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
             };
         }
 
-        private static List<SeriesTranslation> MapTranslations(List<TranslationResource> translations)
+        private static List<GameTranslation> MapTranslations(List<TranslationResource> translations)
         {
-            var result = new List<SeriesTranslation>();
+            var result = new List<GameTranslation>();
 
             translations.ForEach(t =>
             {
@@ -402,7 +402,7 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
 
                 if (language != null && t.Title.IsNotNullOrWhiteSpace())
                 {
-                    result.Add(new SeriesTranslation
+                    result.Add(new GameTranslation
                     {
                         Language = language.Language,
                         Title = t.Title,

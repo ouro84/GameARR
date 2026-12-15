@@ -17,12 +17,12 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaInfo
     [TestFixture]
     public class UpdateMediaInfoServiceFixture : CoreTest<UpdateMediaInfoService>
     {
-        private Series _series;
+        private Game _series;
 
         [SetUp]
         public void Setup()
         {
-            _series = new Series
+            _series = new Game
                       {
                           Id = 1,
                           Path = @"C:\series".AsOsAgnostic()

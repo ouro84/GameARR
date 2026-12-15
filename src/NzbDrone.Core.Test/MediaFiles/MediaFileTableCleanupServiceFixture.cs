@@ -15,17 +15,17 @@ namespace NzbDrone.Core.Test.MediaFiles
     public class MediaFileTableCleanupServiceFixture : CoreTest<MediaFileTableCleanupService>
     {
         private const string DELETED_PATH = "ANY FILE WITH THIS PATH IS CONSIDERED DELETED!";
-        private List<Episode> _episodes;
-        private Series _series;
+        private List<Content> _episodes;
+        private Game _series;
 
         [SetUp]
         public void SetUp()
         {
-            _episodes = Builder<Episode>.CreateListOfSize(10)
+            _episodes = Builder<Content>.CreateListOfSize(10)
                   .Build()
                   .ToList();
 
-            _series = Builder<Series>.CreateNew()
+            _series = Builder<Game>.CreateNew()
                                      .With(s => s.Path = @"C:\Test\TV\Series".AsOsAgnostic())
                                      .Build();
 
@@ -33,7 +33,7 @@ namespace NzbDrone.Core.Test.MediaFiles
                   .Setup(e => e.FileExists(It.Is<string>(c => !c.Contains(DELETED_PATH))))
                   .Returns(true);
 
-            Mocker.GetMock<IEpisodeService>()
+            Mocker.GetMock<IContentService>()
                   .Setup(c => c.GetEpisodeBySeries(It.IsAny<int>()))
                   .Returns(_episodes);
         }
@@ -49,7 +49,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             _episodes.ForEach(e => e.EpisodeFileId = 0);
 
-            Mocker.GetMock<IEpisodeService>()
+            Mocker.GetMock<IContentService>()
                   .Setup(c => c.GetEpisodeBySeries(It.IsAny<int>()))
                   .Returns(_episodes);
         }
@@ -69,7 +69,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             Subject.Clean(_series, FilesOnDisk(episodeFiles));
 
-            Mocker.GetMock<IEpisodeService>().Verify(c => c.UpdateEpisode(It.IsAny<Episode>()), Times.Never());
+            Mocker.GetMock<IContentService>().Verify(c => c.UpdateEpisode(It.IsAny<Content>()), Times.Never());
         }
 
         [Test]
@@ -110,7 +110,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             Subject.Clean(_series, new List<string>());
 
-            Mocker.GetMock<IEpisodeService>().Verify(c => c.UpdateEpisode(It.Is<Episode>(e => e.EpisodeFileId == 0)), Times.Exactly(10));
+            Mocker.GetMock<IContentService>().Verify(c => c.UpdateEpisode(It.Is<Content>(e => e.EpisodeFileId == 0)), Times.Exactly(10));
         }
 
         [Test]
@@ -125,7 +125,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             Subject.Clean(_series, FilesOnDisk(episodeFiles));
 
-            Mocker.GetMock<IEpisodeService>().Verify(c => c.UpdateEpisode(It.IsAny<Episode>()), Times.Never());
+            Mocker.GetMock<IContentService>().Verify(c => c.UpdateEpisode(It.IsAny<Content>()), Times.Never());
         }
     }
 }

@@ -7,14 +7,14 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
 {
     public class SameEpisodesSpecification
     {
-        private readonly IEpisodeService _episodeService;
+        private readonly IContentService _episodeService;
 
-        public SameEpisodesSpecification(IEpisodeService episodeService)
+        public SameEpisodesSpecification(IContentService episodeService)
         {
             _episodeService = episodeService;
         }
 
-        public bool IsSatisfiedBy(List<Episode> episodes)
+        public bool IsSatisfiedBy(List<Content> episodes)
         {
             var episodeIds = episodes.SelectList(e => e.Id);
             var episodeFileIds = episodes.Where(c => c.EpisodeFileId != 0).Select(c => c.EpisodeFileId).Distinct();

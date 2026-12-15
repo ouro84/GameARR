@@ -38,12 +38,12 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
 
             var outputPath = @"C:\Test\Unsorted\TV\30.Rock.S01E01".AsOsAgnostic();
 
-            var series = Builder<Series>.CreateNew()
+            var series = Builder<Game>.CreateNew()
                                         .With(e => e.QualityProfile = new QualityProfile { Items = Qualities.QualityFixture.GetDefaultQualities() })
                                         .With(s => s.Path = @"C:\Test\TV\30 Rock".AsOsAgnostic())
                                         .Build();
 
-            var episodes = Builder<Episode>.CreateListOfSize(5)
+            var episodes = Builder<Content>.CreateListOfSize(5)
                                            .Build();
 
             _rejectedDecisions.Add(new ImportDecision(new LocalEpisode(), new ImportRejection(ImportRejectionReason.Unknown, "Rejected!")));
@@ -57,7 +57,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
                                            new LocalEpisode
                                                {
                                                    Series = series,
-                                                   Episodes = new List<Episode> { episode },
+                                                   Episodes = new List<Content> { episode },
                                                    Path = Path.Combine(series.Path, "30 Rock - S01E01 - Pilot.avi"),
                                                    Quality = new QualityModel(Quality.Bluray720p),
                                                    ReleaseGroup = "DRONE",
@@ -178,7 +178,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
                 new LocalEpisode
                  {
                      Series = fileDecision.LocalEpisode.Series,
-                     Episodes = new List<Episode> { fileDecision.LocalEpisode.Episodes.First() },
+                     Episodes = new List<Content> { fileDecision.LocalEpisode.Episodes.First() },
                      Path = @"C:\Test\TV\30 Rock\30 Rock - S01E01 - Pilot.avi".AsOsAgnostic(),
                      Quality = new QualityModel(Quality.Bluray720p),
                      Size = 80.Megabytes()

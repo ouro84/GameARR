@@ -29,7 +29,7 @@ namespace NzbDrone.Core.Notifications.Webhook
         {
         }
 
-        public WebhookSeries(Series series, List<string> tags)
+        public WebhookSeries(Game series, List<string> tags)
         {
             Id = series.Id;
             Title = series.Title;

@@ -13,18 +13,18 @@ using Sonarr.Http.REST;
 
 namespace Sonarr.Api.V5.Episodes;
 
-public abstract class EpisodeControllerWithSignalR : RestControllerWithSignalR<EpisodeResource, Episode>,
+public abstract class EpisodeControllerWithSignalR : RestControllerWithSignalR<EpisodeResource, Content>,
                                                      IHandle<EpisodeGrabbedEvent>,
                                                      IHandle<EpisodeImportedEvent>,
                                                      IHandle<EpisodeFileDeletedEvent>
 {
-    protected readonly IEpisodeService _episodeService;
-    protected readonly ISeriesService _seriesService;
+    protected readonly IContentService _episodeService;
+    protected readonly IGameService _seriesService;
     protected readonly IUpgradableSpecification _upgradableSpecification;
     protected readonly ICustomFormatCalculationService _formatCalculator;
 
-    protected EpisodeControllerWithSignalR(IEpisodeService episodeService,
-                                       ISeriesService seriesService,
+    protected EpisodeControllerWithSignalR(IContentService episodeService,
+                                       IGameService seriesService,
                                        IUpgradableSpecification upgradableSpecification,
                                        ICustomFormatCalculationService formatCalculator,
                                        IBroadcastSignalRMessage signalRBroadcaster)
@@ -36,8 +36,8 @@ public abstract class EpisodeControllerWithSignalR : RestControllerWithSignalR<E
         _formatCalculator = formatCalculator;
     }
 
-    protected EpisodeControllerWithSignalR(IEpisodeService episodeService,
-                                       ISeriesService seriesService,
+    protected EpisodeControllerWithSignalR(IContentService episodeService,
+                                       IGameService seriesService,
                                        IUpgradableSpecification upgradableSpecification,
                                        ICustomFormatCalculationService formatCalculator,
                                        IBroadcastSignalRMessage signalRBroadcaster,
@@ -57,7 +57,7 @@ public abstract class EpisodeControllerWithSignalR : RestControllerWithSignalR<E
         return resource;
     }
 
-    protected EpisodeResource MapToResource(Episode episode, bool includeSeries, bool includeEpisodeFile, bool includeImages)
+    protected EpisodeResource MapToResource(Content episode, bool includeSeries, bool includeEpisodeFile, bool includeImages)
     {
         var resource = episode.ToResource();
 
@@ -84,13 +84,13 @@ public abstract class EpisodeControllerWithSignalR : RestControllerWithSignalR<E
         return resource;
     }
 
-    protected List<EpisodeResource> MapToResource(List<Episode> episodes, bool includeSeries, bool includeEpisodeFile, bool includeImages)
+    protected List<EpisodeResource> MapToResource(List<Content> episodes, bool includeSeries, bool includeEpisodeFile, bool includeImages)
     {
         var result = episodes.ToResource();
 
         if (includeSeries || includeEpisodeFile || includeImages)
         {
-            var seriesDict = new Dictionary<int, NzbDrone.Core.Tv.Series>();
+            var seriesDict = new Dictionary<int, NzbDrone.Core.Tv.Game>();
             for (var i = 0; i < episodes.Count; i++)
             {
                 var episode = episodes[i];

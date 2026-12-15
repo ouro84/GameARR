@@ -14,12 +14,12 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Specifications
     {
         private readonly IConfigService _configService;
         private readonly IBuildFileNames _buildFileNames;
-        private readonly IEpisodeService _episodeService;
+        private readonly IContentService _episodeService;
         private readonly Logger _logger;
 
         public EpisodeTitleSpecification(IConfigService configService,
                                          IBuildFileNames buildFileNames,
-                                         IEpisodeService episodeService,
+                                         IContentService episodeService,
                                          Logger logger)
         {
             _configService = configService;

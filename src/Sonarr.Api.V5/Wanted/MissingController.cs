@@ -15,8 +15,8 @@ namespace Sonarr.Api.V5.Wanted;
 [V5ApiController("wanted/missing")]
 public class MissingController : EpisodeControllerWithSignalR
 {
-    public MissingController(IEpisodeService episodeService,
-                         ISeriesService seriesService,
+    public MissingController(IContentService episodeService,
+                         IGameService seriesService,
                          IUpgradableSpecification upgradableSpecification,
                          ICustomFormatCalculationService formatCalculator,
                          IBroadcastSignalRMessage signalRBroadcaster)
@@ -37,7 +37,7 @@ public class MissingController : EpisodeControllerWithSignalR
         [FromQuery] MissingSubresource[]? includeSubresources = null)
     {
         var pagingResource = new PagingResource<EpisodeResource>(paging);
-        var pagingSpec = pagingResource.MapToPagingSpec<EpisodeResource, Episode>(
+        var pagingSpec = pagingResource.MapToPagingSpec<EpisodeResource, Content>(
             new HashSet<string>(StringComparer.OrdinalIgnoreCase)
             {
                 "episodes.airDateUtc",

@@ -267,7 +267,7 @@ public class StatisticsRepository : IStatisticsRepository
 
         if (seriesFilter != null)
         {
-            builder.Join<Episode, Series>((e, s) => e.SeriesId == s.Id)
+            builder.Join<Content, Game>((e, s) => e.SeriesId == s.Id)
                    .Where(seriesFilter.Condition, seriesFilter.Parameters);
         }
 
@@ -282,7 +282,7 @@ public class StatisticsRepository : IStatisticsRepository
 
         if (seriesFilter != null)
         {
-            builder.Join<Episode, Series>((e, s) => e.SeriesId == s.Id)
+            builder.Join<Content, Game>((e, s) => e.SeriesId == s.Id)
                    .Where(seriesFilter.Condition, seriesFilter.Parameters);
         }
 
@@ -336,7 +336,7 @@ public class StatisticsRepository : IStatisticsRepository
                          COALESCE(SUM(CASE WHEN ""Episodes"".""EpisodeFileId"" = 0 AND ""Episodes"".""Monitored"" = {trueIndicator} AND ""Series"".""Monitored"" = {trueIndicator} AND ""Episodes"".""AirDateUtc"" <= @currentDate THEN 1 ELSE 0 END), 0) AS MissingEpisodeCount,
                          COALESCE(SUM(CASE WHEN ""Episodes"".""EpisodeFileId"" = 0 AND (""Episodes"".""AirDateUtc"" IS NULL OR ""Episodes"".""AirDateUtc"" > @currentDate) THEN 1 ELSE 0 END), 0) AS UnairedEpisodeCount",
                 parameters)
-            .Join<Episode, Series>((e, s) => e.SeriesId == s.Id);
+            .Join<Content, Game>((e, s) => e.SeriesId == s.Id);
 
         if (seriesFilter != null)
         {
@@ -354,7 +354,7 @@ public class StatisticsRepository : IStatisticsRepository
 
         if (seriesFilter != null)
         {
-            builder.Join<EpisodeFile, Series>((f, s) => f.SeriesId == s.Id)
+            builder.Join<EpisodeFile, Game>((f, s) => f.SeriesId == s.Id)
                    .Where(seriesFilter.Condition, seriesFilter.Parameters);
         }
 
@@ -386,7 +386,7 @@ public class StatisticsRepository : IStatisticsRepository
             .Select(@"""Series"".""QualityProfileId"" AS QualityProfileId,
                         COUNT(*) AS EpisodeFileCount,
                         COALESCE(SUM(COALESCE(""EpisodeFiles"".""Size"", 0)), 0) AS SizeOnDisk")
-            .Join<EpisodeFile, Series>((f, s) => f.SeriesId == s.Id)
+            .Join<EpisodeFile, Game>((f, s) => f.SeriesId == s.Id)
             .GroupBy(@"""Series"".""QualityProfileId""");
 
         if (seriesFilter != null)
@@ -429,7 +429,7 @@ public class StatisticsRepository : IStatisticsRepository
             .Select(@"""Tags"".""Id"" AS TagId,
                         COUNT(*) AS EpisodeFileCount,
                         COALESCE(SUM(COALESCE(""EpisodeFiles"".""Size"", 0)), 0) AS SizeOnDisk")
-            .Join<EpisodeFile, Series>((f, s) => f.SeriesId == s.Id)
+            .Join<EpisodeFile, Game>((f, s) => f.SeriesId == s.Id)
             .Join($@"""Tags"" ON {SeriesHasTagExpression(@"""Tags"".""Id""")}")
             .GroupBy(@"""Tags"".""Id""");
 
@@ -455,7 +455,7 @@ public class StatisticsRepository : IStatisticsRepository
 
         if (seriesFilter != null)
         {
-            builder.Join<EpisodeFile, Series>((f, s) => f.SeriesId == s.Id)
+            builder.Join<EpisodeFile, Game>((f, s) => f.SeriesId == s.Id)
                    .Where(seriesFilter.Condition, seriesFilter.Parameters);
         }
 

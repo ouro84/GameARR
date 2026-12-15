@@ -16,8 +16,8 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
     public class CustomFormatsFixture : CoreTest<FileNameBuilder>
     {
-        private Series _series;
-        private Episode _episode1;
+        private Game _series;
+        private Content _episode1;
         private EpisodeFile _episodeFile;
         private NamingConfig _namingConfig;
 
@@ -26,7 +26,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Series>
+            _series = Builder<Game>
                     .CreateNew()
                     .With(s => s.Title = "South Park")
                     .Build();
@@ -37,7 +37,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             Mocker.GetMock<INamingConfigService>()
                   .Setup(c => c.GetConfig()).Returns(_namingConfig);
 
-            _episode1 = Builder<Episode>.CreateNew()
+            _episode1 = Builder<Content>.CreateNew()
                             .With(e => e.Title = "City Sushi")
                             .With(e => e.SeasonNumber = 15)
                             .With(e => e.EpisodeNumber = 6)
@@ -80,7 +80,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _namingConfig.StandardEpisodeFormat = format;
 
-            Subject.BuildFileName(new List<Episode> { _episode1 }, _series, _episodeFile, customFormats: _customFormats)
+            Subject.BuildFileName(new List<Content> { _episode1 }, _series, _episodeFile, customFormats: _customFormats)
                    .Should().Be(expected);
         }
 
@@ -89,7 +89,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _namingConfig.StandardEpisodeFormat = format;
 
-            Subject.BuildFileName(new List<Episode> { _episode1 }, _series, _episodeFile, customFormats: new List<CustomFormat>())
+            Subject.BuildFileName(new List<Content> { _episode1 }, _series, _episodeFile, customFormats: new List<CustomFormat>())
                    .Should().Be(expected);
         }
 
@@ -103,7 +103,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _namingConfig.StandardEpisodeFormat = format;
 
-            Subject.BuildFileName(new List<Episode> { _episode1 }, _series, _episodeFile, customFormats: _customFormats)
+            Subject.BuildFileName(new List<Content> { _episode1 }, _series, _episodeFile, customFormats: _customFormats)
                    .Should().Be(expected);
         }
 
@@ -113,7 +113,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _namingConfig.StandardEpisodeFormat = format;
 
-            Subject.BuildFileName(new List<Episode> { _episode1 }, _series, _episodeFile, customFormats: _customFormats)
+            Subject.BuildFileName(new List<Content> { _episode1 }, _series, _episodeFile, customFormats: _customFormats)
                    .Should().Be(expected);
         }
 
@@ -128,7 +128,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _namingConfig.StandardEpisodeFormat = format;
 
-            Subject.BuildFileName(new List<Episode> { _episode1 }, _series, _episodeFile, customFormats: _customFormats)
+            Subject.BuildFileName(new List<Content> { _episode1 }, _series, _episodeFile, customFormats: _customFormats)
                    .Should().Be(expected);
         }
 
@@ -139,7 +139,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _namingConfig.StandardEpisodeFormat = format;
 
-            Subject.BuildFileName(new List<Episode> { _episode1 }, _series, _episodeFile, customFormats: new List<CustomFormat>())
+            Subject.BuildFileName(new List<Content> { _episode1 }, _series, _episodeFile, customFormats: new List<CustomFormat>())
                    .Should().Be(expected);
         }
     }

@@ -16,15 +16,15 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
     public class TruncatedEpisodeTitlesFixture : CoreTest<FileNameBuilder>
     {
-        private Series _series;
-        private List<Episode> _episodes;
+        private Game _series;
+        private List<Content> _episodes;
         private EpisodeFile _episodeFile;
         private NamingConfig _namingConfig;
 
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Series>
+            _series = Builder<Game>
                     .CreateNew()
                     .With(s => s.Title = "Series Title")
                     .Build();
@@ -36,45 +36,45 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             Mocker.GetMock<INamingConfigService>()
                   .Setup(c => c.GetConfig()).Returns(_namingConfig);
 
-            _episodes = new List<Episode>
+            _episodes = new List<Content>
                         {
-                            Builder<Episode>.CreateNew()
+                            Builder<Content>.CreateNew()
                                             .With(e => e.Title = "Episode Title 1")
                                             .With(e => e.SeasonNumber = 1)
                                             .With(e => e.EpisodeNumber = 1)
                                             .Build(),
 
-                            Builder<Episode>.CreateNew()
+                            Builder<Content>.CreateNew()
                                             .With(e => e.Title = "Another Episode Title")
                                             .With(e => e.SeasonNumber = 1)
                                             .With(e => e.EpisodeNumber = 2)
                                             .Build(),
 
-                            Builder<Episode>.CreateNew()
+                            Builder<Content>.CreateNew()
                                             .With(e => e.Title = "Yet Another Episode Title")
                                             .With(e => e.SeasonNumber = 1)
                                             .With(e => e.EpisodeNumber = 3)
                                             .Build(),
 
-                            Builder<Episode>.CreateNew()
+                            Builder<Content>.CreateNew()
                                             .With(e => e.Title = "Yet Another Episode Title Take 2")
                                             .With(e => e.SeasonNumber = 1)
                                             .With(e => e.EpisodeNumber = 4)
                                             .Build(),
 
-                            Builder<Episode>.CreateNew()
+                            Builder<Content>.CreateNew()
                                             .With(e => e.Title = "Yet Another Episode Title Take 3")
                                             .With(e => e.SeasonNumber = 1)
                                             .With(e => e.EpisodeNumber = 5)
                                             .Build(),
 
-                            Builder<Episode>.CreateNew()
+                            Builder<Content>.CreateNew()
                                             .With(e => e.Title = "Yet Another Episode Title Take 4")
                                             .With(e => e.SeasonNumber = 1)
                                             .With(e => e.EpisodeNumber = 6)
                                             .Build(),
 
-                            Builder<Episode>.CreateNew()
+                            Builder<Content>.CreateNew()
                                             .With(e => e.Title = "A Really Really Really Really Long Episode Title")
                                             .With(e => e.SeasonNumber = 1)
                                             .With(e => e.EpisodeNumber = 7)
@@ -141,7 +141,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _series.Title = "Lorem ipsum dolor sit amet, consectetur adipiscing elit Maecenas et magna sem Morbi vitae volutpat quam, id porta arcu Orci varius natoque penatibus et magnis dis parturient montes nascetur ridiculus musu Cras vestibulum";
             _namingConfig.StandardEpisodeFormat = "{Series Title} - S{season:00}E{episode:00} - {Episode Title} {Quality Full}";
 
-            var result = Subject.BuildFileName(new List<Episode> { _episodes.First() }, _series, _episodeFile);
+            var result = Subject.BuildFileName(new List<Content> { _episodes.First() }, _series, _episodeFile);
             result.Length.Should().BeLessOrEqualTo(255);
             result.Should().Be("Lorem ipsum dolor sit amet, consectetur adipiscing elit Maecenas et magna sem Morbi vitae volutpat quam, id porta arcu Orci varius natoque penatibus et magnis dis parturient montes nascetur ridiculus musu Cras vestibulum - S01E01 - Episode Ti... HDTV-720p");
         }
@@ -152,7 +152,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _series.Title = "Lor\u00E9m ipsum dolor sit amet, consectetur adipiscing elit Maecenas et magna sem Morbi vitae volutpat quam, id porta arcu Orci varius natoque penatibus et magnis dis parturient montes nascetur ridiculus musu Cras vestibulum";
             _namingConfig.StandardEpisodeFormat = "{Series Title} - S{season:00}E{episode:00} - {Episode Title} {Quality Full}";
 
-            var result = Subject.BuildFileName(new List<Episode> { _episodes.First() }, _series, _episodeFile);
+            var result = Subject.BuildFileName(new List<Content> { _episodes.First() }, _series, _episodeFile);
             result.GetByteCount().Should().BeLessOrEqualTo(255);
 
             result.Should().Be("Lor\u00E9m ipsum dolor sit amet, consectetur adipiscing elit Maecenas et magna sem Morbi vitae volutpat quam, id porta arcu Orci varius natoque penatibus et magnis dis parturient montes nascetur ridiculus musu Cras vestibulum - S01E01 - Episode T... HDTV-720p");
@@ -166,7 +166,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
             _episodes.First().Title = "Episod\u00E9 Title";
 
-            var result = Subject.BuildFileName(new List<Episode> { _episodes.First() }, _series, _episodeFile);
+            var result = Subject.BuildFileName(new List<Content> { _episodes.First() }, _series, _episodeFile);
             result.GetByteCount().Should().BeLessOrEqualTo(255);
 
             result.Should().Be("Lorem ipsum dolor sit amet, consectetur adipiscing elit Maecenas et magna sem Morbi vitae volutpat quam, id porta arcu Orci varius natoque penatibus et magnis dis parturient montes nascetur ridiculus musu Cras vestibulum - S01E01 - Episod\u00E9 T... HDTV-720p");
@@ -180,7 +180,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
             _episodes.First().Title = "Episode T\u00E9tle";
 
-            var result = Subject.BuildFileName(new List<Episode> { _episodes.First() }, _series, _episodeFile);
+            var result = Subject.BuildFileName(new List<Content> { _episodes.First() }, _series, _episodeFile);
             result.GetByteCount().Should().BeLessOrEqualTo(255);
 
             result.Should().Be("Lorem ipsum dolor sit amet, consectetur adipiscing elit Maecenas et magna sem Morbi vitae volutpat quam, id porta arcu Orci varius natoque penatibus et magnis dis parturient montes nascetur ridiculus musu Cras vestibulum - S01E01 - Episode T... HDTV-720p");

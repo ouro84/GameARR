@@ -6,10 +6,10 @@ namespace NzbDrone.Core.MetadataSource
 {
     public interface ISearchForNewSeries
     {
-        List<Series> SearchForNewSeries(string title, Language language);
-        List<Series> SearchForNewSeriesByImdbId(string imdbId, Language language);
-        List<Series> SearchForNewSeriesByAniListId(int aniListId, Language language);
-        List<Series> SearchForNewSeriesByTmdbId(int tmdbId, Language language);
-        List<Series> SearchForNewSeriesByMyAnimeListId(int malId, Language language);
+        List<Game> SearchForNewSeries(string title, Language language);
+        List<Game> SearchForNewSeriesByImdbId(string imdbId, Language language);
+        List<Game> SearchForNewSeriesByAniListId(int aniListId, Language language);
+        List<Game> SearchForNewSeriesByTmdbId(int tmdbId, Language language);
+        List<Game> SearchForNewSeriesByMyAnimeListId(int malId, Language language);
     }
 }

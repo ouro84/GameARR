@@ -15,11 +15,11 @@ namespace Sonarr.Api.V5.Calendar;
 [V5FeedController("calendar")]
 public class CalendarFeedController : Controller
 {
-    private readonly IEpisodeService _episodeService;
-    private readonly ISeriesService _seriesService;
+    private readonly IContentService _episodeService;
+    private readonly IGameService _seriesService;
     private readonly ITagService _tagService;
 
-    public CalendarFeedController(IEpisodeService episodeService, ISeriesService seriesService, ITagService tagService)
+    public CalendarFeedController(IContentService episodeService, IGameService seriesService, ITagService tagService)
     {
         _episodeService = episodeService;
         _seriesService = seriesService;

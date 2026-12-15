@@ -34,7 +34,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [SetUp]
         public void Setup()
         {
-            var fakeSeries = Builder<Series>.CreateNew()
+            var fakeSeries = Builder<Game>.CreateNew()
                          .With(c => c.QualityProfile = (LazyLoaded<QualityProfile>)new QualityProfile { Cutoff = Quality.Bluray1080p.Id })
                          .Build();
 

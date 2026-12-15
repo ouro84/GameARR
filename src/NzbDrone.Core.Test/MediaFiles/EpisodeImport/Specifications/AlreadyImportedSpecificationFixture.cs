@@ -18,20 +18,20 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
     [TestFixture]
     public class AlreadyImportedSpecificationFixture : CoreTest<AlreadyImportedSpecification>
     {
-        private Series _series;
-        private Episode _episode;
+        private Game _series;
+        private Content _episode;
         private LocalEpisode _localEpisode;
         private DownloadClientItem _downloadClientItem;
 
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Series>.CreateNew()
+            _series = Builder<Game>.CreateNew()
                                      .With(s => s.SeriesType = SeriesTypes.Standard)
                                      .With(s => s.Path = @"C:\Test\TV\30 Rock".AsOsAgnostic())
                                      .Build();
 
-            _episode = Builder<Episode>.CreateNew()
+            _episode = Builder<Content>.CreateNew()
                 .With(e => e.SeasonNumber = 1)
                 .With(e => e.AirDateUtc = DateTime.UtcNow)
                 .Build();
@@ -39,7 +39,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
             _localEpisode = new LocalEpisode
                                 {
                                     Path = @"C:\Test\Unsorted\30 Rock\30.rock.s01e01.avi".AsOsAgnostic(),
-                                    Episodes = new List<Episode> { _episode },
+                                    Episodes = new List<Content> { _episode },
                                     Series = _series
                                 };
 

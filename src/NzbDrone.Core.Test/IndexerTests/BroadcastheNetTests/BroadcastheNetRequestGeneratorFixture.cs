@@ -12,7 +12,7 @@ namespace NzbDrone.Core.Test.IndexerTests.BroadcastheNetTests
 {
     public class BroadcastheNetRequestGeneratorFixture : CoreTest<BroadcastheNetRequestGenerator>
     {
-        private Series _series;
+        private Game _series;
 
         [SetUp]
         public void SetUp()
@@ -25,7 +25,7 @@ namespace NzbDrone.Core.Test.IndexerTests.BroadcastheNetTests
 
             Subject.PageSize = 100;
 
-            _series = new Series { TvdbId = 433335 };
+            _series = new Game { TvdbId = 433335 };
         }
 
         private SingleEpisodeSearchCriteria SingleEpisode(int seasonNumber, params int[] episodeNumbers)
@@ -37,7 +37,7 @@ namespace NzbDrone.Core.Test.IndexerTests.BroadcastheNetTests
                 SeasonNumber = seasonNumber,
                 EpisodeNumber = episodeNumbers.First(),
                 Episodes = episodeNumbers
-                    .Select(e => new Episode { SeasonNumber = seasonNumber, EpisodeNumber = e })
+                    .Select(e => new Content { SeasonNumber = seasonNumber, EpisodeNumber = e })
                     .ToList()
             };
         }
@@ -113,7 +113,7 @@ namespace NzbDrone.Core.Test.IndexerTests.BroadcastheNetTests
                 Series = _series,
                 SceneTitles = new List<string> { "Series Title" },
                 SeasonNumber = 1,
-                Episodes = new List<Episode> { new Episode { SeasonNumber = 1, EpisodeNumber = 99 } }
+                Episodes = new List<Content> { new Content { SeasonNumber = 1, EpisodeNumber = 99 } }
             };
 
             var results = Subject.GetSearchRequests(criteria);
@@ -135,10 +135,10 @@ namespace NzbDrone.Core.Test.IndexerTests.BroadcastheNetTests
                 Series = _series,
                 SceneTitles = new List<string> { "Series Title" },
                 SeasonNumber = 1,
-                Episodes = new List<Episode>
+                Episodes = new List<Content>
                 {
-                    new Episode { SeasonNumber = 1, EpisodeNumber = 1 },
-                    new Episode { SeasonNumber = 2, EpisodeNumber = 1 }
+                    new Content { SeasonNumber = 1, EpisodeNumber = 1 },
+                    new Content { SeasonNumber = 2, EpisodeNumber = 1 }
                 }
             };
 
@@ -162,7 +162,7 @@ namespace NzbDrone.Core.Test.IndexerTests.BroadcastheNetTests
                 SeasonNumber = 1,
                 EpisodeNumber = episodeNumber,
                 AbsoluteEpisodeNumber = episodeNumber,
-                Episodes = new List<Episode> { new Episode { SeasonNumber = 1, EpisodeNumber = episodeNumber } }
+                Episodes = new List<Content> { new Content { SeasonNumber = 1, EpisodeNumber = episodeNumber } }
             };
 
             var results = Subject.GetSearchRequests(criteria);

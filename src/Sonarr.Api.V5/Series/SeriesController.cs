@@ -25,31 +25,31 @@ using Sonarr.Http.REST.Attributes;
 namespace Sonarr.Api.V5.Series;
 
 [V5ApiController]
-public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDrone.Core.Tv.Series>,
+public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDrone.Core.Tv.Game>,
                             IHandle<EpisodeImportedEvent>,
                             IHandle<EpisodeFileDeletedEvent>,
-                            IHandle<SeriesUpdatedEvent>,
-                            IHandle<SeriesEditedEvent>,
-                            IHandle<SeriesDeletedEvent>,
+                            IHandle<GameUpdatedEvent>,
+                            IHandle<GameEditedEvent>,
+                            IHandle<GameDeletedEvent>,
                             IHandle<SeriesRenamedEvent>,
-                            IHandle<SeriesBulkEditedEvent>,
+                            IHandle<GameBulkEditedEvent>,
                             IHandle<MediaCoversUpdatedEvent>,
-                            IHandle<SeriesEpisodesMonitoredChangedEvent>
+                            IHandle<GameContentsMonitoredChangedEvent>
 {
-    private readonly ISeriesService _seriesService;
-    private readonly IAddSeriesService _addSeriesService;
+    private readonly IGameService _seriesService;
+    private readonly IAddGameService _addSeriesService;
     private readonly ISeriesStatisticsService _seriesStatisticsService;
-    private readonly ISeriesTranslationService _seriesTranslationService;
+    private readonly IGameTranslationService _seriesTranslationService;
     private readonly IMapCoversToLocal _coverMapper;
     private readonly IRootFolderService _rootFolderService;
 
     private readonly LockByIdPool _seriesLockPool = new();
 
     public SeriesController(IBroadcastSignalRMessage signalRBroadcaster,
-                        ISeriesService seriesService,
-                        IAddSeriesService addSeriesService,
+                        IGameService seriesService,
+                        IAddGameService addSeriesService,
                         ISeriesStatisticsService seriesStatisticsService,
-                        ISeriesTranslationService seriesTranslationService,
+                        IGameTranslationService seriesTranslationService,
                         IMapCoversToLocal coverMapper,
                         IRootFolderService rootFolderService,
                         RootFolderValidator rootFolderValidator,
@@ -244,7 +244,7 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
         return TypedResults.NoContent();
     }
 
-    private SeriesResource? GetSeriesResource(NzbDrone.Core.Tv.Series? series, bool includeSeasonImages)
+    private SeriesResource? GetSeriesResource(NzbDrone.Core.Tv.Game? series, bool includeSeasonImages)
     {
         if (series == null)
         {
@@ -351,13 +351,13 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
     }
 
     [NonAction]
-    public void Handle(SeriesUpdatedEvent message)
+    public void Handle(GameUpdatedEvent message)
     {
         BroadcastResourceChange(ModelAction.Updated, message.Series.Id);
     }
 
     [NonAction]
-    public void Handle(SeriesEditedEvent message)
+    public void Handle(GameEditedEvent message)
     {
         var resource = GetSeriesResource(message.Series, false);
 
@@ -371,7 +371,7 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
     }
 
     [NonAction]
-    public void Handle(SeriesDeletedEvent message)
+    public void Handle(GameDeletedEvent message)
     {
         foreach (var series in message.Series)
         {
@@ -393,7 +393,7 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
     }
 
     [NonAction]
-    public void Handle(SeriesBulkEditedEvent message)
+    public void Handle(GameBulkEditedEvent message)
     {
         foreach (var series in message.Series)
         {
@@ -418,7 +418,7 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
     }
 
     [NonAction]
-    public void Handle(SeriesEpisodesMonitoredChangedEvent message)
+    public void Handle(GameContentsMonitoredChangedEvent message)
     {
         foreach (var seriesId in message.SeriesIds)
         {

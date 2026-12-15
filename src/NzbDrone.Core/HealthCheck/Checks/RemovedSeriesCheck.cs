@@ -7,14 +7,14 @@ using NzbDrone.Core.Tv.Events;
 
 namespace NzbDrone.Core.HealthCheck.Checks
 {
-    [CheckOn(typeof(SeriesUpdatedEvent))]
-    [CheckOn(typeof(SeriesDeletedEvent))]
-    [CheckOn(typeof(SeriesRefreshCompleteEvent))]
-    public class RemovedSeriesCheck : HealthCheckBase, ICheckOnCondition<SeriesUpdatedEvent>, ICheckOnCondition<SeriesDeletedEvent>
+    [CheckOn(typeof(GameUpdatedEvent))]
+    [CheckOn(typeof(GameDeletedEvent))]
+    [CheckOn(typeof(GameRefreshCompleteEvent))]
+    public class RemovedSeriesCheck : HealthCheckBase, ICheckOnCondition<GameUpdatedEvent>, ICheckOnCondition<GameDeletedEvent>
     {
-        private readonly ISeriesService _seriesService;
+        private readonly IGameService _seriesService;
 
-        public RemovedSeriesCheck(ISeriesService seriesService, ILocalizationService localizationService)
+        public RemovedSeriesCheck(IGameService seriesService, ILocalizationService localizationService)
             : base(localizationService)
         {
             _seriesService = seriesService;
@@ -53,12 +53,12 @@ namespace NzbDrone.Core.HealthCheck.Checks
                 "#series-removed-from-thetvdb");
         }
 
-        public bool ShouldCheckOnEvent(SeriesDeletedEvent deletedEvent)
+        public bool ShouldCheckOnEvent(GameDeletedEvent deletedEvent)
         {
             return deletedEvent.Series.Any(s => s.Status == SeriesStatusType.Deleted);
         }
 
-        public bool ShouldCheckOnEvent(SeriesUpdatedEvent updatedEvent)
+        public bool ShouldCheckOnEvent(GameUpdatedEvent updatedEvent)
         {
             return updatedEvent.Series.Status == SeriesStatusType.Deleted;
         }

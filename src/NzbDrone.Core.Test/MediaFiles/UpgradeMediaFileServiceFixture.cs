@@ -24,7 +24,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         public void Setup()
         {
             _localEpisode = new LocalEpisode();
-            _localEpisode.Series = new Series
+            _localEpisode.Series = new Game
                                    {
                                        Path = @"C:\Test\TV\Series".AsOsAgnostic()
                                    };
@@ -48,7 +48,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
         private void GivenSingleEpisodeWithSingleEpisodeFile()
         {
-            _localEpisode.Episodes = Builder<Episode>.CreateListOfSize(1)
+            _localEpisode.Episodes = Builder<Content>.CreateListOfSize(1)
                                                      .All()
                                                      .With(e => e.EpisodeFileId = 1)
                                                      .With(e => e.EpisodeFile = new EpisodeFile
@@ -62,7 +62,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
         private void GivenMultipleEpisodesWithSingleEpisodeFile()
         {
-            _localEpisode.Episodes = Builder<Episode>.CreateListOfSize(2)
+            _localEpisode.Episodes = Builder<Content>.CreateListOfSize(2)
                                                      .All()
                                                      .With(e => e.EpisodeFileId = 1)
                                                      .With(e => e.EpisodeFile = new EpisodeFile
@@ -76,7 +76,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
         private void GivenMultipleEpisodesWithMultipleEpisodeFiles()
         {
-            _localEpisode.Episodes = Builder<Episode>.CreateListOfSize(2)
+            _localEpisode.Episodes = Builder<Content>.CreateListOfSize(2)
                                                      .TheFirst(1)
                                                      .With(e => e.EpisodeFile = new EpisodeFile
                                                                                 {
@@ -198,7 +198,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_import_if_existing_file_doesnt_exist_in_db()
         {
-            _localEpisode.Episodes = Builder<Episode>.CreateListOfSize(1)
+            _localEpisode.Episodes = Builder<Content>.CreateListOfSize(1)
                                                      .All()
                                                      .With(e => e.EpisodeFileId = 1)
                                                      .With(e => e.EpisodeFile = new LazyLoaded<EpisodeFile>(null))

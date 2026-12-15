@@ -22,14 +22,14 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeFileMovingServiceTests
     [TestFixture]
     public class MoveEpisodeFileFixture : CoreTest<EpisodeFileMovingService>
     {
-        private Series _series;
+        private Game _series;
         private EpisodeFile _episodeFile;
         private LocalEpisode _localEpisode;
 
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Series>.CreateNew()
+            _series = Builder<Game>.CreateNew()
                                      .With(s => s.Path = @"C:\Test\TV\Series".AsOsAgnostic())
                                      .Build();
 
@@ -40,15 +40,15 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeFileMovingServiceTests
 
             _localEpisode = Builder<LocalEpisode>.CreateNew()
                                                  .With(l => l.Series = _series)
-                                                 .With(l => l.Episodes = Builder<Episode>.CreateListOfSize(1).Build().ToList())
+                                                 .With(l => l.Episodes = Builder<Content>.CreateListOfSize(1).Build().ToList())
                                                  .Build();
 
             Mocker.GetMock<IBuildFileNames>()
-                  .Setup(s => s.BuildFilePath(It.IsAny<List<Episode>>(), It.IsAny<Series>(), It.IsAny<EpisodeFile>(), It.IsAny<string>(), It.IsAny<NamingConfig>(), It.IsAny<List<CustomFormat>>()))
+                  .Setup(s => s.BuildFilePath(It.IsAny<List<Content>>(), It.IsAny<Game>(), It.IsAny<EpisodeFile>(), It.IsAny<string>(), It.IsAny<NamingConfig>(), It.IsAny<List<CustomFormat>>()))
                   .Returns(@"C:\Test\TV\Series\Season 01\File Name.avi".AsOsAgnostic());
 
             Mocker.GetMock<IBuildFileNames>()
-                  .Setup(s => s.BuildSeasonPath(It.IsAny<Series>(), It.IsAny<int>()))
+                  .Setup(s => s.BuildSeasonPath(It.IsAny<Game>(), It.IsAny<int>()))
                   .Returns(@"C:\Test\TV\Series\Season 01".AsOsAgnostic());
 
             var rootFolder = @"C:\Test\TV\".AsOsAgnostic();

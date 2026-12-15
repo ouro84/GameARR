@@ -13,27 +13,27 @@ namespace NzbDrone.Api.Test.v5.Episodes
     [TestFixture]
     public class EpisodeControllerFixture : TestBase<EpisodeController>
     {
-        private Episode _episode;
+        private Content _episode;
 
         [SetUp]
         public void Setup()
         {
-            _episode = new Episode
+            _episode = new Content
             {
                 Id = 1,
                 SeriesId = 1,
                 EpisodeFileId = 2,
                 EpisodeFile = new LazyLoaded<EpisodeFile>(null),
-                Series = new Series { Id = 1 }
+                Series = new Game { Id = 1 }
             };
         }
 
         [Test]
         public void should_return_episodes_without_file_when_episode_file_was_deleted()
         {
-            Mocker.GetMock<IEpisodeService>()
+            Mocker.GetMock<IContentService>()
                   .Setup(s => s.GetEpisodeBySeries(1))
-                  .Returns(new List<Episode> { _episode });
+                  .Returns(new List<Content> { _episode });
 
             var result = Subject.GetEpisodes(1, null, new List<int>(), null, new[] { EpisodeSubresource.EpisodeFile });
 
@@ -44,7 +44,7 @@ namespace NzbDrone.Api.Test.v5.Episodes
         [Test]
         public void should_return_episode_without_file_when_episode_file_was_deleted()
         {
-            Mocker.GetMock<IEpisodeService>()
+            Mocker.GetMock<IContentService>()
                   .Setup(s => s.GetEpisode(1))
                   .Returns(_episode);
 

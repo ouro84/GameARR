@@ -12,7 +12,7 @@ namespace NzbDrone.Core.Test.IndexerTests.HDBitsTests
 {
     public class HDBitsRequestGeneratorFixture : CoreTest<HDBitsRequestGenerator>
     {
-        private Series _series;
+        private Game _series;
 
         [SetUp]
         public void SetUp()
@@ -23,7 +23,7 @@ namespace NzbDrone.Core.Test.IndexerTests.HDBitsTests
                 ApiKey = "abc"
             };
 
-            _series = new Series { TvdbId = 433335 };
+            _series = new Game { TvdbId = 433335 };
         }
 
         private SingleEpisodeSearchCriteria SingleEpisode(int seasonNumber, params int[] episodeNumbers)
@@ -35,7 +35,7 @@ namespace NzbDrone.Core.Test.IndexerTests.HDBitsTests
                 SeasonNumber = seasonNumber,
                 EpisodeNumber = episodeNumbers.First(),
                 Episodes = episodeNumbers
-                    .Select(e => new Episode { SeasonNumber = seasonNumber, EpisodeNumber = e })
+                    .Select(e => new Content { SeasonNumber = seasonNumber, EpisodeNumber = e })
                     .ToList()
             };
         }
@@ -67,8 +67,8 @@ namespace NzbDrone.Core.Test.IndexerTests.HDBitsTests
                 SeasonNumber = 1,
                 Episodes =
                 [
-                    new Episode { SeasonNumber = 1, EpisodeNumber = 1 },
-                    new Episode { SeasonNumber = 2, EpisodeNumber = 1 }
+                    new Content { SeasonNumber = 1, EpisodeNumber = 1 },
+                    new Content { SeasonNumber = 2, EpisodeNumber = 1 }
                 ]
             };
 

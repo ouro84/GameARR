@@ -45,14 +45,14 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
                 DateAdded = DateTime.Now
             };
 
-            var singleEpisodeList = new List<Episode> { new Episode { EpisodeFile = _firstFile, EpisodeFileId = 1 } };
-            var doubleEpisodeList = new List<Episode>
+            var singleEpisodeList = new List<Content> { new Content { EpisodeFile = _firstFile, EpisodeFileId = 1 } };
+            var doubleEpisodeList = new List<Content>
             {
-                new Episode { EpisodeFile = _firstFile, EpisodeFileId = 1 },
-                new Episode { EpisodeFile = _secondFile, EpisodeFileId = 2 }
+                new Content { EpisodeFile = _firstFile, EpisodeFileId = 1 },
+                new Content { EpisodeFile = _secondFile, EpisodeFileId = 2 }
             };
 
-            var fakeSeries = Builder<Series>.CreateNew()
+            var fakeSeries = Builder<Game>.CreateNew()
                          .With(c => c.QualityProfile = new QualityProfile { Cutoff = Quality.Bluray1080p.Id })
                          .With(c => c.Path = @"C:\Series\My.Series".AsOsAgnostic())
                          .Build();

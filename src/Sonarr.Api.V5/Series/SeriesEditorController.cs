@@ -11,10 +11,10 @@ namespace Sonarr.Api.V5.Series;
 [V5ApiController("series/editor")]
 public class SeriesEditorController : Controller
 {
-    private readonly ISeriesService _seriesService;
+    private readonly IGameService _seriesService;
     private readonly SeriesEditorValidator _seriesEditorValidator;
 
-    public SeriesEditorController(ISeriesService seriesService, SeriesEditorValidator seriesEditorValidator)
+    public SeriesEditorController(IGameService seriesService, SeriesEditorValidator seriesEditorValidator)
     {
         _seriesService = seriesService;
         _seriesEditorValidator = seriesEditorValidator;

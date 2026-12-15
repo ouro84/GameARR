@@ -39,7 +39,7 @@ namespace Sonarr.Api.V5.Episodes
 
     public static class EpisodeResourceMapper
     {
-        public static EpisodeResource ToResource(this Episode model)
+        public static EpisodeResource ToResource(this Content model)
         {
             return new EpisodeResource
             {
@@ -68,7 +68,7 @@ namespace Sonarr.Api.V5.Episodes
             };
         }
 
-        public static List<EpisodeResource> ToResource(this IEnumerable<Episode> models)
+        public static List<EpisodeResource> ToResource(this IEnumerable<Content> models)
         {
             return models.Select(ToResource).ToList();
         }

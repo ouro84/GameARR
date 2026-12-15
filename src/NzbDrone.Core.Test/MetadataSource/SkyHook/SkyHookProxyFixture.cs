@@ -50,12 +50,12 @@ namespace NzbDrone.Core.Test.MetadataSource.SkyHook
             details.Item1.TitleSlug.Should().NotStartWith(".");
         }
 
-        private void ValidateSeries(Series series)
+        private void ValidateSeries(Game series)
         {
             series.Should().NotBeNull();
             series.Title.Should().NotBeNullOrWhiteSpace();
             series.CleanTitle.Should().Be(Parser.Parser.CleanSeriesTitle(series.Title));
-            series.SortTitle.Should().Be(SeriesTitleNormalizer.Normalize(series.Title, series.TvdbId));
+            series.SortTitle.Should().Be(GameTitleNormalizer.Normalize(series.Title, series.TvdbId));
             series.Overview.Should().NotBeNullOrWhiteSpace();
             series.AirTime.Should().NotBeNullOrWhiteSpace();
             series.FirstAired.Should().HaveValue();
@@ -70,7 +70,7 @@ namespace NzbDrone.Core.Test.MetadataSource.SkyHook
             series.TvdbId.Should().BeGreaterThan(0);
         }
 
-        private void ValidateEpisodes(List<Episode> episodes)
+        private void ValidateEpisodes(List<Content> episodes)
         {
             episodes.Should().NotBeEmpty();
 
@@ -89,7 +89,7 @@ namespace NzbDrone.Core.Test.MetadataSource.SkyHook
             }
         }
 
-        private void ValidateEpisode(Episode episode)
+        private void ValidateEpisode(Content episode)
         {
             episode.Should().NotBeNull();
 

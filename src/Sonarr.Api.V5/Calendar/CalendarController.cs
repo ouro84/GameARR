@@ -18,8 +18,8 @@ namespace Sonarr.Api.V5.Calendar
         private readonly ITagService _tagService;
 
         public CalendarController(IBroadcastSignalRMessage signalR,
-                            IEpisodeService episodeService,
-                            ISeriesService seriesService,
+                            IContentService episodeService,
+                            IGameService seriesService,
                             IUpgradableSpecification qualityUpgradableSpecification,
                             ITagService tagService,
                             ICustomFormatCalculationService formatCalculator)
@@ -37,7 +37,7 @@ namespace Sonarr.Api.V5.Calendar
             var episodes = _episodeService.EpisodesBetweenDates(startUse, endUse, includeUnmonitored, includeSpecials);
             var seriesById = _seriesService.FindSeries(episodes.Select(e => e.SeriesId).Distinct()).ToDictionary(s => s.Id);
             var parsedTags = new List<int>();
-            var result = new List<Episode>();
+            var result = new List<Content>();
 
             if (tags.IsNotNullOrWhiteSpace())
             {

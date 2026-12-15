@@ -16,15 +16,15 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
     public class TruncatedReleaseGroupFixture : CoreTest<FileNameBuilder>
     {
-        private Series _series;
-        private List<Episode> _episodes;
+        private Game _series;
+        private List<Content> _episodes;
         private EpisodeFile _episodeFile;
         private NamingConfig _namingConfig;
 
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Series>
+            _series = Builder<Game>
                     .CreateNew()
                     .With(s => s.Title = "Series Title")
                     .Build();
@@ -36,9 +36,9 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             Mocker.GetMock<INamingConfigService>()
                   .Setup(c => c.GetConfig()).Returns(_namingConfig);
 
-            _episodes = new List<Episode>
+            _episodes = new List<Content>
                         {
-                            Builder<Episode>.CreateNew()
+                            Builder<Content>.CreateNew()
                                             .With(e => e.Title = "Episode Title 1")
                                             .With(e => e.SeasonNumber = 1)
                                             .With(e => e.EpisodeNumber = 1)

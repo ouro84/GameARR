@@ -23,8 +23,8 @@ namespace NzbDrone.Core.MediaCover
     }
 
     public class MediaCoverService :
-        IHandleAsync<SeriesUpdatedEvent>,
-        IHandleAsync<SeriesDeletedEvent>,
+        IHandleAsync<GameUpdatedEvent>,
+        IHandleAsync<GameDeletedEvent>,
         IMapCoversToLocal
     {
         private readonly IMediaCoverProxy _mediaCoverProxy;
@@ -122,7 +122,7 @@ namespace NzbDrone.Core.MediaCover
             return added > DateTime.UtcNow - CoverExistsCheckWindow;
         }
 
-        private void RemoveCoverExistsCache(Series series)
+        private void RemoveCoverExistsCache(Game series)
         {
             foreach (var cover in series.Images)
             {
@@ -135,7 +135,7 @@ namespace NzbDrone.Core.MediaCover
             return Path.Combine(_coverRootFolder, seriesId.ToString());
         }
 
-        private bool EnsureCovers(Series series)
+        private bool EnsureCovers(Game series)
         {
             var updated = false;
             var toResize = new List<Tuple<MediaCover, bool>>();
@@ -198,7 +198,7 @@ namespace NzbDrone.Core.MediaCover
             return updated;
         }
 
-        private void DownloadCover(Series series, MediaCover cover)
+        private void DownloadCover(Game series, MediaCover cover)
         {
             var fileName = GetCoverPath(series.Id, cover.CoverType);
 
@@ -206,7 +206,7 @@ namespace NzbDrone.Core.MediaCover
             _httpClient.DownloadFile(cover.RemoteUrl, fileName);
         }
 
-        private void EnsureResizedCovers(Series series, MediaCover cover, bool forceResize)
+        private void EnsureResizedCovers(Game series, MediaCover cover, bool forceResize)
         {
             int[] heights;
 
@@ -260,14 +260,14 @@ namespace NzbDrone.Core.MediaCover
             };
         }
 
-        public void HandleAsync(SeriesUpdatedEvent message)
+        public void HandleAsync(GameUpdatedEvent message)
         {
             var updated = EnsureCovers(message.Series);
 
             _eventAggregator.PublishEvent(new MediaCoversUpdatedEvent(message.Series, updated));
         }
 
-        public void HandleAsync(SeriesDeletedEvent message)
+        public void HandleAsync(GameDeletedEvent message)
         {
             foreach (var series in message.Series)
             {

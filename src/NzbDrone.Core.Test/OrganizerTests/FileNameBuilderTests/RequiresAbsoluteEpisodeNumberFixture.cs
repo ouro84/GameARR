@@ -10,20 +10,20 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
     [TestFixture]
     public class RequiresAbsoluteEpisodeNumberFixture : CoreTest<FileNameBuilder>
     {
-        private Series _series;
-        private Episode _episode;
+        private Game _series;
+        private Content _episode;
         private NamingConfig _namingConfig;
 
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Series>
+            _series = Builder<Game>
                     .CreateNew()
                     .With(s => s.SeriesType = SeriesTypes.Anime)
                     .With(s => s.Title = "South Park")
                     .Build();
 
-            _episode = Builder<Episode>.CreateNew()
+            _episode = Builder<Content>.CreateNew()
                             .With(e => e.Title = "City Sushi")
                             .With(e => e.SeasonNumber = 15)
                             .With(e => e.EpisodeNumber = 6)

@@ -31,9 +31,9 @@ namespace NzbDrone.Core.Download
         private readonly IProvideImportItemService _provideImportItemService;
         private readonly IDownloadedEpisodesImportService _downloadedEpisodesImportService;
         private readonly IParsingService _parsingService;
-        private readonly ISeriesService _seriesService;
+        private readonly IGameService _seriesService;
         private readonly ITrackedDownloadAlreadyImported _trackedDownloadAlreadyImported;
-        private readonly IEpisodeService _episodeService;
+        private readonly IContentService _episodeService;
         private readonly IMediaFileService _mediaFileService;
         private readonly IRejectedImportService _rejectedImportService;
         private readonly IRejectedFileExtensionService _rejectedFileExtensionService;
@@ -45,9 +45,9 @@ namespace NzbDrone.Core.Download
                                         IProvideImportItemService provideImportItemService,
                                         IDownloadedEpisodesImportService downloadedEpisodesImportService,
                                         IParsingService parsingService,
-                                        ISeriesService seriesService,
+                                        IGameService seriesService,
                                         ITrackedDownloadAlreadyImported trackedDownloadAlreadyImported,
-                                        IEpisodeService episodeService,
+                                        IContentService episodeService,
                                         IMediaFileService mediaFileService,
                                         IRejectedImportService rejectedImportService,
                                         IRejectedFileExtensionService rejectedFileExtensionService,

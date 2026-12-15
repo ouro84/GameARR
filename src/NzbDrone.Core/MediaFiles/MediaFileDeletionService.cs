@@ -20,18 +20,18 @@ namespace NzbDrone.Core.MediaFiles
 {
     public interface IDeleteMediaFiles
     {
-        void DeleteEpisodeFile(Series series, EpisodeFile episodeFile);
+        void DeleteEpisodeFile(Game series, EpisodeFile episodeFile);
     }
 
     public class MediaFileDeletionService : IDeleteMediaFiles,
                                             IExecute<DeleteSeriesFilesCommand>,
-                                            IHandleAsync<SeriesDeletedEvent>,
+                                            IHandleAsync<GameDeletedEvent>,
                                             IHandle<EpisodeFileDeletedEvent>
     {
         private readonly IDiskProvider _diskProvider;
         private readonly IRecycleBinProvider _recycleBinProvider;
         private readonly IMediaFileService _mediaFileService;
-        private readonly ISeriesService _seriesService;
+        private readonly IGameService _seriesService;
         private readonly IRootFolderService _rootFolderService;
         private readonly IConfigService _configService;
         private readonly ICommandResultReporter _commandResultReporter;
@@ -40,7 +40,7 @@ namespace NzbDrone.Core.MediaFiles
         public MediaFileDeletionService(IDiskProvider diskProvider,
                                         IRecycleBinProvider recycleBinProvider,
                                         IMediaFileService mediaFileService,
-                                        ISeriesService seriesService,
+                                        IGameService seriesService,
                                         IRootFolderService rootFolderService,
                                         IConfigService configService,
                                         ICommandResultReporter commandResultReporter,
@@ -56,7 +56,7 @@ namespace NzbDrone.Core.MediaFiles
             _logger = logger;
         }
 
-        public void DeleteEpisodeFile(Series series, EpisodeFile episodeFile)
+        public void DeleteEpisodeFile(Game series, EpisodeFile episodeFile)
         {
             var fullPath = Path.Combine(series.Path, episodeFile.RelativePath);
             var rootFolder = _rootFolderService.GetBestRootFolderPath(series.Path);
@@ -169,7 +169,7 @@ namespace NzbDrone.Core.MediaFiles
             }
         }
 
-        public void HandleAsync(SeriesDeletedEvent message)
+        public void HandleAsync(GameDeletedEvent message)
         {
             if (message.DeleteFiles)
             {

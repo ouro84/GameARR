@@ -17,18 +17,18 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
     [TestFixture]
     public class DetectSampleFixture : CoreTest<DetectSample>
     {
-        private Series _series;
+        private Game _series;
         private LocalEpisode _localEpisode;
 
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Series>.CreateNew()
+            _series = Builder<Game>.CreateNew()
                                      .With(s => s.SeriesType = SeriesTypes.Standard)
                                      .With(s => s.Runtime = 30)
                                      .Build();
 
-            var episodes = Builder<Episode>.CreateListOfSize(1)
+            var episodes = Builder<Content>.CreateListOfSize(1)
                                            .All()
                                            .With(e => e.SeasonNumber = 1)
                                            .Build()

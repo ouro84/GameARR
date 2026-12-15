@@ -43,7 +43,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
             var seasonNumber = parsedEpisodeInfo.SeasonNumbers.First();
 
             var episodes = episodeNumbers.Select(n =>
-                Builder<Episode>.CreateNew()
+                Builder<Content>.CreateNew()
                                 .With(e => e.Id = (seasonNumber * 10) + n)
                                 .With(e => e.SeasonNumber = seasonNumber)
                                 .With(e => e.EpisodeNumber = n)
@@ -51,7 +51,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
             .ToList();
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.GetEpisodes(parsedEpisodeInfo, It.IsAny<Series>(), true, null))
+                  .Setup(s => s.GetEpisodes(parsedEpisodeInfo, It.IsAny<Game>(), true, null))
                   .Returns(episodes);
         }
 
@@ -222,7 +222,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
             {
                 FileEpisodeInfo = fileInfo,
                 FolderEpisodeInfo = folderInfo,
-                Series = new Tv.Series
+                Series = new Tv.Game
                 {
                     Id = 1,
                     Title = "Some Special"

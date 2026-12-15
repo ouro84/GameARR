@@ -22,14 +22,14 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         private RemoteEpisode _parseResultMultiSet;
         private RemoteEpisode _parseResultMulti;
         private RemoteEpisode _parseResultSingle;
-        private Series _series;
-        private List<Episode> _episodes;
+        private Game _series;
+        private List<Content> _episodes;
 
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Series>.CreateNew()
-                                    .With(s => s.Seasons = Builder<Season>.CreateListOfSize(2).Build().ToList())
+            _series = Builder<Game>.CreateNew()
+                                    .With(s => s.Seasons = Builder<Port>.CreateListOfSize(2).Build().ToList())
                                     .With(c => c.QualityProfile = (LazyLoaded<QualityProfile>)new QualityProfile
                                     {
                                         Cutoff = Quality.SDTV.Id, Items = new List<QualityProfileQualityItem>
@@ -69,7 +69,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                     })
                                     .Build();
 
-            _episodes = Builder<Episode>.CreateListOfSize(10)
+            _episodes = Builder<Content>.CreateListOfSize(10)
                 .All()
                 .With(s => s.SeasonNumber = 1)
                 .With(s => s.Runtime = 30)
@@ -80,7 +80,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                         Series = _series,
                                         Release = new ReleaseInfo(),
                                         ParsedEpisodeInfo = new ParsedEpisodeInfo { Quality = new QualityModel(Quality.SDTV, new Revision(version: 2)) },
-                                        Episodes = Builder<Episode>.CreateListOfSize(6)
+                                        Episodes = Builder<Content>.CreateListOfSize(6)
                                             .All()
                                             .With(s => s.SeasonNumber = 1)
                                             .With(s => s.Runtime = 30)
@@ -92,7 +92,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                         Series = _series,
                                         Release = new ReleaseInfo(),
                                         ParsedEpisodeInfo = new ParsedEpisodeInfo { Quality = new QualityModel(Quality.SDTV, new Revision(version: 2)) },
-                                        Episodes = Builder<Episode>.CreateListOfSize(2)
+                                        Episodes = Builder<Content>.CreateListOfSize(2)
                                             .All()
                                             .With(s => s.SeasonNumber = 1)
                                             .With(s => s.Runtime = 30)
@@ -104,9 +104,9 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                         Series = _series,
                                         Release = new ReleaseInfo(),
                                         ParsedEpisodeInfo = new ParsedEpisodeInfo { Quality = new QualityModel(Quality.SDTV, new Revision(version: 2)) },
-                                        Episodes = new List<Episode>
+                                        Episodes = new List<Content>
                                         {
-                                            Builder<Episode>.CreateNew()
+                                            Builder<Content>.CreateNew()
                                                 .With(s => s.SeasonNumber = 1)
                                                 .With(s => s.EpisodeNumber = 1)
                                                 .With(s => s.Runtime = 30)
@@ -118,7 +118,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 .Setup(v => v.Get(It.IsAny<Quality>()))
                 .Returns<Quality>(v => Quality.DefaultQualityDefinitions.First(c => c.Quality == v));
 
-            Mocker.GetMock<IEpisodeService>().Setup(
+            Mocker.GetMock<IContentService>().Setup(
                 s => s.GetEpisodesBySeason(It.IsAny<int>(), It.IsAny<int>()))
                 .Returns(_episodes);
         }

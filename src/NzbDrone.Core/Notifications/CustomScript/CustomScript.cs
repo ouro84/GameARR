@@ -196,7 +196,7 @@ namespace NzbDrone.Core.Notifications.CustomScript
             ExecuteScript(environmentVariables);
         }
 
-        public override void OnRename(Series series, List<RenamedEpisodeFile> renamedFiles)
+        public override void OnRename(Game series, List<RenamedEpisodeFile> renamedFiles)
         {
             var environmentVariables = new StringDictionary();
 
@@ -375,7 +375,7 @@ namespace NzbDrone.Core.Notifications.CustomScript
             return possibleParent.IsParentPath(path);
         }
 
-        private List<string> GetTagLabels(Series series)
+        private List<string> GetTagLabels(Game series)
         {
             if (series == null)
             {
@@ -396,7 +396,7 @@ namespace NzbDrone.Core.Notifications.CustomScript
             environmentVariables.Add("Sonarr_ApplicationUrl", _configService.ApplicationUrl);
         }
 
-        private void AddSeriesVariables(StringDictionary environmentVariables, Series series)
+        private void AddSeriesVariables(StringDictionary environmentVariables, Game series)
         {
             if (series == null)
             {

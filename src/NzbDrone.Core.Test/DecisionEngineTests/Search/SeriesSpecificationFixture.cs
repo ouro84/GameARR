@@ -13,8 +13,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.Search
     [TestFixture]
     public class SeriesSpecificationFixture : TestBase<SeriesSpecification>
     {
-        private Series _series1;
-        private Series _series2;
+        private Game _series1;
+        private Game _series2;
         private RemoteEpisode _remoteEpisode = new();
         private SearchCriteriaBase _searchCriteria = new SingleEpisodeSearchCriteria();
         private ReleaseDecisionInformation _information;
@@ -22,8 +22,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.Search
         [SetUp]
         public void Setup()
         {
-            _series1 = Builder<Series>.CreateNew().With(s => s.Id = 1).Build();
-            _series2 = Builder<Series>.CreateNew().With(s => s.Id = 2).Build();
+            _series1 = Builder<Game>.CreateNew().With(s => s.Id = 1).Build();
+            _series2 = Builder<Game>.CreateNew().With(s => s.Id = 2).Build();
 
             _remoteEpisode.Series = _series1;
             _information = new ReleaseDecisionInformation(false, _searchCriteria);

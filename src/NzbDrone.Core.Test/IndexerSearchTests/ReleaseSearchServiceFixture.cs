@@ -20,8 +20,8 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
     public class ReleaseSearchServiceFixture : CoreTest<ReleaseSearchService>
     {
         private Mock<IIndexer> _mockIndexer;
-        private Series _series;
-        private List<Episode> _episodes;
+        private Game _series;
+        private List<Content> _episodes;
 
         [SetUp]
         public void SetUp()
@@ -38,24 +38,24 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                 .Setup(s => s.GetSearchDecision(It.IsAny<List<Parser.Model.ReleaseInfo>>(), It.IsAny<SearchCriteriaBase>()))
                 .Returns(new List<DownloadDecision>());
 
-            _series = Builder<Series>.CreateNew()
+            _series = Builder<Game>.CreateNew()
                 .With(v => v.Monitored = true)
                 .Build();
 
-            _episodes = new List<Episode>();
+            _episodes = new List<Content>();
 
-            Mocker.GetMock<ISeriesService>()
+            Mocker.GetMock<IGameService>()
                 .Setup(v => v.GetSeries(_series.Id))
                 .Returns(_series);
 
-            Mocker.GetMock<IEpisodeService>()
+            Mocker.GetMock<IContentService>()
                 .Setup(v => v.GetEpisodesBySeason(_series.Id, It.IsAny<int>()))
                 .Returns<int, int>((i, j) => _episodes.Where(d => d.SeasonNumber == j).ToList());
         }
 
         private void WithEpisode(int seasonNumber, int episodeNumber, string airDate = null)
         {
-            var episode = Builder<Episode>.CreateNew()
+            var episode = Builder<Content>.CreateNew()
                 .With(v => v.SeriesId == _series.Id)
                 .With(v => v.Series == _series)
                 .With(v => v.SeasonNumber, seasonNumber)
@@ -154,12 +154,12 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                 Id = 1
             });
 
-            _series = Builder<Series>.CreateNew()
+            _series = Builder<Game>.CreateNew()
                 .With(v => v.Monitored = true)
                 .With(v => v.Tags = new HashSet<int> { 3 })
                 .Build();
 
-            Mocker.GetMock<ISeriesService>()
+            Mocker.GetMock<IGameService>()
                 .Setup(v => v.GetSeries(_series.Id))
                 .Returns(_series);
 
@@ -183,12 +183,12 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                 Tags = new HashSet<int> { 1, 2, 3 }
             });
 
-            _series = Builder<Series>.CreateNew()
+            _series = Builder<Game>.CreateNew()
                 .With(v => v.Monitored = true)
                 .With(v => v.Tags = new HashSet<int> { 3, 4, 5 })
                 .Build();
 
-            Mocker.GetMock<ISeriesService>()
+            Mocker.GetMock<IGameService>()
                 .Setup(v => v.GetSeries(_series.Id))
                 .Returns(_series);
 
@@ -212,12 +212,12 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                 Tags = new HashSet<int> { 1, 2, 3 }
             });
 
-            _series = Builder<Series>.CreateNew()
+            _series = Builder<Game>.CreateNew()
                 .With(v => v.Monitored = true)
                 .With(v => v.Tags = new HashSet<int> { 4, 5, 6 })
                 .Build();
 
-            Mocker.GetMock<ISeriesService>()
+            Mocker.GetMock<IGameService>()
                 .Setup(v => v.GetSeries(_series.Id))
                 .Returns(_series);
 

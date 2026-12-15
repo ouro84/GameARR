@@ -14,17 +14,17 @@ namespace NzbDrone.Core.Test.HistoryTests
     [TestFixture]
     public class HistoryRepositoryFixture : DbTest<HistoryRepository, EpisodeHistory>
     {
-        private Series _series1;
-        private Series _series2;
+        private Game _series1;
+        private Game _series2;
 
         [SetUp]
         public void Setup()
         {
-            _series1 = Builder<Series>.CreateNew()
+            _series1 = Builder<Game>.CreateNew()
                                       .With(s => s.Id = 7)
                                       .Build();
 
-            _series2 = Builder<Series>.CreateNew()
+            _series2 = Builder<Game>.CreateNew()
                                       .With(s => s.Id = 8)
                                       .Build();
         }

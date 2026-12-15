@@ -5,11 +5,11 @@ namespace NzbDrone.Core.Parser.Model
 {
     public class FindSeriesResult
     {
-        public Series Series { get; set; }
+        public Game Series { get; set; }
         public SeriesMatchType MatchType { get; set; }
-        public List<Series> AmbiguousSeries { get; set; } = new List<Series>();
+        public List<Game> AmbiguousSeries { get; set; } = new List<Game>();
 
-        public FindSeriesResult(Series series, SeriesMatchType matchType)
+        public FindSeriesResult(Game series, SeriesMatchType matchType)
         {
             Series = series;
             MatchType = matchType;

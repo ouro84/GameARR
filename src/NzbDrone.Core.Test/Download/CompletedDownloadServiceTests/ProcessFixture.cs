@@ -64,8 +64,8 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
         {
             return new RemoteEpisode
             {
-                Series = new Series(),
-                Episodes = new List<Episode> { new Episode { Id = 1 } }
+                Series = new Game(),
+                Episodes = new List<Content> { new Content { Id = 1 } }
             };
         }
 
@@ -96,7 +96,7 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
 
             Mocker.GetMock<IParsingService>()
                   .Setup(s => s.GetSeriesMatch(It.IsAny<string>()))
-                  .Returns(new FindSeriesResult((Series)null, SeriesMatchType.Title));
+                  .Returns(new FindSeriesResult((Game)null, SeriesMatchType.Title));
 
             Mocker.GetMock<IParsingService>()
                   .Setup(s => s.GetSeriesMatch("Droned S01E01"))
@@ -156,7 +156,7 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
             GivenABadlyNamedDownload();
 
             Mocker.GetMock<IDownloadedEpisodesImportService>()
-                  .Setup(v => v.ProcessPath(It.IsAny<string>(), It.IsAny<ImportMode>(), It.IsAny<Series>(), It.IsAny<DownloadClientItem>()))
+                  .Setup(v => v.ProcessPath(It.IsAny<string>(), It.IsAny<ImportMode>(), It.IsAny<Game>(), It.IsAny<DownloadClientItem>()))
                   .Returns(new List<ImportResult>
                            {
                                new ImportResult(new ImportDecision(new LocalEpisode { Path = @"C:\TestPath\Droned.S01E01.mkv" }))
@@ -172,7 +172,7 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
         {
             Mocker.GetMock<IParsingService>()
                   .Setup(s => s.GetSeriesMatch("Drone.S01E01.HDTV"))
-                  .Returns(new FindSeriesResult((Series)null, SeriesMatchType.Title));
+                  .Returns(new FindSeriesResult((Game)null, SeriesMatchType.Title));
 
             Subject.Check(_trackedDownload);
 

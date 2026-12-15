@@ -24,8 +24,8 @@ namespace NzbDrone.Core.ImportLists
         private readonly IImportListItemService _importListItemService;
         private readonly IFetchAndParseImportList _listFetcherAndParser;
         private readonly ISearchForNewSeries _seriesSearchService;
-        private readonly ISeriesService _seriesService;
-        private readonly IAddSeriesService _addSeriesService;
+        private readonly IGameService _seriesService;
+        private readonly IAddGameService _addSeriesService;
         private readonly IConfigService _configService;
         private readonly ITaskManager _taskManager;
         private readonly Logger _logger;
@@ -36,8 +36,8 @@ namespace NzbDrone.Core.ImportLists
             IImportListItemService importListItemService,
             IFetchAndParseImportList listFetcherAndParser,
             ISearchForNewSeries seriesSearchService,
-            ISeriesService seriesService,
-            IAddSeriesService addSeriesService,
+            IGameService seriesService,
+            IAddGameService addSeriesService,
             IConfigService configService,
             ITaskManager taskManager,
             Logger logger)
@@ -121,7 +121,7 @@ namespace NzbDrone.Core.ImportLists
 
         private void ProcessListItems(List<ImportListItemInfo> items)
         {
-            var seriesToAdd = new List<Series>();
+            var seriesToAdd = new List<Game>();
 
             if (items.Count == 0)
             {
@@ -138,7 +138,7 @@ namespace NzbDrone.Core.ImportLists
             var importLists = _importListFactory.All();
 
             var existingSeriesIds = _seriesService.AllSeriesTvdbIds().ToDictionary(x => x.Value, x => x.Key);
-            var pendingSeriesByTvdbId = new Dictionary<int, Series>();
+            var pendingSeriesByTvdbId = new Dictionary<int, Game>();
 
             var existingSeriesToUpdate = new Dictionary<int, HashSet<int>>();
 
@@ -242,7 +242,7 @@ namespace NzbDrone.Core.ImportLists
                 {
                     var monitored = importList.ShouldMonitor != MonitorTypes.None;
 
-                    pendingSeries = new Series
+                    pendingSeries = new Game
                     {
                         TvdbId = item.TvdbId,
                         Title = item.Title,
@@ -313,7 +313,7 @@ namespace NzbDrone.Core.ImportLists
             }
 
             var possibleSeriesToUpdate = _seriesService.GetSeries(existingSeriesToUpdate.Keys);
-            var seriesWithUpdatedTags = new List<Series>();
+            var seriesWithUpdatedTags = new List<Game>();
 
             foreach (var series in possibleSeriesToUpdate)
             {
@@ -373,7 +373,7 @@ namespace NzbDrone.Core.ImportLists
                 .GroupBy(i => i.ImportListId)
                 .ToDictionary(g => g.Key, g => new ListItemIds(g));
 
-            var seriesWithUpdatedTags = new List<Series>();
+            var seriesWithUpdatedTags = new List<Game>();
 
             foreach (var series in _seriesService.GetAllSeries())
             {
@@ -422,7 +422,7 @@ namespace NzbDrone.Core.ImportLists
                 _aniListIds = items.Select(l => l.AniListId).ToHashSet();
             }
 
-            public bool Contains(Series series)
+            public bool Contains(Game series)
             {
                 return _tvdbIds.Contains(series.TvdbId) ||
                        (series.ImdbId.IsNotNullOrWhiteSpace() && _imdbIds.Contains(series.ImdbId)) ||
@@ -464,7 +464,7 @@ namespace NzbDrone.Core.ImportLists
                 return;
             }
 
-            var seriesToUpdate = new List<Series>();
+            var seriesToUpdate = new List<Game>();
             var seriesInLibrary = _seriesService.GetAllSeries();
             var allListItems = new ListItemIds(_importListItemService.All());
 

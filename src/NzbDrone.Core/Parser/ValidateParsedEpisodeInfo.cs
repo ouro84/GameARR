@@ -9,7 +9,7 @@ namespace NzbDrone.Core.Parser
     {
         private static readonly Logger Logger = NzbDroneLogger.GetLogger(typeof(ValidateParsedEpisodeInfo));
 
-        public static bool ValidateForSeriesType(ParsedEpisodeInfo parsedEpisodeInfo, Series series, bool warnIfInvalid = true)
+        public static bool ValidateForSeriesType(ParsedEpisodeInfo parsedEpisodeInfo, Game series, bool warnIfInvalid = true)
         {
             if (parsedEpisodeInfo.IsDaily && series.SeriesType == SeriesTypes.Standard)
             {

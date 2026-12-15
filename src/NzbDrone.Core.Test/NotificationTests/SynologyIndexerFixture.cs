@@ -13,13 +13,13 @@ namespace NzbDrone.Core.Test.NotificationTests
     [TestFixture]
     public class SynologyIndexerFixture : CoreTest<SynologyIndexer>
     {
-        private Series _series;
+        private Game _series;
         private DownloadMessage _upgrade;
 
         [SetUp]
         public void SetUp()
         {
-            _series = new Series()
+            _series = new Game()
             {
                 Path = @"C:\Test\".AsOsAgnostic()
             };

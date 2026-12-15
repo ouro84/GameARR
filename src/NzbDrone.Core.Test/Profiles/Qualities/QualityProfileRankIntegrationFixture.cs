@@ -118,7 +118,7 @@ namespace NzbDrone.Core.Test.Qualities
                 new(profile.Id, new[] { Quality.SDTV.Id, Quality.HDTV720p.Id, Quality.WEBDL1080p.Id })
             };
 
-            var spec = new PagingSpec<Episode>
+            var spec = new PagingSpec<Content>
             {
                 Page = 1,
                 PageSize = 10,
@@ -126,7 +126,7 @@ namespace NzbDrone.Core.Test.Qualities
                 SortDirection = SortDirection.Ascending
             };
 
-            var result = Mocker.Resolve<EpisodeRepository>().EpisodesWhereCutoffUnmet(spec, qualitiesBelowCutoff, false);
+            var result = Mocker.Resolve<ContentRepository>().EpisodesWhereCutoffUnmet(spec, qualitiesBelowCutoff, false);
 
             result.Records.Select(e => e.EpisodeFileId)
                   .Should().Equal(sdFile.Id, hdFile.Id, webFile.Id);
@@ -146,9 +146,9 @@ namespace NzbDrone.Core.Test.Qualities
             return profile;
         }
 
-        private Series AddSeries(string slug, int profileId)
+        private Game AddSeries(string slug, int profileId)
         {
-            var series = new Series
+            var series = new Game
             {
                 Title = slug,
                 CleanTitle = slug,
@@ -164,9 +164,9 @@ namespace NzbDrone.Core.Test.Qualities
             return series;
         }
 
-        private Episode AddEpisode(int seriesId, int seasonNumber, int episodeNumber, int episodeFileId = 0)
+        private Content AddEpisode(int seriesId, int seasonNumber, int episodeNumber, int episodeFileId = 0)
         {
-            var episode = new Episode
+            var episode = new Content
             {
                 SeriesId = seriesId,
                 SeasonNumber = seasonNumber,

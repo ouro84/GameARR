@@ -15,13 +15,13 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         [SetUp]
         public void Setup()
         {
-            Mocker.GetMock<ISeriesService>()
+            Mocker.GetMock<IGameService>()
                   .Setup(s => s.FindAllByTitle(It.IsAny<string>()))
-                  .Returns(new List<Series>());
+                  .Returns(new List<Game>());
 
-            Mocker.GetMock<ISeriesService>()
+            Mocker.GetMock<IGameService>()
                   .Setup(s => s.FindAllByTitle(It.IsAny<string>(), It.IsAny<int>()))
-                  .Returns(new List<Series>());
+                  .Returns(new List<Game>());
         }
 
         [Test]
@@ -31,7 +31,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
 
             Subject.GetSeries(title);
 
-            Mocker.GetMock<ISeriesService>()
+            Mocker.GetMock<IGameService>()
                   .Verify(s => s.FindAllByTitle(title), Times.Once());
         }
 
@@ -42,7 +42,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
 
             Subject.GetSeries(title);
 
-            Mocker.GetMock<ISeriesService>()
+            Mocker.GetMock<IGameService>()
                   .Verify(s => s.FindAllByTitle(Parser.Parser.ParseTitle(title).SeriesTitle), Times.Once());
         }
 
@@ -54,7 +54,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
 
             Subject.GetSeries(title);
 
-            Mocker.GetMock<ISeriesService>()
+            Mocker.GetMock<IGameService>()
                   .Verify(s => s.FindAllByTitle(parsedEpisodeInfo.SeriesTitleInfo.TitleWithoutYear,
                                              parsedEpisodeInfo.SeriesTitleInfo.Year),
                       Times.Once());
@@ -63,10 +63,10 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         [Test]
         public void should_report_ambiguous_series_when_title_matches_multiple_series()
         {
-            var series = new Series { Id = 1, Title = "30 Stone", TvdbId = 100 };
-            var otherSeries = new Series { Id = 2, Title = "30 Stone", TvdbId = 200 };
+            var series = new Game { Id = 1, Title = "30 Stone", TvdbId = 100 };
+            var otherSeries = new Game { Id = 2, Title = "30 Stone", TvdbId = 200 };
 
-            Mocker.GetMock<ISeriesService>().Setup(v => v.FindAllByTitle("30 Stone")).Returns(new List<Series> { series, otherSeries });
+            Mocker.GetMock<IGameService>().Setup(v => v.FindAllByTitle("30 Stone")).Returns(new List<Game> { series, otherSeries });
 
             var result = Subject.GetSeriesMatch("30.Stone.S01E01.720p.hdtv");
 
@@ -77,8 +77,8 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         [Test]
         public void should_parse_concatenated_title()
         {
-            var series = new Series { TvdbId = 100 };
-            Mocker.GetMock<ISeriesService>().Setup(v => v.FindAllByTitle("Welcome")).Returns(new List<Series> { series });
+            var series = new Game { TvdbId = 100 };
+            Mocker.GetMock<IGameService>().Setup(v => v.FindAllByTitle("Welcome")).Returns(new List<Game> { series });
 
             var result = Subject.GetSeries("Welcome (Mairimashita).S01E01.720p.WEB-DL-Viva");
 
@@ -89,9 +89,9 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         [Test]
         public void should_report_title_match_type_when_matched_by_title()
         {
-            var series = new Series { Id = 1, TvdbId = 100 };
+            var series = new Game { Id = 1, TvdbId = 100 };
 
-            Mocker.GetMock<ISeriesService>().Setup(v => v.FindAllByTitle("30 Stone")).Returns(new List<Series> { series });
+            Mocker.GetMock<IGameService>().Setup(v => v.FindAllByTitle("30 Stone")).Returns(new List<Game> { series });
 
             var result = Subject.GetSeriesMatch("30.Stone.S01E01.720p.hdtv");
 

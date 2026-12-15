@@ -23,7 +23,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
             _localEpisode = new LocalEpisode
             {
                 Path = @"C:\Test\Series.Title.S01-S03\Series.Title.S02E05.mkv".AsOsAgnostic(),
-                Series = Builder<Series>.CreateNew().With(s => s.SeriesType = SeriesTypes.Standard).Build(),
+                Series = Builder<Game>.CreateNew().With(s => s.SeriesType = SeriesTypes.Standard).Build(),
                 DownloadClientEpisodeInfo = Parser.Parser.ParseTitle("Series.Title.S01-S03.1080p.BluRay.x264-RlsGrp"),
                 FileEpisodeInfo = Parser.Parser.ParseTitle("Series.Title.S02E05.1080p.BluRay.x264-RlsGrp")
             };
@@ -34,11 +34,11 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
             _localEpisode.FileEpisodeInfo = Parser.Parser.ParseTitle(fileName);
         }
 
-        private void GivenAnimeFileInFolder(string path, Episode episode)
+        private void GivenAnimeFileInFolder(string path, Content episode)
         {
             _localEpisode.Series.SeriesType = SeriesTypes.Anime;
             _localEpisode.Path = path.AsOsAgnostic();
-            _localEpisode.Episodes = new List<Episode> { episode };
+            _localEpisode.Episodes = new List<Content> { episode };
             GivenFileName(Path.GetFileNameWithoutExtension(_localEpisode.Path));
         }
 
@@ -119,7 +119,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
         [TestCase(@"C:\Test\Series.Title.S01-S03\Season 2\Disc 1\[RlsGrp] Series Title - 05 [1080p].mkv")]
         public void should_reject_absolute_numbered_anime_file_mapped_outside_its_season_folder(string path)
         {
-            GivenAnimeFileInFolder(path, new Episode { SeasonNumber = 1, EpisodeNumber = 5 });
+            GivenAnimeFileInFolder(path, new Content { SeasonNumber = 1, EpisodeNumber = 5 });
 
             var result = Subject.IsSatisfiedBy(_localEpisode, null);
 
@@ -130,7 +130,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
         [Test]
         public void should_accept_absolute_numbered_anime_file_mapped_to_its_season_folder()
         {
-            GivenAnimeFileInFolder(@"C:\Test\Series.Title.S01-S03\Season 2\[RlsGrp] Series Title - 17 [1080p].mkv", new Episode { SeasonNumber = 2, EpisodeNumber = 5 });
+            GivenAnimeFileInFolder(@"C:\Test\Series.Title.S01-S03\Season 2\[RlsGrp] Series Title - 17 [1080p].mkv", new Content { SeasonNumber = 2, EpisodeNumber = 5 });
 
             Subject.IsSatisfiedBy(_localEpisode, null).Accepted.Should().BeTrue();
         }
@@ -138,7 +138,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
         [Test]
         public void should_not_look_for_season_folder_above_the_pack()
         {
-            GivenAnimeFileInFolder(@"C:\Season 2\Series.Title.S01-S03\Disc 1\[RlsGrp] Series Title - 05 [1080p].mkv", new Episode { SeasonNumber = 1, EpisodeNumber = 5 });
+            GivenAnimeFileInFolder(@"C:\Season 2\Series.Title.S01-S03\Disc 1\[RlsGrp] Series Title - 05 [1080p].mkv", new Content { SeasonNumber = 1, EpisodeNumber = 5 });
 
             Subject.IsSatisfiedBy(_localEpisode, null).Accepted.Should().BeTrue();
         }

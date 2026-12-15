@@ -13,7 +13,7 @@ namespace NzbDrone.Core.Test.ParserTests
     public class ValidateParsedEpisodeInfoFixture : CoreTest
     {
         private ParsedEpisodeInfo _parsedEpisodeInfo;
-        private Series _series;
+        private Game _series;
 
         [SetUp]
         public void Setup()
@@ -22,7 +22,7 @@ namespace NzbDrone.Core.Test.ParserTests
                                                            .With(p => p.AirDate = null)
                                                            .Build();
 
-            _series = Builder<Series>.CreateNew()
+            _series = Builder<Game>.CreateNew()
                                      .With(s => s.SeriesType = SeriesTypes.Standard)
                                      .Build();
         }

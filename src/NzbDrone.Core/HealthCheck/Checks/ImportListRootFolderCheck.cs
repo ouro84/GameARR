@@ -15,8 +15,8 @@ namespace NzbDrone.Core.HealthCheck.Checks
     [CheckOn(typeof(ProviderUpdatedEvent<IImportList>))]
     [CheckOn(typeof(ProviderDeletedEvent<IImportList>))]
     [CheckOn(typeof(ModelEvent<RootFolder>))]
-    [CheckOn(typeof(SeriesDeletedEvent))]
-    [CheckOn(typeof(SeriesMovedEvent))]
+    [CheckOn(typeof(GameDeletedEvent))]
+    [CheckOn(typeof(GameMovedEvent))]
     [CheckOn(typeof(EpisodeImportedEvent), CheckOnCondition.FailedOnly)]
     [CheckOn(typeof(EpisodeImportFailedEvent), CheckOnCondition.SuccessfulOnly)]
     public class ImportListRootFolderCheck : HealthCheckBase

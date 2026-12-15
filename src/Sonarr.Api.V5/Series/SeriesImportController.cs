@@ -9,9 +9,9 @@ namespace Sonarr.Api.V5.Series
     [V5ApiController("series/import")]
     public class SeriesImportController : Controller
     {
-        private readonly IAddSeriesService _addSeriesService;
+        private readonly IAddGameService _addSeriesService;
 
-        public SeriesImportController(IAddSeriesService addSeriesService)
+        public SeriesImportController(IAddGameService addSeriesService)
         {
             _addSeriesService = addSeriesService;
         }

@@ -31,7 +31,7 @@ namespace NzbDrone.Core.Test.OrganizerTests
         {
             _namingConfig.SeriesFolderFormat = format;
 
-            var series = new Series { Title = seriesTitle };
+            var series = new Game { Title = seriesTitle };
 
             Subject.GetSeriesFolder(series).Should().Be(expected);
         }

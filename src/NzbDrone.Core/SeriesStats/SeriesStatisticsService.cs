@@ -15,11 +15,11 @@ namespace NzbDrone.Core.SeriesStats
     public class SeriesStatisticsService : ISeriesStatisticsService
     {
         private readonly ISeriesStatisticsRepository _seriesStatisticsRepository;
-        private readonly ISeriesService _seriesService;
+        private readonly IGameService _seriesService;
         private readonly IQualityProfileService _qualityProfileService;
 
         public SeriesStatisticsService(ISeriesStatisticsRepository seriesStatisticsRepository,
-                                       ISeriesService seriesService,
+                                       IGameService seriesService,
                                        IQualityProfileService qualityProfileService)
         {
             _seriesStatisticsRepository = seriesStatisticsRepository;

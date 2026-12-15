@@ -9,10 +9,10 @@ namespace Sonarr.Api.V5.SeasonPass;
 [V5ApiController]
 public class SeasonPassController : Controller
 {
-    private readonly ISeriesService _seriesService;
-    private readonly IEpisodeMonitoredService _episodeMonitoredService;
+    private readonly IGameService _seriesService;
+    private readonly IContentMonitoredService _episodeMonitoredService;
 
-    public SeasonPassController(ISeriesService seriesService, IEpisodeMonitoredService episodeMonitoredService)
+    public SeasonPassController(IGameService seriesService, IContentMonitoredService episodeMonitoredService)
     {
         _seriesService = seriesService;
         _episodeMonitoredService = episodeMonitoredService;

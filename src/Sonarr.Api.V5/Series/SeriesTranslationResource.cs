@@ -12,7 +12,7 @@ namespace Sonarr.Api.V5.Series
 
     public static class SeriesTranslationResourceMapper
     {
-        public static SeriesTranslationResource ToResource(this SeriesTranslation model)
+        public static SeriesTranslationResource ToResource(this GameTranslation model)
         {
             return new SeriesTranslationResource
             {
@@ -22,7 +22,7 @@ namespace Sonarr.Api.V5.Series
             };
         }
 
-        public static List<SeriesTranslationResource> ToResource(this IEnumerable<SeriesTranslation> models)
+        public static List<SeriesTranslationResource> ToResource(this IEnumerable<GameTranslation> models)
         {
             return models.Select(ToResource).ToList();
         }

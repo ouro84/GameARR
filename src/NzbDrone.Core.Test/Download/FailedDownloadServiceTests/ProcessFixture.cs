@@ -34,8 +34,8 @@ namespace NzbDrone.Core.Test.Download.FailedDownloadServiceTests
 
             var remoteEpisode = new RemoteEpisode
             {
-                Series = new Series(),
-                Episodes = new List<Episode> { new Episode { Id = 1 } }
+                Series = new Game(),
+                Episodes = new List<Content> { new Content { Id = 1 } }
             };
 
             _trackedDownload = Builder<TrackedDownload>.CreateNew()
