@@ -686,7 +686,7 @@ namespace NzbDrone.Core.Parser
                     {
                         episodes = _episodeService.FindEpisodesBySceneNumbering(series.Id, absoluteEpisodeNumber);
 
-                        // Don't allow multiple results without a scene name mapping.
+                        // Don't allow multiple results: an absolute number alone is ambiguous across seasons.
                         if (episodes.Count > 1)
                         {
                             episodes.Clear();

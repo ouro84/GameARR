@@ -150,8 +150,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             GivenSpecifications(_pass1, _pass2, _pass3);
 
-            // Stripping the metadata leaves brackets rather than a title, so neither parser
-            // recovers anything to map.
+            // Stripping the metadata leaves brackets rather than a title, so the parser
+            // recovers nothing to map.
             _reports[0].Title = "[Not][parsable][1080p][x265(10bit)]";
 
             Subject.GetRssDecision(_reports).ToList();
