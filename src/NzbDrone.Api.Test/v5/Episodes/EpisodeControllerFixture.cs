@@ -32,7 +32,7 @@ namespace NzbDrone.Api.Test.v5.Episodes
         public void should_return_episodes_without_file_when_episode_file_was_deleted()
         {
             Mocker.GetMock<IContentService>()
-                  .Setup(s => s.GetEpisodeBySeries(1))
+                  .Setup(s => s.GetContentByGame(1))
                   .Returns(new List<Content> { _episode });
 
             var result = Subject.GetEpisodes(1, null, new List<int>(), null, new[] { EpisodeSubresource.EpisodeFile });
@@ -45,7 +45,7 @@ namespace NzbDrone.Api.Test.v5.Episodes
         public void should_return_episode_without_file_when_episode_file_was_deleted()
         {
             Mocker.GetMock<IContentService>()
-                  .Setup(s => s.GetEpisode(1))
+                  .Setup(s => s.GetContent(1))
                   .Returns(_episode);
 
             var result = Subject.GetResourceByIdWithErrorHandler(1);

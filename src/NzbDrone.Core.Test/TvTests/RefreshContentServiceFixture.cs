@@ -73,7 +73,7 @@ namespace NzbDrone.Core.Test.TvTests
         [Test]
         public void should_create_all_when_no_existing_episodes()
         {
-            Mocker.GetMock<IContentService>().Setup(c => c.GetEpisodeBySeries(It.IsAny<int>()))
+            Mocker.GetMock<IContentService>().Setup(c => c.GetContentByGame(It.IsAny<int>()))
                 .Returns(new List<Content>());
 
             Subject.RefreshEpisodeInfo(GetSeries(), GetEpisodes());
@@ -88,7 +88,7 @@ namespace NzbDrone.Core.Test.TvTests
         [Test]
         public void should_update_all_when_all_existing_episodes()
         {
-            Mocker.GetMock<IContentService>().Setup(c => c.GetEpisodeBySeries(It.IsAny<int>()))
+            Mocker.GetMock<IContentService>().Setup(c => c.GetContentByGame(It.IsAny<int>()))
                 .Returns(GetEpisodes());
 
             Subject.RefreshEpisodeInfo(GetSeries(), GetEpisodes());
@@ -101,7 +101,7 @@ namespace NzbDrone.Core.Test.TvTests
         [Test]
         public void should_delete_all_when_all_existing_episodes_are_gone_from_datasource()
         {
-            Mocker.GetMock<IContentService>().Setup(c => c.GetEpisodeBySeries(It.IsAny<int>()))
+            Mocker.GetMock<IContentService>().Setup(c => c.GetContentByGame(It.IsAny<int>()))
                 .Returns(GetEpisodes());
 
             Subject.RefreshEpisodeInfo(GetSeries(), new List<Content>());
@@ -116,7 +116,7 @@ namespace NzbDrone.Core.Test.TvTests
         {
             var duplicateEpisodes = GetEpisodes().Skip(5).Take(2).ToList();
 
-            Mocker.GetMock<IContentService>().Setup(c => c.GetEpisodeBySeries(It.IsAny<int>()))
+            Mocker.GetMock<IContentService>().Setup(c => c.GetContentByGame(It.IsAny<int>()))
                 .Returns(GetEpisodes().Union(duplicateEpisodes).ToList());
 
             Subject.RefreshEpisodeInfo(GetSeries(), GetEpisodes());
@@ -137,7 +137,7 @@ namespace NzbDrone.Core.Test.TvTests
 
             episodes.ForEach(e => e.Monitored = true);
 
-            Mocker.GetMock<IContentService>().Setup(c => c.GetEpisodeBySeries(It.IsAny<int>()))
+            Mocker.GetMock<IContentService>().Setup(c => c.GetContentByGame(It.IsAny<int>()))
                 .Returns(episodes);
 
             Subject.RefreshEpisodeInfo(series, GetEpisodes());
@@ -161,7 +161,7 @@ namespace NzbDrone.Core.Test.TvTests
 
             var existingEpisodes = episodes.Skip(4).ToList();
 
-            Mocker.GetMock<IContentService>().Setup(c => c.GetEpisodeBySeries(It.IsAny<int>()))
+            Mocker.GetMock<IContentService>().Setup(c => c.GetContentByGame(It.IsAny<int>()))
                 .Returns(existingEpisodes);
 
             Subject.RefreshEpisodeInfo(series, episodes);
@@ -180,7 +180,7 @@ namespace NzbDrone.Core.Test.TvTests
         [Test]
         public void should_remove_duplicate_remote_episodes_before_processing()
         {
-            Mocker.GetMock<IContentService>().Setup(c => c.GetEpisodeBySeries(It.IsAny<int>()))
+            Mocker.GetMock<IContentService>().Setup(c => c.GetContentByGame(It.IsAny<int>()))
                 .Returns(new List<Content>());
 
             var episodes = Builder<Content>.CreateListOfSize(5)
@@ -202,7 +202,7 @@ namespace NzbDrone.Core.Test.TvTests
         {
             var episodes = Builder<Content>.CreateListOfSize(3).Build().ToList();
 
-            Mocker.GetMock<IContentService>().Setup(c => c.GetEpisodeBySeries(It.IsAny<int>()))
+            Mocker.GetMock<IContentService>().Setup(c => c.GetContentByGame(It.IsAny<int>()))
                 .Returns(new List<Content>());
 
             Subject.RefreshEpisodeInfo(GetAnimeSeries(), episodes);
@@ -220,7 +220,7 @@ namespace NzbDrone.Core.Test.TvTests
             var existingEpisodes = episodes.JsonClone();
             existingEpisodes.ForEach(e => e.AbsoluteEpisodeNumber = null);
 
-            Mocker.GetMock<IContentService>().Setup(c => c.GetEpisodeBySeries(It.IsAny<int>()))
+            Mocker.GetMock<IContentService>().Setup(c => c.GetContentByGame(It.IsAny<int>()))
                 .Returns(existingEpisodes);
 
             Subject.RefreshEpisodeInfo(GetAnimeSeries(), episodes);
@@ -243,7 +243,7 @@ namespace NzbDrone.Core.Test.TvTests
             episodes[3].AbsoluteEpisodeNumber = null;
             episodes[4].AbsoluteEpisodeNumber = null;
 
-            Mocker.GetMock<IContentService>().Setup(c => c.GetEpisodeBySeries(It.IsAny<int>()))
+            Mocker.GetMock<IContentService>().Setup(c => c.GetContentByGame(It.IsAny<int>()))
                 .Returns(new List<Content>());
 
             Subject.RefreshEpisodeInfo(GetAnimeSeries(), episodes);
@@ -262,7 +262,7 @@ namespace NzbDrone.Core.Test.TvTests
                                            .With(v => v.AirDateUtc = null)
                                            .BuildListOfNew();
 
-            Mocker.GetMock<IContentService>().Setup(c => c.GetEpisodeBySeries(It.IsAny<int>()))
+            Mocker.GetMock<IContentService>().Setup(c => c.GetContentByGame(It.IsAny<int>()))
                 .Returns(new List<Content>());
 
             List<Content> updateEpisodes = null;
@@ -279,7 +279,7 @@ namespace NzbDrone.Core.Test.TvTests
         [Test]
         public void should_use_tba_for_episode_title_when_null()
         {
-            Mocker.GetMock<IContentService>().Setup(c => c.GetEpisodeBySeries(It.IsAny<int>()))
+            Mocker.GetMock<IContentService>().Setup(c => c.GetContentByGame(It.IsAny<int>()))
                 .Returns(new List<Content>());
 
             var episodes = Builder<Content>.CreateListOfSize(1)
@@ -296,7 +296,7 @@ namespace NzbDrone.Core.Test.TvTests
         [Test]
         public void should_update_air_date_when_multiple_episodes_air_on_the_same_day()
         {
-            Mocker.GetMock<IContentService>().Setup(c => c.GetEpisodeBySeries(It.IsAny<int>()))
+            Mocker.GetMock<IContentService>().Setup(c => c.GetContentByGame(It.IsAny<int>()))
                 .Returns(new List<Content>());
 
             var now = DateTime.UtcNow;
@@ -319,7 +319,7 @@ namespace NzbDrone.Core.Test.TvTests
         [Test]
         public void should_not_update_air_date_when_more_than_three_episodes_air_on_the_same_day()
         {
-            Mocker.GetMock<IContentService>().Setup(c => c.GetEpisodeBySeries(It.IsAny<int>()))
+            Mocker.GetMock<IContentService>().Setup(c => c.GetContentByGame(It.IsAny<int>()))
                 .Returns(new List<Content>());
 
             var now = DateTime.UtcNow;
@@ -356,7 +356,7 @@ namespace NzbDrone.Core.Test.TvTests
                 AbsoluteEpisodeNumber = episodes[1].AbsoluteEpisodeNumber
             };
 
-            Mocker.GetMock<IContentService>().Setup(c => c.GetEpisodeBySeries(It.IsAny<int>()))
+            Mocker.GetMock<IContentService>().Setup(c => c.GetContentByGame(It.IsAny<int>()))
                 .Returns(new List<Content> { existingEpisode });
 
             Subject.RefreshEpisodeInfo(GetAnimeSeries(), episodes);
@@ -385,7 +385,7 @@ namespace NzbDrone.Core.Test.TvTests
 
             existingEpisodes[0].AbsoluteEpisodeNumber = null;
 
-            Mocker.GetMock<IContentService>().Setup(c => c.GetEpisodeBySeries(It.IsAny<int>()))
+            Mocker.GetMock<IContentService>().Setup(c => c.GetContentByGame(It.IsAny<int>()))
                 .Returns(existingEpisodes);
 
             Subject.RefreshEpisodeInfo(GetAnimeSeries(), episodes);
@@ -418,7 +418,7 @@ namespace NzbDrone.Core.Test.TvTests
                 Monitored = true
             };
 
-            Mocker.GetMock<IContentService>().Setup(c => c.GetEpisodeBySeries(It.IsAny<int>()))
+            Mocker.GetMock<IContentService>().Setup(c => c.GetContentByGame(It.IsAny<int>()))
                 .Returns(new List<Content> { existingEpisode });
 
             Subject.RefreshEpisodeInfo(series, episodes);
@@ -448,7 +448,7 @@ namespace NzbDrone.Core.Test.TvTests
                 Monitored = true
             };
 
-            Mocker.GetMock<IContentService>().Setup(c => c.GetEpisodeBySeries(It.IsAny<int>()))
+            Mocker.GetMock<IContentService>().Setup(c => c.GetContentByGame(It.IsAny<int>()))
                 .Returns(new List<Content> { existingEpisode });
 
             Subject.RefreshEpisodeInfo(series, episodes);

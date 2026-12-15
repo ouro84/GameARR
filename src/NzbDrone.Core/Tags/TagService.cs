@@ -122,7 +122,7 @@ namespace NzbDrone.Core.Tags
             var notifications = _notificationFactory.All();
             var releaseProfiles = _releaseProfileService.All();
             var excludedReleaseProfiles = _releaseProfileService.All();
-            var series = _seriesService.GetAllSeriesTags();
+            var series = _seriesService.GetAllGameTags();
             var indexers = _indexerService.All();
             var autoTags = _autoTaggingService.All();
             var downloadClients = _downloadClientFactory.All();

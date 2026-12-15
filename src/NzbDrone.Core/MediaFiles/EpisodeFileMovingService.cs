@@ -65,7 +65,7 @@ namespace NzbDrone.Core.MediaFiles
 
         public EpisodeFile MoveEpisodeFile(EpisodeFile episodeFile, Game series)
         {
-            var episodes = _episodeService.GetEpisodesByFileId(episodeFile.Id);
+            var episodes = _episodeService.GetContentsByFileId(episodeFile.Id);
             return MoveEpisodeFile(episodeFile, series, episodes);
         }
 

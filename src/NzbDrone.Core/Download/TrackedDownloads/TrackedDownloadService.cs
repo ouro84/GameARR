@@ -133,7 +133,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
                 if (parsedEpisodeInfo != null)
                 {
                     trackedDownload.RemoteEpisode = downloadHistory is { EventType: DownloadHistoryEventType.DownloadImported }
-                        ? _parsingService.Map(parsedEpisodeInfo, _seriesService.GetSeries(downloadHistory.SeriesId))
+                        ? _parsingService.Map(parsedEpisodeInfo, _seriesService.GetGame(downloadHistory.SeriesId))
                         : _parsingService.Map(parsedEpisodeInfo, 0, 0, null, 0);
                 }
 

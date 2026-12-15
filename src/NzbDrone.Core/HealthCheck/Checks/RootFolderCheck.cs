@@ -30,7 +30,7 @@ namespace NzbDrone.Core.HealthCheck.Checks
 
         public override HealthCheck Check()
         {
-            var rootFolders = _seriesService.GetAllSeriesPaths()
+            var rootFolders = _seriesService.GetAllGamePaths()
                 .Select(s => _rootFolderService.GetBestRootFolderPath(s.Value))
                 .Distinct()
                 .ToList();

@@ -27,7 +27,7 @@ public class SeriesFolderController : Controller
     [Produces("application/json")]
     public Ok<SeriesFolderResource> GetFolder([FromRoute] int id, [FromQuery] int? language = null)
     {
-        var series = _seriesService.GetSeries(id);
+        var series = _seriesService.GetGame(id);
         var seriesLanguage = language.HasValue
             ? Language.All.FirstOrDefault(l => l.Id == language.Value) ?? series.Language
             : series.Language;

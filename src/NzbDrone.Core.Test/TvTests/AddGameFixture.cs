@@ -18,7 +18,7 @@ using NzbDrone.Test.Common;
 namespace NzbDrone.Core.Test.TvTests
 {
     [TestFixture]
-    public class AddSeriesFixture : CoreTest<AddGameService>
+    public class AddGameFixture : CoreTest<AddGameService>
     {
         private Game _fakeSeries;
 

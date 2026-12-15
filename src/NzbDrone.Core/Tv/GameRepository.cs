@@ -8,7 +8,7 @@ namespace NzbDrone.Core.Tv
 {
     public interface IGameRepository : IBasicRepository<Game>
     {
-        bool SeriesPathExists(string path);
+        bool GamePathExists(string path);
         List<Game> FindAllByTitle(string cleanTitle);
         List<Game> FindAllByTitle(string cleanTitle, int year);
         List<Game> FindByTitleInexact(string cleanTitle);
@@ -20,9 +20,9 @@ namespace NzbDrone.Core.Tv
         List<Game> FindByIds(List<int> ids);
         List<Game> FindByStatus(SeriesStatusType status);
         Dictionary<int, int> AllSeriesTvdbIds();
-        Dictionary<int, string> AllSeriesPaths();
-        Dictionary<int, List<int>> AllSeriesTags();
-        Dictionary<int, int> AllSeriesQualityProfiles();
+        Dictionary<int, string> AllGamePaths();
+        Dictionary<int, List<int>> AllGameTags();
+        Dictionary<int, int> AllGameQualityProfiles();
     }
 
     public class GameRepository : BasicRepository<Game>, IGameRepository
@@ -32,7 +32,7 @@ namespace NzbDrone.Core.Tv
         {
         }
 
-        public bool SeriesPathExists(string path)
+        public bool GamePathExists(string path)
         {
             return Query(c => c.Path == path).Any();
         }
@@ -113,7 +113,7 @@ namespace NzbDrone.Core.Tv
             }
         }
 
-        public Dictionary<int, string> AllSeriesPaths()
+        public Dictionary<int, string> AllGamePaths()
         {
             using (var conn = _database.OpenConnection())
             {
@@ -122,7 +122,7 @@ namespace NzbDrone.Core.Tv
             }
         }
 
-        public Dictionary<int, List<int>> AllSeriesTags()
+        public Dictionary<int, List<int>> AllGameTags()
         {
             using (var conn = _database.OpenConnection())
             {
@@ -131,7 +131,7 @@ namespace NzbDrone.Core.Tv
             }
         }
 
-        public Dictionary<int, int> AllSeriesQualityProfiles()
+        public Dictionary<int, int> AllGameQualityProfiles()
         {
             using (var conn = _database.OpenConnection())
             {

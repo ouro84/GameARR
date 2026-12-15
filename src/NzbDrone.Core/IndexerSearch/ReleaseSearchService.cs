@@ -46,14 +46,14 @@ namespace NzbDrone.Core.IndexerSearch
 
         public async Task<List<DownloadDecision>> EpisodeSearch(int episodeId, bool userInvokedSearch, bool interactiveSearch)
         {
-            var episode = _episodeService.GetEpisode(episodeId);
+            var episode = _episodeService.GetContent(episodeId);
 
             return await EpisodeSearch(episode, userInvokedSearch, interactiveSearch);
         }
 
         public async Task<List<DownloadDecision>> EpisodeSearch(Content episode, bool userInvokedSearch, bool interactiveSearch)
         {
-            var series = _seriesService.GetSeries(episode.SeriesId);
+            var series = _seriesService.GetGame(episode.SeriesId);
 
             if (series.SeriesType == SeriesTypes.Daily)
             {
@@ -107,7 +107,7 @@ namespace NzbDrone.Core.IndexerSearch
 
         public async Task<List<DownloadDecision>> SeasonSearch(int seriesId, int seasonNumber, List<Content> episodes, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch)
         {
-            var series = _seriesService.GetSeries(seriesId);
+            var series = _seriesService.GetGame(seriesId);
 
             if (series.SeriesType == SeriesTypes.Anime)
             {

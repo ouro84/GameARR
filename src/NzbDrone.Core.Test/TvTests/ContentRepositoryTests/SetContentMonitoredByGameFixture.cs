@@ -10,7 +10,7 @@ using NzbDrone.Core.Tv;
 namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
 {
     [TestFixture]
-    public class SetEpisodeMonitoredBySeriesFixture : DbTest<ContentRepository, Content>
+    public class SetContentMonitoredByGameFixture : DbTest<ContentRepository, Content>
     {
         private Game _series;
 
@@ -43,7 +43,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
 
         private Dictionary<int, bool> MonitoredByEpisodeId()
         {
-            return Subject.GetEpisodes(_series.Id).ToDictionary(e => e.Id, e => e.Monitored);
+            return Subject.GetContents(_series.Id).ToDictionary(e => e.Id, e => e.Monitored);
         }
 
         [Test]

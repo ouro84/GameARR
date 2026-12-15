@@ -72,7 +72,7 @@ namespace NzbDrone.Core.RootFolders
         public List<RootFolder> AllWithUnmappedFolders()
         {
             var rootFolders = _rootFolderRepository.All().ToList();
-            var seriesPaths = _seriesRepository.AllSeriesPaths();
+            var seriesPaths = _seriesRepository.AllGamePaths();
 
             rootFolders.ForEach(folder =>
             {
@@ -120,7 +120,7 @@ namespace NzbDrone.Core.RootFolders
             }
 
             _rootFolderRepository.Insert(rootFolder);
-            var seriesPaths = _seriesRepository.AllSeriesPaths();
+            var seriesPaths = _seriesRepository.AllGamePaths();
 
             GetDetails(rootFolder, seriesPaths, true);
             _cache.Clear();
@@ -185,7 +185,7 @@ namespace NzbDrone.Core.RootFolders
         public RootFolder Get(int id, bool timeout)
         {
             var rootFolder = _rootFolderRepository.Get(id);
-            var seriesPaths = _seriesRepository.AllSeriesPaths();
+            var seriesPaths = _seriesRepository.AllGamePaths();
 
             GetDetails(rootFolder, seriesPaths, timeout);
 

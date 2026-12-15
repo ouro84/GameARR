@@ -37,11 +37,11 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
                   .Returns(_pending);
 
             Mocker.GetMock<IGameService>()
-                  .Setup(s => s.GetSeries(It.IsAny<int>()))
+                  .Setup(s => s.GetGame(It.IsAny<int>()))
                   .Returns(new Game());
 
             Mocker.GetMock<IGameService>()
-                  .Setup(s => s.GetSeries(It.IsAny<IEnumerable<int>>()))
+                  .Setup(s => s.GetGames(It.IsAny<IEnumerable<int>>()))
                   .Returns(new List<Game> { new Game() });
 
             Mocker.GetMock<IParsingService>()

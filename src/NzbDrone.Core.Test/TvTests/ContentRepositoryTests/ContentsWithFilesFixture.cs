@@ -12,7 +12,7 @@ using NzbDrone.Core.Tv;
 namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
 {
     [TestFixture]
-    public class EpisodesWithFilesFixture : DbTest<ContentRepository, Content>
+    public class ContentsWithFilesFixture : DbTest<ContentRepository, Content>
     {
         private const int SERIES_ID = 1;
         private List<Content> _episodes;
@@ -47,7 +47,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
         [Test]
         public void should_only_get_files_that_have_episode_files()
         {
-            var result = Subject.EpisodesWithFiles(SERIES_ID);
+            var result = Subject.ContentsWithFiles(SERIES_ID);
 
             result.Should().OnlyContain(e => e.EpisodeFileId > 0);
             result.Should().HaveCount(_episodeFiles.Count);
@@ -71,13 +71,13 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
 
             Db.Insert(episode);
 
-            Subject.EpisodesWithFiles(episode.SeriesId).Should().OnlyContain(e => e.SeriesId == episode.SeriesId);
+            Subject.ContentsWithFiles(episode.SeriesId).Should().OnlyContain(e => e.SeriesId == episode.SeriesId);
         }
 
         [Test]
         public void should_have_episode_file_loaded()
         {
-            Subject.EpisodesWithFiles(SERIES_ID).Should().OnlyContain(e => e.EpisodeFile.IsLoaded);
+            Subject.ContentsWithFiles(SERIES_ID).Should().OnlyContain(e => e.EpisodeFile.IsLoaded);
         }
     }
 }

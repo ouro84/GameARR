@@ -73,7 +73,7 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
                   .Returns<DownloadClientItem, DownloadClientItem>((i, p) => i);
 
             Mocker.GetMock<IContentService>()
-                .Setup(s => s.GetEpisodes(It.IsAny<IEnumerable<int>>()))
+                .Setup(s => s.GetContents(It.IsAny<IEnumerable<int>>()))
                 .Returns(new List<Content>());
         }
 
@@ -421,7 +421,7 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
                            });
 
             Mocker.GetMock<IGameService>()
-                  .Setup(v => v.GetSeries(It.IsAny<int>()))
+                  .Setup(v => v.GetGame(It.IsAny<int>()))
                   .Returns(BuildRemoteEpisode().Series);
 
             Subject.Import(_trackedDownload);

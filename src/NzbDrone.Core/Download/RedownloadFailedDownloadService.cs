@@ -61,7 +61,7 @@ namespace NzbDrone.Core.Download
 
             var remainingEpisodeIds = new List<int>();
 
-            foreach (var season in _episodeService.GetEpisodes(message.EpisodeIds).GroupBy(e => e.SeasonNumber))
+            foreach (var season in _episodeService.GetContents(message.EpisodeIds).GroupBy(e => e.SeasonNumber))
             {
                 var episodesInSeason = _episodeService.GetEpisodesBySeason(message.SeriesId, season.Key);
 

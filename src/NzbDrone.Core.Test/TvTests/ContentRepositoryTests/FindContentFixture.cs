@@ -7,7 +7,7 @@ using NzbDrone.Core.Tv;
 namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
 {
     [TestFixture]
-    public class FindEpisodeFixture : DbTest<ContentRepository, Content>
+    public class FindContentFixture : DbTest<ContentRepository, Content>
     {
         private Content _episode1;
 

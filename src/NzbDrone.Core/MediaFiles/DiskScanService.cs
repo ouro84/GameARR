@@ -278,12 +278,12 @@ namespace NzbDrone.Core.MediaFiles
         {
             if (message.SeriesId.HasValue)
             {
-                var series = _seriesService.GetSeries(message.SeriesId.Value);
+                var series = _seriesService.GetGame(message.SeriesId.Value);
                 Scan(series);
             }
             else
             {
-                var allSeries = _seriesService.GetAllSeries();
+                var allSeries = _seriesService.GetAllGames();
 
                 foreach (var series in allSeries)
                 {

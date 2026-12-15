@@ -11,7 +11,7 @@ using NzbDrone.Core.Tv;
 namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
 {
     [TestFixture]
-    public class LegacySetEpisodeMontitoredFixture : CoreTest<ContentMonitoredService>
+    public class LegacySetContentMontitoredFixture : CoreTest<ContentMonitoredService>
     {
         private Game _series;
         private List<Content> _episodes;
@@ -55,7 +55,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
                                         .ToList();
 
             Mocker.GetMock<IContentService>()
-                  .Setup(s => s.GetEpisodeBySeries(It.IsAny<int>()))
+                  .Setup(s => s.GetContentByGame(It.IsAny<int>()))
                   .Returns(_episodes);
         }
 
@@ -75,10 +75,10 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
             Subject.SetEpisodeMonitoredStatus(_series, null);
 
             Mocker.GetMock<IGameService>()
-                  .Verify(v => v.UpdateSeries(It.IsAny<Game>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Once());
+                  .Verify(v => v.UpdateGame(It.IsAny<Game>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Once());
 
             Mocker.GetMock<IContentService>()
-                  .Verify(v => v.UpdateEpisodes(It.IsAny<List<Content>>()), Times.Never());
+                  .Verify(v => v.UpdateContents(It.IsAny<List<Content>>()), Times.Never());
         }
 
         [Test]
@@ -87,7 +87,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
             Subject.SetEpisodeMonitoredStatus(_series, new MonitoringOptions());
 
             Mocker.GetMock<IContentService>()
-                  .Verify(v => v.UpdateEpisodes(It.Is<List<Content>>(l => l.All(e => e.Monitored))));
+                  .Verify(v => v.UpdateContents(It.Is<List<Content>>(l => l.All(e => e.Monitored))));
         }
 
         [Test]
@@ -173,7 +173,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
                                         .ToList();
 
             Mocker.GetMock<IContentService>()
-                  .Setup(s => s.GetEpisodeBySeries(It.IsAny<int>()))
+                  .Setup(s => s.GetContentByGame(It.IsAny<int>()))
                   .Returns(_episodes);
 
             var monitoringOptions = new MonitoringOptions
@@ -195,7 +195,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
             Subject.SetEpisodeMonitoredStatus(_series, new MonitoringOptions());
 
             Mocker.GetMock<IContentService>()
-                  .Verify(v => v.UpdateEpisodes(It.Is<List<Content>>(l => l.All(e => !e.Monitored))));
+                  .Verify(v => v.UpdateContents(It.Is<List<Content>>(l => l.All(e => !e.Monitored))));
         }
 
         [Test]
@@ -223,7 +223,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
                                            .BuildList();
 
             Mocker.GetMock<IContentService>()
-                  .Setup(s => s.GetEpisodeBySeries(It.IsAny<int>()))
+                  .Setup(s => s.GetContentByGame(It.IsAny<int>()))
                   .Returns(episodes);
 
             Subject.SetEpisodeMonitoredStatus(_series, new MonitoringOptions
@@ -241,25 +241,25 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
         private void VerifyMonitored(Func<Content, bool> predicate)
         {
             Mocker.GetMock<IContentService>()
-                .Verify(v => v.UpdateEpisodes(It.Is<List<Content>>(l => l.Where(predicate).All(e => e.Monitored))));
+                .Verify(v => v.UpdateContents(It.Is<List<Content>>(l => l.Where(predicate).All(e => e.Monitored))));
         }
 
         private void VerifyNotMonitored(Func<Content, bool> predicate)
         {
             Mocker.GetMock<IContentService>()
-                .Verify(v => v.UpdateEpisodes(It.Is<List<Content>>(l => l.Where(predicate).All(e => !e.Monitored))));
+                .Verify(v => v.UpdateContents(It.Is<List<Content>>(l => l.Where(predicate).All(e => !e.Monitored))));
         }
 
         private void VerifySeasonMonitored(Func<Port, bool> predicate)
         {
             Mocker.GetMock<IGameService>()
-                  .Verify(v => v.UpdateSeries(It.Is<Game>(s => s.Seasons.Where(predicate).All(n => n.Monitored)), It.IsAny<bool>(), It.IsAny<bool>()));
+                  .Verify(v => v.UpdateGame(It.Is<Game>(s => s.Seasons.Where(predicate).All(n => n.Monitored)), It.IsAny<bool>(), It.IsAny<bool>()));
         }
 
         private void VerifySeasonNotMonitored(Func<Port, bool> predicate)
         {
             Mocker.GetMock<IGameService>()
-                  .Verify(v => v.UpdateSeries(It.Is<Game>(s => s.Seasons.Where(predicate).All(n => !n.Monitored)), It.IsAny<bool>(), It.IsAny<bool>()));
+                  .Verify(v => v.UpdateGame(It.Is<Game>(s => s.Seasons.Where(predicate).All(n => !n.Monitored)), It.IsAny<bool>(), It.IsAny<bool>()));
         }
     }
 }

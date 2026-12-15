@@ -100,7 +100,7 @@ namespace NzbDrone.Core.MediaFiles
             {
                 try
                 {
-                    var series = _seriesService.GetSeries(seriesId);
+                    var series = _seriesService.GetGame(seriesId);
                     var mediaFiles = _mediaFileService.GetFilesBySeries(seriesId);
 
                     _logger.ProgressDebug("{0}: Deleting episode files", series.Title);
@@ -173,7 +173,7 @@ namespace NzbDrone.Core.MediaFiles
         {
             if (message.DeleteFiles)
             {
-                var allSeries = _seriesService.GetAllSeriesPaths();
+                var allSeries = _seriesService.GetAllGamePaths();
 
                 foreach (var series in message.Series)
                 {

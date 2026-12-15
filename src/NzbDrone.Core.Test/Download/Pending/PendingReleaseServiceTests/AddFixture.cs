@@ -80,11 +80,11 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
                   .Returns<int>(i => _heldReleases.Where(v => v.SeriesId == i).ToList());
 
             Mocker.GetMock<IGameService>()
-                  .Setup(s => s.GetSeries(It.IsAny<int>()))
+                  .Setup(s => s.GetGame(It.IsAny<int>()))
                   .Returns(_series);
 
             Mocker.GetMock<IGameService>()
-                  .Setup(s => s.GetSeries(It.IsAny<IEnumerable<int>>()))
+                  .Setup(s => s.GetGames(It.IsAny<IEnumerable<int>>()))
                   .Returns(new List<Game> { _series });
 
             Mocker.GetMock<IParsingService>()

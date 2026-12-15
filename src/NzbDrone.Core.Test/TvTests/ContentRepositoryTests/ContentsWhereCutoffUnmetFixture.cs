@@ -15,7 +15,7 @@ using NzbDrone.Core.Tv;
 namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
 {
     [TestFixture]
-    public class EpisodesWhereCutoffUnmetFixture : DbTest<ContentRepository, Content>
+    public class ContentsWhereCutoffUnmetFixture : DbTest<ContentRepository, Content>
     {
         private Game _monitoredSeries;
         private Game _unmonitoredSeries;
@@ -153,7 +153,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
         {
             GivenMonitoredFilterExpression();
 
-            var spec = Subject.EpisodesWhereCutoffUnmet(_pagingSpec, _qualitiesBelowCutoff, false);
+            var spec = Subject.ContentsWhereCutoffUnmet(_pagingSpec, _qualitiesBelowCutoff, false);
 
             spec.Records.Should().HaveCount(1);
             spec.Records.Should().OnlyContain(e => e.EpisodeFile.Value.Quality.Quality == Quality.SDTV);
@@ -164,7 +164,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
         {
             GivenMonitoredFilterExpression();
 
-            var spec = Subject.EpisodesWhereCutoffUnmet(_pagingSpec, _qualitiesBelowCutoff, false);
+            var spec = Subject.ContentsWhereCutoffUnmet(_pagingSpec, _qualitiesBelowCutoff, false);
 
             spec.Records.Should().HaveCount(1);
             spec.Records.Should().OnlyContain(e => e.Monitored);
@@ -175,7 +175,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
         {
             GivenMonitoredFilterExpression();
 
-            var spec = Subject.EpisodesWhereCutoffUnmet(_pagingSpec, _qualitiesBelowCutoff, false);
+            var spec = Subject.ContentsWhereCutoffUnmet(_pagingSpec, _qualitiesBelowCutoff, false);
 
             spec.Records.Should().HaveCount(1);
             spec.Records.Should().OnlyContain(e => e.Series.Monitored);
@@ -188,7 +188,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
 
             GivenMonitoredFilterExpression();
 
-            var spec = Subject.EpisodesWhereCutoffUnmet(_pagingSpec, _qualitiesBelowCutoff, false);
+            var spec = Subject.ContentsWhereCutoffUnmet(_pagingSpec, _qualitiesBelowCutoff, false);
 
             spec.Records.Should().HaveCount(2);
             spec.Records.Should().OnlyContain(e => e.Series.Monitored);
@@ -199,7 +199,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
         {
             GivenMonitoredFilterExpression();
 
-            var result = Subject.EpisodesWhereCutoffUnmet(_pagingSpec, _qualitiesBelowCutoff, false, new HashSet<int> { 10 });
+            var result = Subject.ContentsWhereCutoffUnmet(_pagingSpec, _qualitiesBelowCutoff, false, new HashSet<int> { 10 });
 
             result.Records.Should().NotBeEmpty();
             result.Records.Should().OnlyContain(e => e.SeriesId == _monitoredSeries.Id);
@@ -210,7 +210,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
         {
             GivenMonitoredFilterExpression();
 
-            var result = Subject.EpisodesWhereCutoffUnmet(_pagingSpec, _qualitiesBelowCutoff, false, null, new List<int> { Quality.SDTV.Id });
+            var result = Subject.ContentsWhereCutoffUnmet(_pagingSpec, _qualitiesBelowCutoff, false, null, new List<int> { Quality.SDTV.Id });
 
             result.Records.Should().NotBeEmpty();
             result.Records.Should().OnlyContain(e => e.EpisodeFile.Value.Quality.Quality == Quality.SDTV);
@@ -221,7 +221,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
         {
             GivenMonitoredFilterExpression();
 
-            var withEmpty = Subject.EpisodesWhereCutoffUnmet(_pagingSpec, _qualitiesBelowCutoff, false, new HashSet<int>(), new List<int>());
+            var withEmpty = Subject.ContentsWhereCutoffUnmet(_pagingSpec, _qualitiesBelowCutoff, false, new HashSet<int>(), new List<int>());
 
             var freshSpec = new PagingSpec<Content>
             {
@@ -231,7 +231,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
                 SortDirection = SortDirection.Ascending
             };
             freshSpec.FilterExpressions.Add(e => e.Monitored == true && e.Series.Monitored == true);
-            var withNull = Subject.EpisodesWhereCutoffUnmet(freshSpec, _qualitiesBelowCutoff, false, null, null);
+            var withNull = Subject.ContentsWhereCutoffUnmet(freshSpec, _qualitiesBelowCutoff, false, null, null);
 
             withEmpty.TotalRecords.Should().Be(withNull.TotalRecords);
         }

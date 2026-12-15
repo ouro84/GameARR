@@ -21,7 +21,7 @@ namespace NzbDrone.Core.HealthCheck.Checks
         public override HealthCheck Check()
         {
             // Not best for optimization but due to possible symlinks and junctions, we get mounts based on series path so internals can handle mount resolution.
-            var mounts = _seriesService.GetAllSeriesPaths()
+            var mounts = _seriesService.GetAllGamePaths()
                 .Select(p => new Tuple<IMount, string>(_diskProvider.GetMount(p.Value), p.Value))
                 .Where(m => m.Item1 is { MountOptions.IsReadOnly: true })
                 .DistinctBy(m => m.Item1.RootDirectory)

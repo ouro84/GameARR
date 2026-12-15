@@ -22,7 +22,7 @@ namespace NzbDrone.Core.HealthCheck.Checks
 
         public override HealthCheck Check()
         {
-            var deletedSeries = _seriesService.GetSeriesByStatus(SeriesStatusType.Deleted);
+            var deletedSeries = _seriesService.GetGamesByStatus(SeriesStatusType.Deleted);
 
             if (deletedSeries.Empty())
             {

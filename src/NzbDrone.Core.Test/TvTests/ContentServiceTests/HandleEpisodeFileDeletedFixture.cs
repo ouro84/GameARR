@@ -44,7 +44,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentServiceTests
                 .ToList();
 
             Mocker.GetMock<IContentRepository>()
-                  .Setup(s => s.GetEpisodeByFileId(_episodeFile.Id))
+                  .Setup(s => s.GetContentByFileId(_episodeFile.Id))
                   .Returns(_episodes);
         }
 
@@ -59,7 +59,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentServiceTests
                 .ToList();
 
             Mocker.GetMock<IContentRepository>()
-                  .Setup(s => s.GetEpisodeByFileId(_episodeFile.Id))
+                  .Setup(s => s.GetContentByFileId(_episodeFile.Id))
                   .Returns(_episodes);
         }
 

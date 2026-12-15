@@ -25,7 +25,7 @@ namespace NzbDrone.Core.Validation.Paths
 
             context.MessageFormatter.AppendArgument("path", context.PropertyValue.ToString());
 
-            return !_seriesService.GetAllSeriesPaths().Any(s => context.PropertyValue.ToString().IsParentPath(s.Value));
+            return !_seriesService.GetAllGamePaths().Any(s => context.PropertyValue.ToString().IsParentPath(s.Value));
         }
     }
 }

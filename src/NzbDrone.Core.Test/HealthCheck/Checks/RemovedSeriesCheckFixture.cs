@@ -39,7 +39,7 @@ namespace NzbDrone.Core.Test.HealthCheck.Checks
             }
 
             Mocker.GetMock<IGameService>()
-                .Setup(v => v.GetSeriesByStatus(SeriesStatusType.Deleted))
+                .Setup(v => v.GetGamesByStatus(SeriesStatusType.Deleted))
                 .Returns(series.Where(v => v.Status == SeriesStatusType.Deleted).ToList());
 
             Mocker.GetMock<ILocalizationService>()

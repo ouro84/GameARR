@@ -9,7 +9,7 @@ using NzbDrone.Core.Tv;
 namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
 {
     [TestFixture]
-    public class SetEpisodeMontitoredFixture : CoreTest<ContentMonitoredService>
+    public class SetContentMontitoredFixture : CoreTest<ContentMonitoredService>
     {
         private Game _series;
 
@@ -34,7 +34,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
         private void GivenMonitoredSeasons(params int[] seasonNumbers)
         {
             Mocker.GetMock<IContentService>()
-                  .Setup(s => s.SetEpisodeMonitoredBySeries(It.IsAny<int>(), It.IsAny<MonitorTypes>(), It.IsAny<int>(), It.IsAny<int>()))
+                  .Setup(s => s.SetContentMonitoredByGame(It.IsAny<int>(), It.IsAny<MonitorTypes>(), It.IsAny<int>(), It.IsAny<int>()))
                   .Returns(seasonNumbers.ToList());
         }
 
@@ -44,10 +44,10 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
             Subject.SetEpisodeMonitoredStatus(_series, null);
 
             Mocker.GetMock<IGameService>()
-                  .Verify(v => v.UpdateSeries(It.IsAny<Game>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Once());
+                  .Verify(v => v.UpdateGame(It.IsAny<Game>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Once());
 
             Mocker.GetMock<IContentService>()
-                  .Verify(v => v.SetEpisodeMonitoredBySeries(It.IsAny<int>(), It.IsAny<MonitorTypes>(), It.IsAny<int>(), It.IsAny<int>()), Times.Never());
+                  .Verify(v => v.SetContentMonitoredByGame(It.IsAny<int>(), It.IsAny<MonitorTypes>(), It.IsAny<int>(), It.IsAny<int>()), Times.Never());
         }
 
         [Test]
@@ -56,10 +56,10 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
             Subject.SetEpisodeMonitoredStatus(_series, new MonitoringOptions { Monitor = MonitorTypes.Skip });
 
             Mocker.GetMock<IContentService>()
-                  .Verify(v => v.SetEpisodeMonitoredBySeries(It.IsAny<int>(), It.IsAny<MonitorTypes>(), It.IsAny<int>(), It.IsAny<int>()), Times.Never());
+                  .Verify(v => v.SetContentMonitoredByGame(It.IsAny<int>(), It.IsAny<MonitorTypes>(), It.IsAny<int>(), It.IsAny<int>()), Times.Never());
 
             Mocker.GetMock<IGameService>()
-                  .Verify(v => v.UpdateSeries(It.IsAny<Game>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Never());
+                  .Verify(v => v.UpdateGame(It.IsAny<Game>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Never());
         }
 
         [Test]
@@ -68,7 +68,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
             Subject.SetEpisodeMonitoredStatus(_series, new MonitoringOptions { Monitor = MonitorTypes.Missing });
 
             Mocker.GetMock<IContentService>()
-                  .Verify(v => v.SetEpisodeMonitoredBySeries(_series.Id, MonitorTypes.Missing, 1, 2), Times.Once());
+                  .Verify(v => v.SetContentMonitoredByGame(_series.Id, MonitorTypes.Missing, 1, 2), Times.Once());
         }
 
         [Test]
@@ -157,13 +157,13 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
         private void VerifySeasonMonitored(int seasonNumber)
         {
             Mocker.GetMock<IGameService>()
-                  .Verify(v => v.UpdateSeries(It.Is<Game>(s => s.Seasons.Single(n => n.SeasonNumber == seasonNumber).Monitored), It.IsAny<bool>(), It.IsAny<bool>()));
+                  .Verify(v => v.UpdateGame(It.Is<Game>(s => s.Seasons.Single(n => n.SeasonNumber == seasonNumber).Monitored), It.IsAny<bool>(), It.IsAny<bool>()));
         }
 
         private void VerifySeasonNotMonitored(int seasonNumber)
         {
             Mocker.GetMock<IGameService>()
-                  .Verify(v => v.UpdateSeries(It.Is<Game>(s => !s.Seasons.Single(n => n.SeasonNumber == seasonNumber).Monitored), It.IsAny<bool>(), It.IsAny<bool>()));
+                  .Verify(v => v.UpdateGame(It.Is<Game>(s => !s.Seasons.Single(n => n.SeasonNumber == seasonNumber).Monitored), It.IsAny<bool>(), It.IsAny<bool>()));
         }
     }
 }

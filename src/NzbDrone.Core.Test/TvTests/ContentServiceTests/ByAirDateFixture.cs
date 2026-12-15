@@ -39,7 +39,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentServiceTests
         {
             GivenEpisodes(CreateEpisode(1, 1), CreateEpisode(2, 1));
 
-            Assert.Throws<InvalidOperationException>(() => Subject.FindEpisode(SERIES_ID, AIR_DATE, null));
+            Assert.Throws<InvalidOperationException>(() => Subject.FindContent(SERIES_ID, AIR_DATE, null));
         }
 
         [Test]
@@ -47,7 +47,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentServiceTests
         {
             GivenEpisodes();
 
-            Subject.FindEpisode(SERIES_ID, AIR_DATE, null).Should().BeNull();
+            Subject.FindContent(SERIES_ID, AIR_DATE, null).Should().BeNull();
         }
 
         [Test]
@@ -55,7 +55,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentServiceTests
         {
             GivenEpisodes(CreateEpisode(1, 1));
 
-            Subject.FindEpisode(SERIES_ID, AIR_DATE, null).Should().NotBeNull();
+            Subject.FindContent(SERIES_ID, AIR_DATE, null).Should().NotBeNull();
         }
 
         [Test]
@@ -63,7 +63,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentServiceTests
         {
             GivenEpisodes(CreateEpisode(1, 1), CreateEpisode(0, 1));
 
-            Subject.FindEpisode(SERIES_ID, AIR_DATE, null).Should().NotBeNull();
+            Subject.FindContent(SERIES_ID, AIR_DATE, null).Should().NotBeNull();
         }
 
         [Test]
@@ -71,7 +71,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentServiceTests
         {
             GivenEpisodes(CreateEpisode(0, 1));
 
-            Subject.FindEpisode(SERIES_ID, AIR_DATE, null).Should().NotBeNull();
+            Subject.FindContent(SERIES_ID, AIR_DATE, null).Should().NotBeNull();
         }
 
         [Test]
@@ -82,8 +82,8 @@ namespace NzbDrone.Core.Test.TvTests.ContentServiceTests
 
             GivenEpisodes(episode1, episode2);
 
-            Subject.FindEpisode(SERIES_ID, AIR_DATE, 1).Should().Be(episode1);
-            Subject.FindEpisode(SERIES_ID, AIR_DATE, 2).Should().Be(episode2);
+            Subject.FindContent(SERIES_ID, AIR_DATE, 1).Should().Be(episode1);
+            Subject.FindContent(SERIES_ID, AIR_DATE, 2).Should().Be(episode2);
         }
     }
 }

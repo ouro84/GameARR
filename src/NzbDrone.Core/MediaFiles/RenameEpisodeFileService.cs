@@ -56,8 +56,8 @@ namespace NzbDrone.Core.MediaFiles
 
         public List<RenameEpisodeFilePreview> GetRenamePreviews(int seriesId)
         {
-            var series = _seriesService.GetSeries(seriesId);
-            var episodes = _episodeService.GetEpisodeBySeries(seriesId);
+            var series = _seriesService.GetGame(seriesId);
+            var episodes = _episodeService.GetContentByGame(seriesId);
             var files = _mediaFileService.GetFilesBySeries(seriesId);
 
             return GetPreviews(series, episodes, files)
@@ -68,7 +68,7 @@ namespace NzbDrone.Core.MediaFiles
 
         public List<RenameEpisodeFilePreview> GetRenamePreviews(int seriesId, int seasonNumber)
         {
-            var series = _seriesService.GetSeries(seriesId);
+            var series = _seriesService.GetGame(seriesId);
             var episodes = _episodeService.GetEpisodesBySeason(seriesId, seasonNumber);
             var files = _mediaFileService.GetFilesBySeason(seriesId, seasonNumber);
 
@@ -78,8 +78,8 @@ namespace NzbDrone.Core.MediaFiles
 
         public List<RenameEpisodeFilePreview> GetRenamePreviews(List<int> seriesIds)
         {
-            var seriesList = _seriesService.GetSeries(seriesIds);
-            var episodesList = _episodeService.GetEpisodesBySeries(seriesIds).ToLookup(e => e.SeriesId);
+            var seriesList = _seriesService.GetGames(seriesIds);
+            var episodesList = _episodeService.GetContentsByGames(seriesIds).ToLookup(e => e.SeriesId);
             var filesList = _mediaFileService.GetFilesBySeriesIds(seriesIds).ToLookup(f => f.SeriesId);
 
             return seriesList.SelectMany(series =>
@@ -180,7 +180,7 @@ namespace NzbDrone.Core.MediaFiles
 
         public void Execute(RenameFilesCommand message)
         {
-            var series = _seriesService.GetSeries(message.SeriesId);
+            var series = _seriesService.GetGame(message.SeriesId);
             var episodeFiles = _mediaFileService.Get(message.Files);
 
             _logger.ProgressInfo("Renaming {0} files for {1}", episodeFiles.Count, series.Title);
@@ -191,7 +191,7 @@ namespace NzbDrone.Core.MediaFiles
         public void Execute(RenameSeriesCommand message)
         {
             _logger.Debug("Renaming all files for selected series");
-            var seriesToRename = _seriesService.GetSeries(message.SeriesIds);
+            var seriesToRename = _seriesService.GetGames(message.SeriesIds);
 
             foreach (var series in seriesToRename)
             {

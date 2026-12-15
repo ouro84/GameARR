@@ -25,7 +25,7 @@ public class SeriesEditorController : Controller
     [Produces("application/json")]
     public Results<Ok<List<SeriesResource>>, BadRequest> SaveAll([FromBody] SeriesEditorResource resource)
     {
-        var seriesToUpdate = _seriesService.GetSeries(resource.SeriesIds);
+        var seriesToUpdate = _seriesService.GetGames(resource.SeriesIds);
 
         foreach (var series in seriesToUpdate)
         {
@@ -91,7 +91,7 @@ public class SeriesEditorController : Controller
             }
         }
 
-        var updated = _seriesService.UpdateSeries(seriesToUpdate, resource.MoveFiles);
+        var updated = _seriesService.UpdateGames(seriesToUpdate, resource.MoveFiles);
 
         return TypedResults.Ok(updated.ToResource());
     }
@@ -100,7 +100,7 @@ public class SeriesEditorController : Controller
     [Consumes("application/json")]
     public NoContent DeleteSeries([FromBody] SeriesEditorResource resource)
     {
-        _seriesService.DeleteSeries(resource.SeriesIds, resource.DeleteFiles, resource.AddImportListExclusion);
+        _seriesService.DeleteGames(resource.SeriesIds, resource.DeleteFiles, resource.AddImportListExclusion);
 
         return TypedResults.NoContent();
     }

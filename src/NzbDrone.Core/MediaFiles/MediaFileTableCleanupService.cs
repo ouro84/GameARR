@@ -31,7 +31,7 @@ namespace NzbDrone.Core.MediaFiles
         public void Clean(Game series, List<string> filesOnDisk)
         {
             var seriesFiles = _mediaFileService.GetFilesBySeries(series.Id);
-            var episodes = _episodeService.GetEpisodeBySeries(series.Id);
+            var episodes = _episodeService.GetContentByGame(series.Id);
 
             var filesOnDiskKeys = new HashSet<string>(filesOnDisk, PathEqualityComparer.Instance);
 
@@ -78,7 +78,7 @@ namespace NzbDrone.Core.MediaFiles
                 if (episode.EpisodeFileId > 0 && seriesFiles.None(f => f.Id == episode.EpisodeFileId))
                 {
                     episode.EpisodeFileId = 0;
-                    _episodeService.UpdateEpisode(episode);
+                    _episodeService.UpdateContent(episode);
                 }
             }
         }

@@ -107,7 +107,7 @@ namespace NzbDrone.Core.MediaFiles
                 return;
             }
 
-            var episodes = _episodeService.EpisodesWithFiles(message.Series.Id);
+            var episodes = _episodeService.ContentsWithFiles(message.Series.Id);
 
             var episodeFiles = new List<EpisodeFile>();
             var updated = new List<EpisodeFile>();

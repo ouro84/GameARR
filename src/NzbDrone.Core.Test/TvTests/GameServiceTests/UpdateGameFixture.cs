@@ -11,7 +11,7 @@ using NzbDrone.Core.Tv;
 namespace NzbDrone.Core.Test.TvTests.GameServiceTests
 {
     [TestFixture]
-    public class UpdateSeriesFixture : CoreTest<GameService>
+    public class UpdateGameFixture : CoreTest<GameService>
     {
         private Game _fakeSeries;
         private Game _existingSeries;
@@ -55,7 +55,7 @@ namespace NzbDrone.Core.Test.TvTests.GameServiceTests
         {
             GivenExistingSeries();
 
-            Subject.UpdateSeries(_fakeSeries);
+            Subject.UpdateGame(_fakeSeries);
 
             Mocker.GetMock<IContentService>()
                   .Verify(v => v.SetEpisodeMonitoredBySeason(_fakeSeries.Id, It.IsAny<int>(), It.IsAny<bool>()), Times.Never());
@@ -70,7 +70,7 @@ namespace NzbDrone.Core.Test.TvTests.GameServiceTests
 
             _fakeSeries.Seasons.Single(s => s.SeasonNumber == seasonNumber).Monitored = monitored;
 
-            Subject.UpdateSeries(_fakeSeries);
+            Subject.UpdateGame(_fakeSeries);
 
             Mocker.GetMock<IContentService>()
                   .Verify(v => v.SetEpisodeMonitoredBySeason(_fakeSeries.Id, seasonNumber, monitored), Times.Once());
@@ -97,7 +97,7 @@ namespace NzbDrone.Core.Test.TvTests.GameServiceTests
                     TagsToRemove = new HashSet<int> { 1 }
                 });
 
-            var result = Subject.UpdateSeries(_fakeSeries);
+            var result = Subject.UpdateGame(_fakeSeries);
 
             result.Tags.Should().BeEquivalentTo(new[] { 2, 3 });
         }

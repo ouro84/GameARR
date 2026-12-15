@@ -16,14 +16,14 @@ namespace NzbDrone.Core.Tv
         Content Find(int seriesId, int season, int episodeNumber);
         Content Find(int seriesId, int absoluteEpisodeNumber);
         List<Content> Find(int seriesId, string date);
-        List<Content> GetEpisodes(int seriesId);
-        List<Content> GetEpisodes(int seriesId, int seasonNumber);
-        List<Content> GetEpisodesBySeriesIds(List<int> seriesIds);
-        List<Content> GetEpisodeByFileId(int fileId);
-        List<Content> EpisodesWithFiles(int seriesId);
-        PagingSpec<Content> EpisodesWithoutFiles(PagingSpec<Content> pagingSpec, bool includeSpecials, HashSet<int> seriesTags = null);
-        PagingSpec<Content> EpisodesWhereCutoffUnmet(PagingSpec<Content> pagingSpec, List<QualitiesBelowCutoff> qualitiesBelowCutoff, bool includeSpecials, HashSet<int> seriesTags = null, List<int> quality = null);
-        List<Content> EpisodesBetweenDates(DateTime startDate, DateTime endDate, bool includeUnmonitored, bool includeSpecials);
+        List<Content> GetContents(int seriesId);
+        List<Content> GetContents(int seriesId, int seasonNumber);
+        List<Content> GetContentsByGameIds(List<int> seriesIds);
+        List<Content> GetContentByFileId(int fileId);
+        List<Content> ContentsWithFiles(int seriesId);
+        PagingSpec<Content> ContentsWithoutFiles(PagingSpec<Content> pagingSpec, bool includeSpecials, HashSet<int> seriesTags = null);
+        PagingSpec<Content> ContentsWhereCutoffUnmet(PagingSpec<Content> pagingSpec, List<QualitiesBelowCutoff> qualitiesBelowCutoff, bool includeSpecials, HashSet<int> seriesTags = null, List<int> quality = null);
+        List<Content> ContentsBetweenDates(DateTime startDate, DateTime endDate, bool includeUnmonitored, bool includeSpecials);
         void SetMonitoredFlat(Content episode, bool monitored);
         void SetMonitoredBySeason(int seriesId, int seasonNumber, bool monitored);
         void SetMonitored(IEnumerable<int> ids, bool monitored);
@@ -66,27 +66,27 @@ namespace NzbDrone.Core.Tv
             return Query(s => s.SeriesId == seriesId && s.AirDate == date).ToList();
         }
 
-        public List<Content> GetEpisodes(int seriesId)
+        public List<Content> GetContents(int seriesId)
         {
             return Query(s => s.SeriesId == seriesId).ToList();
         }
 
-        public List<Content> GetEpisodes(int seriesId, int seasonNumber)
+        public List<Content> GetContents(int seriesId, int seasonNumber)
         {
             return Query(s => s.SeriesId == seriesId && s.SeasonNumber == seasonNumber).ToList();
         }
 
-        public List<Content> GetEpisodesBySeriesIds(List<int> seriesIds)
+        public List<Content> GetContentsByGameIds(List<int> seriesIds)
         {
             return Query(s => seriesIds.Contains(s.SeriesId)).ToList();
         }
 
-        public List<Content> GetEpisodeByFileId(int fileId)
+        public List<Content> GetContentByFileId(int fileId)
         {
             return Query(e => e.EpisodeFileId == fileId).ToList();
         }
 
-        public List<Content> EpisodesWithFiles(int seriesId)
+        public List<Content> ContentsWithFiles(int seriesId)
         {
             var builder = Builder()
                 .Join<Content, EpisodeFile>((e, ef) => e.EpisodeFileId == ef.Id)
@@ -101,7 +101,7 @@ namespace NzbDrone.Core.Tv
                 }).ToList();
         }
 
-        public PagingSpec<Content> EpisodesWithoutFiles(PagingSpec<Content> pagingSpec, bool includeSpecials, HashSet<int> seriesTags = null)
+        public PagingSpec<Content> ContentsWithoutFiles(PagingSpec<Content> pagingSpec, bool includeSpecials, HashSet<int> seriesTags = null)
         {
             var currentTime = DateTime.UtcNow;
             var startingSeasonNumber = 1;
@@ -111,27 +111,27 @@ namespace NzbDrone.Core.Tv
                 startingSeasonNumber = 0;
             }
 
-            pagingSpec.Records = GetPagedRecords(EpisodesWithoutFilesBuilder(currentTime, startingSeasonNumber, seriesTags), pagingSpec, PagedQuery);
-            pagingSpec.TotalRecords = GetPagedRecordCount(EpisodesWithoutFilesBuilder(currentTime, startingSeasonNumber, seriesTags).SelectCountDistinct<Content>(x => x.Id), pagingSpec);
+            pagingSpec.Records = GetPagedRecords(ContentsWithoutFilesBuilder(currentTime, startingSeasonNumber, seriesTags), pagingSpec, PagedQuery);
+            pagingSpec.TotalRecords = GetPagedRecordCount(ContentsWithoutFilesBuilder(currentTime, startingSeasonNumber, seriesTags).SelectCountDistinct<Content>(x => x.Id), pagingSpec);
 
             return pagingSpec;
         }
 
-        public PagingSpec<Content> EpisodesWhereCutoffUnmet(PagingSpec<Content> pagingSpec, List<QualitiesBelowCutoff> qualitiesBelowCutoff, bool includeSpecials, HashSet<int> seriesTags = null, List<int> quality = null)
+        public PagingSpec<Content> ContentsWhereCutoffUnmet(PagingSpec<Content> pagingSpec, List<QualitiesBelowCutoff> qualitiesBelowCutoff, bool includeSpecials, HashSet<int> seriesTags = null, List<int> quality = null)
         {
             var startingSeasonNumber = includeSpecials ? 0 : 1;
             var sortingByQuality = string.Equals(pagingSpec.SortKey, "quality", StringComparison.OrdinalIgnoreCase);
             var customSortExpression = sortingByQuality ? "MAX(COALESCE(\"r\".\"Score\", -1))" : null;
 
-            pagingSpec.Records = GetPagedRecords(EpisodesWhereCutoffUnmetBuilder(qualitiesBelowCutoff, startingSeasonNumber, seriesTags, quality, sortingByQuality), pagingSpec, PagedQuery, customSortExpression);
+            pagingSpec.Records = GetPagedRecords(ContentsWhereCutoffUnmetBuilder(qualitiesBelowCutoff, startingSeasonNumber, seriesTags, quality, sortingByQuality), pagingSpec, PagedQuery, customSortExpression);
 
             var countTemplate = $"SELECT COUNT(*) FROM (SELECT /**select**/ FROM \"{TableMapping.Mapper.TableNameMapping(typeof(Content))}\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/) AS \"Inner\"";
-            pagingSpec.TotalRecords = GetPagedRecordCount(EpisodesWhereCutoffUnmetBuilder(qualitiesBelowCutoff, startingSeasonNumber, seriesTags, quality, sortingByQuality).Select(typeof(Content)), pagingSpec, countTemplate);
+            pagingSpec.TotalRecords = GetPagedRecordCount(ContentsWhereCutoffUnmetBuilder(qualitiesBelowCutoff, startingSeasonNumber, seriesTags, quality, sortingByQuality).Select(typeof(Content)), pagingSpec, countTemplate);
 
             return pagingSpec;
         }
 
-        public List<Content> EpisodesBetweenDates(DateTime startDate, DateTime endDate, bool includeUnmonitored, bool includeSpecials)
+        public List<Content> ContentsBetweenDates(DateTime startDate, DateTime endDate, bool includeUnmonitored, bool includeSpecials)
         {
             var builder = Builder().Where<Content>(rg => rg.AirDateUtc >= startDate && rg.AirDateUtc <= endDate)
                 .Join<Content, Game>((l, r) => l.SeriesId == r.Id);
@@ -269,7 +269,7 @@ namespace NzbDrone.Core.Tv
             ModelUpdated(episode, true);
         }
 
-        private SqlBuilder EpisodesWithoutFilesBuilder(DateTime currentTime, int startingSeasonNumber, HashSet<int> seriesTags)
+        private SqlBuilder ContentsWithoutFilesBuilder(DateTime currentTime, int startingSeasonNumber, HashSet<int> seriesTags)
         {
             var builder = Builder()
                 .Join<Content, Game>((l, r) => l.SeriesId == r.Id)
@@ -279,7 +279,7 @@ namespace NzbDrone.Core.Tv
 
             if (seriesTags is { Count: > 0 })
             {
-                builder = builder.Where(BuildSeriesTagsWhereClause(seriesTags));
+                builder = builder.Where(BuildGameTagsWhereClause(seriesTags));
             }
 
             return builder;
@@ -297,7 +297,7 @@ namespace NzbDrone.Core.Tv
                                  currentTime.ToString("yyyy-MM-dd HH:mm:ss"));
         }
 
-        private SqlBuilder EpisodesWhereCutoffUnmetBuilder(List<QualitiesBelowCutoff> qualitiesBelowCutoff, int startingSeasonNumber, HashSet<int> seriesTags, List<int> qualities, bool joinQualityRanks)
+        private SqlBuilder ContentsWhereCutoffUnmetBuilder(List<QualitiesBelowCutoff> qualitiesBelowCutoff, int startingSeasonNumber, HashSet<int> seriesTags, List<int> qualities, bool joinQualityRanks)
         {
             var builder = Builder()
                 .Join<Content, Game>((e, s) => e.SeriesId == s.Id)
@@ -310,7 +310,7 @@ namespace NzbDrone.Core.Tv
 
             if (seriesTags is { Count: > 0 })
             {
-                builder = builder.Where(BuildSeriesTagsWhereClause(seriesTags));
+                builder = builder.Where(BuildGameTagsWhereClause(seriesTags));
             }
 
             if (qualities is { Count: > 0 })
@@ -352,7 +352,7 @@ namespace NzbDrone.Core.Tv
             return string.Format("({0})", string.Join(" OR ", clauses));
         }
 
-        private string BuildSeriesTagsWhereClause(HashSet<int> tagIds)
+        private string BuildGameTagsWhereClause(HashSet<int> tagIds)
         {
             var ids = string.Join(",", tagIds);
 

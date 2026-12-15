@@ -34,8 +34,8 @@ namespace Sonarr.Api.V5.Calendar
         {
             var startUse = start ?? DateTime.Today;
             var endUse = end ?? DateTime.Today.AddDays(2);
-            var episodes = _episodeService.EpisodesBetweenDates(startUse, endUse, includeUnmonitored, includeSpecials);
-            var seriesById = _seriesService.FindSeries(episodes.Select(e => e.SeriesId).Distinct()).ToDictionary(s => s.Id);
+            var episodes = _episodeService.ContentsBetweenDates(startUse, endUse, includeUnmonitored, includeSpecials);
+            var seriesById = _seriesService.FindGames(episodes.Select(e => e.SeriesId).Distinct()).ToDictionary(s => s.Id);
             var parsedTags = new List<int>();
             var result = new List<Content>();
 

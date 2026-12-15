@@ -12,7 +12,7 @@ using NzbDrone.Test.Common;
 namespace NzbDrone.Core.Test.TvTests
 {
     [TestFixture]
-    public class SeriesFolderPathBuilderFixture : CoreTest<GamePathBuilder>
+    public class GameFolderPathBuilderFixture : CoreTest<GamePathBuilder>
     {
         private Game _series;
 

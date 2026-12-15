@@ -11,7 +11,7 @@ using NzbDrone.Core.Tv;
 namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
 {
     [TestFixture]
-    public class EpisodesWithoutFilesFixture : DbTest<ContentRepository, Content>
+    public class ContentsWithoutFilesFixture : DbTest<ContentRepository, Content>
     {
         private Game _monitoredSeries;
         private Game _unmonitoredSeries;
@@ -104,7 +104,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
         {
             GivenMonitoredFilterExpression();
 
-            var episodes = Subject.EpisodesWithoutFiles(_pagingSpec, false);
+            var episodes = Subject.ContentsWithoutFiles(_pagingSpec, false);
 
             episodes.Records.Should().HaveCount(1);
         }
@@ -113,7 +113,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
         [Ignore("Specials not implemented")]
         public void should_get_episode_including_specials()
         {
-            var episodes = Subject.EpisodesWithoutFiles(_pagingSpec, true);
+            var episodes = Subject.ContentsWithoutFiles(_pagingSpec, true);
 
             episodes.Records.Should().HaveCount(2);
         }
@@ -123,7 +123,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
         {
             GivenMonitoredFilterExpression();
 
-            var episodes = Subject.EpisodesWithoutFiles(_pagingSpec, false);
+            var episodes = Subject.ContentsWithoutFiles(_pagingSpec, false);
 
             episodes.Records.Should().NotContain(e => e.Monitored == false);
         }
@@ -133,7 +133,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
         {
             GivenMonitoredFilterExpression();
 
-            var episodes = Subject.EpisodesWithoutFiles(_pagingSpec, false);
+            var episodes = Subject.ContentsWithoutFiles(_pagingSpec, false);
 
             episodes.Records.Should().NotContain(e => e.SeriesId == _unmonitoredSeries.Id);
         }
@@ -141,7 +141,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
         [Test]
         public void should_not_return_unaired()
         {
-            var episodes = Subject.EpisodesWithoutFiles(_pagingSpec, false);
+            var episodes = Subject.ContentsWithoutFiles(_pagingSpec, false);
 
             episodes.TotalRecords.Should().Be(4);
         }
@@ -159,7 +159,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
 
             Db.Insert(onAirEpisode);
 
-            var episodes = Subject.EpisodesWithoutFiles(_pagingSpec, false);
+            var episodes = Subject.ContentsWithoutFiles(_pagingSpec, false);
 
             episodes.TotalRecords.Should().Be(4);
             episodes.Records.Where(e => e.Id == onAirEpisode.Id).Should().BeEmpty();
@@ -170,7 +170,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
         {
             GivenMonitoredFilterExpression();
 
-            var episodes = Subject.EpisodesWithoutFiles(_pagingSpec, false, new HashSet<int> { 10 });
+            var episodes = Subject.ContentsWithoutFiles(_pagingSpec, false, new HashSet<int> { 10 });
 
             episodes.Records.Should().NotBeEmpty();
             episodes.Records.Should().OnlyContain(e => e.SeriesId == _monitoredSeries.Id);
@@ -181,7 +181,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
         {
             GivenUnmonitoredFilterExpression();
 
-            var episodes = Subject.EpisodesWithoutFiles(_pagingSpec, false, new HashSet<int> { 30 });
+            var episodes = Subject.ContentsWithoutFiles(_pagingSpec, false, new HashSet<int> { 30 });
 
             episodes.Records.Should().OnlyContain(e => e.SeriesId == _unmonitoredSeries.Id);
         }
@@ -191,7 +191,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
         {
             GivenMonitoredFilterExpression();
 
-            var episodes = Subject.EpisodesWithoutFiles(_pagingSpec, false, new HashSet<int> { 9999 });
+            var episodes = Subject.ContentsWithoutFiles(_pagingSpec, false, new HashSet<int> { 9999 });
 
             episodes.Records.Should().BeEmpty();
         }
@@ -201,8 +201,8 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
         {
             GivenMonitoredFilterExpression();
 
-            var withFilter = Subject.EpisodesWithoutFiles(_pagingSpec, false, new HashSet<int>());
-            var withNull = Subject.EpisodesWithoutFiles(_pagingSpec, false, null);
+            var withFilter = Subject.ContentsWithoutFiles(_pagingSpec, false, new HashSet<int>());
+            var withNull = Subject.ContentsWithoutFiles(_pagingSpec, false, null);
 
             withFilter.TotalRecords.Should().Be(withNull.TotalRecords);
         }

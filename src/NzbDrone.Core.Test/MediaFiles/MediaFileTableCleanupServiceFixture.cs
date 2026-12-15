@@ -34,7 +34,7 @@ namespace NzbDrone.Core.Test.MediaFiles
                   .Returns(true);
 
             Mocker.GetMock<IContentService>()
-                  .Setup(c => c.GetEpisodeBySeries(It.IsAny<int>()))
+                  .Setup(c => c.GetContentByGame(It.IsAny<int>()))
                   .Returns(_episodes);
         }
 
@@ -50,7 +50,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             _episodes.ForEach(e => e.EpisodeFileId = 0);
 
             Mocker.GetMock<IContentService>()
-                  .Setup(c => c.GetEpisodeBySeries(It.IsAny<int>()))
+                  .Setup(c => c.GetContentByGame(It.IsAny<int>()))
                   .Returns(_episodes);
         }
 
@@ -69,7 +69,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             Subject.Clean(_series, FilesOnDisk(episodeFiles));
 
-            Mocker.GetMock<IContentService>().Verify(c => c.UpdateEpisode(It.IsAny<Content>()), Times.Never());
+            Mocker.GetMock<IContentService>().Verify(c => c.UpdateContent(It.IsAny<Content>()), Times.Never());
         }
 
         [Test]
@@ -110,7 +110,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             Subject.Clean(_series, new List<string>());
 
-            Mocker.GetMock<IContentService>().Verify(c => c.UpdateEpisode(It.Is<Content>(e => e.EpisodeFileId == 0)), Times.Exactly(10));
+            Mocker.GetMock<IContentService>().Verify(c => c.UpdateContent(It.Is<Content>(e => e.EpisodeFileId == 0)), Times.Exactly(10));
         }
 
         [Test]
@@ -125,7 +125,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             Subject.Clean(_series, FilesOnDisk(episodeFiles));
 
-            Mocker.GetMock<IContentService>().Verify(c => c.UpdateEpisode(It.IsAny<Content>()), Times.Never());
+            Mocker.GetMock<IContentService>().Verify(c => c.UpdateContent(It.IsAny<Content>()), Times.Never());
         }
     }
 }

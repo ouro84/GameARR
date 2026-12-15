@@ -52,7 +52,7 @@ namespace NzbDrone.Core.DiskSpace
             // Get all series paths and find the correct root folder for each. For each unique root folder path,
             // ensure the path exists and get its path root and return all unique path roots.
 
-            return _seriesService.GetAllSeriesPaths()
+            return _seriesService.GetAllGamePaths()
                 .Where(s => s.Value.IsPathValid(PathValidationType.CurrentOs))
                 .Select(s => _rootFolderService.GetBestRootFolderPath(s.Value))
                 .Distinct()

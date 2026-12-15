@@ -55,7 +55,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             };
 
             Mocker.GetMock<IContentService>()
-                  .Setup(s => s.GetEpisodeBySeries(It.IsAny<int>()))
+                  .Setup(s => s.GetContentByGame(It.IsAny<int>()))
                   .Returns(new List<Content>());
 
             Mocker.GetMock<IGameService>()
@@ -374,7 +374,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             _parsedEpisodeInfo.FullSeason = true;
 
             Mocker.GetMock<IContentService>()
-                  .Setup(s => s.GetEpisodeBySeries(_series.Id))
+                  .Setup(s => s.GetContentByGame(_series.Id))
                   .Returns([new Content { Id = 1, SeasonNumber = 1 }, new Content { Id = 2, SeasonNumber = 2 }, new Content { Id = 3, SeasonNumber = 3 }]);
 
             var result = Subject.Map(_parsedEpisodeInfo, _series.TvdbId, _series.TvRageId, _series.ImdbId, _series.TmdbId);

@@ -29,7 +29,7 @@ namespace NzbDrone.Core.Tv
             // Update the series without changing the episodes
             if (monitoringOptions == null)
             {
-                _seriesService.UpdateSeries(series, false);
+                _seriesService.UpdateGame(series, false);
                 return;
             }
 
@@ -51,7 +51,7 @@ namespace NzbDrone.Core.Tv
 
             _logger.Debug("[{0}] Setting episode monitored status to {1}", series.Title, monitoringOptions.Monitor);
 
-            var monitoredSeasons = _episodeService.SetEpisodeMonitoredBySeries(series.Id, monitoringOptions.Monitor, firstSeason, lastSeason);
+            var monitoredSeasons = _episodeService.SetContentMonitoredByGame(series.Id, monitoringOptions.Monitor, firstSeason, lastSeason);
 
             foreach (var season in series.Seasons)
             {
@@ -87,14 +87,14 @@ namespace NzbDrone.Core.Tv
                 }
             }
 
-            _seriesService.UpdateSeries(series, false);
+            _seriesService.UpdateGame(series, false);
         }
 
         private void LegacySetEpisodeMonitoredStatus(Game series, MonitoringOptions monitoringOptions)
         {
             _logger.Debug("[{0}] Setting episode monitored status.", series.Title);
 
-            var episodes = _episodeService.GetEpisodeBySeries(series.Id);
+            var episodes = _episodeService.GetContentByGame(series.Id);
 
             if (monitoringOptions.IgnoreEpisodesWithFiles)
             {
@@ -144,9 +144,9 @@ namespace NzbDrone.Core.Tv
                 }
             }
 
-            _episodeService.UpdateEpisodes(episodes);
+            _episodeService.UpdateContents(episodes);
 
-            _seriesService.UpdateSeries(series, false);
+            _seriesService.UpdateGame(series, false);
         }
 
         private void ToggleEpisodesMonitoredState(IEnumerable<Content> episodes, bool monitored)

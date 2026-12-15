@@ -312,7 +312,7 @@ namespace NzbDrone.Core.ImportLists
                 return;
             }
 
-            var possibleSeriesToUpdate = _seriesService.GetSeries(existingSeriesToUpdate.Keys);
+            var possibleSeriesToUpdate = _seriesService.GetGames(existingSeriesToUpdate.Keys);
             var seriesWithUpdatedTags = new List<Game>();
 
             foreach (var series in possibleSeriesToUpdate)
@@ -375,7 +375,7 @@ namespace NzbDrone.Core.ImportLists
 
             var seriesWithUpdatedTags = new List<Game>();
 
-            foreach (var series in _seriesService.GetAllSeries())
+            foreach (var series in _seriesService.GetAllGames())
             {
                 var tagsToRemove = series.Tags
                     .Where(tag => tagsToSync.Contains(tag) &&
@@ -465,7 +465,7 @@ namespace NzbDrone.Core.ImportLists
             }
 
             var seriesToUpdate = new List<Game>();
-            var seriesInLibrary = _seriesService.GetAllSeries();
+            var seriesInLibrary = _seriesService.GetAllGames();
             var allListItems = new ListItemIds(_importListItemService.All());
 
             foreach (var series in seriesInLibrary)
@@ -493,7 +493,7 @@ namespace NzbDrone.Core.ImportLists
                 }
             }
 
-            _seriesService.UpdateSeries(seriesToUpdate, false);
+            _seriesService.UpdateGames(seriesToUpdate, false);
             _importListStatusService.MarkListsAsCleaned();
         }
 

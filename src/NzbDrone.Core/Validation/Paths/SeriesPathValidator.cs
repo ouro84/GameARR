@@ -30,7 +30,7 @@ namespace NzbDrone.Core.Validation.Paths
             var instanceId = (int)instance.Id;
 
             // Skip the path for this series and any invalid paths
-            return !_seriesService.GetAllSeriesPaths().Any(s => s.Key != instanceId &&
+            return !_seriesService.GetAllGamePaths().Any(s => s.Key != instanceId &&
                                                                 s.Value.IsPathValid(PathValidationType.CurrentOs) &&
                                                                 s.Value.PathEquals(context.PropertyValue.ToString()));
         }

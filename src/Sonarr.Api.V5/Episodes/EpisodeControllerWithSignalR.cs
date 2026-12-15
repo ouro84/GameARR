@@ -52,7 +52,7 @@ public abstract class EpisodeControllerWithSignalR : RestControllerWithSignalR<E
 
     protected override EpisodeResource GetResourceById(int id)
     {
-        var episode = _episodeService.GetEpisode(id);
+        var episode = _episodeService.GetContent(id);
         var resource = MapToResource(episode, true, true, true);
         return resource;
     }
@@ -63,7 +63,7 @@ public abstract class EpisodeControllerWithSignalR : RestControllerWithSignalR<E
 
         if (includeSeries || includeEpisodeFile || includeImages)
         {
-            var series = episode.Series ?? _seriesService.GetSeries(episode.SeriesId);
+            var series = episode.Series ?? _seriesService.GetGame(episode.SeriesId);
 
             if (includeSeries)
             {
@@ -96,7 +96,7 @@ public abstract class EpisodeControllerWithSignalR : RestControllerWithSignalR<E
                 var episode = episodes[i];
                 var resource = result[i];
 
-                var series = episode.Series ?? seriesDict.GetValueOrDefault(episodes[i].SeriesId) ?? _seriesService.GetSeries(episodes[i].SeriesId);
+                var series = episode.Series ?? seriesDict.GetValueOrDefault(episodes[i].SeriesId) ?? _seriesService.GetGame(episodes[i].SeriesId);
                 seriesDict[series.Id] = series;
 
                 if (includeSeries)
