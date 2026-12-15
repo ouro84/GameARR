@@ -47,14 +47,12 @@ namespace NzbDrone.Core.MediaFiles
             _logger = logger;
         }
 
-        private static readonly Regex OutputRegex = new Regex(@"^(?:\[(?:(?<mediaFile>MediaFile)|(?<extraFile>ExtraFile))\]\s?(?<fileName>.+)|(?<preventExtraImport>\[PreventExtraImport\])|\[MoveStatus\]\s?(?:(?<deferMove>DeferMove)|(?<moveComplete>MoveComplete)|(?<renameRequested>RenameRequested)))$", RegexOptions.Compiled);
+        private static readonly Regex OutputRegex = new Regex(@"^(?:\[(?<mediaFile>MediaFile)\]\s?(?<fileName>.+)|\[MoveStatus\]\s?(?:(?<deferMove>DeferMove)|(?<moveComplete>MoveComplete)|(?<renameRequested>RenameRequested)))$", RegexOptions.Compiled);
 
         private ScriptImportInfo ProcessOutput(List<ProcessOutputLine> processOutputLines)
         {
-            var possibleExtraFiles = new List<string>();
             string mediaFile = null;
             var decision = ScriptImportDecision.MoveComplete;
-            var importExtraFiles = true;
 
             foreach (var line in processOutputLines)
             {
@@ -78,17 +76,6 @@ namespace NzbDrone.Core.MediaFiles
                         throw new ScriptImportException("Script output contains non-existent media file: {0}", mediaFile);
                     }
                 }
-                else if (match.Groups["extraFile"].Success)
-                {
-                    var fileName = match.Groups["fileName"].Value;
-
-                    if (!_diskProvider.FileExists(fileName))
-                    {
-                        _logger.Warn("Script output contains non-existent possible extra file: {0}", fileName);
-                    }
-
-                    possibleExtraFiles.Add(fileName);
-                }
                 else if (match.Groups["moveComplete"].Success)
                 {
                     decision = ScriptImportDecision.MoveComplete;
@@ -101,13 +88,9 @@ namespace NzbDrone.Core.MediaFiles
                 {
                     decision = ScriptImportDecision.DeferMove;
                 }
-                else if (match.Groups["preventExtraImport"].Success)
-                {
-                    importExtraFiles = false;
-                }
             }
 
-            return new ScriptImportInfo(possibleExtraFiles, mediaFile, decision, importExtraFiles);
+            return new ScriptImportInfo(mediaFile, decision);
         }
 
         public ScriptImportDecision TryImport(string sourcePath, string destinationFilePath, LocalEpisode localEpisode, EpisodeFile episodeFile, TransferMode mode)
@@ -211,14 +194,11 @@ namespace NzbDrone.Core.MediaFiles
             var scriptImportInfo = ProcessOutput(processOutput.Lines);
 
             var mediaFile = scriptImportInfo.MediaFile ?? destinationFilePath;
-            localEpisode.PossibleExtraFiles = scriptImportInfo.PossibleExtraFiles;
 
             episodeFile.RelativePath = series.Path.GetRelativePath(mediaFile);
             episodeFile.Path = mediaFile;
 
             var exitCode = processOutput.ExitCode;
-
-            localEpisode.ShouldImportExtras = scriptImportInfo.ImportExtraFiles;
 
             if (scriptImportInfo.Decision != ScriptImportDecision.DeferMove)
             {

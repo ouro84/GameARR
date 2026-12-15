@@ -38,8 +38,6 @@ namespace NzbDrone.Core.Configuration
         bool EnableMediaInfo { get; set; }
         bool UseScriptImport { get; set; }
         string ScriptImportPath { get; set; }
-        bool ImportExtraFiles { get; set; }
-        string ExtraFileExtensions { get; set; }
         RescanAfterRefreshType RescanAfterRefresh { get; set; }
         EpisodeTitleRequiredType EpisodeTitleRequired { get; set; }
         string UserRejectedExtensions { get; set; }
@@ -77,7 +75,6 @@ namespace NzbDrone.Core.Configuration
         int PreferredMetadataLanguage { get; set; }
 
         // Internal
-        bool CleanupMetadataImages { get; set; }
         string PlexClientIdentifier { get; }
 
         // Forms Auth

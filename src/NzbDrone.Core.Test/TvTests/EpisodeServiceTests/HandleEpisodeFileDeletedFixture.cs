@@ -95,7 +95,7 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeServiceTests
                   .Returns(true);
 
             Subject.Handle(new EpisodeFileDeletedEvent(_episodeFile, DeleteMediaFileReason.MissingFromDisk));
-            Subject.HandleAsync(new SeriesScannedEvent(_series, new List<string>()));
+            Subject.HandleAsync(new SeriesScannedEvent(_series));
 
             Mocker.GetMock<IEpisodeRepository>()
                 .Verify(v => v.SetMonitored(It.IsAny<IEnumerable<int>>(), false), Times.Once());
@@ -116,7 +116,7 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeServiceTests
 
             Subject.Handle(new EpisodeFileDeletedEvent(_episodeFile, DeleteMediaFileReason.MissingFromDisk));
             Subject.Handle(new EpisodeFileAddedEvent(newEpisodeFile));
-            Subject.HandleAsync(new SeriesScannedEvent(_series, new List<string>()));
+            Subject.HandleAsync(new SeriesScannedEvent(_series));
 
             Mocker.GetMock<IEpisodeRepository>()
                 .Verify(v => v.SetMonitored(It.IsAny<IEnumerable<int>>(), false), Times.Never());

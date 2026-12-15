@@ -402,37 +402,6 @@ function MediaManagement() {
                   </FormRow>
                 ) : null}
 
-                <FormRow size={sizes.MEDIUM}>
-                  <FormLabel>{translate('ImportExtraFiles')}</FormLabel>
-                  <FormInputHelpText
-                    text={translate('ImportExtraFilesEpisodeHelpText')}
-                  />
-                  <FormInput
-                    type={inputTypes.CHECK}
-                    name="importExtraFiles"
-                    onChange={handleInputChange}
-                    {...settings.importExtraFiles}
-                  />
-                </FormRow>
-
-                {settings.importExtraFiles.value ? (
-                  <FormRow>
-                    <FormLabel>{translate('ImportExtraFiles')}</FormLabel>
-                    <FormInputHelpText
-                      text={translate('ExtraFileExtensionsHelpText')}
-                    />
-                    <FormInputHelpText
-                      text={translate('ExtraFileExtensionsHelpTextsExamples')}
-                    />
-                    <FormInput
-                      type={inputTypes.TEXT}
-                      name="extraFileExtensions"
-                      onChange={handleInputChange}
-                      {...settings.extraFileExtensions}
-                    />
-                  </FormRow>
-                ) : null}
-
                 <FormRow>
                   <FormLabel>{translate('UserRejectedExtensions')}</FormLabel>
                   <FormInputHelpText
