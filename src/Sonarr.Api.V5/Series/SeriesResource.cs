@@ -10,7 +10,6 @@ namespace Sonarr.Api.V5.Series;
 public class SeriesResource : RestResource
 {
     public string? Title { get; set; }
-    public List<AlternateTitleResource>? AlternateTitles { get; set; }
     public string? SortTitle { get; set; }
     public SeriesStatusType Status { get; set; }
     public bool Ended => Status == SeriesStatusType.Ended;

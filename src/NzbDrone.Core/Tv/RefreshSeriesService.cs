@@ -219,7 +219,6 @@ namespace NzbDrone.Core.Tv
         {
             var trigger = message.Trigger;
             var isNew = message.IsNewSeries;
-            _eventAggregator.PublishEvent(new SeriesRefreshStartingEvent(trigger == CommandTrigger.Manual));
 
             if (message.SeriesIds.Any())
             {
