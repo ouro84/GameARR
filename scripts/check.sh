@@ -62,6 +62,11 @@ check_backend() {
     "$dotnet" test ./Sonarr.*.Test.dll \
       --filter "TestCategory!=ManualTest&TestCategory!=$excluded_os&TestCategory!=IntegrationTest&TestCategory!=AutomationTest"
   )
+
+  # The CI job builds in Debug; the Release build above yields the same
+  # file byte for byte (measured, see AGENTS.md), so reuse it.
+  step "OpenAPI document up to date"
+  bash scripts/check-openapi.sh --no-build
 }
 
 check_frontend() {
