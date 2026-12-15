@@ -208,12 +208,6 @@
   flex: 1 0 200px;
 }
 
-.useSceneNumbering {
-  composes: cell;
-
-  flex: 0 0 145px;
-}
-
 .monitorNewItems {
   composes: cell;
 
@@ -237,12 +231,6 @@
 
   flex: 0 1 90px;
   min-width: 60px;
-}
-
-.checkInput {
-  composes: input from 'Components/Form/CheckInput.module.css';
-
-  margin-top: 0;
 }
 
 .qualityChip {

@@ -24,10 +24,6 @@ interface CutoffUnmetRowProps {
   seasonNumber: number;
   episodeNumber: number;
   absoluteEpisodeNumber?: number;
-  sceneSeasonNumber?: number;
-  sceneEpisodeNumber?: number;
-  sceneAbsoluteEpisodeNumber?: number;
-  unverifiedSceneNumbering: boolean;
   airDateUtc?: string;
   lastSearchTime?: string;
   title: string;
@@ -41,10 +37,6 @@ function CutoffUnmetRow({
   seasonNumber,
   episodeNumber,
   absoluteEpisodeNumber,
-  sceneSeasonNumber,
-  sceneEpisodeNumber,
-  sceneAbsoluteEpisodeNumber,
-  unverifiedSceneNumbering,
   airDateUtc,
   lastSearchTime,
   title,
@@ -104,10 +96,6 @@ function CutoffUnmetRow({
                 episodeNumber={episodeNumber}
                 absoluteEpisodeNumber={absoluteEpisodeNumber}
                 seriesType={series.seriesType}
-                sceneSeasonNumber={sceneSeasonNumber}
-                sceneEpisodeNumber={sceneEpisodeNumber}
-                sceneAbsoluteEpisodeNumber={sceneAbsoluteEpisodeNumber}
-                unverifiedSceneNumbering={unverifiedSceneNumbering}
               />
             </TableRowCell>
           );

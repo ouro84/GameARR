@@ -11,24 +11,6 @@ import translate from 'Utilities/String/translate';
 import Icon from '../../Components/Icon';
 import styles from './SelectEpisodeRow.module.css';
 
-function getWarningMessage(
-  unverifiedSceneNumbering: boolean,
-  isAnime: boolean,
-  absoluteEpisodeNumber: number | undefined
-) {
-  const messages = [];
-
-  if (unverifiedSceneNumbering) {
-    messages.push(translate('SceneNumberNotVerified'));
-  }
-
-  if (isAnime && !absoluteEpisodeNumber) {
-    messages.push(translate('EpisodeMissingAbsoluteNumber'));
-  }
-
-  return messages.join('\n');
-}
-
 interface SelectEpisodeRowProps {
   id: number;
   seasonNumber?: number;
@@ -38,7 +20,6 @@ interface SelectEpisodeRowProps {
   airDate: string;
   isAnime: boolean;
   isSelected?: boolean;
-  unverifiedSceneNumbering?: boolean;
 }
 
 function SelectEpisodeRow({
@@ -49,7 +30,6 @@ function SelectEpisodeRow({
   title,
   airDate,
   isAnime,
-  unverifiedSceneNumbering = false,
 }: SelectEpisodeRowProps) {
   const { toggleSelected, useIsSelected } = useSelect<Episode>();
   const isSelected = useIsSelected(id);
@@ -69,11 +49,10 @@ function SelectEpisodeRow({
     handleSelectedChange({ id, value: !isSelected, shiftKey: false });
   }, [id, isSelected, handleSelectedChange]);
 
-  const warningMessage = getWarningMessage(
-    unverifiedSceneNumbering,
-    isAnime,
-    absoluteEpisodeNumber
-  );
+  const warningMessage =
+    isAnime && !absoluteEpisodeNumber
+      ? translate('EpisodeMissingAbsoluteNumber')
+      : null;
 
   return (
     <TableRowButton onPress={handlePress}>
