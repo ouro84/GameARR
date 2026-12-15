@@ -22,9 +22,9 @@ namespace NzbDrone.Core.Organizer
     public class FileNameSampleService : IFilenameSampleService
     {
         private readonly IBuildFileNames _buildFileNames;
-        private static Series _standardSeries;
-        private static Series _dailySeries;
-        private static Series _animeSeries;
+        private static Game _standardSeries;
+        private static Game _dailySeries;
+        private static Game _animeSeries;
         private static Content _episode1;
         private static Content _episode2;
         private static Content _episode3;
@@ -41,7 +41,7 @@ namespace NzbDrone.Core.Organizer
         {
             _buildFileNames = buildFileNames;
 
-            _standardSeries = new Series
+            _standardSeries = new Game
             {
                 SeriesType = SeriesTypes.Standard,
                 Title = "The Series Title's!",
@@ -60,7 +60,7 @@ namespace NzbDrone.Core.Organizer
                 }
             };
 
-            _dailySeries = new Series
+            _dailySeries = new Game
             {
                 SeriesType = SeriesTypes.Daily,
                 Title = "The Series Title's!",
@@ -79,7 +79,7 @@ namespace NzbDrone.Core.Organizer
                 }
             };
 
-            _animeSeries = new Series
+            _animeSeries = new Game
             {
                 SeriesType = SeriesTypes.Anime,
                 Title = "The Series Title's!",
@@ -312,7 +312,7 @@ namespace NzbDrone.Core.Organizer
             return _buildFileNames.GetSeasonFolder(_standardSeries, 0, nameSpec);
         }
 
-        private string BuildSample(List<Content> episodes, Series series, EpisodeFile episodeFile, NamingConfig nameSpec, List<CustomFormat> customFormats)
+        private string BuildSample(List<Content> episodes, Game series, EpisodeFile episodeFile, NamingConfig nameSpec, List<CustomFormat> customFormats)
         {
             try
             {

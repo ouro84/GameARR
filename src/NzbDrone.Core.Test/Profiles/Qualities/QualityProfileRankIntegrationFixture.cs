@@ -146,9 +146,9 @@ namespace NzbDrone.Core.Test.Qualities
             return profile;
         }
 
-        private Series AddSeries(string slug, int profileId)
+        private Game AddSeries(string slug, int profileId)
         {
-            var series = new Series
+            var series = new Game
             {
                 Title = slug,
                 CleanTitle = slug,

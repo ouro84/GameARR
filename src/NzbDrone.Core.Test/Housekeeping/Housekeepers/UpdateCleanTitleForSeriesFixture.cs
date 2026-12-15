@@ -13,37 +13,37 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
         [Test]
         public void should_update_clean_title()
         {
-            var series = Builder<Series>.CreateNew()
+            var series = Builder<Game>.CreateNew()
                                         .With(s => s.Title = "Full Title")
                                         .With(s => s.CleanTitle = "unclean")
                                         .Build();
 
-            Mocker.GetMock<ISeriesRepository>()
+            Mocker.GetMock<IGameRepository>()
                  .Setup(s => s.All())
                  .Returns(new[] { series });
 
             Subject.Clean();
 
-            Mocker.GetMock<ISeriesRepository>()
-                .Verify(v => v.Update(It.Is<Series>(s => s.CleanTitle == "fulltitle")), Times.Once());
+            Mocker.GetMock<IGameRepository>()
+                .Verify(v => v.Update(It.Is<Game>(s => s.CleanTitle == "fulltitle")), Times.Once());
         }
 
         [Test]
         public void should_not_update_unchanged_title()
         {
-            var series = Builder<Series>.CreateNew()
+            var series = Builder<Game>.CreateNew()
                                         .With(s => s.Title = "Full Title")
                                         .With(s => s.CleanTitle = "fulltitle")
                                         .Build();
 
-            Mocker.GetMock<ISeriesRepository>()
+            Mocker.GetMock<IGameRepository>()
                  .Setup(s => s.All())
                  .Returns(new[] { series });
 
             Subject.Clean();
 
-            Mocker.GetMock<ISeriesRepository>()
-                .Verify(v => v.Update(It.Is<Series>(s => s.CleanTitle == "fulltitle")), Times.Never());
+            Mocker.GetMock<IGameRepository>()
+                .Verify(v => v.Update(It.Is<Game>(s => s.CleanTitle == "fulltitle")), Times.Never());
         }
     }
 }

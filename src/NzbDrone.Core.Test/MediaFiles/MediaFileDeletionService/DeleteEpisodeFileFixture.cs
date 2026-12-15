@@ -16,13 +16,13 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaFileDeletionService
     public class DeleteEpisodeFileFixture : CoreTest<Core.MediaFiles.MediaFileDeletionService>
     {
         private const string ROOT_FOLDER = @"C:\Test\TV";
-        private Series _series;
+        private Game _series;
         private EpisodeFile _episodeFile;
 
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Series>.CreateNew()
+            _series = Builder<Game>.CreateNew()
                                      .With(s => s.Path = Path.Combine(ROOT_FOLDER, "Series Title"))
                                      .Build();
 

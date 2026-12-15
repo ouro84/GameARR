@@ -14,13 +14,13 @@ namespace NzbDrone.Core.Test.MediaFiles
 {
     public class RenameEpisodeFileServiceFixture : CoreTest<RenameEpisodeFileService>
     {
-        private Series _series;
+        private Game _series;
         private List<EpisodeFile> _episodeFiles;
 
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Series>.CreateNew()
+            _series = Builder<Game>.CreateNew()
                                      .Build();
 
             _episodeFiles = Builder<EpisodeFile>.CreateListOfSize(2)
@@ -30,7 +30,7 @@ namespace NzbDrone.Core.Test.MediaFiles
                                                 .Build()
                                                 .ToList();
 
-            Mocker.GetMock<ISeriesService>()
+            Mocker.GetMock<IGameService>()
                   .Setup(s => s.GetSeries(_series.Id))
                   .Returns(_series);
         }
@@ -72,7 +72,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             GivenEpisodeFiles();
 
             Mocker.GetMock<IMoveEpisodeFiles>()
-                  .Setup(s => s.MoveEpisodeFile(It.IsAny<EpisodeFile>(), It.IsAny<Series>()))
+                  .Setup(s => s.MoveEpisodeFile(It.IsAny<EpisodeFile>(), It.IsAny<Game>()))
                   .Throws(new SameFilenameException("Same file name", "Filename"));
 
             Subject.Execute(new RenameFilesCommand(_series.Id, new List<int> { 1 }));

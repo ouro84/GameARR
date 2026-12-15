@@ -18,14 +18,14 @@ using NzbDrone.Test.Common;
 namespace NzbDrone.Core.Test.TvTests
 {
     [TestFixture]
-    public class AddSeriesFixture : CoreTest<AddSeriesService>
+    public class AddSeriesFixture : CoreTest<AddGameService>
     {
-        private Series _fakeSeries;
+        private Game _fakeSeries;
 
         [SetUp]
         public void Setup()
         {
-            _fakeSeries = Builder<Series>
+            _fakeSeries = Builder<Game>
                 .CreateNew()
                 .With(s => s.Path = null)
                 .Build();
@@ -35,24 +35,24 @@ namespace NzbDrone.Core.Test.TvTests
         {
             Mocker.GetMock<IProvideSeriesInfo>()
                   .Setup(s => s.GetSeriesInfo(tvdbId, Language.English, It.IsAny<string>()))
-                  .Returns(new Tuple<Series, List<Content>>(_fakeSeries, new List<Content>()));
+                  .Returns(new Tuple<Game, List<Content>>(_fakeSeries, new List<Content>()));
         }
 
         private void GivenValidPath()
         {
             Mocker.GetMock<IBuildFileNames>()
-                  .Setup(s => s.GetSeriesFolder(It.IsAny<Series>(), null))
-                  .Returns<Series, NamingConfig>((c, n) => c.Title);
+                  .Setup(s => s.GetSeriesFolder(It.IsAny<Game>(), null))
+                  .Returns<Game, NamingConfig>((c, n) => c.Title);
 
-            Mocker.GetMock<IAddSeriesValidator>()
-                  .Setup(s => s.Validate(It.IsAny<Series>()))
+            Mocker.GetMock<IAddGameValidator>()
+                  .Setup(s => s.Validate(It.IsAny<Game>()))
                   .Returns(new ValidationResult());
         }
 
         [Test]
         public void should_be_able_to_add_a_series_without_passing_in_title()
         {
-            var newSeries = new Series
+            var newSeries = new Game
             {
                 TvdbId = 1,
                 RootFolderPath = @"C:\Test\TV",
@@ -70,7 +70,7 @@ namespace NzbDrone.Core.Test.TvTests
         [Test]
         public void should_have_proper_path()
         {
-            var newSeries = new Series
+            var newSeries = new Game
                             {
                                 TvdbId = 1,
                                 RootFolderPath = @"C:\Test\TV",
@@ -88,7 +88,7 @@ namespace NzbDrone.Core.Test.TvTests
         [Test]
         public void should_throw_if_series_validation_fails()
         {
-            var newSeries = new Series
+            var newSeries = new Game
             {
                 TvdbId = 1,
                 Path = @"C:\Test\TV\Title1",
@@ -97,8 +97,8 @@ namespace NzbDrone.Core.Test.TvTests
 
             GivenValidSeries(newSeries.TvdbId);
 
-            Mocker.GetMock<IAddSeriesValidator>()
-                  .Setup(s => s.Validate(It.IsAny<Series>()))
+            Mocker.GetMock<IAddGameValidator>()
+                  .Setup(s => s.Validate(It.IsAny<Game>()))
                   .Returns(new ValidationResult(new List<ValidationFailure>
                                                 {
                                                     new ValidationFailure("Path", "Test validation failure")
@@ -110,7 +110,7 @@ namespace NzbDrone.Core.Test.TvTests
         [Test]
         public void should_throw_if_series_cannot_be_found()
         {
-            var newSeries = new Series
+            var newSeries = new Game
             {
                 TvdbId = 1,
                 Path = @"C:\Test\TV\Title1",
@@ -121,8 +121,8 @@ namespace NzbDrone.Core.Test.TvTests
                   .Setup(s => s.GetSeriesInfo(newSeries.TvdbId, Language.English, It.IsAny<string>()))
                   .Throws(new SeriesNotFoundException(newSeries.TvdbId));
 
-            Mocker.GetMock<IAddSeriesValidator>()
-                  .Setup(s => s.Validate(It.IsAny<Series>()))
+            Mocker.GetMock<IAddGameValidator>()
+                  .Setup(s => s.Validate(It.IsAny<Game>()))
                   .Returns(new ValidationResult(new List<ValidationFailure>
                                                 {
                                                     new ValidationFailure("Path", "Test validation failure")
@@ -136,7 +136,7 @@ namespace NzbDrone.Core.Test.TvTests
         [Test]
         public void should_fetch_series_info_using_the_language_on_the_series()
         {
-            var newSeries = new Series
+            var newSeries = new Game
             {
                 TvdbId = 1,
                 RootFolderPath = @"C:\Test\TV",
@@ -145,7 +145,7 @@ namespace NzbDrone.Core.Test.TvTests
 
             Mocker.GetMock<IProvideSeriesInfo>()
                   .Setup(s => s.GetSeriesInfo(newSeries.TvdbId, Language.Spanish, It.IsAny<string>()))
-                  .Returns(new Tuple<Series, List<Content>>(_fakeSeries, new List<Content>()));
+                  .Returns(new Tuple<Game, List<Content>>(_fakeSeries, new List<Content>()));
 
             GivenValidPath();
 

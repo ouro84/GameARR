@@ -21,7 +21,7 @@ namespace NzbDrone.Core.Test.MediaFiles.UpdateEpisodeFileServiceTests
     {
         private readonly DateTime _veryOldAirDateUtc = new(1965, 01, 01, 0, 0, 0, 512, 512, DateTimeKind.Utc);
         private DateTime _lastWrite = new(2025, 07, 27, 12, 0, 0, 512, 512, DateTimeKind.Utc);
-        private Series _series;
+        private Game _series;
         private EpisodeFile _episodeFile;
         private string _seriesFolder;
         private List<Content> _episodes;
@@ -31,7 +31,7 @@ namespace NzbDrone.Core.Test.MediaFiles.UpdateEpisodeFileServiceTests
         {
             _seriesFolder = @"C:\Test\TV\Series Title".AsOsAgnostic();
 
-            _series = Builder<Series>.CreateNew()
+            _series = Builder<Game>.CreateNew()
                                      .With(s => s.Path = _seriesFolder)
                                      .Build();
 

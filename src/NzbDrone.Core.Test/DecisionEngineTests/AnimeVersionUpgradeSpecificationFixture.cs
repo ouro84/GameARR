@@ -36,7 +36,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                            };
 
             _remoteEpisode = new RemoteEpisode();
-            _remoteEpisode.Series = new Series { SeriesType = SeriesTypes.Anime };
+            _remoteEpisode.Series = new Game { SeriesType = SeriesTypes.Anime };
             _remoteEpisode.ParsedEpisodeInfo = new ParsedEpisodeInfo
                                                {
                                                    Quality = new QualityModel(Quality.HDTV720p, new Revision(2)),

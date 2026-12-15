@@ -12,7 +12,7 @@ namespace NzbDrone.Core.Test.IndexerTests.HDBitsTests
 {
     public class HDBitsRequestGeneratorFixture : CoreTest<HDBitsRequestGenerator>
     {
-        private Series _series;
+        private Game _series;
 
         [SetUp]
         public void SetUp()
@@ -23,7 +23,7 @@ namespace NzbDrone.Core.Test.IndexerTests.HDBitsTests
                 ApiKey = "abc"
             };
 
-            _series = new Series { TvdbId = 433335 };
+            _series = new Game { TvdbId = 433335 };
         }
 
         private SingleEpisodeSearchCriteria SingleEpisode(int seasonNumber, params int[] episodeNumbers)

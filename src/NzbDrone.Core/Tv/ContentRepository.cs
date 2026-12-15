@@ -43,7 +43,7 @@ namespace NzbDrone.Core.Tv
         }
 
         protected override IEnumerable<Content> PagedQuery(SqlBuilder builder) =>
-            _database.QueryJoined<Content, Series>(builder, (episode, series) =>
+            _database.QueryJoined<Content, Game>(builder, (episode, series) =>
             {
                 episode.Series = series;
                 return episode;
@@ -134,7 +134,7 @@ namespace NzbDrone.Core.Tv
         public List<Content> EpisodesBetweenDates(DateTime startDate, DateTime endDate, bool includeUnmonitored, bool includeSpecials)
         {
             var builder = Builder().Where<Content>(rg => rg.AirDateUtc >= startDate && rg.AirDateUtc <= endDate)
-                .Join<Content, Series>((l, r) => l.SeriesId == r.Id);
+                .Join<Content, Game>((l, r) => l.SeriesId == r.Id);
 
             if (!includeSpecials)
             {
@@ -144,7 +144,7 @@ namespace NzbDrone.Core.Tv
             if (!includeUnmonitored)
             {
                 builder = builder.Where<Content>(e => e.Monitored == true)
-                    .Where<Series>(e => e.Monitored == true);
+                    .Where<Game>(e => e.Monitored == true);
             }
 
             return Query(builder);
@@ -272,7 +272,7 @@ namespace NzbDrone.Core.Tv
         private SqlBuilder EpisodesWithoutFilesBuilder(DateTime currentTime, int startingSeasonNumber, HashSet<int> seriesTags)
         {
             var builder = Builder()
-                .Join<Content, Series>((l, r) => l.SeriesId == r.Id)
+                .Join<Content, Game>((l, r) => l.SeriesId == r.Id)
                 .Where<Content>(f => f.EpisodeFileId == 0)
                 .Where<Content>(f => f.SeasonNumber >= startingSeasonNumber)
                 .Where(BuildAirDateUtcCutoffWhereClause(currentTime));
@@ -300,7 +300,7 @@ namespace NzbDrone.Core.Tv
         private SqlBuilder EpisodesWhereCutoffUnmetBuilder(List<QualitiesBelowCutoff> qualitiesBelowCutoff, int startingSeasonNumber, HashSet<int> seriesTags, List<int> qualities, bool joinQualityRanks)
         {
             var builder = Builder()
-                .Join<Content, Series>((e, s) => e.SeriesId == s.Id)
+                .Join<Content, Game>((e, s) => e.SeriesId == s.Id)
                 .LeftJoin<Content, EpisodeFile>((e, ef) => e.EpisodeFileId == ef.Id)
                 .Where<Content>(e => e.EpisodeFileId != 0)
                 .Where<Content>(e => e.SeasonNumber >= startingSeasonNumber)
@@ -320,7 +320,7 @@ namespace NzbDrone.Core.Tv
 
             builder = builder
                 .GroupBy<Content>(e => e.Id)
-                .GroupBy<Series>(s => s.Id);
+                .GroupBy<Game>(s => s.Id);
 
             if (joinQualityRanks)
             {

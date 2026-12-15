@@ -27,7 +27,7 @@ namespace NzbDrone.Core.History
         public QualityModel Quality { get; set; }
         public DateTime Date { get; set; }
         public Content Episode { get; set; }
-        public Series Series { get; set; }
+        public Game Series { get; set; }
         public EpisodeHistoryEventType EventType { get; set; }
         public Dictionary<string, string> Data { get; set; }
         public List<Language> Languages { get; set; }

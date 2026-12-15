@@ -31,7 +31,7 @@ public class ReleaseController : RestController<ReleaseResource>
     private readonly IMakeDownloadDecision _downloadDecisionMaker;
     private readonly IPrioritizeDownloadDecision _prioritizeDownloadDecision;
     private readonly IDownloadService _downloadService;
-    private readonly ISeriesService _seriesService;
+    private readonly IGameService _seriesService;
     private readonly IContentService _episodeService;
     private readonly IParsingService _parsingService;
     private readonly IHistoryService _historyService;
@@ -45,7 +45,7 @@ public class ReleaseController : RestController<ReleaseResource>
                          IMakeDownloadDecision downloadDecisionMaker,
                          IPrioritizeDownloadDecision prioritizeDownloadDecision,
                          IDownloadService downloadService,
-                         ISeriesService seriesService,
+                         IGameService seriesService,
                          IContentService episodeService,
                          IParsingService parsingService,
                          IHistoryService historyService,

@@ -10,13 +10,13 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
     [TestFixture]
     public class IdFixture : CoreTest<FileNameBuilder>
     {
-        private Series _series;
+        private Game _series;
         private NamingConfig _namingConfig;
 
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Series>
+            _series = Builder<Game>
                       .CreateNew()
                       .With(s => s.Title = "Series Title")
                       .With(s => s.ImdbId = "tt12345")

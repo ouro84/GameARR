@@ -87,12 +87,12 @@ namespace NzbDrone.Core.Test.MetadataSource.SkyHook
         public void should_return_existing_series_if_found(string term)
         {
             const int tvdbId = 78804;
-            var existingSeries = new Series
+            var existingSeries = new Game
             {
                 TvdbId = tvdbId
             };
 
-            Mocker.GetMock<ISeriesService>().Setup(c => c.FindByTvdbId(tvdbId)).Returns(existingSeries);
+            Mocker.GetMock<IGameService>().Setup(c => c.FindByTvdbId(tvdbId)).Returns(existingSeries);
 
             var result = Subject.SearchForNewSeries("tvdbid: " + tvdbId, Language.English);
 

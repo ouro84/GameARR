@@ -57,7 +57,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Specifications
             return ImportSpecDecision.Accept();
         }
 
-        private static bool HasOwnSeason(ParsedEpisodeInfo fileEpisodeInfo, Series series)
+        private static bool HasOwnSeason(ParsedEpisodeInfo fileEpisodeInfo, Game series)
         {
             if (fileEpisodeInfo == null)
             {

@@ -16,12 +16,12 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators
     [TestFixture]
     public class AugmentEpisodesFixture : CoreTest<AggregateEpisodes>
     {
-        private Series _series;
+        private Game _series;
 
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Series>.CreateNew().Build();
+            _series = Builder<Game>.CreateNew().Build();
 
             var augmenters = new List<Mock<IAggregateLocalEpisode>>
                              {

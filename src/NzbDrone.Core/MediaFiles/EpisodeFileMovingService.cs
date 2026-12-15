@@ -19,7 +19,7 @@ namespace NzbDrone.Core.MediaFiles
 {
     public interface IMoveEpisodeFiles
     {
-        EpisodeFile MoveEpisodeFile(EpisodeFile episodeFile, Series series);
+        EpisodeFile MoveEpisodeFile(EpisodeFile episodeFile, Game series);
         EpisodeFile MoveEpisodeFile(EpisodeFile episodeFile, LocalEpisode localEpisode);
         EpisodeFile CopyEpisodeFile(EpisodeFile episodeFile, LocalEpisode localEpisode);
     }
@@ -63,13 +63,13 @@ namespace NzbDrone.Core.MediaFiles
             _logger = logger;
         }
 
-        public EpisodeFile MoveEpisodeFile(EpisodeFile episodeFile, Series series)
+        public EpisodeFile MoveEpisodeFile(EpisodeFile episodeFile, Game series)
         {
             var episodes = _episodeService.GetEpisodesByFileId(episodeFile.Id);
             return MoveEpisodeFile(episodeFile, series, episodes);
         }
 
-        private EpisodeFile MoveEpisodeFile(EpisodeFile episodeFile, Series series, List<Content> episodes)
+        private EpisodeFile MoveEpisodeFile(EpisodeFile episodeFile, Game series, List<Content> episodes)
         {
             var filePath = _buildFileNames.BuildFilePath(episodes, series, episodeFile, Path.GetExtension(episodeFile.RelativePath));
 
@@ -107,7 +107,7 @@ namespace NzbDrone.Core.MediaFiles
             return TransferFile(episodeFile, localEpisode.Series, localEpisode.Episodes, filePath, TransferMode.Copy, localEpisode);
         }
 
-        private EpisodeFile TransferFile(EpisodeFile episodeFile, Series series, List<Content> episodes, string destinationFilePath, TransferMode mode, LocalEpisode localEpisode = null)
+        private EpisodeFile TransferFile(EpisodeFile episodeFile, Game series, List<Content> episodes, string destinationFilePath, TransferMode mode, LocalEpisode localEpisode = null)
         {
             Ensure.That(episodeFile, () => episodeFile).IsNotNull();
             Ensure.That(series, () => series).IsNotNull();
@@ -179,7 +179,7 @@ namespace NzbDrone.Core.MediaFiles
             EnsureEpisodeFolder(episodeFile, localEpisode.Series, localEpisode.SeasonNumber, filePath);
         }
 
-        private void EnsureEpisodeFolder(EpisodeFile episodeFile, Series series, int seasonNumber, string filePath)
+        private void EnsureEpisodeFolder(EpisodeFile episodeFile, Game series, int seasonNumber, string filePath)
         {
             var episodeFolder = Path.GetDirectoryName(filePath);
             var seasonFolder = _buildFileNames.BuildSeasonPath(series, seasonNumber);

@@ -19,7 +19,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
     {
         private RemoteEpisode _parseResultMulti;
         private RemoteEpisode _parseResultSingle;
-        private Series _series;
+        private Game _series;
         private List<Content> _episodes;
         private SeasonSearchCriteria _multiSearch;
         private ReleaseDecisionInformation _multiInfo;
@@ -27,7 +27,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Series>.CreateNew()
+            _series = Builder<Game>.CreateNew()
                                     .With(s => s.Seasons = Builder<Port>.CreateListOfSize(1).Build().ToList())
                                     .With(s => s.SeriesType = SeriesTypes.Standard)
                                     .Build();

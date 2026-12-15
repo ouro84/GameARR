@@ -22,7 +22,7 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
     public class RemoveGrabbedFixture : CoreTest<PendingReleaseService>
     {
         private DownloadDecision _temporarilyRejected;
-        private Series _series;
+        private Game _series;
         private Content _episode;
         private QualityProfile _profile;
         private ReleaseInfo _release;
@@ -33,7 +33,7 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Series>.CreateNew()
+            _series = Builder<Game>.CreateNew()
                                      .Build();
 
             _episode = Builder<Content>.CreateNew()
@@ -78,16 +78,16 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
                   .Setup(s => s.AllBySeriesId(It.IsAny<int>()))
                   .Returns<int>(i => _heldReleases.Where(v => v.SeriesId == i).ToList());
 
-            Mocker.GetMock<ISeriesService>()
+            Mocker.GetMock<IGameService>()
                   .Setup(s => s.GetSeries(It.IsAny<int>()))
                   .Returns(_series);
 
-            Mocker.GetMock<ISeriesService>()
+            Mocker.GetMock<IGameService>()
                   .Setup(s => s.GetSeries(It.IsAny<IEnumerable<int>>()))
-                  .Returns(new List<Series> { _series });
+                  .Returns(new List<Game> { _series });
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.Map(It.IsAny<ParsedEpisodeInfo>(), It.IsAny<Series>()))
+                  .Setup(s => s.Map(It.IsAny<ParsedEpisodeInfo>(), It.IsAny<Game>()))
                   .Returns(new RemoteEpisode { Episodes = new List<Content> { _episode } });
 
             Mocker.GetMock<IParsingService>()

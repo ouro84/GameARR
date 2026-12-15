@@ -22,14 +22,14 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
     [TestFixture]
     public class PrioritizeDownloadDecisionFixture : CoreTest<DownloadDecisionPriorizationService>
     {
-        private Series _series;
+        private Game _series;
 
         [SetUp]
         public void Setup()
         {
             GivenPreferredDownloadProtocol(DownloadProtocol.Usenet);
 
-            _series = Builder<Series>.CreateNew()
+            _series = Builder<Game>.CreateNew()
                 .With(e => e.Runtime = 60)
                 .With(e => e.QualityProfile = new QualityProfile
                 {

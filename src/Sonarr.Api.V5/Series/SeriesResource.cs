@@ -68,7 +68,7 @@ public class SeriesResource : RestResource
 
 public static class SeriesResourceMapper
 {
-    public static SeriesResource ToResource(this NzbDrone.Core.Tv.Series model, bool includeSeasonImages = false)
+    public static SeriesResource ToResource(this NzbDrone.Core.Tv.Game model, bool includeSeasonImages = false)
     {
         return new SeriesResource
         {
@@ -118,9 +118,9 @@ public static class SeriesResourceMapper
         };
     }
 
-    public static NzbDrone.Core.Tv.Series ToModel(this SeriesResource resource)
+    public static NzbDrone.Core.Tv.Game ToModel(this SeriesResource resource)
     {
-        return new NzbDrone.Core.Tv.Series
+        return new NzbDrone.Core.Tv.Game
         {
             Id = resource.Id,
             Title = resource.Title,
@@ -164,7 +164,7 @@ public static class SeriesResourceMapper
         };
     }
 
-    public static NzbDrone.Core.Tv.Series ToModel(this SeriesResource resource, NzbDrone.Core.Tv.Series series)
+    public static NzbDrone.Core.Tv.Game ToModel(this SeriesResource resource, NzbDrone.Core.Tv.Game series)
     {
         var updatedSeries = resource.ToModel();
 
@@ -173,13 +173,13 @@ public static class SeriesResourceMapper
         return series;
     }
 
-    public static List<SeriesResource> ToResource(this IEnumerable<NzbDrone.Core.Tv.Series> series,
+    public static List<SeriesResource> ToResource(this IEnumerable<NzbDrone.Core.Tv.Game> series,
         bool includeSeasonImages = false)
     {
         return series.Select(s => ToResource(s, includeSeasonImages)).ToList();
     }
 
-    public static List<NzbDrone.Core.Tv.Series> ToModel(this IEnumerable<SeriesResource> resources)
+    public static List<NzbDrone.Core.Tv.Game> ToModel(this IEnumerable<SeriesResource> resources)
     {
         return resources.Select(ToModel).ToList();
     }

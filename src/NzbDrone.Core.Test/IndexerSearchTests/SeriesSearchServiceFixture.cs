@@ -18,12 +18,12 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
     [TestFixture]
     public class SeriesSearchServiceFixture : CoreTest<SeriesSearchService>
     {
-        private Series _series;
+        private Game _series;
 
         [SetUp]
         public void Setup()
         {
-            _series = new Series
+            _series = new Game
                       {
                           Id = 1,
                           Title = "Title",
@@ -31,7 +31,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                           QualityProfile = new LazyLoaded<QualityProfile>(Builder<QualityProfile>.CreateNew().With(q => q.UpgradeAllowed = true).Build())
                       };
 
-            Mocker.GetMock<ISeriesService>()
+            Mocker.GetMock<IGameService>()
                   .Setup(s => s.GetSeries(It.IsAny<int>()))
                   .Returns(_series);
 

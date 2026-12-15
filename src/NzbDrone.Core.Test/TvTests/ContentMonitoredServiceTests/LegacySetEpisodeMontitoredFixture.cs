@@ -13,7 +13,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
     [TestFixture]
     public class LegacySetEpisodeMontitoredFixture : CoreTest<ContentMonitoredService>
     {
-        private Series _series;
+        private Game _series;
         private List<Content> _episodes;
 
         [SetUp]
@@ -21,7 +21,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
         {
             var seasons = 4;
 
-            _series = Builder<Series>.CreateNew()
+            _series = Builder<Game>.CreateNew()
                                      .With(s => s.Seasons = Builder<Port>.CreateListOfSize(seasons)
                                                                            .All()
                                                                            .With(n => n.Monitored = true)
@@ -74,8 +74,8 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
         {
             Subject.SetEpisodeMonitoredStatus(_series, null);
 
-            Mocker.GetMock<ISeriesService>()
-                  .Verify(v => v.UpdateSeries(It.IsAny<Series>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Once());
+            Mocker.GetMock<IGameService>()
+                  .Verify(v => v.UpdateSeries(It.IsAny<Game>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Once());
 
             Mocker.GetMock<IContentService>()
                   .Verify(v => v.UpdateEpisodes(It.IsAny<List<Content>>()), Times.Never());
@@ -201,7 +201,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
         [Test]
         public void should_should_not_monitor_episodes_if_season_is_not_monitored()
         {
-            _series = Builder<Series>.CreateNew()
+            _series = Builder<Game>.CreateNew()
                                      .With(s => s.Seasons = Builder<Port>.CreateListOfSize(2)
                                                                            .TheFirst(1)
                                                                            .With(n => n.Monitored = true)
@@ -252,14 +252,14 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
 
         private void VerifySeasonMonitored(Func<Port, bool> predicate)
         {
-            Mocker.GetMock<ISeriesService>()
-                  .Verify(v => v.UpdateSeries(It.Is<Series>(s => s.Seasons.Where(predicate).All(n => n.Monitored)), It.IsAny<bool>(), It.IsAny<bool>()));
+            Mocker.GetMock<IGameService>()
+                  .Verify(v => v.UpdateSeries(It.Is<Game>(s => s.Seasons.Where(predicate).All(n => n.Monitored)), It.IsAny<bool>(), It.IsAny<bool>()));
         }
 
         private void VerifySeasonNotMonitored(Func<Port, bool> predicate)
         {
-            Mocker.GetMock<ISeriesService>()
-                  .Verify(v => v.UpdateSeries(It.Is<Series>(s => s.Seasons.Where(predicate).All(n => !n.Monitored)), It.IsAny<bool>(), It.IsAny<bool>()));
+            Mocker.GetMock<IGameService>()
+                  .Verify(v => v.UpdateSeries(It.Is<Game>(s => s.Seasons.Where(predicate).All(n => !n.Monitored)), It.IsAny<bool>(), It.IsAny<bool>()));
         }
     }
 }

@@ -36,7 +36,7 @@ namespace NzbDrone.Core.History
                                   IHandle<DownloadFailedEvent>,
                                   IHandle<EpisodeFileDeletedEvent>,
                                   IHandle<EpisodeFileRenamedEvent>,
-                                  IHandle<SeriesDeletedEvent>,
+                                  IHandle<GameDeletedEvent>,
                                   IHandle<DownloadIgnoredEvent>
     {
         private readonly IHistoryRepository _historyRepository;
@@ -365,7 +365,7 @@ namespace NzbDrone.Core.History
             _historyRepository.InsertMany(historyToAdd);
         }
 
-        public void Handle(SeriesDeletedEvent message)
+        public void Handle(GameDeletedEvent message)
         {
             _historyRepository.DeleteForSeries(message.Series.Select(m => m.Id).ToList());
         }

@@ -13,7 +13,7 @@ namespace NzbDrone.Core.Tv
 {
     public interface IContentRefreshedService
     {
-        void Search(Series series);
+        void Search(Game series);
     }
 
     public class ContentRefreshedService : IContentRefreshedService, IHandle<ContentInfoRefreshedEvent>
@@ -34,7 +34,7 @@ namespace NzbDrone.Core.Tv
             _searchCache = cacheManager.GetCache<List<int>>(GetType());
         }
 
-        public void Search(Series series)
+        public void Search(Game series)
         {
             var previouslyAired = _searchCache.Find(series.Id.ToString());
 

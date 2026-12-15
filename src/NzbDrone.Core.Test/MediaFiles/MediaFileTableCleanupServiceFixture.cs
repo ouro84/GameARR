@@ -16,7 +16,7 @@ namespace NzbDrone.Core.Test.MediaFiles
     {
         private const string DELETED_PATH = "ANY FILE WITH THIS PATH IS CONSIDERED DELETED!";
         private List<Content> _episodes;
-        private Series _series;
+        private Game _series;
 
         [SetUp]
         public void SetUp()
@@ -25,7 +25,7 @@ namespace NzbDrone.Core.Test.MediaFiles
                   .Build()
                   .ToList();
 
-            _series = Builder<Series>.CreateNew()
+            _series = Builder<Game>.CreateNew()
                                      .With(s => s.Path = @"C:\Test\TV\Series".AsOsAgnostic())
                                      .Build();
 

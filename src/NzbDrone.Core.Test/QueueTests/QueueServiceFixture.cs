@@ -28,7 +28,7 @@ namespace NzbDrone.Core.Test.QueueTests
                                         .With(v => v.DownloadClientInfo = downloadClientInfo)
                                         .Build();
 
-            var series = Builder<Series>.CreateNew()
+            var series = Builder<Game>.CreateNew()
                                         .Build();
 
             var episodes = Builder<Content>.CreateListOfSize(3)

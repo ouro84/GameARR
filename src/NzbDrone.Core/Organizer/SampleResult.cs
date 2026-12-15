@@ -7,7 +7,7 @@ namespace NzbDrone.Core.Organizer
     public class SampleResult
     {
         public string FileName { get; set; }
-        public Series Series { get; set; }
+        public Game Series { get; set; }
         public List<Content> Episodes { get; set; }
         public EpisodeFile EpisodeFile { get; set; }
     }

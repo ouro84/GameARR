@@ -48,7 +48,7 @@ namespace NzbDrone.Core.Test.Download
                 .Build();
 
             _parseResult = Builder<RemoteEpisode>.CreateNew()
-                   .With(c => c.Series = Builder<Series>.CreateNew().Build())
+                   .With(c => c.Series = Builder<Game>.CreateNew().Build())
                    .With(c => c.Release = releaseInfo)
                    .With(c => c.Episodes = episodes)
                    .Build();

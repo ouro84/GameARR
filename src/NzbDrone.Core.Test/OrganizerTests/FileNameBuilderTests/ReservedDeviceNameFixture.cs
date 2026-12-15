@@ -16,7 +16,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
     public class ReservedDeviceNameFixture : CoreTest<FileNameBuilder>
     {
-        private Series _series;
+        private Game _series;
         private Content _episode1;
         private EpisodeFile _episodeFile;
         private NamingConfig _namingConfig;
@@ -24,7 +24,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Series>
+            _series = Builder<Game>
                     .CreateNew()
                     .With(s => s.Title = "South Park")
                     .Build();

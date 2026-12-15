@@ -24,7 +24,7 @@ namespace NzbDrone.Api.Test.v5.Episodes
                 SeriesId = 1,
                 EpisodeFileId = 2,
                 EpisodeFile = new LazyLoaded<EpisodeFile>(null),
-                Series = new Series { Id = 1 }
+                Series = new Game { Id = 1 }
             };
         }
 

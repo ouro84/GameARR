@@ -12,12 +12,12 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
     [TestFixture]
     public class SetEpisodeMonitoredBySeriesFixture : DbTest<ContentRepository, Content>
     {
-        private Series _series;
+        private Game _series;
 
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Series>.CreateNew()
+            _series = Builder<Game>.CreateNew()
                                      .With(s => s.Id = 0)
                                      .With(s => s.Runtime = 30)
                                      .With(s => s.Monitored = true)

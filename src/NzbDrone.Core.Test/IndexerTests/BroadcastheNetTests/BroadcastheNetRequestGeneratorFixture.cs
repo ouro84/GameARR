@@ -12,7 +12,7 @@ namespace NzbDrone.Core.Test.IndexerTests.BroadcastheNetTests
 {
     public class BroadcastheNetRequestGeneratorFixture : CoreTest<BroadcastheNetRequestGenerator>
     {
-        private Series _series;
+        private Game _series;
 
         [SetUp]
         public void SetUp()
@@ -25,7 +25,7 @@ namespace NzbDrone.Core.Test.IndexerTests.BroadcastheNetTests
 
             Subject.PageSize = 100;
 
-            _series = new Series { TvdbId = 433335 };
+            _series = new Game { TvdbId = 433335 };
         }
 
         private SingleEpisodeSearchCriteria SingleEpisode(int seasonNumber, params int[] episodeNumbers)

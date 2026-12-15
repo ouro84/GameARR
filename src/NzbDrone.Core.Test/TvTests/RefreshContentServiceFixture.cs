@@ -20,7 +20,7 @@ namespace NzbDrone.Core.Test.TvTests
         private List<Content> _insertedEpisodes;
         private List<Content> _updatedEpisodes;
         private List<Content> _deletedEpisodes;
-        private Tuple<Series, List<Content>> _gameOfThrones;
+        private Tuple<Game, List<Content>> _gameOfThrones;
 
         [OneTimeSetUp]
         public void TestFixture()
@@ -38,16 +38,16 @@ namespace NzbDrone.Core.Test.TvTests
             return _gameOfThrones.Item2.JsonClone();
         }
 
-        private Series GetSeries()
+        private Game GetSeries()
         {
             var series = _gameOfThrones.Item1.JsonClone();
 
             return series;
         }
 
-        private Series GetAnimeSeries()
+        private Game GetAnimeSeries()
         {
-            var series = Builder<Series>.CreateNew().Build();
+            var series = Builder<Game>.CreateNew().Build();
             series.SeriesType = SeriesTypes.Anime;
 
             return series;

@@ -6,12 +6,12 @@ namespace NzbDrone.Core.Tv.Events
 {
     public class ContentInfoRefreshedEvent : IEvent
     {
-        public Series Series { get; set; }
+        public Game Series { get; set; }
         public ReadOnlyCollection<Content> Added { get; private set; }
         public ReadOnlyCollection<Content> Updated { get; private set; }
         public ReadOnlyCollection<Content> Removed { get; private set; }
 
-        public ContentInfoRefreshedEvent(Series series, IList<Content> added, IList<Content> updated, IList<Content> removed)
+        public ContentInfoRefreshedEvent(Game series, IList<Content> added, IList<Content> updated, IList<Content> removed)
         {
             Series = series;
             Added = new ReadOnlyCollection<Content>(added);

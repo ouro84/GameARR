@@ -47,7 +47,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             var singleEpisodeList = new List<Content> { new Content { EpisodeFile = _firstFile, EpisodeFileId = 1 }, new Content { EpisodeFile = null } };
             var doubleEpisodeList = new List<Content> { new Content { EpisodeFile = _firstFile, EpisodeFileId = 1 }, new Content { EpisodeFile = _secondFile, EpisodeFileId = 1 }, new Content { EpisodeFile = null } };
 
-            var fakeSeries = Builder<Series>.CreateNew()
+            var fakeSeries = Builder<Game>.CreateNew()
                 .With(c => c.QualityProfile = new QualityProfile
                 {
                     UpgradeAllowed = true,

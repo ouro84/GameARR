@@ -18,7 +18,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
     [TestFixture]
     public class AlreadyImportedSpecificationFixture : CoreTest<AlreadyImportedSpecification>
     {
-        private Series _series;
+        private Game _series;
         private Content _episode;
         private LocalEpisode _localEpisode;
         private DownloadClientItem _downloadClientItem;
@@ -26,7 +26,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Series>.CreateNew()
+            _series = Builder<Game>.CreateNew()
                                      .With(s => s.SeriesType = SeriesTypes.Standard)
                                      .With(s => s.Path = @"C:\Test\TV\30 Rock".AsOsAgnostic())
                                      .Build();

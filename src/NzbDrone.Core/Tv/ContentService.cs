@@ -42,7 +42,7 @@ namespace NzbDrone.Core.Tv
     public class ContentService : IContentService,
                                   IHandle<EpisodeFileDeletedEvent>,
                                   IHandle<EpisodeFileAddedEvent>,
-                                  IHandleAsync<SeriesDeletedEvent>,
+                                  IHandleAsync<GameDeletedEvent>,
                                   IHandleAsync<SeriesScannedEvent>
     {
         private readonly IContentRepository _episodeRepository;
@@ -165,7 +165,7 @@ namespace NzbDrone.Core.Tv
 
             _logger.Debug("Monitored flag for Episode:{0} was set to {1}", episodeId, monitored);
 
-            _eventAggregator.PublishEvent(new SeriesEpisodesMonitoredChangedEvent([episode.SeriesId]));
+            _eventAggregator.PublishEvent(new GameContentsMonitoredChangedEvent([episode.SeriesId]));
         }
 
         public void SetMonitored(IEnumerable<int> ids, bool monitored)
@@ -176,7 +176,7 @@ namespace NzbDrone.Core.Tv
 
             var seriesIds = _episodeRepository.Get(episodeIds).Select(e => e.SeriesId).Distinct().ToList();
 
-            _eventAggregator.PublishEvent(new SeriesEpisodesMonitoredChangedEvent(seriesIds));
+            _eventAggregator.PublishEvent(new GameContentsMonitoredChangedEvent(seriesIds));
         }
 
         public void SetEpisodeMonitoredBySeason(int seriesId, int seasonNumber, bool monitored)
@@ -303,7 +303,7 @@ namespace NzbDrone.Core.Tv
             }
         }
 
-        public void HandleAsync(SeriesDeletedEvent message)
+        public void HandleAsync(GameDeletedEvent message)
         {
             var episodes = _episodeRepository.GetEpisodesBySeriesIds(message.Series.Select(s => s.Id).ToList());
             _episodeRepository.DeleteMany(episodes);

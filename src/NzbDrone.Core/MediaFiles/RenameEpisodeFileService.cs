@@ -26,7 +26,7 @@ namespace NzbDrone.Core.MediaFiles
                                             IExecute<RenameFilesCommand>,
                                             IExecute<RenameSeriesCommand>
     {
-        private readonly ISeriesService _seriesService;
+        private readonly IGameService _seriesService;
         private readonly IMediaFileService _mediaFileService;
         private readonly IMoveEpisodeFiles _episodeFileMover;
         private readonly IEventAggregator _eventAggregator;
@@ -35,7 +35,7 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IDiskProvider _diskProvider;
         private readonly Logger _logger;
 
-        public RenameEpisodeFileService(ISeriesService seriesService,
+        public RenameEpisodeFileService(IGameService seriesService,
                                         IMediaFileService mediaFileService,
                                         IMoveEpisodeFiles episodeFileMover,
                                         IEventAggregator eventAggregator,
@@ -95,7 +95,7 @@ namespace NzbDrone.Core.MediaFiles
                 .ToList();
         }
 
-        private IEnumerable<RenameEpisodeFilePreview> GetPreviews(Series series, List<Content> episodes, List<EpisodeFile> files)
+        private IEnumerable<RenameEpisodeFilePreview> GetPreviews(Game series, List<Content> episodes, List<EpisodeFile> files)
         {
             foreach (var f in files)
             {
@@ -127,7 +127,7 @@ namespace NzbDrone.Core.MediaFiles
             }
         }
 
-        private List<RenamedEpisodeFile> RenameFiles(List<EpisodeFile> episodeFiles, Series series)
+        private List<RenamedEpisodeFile> RenameFiles(List<EpisodeFile> episodeFiles, Game series)
         {
             var renamed = new List<RenamedEpisodeFile>();
 

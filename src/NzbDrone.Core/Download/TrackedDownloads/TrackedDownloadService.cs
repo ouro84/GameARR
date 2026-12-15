@@ -30,14 +30,14 @@ namespace NzbDrone.Core.Download.TrackedDownloads
     public class TrackedDownloadService : ITrackedDownloadService,
                                           IHandle<EpisodeGrabbedEvent>,
                                           IHandle<ContentInfoRefreshedEvent>,
-                                          IHandle<SeriesAddedEvent>,
-                                          IHandle<SeriesEditedEvent>,
-                                          IHandle<SeriesBulkEditedEvent>,
-                                          IHandle<SeriesDeletedEvent>
+                                          IHandle<GameAddedEvent>,
+                                          IHandle<GameEditedEvent>,
+                                          IHandle<GameBulkEditedEvent>,
+                                          IHandle<GameDeletedEvent>
     {
         private readonly IParsingService _parsingService;
         private readonly IHistoryService _historyService;
-        private readonly ISeriesService _seriesService;
+        private readonly IGameService _seriesService;
         private readonly IDownloadHistoryService _downloadHistoryService;
         private readonly IRemoteEpisodeAggregationService _aggregationService;
         private readonly ICustomFormatCalculationService _formatCalculator;
@@ -48,7 +48,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
 
         public TrackedDownloadService(IParsingService parsingService,
                                       IHistoryService historyService,
-                                      ISeriesService seriesService,
+                                      IGameService seriesService,
                                       IDownloadHistoryService downloadHistoryService,
                                       IRemoteEpisodeAggregationService aggregationService,
                                       ICustomFormatCalculationService formatCalculator,
@@ -326,7 +326,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
             }
         }
 
-        public void Handle(SeriesAddedEvent message)
+        public void Handle(GameAddedEvent message)
         {
             var cachedItems = _cache.Values
                 .Where(t =>
@@ -343,7 +343,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
             }
         }
 
-        public void Handle(SeriesEditedEvent message)
+        public void Handle(GameEditedEvent message)
         {
             var cachedItems = _cache.Values
                 .Where(t =>
@@ -359,7 +359,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
             }
         }
 
-        public void Handle(SeriesBulkEditedEvent message)
+        public void Handle(GameBulkEditedEvent message)
         {
             var seriesIds = message.Series.Select(s => s.Id).ToHashSet();
 
@@ -377,7 +377,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
             }
         }
 
-        public void Handle(SeriesDeletedEvent message)
+        public void Handle(GameDeletedEvent message)
         {
             var seriesIds = message.Series.Select(s => s.Id).ToHashSet();
 
@@ -396,7 +396,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
             }
         }
 
-        private static bool SharesTitle(RemoteEpisode remoteEpisode, Series series)
+        private static bool SharesTitle(RemoteEpisode remoteEpisode, Game series)
         {
             var cleanTitle = remoteEpisode.ParsedEpisodeInfo?.SeriesTitle?.CleanSeriesTitle();
 

@@ -11,13 +11,13 @@ namespace NzbDrone.Core.IndexerSearch
 {
     public class SeriesSearchService : IExecute<SeriesSearchCommand>
     {
-        private readonly ISeriesService _seriesService;
+        private readonly IGameService _seriesService;
         private readonly IContentService _episodeService;
         private readonly ISearchForReleases _releaseSearchService;
         private readonly IProcessDownloadDecisions _processDownloadDecisions;
         private readonly Logger _logger;
 
-        public SeriesSearchService(ISeriesService seriesService,
+        public SeriesSearchService(IGameService seriesService,
                                    IContentService episodeService,
                                    ISearchForReleases releaseSearchService,
                                    IProcessDownloadDecisions processDownloadDecisions,

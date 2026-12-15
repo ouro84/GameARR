@@ -17,8 +17,8 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
     [TestFixture]
     public class EpisodesWhereCutoffUnmetFixture : DbTest<ContentRepository, Content>
     {
-        private Series _monitoredSeries;
-        private Series _unmonitoredSeries;
+        private Game _monitoredSeries;
+        private Game _unmonitoredSeries;
         private PagingSpec<Content> _pagingSpec;
         private List<QualitiesBelowCutoff> _qualitiesBelowCutoff;
         private List<Content> _unairedEpisodes;
@@ -38,7 +38,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
                 }
             };
 
-            _monitoredSeries = Builder<Series>.CreateNew()
+            _monitoredSeries = Builder<Game>.CreateNew()
                                               .With(s => s.TvRageId = RandomNumber)
                                               .With(s => s.Runtime = 30)
                                               .With(s => s.Monitored = true)
@@ -47,7 +47,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
                                               .With(s => s.Tags = new HashSet<int> { 10, 20 })
                                               .BuildNew();
 
-            _unmonitoredSeries = Builder<Series>.CreateNew()
+            _unmonitoredSeries = Builder<Game>.CreateNew()
                                                 .With(s => s.TvdbId = RandomNumber)
                                                 .With(s => s.Runtime = 30)
                                                 .With(s => s.Monitored = false)

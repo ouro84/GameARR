@@ -13,7 +13,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
         [SetUp]
         public void Setup()
         {
-            var series = Builder<Series>.CreateNew()
+            var series = Builder<Game>.CreateNew()
                                         .With(s => s.Id = 0)
                                         .With(s => s.Runtime = 30)
                                         .With(s => s.Monitored = true)

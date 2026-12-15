@@ -16,7 +16,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
     public class MultiEpisodeTitleFixture : CoreTest<FileNameBuilder>
     {
-        private Series _series;
+        private Game _series;
         private Content _episode1;
         private Content _episode2;
         private EpisodeFile _episodeFile;
@@ -25,7 +25,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Series>
+            _series = Builder<Game>
                     .CreateNew()
                     .With(s => s.Title = "South Park")
                     .Build();

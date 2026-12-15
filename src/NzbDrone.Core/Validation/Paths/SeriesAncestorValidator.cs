@@ -7,9 +7,9 @@ namespace NzbDrone.Core.Validation.Paths
 {
     public class SeriesAncestorValidator : PropertyValidator
     {
-        private readonly ISeriesService _seriesService;
+        private readonly IGameService _seriesService;
 
-        public SeriesAncestorValidator(ISeriesService seriesService)
+        public SeriesAncestorValidator(IGameService seriesService)
         {
             _seriesService = seriesService;
         }

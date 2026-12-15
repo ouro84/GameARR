@@ -19,7 +19,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
         private RemoteEpisode _parseResultMulti;
         private RemoteEpisode _parseResultSingle;
-        private Series _fakeSeries;
+        private Game _fakeSeries;
         private Content _firstEpisode;
         private Content _secondEpisode;
 
@@ -28,7 +28,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             _monitoredEpisodeSpecification = Mocker.Resolve<MonitoredEpisodeSpecification>();
 
-            _fakeSeries = Builder<Series>.CreateNew()
+            _fakeSeries = Builder<Game>.CreateNew()
                 .With(c => c.Monitored = true)
                 .Build();
 

@@ -25,7 +25,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
         [SetUp]
         public void Setup()
         {
-            var series = Builder<Series>.CreateNew()
+            var series = Builder<Game>.CreateNew()
                                         .With(e => e.QualityProfile = new QualityProfile { Items = Qualities.QualityFixture.GetDefaultQualities() })
                                         .With(s => s.Path = @"C:\Test\TV\Series Title".AsOsAgnostic())
                                         .Build();

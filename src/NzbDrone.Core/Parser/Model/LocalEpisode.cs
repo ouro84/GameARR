@@ -20,7 +20,7 @@ namespace NzbDrone.Core.Parser.Model
         public ParsedEpisodeInfo DownloadClientEpisodeInfo { get; set; }
         public DownloadClientItem DownloadItem { get; set; }
         public ParsedEpisodeInfo FolderEpisodeInfo { get; set; }
-        public Series Series { get; set; }
+        public Game Series { get; set; }
         public List<Content> Episodes { get; set; } = [];
         public List<DeletedEpisodeFile> OldFiles { get; set; }
         public QualityModel Quality { get; set; }

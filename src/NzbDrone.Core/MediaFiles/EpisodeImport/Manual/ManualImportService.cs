@@ -33,7 +33,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Manual
         private readonly IParsingService _parsingService;
         private readonly IDiskScanService _diskScanService;
         private readonly IMakeImportDecision _importDecisionMaker;
-        private readonly ISeriesService _seriesService;
+        private readonly IGameService _seriesService;
         private readonly IContentService _episodeService;
         private readonly IImportApprovedEpisodes _importApprovedEpisodes;
         private readonly IAggregationService _aggregationService;
@@ -49,7 +49,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Manual
                                    IParsingService parsingService,
                                    IDiskScanService diskScanService,
                                    IMakeImportDecision importDecisionMaker,
-                                   ISeriesService seriesService,
+                                   IGameService seriesService,
                                    IContentService episodeService,
                                    IAggregationService aggregationService,
                                    IImportApprovedEpisodes importApprovedEpisodes,
@@ -239,7 +239,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Manual
         private List<ManualImportItem> ProcessFolder(string rootFolder, string baseFolder, string downloadId, int? seriesId, bool filterExistingFiles)
         {
             DownloadClientItem downloadClientItem = null;
-            Series series = null;
+            Game series = null;
 
             var directoryInfo = new DirectoryInfo(baseFolder);
 
@@ -294,14 +294,14 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Manual
             return decisions.Select(decision => MapItem(decision, rootFolder, downloadId, directoryInfo.Name)).ToList();
         }
 
-        private ManualImportItem ProcessFile(string rootFolder, string baseFolder, string file, string downloadId, Series series = null)
+        private ManualImportItem ProcessFile(string rootFolder, string baseFolder, string file, string downloadId, Game series = null)
         {
             try
             {
                 var trackedDownload = GetTrackedDownload(downloadId);
                 var relativeFile = baseFolder.GetRelativePath(file);
 
-                var candidateMatches = new List<List<Series>>();
+                var candidateMatches = new List<List<Game>>();
 
                 if (series == null)
                 {
@@ -410,7 +410,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Manual
             return items;
         }
 
-        private bool SceneSource(Series series, string folder)
+        private bool SceneSource(Game series, string folder)
         {
             return !(series.Path.PathEquals(folder) || series.Path.IsParentPath(folder));
         }
@@ -478,7 +478,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Manual
             return item;
         }
 
-        private ManualImportItem MapItem(EpisodeFile episodeFile, Series series, string folderName, List<Content> episodes)
+        private ManualImportItem MapItem(EpisodeFile episodeFile, Game series, string folderName, List<Content> episodes)
         {
             var item = new ManualImportItem();
 

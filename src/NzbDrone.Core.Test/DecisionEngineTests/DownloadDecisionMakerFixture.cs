@@ -58,7 +58,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _reports = new List<ReleaseInfo> { new ReleaseInfo { Title = "The.Office.S03E115.DVDRip.XviD-OSiTV" } };
             _remoteEpisode = new RemoteEpisode
             {
-                Series = new Series(),
+                Series = new Game(),
                 Episodes = new List<Content> { new Content() }
             };
 
@@ -246,7 +246,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_only_include_reports_for_requested_episodes()
         {
-            var series = Builder<Series>.CreateNew().Build();
+            var series = Builder<Game>.CreateNew().Build();
 
             var episodes = Builder<Content>.CreateListOfSize(2)
                 .All()
@@ -359,7 +359,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             GivenSpecifications(_pass1, _pass2, _pass3);
 
             _remoteEpisode.Series = null;
-            _remoteEpisode.AmbiguousSeries = new List<Series> { new Series { Title = "Series A" }, new Series { Title = "Series B" } };
+            _remoteEpisode.AmbiguousSeries = new List<Game> { new Game { Title = "Series A" }, new Game { Title = "Series B" } };
 
             var result = Subject.GetRssDecision(_reports);
 

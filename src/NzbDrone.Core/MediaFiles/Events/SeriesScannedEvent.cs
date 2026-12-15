@@ -5,9 +5,9 @@ namespace NzbDrone.Core.MediaFiles.Events
 {
     public class SeriesScannedEvent : IEvent
     {
-        public Series Series { get; private set; }
+        public Game Series { get; private set; }
 
-        public SeriesScannedEvent(Series series)
+        public SeriesScannedEvent(Game series)
         {
             Series = series;
         }

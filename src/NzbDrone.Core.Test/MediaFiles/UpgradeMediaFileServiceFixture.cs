@@ -24,7 +24,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         public void Setup()
         {
             _localEpisode = new LocalEpisode();
-            _localEpisode.Series = new Series
+            _localEpisode.Series = new Game
                                    {
                                        Path = @"C:\Test\TV\Series".AsOsAgnostic()
                                    };

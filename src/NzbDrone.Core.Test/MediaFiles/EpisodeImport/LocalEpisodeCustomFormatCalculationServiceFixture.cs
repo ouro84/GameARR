@@ -24,7 +24,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
         private const int EnglishCustomFormatScore = 10;
         private const int SpanishCustomFormatScore = 2;
         private LocalEpisode _localEpisode;
-        private Series _series;
+        private Game _series;
         private QualityModel _quality;
         private CustomFormat _englishCustomFormat;
         private CustomFormat _spanishCustomFormat;
@@ -34,7 +34,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
         {
             _englishCustomFormat = new CustomFormat("HasEnglish") { Id = 1 };
             _spanishCustomFormat = new CustomFormat("HasSpanish") { Id = 2 };
-            _series = Builder<Series>.CreateNew()
+            _series = Builder<Game>.CreateNew()
                                      .With(e => e.Path = @"C:\Test\Series".AsOsAgnostic())
                                      .With(e => e.QualityProfile = new QualityProfile
                                      {
@@ -72,7 +72,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
             var renamedFileName = @"C:\Test\Unsorted\The.Office.S03E115.DVDRip.English.XviD-OSiTV.avi";
 
             Mocker.GetMock<IBuildFileNames>()
-                .Setup(s => s.BuildFileName(It.IsAny<List<Content>>(), It.IsAny<Series>(), It.IsAny<EpisodeFile>(), "", null, null))
+                .Setup(s => s.BuildFileName(It.IsAny<List<Content>>(), It.IsAny<Game>(), It.IsAny<EpisodeFile>(), "", null, null))
                 .Returns(renamedFileName);
 
             Subject.ParseEpisodeCustomFormats(_localEpisode).Should().BeEquivalentTo([_englishCustomFormat]);
@@ -84,7 +84,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
             var renamedFileName = @"C:\Test\Unsorted\The.Office.S03E115.DVDRip.English.XviD-OSiTV.avi";
 
             Mocker.GetMock<IBuildFileNames>()
-                .Setup(s => s.BuildFileName(It.IsAny<List<Content>>(), It.IsAny<Series>(), It.IsAny<EpisodeFile>(), "", null, null))
+                .Setup(s => s.BuildFileName(It.IsAny<List<Content>>(), It.IsAny<Game>(), It.IsAny<EpisodeFile>(), "", null, null))
                 .Returns(renamedFileName);
 
             Subject.UpdateEpisodeCustomFormats(_localEpisode);

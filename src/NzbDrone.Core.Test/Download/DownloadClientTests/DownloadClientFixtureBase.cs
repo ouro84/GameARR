@@ -59,7 +59,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests
 
             remoteEpisode.Episodes = new List<Content>();
 
-            remoteEpisode.Series = new Series();
+            remoteEpisode.Series = new Game();
 
             return remoteEpisode;
         }

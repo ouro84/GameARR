@@ -42,7 +42,7 @@ namespace NzbDrone.Core.Test.HistoryTests
         [Test]
         public void should_use_file_name_for_source_title_if_scene_name_is_null()
         {
-            var series = Builder<Series>.CreateNew().Build();
+            var series = Builder<Game>.CreateNew().Build();
             var episodes = Builder<Content>.CreateListOfSize(1).Build().ToList();
             var episodeFile = Builder<EpisodeFile>.CreateNew()
                                                   .With(f => f.SceneName = null)

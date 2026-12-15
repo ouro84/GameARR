@@ -19,7 +19,7 @@ namespace Sonarr.Api.V5.Calendar
 
         public CalendarController(IBroadcastSignalRMessage signalR,
                             IContentService episodeService,
-                            ISeriesService seriesService,
+                            IGameService seriesService,
                             IUpgradableSpecification qualityUpgradableSpecification,
                             ITagService tagService,
                             ICustomFormatCalculationService formatCalculator)

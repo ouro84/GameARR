@@ -17,7 +17,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
     [TestFixture]
     public class GetEpisodesFixture : TestBase<ParsingService>
     {
-        private Series _series;
+        private Game _series;
         private List<Content> _episodes;
         private ParsedEpisodeInfo _parsedEpisodeInfo;
         private SingleEpisodeSearchCriteria _singleEpisodeSearchCriteria;
@@ -25,7 +25,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Series>.CreateNew()
+            _series = Builder<Game>.CreateNew()
                 .With(s => s.Title = "30 Stone")
                 .With(s => s.CleanTitle = "stone")
                 .With(s => s.SeasonType = SeasonType.Official)
@@ -54,9 +54,9 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
                 Episodes = _episodes
             };
 
-            Mocker.GetMock<ISeriesService>()
+            Mocker.GetMock<IGameService>()
                   .Setup(s => s.FindAllByTitle(It.IsAny<string>()))
-                  .Returns(new List<Series> { _series });
+                  .Returns(new List<Game> { _series });
 
             Mocker.GetMock<IContentService>()
                   .Setup(s => s.GetEpisodeBySeries(It.IsAny<int>()))

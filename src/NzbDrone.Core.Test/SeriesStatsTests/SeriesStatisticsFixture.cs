@@ -15,16 +15,16 @@ using NzbDrone.Core.Tv;
 namespace NzbDrone.Core.Test.SeriesStatsTests
 {
     [TestFixture]
-    public class SeriesStatisticsFixture : DbTest<SeriesStatisticsRepository, Series>
+    public class SeriesStatisticsFixture : DbTest<SeriesStatisticsRepository, Game>
     {
-        private Series _series;
+        private Game _series;
         private Content _episode;
         private EpisodeFile _episodeFile;
 
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Series>.CreateNew()
+            _series = Builder<Game>.CreateNew()
                                         .With(s => s.Runtime = 30)
                                         .BuildNew();
 

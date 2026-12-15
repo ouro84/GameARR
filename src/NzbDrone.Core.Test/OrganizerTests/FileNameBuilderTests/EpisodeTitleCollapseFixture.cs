@@ -15,7 +15,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
     [TestFixture]
     public class EpisodeTitleCollapseFixture : CoreTest<FileNameBuilder>
     {
-        private Series _series;
+        private Game _series;
         private Content _episode1;
         private Content _episode2;
         private Content _episode3;
@@ -25,7 +25,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Series>
+            _series = Builder<Game>
                     .CreateNew()
                     .With(s => s.Title = "South Park")
                     .Build();

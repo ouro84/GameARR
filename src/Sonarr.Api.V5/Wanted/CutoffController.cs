@@ -19,7 +19,7 @@ public class CutoffController : EpisodeControllerWithSignalR
 
     public CutoffController(IContentCutoffService episodeCutoffService,
                         IContentService episodeService,
-                        ISeriesService seriesService,
+                        IGameService seriesService,
                         IUpgradableSpecification upgradableSpecification,
                         ICustomFormatCalculationService formatCalculator,
                         IBroadcastSignalRMessage signalRBroadcaster)

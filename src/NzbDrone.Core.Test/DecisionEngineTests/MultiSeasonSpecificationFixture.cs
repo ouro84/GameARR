@@ -20,7 +20,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [SetUp]
         public void Setup()
         {
-            var series = Builder<Series>.CreateNew().With(s => s.Id = 1234).Build();
+            var series = Builder<Game>.CreateNew().With(s => s.Id = 1234).Build();
             _remoteEpisode = new RemoteEpisode
             {
                 ParsedEpisodeInfo = new ParsedEpisodeInfo

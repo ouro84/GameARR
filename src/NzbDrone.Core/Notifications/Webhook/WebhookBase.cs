@@ -144,7 +144,7 @@ namespace NzbDrone.Core.Notifications.Webhook
             };
         }
 
-        protected WebhookRenamePayload BuildOnRenamePayload(Series series, List<RenamedEpisodeFile> renamedFiles)
+        protected WebhookRenamePayload BuildOnRenamePayload(Game series, List<RenamedEpisodeFile> renamedFiles)
         {
             return new WebhookRenamePayload
             {
@@ -245,7 +245,7 @@ namespace NzbDrone.Core.Notifications.Webhook
             };
         }
 
-        private WebhookSeries GetSeries(Series series)
+        private WebhookSeries GetSeries(Game series)
         {
             if (series == null)
             {
@@ -257,7 +257,7 @@ namespace NzbDrone.Core.Notifications.Webhook
             return new WebhookSeries(series, GetTagLabels(series));
         }
 
-        private List<string> GetTagLabels(Series series)
+        private List<string> GetTagLabels(Game series)
         {
             if (series == null)
             {

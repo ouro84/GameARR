@@ -29,7 +29,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
     {
         private const string Title = "Friends.S01-S03.1080p.BluRay.x264-GRP";
 
-        private Series _series;
+        private Game _series;
         private List<Content> _episodes;
         private string _root;
         private List<string> _files;
@@ -38,7 +38,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
         [SetUp]
         public void Setup()
         {
-            _series = new Series
+            _series = new Game
             {
                 Id = 1,
                 Title = "Friends",
@@ -88,9 +88,9 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
                   .Setup(s => s.GetEpisodeBySeries(1))
                   .Returns(() => _episodes);
 
-            Mocker.GetMock<ISeriesService>()
+            Mocker.GetMock<IGameService>()
                   .Setup(s => s.FindAllByTitle(It.IsAny<string>()))
-                  .Returns(new List<Series> { _series });
+                  .Returns(new List<Game> { _series });
 
             Mocker.GetMock<IHistoryService>()
                   .Setup(s => s.FindByDownloadId(It.IsAny<string>()))
@@ -101,8 +101,8 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
                   .Returns(new List<EpisodeHistory>());
 
             Mocker.GetMock<IMediaFileService>()
-                  .Setup(s => s.FilterExistingFiles(It.IsAny<List<string>>(), It.IsAny<Series>()))
-                  .Returns<List<string>, Series>((f, _) => f);
+                  .Setup(s => s.FilterExistingFiles(It.IsAny<List<string>>(), It.IsAny<Game>()))
+                  .Returns<List<string>, Game>((f, _) => f);
 
             Mocker.GetMock<IMediaFileService>()
                   .Setup(s => s.Add(It.IsAny<EpisodeFile>()))
@@ -113,7 +113,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
                   .Returns(new EpisodeFileMoveResult());
 
             Mocker.GetMock<IDetectSample>()
-                  .Setup(s => s.IsSample(It.IsAny<Series>(), It.IsAny<string>(), It.IsAny<bool>()))
+                  .Setup(s => s.IsSample(It.IsAny<Game>(), It.IsAny<string>(), It.IsAny<bool>()))
                   .Returns(DetectSampleResult.NotSample);
 
             Mocker.GetMock<IDiskProvider>()

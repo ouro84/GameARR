@@ -21,11 +21,11 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
     [TestFixture]
     public class PendingSpecificationFixture : CoreTest<PendingSpecification>
     {
-        private Series _series;
+        private Game _series;
         private Content _episode;
         private RemoteEpisode _remoteEpisode;
 
-        private Series _otherSeries;
+        private Game _otherSeries;
         private Content _otherEpisode;
 
         private ReleaseInfo _releaseInfo;
@@ -36,7 +36,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         {
             CustomFormatsTestHelpers.GivenCustomFormats();
 
-            _series = Builder<Series>.CreateNew()
+            _series = Builder<Game>.CreateNew()
                                      .With(e => e.QualityProfile = new QualityProfile
                                                                 {
                                                                     UpgradeAllowed = true,
@@ -50,7 +50,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
                                        .With(e => e.SeriesId = _series.Id)
                                        .Build();
 
-            _otherSeries = Builder<Series>.CreateNew()
+            _otherSeries = Builder<Game>.CreateNew()
                                           .With(s => s.Id = 2)
                                           .Build();
 

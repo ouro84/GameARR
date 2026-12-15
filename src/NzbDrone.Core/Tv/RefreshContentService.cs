@@ -10,7 +10,7 @@ namespace NzbDrone.Core.Tv
 {
     public interface IRefreshContentService
     {
-        void RefreshEpisodeInfo(Series series, IEnumerable<Content> remoteEpisodes);
+        void RefreshEpisodeInfo(Game series, IEnumerable<Content> remoteEpisodes);
     }
 
     public class RefreshContentService : IRefreshContentService
@@ -26,7 +26,7 @@ namespace NzbDrone.Core.Tv
             _logger = logger;
         }
 
-        public void RefreshEpisodeInfo(Series series, IEnumerable<Content> remoteEpisodes)
+        public void RefreshEpisodeInfo(Game series, IEnumerable<Content> remoteEpisodes)
         {
             _logger.Info("Starting episode info refresh for: {0}", series);
             var successCount = 0;
@@ -143,7 +143,7 @@ namespace NzbDrone.Core.Tv
             }
         }
 
-        private bool GetMonitoredStatus(Content episode, IEnumerable<Port> seasons, Series series)
+        private bool GetMonitoredStatus(Content episode, IEnumerable<Port> seasons, Game series)
         {
             if (episode.EpisodeNumber == 0 && episode.SeasonNumber != 1)
             {
@@ -154,7 +154,7 @@ namespace NzbDrone.Core.Tv
             return season == null || season.Monitored;
         }
 
-        private void UnmonitorReaddedEpisodes(Series series, List<Content> episodes, bool hasExisting)
+        private void UnmonitorReaddedEpisodes(Game series, List<Content> episodes, bool hasExisting)
         {
             if (series.AddOptions != null)
             {
@@ -188,7 +188,7 @@ namespace NzbDrone.Core.Tv
             }
         }
 
-        private void AdjustMultiEpisodeAirTime(Series series, IEnumerable<Content> allEpisodes)
+        private void AdjustMultiEpisodeAirTime(Game series, IEnumerable<Content> allEpisodes)
         {
             var groups = allEpisodes.Where(c => c.AirDateUtc.HasValue)
                                     .GroupBy(e => new { e.SeasonNumber, e.AirDate })
@@ -213,7 +213,7 @@ namespace NzbDrone.Core.Tv
             }
         }
 
-        private void AdjustDirectToDvdAirDate(Series series, IList<Content> allEpisodes)
+        private void AdjustDirectToDvdAirDate(Game series, IList<Content> allEpisodes)
         {
             if (series.Status == SeriesStatusType.Ended && allEpisodes.All(v => !v.AirDateUtc.HasValue) && series.FirstAired.HasValue)
             {
@@ -235,7 +235,7 @@ namespace NzbDrone.Core.Tv
                                  .ToList();
         }
 
-        private IEnumerable<Content> OrderEpisodes(Series series, List<Content> episodes)
+        private IEnumerable<Content> OrderEpisodes(Game series, List<Content> episodes)
         {
             if (series.SeriesType == SeriesTypes.Anime)
             {

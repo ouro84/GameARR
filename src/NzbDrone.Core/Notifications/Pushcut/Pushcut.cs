@@ -79,12 +79,12 @@ namespace NzbDrone.Core.Notifications.Pushcut
             _proxy.SendNotification(MANUAL_INTERACTION_REQUIRED_TITLE_BRANDED, manualInteractionRequiredMessage.Message, null, [], Settings);
         }
 
-        private string GetPosterUrl(Series series)
+        private string GetPosterUrl(Game series)
         {
             return series.Images.FirstOrDefault(x => x.CoverType == MediaCoverTypes.Poster)?.RemoteUrl;
         }
 
-        private List<NotificationMetadataLink> GetLinks(Series series)
+        private List<NotificationMetadataLink> GetLinks(Game series)
         {
             return NotificationMetadataLinkGenerator.GenerateLinks(series, Settings.MetadataLinks);
         }

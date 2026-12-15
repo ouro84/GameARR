@@ -32,7 +32,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _format2 = new CustomFormat("Cool Format");
             _format2.Id = 2;
 
-            var fakeSeries = Builder<Series>.CreateNew()
+            var fakeSeries = Builder<Game>.CreateNew()
                 .With(c => c.QualityProfile = new QualityProfile
                 {
                     Cutoff = Quality.Bluray1080p.Id,

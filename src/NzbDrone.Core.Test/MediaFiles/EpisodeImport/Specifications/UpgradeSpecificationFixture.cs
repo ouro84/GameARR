@@ -23,13 +23,13 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
     [TestFixture]
     public class UpgradeSpecificationFixture : CoreTest<UpgradeSpecification>
     {
-        private Series _series;
+        private Game _series;
         private LocalEpisode _localEpisode;
 
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Series>.CreateNew()
+            _series = Builder<Game>.CreateNew()
                                      .With(s => s.SeriesType = SeriesTypes.Standard)
                                      .With(e => e.QualityProfile = new QualityProfile
                                         {

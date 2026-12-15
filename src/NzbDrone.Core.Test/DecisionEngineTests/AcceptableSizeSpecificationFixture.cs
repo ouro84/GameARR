@@ -22,13 +22,13 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         private RemoteEpisode _parseResultMultiSet;
         private RemoteEpisode _parseResultMulti;
         private RemoteEpisode _parseResultSingle;
-        private Series _series;
+        private Game _series;
         private List<Content> _episodes;
 
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Series>.CreateNew()
+            _series = Builder<Game>.CreateNew()
                                     .With(s => s.Seasons = Builder<Port>.CreateListOfSize(2).Build().ToList())
                                     .With(c => c.QualityProfile = (LazyLoaded<QualityProfile>)new QualityProfile
                                     {

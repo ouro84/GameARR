@@ -6,10 +6,10 @@ namespace Sonarr.Api.V5.Series;
 
 public class SeriesSeasonTypeValidator : PropertyValidator
 {
-    private readonly ISeriesRepository _seriesRepository;
+    private readonly IGameRepository _seriesRepository;
     private readonly IMediaFileService _mediaFileService;
 
-    public SeriesSeasonTypeValidator(ISeriesRepository seriesRepository, IMediaFileService mediaFileService)
+    public SeriesSeasonTypeValidator(IGameRepository seriesRepository, IMediaFileService mediaFileService)
     {
         _seriesRepository = seriesRepository;
         _mediaFileService = mediaFileService;

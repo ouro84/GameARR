@@ -8,23 +8,23 @@ namespace NzbDrone.Core.Tv
 {
     public interface IContentMonitoredService
     {
-        void SetEpisodeMonitoredStatus(Series series, MonitoringOptions monitoringOptions);
+        void SetEpisodeMonitoredStatus(Game series, MonitoringOptions monitoringOptions);
     }
 
     public class ContentMonitoredService : IContentMonitoredService
     {
-        private readonly ISeriesService _seriesService;
+        private readonly IGameService _seriesService;
         private readonly IContentService _episodeService;
         private readonly Logger _logger;
 
-        public ContentMonitoredService(ISeriesService seriesService, IContentService episodeService, Logger logger)
+        public ContentMonitoredService(IGameService seriesService, IContentService episodeService, Logger logger)
         {
             _seriesService = seriesService;
             _episodeService = episodeService;
             _logger = logger;
         }
 
-        public void SetEpisodeMonitoredStatus(Series series, MonitoringOptions monitoringOptions)
+        public void SetEpisodeMonitoredStatus(Game series, MonitoringOptions monitoringOptions)
         {
             // Update the series without changing the episodes
             if (monitoringOptions == null)
@@ -90,7 +90,7 @@ namespace NzbDrone.Core.Tv
             _seriesService.UpdateSeries(series, false);
         }
 
-        private void LegacySetEpisodeMonitoredStatus(Series series, MonitoringOptions monitoringOptions)
+        private void LegacySetEpisodeMonitoredStatus(Game series, MonitoringOptions monitoringOptions)
         {
             _logger.Debug("[{0}] Setting episode monitored status.", series.Title);
 

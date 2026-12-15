@@ -16,7 +16,7 @@ namespace Sonarr.Api.V5.Wanted;
 public class MissingController : EpisodeControllerWithSignalR
 {
     public MissingController(IContentService episodeService,
-                         ISeriesService seriesService,
+                         IGameService seriesService,
                          IUpgradableSpecification upgradableSpecification,
                          ICustomFormatCalculationService formatCalculator,
                          IBroadcastSignalRMessage signalRBroadcaster)

@@ -13,14 +13,14 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
     [TestFixture]
     public class EpisodesWithoutFilesFixture : DbTest<ContentRepository, Content>
     {
-        private Series _monitoredSeries;
-        private Series _unmonitoredSeries;
+        private Game _monitoredSeries;
+        private Game _unmonitoredSeries;
         private PagingSpec<Content> _pagingSpec;
 
         [SetUp]
         public void Setup()
         {
-            _monitoredSeries = Builder<Series>.CreateNew()
+            _monitoredSeries = Builder<Game>.CreateNew()
                                         .With(s => s.Id = 0)
                                         .With(s => s.TvRageId = RandomNumber)
                                         .With(s => s.Runtime = 30)
@@ -29,7 +29,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
                                         .With(s => s.TitleSlug = "Title3")
                                         .Build();
 
-            _unmonitoredSeries = Builder<Series>.CreateNew()
+            _unmonitoredSeries = Builder<Game>.CreateNew()
                                         .With(s => s.Id = 0)
                                         .With(s => s.TvdbId = RandomNumber)
                                         .With(s => s.Runtime = 30)

@@ -40,7 +40,7 @@ namespace NzbDrone.Core.Test.OrganizerTests
                 .With(s => s.SeasonNumber = seasonNumber)
                 .With(s => s.EpisodeNumber = 5)
                 .Build().ToList();
-            var fakeSeries = Builder<Series>.CreateNew()
+            var fakeSeries = Builder<Game>.CreateNew()
                 .With(s => s.Title = "30 Rock")
                 .With(s => s.Path = @"C:\Test\30 Rock".AsOsAgnostic())
                 .With(s => s.SeasonFolder = useSeasonFolder)
@@ -69,7 +69,7 @@ namespace NzbDrone.Core.Test.OrganizerTests
                 .With(s => s.SeasonNumber = seasonNumber)
                 .With(s => s.EpisodeNumber = 5)
                 .Build().ToList();
-            var fakeSeries = Builder<Series>.CreateNew()
+            var fakeSeries = Builder<Game>.CreateNew()
                 .With(s => s.Title = "NCIS: Los Angeles")
                 .With(s => s.Path = @"C:\Test\NCIS - Los Angeles".AsOsAgnostic())
                 .With(s => s.SeasonFolder = true)

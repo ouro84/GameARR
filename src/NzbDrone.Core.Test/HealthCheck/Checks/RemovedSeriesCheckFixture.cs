@@ -15,22 +15,22 @@ namespace NzbDrone.Core.Test.HealthCheck.Checks
     {
         private void GivenSeries(int amount, int deleted)
         {
-            List<Series> series;
+            List<Game> series;
 
             if (amount == 0)
             {
-                series = new List<Series>();
+                series = new List<Game>();
             }
             else if (deleted == 0)
             {
-                series = Builder<Series>.CreateListOfSize(amount)
+                series = Builder<Game>.CreateListOfSize(amount)
                     .All()
                     .With(v => v.Status = SeriesStatusType.Continuing)
                     .BuildList();
             }
             else
             {
-                series = Builder<Series>.CreateListOfSize(amount)
+                series = Builder<Game>.CreateListOfSize(amount)
                     .All()
                     .With(v => v.Status = SeriesStatusType.Continuing)
                     .Random(deleted)
@@ -38,7 +38,7 @@ namespace NzbDrone.Core.Test.HealthCheck.Checks
                     .BuildList();
             }
 
-            Mocker.GetMock<ISeriesService>()
+            Mocker.GetMock<IGameService>()
                 .Setup(v => v.GetSeriesByStatus(SeriesStatusType.Deleted))
                 .Returns(series.Where(v => v.Status == SeriesStatusType.Deleted).ToList());
 

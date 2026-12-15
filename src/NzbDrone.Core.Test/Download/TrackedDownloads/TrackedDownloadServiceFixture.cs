@@ -43,7 +43,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
 
             var remoteEpisode = new RemoteEpisode
             {
-                Series = new Series() { Id = 5 },
+                Series = new Game() { Id = 5 },
                 Episodes = [new Content { Id = 4 }],
                 ParsedEpisodeInfo = new ParsedEpisodeInfo()
                 {
@@ -117,7 +117,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
 
             var remoteEpisode = new RemoteEpisode
             {
-                Series = new Series() { Id = 5 },
+                Series = new Game() { Id = 5 },
                 Episodes = [new Content { Id = 4 }],
                 ParsedEpisodeInfo = new ParsedEpisodeInfo()
                 {
@@ -161,7 +161,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
         {
             var remoteEpisode = new RemoteEpisode
             {
-                Series = new Series() { Id = 5 },
+                Series = new Game() { Id = 5 },
                 Episodes = [new Content { Id = 4 }],
                 ParsedEpisodeInfo = new ParsedEpisodeInfo()
                 {
@@ -226,7 +226,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
 
             var remoteEpisode = new RemoteEpisode
                                 {
-                                    Series = new Series() { Id = 5 },
+                                    Series = new Game() { Id = 5 },
                                     Episodes = [new Content { Id = 4 }],
                                     ParsedEpisodeInfo = new ParsedEpisodeInfo()
                                                         {
@@ -284,7 +284,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
 
             var remoteEpisode = new RemoteEpisode
             {
-                Series = new Series() { Id = 5 },
+                Series = new Game() { Id = 5 },
                 Episodes = [new Content { Id = 4 }],
                 ParsedEpisodeInfo = new ParsedEpisodeInfo()
                 {
@@ -342,7 +342,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
 
             var remoteEpisode = new RemoteEpisode
             {
-                Series = new Series() { Id = 5 },
+                Series = new Game() { Id = 5 },
                 Episodes = [new Content { Id = 4 }],
                 ParsedEpisodeInfo = new ParsedEpisodeInfo()
                 {
@@ -386,7 +386,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                   .Setup(s => s.Map(It.IsAny<ParsedEpisodeInfo>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), null))
                   .Returns(default(RemoteEpisode));
 
-            Subject.Handle(new SeriesDeletedEvent([remoteEpisode.Series], true, true));
+            Subject.Handle(new GameDeletedEvent([remoteEpisode.Series], true, true));
 
             var trackedDownloads = Subject.GetTrackedDownloads();
             trackedDownloads.Should().HaveCount(1);
@@ -410,7 +410,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
 
             var remoteEpisode = new RemoteEpisode
             {
-                Series = new Series { Id = 5 },
+                Series = new Game { Id = 5 },
                 Episodes = [new Content { Id = 4 }],
                 ParsedEpisodeInfo = new ParsedEpisodeInfo
                 {
@@ -420,7 +420,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             };
 
             Mocker.GetMock<IParsingService>()
-                .Setup(s => s.Map(It.Is<ParsedEpisodeInfo>(i => i.SeasonNumbers.Contains(1) && i.SeriesTitle == "TV Series"), It.IsAny<Series>()))
+                .Setup(s => s.Map(It.Is<ParsedEpisodeInfo>(i => i.SeasonNumbers.Contains(1) && i.SeriesTitle == "TV Series"), It.IsAny<Game>()))
                 .Returns(remoteEpisode);
 
             var client = new DownloadClientDefinition
@@ -475,7 +475,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
 
             var remoteEpisode = new RemoteEpisode
             {
-                Series = new Series { Id = 5 },
+                Series = new Game { Id = 5 },
                 Episodes = [new Content { Id = 4 }],
                 ParsedEpisodeInfo = new ParsedEpisodeInfo
                 {
@@ -485,7 +485,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             };
 
             Mocker.GetMock<IParsingService>()
-                .Setup(s => s.Map(It.Is<ParsedEpisodeInfo>(i => i.SeasonNumbers.Contains(1) && i.SeriesTitle == "TV Series"), It.IsAny<Series>()))
+                .Setup(s => s.Map(It.Is<ParsedEpisodeInfo>(i => i.SeasonNumbers.Contains(1) && i.SeriesTitle == "TV Series"), It.IsAny<Game>()))
                 .Returns(remoteEpisode);
 
             var client = new DownloadClientDefinition
@@ -552,7 +552,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             Subject.TrackDownload(client, item);
         }
 
-        private void GivenTrackedDownloadForSeries(Series series, List<Series> ambiguousSeries = null)
+        private void GivenTrackedDownloadForSeries(Game series, List<Game> ambiguousSeries = null)
         {
             GivenDownloadHistory();
 
@@ -606,8 +606,8 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
         [Test]
         public void should_refresh_ambiguous_tracked_download_when_one_of_its_series_is_deleted()
         {
-            var series = new Series { Id = 5, TvdbId = 81189 };
-            var otherSeries = new Series { Id = 6, TvdbId = 81190 };
+            var series = new Game { Id = 5, TvdbId = 81189 };
+            var otherSeries = new Game { Id = 6, TvdbId = 81190 };
 
             GivenTrackedDownloadForSeries(null, [series, otherSeries]);
 
@@ -615,7 +615,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                   .Setup(s => s.Map(It.IsAny<ParsedEpisodeInfo>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), null))
                   .Returns(new RemoteEpisode { Series = series, Episodes = [] });
 
-            Subject.Handle(new SeriesDeletedEvent([otherSeries], false, false));
+            Subject.Handle(new GameDeletedEvent([otherSeries], false, false));
 
             Subject.GetTrackedDownloads().First().RemoteEpisode.Series.Should().Be(series);
         }
@@ -623,8 +623,8 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
         [Test]
         public void should_refresh_tracked_download_when_added_series_shares_its_title()
         {
-            var series = new Series { Id = 5, TvdbId = 81189, CleanTitle = "tvseries" };
-            var addedSeries = new Series { Id = 6, TvdbId = 81190, CleanTitle = "tvseries" };
+            var series = new Game { Id = 5, TvdbId = 81189, CleanTitle = "tvseries" };
+            var addedSeries = new Game { Id = 6, TvdbId = 81190, CleanTitle = "tvseries" };
 
             GivenTrackedDownloadForSeries(series);
 
@@ -632,7 +632,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                   .Setup(s => s.Map(It.IsAny<ParsedEpisodeInfo>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), null))
                   .Returns(new RemoteEpisode { AmbiguousSeries = [series, addedSeries], Episodes = [] });
 
-            Subject.Handle(new SeriesAddedEvent(addedSeries));
+            Subject.Handle(new GameAddedEvent(addedSeries));
 
             var trackedDownload = Subject.GetTrackedDownloads().First();
 
@@ -643,12 +643,12 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
         [Test]
         public void should_not_refresh_tracked_download_when_added_series_has_a_different_title()
         {
-            var series = new Series { Id = 5, TvdbId = 81189, CleanTitle = "tvseries" };
-            var addedSeries = new Series { Id = 6, TvdbId = 81190, CleanTitle = "othertvseries" };
+            var series = new Game { Id = 5, TvdbId = 81189, CleanTitle = "tvseries" };
+            var addedSeries = new Game { Id = 6, TvdbId = 81190, CleanTitle = "othertvseries" };
 
             GivenTrackedDownloadForSeries(series);
 
-            Subject.Handle(new SeriesAddedEvent(addedSeries));
+            Subject.Handle(new GameAddedEvent(addedSeries));
 
             Subject.GetTrackedDownloads().First().RemoteEpisode.Series.Should().Be(series);
         }

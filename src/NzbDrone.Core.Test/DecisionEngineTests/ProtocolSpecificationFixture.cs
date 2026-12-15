@@ -22,7 +22,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             _remoteEpisode = new RemoteEpisode();
             _remoteEpisode.Release = new ReleaseInfo();
-            _remoteEpisode.Series = new Series();
+            _remoteEpisode.Series = new Game();
 
             _delayProfile = new DelayProfile();
 

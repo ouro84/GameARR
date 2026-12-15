@@ -25,7 +25,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                   .Setup(s => s.EnabledForTags(It.IsAny<HashSet<int>>(), It.IsAny<int>()))
                   .Returns(new List<ReleaseProfile>());
 
-            var show = Builder<Series>.CreateNew().With(s => s.Id = 1234).Build();
+            var show = Builder<Game>.CreateNew().With(s => s.Id = 1234).Build();
             _remoteEpisode = new RemoteEpisode
             {
                 ParsedEpisodeInfo = new ParsedEpisodeInfo

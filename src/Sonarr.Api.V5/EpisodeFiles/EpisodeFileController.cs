@@ -28,14 +28,14 @@ public class EpisodeFileController : RestControllerWithSignalR<EpisodeFileResour
 {
     private readonly IMediaFileService _mediaFileService;
     private readonly IDeleteMediaFiles _mediaFileDeletionService;
-    private readonly ISeriesService _seriesService;
+    private readonly IGameService _seriesService;
     private readonly ICustomFormatCalculationService _formatCalculator;
     private readonly IUpgradableSpecification _upgradableSpecification;
 
     public EpisodeFileController(IBroadcastSignalRMessage signalRBroadcaster,
                          IMediaFileService mediaFileService,
                          IDeleteMediaFiles mediaFileDeletionService,
-                         ISeriesService seriesService,
+                         IGameService seriesService,
                          ICustomFormatCalculationService formatCalculator,
                          IUpgradableSpecification upgradableSpecification)
         : base(signalRBroadcaster)

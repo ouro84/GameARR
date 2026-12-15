@@ -30,7 +30,7 @@ namespace NzbDrone.Core.Test.OrganizerTests
         {
             _namingConfig.SeasonFolderFormat = format;
 
-            var series = new Series
+            var series = new Game
             {
                 Title = seriesTitle, Seasons = new List<Port>
                 {
@@ -52,7 +52,7 @@ namespace NzbDrone.Core.Test.OrganizerTests
 
             var seasonNumber = 1;
 
-            var series = new Series
+            var series = new Game
             {
                 Title = "Series Title",
                 Seasons = new List<Port>
@@ -76,7 +76,7 @@ namespace NzbDrone.Core.Test.OrganizerTests
 
             var seasonNumber = 1;
 
-            var series = new Series
+            var series = new Game
             {
                 Title = "Series Title",
                 Seasons = new List<Port>
@@ -99,7 +99,7 @@ namespace NzbDrone.Core.Test.OrganizerTests
 
             var seasonNumber = 1;
 
-            var series = new Series
+            var series = new Game
             {
                 Title = "Series Title",
                 Seasons = new List<Port>
@@ -122,7 +122,7 @@ namespace NzbDrone.Core.Test.OrganizerTests
 
             var seasonNumber = 1;
 
-            var series = new Series
+            var series = new Game
             {
                 Title = "Series Title",
                 Seasons = new List<Port>

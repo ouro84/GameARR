@@ -19,12 +19,12 @@ public abstract class EpisodeControllerWithSignalR : RestControllerWithSignalR<E
                                                      IHandle<EpisodeFileDeletedEvent>
 {
     protected readonly IContentService _episodeService;
-    protected readonly ISeriesService _seriesService;
+    protected readonly IGameService _seriesService;
     protected readonly IUpgradableSpecification _upgradableSpecification;
     protected readonly ICustomFormatCalculationService _formatCalculator;
 
     protected EpisodeControllerWithSignalR(IContentService episodeService,
-                                       ISeriesService seriesService,
+                                       IGameService seriesService,
                                        IUpgradableSpecification upgradableSpecification,
                                        ICustomFormatCalculationService formatCalculator,
                                        IBroadcastSignalRMessage signalRBroadcaster)
@@ -37,7 +37,7 @@ public abstract class EpisodeControllerWithSignalR : RestControllerWithSignalR<E
     }
 
     protected EpisodeControllerWithSignalR(IContentService episodeService,
-                                       ISeriesService seriesService,
+                                       IGameService seriesService,
                                        IUpgradableSpecification upgradableSpecification,
                                        ICustomFormatCalculationService formatCalculator,
                                        IBroadcastSignalRMessage signalRBroadcaster,
@@ -90,7 +90,7 @@ public abstract class EpisodeControllerWithSignalR : RestControllerWithSignalR<E
 
         if (includeSeries || includeEpisodeFile || includeImages)
         {
-            var seriesDict = new Dictionary<int, NzbDrone.Core.Tv.Series>();
+            var seriesDict = new Dictionary<int, NzbDrone.Core.Tv.Game>();
             for (var i = 0; i < episodes.Count; i++)
             {
                 var episode = episodes[i];

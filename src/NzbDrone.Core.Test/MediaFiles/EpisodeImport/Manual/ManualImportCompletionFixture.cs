@@ -23,13 +23,13 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Manual
     [TestFixture]
     public class ManualImportCompletionFixture : CoreTest<ManualImportService>
     {
-        private List<Series> _series;
+        private List<Game> _series;
         private List<DownloadCompletedEvent> _completedEvents;
 
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Series>.CreateListOfSize(2)
+            _series = Builder<Game>.CreateListOfSize(2)
                                      .All()
                                      .With(s => s.Path = null)
                                      .TheFirst(1)
@@ -40,7 +40,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Manual
 
             _completedEvents = new List<DownloadCompletedEvent>();
 
-            Mocker.GetMock<ISeriesService>()
+            Mocker.GetMock<IGameService>()
                   .Setup(s => s.GetSeries(It.IsAny<int>()))
                   .Returns<int>(id => _series.Single(s => s.Id == id));
 

@@ -40,9 +40,9 @@ namespace NzbDrone.Core.Download.Pending
     }
 
     public class PendingReleaseService : IPendingReleaseService,
-                                         IHandle<SeriesEditedEvent>,
-                                         IHandle<SeriesUpdatedEvent>,
-                                         IHandle<SeriesDeletedEvent>,
+                                         IHandle<GameEditedEvent>,
+                                         IHandle<GameUpdatedEvent>,
+                                         IHandle<GameDeletedEvent>,
                                          IHandle<EpisodeGrabbedEvent>,
                                          IHandle<RssSyncCompleteEvent>,
                                          IHandle<QualityProfileUpdatedEvent>,
@@ -51,7 +51,7 @@ namespace NzbDrone.Core.Download.Pending
     {
         private readonly IIndexerStatusService _indexerStatusService;
         private readonly IPendingReleaseRepository _repository;
-        private readonly ISeriesService _seriesService;
+        private readonly IGameService _seriesService;
         private readonly IParsingService _parsingService;
         private readonly IDelayProfileService _delayProfileService;
         private readonly ITaskManager _taskManager;
@@ -67,7 +67,7 @@ namespace NzbDrone.Core.Download.Pending
 
         public PendingReleaseService(IIndexerStatusService indexerStatusService,
                                     IPendingReleaseRepository repository,
-                                    ISeriesService seriesService,
+                                    IGameService seriesService,
                                     IParsingService parsingService,
                                     IDelayProfileService delayProfileService,
                                     ITaskManager taskManager,
@@ -342,7 +342,7 @@ namespace NzbDrone.Core.Download.Pending
         {
             var result = new List<PendingRelease>();
 
-            var seriesMap = new Dictionary<int, Series>();
+            var seriesMap = new Dictionary<int, Game>();
 
             if (knownRemoteEpisodes != null)
             {
@@ -621,7 +621,7 @@ namespace NzbDrone.Core.Download.Pending
             return HashConverter.GetHashInt31(string.Format("pending-{0}-ep{1}", pendingRelease.Id, episode?.Id ?? 0));
         }
 
-        private int PrioritizeDownloadProtocol(Series series, DownloadProtocol downloadProtocol)
+        private int PrioritizeDownloadProtocol(Game series, DownloadProtocol downloadProtocol)
         {
             var delayProfile = _delayProfileService.BestForTags(series.Tags);
 
@@ -640,17 +640,17 @@ namespace NzbDrone.Core.Download.Pending
             _eventAggregator.PublishEvent(new PendingReleasesUpdatedEvent());
         }
 
-        public void Handle(SeriesEditedEvent message)
+        public void Handle(GameEditedEvent message)
         {
             UpdatePendingReleases();
         }
 
-        public void Handle(SeriesUpdatedEvent message)
+        public void Handle(GameUpdatedEvent message)
         {
             UpdatePendingReleases();
         }
 
-        public void Handle(SeriesDeletedEvent message)
+        public void Handle(GameDeletedEvent message)
         {
             _repository.DeleteBySeriesIds(message.Series.Select(m => m.Id).ToList());
             UpdatePendingReleases();

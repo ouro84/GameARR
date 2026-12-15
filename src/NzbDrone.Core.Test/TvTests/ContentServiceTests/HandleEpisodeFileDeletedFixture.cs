@@ -16,14 +16,14 @@ namespace NzbDrone.Core.Test.TvTests.ContentServiceTests
     [TestFixture]
     public class HandleEpisodeFileDeletedFixture : CoreTest<ContentService>
     {
-        private Series _series;
+        private Game _series;
         private EpisodeFile _episodeFile;
         private List<Content> _episodes;
 
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Series>
+            _series = Builder<Game>
                 .CreateNew()
                 .Build();
 

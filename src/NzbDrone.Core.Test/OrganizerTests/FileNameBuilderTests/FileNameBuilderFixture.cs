@@ -21,7 +21,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
     [TestFixture]
     public class FileNameBuilderFixture : CoreTest<FileNameBuilder>
     {
-        private Series _series;
+        private Game _series;
         private Content _episode1;
         private EpisodeFile _episodeFile;
         private NamingConfig _namingConfig;
@@ -29,7 +29,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Series>
+            _series = Builder<Game>
                     .CreateNew()
                     .With(s => s.Title = "South Park")
                     .Build();
@@ -408,7 +408,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                             .With(e => e.EpisodeNumber = 6)
                             .Build();
 
-            Subject.BuildFileName(new List<Content> { episode }, new Series { Title = "30 Rock" }, _episodeFile)
+            Subject.BuildFileName(new List<Content> { episode }, new Game { Title = "30 Rock" }, _episodeFile)
                    .Should().Be("30 Rock - S06E06 - Part 1");
         }
 
@@ -424,7 +424,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                             .With(e => e.EpisodeNumber = 6)
                             .Build();
 
-            Subject.BuildFileName(new List<Content> { episode }, new Series { Title = "30 Rock" }, _episodeFile)
+            Subject.BuildFileName(new List<Content> { episode }, new Game { Title = "30 Rock" }, _episodeFile)
                    .Should().Be("30 Rock - S06E06 - Part 1");
         }
 
@@ -439,7 +439,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                             .With(e => e.EpisodeNumber = 6)
                             .Build();
 
-            Subject.BuildFileName(new List<Content> { episode }, new Series { Title = "Chicago P.D." }, _episodeFile)
+            Subject.BuildFileName(new List<Content> { episode }, new Game { Title = "Chicago P.D." }, _episodeFile)
                    .Should().Be("Chicago.P.D.S06E06.Part.1");
         }
 
@@ -454,7 +454,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                             .With(e => e.EpisodeNumber = 6)
                             .Build();
 
-            Subject.BuildFileName(new List<Content> { episode }, new Series { Title = "Chicago P.D.." }, _episodeFile)
+            Subject.BuildFileName(new List<Content> { episode }, new Game { Title = "Chicago P.D.." }, _episodeFile)
                    .Should().Be("Chicago.P.D.S06E06.Part.1");
         }
 
@@ -1026,7 +1026,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
             Mocker.GetMock<IUpdateMediaInfo>()
                 .Setup(u => u.Update(_episodeFile, _series))
-                .Callback((EpisodeFile e, Series s) => e.MediaInfo = new MediaInfoModel
+                .Callback((EpisodeFile e, Game s) => e.MediaInfo = new MediaInfoModel
                 {
                     VideoFormat = "AVC",
                     AudioStreams =

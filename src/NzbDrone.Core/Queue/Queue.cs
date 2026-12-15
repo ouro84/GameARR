@@ -12,7 +12,7 @@ namespace NzbDrone.Core.Queue
 {
     public class Queue : ModelBase
     {
-        public Series Series { get; set; }
+        public Game Series { get; set; }
 
         [Obsolete]
         public Content Episode { get; set; }

@@ -26,11 +26,11 @@ namespace NzbDrone.Core.Test.HealthCheck.Checks
 
         private void GivenMissingRootFolder(string rootFolderPath)
         {
-            var series = Builder<Series>.CreateListOfSize(1)
+            var series = Builder<Game>.CreateListOfSize(1)
                                         .Build()
                                         .ToList();
 
-            Mocker.GetMock<ISeriesService>()
+            Mocker.GetMock<IGameService>()
                   .Setup(s => s.GetAllSeriesPaths())
                   .Returns(series.ToDictionary(s => s.Id, s => s.Path));
 
@@ -46,7 +46,7 @@ namespace NzbDrone.Core.Test.HealthCheck.Checks
         [Test]
         public void should_not_return_error_when_no_series()
         {
-            Mocker.GetMock<ISeriesService>()
+            Mocker.GetMock<IGameService>()
                   .Setup(s => s.GetAllSeriesPaths())
                   .Returns(new Dictionary<int, string>());
 

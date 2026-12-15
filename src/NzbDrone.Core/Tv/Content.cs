@@ -39,7 +39,7 @@ namespace NzbDrone.Core.Tv
 
         public LazyLoaded<EpisodeFile> EpisodeFile { get; set; }
 
-        public Series Series { get; set; }
+        public Game Series { get; set; }
 
         public bool HasFile => EpisodeFileId > 0;
         public bool AbsoluteEpisodeNumberAdded { get; set; }

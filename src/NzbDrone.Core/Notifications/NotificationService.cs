@@ -23,8 +23,8 @@ namespace NzbDrone.Core.Notifications
           IHandle<DownloadCompletedEvent>,
           IHandle<UntrackedDownloadCompletedEvent>,
           IHandle<SeriesRenamedEvent>,
-          IHandle<SeriesAddCompletedEvent>,
-          IHandle<SeriesDeletedEvent>,
+          IHandle<GameAddCompletedEvent>,
+          IHandle<GameDeletedEvent>,
           IHandle<EpisodeFileDeletedEvent>,
           IHandle<HealthCheckFailedEvent>,
           IHandle<HealthCheckRestoredEvent>,
@@ -42,7 +42,7 @@ namespace NzbDrone.Core.Notifications
             _logger = logger;
         }
 
-        private string GetMessage(Series series, List<Content> episodes, QualityModel quality)
+        private string GetMessage(Game series, List<Content> episodes, QualityModel quality)
         {
             var qualityString = GetQualityString(series, quality);
 
@@ -70,14 +70,14 @@ namespace NzbDrone.Core.Notifications
             return $"{series.Title} - {episodes.First().SeasonNumber}{episodeNumbers} - {episodeTitles} [{qualityString}]";
         }
 
-        private string GetFullSeasonMessage(Series series, List<Content> episodes, QualityModel quality)
+        private string GetFullSeasonMessage(Game series, List<Content> episodes, QualityModel quality)
         {
             var qualityString = GetQualityString(series, quality);
 
             return $"{series.Title} - {SeasonNumbersFormatter.Format(episodes.Select(e => e.SeasonNumber))} [{qualityString}]";
         }
 
-        private string GetQualityString(Series series, QualityModel quality)
+        private string GetQualityString(Game series, QualityModel quality)
         {
             var qualityString = quality.Quality.ToString();
 
@@ -96,7 +96,7 @@ namespace NzbDrone.Core.Notifications
             return qualityString;
         }
 
-        private bool ShouldHandleSeries(ProviderDefinition definition, Series series)
+        private bool ShouldHandleSeries(ProviderDefinition definition, Game series)
         {
             if (definition.Tags.Empty())
             {
@@ -425,7 +425,7 @@ namespace NzbDrone.Core.Notifications
             }
         }
 
-        public void Handle(SeriesAddCompletedEvent message)
+        public void Handle(GameAddCompletedEvent message)
         {
             var series = message.Series;
             var addMessage = new SeriesAddMessage
@@ -452,7 +452,7 @@ namespace NzbDrone.Core.Notifications
             }
         }
 
-        public void Handle(SeriesDeletedEvent message)
+        public void Handle(GameDeletedEvent message)
         {
             foreach (var series in message.Series)
             {
