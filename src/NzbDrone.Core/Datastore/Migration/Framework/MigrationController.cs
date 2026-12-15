@@ -72,14 +72,7 @@ namespace NzbDrone.Core.Datastore.Migration.Framework
 
                 MigrationContext.Current = migrationContext;
 
-                if (migrationContext.DesiredVersion.HasValue)
-                {
-                    runner.MigrateUp(migrationContext.DesiredVersion.Value);
-                }
-                else
-                {
-                    runner.MigrateUp();
-                }
+                runner.MigrateUp();
 
                 MigrationContext.Current = null;
             }
