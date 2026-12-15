@@ -20,6 +20,9 @@ BUILD=true
 for arg in "${@:2}"; do
   if [ "$arg" = "--no-build" ]; then
     BUILD=false
+  elif [[ "$arg" == -* ]]; then
+    echo "Unknown option: $arg (usage: scripts/docs.sh <Windows|Linux|Mac> [architecture] [--no-build])"
+    exit 1
   else
     ARCHITECTURE=$arg
   fi
