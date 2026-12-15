@@ -15,7 +15,7 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
     public class CleanupOrphanedHistoryItemsFixture : DbTest<CleanupOrphanedHistoryItems, EpisodeHistory>
     {
         private Series _series;
-        private Episode _episode;
+        private Content _episode;
 
         [SetUp]
         public void Setup()
@@ -23,7 +23,7 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
             _series = Builder<Series>.CreateNew()
                                      .BuildNew();
 
-            _episode = Builder<Episode>.CreateNew()
+            _episode = Builder<Content>.CreateNew()
                                        .BuildNew();
         }
 

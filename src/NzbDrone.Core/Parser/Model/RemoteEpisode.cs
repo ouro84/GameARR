@@ -14,7 +14,7 @@ namespace NzbDrone.Core.Parser.Model
         public ParsedEpisodeInfo ParsedEpisodeInfo { get; set; }
         public Series Series { get; set; }
         public List<Series> AmbiguousSeries { get; set; } = new List<Series>();
-        public List<Episode> Episodes { get; set; }
+        public List<Content> Episodes { get; set; }
         public bool EpisodeRequested { get; set; }
         public bool DownloadAllowed { get; set; }
         public TorrentSeedConfiguration SeedConfiguration { get; set; }
@@ -26,7 +26,7 @@ namespace NzbDrone.Core.Parser.Model
 
         public RemoteEpisode()
         {
-            Episodes = new List<Episode>();
+            Episodes = new List<Content>();
             CustomFormats = new List<CustomFormat>();
             Languages = new List<Language>();
         }

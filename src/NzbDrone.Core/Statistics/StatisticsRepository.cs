@@ -267,7 +267,7 @@ public class StatisticsRepository : IStatisticsRepository
 
         if (seriesFilter != null)
         {
-            builder.Join<Episode, Series>((e, s) => e.SeriesId == s.Id)
+            builder.Join<Content, Series>((e, s) => e.SeriesId == s.Id)
                    .Where(seriesFilter.Condition, seriesFilter.Parameters);
         }
 
@@ -282,7 +282,7 @@ public class StatisticsRepository : IStatisticsRepository
 
         if (seriesFilter != null)
         {
-            builder.Join<Episode, Series>((e, s) => e.SeriesId == s.Id)
+            builder.Join<Content, Series>((e, s) => e.SeriesId == s.Id)
                    .Where(seriesFilter.Condition, seriesFilter.Parameters);
         }
 
@@ -336,7 +336,7 @@ public class StatisticsRepository : IStatisticsRepository
                          COALESCE(SUM(CASE WHEN ""Episodes"".""EpisodeFileId"" = 0 AND ""Episodes"".""Monitored"" = {trueIndicator} AND ""Series"".""Monitored"" = {trueIndicator} AND ""Episodes"".""AirDateUtc"" <= @currentDate THEN 1 ELSE 0 END), 0) AS MissingEpisodeCount,
                          COALESCE(SUM(CASE WHEN ""Episodes"".""EpisodeFileId"" = 0 AND (""Episodes"".""AirDateUtc"" IS NULL OR ""Episodes"".""AirDateUtc"" > @currentDate) THEN 1 ELSE 0 END), 0) AS UnairedEpisodeCount",
                 parameters)
-            .Join<Episode, Series>((e, s) => e.SeriesId == s.Id);
+            .Join<Content, Series>((e, s) => e.SeriesId == s.Id);
 
         if (seriesFilter != null)
         {

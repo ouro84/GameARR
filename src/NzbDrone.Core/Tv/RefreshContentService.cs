@@ -8,25 +8,25 @@ using NzbDrone.Core.Tv.Events;
 
 namespace NzbDrone.Core.Tv
 {
-    public interface IRefreshEpisodeService
+    public interface IRefreshContentService
     {
-        void RefreshEpisodeInfo(Series series, IEnumerable<Episode> remoteEpisodes);
+        void RefreshEpisodeInfo(Series series, IEnumerable<Content> remoteEpisodes);
     }
 
-    public class RefreshEpisodeService : IRefreshEpisodeService
+    public class RefreshContentService : IRefreshContentService
     {
-        private readonly IEpisodeService _episodeService;
+        private readonly IContentService _episodeService;
         private readonly IEventAggregator _eventAggregator;
         private readonly Logger _logger;
 
-        public RefreshEpisodeService(IEpisodeService episodeService, IEventAggregator eventAggregator, Logger logger)
+        public RefreshContentService(IContentService episodeService, IEventAggregator eventAggregator, Logger logger)
         {
             _episodeService = episodeService;
             _eventAggregator = eventAggregator;
             _logger = logger;
         }
 
-        public void RefreshEpisodeInfo(Series series, IEnumerable<Episode> remoteEpisodes)
+        public void RefreshEpisodeInfo(Series series, IEnumerable<Content> remoteEpisodes)
         {
             _logger.Info("Starting episode info refresh for: {0}", series);
             var successCount = 0;
@@ -36,8 +36,8 @@ namespace NzbDrone.Core.Tv
             var seasons = series.Seasons;
             var hasExisting = existingEpisodes.Any();
 
-            var updateList = new List<Episode>();
-            var newList = new List<Episode>();
+            var updateList = new List<Content>();
+            var newList = new List<Content>();
             var dupeFreeRemoteEpisodes = remoteEpisodes.DistinctBy(m => new { m.SeasonNumber, m.EpisodeNumber }).ToList();
 
             if (series.SeriesType == SeriesTypes.Anime)
@@ -70,7 +70,7 @@ namespace NzbDrone.Core.Tv
                     }
                     else
                     {
-                        episodeToUpdate = new Episode();
+                        episodeToUpdate = new Content();
                         episodeToUpdate.Monitored = GetMonitoredStatus(episode, seasons, series);
                         newList.Add(episodeToUpdate);
                     }
@@ -117,7 +117,7 @@ namespace NzbDrone.Core.Tv
 
             UnmonitorReaddedEpisodes(series, newList, hasExisting);
 
-            var allEpisodes = new List<Episode>();
+            var allEpisodes = new List<Content>();
             allEpisodes.AddRange(newList);
             allEpisodes.AddRange(updateList);
 
@@ -128,7 +128,7 @@ namespace NzbDrone.Core.Tv
             _episodeService.UpdateMany(updateList);
             _episodeService.InsertMany(newList);
 
-            _eventAggregator.PublishEvent(new EpisodeInfoRefreshedEvent(series, newList, updateList, existingEpisodes));
+            _eventAggregator.PublishEvent(new ContentInfoRefreshedEvent(series, newList, updateList, existingEpisodes));
 
             if (failCount != 0)
             {
@@ -143,7 +143,7 @@ namespace NzbDrone.Core.Tv
             }
         }
 
-        private bool GetMonitoredStatus(Episode episode, IEnumerable<Season> seasons, Series series)
+        private bool GetMonitoredStatus(Content episode, IEnumerable<Season> seasons, Series series)
         {
             if (episode.EpisodeNumber == 0 && episode.SeasonNumber != 1)
             {
@@ -154,7 +154,7 @@ namespace NzbDrone.Core.Tv
             return season == null || season.Monitored;
         }
 
-        private void UnmonitorReaddedEpisodes(Series series, List<Episode> episodes, bool hasExisting)
+        private void UnmonitorReaddedEpisodes(Series series, List<Content> episodes, bool hasExisting)
         {
             if (series.AddOptions != null)
             {
@@ -188,7 +188,7 @@ namespace NzbDrone.Core.Tv
             }
         }
 
-        private void AdjustMultiEpisodeAirTime(Series series, IEnumerable<Episode> allEpisodes)
+        private void AdjustMultiEpisodeAirTime(Series series, IEnumerable<Content> allEpisodes)
         {
             var groups = allEpisodes.Where(c => c.AirDateUtc.HasValue)
                                     .GroupBy(e => new { e.SeasonNumber, e.AirDate })
@@ -213,7 +213,7 @@ namespace NzbDrone.Core.Tv
             }
         }
 
-        private void AdjustDirectToDvdAirDate(Series series, IList<Episode> allEpisodes)
+        private void AdjustDirectToDvdAirDate(Series series, IList<Content> allEpisodes)
         {
             if (series.Status == SeriesStatusType.Ended && allEpisodes.All(v => !v.AirDateUtc.HasValue) && series.FirstAired.HasValue)
             {
@@ -225,7 +225,7 @@ namespace NzbDrone.Core.Tv
             }
         }
 
-        private List<Episode> MapAbsoluteEpisodeNumbers(List<Episode> remoteEpisodes)
+        private List<Content> MapAbsoluteEpisodeNumbers(List<Content> remoteEpisodes)
         {
             // Return all episodes with no abs number, but distinct for those with abs number
             return remoteEpisodes.Where(e => e.AbsoluteEpisodeNumber.HasValue)
@@ -235,7 +235,7 @@ namespace NzbDrone.Core.Tv
                                  .ToList();
         }
 
-        private IEnumerable<Episode> OrderEpisodes(Series series, List<Episode> episodes)
+        private IEnumerable<Content> OrderEpisodes(Series series, List<Content> episodes)
         {
             if (series.SeriesType == SeriesTypes.Anime)
             {

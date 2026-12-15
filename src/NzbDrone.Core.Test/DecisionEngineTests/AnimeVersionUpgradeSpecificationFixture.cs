@@ -43,7 +43,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                                    ReleaseGroup = "DRONE"
                                                };
 
-            _remoteEpisode.Episodes = Builder<Episode>.CreateListOfSize(1)
+            _remoteEpisode.Episodes = Builder<Content>.CreateListOfSize(1)
                                                       .All()
                                                       .With(e => e.EpisodeFile = _episodeFile)
                                                       .Build()

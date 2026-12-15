@@ -23,14 +23,14 @@ public class HistoryController : Controller
     private readonly IUpgradableSpecification _upgradableSpecification;
     private readonly IFailedDownloadService _failedDownloadService;
     private readonly ISeriesService _seriesService;
-    private readonly IEpisodeService _episodeService;
+    private readonly IContentService _episodeService;
 
     public HistoryController(IHistoryService historyService,
                          ICustomFormatCalculationService formatCalculator,
                          IUpgradableSpecification upgradableSpecification,
                          IFailedDownloadService failedDownloadService,
                          ISeriesService seriesService,
-                         IEpisodeService episodeService)
+                         IContentService episodeService)
     {
         _historyService = historyService;
         _formatCalculator = formatCalculator;

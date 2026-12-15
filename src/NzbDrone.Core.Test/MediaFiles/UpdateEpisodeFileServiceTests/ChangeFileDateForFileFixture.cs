@@ -24,7 +24,7 @@ namespace NzbDrone.Core.Test.MediaFiles.UpdateEpisodeFileServiceTests
         private Series _series;
         private EpisodeFile _episodeFile;
         private string _seriesFolder;
-        private List<Episode> _episodes;
+        private List<Content> _episodes;
 
         [SetUp]
         public void Setup()
@@ -35,7 +35,7 @@ namespace NzbDrone.Core.Test.MediaFiles.UpdateEpisodeFileServiceTests
                                      .With(s => s.Path = _seriesFolder)
                                      .Build();
 
-            _episodes = Builder<Episode>.CreateListOfSize(1)
+            _episodes = Builder<Content>.CreateListOfSize(1)
                                         .All()
                                         .With(e => e.AirDateUtc = _lastWrite.AddDays(2))
                                         .Build()

@@ -20,9 +20,9 @@ namespace NzbDrone.Core.Test.TvTests
                                      .With(v => v.Status = SeriesStatusType.Continuing)
                                      .Build();
 
-            Mocker.GetMock<IEpisodeService>()
+            Mocker.GetMock<IContentService>()
                   .Setup(s => s.GetEpisodeBySeries(_series.Id))
-                  .Returns(Builder<Episode>.CreateListOfSize(2)
+                  .Returns(Builder<Content>.CreateListOfSize(2)
                                            .All()
                                            .With(e => e.AirDateUtc = DateTime.Today.AddDays(-100))
                                            .Build()
@@ -66,9 +66,9 @@ namespace NzbDrone.Core.Test.TvTests
 
         private void GivenRecentlyAired()
         {
-            Mocker.GetMock<IEpisodeService>()
+            Mocker.GetMock<IContentService>()
                               .Setup(s => s.GetEpisodeBySeries(_series.Id))
-                              .Returns(Builder<Episode>.CreateListOfSize(2)
+                              .Returns(Builder<Content>.CreateListOfSize(2)
                                                        .TheFirst(1)
                                                        .With(e => e.AirDateUtc = DateTime.Today.AddDays(-7))
                                                        .TheLast(1)

@@ -16,9 +16,9 @@ namespace NzbDrone.Api.Test.v5.Queue
             {
                 Episodes =
                 [
-                    new Episode { Id = 1, SeasonNumber = 1, EpisodeFileId = 1 },
-                    new Episode { Id = 2, SeasonNumber = 1 },
-                    new Episode { Id = 3, SeasonNumber = 2 }
+                    new Content { Id = 1, SeasonNumber = 1, EpisodeFileId = 1 },
+                    new Content { Id = 2, SeasonNumber = 1 },
+                    new Content { Id = 3, SeasonNumber = 2 }
                 ]
             };
 

@@ -65,7 +65,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
                 Series = _series,
                 Quality = _quality,
                 Languages = new List<Language> { Language.Spanish },
-                Episodes = new List<Episode> { new Episode() },
+                Episodes = new List<Content> { new Content() },
                 Path = @"C:\Test\Unsorted\The.Office.S03E115.DVDRip.Spanish.XviD-OSiTV.avi"
             };
 

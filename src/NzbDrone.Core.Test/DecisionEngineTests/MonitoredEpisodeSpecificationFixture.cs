@@ -20,8 +20,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         private RemoteEpisode _parseResultMulti;
         private RemoteEpisode _parseResultSingle;
         private Series _fakeSeries;
-        private Episode _firstEpisode;
-        private Episode _secondEpisode;
+        private Content _firstEpisode;
+        private Content _secondEpisode;
 
         [SetUp]
         public void Setup()
@@ -32,11 +32,11 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 .With(c => c.Monitored = true)
                 .Build();
 
-            _firstEpisode = new Episode { Monitored = true };
-            _secondEpisode = new Episode { Monitored = true };
+            _firstEpisode = new Content { Monitored = true };
+            _secondEpisode = new Content { Monitored = true };
 
-            var singleEpisodeList = new List<Episode> { _firstEpisode };
-            var doubleEpisodeList = new List<Episode> { _firstEpisode, _secondEpisode };
+            var singleEpisodeList = new List<Content> { _firstEpisode };
+            var doubleEpisodeList = new List<Content> { _firstEpisode, _secondEpisode };
 
             _parseResultMulti = new RemoteEpisode
             {

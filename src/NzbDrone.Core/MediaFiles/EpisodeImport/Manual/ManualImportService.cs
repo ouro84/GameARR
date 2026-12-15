@@ -34,7 +34,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Manual
         private readonly IDiskScanService _diskScanService;
         private readonly IMakeImportDecision _importDecisionMaker;
         private readonly ISeriesService _seriesService;
-        private readonly IEpisodeService _episodeService;
+        private readonly IContentService _episodeService;
         private readonly IImportApprovedEpisodes _importApprovedEpisodes;
         private readonly IAggregationService _aggregationService;
         private readonly ITrackedDownloadService _trackedDownloadService;
@@ -50,7 +50,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Manual
                                    IDiskScanService diskScanService,
                                    IMakeImportDecision importDecisionMaker,
                                    ISeriesService seriesService,
-                                   IEpisodeService episodeService,
+                                   IContentService episodeService,
                                    IAggregationService aggregationService,
                                    IImportApprovedEpisodes importApprovedEpisodes,
                                    ITrackedDownloadService trackedDownloadService,
@@ -101,7 +101,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Manual
                         Name = Path.GetFileNameWithoutExtension(file),
                         Series = series,
                         SeasonNumber = null,
-                        Episodes = new List<Episode>(),
+                        Episodes = new List<Content>(),
                         ReleaseGroup = null,
                         Quality = new QualityModel(Quality.Unknown),
                         Languages = new List<Language> { Language.Unknown },
@@ -213,7 +213,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Manual
                 var localEpisode = new LocalEpisode
                 {
                     Series = series,
-                    Episodes = new List<Episode>(),
+                    Episodes = new List<Content>(),
                     FileEpisodeInfo = Parser.Parser.ParsePath(path),
                     DownloadClientEpisodeInfo = downloadClientItem == null
                         ? null
@@ -478,7 +478,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Manual
             return item;
         }
 
-        private ManualImportItem MapItem(EpisodeFile episodeFile, Series series, string folderName, List<Episode> episodes)
+        private ManualImportItem MapItem(EpisodeFile episodeFile, Series series, string folderName, List<Content> episodes)
         {
             var item = new ManualImportItem();
 

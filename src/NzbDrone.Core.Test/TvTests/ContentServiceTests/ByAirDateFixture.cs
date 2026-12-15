@@ -7,17 +7,17 @@ using NUnit.Framework;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
 
-namespace NzbDrone.Core.Test.TvTests.EpisodeServiceTests
+namespace NzbDrone.Core.Test.TvTests.ContentServiceTests
 {
     [TestFixture]
-    public class ByAirDateFixture : CoreTest<EpisodeService>
+    public class ByAirDateFixture : CoreTest<ContentService>
     {
         private const int SERIES_ID = 1;
         private const string AIR_DATE = "2014-04-02";
 
-        private Episode CreateEpisode(int seasonNumber, int episodeNumber)
+        private Content CreateEpisode(int seasonNumber, int episodeNumber)
         {
-            var episode = Builder<Episode>.CreateNew()
+            var episode = Builder<Content>.CreateNew()
                                           .With(e => e.SeriesId = 1)
                                           .With(e => e.SeasonNumber = seasonNumber)
                                           .With(e => e.EpisodeNumber = episodeNumber)
@@ -27,9 +27,9 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeServiceTests
             return episode;
         }
 
-        private void GivenEpisodes(params Episode[] episodes)
+        private void GivenEpisodes(params Content[] episodes)
         {
-            Mocker.GetMock<IEpisodeRepository>()
+            Mocker.GetMock<IContentRepository>()
                   .Setup(s => s.Find(It.IsAny<int>(), It.IsAny<string>()))
                   .Returns(episodes.ToList());
         }

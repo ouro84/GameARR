@@ -5,10 +5,10 @@ using NUnit.Framework;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
 
-namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
+namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
 {
     [TestFixture]
-    public class EpisodesBetweenDatesFixture : DbTest<EpisodeRepository, Episode>
+    public class EpisodesBetweenDatesFixture : DbTest<ContentRepository, Content>
     {
         [SetUp]
         public void Setup()
@@ -21,7 +21,7 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
 
             series.Id = Db.Insert(series).Id;
 
-            var episode = Builder<Episode>.CreateNew()
+            var episode = Builder<Content>.CreateNew()
                                           .With(e => e.Id = 0)
                                           .With(e => e.SeriesId = series.Id)
                                           .With(e => e.Monitored = true)

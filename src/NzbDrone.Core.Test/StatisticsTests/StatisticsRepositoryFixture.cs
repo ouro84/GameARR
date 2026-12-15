@@ -51,7 +51,7 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Series>
 
     private void GivenEpisode(int seriesId, bool monitored = true, DateTime? airDateUtc = null, int episodeFileId = 0, int seasonNumber = 1)
     {
-        var episode = Builder<Episode>.CreateNew()
+        var episode = Builder<Content>.CreateNew()
                                       .With(e => e.SeriesId = seriesId)
                                       .With(e => e.SeasonNumber = seasonNumber)
                                       .With(e => e.EpisodeNumber = _nextEpisodeNumber++)

@@ -6,18 +6,18 @@ using NzbDrone.Common.Extensions;
 
 namespace NzbDrone.Core.Tv
 {
-    public interface IEpisodeMonitoredService
+    public interface IContentMonitoredService
     {
         void SetEpisodeMonitoredStatus(Series series, MonitoringOptions monitoringOptions);
     }
 
-    public class EpisodeMonitoredService : IEpisodeMonitoredService
+    public class ContentMonitoredService : IContentMonitoredService
     {
         private readonly ISeriesService _seriesService;
-        private readonly IEpisodeService _episodeService;
+        private readonly IContentService _episodeService;
         private readonly Logger _logger;
 
-        public EpisodeMonitoredService(ISeriesService seriesService, IEpisodeService episodeService, Logger logger)
+        public ContentMonitoredService(ISeriesService seriesService, IContentService episodeService, Logger logger)
         {
             _seriesService = seriesService;
             _episodeService = episodeService;
@@ -149,7 +149,7 @@ namespace NzbDrone.Core.Tv
             _seriesService.UpdateSeries(series, false);
         }
 
-        private void ToggleEpisodesMonitoredState(IEnumerable<Episode> episodes, bool monitored)
+        private void ToggleEpisodesMonitoredState(IEnumerable<Content> episodes, bool monitored)
         {
             foreach (var episode in episodes)
             {
@@ -157,7 +157,7 @@ namespace NzbDrone.Core.Tv
             }
         }
 
-        private void ToggleEpisodesMonitoredState(List<Episode> episodes, Func<Episode, bool> predicate)
+        private void ToggleEpisodesMonitoredState(List<Content> episodes, Func<Content, bool> predicate)
         {
             ToggleEpisodesMonitoredState(episodes.Where(predicate), true);
             ToggleEpisodesMonitoredState(episodes.Where(e => !predicate(e)), false);

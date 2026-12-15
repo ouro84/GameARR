@@ -56,7 +56,7 @@ namespace NzbDrone.Core.Test.ParserTests
             var airDate = new DateTime(year, month, day);
             result.Should().NotBeNull();
             result.SeriesTitle.Should().Be(title);
-            result.AirDate.Should().Be(airDate.ToString(Episode.AIR_DATE_FORMAT));
+            result.AirDate.Should().Be(airDate.ToString(Content.AIR_DATE_FORMAT));
             result.EpisodeNumbers.Should().BeEmpty();
             result.AbsoluteEpisodeNumbers.Should().BeEmpty();
             result.FullSeason.Should().BeFalse();
@@ -72,7 +72,7 @@ namespace NzbDrone.Core.Test.ParserTests
             var airDate = new DateTime(year, month, day);
             result.Should().NotBeNull();
             result.SeriesTitle.Should().Be(title);
-            result.AirDate.Should().Be(airDate.ToString(Episode.AIR_DATE_FORMAT));
+            result.AirDate.Should().Be(airDate.ToString(Content.AIR_DATE_FORMAT));
             result.EpisodeNumbers.Should().BeEmpty();
             result.AbsoluteEpisodeNumbers.Should().BeEmpty();
             result.FullSeason.Should().BeFalse();
@@ -109,7 +109,7 @@ namespace NzbDrone.Core.Test.ParserTests
 
             result.Should().NotBeNull();
             result.AirDate.Should().NotBeNull();
-            result.AirDate.Should().Be(twoDaysFromNow.ToString(Episode.AIR_DATE_FORMAT));
+            result.AirDate.Should().Be(twoDaysFromNow.ToString(Content.AIR_DATE_FORMAT));
         }
 
         [TestCase(7)]
@@ -119,7 +119,7 @@ namespace NzbDrone.Core.Test.ParserTests
             var airDate = DateTime.Today.AddDays(days);
             var title = string.Format("A.Talk.Show.{0:yyyy.MM.dd}.1080p.WEB-DL.H264-Sonarr", airDate);
 
-            Parser.Parser.ParseTitle(title).AirDate.Should().Be(airDate.ToString(Episode.AIR_DATE_FORMAT));
+            Parser.Parser.ParseTitle(title).AirDate.Should().Be(airDate.ToString(Content.AIR_DATE_FORMAT));
         }
 
         [TestCase(15)]
@@ -148,7 +148,7 @@ namespace NzbDrone.Core.Test.ParserTests
             var airDate = new DateTime(year, month, day);
             result.Should().NotBeNull();
             result.SeriesTitle.Should().Be(title);
-            result.AirDate.Should().Be(airDate.ToString(Episode.AIR_DATE_FORMAT));
+            result.AirDate.Should().Be(airDate.ToString(Content.AIR_DATE_FORMAT));
             result.EpisodeNumbers.Should().BeEmpty();
             result.AbsoluteEpisodeNumbers.Should().BeEmpty();
             result.FullSeason.Should().BeFalse();

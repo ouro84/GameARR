@@ -709,7 +709,7 @@ namespace NzbDrone.Core.Notifications.Discord
             return string.Join(" / ", links);
         }
 
-        private string GetTitle(Series series, List<Episode> episodes)
+        private string GetTitle(Series series, List<Content> episodes)
         {
             if (series == null)
             {

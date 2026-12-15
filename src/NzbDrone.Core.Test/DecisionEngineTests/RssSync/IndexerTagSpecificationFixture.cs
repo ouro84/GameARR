@@ -22,8 +22,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         private RemoteEpisode _parseResultMulti;
         private IndexerDefinition _fakeIndexerDefinition;
         private Series _fakeSeries;
-        private Episode _firstEpisode;
-        private Episode _secondEpisode;
+        private Content _firstEpisode;
+        private Content _secondEpisode;
         private ReleaseInfo _fakeRelease;
 
         [SetUp]
@@ -56,10 +56,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
                 IndexerId = 1
             };
 
-            _firstEpisode = new Episode { Monitored = true };
-            _secondEpisode = new Episode { Monitored = true };
+            _firstEpisode = new Content { Monitored = true };
+            _secondEpisode = new Content { Monitored = true };
 
-            var doubleEpisodeList = new List<Episode> { _firstEpisode, _secondEpisode };
+            var doubleEpisodeList = new List<Content> { _firstEpisode, _secondEpisode };
 
             _parseResultMulti = new RemoteEpisode
             {

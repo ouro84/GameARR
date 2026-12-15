@@ -59,7 +59,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _remoteEpisode = new RemoteEpisode
             {
                 Series = new Series(),
-                Episodes = new List<Episode> { new Episode() }
+                Episodes = new List<Content> { new Content() }
             };
 
             Mocker.GetMock<IParsingService>()
@@ -248,7 +248,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             var series = Builder<Series>.CreateNew().Build();
 
-            var episodes = Builder<Episode>.CreateListOfSize(2)
+            var episodes = Builder<Content>.CreateListOfSize(2)
                 .All()
                 .With(v => v.SeriesId, series.Id)
                 .With(v => v.Series, series)
@@ -305,7 +305,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             GivenSpecifications(_pass1, _pass2, _pass3);
 
-            _remoteEpisode.Episodes = new List<Episode>();
+            _remoteEpisode.Episodes = new List<Content>();
 
             var result = Subject.GetRssDecision(_reports);
 

@@ -49,7 +49,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
         [Test]
         public void should_return_true_if_no_existing_episodeFile()
         {
-            _localEpisode.Episodes = Builder<Episode>.CreateListOfSize(1)
+            _localEpisode.Episodes = Builder<Content>.CreateListOfSize(1)
                                                      .All()
                                                      .With(e => e.EpisodeFileId = 0)
                                                      .With(e => e.EpisodeFile = null)
@@ -62,7 +62,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
         [Test]
         public void should_return_true_if_no_existing_episodeFile_for_multi_episodes()
         {
-            _localEpisode.Episodes = Builder<Episode>.CreateListOfSize(2)
+            _localEpisode.Episodes = Builder<Content>.CreateListOfSize(2)
                                                      .All()
                                                      .With(e => e.EpisodeFileId = 0)
                                                      .With(e => e.EpisodeFile = null)
@@ -75,7 +75,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
         [Test]
         public void should_return_true_if_upgrade_for_existing_episodeFile()
         {
-            _localEpisode.Episodes = Builder<Episode>.CreateListOfSize(1)
+            _localEpisode.Episodes = Builder<Content>.CreateListOfSize(1)
                                                      .All()
                                                      .With(e => e.EpisodeFileId = 1)
                                                      .With(e => e.EpisodeFile = new LazyLoaded<EpisodeFile>(
@@ -93,7 +93,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
         [Test]
         public void should_return_true_if_language_upgrade_for_existing_episodeFile_and_quality_is_same()
         {
-            _localEpisode.Episodes = Builder<Episode>.CreateListOfSize(1)
+            _localEpisode.Episodes = Builder<Content>.CreateListOfSize(1)
                                                      .All()
                                                      .With(e => e.EpisodeFileId = 1)
                                                      .With(e => e.EpisodeFile = new LazyLoaded<EpisodeFile>(
@@ -111,7 +111,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
         [Test]
         public void should_return_false_if_language_upgrade_for_existing_episodeFile_and_quality_is_worse()
         {
-            _localEpisode.Episodes = Builder<Episode>.CreateListOfSize(1)
+            _localEpisode.Episodes = Builder<Content>.CreateListOfSize(1)
                                                      .All()
                                                      .With(e => e.EpisodeFileId = 1)
                                                      .With(e => e.EpisodeFile = new LazyLoaded<EpisodeFile>(
@@ -129,7 +129,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
         [Test]
         public void should_return_true_if_upgrade_for_existing_episodeFile_for_multi_episodes()
         {
-            _localEpisode.Episodes = Builder<Episode>.CreateListOfSize(2)
+            _localEpisode.Episodes = Builder<Content>.CreateListOfSize(2)
                                                      .All()
                                                      .With(e => e.EpisodeFileId = 1)
                                                      .With(e => e.EpisodeFile = new LazyLoaded<EpisodeFile>(
@@ -146,7 +146,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
         [Test]
         public void should_return_true_if_language_upgrade_for_existing_episodeFile_for_multi_episodes_and_quality_is_same()
         {
-            _localEpisode.Episodes = Builder<Episode>.CreateListOfSize(2)
+            _localEpisode.Episodes = Builder<Content>.CreateListOfSize(2)
                                                      .All()
                                                      .With(e => e.EpisodeFileId = 1)
                                                      .With(e => e.EpisodeFile = new LazyLoaded<EpisodeFile>(
@@ -164,7 +164,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
         [Test]
         public void should_return_false_if_language_upgrade_for_existing_episodeFile_for_multi_episodes_and_quality_is_worse()
         {
-            _localEpisode.Episodes = Builder<Episode>.CreateListOfSize(2)
+            _localEpisode.Episodes = Builder<Content>.CreateListOfSize(2)
                                                      .All()
                                                      .With(e => e.EpisodeFileId = 1)
                                                      .With(e => e.EpisodeFile = new LazyLoaded<EpisodeFile>(
@@ -182,7 +182,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
         [Test]
         public void should_return_false_if_not_an_upgrade_for_existing_episodeFile()
         {
-            _localEpisode.Episodes = Builder<Episode>.CreateListOfSize(1)
+            _localEpisode.Episodes = Builder<Content>.CreateListOfSize(1)
                                                      .All()
                                                      .With(e => e.EpisodeFileId = 1)
                                                      .With(e => e.EpisodeFile = new LazyLoaded<EpisodeFile>(
@@ -199,7 +199,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
         [Test]
         public void should_return_false_if_not_an_upgrade_for_existing_episodeFile_for_multi_episodes()
         {
-            _localEpisode.Episodes = Builder<Episode>.CreateListOfSize(2)
+            _localEpisode.Episodes = Builder<Content>.CreateListOfSize(2)
                                                      .All()
                                                      .With(e => e.EpisodeFileId = 1)
                                                      .With(e => e.EpisodeFile = new LazyLoaded<EpisodeFile>(
@@ -216,7 +216,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
         [Test]
         public void should_return_false_if_not_an_upgrade_for_one_existing_episodeFile_for_multi_episode()
         {
-            _localEpisode.Episodes = Builder<Episode>.CreateListOfSize(2)
+            _localEpisode.Episodes = Builder<Content>.CreateListOfSize(2)
                                                      .TheFirst(1)
                                                      .With(e => e.EpisodeFileId = 1)
                                                      .With(e => e.EpisodeFile = new LazyLoaded<EpisodeFile>(
@@ -244,7 +244,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
                   .Setup(s => s.DownloadPropersAndRepacks)
                   .Returns(ProperDownloadTypes.PreferAndUpgrade);
 
-            _localEpisode.Episodes = Builder<Episode>.CreateListOfSize(1)
+            _localEpisode.Episodes = Builder<Content>.CreateListOfSize(1)
                                                      .All()
                                                      .With(e => e.EpisodeFileId = 1)
                                                      .With(e => e.EpisodeFile = new LazyLoaded<EpisodeFile>(
@@ -276,7 +276,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
 
             _localEpisode.Quality = new QualityModel(Quality.Bluray2160p);
 
-            _localEpisode.Episodes = Builder<Episode>.CreateListOfSize(1)
+            _localEpisode.Episodes = Builder<Content>.CreateListOfSize(1)
                                                      .All()
                                                      .With(e => e.EpisodeFileId = 1)
                                                      .With(e => e.EpisodeFile = new LazyLoaded<EpisodeFile>(
@@ -310,7 +310,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
 
             _localEpisode.Quality = new QualityModel(Quality.Bluray1080p);
 
-            _localEpisode.Episodes = Builder<Episode>.CreateListOfSize(1)
+            _localEpisode.Episodes = Builder<Content>.CreateListOfSize(1)
                                                      .All()
                                                      .With(e => e.EpisodeFileId = 1)
                                                      .With(e => e.EpisodeFile = new LazyLoaded<EpisodeFile>(
@@ -334,7 +334,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
                   .Setup(s => s.DownloadPropersAndRepacks)
                   .Returns(ProperDownloadTypes.DoNotPrefer);
 
-            _localEpisode.Episodes = Builder<Episode>.CreateListOfSize(1)
+            _localEpisode.Episodes = Builder<Content>.CreateListOfSize(1)
                                                      .All()
                                                      .With(e => e.EpisodeFileId = 1)
                                                      .With(e => e.EpisodeFile = new LazyLoaded<EpisodeFile>(
@@ -357,7 +357,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
 
             _localEpisode.Quality = new QualityModel(Quality.Bluray1080p);
 
-            _localEpisode.Episodes = Builder<Episode>.CreateListOfSize(1)
+            _localEpisode.Episodes = Builder<Content>.CreateListOfSize(1)
                                                      .All()
                                                      .With(e => e.EpisodeFileId = 1)
                                                      .With(e => e.EpisodeFile = new LazyLoaded<EpisodeFile>(
@@ -388,7 +388,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
 
             _localEpisode.Quality = new QualityModel(Quality.Bluray1080p);
 
-            _localEpisode.Episodes = Builder<Episode>.CreateListOfSize(1)
+            _localEpisode.Episodes = Builder<Content>.CreateListOfSize(1)
                                                      .All()
                                                      .With(e => e.EpisodeFileId = 1)
                                                      .With(e => e.EpisodeFile = new LazyLoaded<EpisodeFile>(
@@ -421,7 +421,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
 
             _localEpisode.Quality = new QualityModel(Quality.Bluray1080p);
 
-            _localEpisode.Episodes = Builder<Episode>.CreateListOfSize(1)
+            _localEpisode.Episodes = Builder<Content>.CreateListOfSize(1)
                                                      .All()
                                                      .With(e => e.EpisodeFileId = 1)
                                                      .With(e => e.EpisodeFile = new LazyLoaded<EpisodeFile>(
@@ -440,7 +440,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
         [Test]
         public void should_return_true_if_episode_file_is_null()
         {
-            _localEpisode.Episodes = Builder<Episode>.CreateListOfSize(2)
+            _localEpisode.Episodes = Builder<Content>.CreateListOfSize(2)
                                                      .All()
                                                      .With(e => e.EpisodeFileId = 1)
                                                      .With(e => e.EpisodeFile = new LazyLoaded<EpisodeFile>(null))
@@ -479,7 +479,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
             _localEpisode.CustomFormats = Builder<CustomFormat>.CreateListOfSize(1).Build().ToList();
             _localEpisode.CustomFormatScore = 20;
 
-            _localEpisode.Episodes = Builder<Episode>.CreateListOfSize(1)
+            _localEpisode.Episodes = Builder<Content>.CreateListOfSize(1)
                 .All()
                 .With(e => e.EpisodeFileId = 1)
                 .With(e => e.EpisodeFile = new LazyLoaded<EpisodeFile>(episodeFile))
@@ -518,7 +518,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
             _localEpisode.CustomFormats = Builder<CustomFormat>.CreateListOfSize(1).Build().ToList();
             _localEpisode.CustomFormatScore = 20;
 
-            _localEpisode.Episodes = Builder<Episode>.CreateListOfSize(1)
+            _localEpisode.Episodes = Builder<Content>.CreateListOfSize(1)
                 .All()
                 .With(e => e.EpisodeFileId = 1)
                 .With(e => e.EpisodeFile = new LazyLoaded<EpisodeFile>(episodeFile))
@@ -557,7 +557,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
             _localEpisode.CustomFormats = Builder<CustomFormat>.CreateListOfSize(1).Build().ToList();
             _localEpisode.CustomFormatScore = 20;
 
-            _localEpisode.Episodes = Builder<Episode>.CreateListOfSize(1)
+            _localEpisode.Episodes = Builder<Content>.CreateListOfSize(1)
                 .All()
                 .With(e => e.EpisodeFileId = 1)
                 .With(e => e.EpisodeFile = new LazyLoaded<EpisodeFile>(episodeFile))
@@ -598,7 +598,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
             _localEpisode.OriginalFileNameCustomFormats = Builder<CustomFormat>.CreateListOfSize(1).Build().ToList();
             _localEpisode.OriginalFileNameCustomFormatScore = 60;
 
-            _localEpisode.Episodes = Builder<Episode>.CreateListOfSize(1)
+            _localEpisode.Episodes = Builder<Content>.CreateListOfSize(1)
                 .All()
                 .With(e => e.EpisodeFileId = 1)
                 .With(e => e.EpisodeFile = new LazyLoaded<EpisodeFile>(episodeFile))

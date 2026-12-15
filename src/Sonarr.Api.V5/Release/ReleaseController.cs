@@ -32,7 +32,7 @@ public class ReleaseController : RestController<ReleaseResource>
     private readonly IPrioritizeDownloadDecision _prioritizeDownloadDecision;
     private readonly IDownloadService _downloadService;
     private readonly ISeriesService _seriesService;
-    private readonly IEpisodeService _episodeService;
+    private readonly IContentService _episodeService;
     private readonly IParsingService _parsingService;
     private readonly IHistoryService _historyService;
     private readonly Logger _logger;
@@ -46,7 +46,7 @@ public class ReleaseController : RestController<ReleaseResource>
                          IPrioritizeDownloadDecision prioritizeDownloadDecision,
                          IDownloadService downloadService,
                          ISeriesService seriesService,
-                         IEpisodeService episodeService,
+                         IContentService episodeService,
                          IParsingService parsingService,
                          IHistoryService historyService,
                          ICacheManager cacheManager,
@@ -135,7 +135,7 @@ public class ReleaseController : RestController<ReleaseResource>
                     var episode = _episodeService.GetEpisode(release.SearchInfo.EpisodeId.Value);
 
                     remoteEpisode.Series = _seriesService.GetSeries(episode.SeriesId);
-                    remoteEpisode.Episodes = new List<Episode> { episode };
+                    remoteEpisode.Episodes = new List<Content> { episode };
                 }
                 else if (release.SearchInfo?.SeriesId.HasValue == true)
                 {
@@ -163,7 +163,7 @@ public class ReleaseController : RestController<ReleaseResource>
                 {
                     var episode = _episodeService.GetEpisode(release.SearchInfo.EpisodeId.Value);
 
-                    episodes = new List<Episode> { episode };
+                    episodes = new List<Content> { episode };
                 }
 
                 remoteEpisode.Episodes = episodes;

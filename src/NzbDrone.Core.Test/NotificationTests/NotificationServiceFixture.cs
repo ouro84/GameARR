@@ -44,7 +44,7 @@ namespace NzbDrone.Core.Test.NotificationTests
                 Series = _series,
                 ParsedEpisodeInfo = Parser.Parser.ParseTitle(title),
                 Episodes = seasonNumbers
-                    .SelectMany(s => Enumerable.Range(1, 2).Select(e => new Episode { SeasonNumber = s, EpisodeNumber = e, Title = $"Episode {e}" }))
+                    .SelectMany(s => Enumerable.Range(1, 2).Select(e => new Content { SeasonNumber = s, EpisodeNumber = e, Title = $"Episode {e}" }))
                     .ToList()
             };
         }

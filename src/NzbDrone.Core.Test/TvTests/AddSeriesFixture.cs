@@ -35,7 +35,7 @@ namespace NzbDrone.Core.Test.TvTests
         {
             Mocker.GetMock<IProvideSeriesInfo>()
                   .Setup(s => s.GetSeriesInfo(tvdbId, Language.English, It.IsAny<string>()))
-                  .Returns(new Tuple<Series, List<Episode>>(_fakeSeries, new List<Episode>()));
+                  .Returns(new Tuple<Series, List<Content>>(_fakeSeries, new List<Content>()));
         }
 
         private void GivenValidPath()
@@ -145,7 +145,7 @@ namespace NzbDrone.Core.Test.TvTests
 
             Mocker.GetMock<IProvideSeriesInfo>()
                   .Setup(s => s.GetSeriesInfo(newSeries.TvdbId, Language.Spanish, It.IsAny<string>()))
-                  .Returns(new Tuple<Series, List<Episode>>(_fakeSeries, new List<Episode>()));
+                  .Returns(new Tuple<Series, List<Content>>(_fakeSeries, new List<Content>()));
 
             GivenValidPath();
 

@@ -8,12 +8,12 @@ using NzbDrone.Core.Tv;
 namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
 {
     [TestFixture]
-    public class CleanupOrphanedEpisodesFixture : DbTest<CleanupOrphanedEpisodes, Episode>
+    public class CleanupOrphanedEpisodesFixture : DbTest<CleanupOrphanedEpisodes, Content>
     {
         [Test]
         public void should_delete_orphaned_episodes()
         {
-            var episode = Builder<Episode>.CreateNew()
+            var episode = Builder<Content>.CreateNew()
                                           .BuildNew();
 
             Db.Insert(episode);
@@ -29,7 +29,7 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
 
             Db.Insert(series);
 
-            var episodes = Builder<Episode>.CreateListOfSize(2)
+            var episodes = Builder<Content>.CreateListOfSize(2)
                                           .TheFirst(1)
                                           .With(e => e.SeriesId = series.Id)
                                           .BuildListOfNew();

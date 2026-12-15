@@ -32,7 +32,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 {
                     FullSeason = true
                 },
-                Episodes = Builder<Episode>.CreateListOfSize(3)
+                Episodes = Builder<Content>.CreateListOfSize(3)
                                            .All()
                                            .With(e => e.AirDateUtc = DateTime.UtcNow.AddDays(-8))
                                            .With(s => s.SeriesId = show.Id)

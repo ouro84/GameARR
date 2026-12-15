@@ -25,7 +25,7 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
     {
         private DownloadDecision _temporarilyRejected;
         private Series _series;
-        private Episode _episode;
+        private Content _episode;
         private QualityProfile _profile;
         private ReleaseInfo _release;
         private ParsedEpisodeInfo _parsedEpisodeInfo;
@@ -37,7 +37,7 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
             _series = Builder<Series>.CreateNew()
                                      .Build();
 
-            _episode = Builder<Episode>.CreateNew()
+            _episode = Builder<Content>.CreateNew()
                                        .Build();
 
             _profile = new QualityProfile
@@ -60,7 +60,7 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
             _parsedEpisodeInfo.Quality = new QualityModel(Quality.HDTV720p);
 
             _remoteEpisode = new RemoteEpisode();
-            _remoteEpisode.Episodes = new List<Episode> { _episode };
+            _remoteEpisode.Episodes = new List<Content> { _episode };
             _remoteEpisode.Series = _series;
             _remoteEpisode.ParsedEpisodeInfo = _parsedEpisodeInfo;
             _remoteEpisode.Release = _release;
@@ -81,11 +81,11 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
 
             Mocker.GetMock<IParsingService>()
                   .Setup(s => s.Map(It.IsAny<ParsedEpisodeInfo>(), It.IsAny<Series>()))
-                  .Returns(new RemoteEpisode { Episodes = new List<Episode> { _episode } });
+                  .Returns(new RemoteEpisode { Episodes = new List<Content> { _episode } });
 
             Mocker.GetMock<IParsingService>()
                   .Setup(s => s.GetEpisodes(It.IsAny<ParsedEpisodeInfo>(), _series, true, null))
-                  .Returns(new List<Episode> { _episode });
+                  .Returns(new List<Content> { _episode });
 
             Mocker.GetMock<IPrioritizeDownloadDecision>()
                   .Setup(s => s.PrioritizeDecisions(It.IsAny<List<DownloadDecision>>()))

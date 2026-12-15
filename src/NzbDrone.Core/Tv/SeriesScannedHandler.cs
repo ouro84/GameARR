@@ -10,18 +10,18 @@ namespace NzbDrone.Core.Tv
     public class SeriesScannedHandler : IHandle<SeriesScannedEvent>,
                                         IHandle<SeriesScanSkippedEvent>
     {
-        private readonly IEpisodeMonitoredService _episodeMonitoredService;
+        private readonly IContentMonitoredService _episodeMonitoredService;
         private readonly ISeriesService _seriesService;
         private readonly IManageCommandQueue _commandQueueManager;
-        private readonly IEpisodeRefreshedService _episodeRefreshedService;
+        private readonly IContentRefreshedService _episodeRefreshedService;
         private readonly IEventAggregator _eventAggregator;
 
         private readonly Logger _logger;
 
-        public SeriesScannedHandler(IEpisodeMonitoredService episodeMonitoredService,
+        public SeriesScannedHandler(IContentMonitoredService episodeMonitoredService,
                                     ISeriesService seriesService,
                                     IManageCommandQueue commandQueueManager,
-                                    IEpisodeRefreshedService episodeRefreshedService,
+                                    IContentRefreshedService episodeRefreshedService,
                                     IEventAggregator eventAggregator,
                                     Logger logger)
         {

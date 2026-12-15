@@ -60,7 +60,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
             _remoteEpisode.Release = new ReleaseInfo();
             _remoteEpisode.Release.DownloadProtocol = DownloadProtocol.Usenet;
 
-            _remoteEpisode.Episodes = Builder<Episode>.CreateListOfSize(1).Build().ToList();
+            _remoteEpisode.Episodes = Builder<Content>.CreateListOfSize(1).Build().ToList();
             _remoteEpisode.Episodes.First().EpisodeFileId = 0;
 
             Mocker.GetMock<IDelayProfileService>()

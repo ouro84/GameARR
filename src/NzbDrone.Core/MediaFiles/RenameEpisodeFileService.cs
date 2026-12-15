@@ -30,7 +30,7 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IMediaFileService _mediaFileService;
         private readonly IMoveEpisodeFiles _episodeFileMover;
         private readonly IEventAggregator _eventAggregator;
-        private readonly IEpisodeService _episodeService;
+        private readonly IContentService _episodeService;
         private readonly IBuildFileNames _filenameBuilder;
         private readonly IDiskProvider _diskProvider;
         private readonly Logger _logger;
@@ -39,7 +39,7 @@ namespace NzbDrone.Core.MediaFiles
                                         IMediaFileService mediaFileService,
                                         IMoveEpisodeFiles episodeFileMover,
                                         IEventAggregator eventAggregator,
-                                        IEpisodeService episodeService,
+                                        IContentService episodeService,
                                         IBuildFileNames filenameBuilder,
                                         IDiskProvider diskProvider,
                                         Logger logger)
@@ -95,7 +95,7 @@ namespace NzbDrone.Core.MediaFiles
                 .ToList();
         }
 
-        private IEnumerable<RenameEpisodeFilePreview> GetPreviews(Series series, List<Episode> episodes, List<EpisodeFile> files)
+        private IEnumerable<RenameEpisodeFilePreview> GetPreviews(Series series, List<Content> episodes, List<EpisodeFile> files)
         {
             foreach (var f in files)
             {

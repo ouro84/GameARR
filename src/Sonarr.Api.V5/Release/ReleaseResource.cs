@@ -87,7 +87,7 @@ public class ReleaseEpisodeResource
     {
     }
 
-    public ReleaseEpisodeResource(Episode episode)
+    public ReleaseEpisodeResource(Content episode)
     {
         Id = episode.Id;
         SeasonNumber = episode.SeasonNumber;

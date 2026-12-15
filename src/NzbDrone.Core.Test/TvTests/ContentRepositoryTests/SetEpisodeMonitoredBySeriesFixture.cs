@@ -7,10 +7,10 @@ using NUnit.Framework;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
 
-namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
+namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
 {
     [TestFixture]
-    public class SetEpisodeMonitoredBySeriesFixture : DbTest<EpisodeRepository, Episode>
+    public class SetEpisodeMonitoredBySeriesFixture : DbTest<ContentRepository, Content>
     {
         private Series _series;
 
@@ -26,9 +26,9 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
             _series.Id = Db.Insert(_series).Id;
         }
 
-        private Episode GivenEpisode(int seasonNumber, int episodeNumber, bool hasFile, DateTime? airDateUtc, bool monitored = false)
+        private Content GivenEpisode(int seasonNumber, int episodeNumber, bool hasFile, DateTime? airDateUtc, bool monitored = false)
         {
-            var episode = Builder<Episode>.CreateNew()
+            var episode = Builder<Content>.CreateNew()
                                           .With(e => e.Id = 0)
                                           .With(e => e.SeriesId = _series.Id)
                                           .With(e => e.SeasonNumber = seasonNumber)

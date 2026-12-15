@@ -44,9 +44,9 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Manual
                   .Setup(s => s.GetSeries(It.IsAny<int>()))
                   .Returns<int>(id => _series.Single(s => s.Id == id));
 
-            Mocker.GetMock<IEpisodeService>()
+            Mocker.GetMock<IContentService>()
                   .Setup(s => s.GetEpisodes(It.IsAny<IEnumerable<int>>()))
-                  .Returns<IEnumerable<int>>(ids => ids.Select(id => new Episode { Id = id, SeriesId = id }).ToList());
+                  .Returns<IEnumerable<int>>(ids => ids.Select(id => new Content { Id = id, SeriesId = id }).ToList());
 
             Mocker.GetMock<IAggregationService>()
                   .Setup(s => s.Augment(It.IsAny<LocalEpisode>(), It.IsAny<DownloadClientItem>()))
@@ -79,7 +79,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Manual
             {
                 DownloadItem = downloadItem,
                 ImportItem = downloadItem,
-                RemoteEpisode = new RemoteEpisode { Episodes = new List<Episode> { new Episode() } }
+                RemoteEpisode = new RemoteEpisode { Episodes = new List<Content> { new Content() } }
             };
 
             Mocker.GetMock<ITrackedDownloadService>()

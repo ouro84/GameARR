@@ -70,7 +70,7 @@ namespace NzbDrone.Core.Test.MetadataSource.SkyHook
             series.TvdbId.Should().BeGreaterThan(0);
         }
 
-        private void ValidateEpisodes(List<Episode> episodes)
+        private void ValidateEpisodes(List<Content> episodes)
         {
             episodes.Should().NotBeEmpty();
 
@@ -89,7 +89,7 @@ namespace NzbDrone.Core.Test.MetadataSource.SkyHook
             }
         }
 
-        private void ValidateEpisode(Episode episode)
+        private void ValidateEpisode(Content episode)
         {
             episode.Should().NotBeNull();
 

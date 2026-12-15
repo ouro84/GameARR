@@ -16,7 +16,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
     public class AbsoluteEpisodeFormatFixture : CoreTest<FileNameBuilder>
     {
         private Series _series;
-        private Episode _episode;
+        private Content _episode;
         private EpisodeFile _episodeFile;
         private NamingConfig _namingConfig;
 
@@ -29,7 +29,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                     .With(s => s.Title = "Anime Series")
                     .Build();
 
-            _episode = Builder<Episode>.CreateNew()
+            _episode = Builder<Content>.CreateNew()
                             .With(e => e.Title = "City Sushi")
                             .With(e => e.SeasonNumber = 15)
                             .With(e => e.EpisodeNumber = 6)
@@ -60,7 +60,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.StandardEpisodeFormat = "{Series Title} S{season:00}E{episode:00}";
             _namingConfig.AnimeEpisodeFormat = "{Series Title} {absolute:00} [{ReleaseGroup}]";
 
-            Subject.BuildFileName(new List<Episode> { _episode }, _series, _episodeFile)
+            Subject.BuildFileName(new List<Content> { _episode }, _series, _episodeFile)
                    .Should().Be("Anime Series S15E06");
         }
 
@@ -70,7 +70,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.StandardEpisodeFormat = "{Series Title} S{season:00}E{episode:00}";
             _namingConfig.AnimeEpisodeFormat = "{Series Title} {absolute:00} [{ReleaseGroup}]";
 
-            Subject.BuildFileName(new List<Episode> { _episode }, _series, _episodeFile)
+            Subject.BuildFileName(new List<Content> { _episode }, _series, _episodeFile)
                    .Should().Be("Anime Series 100 [SonarrTest]");
         }
 
@@ -80,7 +80,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.StandardEpisodeFormat = "{Series Title} S{season:00}E{episode:00}";
             _namingConfig.AnimeEpisodeFormat = "{Series Title} S{season:00}E{episode:00} [{ReleaseGroup}]";
 
-            Subject.BuildFileName(new List<Episode> { _episode }, _series, _episodeFile)
+            Subject.BuildFileName(new List<Content> { _episode }, _series, _episodeFile)
                    .Should().Be("Anime Series S15E06 [SonarrTest]");
         }
 
@@ -91,7 +91,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.StandardEpisodeFormat = "{Series Title} S{season:00}E{episode:00} - {absolute:00}";
             _namingConfig.AnimeEpisodeFormat = "{Series Title} {absolute:00} [{ReleaseGroup}]";
 
-            Subject.BuildFileName(new List<Episode> { _episode }, _series, _episodeFile)
+            Subject.BuildFileName(new List<Content> { _episode }, _series, _episodeFile)
                 .Should().Be("Anime Series S15E06");
         }
     }

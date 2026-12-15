@@ -11,21 +11,21 @@ using NzbDrone.Core.Tv.Events;
 
 namespace NzbDrone.Core.Tv
 {
-    public interface IEpisodeRefreshedService
+    public interface IContentRefreshedService
     {
         void Search(Series series);
     }
 
-    public class EpisodeRefreshedService : IEpisodeRefreshedService, IHandle<EpisodeInfoRefreshedEvent>
+    public class ContentRefreshedService : IContentRefreshedService, IHandle<ContentInfoRefreshedEvent>
     {
         private readonly IManageCommandQueue _commandQueueManager;
-        private readonly IEpisodeService _episodeService;
+        private readonly IContentService _episodeService;
         private readonly Logger _logger;
         private readonly ICached<List<int>> _searchCache;
 
-        public EpisodeRefreshedService(ICacheManager cacheManager,
+        public ContentRefreshedService(ICacheManager cacheManager,
                                    IManageCommandQueue commandQueueManager,
-                                   IEpisodeService episodeService,
+                                   IContentService episodeService,
                                    Logger logger)
         {
             _commandQueueManager = commandQueueManager;
@@ -52,7 +52,7 @@ namespace NzbDrone.Core.Tv
             _searchCache.Remove(series.Id.ToString());
         }
 
-        public void Handle(EpisodeInfoRefreshedEvent message)
+        public void Handle(ContentInfoRefreshedEvent message)
         {
             if (message.Series.AddOptions == null)
             {

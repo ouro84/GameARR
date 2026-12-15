@@ -78,7 +78,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Specifications
             return ImportSpecDecision.Accept();
         }
 
-        private string FormatEpisode(List<Episode> episodes)
+        private string FormatEpisode(List<Content> episodes)
         {
             return string.Join(", ", episodes.Select(e => $"{e.SeasonNumber}x{e.EpisodeNumber:00}"));
         }

@@ -18,7 +18,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
     public class GetEpisodesFixture : TestBase<ParsingService>
     {
         private Series _series;
-        private List<Episode> _episodes;
+        private List<Content> _episodes;
         private ParsedEpisodeInfo _parsedEpisodeInfo;
         private SingleEpisodeSearchCriteria _singleEpisodeSearchCriteria;
 
@@ -31,9 +31,9 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
                 .With(s => s.SeasonType = SeasonType.Official)
                 .Build();
 
-            _episodes = Builder<Episode>.CreateListOfSize(1)
+            _episodes = Builder<Content>.CreateListOfSize(1)
                                         .All()
-                                        .With(e => e.AirDate = DateTime.Today.ToString(Episode.AIR_DATE_FORMAT))
+                                        .With(e => e.AirDate = DateTime.Today.ToString(Content.AIR_DATE_FORMAT))
                                         .Build()
                                         .ToList();
 
@@ -58,9 +58,9 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
                   .Setup(s => s.FindAllByTitle(It.IsAny<string>()))
                   .Returns(new List<Series> { _series });
 
-            Mocker.GetMock<IEpisodeService>()
+            Mocker.GetMock<IContentService>()
                   .Setup(s => s.GetEpisodeBySeries(It.IsAny<int>()))
-                  .Returns(new List<Episode>());
+                  .Returns(new List<Content>());
         }
 
         private void GivenDailySeries()
@@ -74,12 +74,12 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         public void should_match_early_daily_release_to_known_air_date(int days)
         {
             GivenDailySeries();
-            var airDate = DateTime.Today.AddDays(days).ToString(Episode.AIR_DATE_FORMAT);
+            var airDate = DateTime.Today.AddDays(days).ToString(Content.AIR_DATE_FORMAT);
             _episodes[0].AirDate = airDate;
             var parsed = Parser.Parser.ParseTitle($"30.Stone.{airDate}.1080p.WEB-DL.H264-Sonarr");
             parsed.Should().NotBeNull();
 
-            Mocker.GetMock<IEpisodeService>()
+            Mocker.GetMock<IContentService>()
                   .Setup(s => s.FindEpisode(_series.Id, airDate, null))
                   .Returns(_episodes[0]);
 
@@ -90,7 +90,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         public void should_not_match_early_daily_release_without_matching_episode_metadata()
         {
             GivenDailySeries();
-            var airDate = DateTime.Today.AddDays(7).ToString(Episode.AIR_DATE_FORMAT);
+            var airDate = DateTime.Today.AddDays(7).ToString(Content.AIR_DATE_FORMAT);
             var parsed = Parser.Parser.ParseTitle($"30.Stone.{airDate}.1080p.WEB-DL.H264-Sonarr");
             parsed.Should().NotBeNull();
 
@@ -99,7 +99,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
 
         private void GivenDailyParseResult()
         {
-            _parsedEpisodeInfo.AirDate = DateTime.Today.ToString(Episode.AIR_DATE_FORMAT);
+            _parsedEpisodeInfo.AirDate = DateTime.Today.ToString(Content.AIR_DATE_FORMAT);
         }
 
         private void GivenAbsoluteNumberingSeries()
@@ -113,16 +113,16 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             _parsedEpisodeInfo.EpisodeNumbers = Array.Empty<int>();
         }
 
-        private void GivenSeriesEpisodes(params List<Episode>[] episodes)
+        private void GivenSeriesEpisodes(params List<Content>[] episodes)
         {
-            Mocker.GetMock<IEpisodeService>()
+            Mocker.GetMock<IContentService>()
                   .Setup(s => s.GetEpisodeBySeries(_series.Id))
                   .Returns(episodes.SelectMany(e => e).ToList());
         }
 
-        private List<Episode> GivenSeasonEpisodes(int seasonNumber, int count)
+        private List<Content> GivenSeasonEpisodes(int seasonNumber, int count)
         {
-            return Builder<Episode>.CreateListOfSize(count)
+            return Builder<Content>.CreateListOfSize(count)
                                    .All()
                                    .With(e => e.SeasonNumber = seasonNumber)
                                    .TheFirst(count)
@@ -139,7 +139,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
 
             Subject.Map(_parsedEpisodeInfo, _series.TvdbId, _series.TvRageId, _series.ImdbId, _series.TmdbId);
 
-            Mocker.GetMock<IEpisodeService>()
+            Mocker.GetMock<IContentService>()
                 .Verify(v => v.FindEpisode(It.IsAny<int>(), It.IsAny<string>(), null), Times.Once());
         }
 
@@ -151,7 +151,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
 
             Subject.Map(_parsedEpisodeInfo, _series.TvdbId, _series.TvRageId, _series.ImdbId, _series.TmdbId, _singleEpisodeSearchCriteria);
 
-            Mocker.GetMock<IEpisodeService>()
+            Mocker.GetMock<IContentService>()
                 .Verify(v => v.FindEpisode(It.IsAny<int>(), It.IsAny<string>(), null), Times.Never());
         }
 
@@ -159,11 +159,11 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         public void should_fallback_to_daily_episode_lookup_when_search_criteria_episode_doesnt_match()
         {
             GivenDailySeries();
-            _parsedEpisodeInfo.AirDate = DateTime.Today.AddDays(-5).ToString(Episode.AIR_DATE_FORMAT);
+            _parsedEpisodeInfo.AirDate = DateTime.Today.AddDays(-5).ToString(Content.AIR_DATE_FORMAT);
 
             Subject.Map(_parsedEpisodeInfo, _series.TvdbId, _series.TvRageId, _series.ImdbId, _series.TmdbId, _singleEpisodeSearchCriteria);
 
-            Mocker.GetMock<IEpisodeService>()
+            Mocker.GetMock<IContentService>()
                 .Verify(v => v.FindEpisode(It.IsAny<int>(), It.IsAny<string>(), null), Times.Once());
         }
 
@@ -176,7 +176,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
 
             Subject.Map(_parsedEpisodeInfo, _series.TvdbId, _series.TvRageId, _series.ImdbId, _series.TmdbId);
 
-            Mocker.GetMock<IEpisodeService>()
+            Mocker.GetMock<IContentService>()
                   .Verify(v => v.FindEpisode(It.IsAny<int>(), It.IsAny<string>(), 1), Times.Once());
         }
 
@@ -187,7 +187,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
 
             Subject.Map(_parsedEpisodeInfo, _series.TvdbId, _series.TvRageId, _series.ImdbId, _series.TmdbId, _singleEpisodeSearchCriteria);
 
-            Mocker.GetMock<IEpisodeService>()
+            Mocker.GetMock<IContentService>()
                 .Verify(v => v.FindEpisode(It.IsAny<int>(), It.IsAny<string>(), null), Times.Never());
         }
 
@@ -196,7 +196,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         {
             Subject.Map(_parsedEpisodeInfo, _series.TvdbId, _series.TvRageId, _series.ImdbId, _series.TmdbId);
 
-            Mocker.GetMock<IEpisodeService>()
+            Mocker.GetMock<IContentService>()
                 .Verify(v => v.FindEpisode(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>()), Times.Once());
         }
 
@@ -205,7 +205,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         {
             Subject.Map(_parsedEpisodeInfo, _series.TvdbId, _series.TvRageId, _series.ImdbId, _series.TmdbId, _singleEpisodeSearchCriteria);
 
-            Mocker.GetMock<IEpisodeService>()
+            Mocker.GetMock<IContentService>()
                 .Verify(v => v.FindEpisode(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>()), Times.Never());
         }
 
@@ -216,7 +216,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
 
             Subject.Map(_parsedEpisodeInfo, _series.TvdbId, _series.TvRageId, _series.ImdbId, _series.TmdbId, _singleEpisodeSearchCriteria);
 
-            Mocker.GetMock<IEpisodeService>()
+            Mocker.GetMock<IContentService>()
                 .Verify(v => v.FindEpisode(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>()), Times.Once());
         }
 
@@ -229,7 +229,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
 
             Subject.GetEpisodes(_parsedEpisodeInfo, _series, true, null);
 
-            Mocker.GetMock<IEpisodeService>()
+            Mocker.GetMock<IContentService>()
                   .Verify(v => v.FindEpisode(It.IsAny<int>(), 0, It.IsAny<int>()), Times.Once());
         }
 
@@ -240,7 +240,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             _parsedEpisodeInfo.SeasonNumbers = [1];
             _parsedEpisodeInfo.EpisodeNumbers = Array.Empty<int>();
 
-            Mocker.GetMock<IEpisodeService>()
+            Mocker.GetMock<IContentService>()
                   .Setup(s => s.FindEpisode(_series.Id, _parsedEpisodeInfo.AbsoluteEpisodeNumbers.First()))
                   .Returns(_episodes.First());
 
@@ -248,7 +248,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
 
             result.Should().ContainSingle().Which.Should().Be(_episodes.First());
 
-            Mocker.GetMock<IEpisodeService>()
+            Mocker.GetMock<IContentService>()
                   .Verify(v => v.FindEpisode(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>()), Times.Never());
         }
 
@@ -260,13 +260,13 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             _parsedEpisodeInfo.SeasonNumbers = [seasonNumber];
             _parsedEpisodeInfo.EpisodeNumbers = Array.Empty<int>();
 
-            Mocker.GetMock<IEpisodeService>()
+            Mocker.GetMock<IContentService>()
                   .Setup(s => s.FindEpisode(It.IsAny<int>(), seasonNumber, It.IsAny<int>()))
                   .Returns(_episodes.First());
 
             Subject.GetEpisodes(_parsedEpisodeInfo, _series, true, null);
 
-            Mocker.GetMock<IEpisodeService>()
+            Mocker.GetMock<IContentService>()
                   .Verify(v => v.FindEpisode(It.IsAny<int>(), seasonNumber, It.IsAny<int>()), Times.Once());
         }
 
@@ -280,7 +280,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
 
             Subject.GetEpisodes(_parsedEpisodeInfo, _series, true, null);
 
-            Mocker.GetMock<IEpisodeService>()
+            Mocker.GetMock<IContentService>()
                   .Verify(v => v.FindEpisode(It.IsAny<int>(), seasonNumber, It.IsAny<int>()), Times.Never());
         }
 
@@ -293,7 +293,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
 
             Subject.GetEpisodes(_parsedEpisodeInfo, _series, false, null);
 
-            Mocker.GetMock<IEpisodeService>()
+            Mocker.GetMock<IContentService>()
                   .Verify(v => v.FindEpisode(It.IsAny<int>(), 2, It.IsAny<int>()), Times.Never());
         }
 
@@ -307,7 +307,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
 
             Subject.GetEpisodes(_parsedEpisodeInfo, _series, true, null);
 
-            Mocker.GetMock<IEpisodeService>()
+            Mocker.GetMock<IContentService>()
                   .Verify(v => v.FindEpisode(It.IsAny<int>(), 2, It.IsAny<int>()), Times.Never());
         }
 
@@ -318,10 +318,10 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
 
             Subject.GetEpisodes(_parsedEpisodeInfo, _series, false, null);
 
-            Mocker.GetMock<IEpisodeService>()
+            Mocker.GetMock<IContentService>()
                 .Verify(v => v.FindEpisode(_series.Id, tvdbSeasonNumber, _parsedEpisodeInfo.EpisodeNumbers.First()), Times.Never());
 
-            Mocker.GetMock<IEpisodeService>()
+            Mocker.GetMock<IContentService>()
                 .Verify(v => v.FindEpisode(_series.Id, _parsedEpisodeInfo.SeasonNumbers.First(), _parsedEpisodeInfo.EpisodeNumbers.First()), Times.Once());
         }
 
@@ -330,13 +330,13 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         {
             GivenFullSeason();
 
-            Mocker.GetMock<IEpisodeService>()
+            Mocker.GetMock<IContentService>()
                 .Setup(s => s.GetEpisodesBySeason(_series.Id, _parsedEpisodeInfo.SeasonNumbers.First()))
                 .Returns(_episodes);
 
             Subject.GetEpisodes(_parsedEpisodeInfo, _series, true, null);
 
-            Mocker.GetMock<IEpisodeService>()
+            Mocker.GetMock<IContentService>()
                 .Verify(v => v.GetEpisodesBySeason(It.IsAny<int>(), It.IsAny<int>()), Times.Once);
         }
 
@@ -352,10 +352,10 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
 
             result.Select(e => e.SeasonNumber).Should().Equal(1, 1, 2, 2, 2, 3);
 
-            Mocker.GetMock<IEpisodeService>()
+            Mocker.GetMock<IContentService>()
                 .Verify(v => v.GetEpisodeBySeries(_series.Id), Times.Once);
 
-            Mocker.GetMock<IEpisodeService>()
+            Mocker.GetMock<IContentService>()
                 .Verify(v => v.GetEpisodesBySeason(It.IsAny<int>(), It.IsAny<int>()), Times.Never);
         }
 
@@ -392,17 +392,17 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             _parsedEpisodeInfo.EpisodeNumbers = new int[] { 0 };
             _parsedEpisodeInfo.ReleaseTitle = "Series.Title.S01E00.My.Special.Episode.1080p.AMZN.WEB-DL.DDP5.1.H264-TEPES";
 
-            Mocker.GetMock<IEpisodeService>()
+            Mocker.GetMock<IContentService>()
                   .Setup(s => s.FindEpisodeByTitle(_series.TvdbId, 0, _parsedEpisodeInfo.ReleaseTitle))
                   .Returns(
-                      Builder<Episode>.CreateNew()
+                      Builder<Content>.CreateNew()
                                       .With(e => e.SeasonNumber = 0)
                                       .With(e => e.EpisodeNumber = 1)
                                       .Build());
 
             Subject.Map(_parsedEpisodeInfo, _series.TvdbId, _series.TvRageId, _series.ImdbId, _series.TmdbId);
 
-            Mocker.GetMock<IEpisodeService>()
+            Mocker.GetMock<IContentService>()
                   .Verify(v => v.FindEpisode(_series.TvdbId, 0, 1), Times.Once());
         }
 
@@ -413,13 +413,13 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             _parsedEpisodeInfo.EpisodeNumbers = new int[] { 0 };
             _parsedEpisodeInfo.ReleaseTitle = "Series.Title.S01E00.My.Special.Episode.1080p.AMZN.WEB-DL.DDP5.1.H264-TEPES";
 
-            Mocker.GetMock<IEpisodeService>()
+            Mocker.GetMock<IContentService>()
                   .Setup(s => s.FindEpisodeByTitle(_series.TvdbId, 0, _parsedEpisodeInfo.ReleaseTitle))
-                  .Returns((Episode)null);
+                  .Returns((Content)null);
 
             Subject.Map(_parsedEpisodeInfo, _series.TvdbId, _series.TvRageId, _series.ImdbId, _series.TmdbId);
 
-            Mocker.GetMock<IEpisodeService>()
+            Mocker.GetMock<IContentService>()
                   .Verify(v => v.FindEpisode(_series.TvdbId, _parsedEpisodeInfo.SeasonNumbers.First(), _parsedEpisodeInfo.EpisodeNumbers.First()), Times.Once());
         }
     }

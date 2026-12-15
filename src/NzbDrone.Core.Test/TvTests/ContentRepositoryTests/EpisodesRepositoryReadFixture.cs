@@ -8,10 +8,10 @@ using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
 
-namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
+namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
 {
     [TestFixture]
-    public class EpisodesRepositoryReadFixture : DbTest<EpisodeRepository, Episode>
+    public class EpisodesRepositoryReadFixture : DbTest<ContentRepository, Content>
     {
         private Series _series;
 
@@ -35,7 +35,7 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
 
             Db.Insert(episodeFile);
 
-            var episode = Builder<Episode>.CreateListOfSize(2)
+            var episode = Builder<Content>.CreateListOfSize(2)
                                         .All()
                                         .With(e => e.SeriesId = _series.Id)
                                         .With(e => e.EpisodeFileId = episodeFile.Id)

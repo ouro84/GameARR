@@ -42,7 +42,7 @@ namespace NzbDrone.Core.Notifications
             _logger = logger;
         }
 
-        private string GetMessage(Series series, List<Episode> episodes, QualityModel quality)
+        private string GetMessage(Series series, List<Content> episodes, QualityModel quality)
         {
             var qualityString = GetQualityString(series, quality);
 
@@ -70,7 +70,7 @@ namespace NzbDrone.Core.Notifications
             return $"{series.Title} - {episodes.First().SeasonNumber}{episodeNumbers} - {episodeTitles} [{qualityString}]";
         }
 
-        private string GetFullSeasonMessage(Series series, List<Episode> episodes, QualityModel quality)
+        private string GetFullSeasonMessage(Series series, List<Content> episodes, QualityModel quality)
         {
             var qualityString = GetQualityString(series, quality);
 

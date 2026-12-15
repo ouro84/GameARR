@@ -15,9 +15,9 @@ namespace NzbDrone.Core.Queue
         public Series Series { get; set; }
 
         [Obsolete]
-        public Episode Episode { get; set; }
+        public Content Episode { get; set; }
 
-        public List<Episode> Episodes { get; set; }
+        public List<Content> Episodes { get; set; }
         public List<Language> Languages { get; set; }
         public QualityModel Quality { get; set; }
         public decimal Size { get; set; }

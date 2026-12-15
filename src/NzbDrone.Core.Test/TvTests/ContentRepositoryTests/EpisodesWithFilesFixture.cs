@@ -9,13 +9,13 @@ using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
 
-namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
+namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
 {
     [TestFixture]
-    public class EpisodesWithFilesFixture : DbTest<EpisodeRepository, Episode>
+    public class EpisodesWithFilesFixture : DbTest<ContentRepository, Content>
     {
         private const int SERIES_ID = 1;
-        private List<Episode> _episodes;
+        private List<Content> _episodes;
         private List<EpisodeFile> _episodeFiles;
 
         [SetUp]
@@ -29,7 +29,7 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
 
             Db.InsertMany(_episodeFiles);
 
-            _episodes = Builder<Episode>.CreateListOfSize(10)
+            _episodes = Builder<Content>.CreateListOfSize(10)
                                         .All()
                                         .With(e => e.EpisodeFileId = 0)
                                         .With(e => e.SeriesId = SERIES_ID)
@@ -64,7 +64,7 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
 
             Db.Insert(episodeFile);
 
-            var episode = Builder<Episode>.CreateNew()
+            var episode = Builder<Content>.CreateNew()
                                           .With(e => e.SeriesId = SERIES_ID + 10)
                                           .With(e => e.EpisodeFileId = episodeFile.Id)
                                           .BuildNew();

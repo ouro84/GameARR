@@ -11,14 +11,14 @@ using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
 
-namespace NzbDrone.Core.Test.TvTests.EpisodeServiceTests
+namespace NzbDrone.Core.Test.TvTests.ContentServiceTests
 {
     [TestFixture]
-    public class HandleEpisodeFileDeletedFixture : CoreTest<EpisodeService>
+    public class HandleEpisodeFileDeletedFixture : CoreTest<ContentService>
     {
         private Series _series;
         private EpisodeFile _episodeFile;
-        private List<Episode> _episodes;
+        private List<Content> _episodes;
 
         [SetUp]
         public void Setup()
@@ -35,7 +35,7 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeServiceTests
 
         private void GivenSingleEpisodeFile()
         {
-            _episodes = Builder<Episode>
+            _episodes = Builder<Content>
                 .CreateListOfSize(1)
                 .All()
                 .With(e => e.SeriesId = _series.Id)
@@ -43,14 +43,14 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeServiceTests
                 .Build()
                 .ToList();
 
-            Mocker.GetMock<IEpisodeRepository>()
+            Mocker.GetMock<IContentRepository>()
                   .Setup(s => s.GetEpisodeByFileId(_episodeFile.Id))
                   .Returns(_episodes);
         }
 
         private void GivenMultiEpisodeFile()
         {
-            _episodes = Builder<Episode>
+            _episodes = Builder<Content>
                 .CreateListOfSize(2)
                 .All()
                 .With(e => e.SeriesId = _series.Id)
@@ -58,7 +58,7 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeServiceTests
                 .Build()
                 .ToList();
 
-            Mocker.GetMock<IEpisodeRepository>()
+            Mocker.GetMock<IContentRepository>()
                   .Setup(s => s.GetEpisodeByFileId(_episodeFile.Id))
                   .Returns(_episodes);
         }
@@ -70,8 +70,8 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeServiceTests
 
             Subject.Handle(new EpisodeFileDeletedEvent(_episodeFile, DeleteMediaFileReason.MissingFromDisk));
 
-            Mocker.GetMock<IEpisodeRepository>()
-                .Verify(v => v.ClearFileId(It.IsAny<Episode>(), It.IsAny<bool>()), Times.Once());
+            Mocker.GetMock<IContentRepository>()
+                .Verify(v => v.ClearFileId(It.IsAny<Content>(), It.IsAny<bool>()), Times.Once());
         }
 
         [Test]
@@ -81,8 +81,8 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeServiceTests
 
             Subject.Handle(new EpisodeFileDeletedEvent(_episodeFile, DeleteMediaFileReason.MissingFromDisk));
 
-            Mocker.GetMock<IEpisodeRepository>()
-                .Verify(v => v.ClearFileId(It.IsAny<Episode>(), It.IsAny<bool>()), Times.Exactly(2));
+            Mocker.GetMock<IContentRepository>()
+                .Verify(v => v.ClearFileId(It.IsAny<Content>(), It.IsAny<bool>()), Times.Exactly(2));
         }
 
         [Test]
@@ -97,7 +97,7 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeServiceTests
             Subject.Handle(new EpisodeFileDeletedEvent(_episodeFile, DeleteMediaFileReason.MissingFromDisk));
             Subject.HandleAsync(new SeriesScannedEvent(_series));
 
-            Mocker.GetMock<IEpisodeRepository>()
+            Mocker.GetMock<IContentRepository>()
                 .Verify(v => v.SetMonitored(It.IsAny<IEnumerable<int>>(), false), Times.Once());
         }
 
@@ -108,7 +108,7 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeServiceTests
 
             var newEpisodeFile = _episodeFile.JsonClone();
             newEpisodeFile.Id = 123;
-            newEpisodeFile.Episodes = new LazyLoaded<List<Episode>>(_episodes);
+            newEpisodeFile.Episodes = new LazyLoaded<List<Content>>(_episodes);
 
             Mocker.GetMock<IConfigService>()
                 .SetupGet(s => s.AutoUnmonitorPreviouslyDownloadedEpisodes)
@@ -118,7 +118,7 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeServiceTests
             Subject.Handle(new EpisodeFileAddedEvent(newEpisodeFile));
             Subject.HandleAsync(new SeriesScannedEvent(_series));
 
-            Mocker.GetMock<IEpisodeRepository>()
+            Mocker.GetMock<IContentRepository>()
                 .Verify(v => v.SetMonitored(It.IsAny<IEnumerable<int>>(), false), Times.Never());
         }
 
@@ -133,8 +133,8 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeServiceTests
 
             Subject.Handle(new EpisodeFileDeletedEvent(_episodeFile, DeleteMediaFileReason.Upgrade));
 
-            Mocker.GetMock<IEpisodeRepository>()
-                .Verify(v => v.ClearFileId(It.IsAny<Episode>(), false), Times.Once());
+            Mocker.GetMock<IContentRepository>()
+                .Verify(v => v.ClearFileId(It.IsAny<Content>(), false), Times.Once());
         }
 
         [Test]
@@ -148,8 +148,8 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeServiceTests
 
             Subject.Handle(new EpisodeFileDeletedEvent(_episodeFile, DeleteMediaFileReason.Upgrade));
 
-            Mocker.GetMock<IEpisodeRepository>()
-                .Verify(v => v.ClearFileId(It.IsAny<Episode>(), false), Times.Once());
+            Mocker.GetMock<IContentRepository>()
+                .Verify(v => v.ClearFileId(It.IsAny<Content>(), false), Times.Once());
         }
 
         [Test]
@@ -163,8 +163,8 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeServiceTests
 
             Subject.Handle(new EpisodeFileDeletedEvent(_episodeFile, DeleteMediaFileReason.ManualOverride));
 
-            Mocker.GetMock<IEpisodeRepository>()
-                  .Verify(v => v.ClearFileId(It.IsAny<Episode>(), false), Times.Once());
+            Mocker.GetMock<IContentRepository>()
+                  .Verify(v => v.ClearFileId(It.IsAny<Content>(), false), Times.Once());
         }
     }
 }

@@ -12,46 +12,46 @@ using NzbDrone.Core.Tv.Events;
 
 namespace NzbDrone.Core.Tv
 {
-    public interface IEpisodeService
+    public interface IContentService
     {
-        Episode GetEpisode(int id);
-        List<Episode> GetEpisodes(IEnumerable<int> ids);
-        Episode FindEpisode(int seriesId, int seasonNumber, int episodeNumber);
-        Episode FindEpisode(int seriesId, int absoluteEpisodeNumber);
-        Episode FindEpisodeByTitle(int seriesId, int seasonNumber, string releaseTitle);
-        Episode FindEpisode(int seriesId, string date, int? part);
-        List<Episode> GetEpisodeBySeries(int seriesId);
-        List<Episode> GetEpisodesBySeries(List<int> seriesIds);
-        List<Episode> GetEpisodesBySeason(int seriesId, int seasonNumber);
-        List<Episode> EpisodesWithFiles(int seriesId);
-        PagingSpec<Episode> EpisodesWithoutFiles(PagingSpec<Episode> pagingSpec, bool includeSpecials, HashSet<int> seriesTags = null);
-        List<Episode> GetEpisodesByFileId(int episodeFileId);
-        void UpdateEpisode(Episode episode);
+        Content GetEpisode(int id);
+        List<Content> GetEpisodes(IEnumerable<int> ids);
+        Content FindEpisode(int seriesId, int seasonNumber, int episodeNumber);
+        Content FindEpisode(int seriesId, int absoluteEpisodeNumber);
+        Content FindEpisodeByTitle(int seriesId, int seasonNumber, string releaseTitle);
+        Content FindEpisode(int seriesId, string date, int? part);
+        List<Content> GetEpisodeBySeries(int seriesId);
+        List<Content> GetEpisodesBySeries(List<int> seriesIds);
+        List<Content> GetEpisodesBySeason(int seriesId, int seasonNumber);
+        List<Content> EpisodesWithFiles(int seriesId);
+        PagingSpec<Content> EpisodesWithoutFiles(PagingSpec<Content> pagingSpec, bool includeSpecials, HashSet<int> seriesTags = null);
+        List<Content> GetEpisodesByFileId(int episodeFileId);
+        void UpdateEpisode(Content episode);
         void SetEpisodeMonitored(int episodeId, bool monitored);
         void SetMonitored(IEnumerable<int> ids, bool monitored);
-        void UpdateEpisodes(List<Episode> episodes);
-        void UpdateLastSearchTime(List<Episode> episodes);
-        List<Episode> EpisodesBetweenDates(DateTime start, DateTime end, bool includeUnmonitored, bool includeSpecials);
-        void InsertMany(List<Episode> episodes);
-        void UpdateMany(List<Episode> episodes);
-        void DeleteMany(List<Episode> episodes);
+        void UpdateEpisodes(List<Content> episodes);
+        void UpdateLastSearchTime(List<Content> episodes);
+        List<Content> EpisodesBetweenDates(DateTime start, DateTime end, bool includeUnmonitored, bool includeSpecials);
+        void InsertMany(List<Content> episodes);
+        void UpdateMany(List<Content> episodes);
+        void DeleteMany(List<Content> episodes);
         void SetEpisodeMonitoredBySeason(int seriesId, int seasonNumber, bool monitored);
         List<int> SetEpisodeMonitoredBySeries(int seriesId, MonitorTypes monitor, int firstSeason, int lastSeason);
     }
 
-    public class EpisodeService : IEpisodeService,
+    public class ContentService : IContentService,
                                   IHandle<EpisodeFileDeletedEvent>,
                                   IHandle<EpisodeFileAddedEvent>,
                                   IHandleAsync<SeriesDeletedEvent>,
                                   IHandleAsync<SeriesScannedEvent>
     {
-        private readonly IEpisodeRepository _episodeRepository;
+        private readonly IContentRepository _episodeRepository;
         private readonly IConfigService _configService;
         private readonly ICached<HashSet<int>> _cache;
         private readonly IEventAggregator _eventAggregator;
         private readonly Logger _logger;
 
-        public EpisodeService(IEpisodeRepository episodeRepository, IConfigService configService, ICacheManager cacheManager, IEventAggregator eventAggregator, Logger logger)
+        public ContentService(IContentRepository episodeRepository, IConfigService configService, ICacheManager cacheManager, IEventAggregator eventAggregator, Logger logger)
         {
             _episodeRepository = episodeRepository;
             _configService = configService;
@@ -60,47 +60,47 @@ namespace NzbDrone.Core.Tv
             _logger = logger;
         }
 
-        public Episode GetEpisode(int id)
+        public Content GetEpisode(int id)
         {
             return _episodeRepository.Get(id);
         }
 
-        public List<Episode> GetEpisodes(IEnumerable<int> ids)
+        public List<Content> GetEpisodes(IEnumerable<int> ids)
         {
             return _episodeRepository.Get(ids).ToList();
         }
 
-        public Episode FindEpisode(int seriesId, int seasonNumber, int episodeNumber)
+        public Content FindEpisode(int seriesId, int seasonNumber, int episodeNumber)
         {
             return _episodeRepository.Find(seriesId, seasonNumber, episodeNumber);
         }
 
-        public Episode FindEpisode(int seriesId, int absoluteEpisodeNumber)
+        public Content FindEpisode(int seriesId, int absoluteEpisodeNumber)
         {
             return _episodeRepository.Find(seriesId, absoluteEpisodeNumber);
         }
 
-        public Episode FindEpisode(int seriesId, string date, int? part)
+        public Content FindEpisode(int seriesId, string date, int? part)
         {
             return FindOneByAirDate(seriesId, date, part);
         }
 
-        public List<Episode> GetEpisodeBySeries(int seriesId)
+        public List<Content> GetEpisodeBySeries(int seriesId)
         {
             return _episodeRepository.GetEpisodes(seriesId).ToList();
         }
 
-        public List<Episode> GetEpisodesBySeries(List<int> seriesIds)
+        public List<Content> GetEpisodesBySeries(List<int> seriesIds)
         {
             return _episodeRepository.GetEpisodesBySeriesIds(seriesIds).ToList();
         }
 
-        public List<Episode> GetEpisodesBySeason(int seriesId, int seasonNumber)
+        public List<Content> GetEpisodesBySeason(int seriesId, int seasonNumber)
         {
             return _episodeRepository.GetEpisodes(seriesId, seasonNumber);
         }
 
-        public Episode FindEpisodeByTitle(int seriesId, int seasonNumber, string releaseTitle)
+        public Content FindEpisodeByTitle(int seriesId, int seasonNumber, string releaseTitle)
         {
             // TODO: can replace this search mechanism with something smarter/faster/better
             var normalizedReleaseTitle = Parser.Parser.NormalizeEpisodeTitle(releaseTitle);
@@ -138,22 +138,22 @@ namespace NzbDrone.Core.Tv
             return null;
         }
 
-        public List<Episode> EpisodesWithFiles(int seriesId)
+        public List<Content> EpisodesWithFiles(int seriesId)
         {
             return _episodeRepository.EpisodesWithFiles(seriesId);
         }
 
-        public PagingSpec<Episode> EpisodesWithoutFiles(PagingSpec<Episode> pagingSpec, bool includeSpecials, HashSet<int> seriesTags = null)
+        public PagingSpec<Content> EpisodesWithoutFiles(PagingSpec<Content> pagingSpec, bool includeSpecials, HashSet<int> seriesTags = null)
         {
             return _episodeRepository.EpisodesWithoutFiles(pagingSpec, includeSpecials, seriesTags);
         }
 
-        public List<Episode> GetEpisodesByFileId(int episodeFileId)
+        public List<Content> GetEpisodesByFileId(int episodeFileId)
         {
             return _episodeRepository.GetEpisodeByFileId(episodeFileId);
         }
 
-        public void UpdateEpisode(Episode episode)
+        public void UpdateEpisode(Content episode)
         {
             _episodeRepository.Update(episode);
         }
@@ -189,39 +189,39 @@ namespace NzbDrone.Core.Tv
             return _episodeRepository.SetMonitored(seriesId, monitor, firstSeason, lastSeason);
         }
 
-        public void UpdateEpisodes(List<Episode> episodes)
+        public void UpdateEpisodes(List<Content> episodes)
         {
             _episodeRepository.UpdateMany(episodes);
         }
 
-        public void UpdateLastSearchTime(List<Episode> episodes)
+        public void UpdateLastSearchTime(List<Content> episodes)
         {
             _episodeRepository.SetFields(episodes, e => e.LastSearchTime);
         }
 
-        public List<Episode> EpisodesBetweenDates(DateTime start, DateTime end, bool includeUnmonitored, bool includeSpecials)
+        public List<Content> EpisodesBetweenDates(DateTime start, DateTime end, bool includeUnmonitored, bool includeSpecials)
         {
             var episodes = _episodeRepository.EpisodesBetweenDates(start.ToUniversalTime(), end.ToUniversalTime(), includeUnmonitored, includeSpecials);
 
             return episodes;
         }
 
-        public void InsertMany(List<Episode> episodes)
+        public void InsertMany(List<Content> episodes)
         {
             _episodeRepository.InsertMany(episodes);
         }
 
-        public void UpdateMany(List<Episode> episodes)
+        public void UpdateMany(List<Content> episodes)
         {
             _episodeRepository.UpdateMany(episodes);
         }
 
-        public void DeleteMany(List<Episode> episodes)
+        public void DeleteMany(List<Content> episodes)
         {
             _episodeRepository.DeleteMany(episodes);
         }
 
-        private Episode FindOneByAirDate(int seriesId, string date, int? part)
+        private Content FindOneByAirDate(int seriesId, string date, int? part)
         {
             var episodes = _episodeRepository.Find(seriesId, date);
 

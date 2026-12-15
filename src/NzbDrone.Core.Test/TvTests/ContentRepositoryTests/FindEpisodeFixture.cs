@@ -4,17 +4,17 @@ using NUnit.Framework;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
 
-namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
+namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
 {
     [TestFixture]
-    public class FindEpisodeFixture : DbTest<EpisodeRepository, Episode>
+    public class FindEpisodeFixture : DbTest<ContentRepository, Content>
     {
-        private Episode _episode1;
+        private Content _episode1;
 
         [SetUp]
         public void Setup()
         {
-            _episode1 = Builder<Episode>.CreateNew()
+            _episode1 = Builder<Content>.CreateNew()
                                        .With(e => e.SeriesId = 1)
                                        .With(e => e.SeasonNumber = 1)
                                        .With(e => e.EpisodeNumber = 3)

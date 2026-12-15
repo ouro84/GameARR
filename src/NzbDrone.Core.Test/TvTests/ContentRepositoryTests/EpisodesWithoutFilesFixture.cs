@@ -8,14 +8,14 @@ using NzbDrone.Core.Datastore;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
 
-namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
+namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
 {
     [TestFixture]
-    public class EpisodesWithoutFilesFixture : DbTest<EpisodeRepository, Episode>
+    public class EpisodesWithoutFilesFixture : DbTest<ContentRepository, Content>
     {
         private Series _monitoredSeries;
         private Series _unmonitoredSeries;
-        private PagingSpec<Episode> _pagingSpec;
+        private PagingSpec<Content> _pagingSpec;
 
         [SetUp]
         public void Setup()
@@ -41,7 +41,7 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
             _monitoredSeries.Id = Db.Insert(_monitoredSeries).Id;
             _unmonitoredSeries.Id = Db.Insert(_unmonitoredSeries).Id;
 
-            _pagingSpec = new PagingSpec<Episode>
+            _pagingSpec = new PagingSpec<Content>
                               {
                                   Page = 1,
                                   PageSize = 10,
@@ -49,7 +49,7 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
                                   SortDirection = SortDirection.Ascending
                               };
 
-            var monitoredSeriesEpisodes = Builder<Episode>.CreateListOfSize(3)
+            var monitoredSeriesEpisodes = Builder<Content>.CreateListOfSize(3)
                                            .All()
                                            .With(e => e.Id = 0)
                                            .With(e => e.SeriesId = _monitoredSeries.Id)
@@ -62,7 +62,7 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
                                            .With(e => e.SeasonNumber = 0)
                                            .Build();
 
-            var unmonitoredSeriesEpisodes = Builder<Episode>.CreateListOfSize(3)
+            var unmonitoredSeriesEpisodes = Builder<Content>.CreateListOfSize(3)
                                            .All()
                                            .With(e => e.Id = 0)
                                            .With(e => e.SeriesId = _unmonitoredSeries.Id)
@@ -75,7 +75,7 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
                                            .With(e => e.SeasonNumber = 0)
                                            .Build();
 
-            var unairedEpisodes           = Builder<Episode>.CreateListOfSize(1)
+            var unairedEpisodes           = Builder<Content>.CreateListOfSize(1)
                                            .All()
                                            .With(e => e.Id = 0)
                                            .With(e => e.SeriesId = _monitoredSeries.Id)
@@ -149,7 +149,7 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
         [Test]
         public void should_not_return_episodes_on_air()
         {
-            var onAirEpisode = Builder<Episode>.CreateNew()
+            var onAirEpisode = Builder<Content>.CreateNew()
                                                .With(e => e.Id = 0)
                                                .With(e => e.SeriesId = _monitoredSeries.Id)
                                                .With(e => e.EpisodeFileId = 0)

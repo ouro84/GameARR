@@ -16,9 +16,9 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
     public class EpisodeTitleCollapseFixture : CoreTest<FileNameBuilder>
     {
         private Series _series;
-        private Episode _episode1;
-        private Episode _episode2;
-        private Episode _episode3;
+        private Content _episode1;
+        private Content _episode2;
+        private Content _episode3;
         private EpisodeFile _episodeFile;
         private NamingConfig _namingConfig;
 
@@ -36,21 +36,21 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             Mocker.GetMock<INamingConfigService>()
                   .Setup(c => c.GetConfig()).Returns(_namingConfig);
 
-            _episode1 = Builder<Episode>.CreateNew()
+            _episode1 = Builder<Content>.CreateNew()
                             .With(e => e.Title = "City Sushi")
                             .With(e => e.SeasonNumber = 15)
                             .With(e => e.EpisodeNumber = 6)
                             .With(e => e.AbsoluteEpisodeNumber = 100)
                             .Build();
 
-            _episode2 = Builder<Episode>.CreateNew()
+            _episode2 = Builder<Content>.CreateNew()
                             .With(e => e.Title = "City Sushi")
                             .With(e => e.SeasonNumber = 15)
                             .With(e => e.EpisodeNumber = 7)
                             .With(e => e.AbsoluteEpisodeNumber = 101)
                             .Build();
 
-            _episode3 = Builder<Episode>.CreateNew()
+            _episode3 = Builder<Content>.CreateNew()
                             .With(e => e.Title = "City Sushi")
                             .With(e => e.SeasonNumber = 15)
                             .With(e => e.EpisodeNumber = 8)
@@ -83,7 +83,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _episode1.Title = title1;
             _episode2.Title = title2;
 
-            Subject.BuildFileName(new List<Episode> { _episode1, _episode2 }, _series, _episodeFile)
+            Subject.BuildFileName(new List<Content> { _episode1, _episode2 }, _series, _episodeFile)
                    .Should().Be(expected);
         }
 
@@ -96,7 +96,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _episode1.Title = "Hello";
             _episode2.Title = "World";
 
-            Subject.BuildFileName(new List<Episode> { _episode1, _episode2 }, _series, _episodeFile)
+            Subject.BuildFileName(new List<Content> { _episode1, _episode2 }, _series, _episodeFile)
                    .Should().Be("South Park - S15E06-E07 - Hello + World");
         }
 
@@ -108,7 +108,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _episode1.Title = "Part 1";
             _episode2.Title = "Part 2";
 
-            Subject.BuildFileName(new List<Episode> { _episode1, _episode2 }, _series, _episodeFile)
+            Subject.BuildFileName(new List<Content> { _episode1, _episode2 }, _series, _episodeFile)
                    .Should().Be("Part 1 + Part 2");
         }
     }

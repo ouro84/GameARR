@@ -16,7 +16,7 @@ namespace NzbDrone.Core.MediaFiles
 {
     public interface IUpdateEpisodeFileService
     {
-        void ChangeFileDateForFile(EpisodeFile episodeFile, Series series, List<Episode> episodes);
+        void ChangeFileDateForFile(EpisodeFile episodeFile, Series series, List<Content> episodes);
     }
 
     public class UpdateEpisodeFileService : IUpdateEpisodeFileService,
@@ -24,12 +24,12 @@ namespace NzbDrone.Core.MediaFiles
     {
         private readonly IDiskProvider _diskProvider;
         private readonly IConfigService _configService;
-        private readonly IEpisodeService _episodeService;
+        private readonly IContentService _episodeService;
         private readonly Logger _logger;
 
         public UpdateEpisodeFileService(IDiskProvider diskProvider,
                                         IConfigService configService,
-                                        IEpisodeService episodeService,
+                                        IContentService episodeService,
                                         Logger logger)
         {
             _diskProvider = diskProvider;
@@ -38,12 +38,12 @@ namespace NzbDrone.Core.MediaFiles
             _logger = logger;
         }
 
-        public void ChangeFileDateForFile(EpisodeFile episodeFile, Series series, List<Episode> episodes)
+        public void ChangeFileDateForFile(EpisodeFile episodeFile, Series series, List<Content> episodes)
         {
             ChangeFileDate(episodeFile, series, episodes);
         }
 
-        private bool ChangeFileDate(EpisodeFile episodeFile, Series series, List<Episode> episodes)
+        private bool ChangeFileDate(EpisodeFile episodeFile, Series series, List<Content> episodes)
         {
             var episodeFilePath = Path.Combine(series.Path, episodeFile.RelativePath);
             var airDateUtc = episodes.First().AirDateUtc;

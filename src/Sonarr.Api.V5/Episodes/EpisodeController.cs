@@ -15,7 +15,7 @@ namespace Sonarr.Api.V5.Episodes;
 public class EpisodeController : EpisodeControllerWithSignalR
 {
     public EpisodeController(ISeriesService seriesService,
-                         IEpisodeService episodeService,
+                         IContentService episodeService,
                          IUpgradableSpecification upgradableSpecification,
                          ICustomFormatCalculationService formatCalculator,
                          IBroadcastSignalRMessage signalRBroadcaster)

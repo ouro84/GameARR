@@ -21,7 +21,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
     {
         private Mock<IIndexer> _mockIndexer;
         private Series _series;
-        private List<Episode> _episodes;
+        private List<Content> _episodes;
 
         [SetUp]
         public void SetUp()
@@ -42,20 +42,20 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                 .With(v => v.Monitored = true)
                 .Build();
 
-            _episodes = new List<Episode>();
+            _episodes = new List<Content>();
 
             Mocker.GetMock<ISeriesService>()
                 .Setup(v => v.GetSeries(_series.Id))
                 .Returns(_series);
 
-            Mocker.GetMock<IEpisodeService>()
+            Mocker.GetMock<IContentService>()
                 .Setup(v => v.GetEpisodesBySeason(_series.Id, It.IsAny<int>()))
                 .Returns<int, int>((i, j) => _episodes.Where(d => d.SeasonNumber == j).ToList());
         }
 
         private void WithEpisode(int seasonNumber, int episodeNumber, string airDate = null)
         {
-            var episode = Builder<Episode>.CreateNew()
+            var episode = Builder<Content>.CreateNew()
                 .With(v => v.SeriesId == _series.Id)
                 .With(v => v.Series == _series)
                 .With(v => v.SeasonNumber, seasonNumber)

@@ -12,10 +12,10 @@ namespace NzbDrone.Core.Tv
 
     public class ShouldRefreshSeries : ICheckIfSeriesShouldBeRefreshed
     {
-        private readonly IEpisodeService _episodeService;
+        private readonly IContentService _episodeService;
         private readonly Logger _logger;
 
-        public ShouldRefreshSeries(IEpisodeService episodeService, Logger logger)
+        public ShouldRefreshSeries(IContentService episodeService, Logger logger)
         {
             _episodeService = episodeService;
             _logger = logger;

@@ -22,7 +22,7 @@ namespace NzbDrone.Core.Tv
         private readonly IProvideSeriesInfo _seriesInfo;
         private readonly ISeriesService _seriesService;
         private readonly ISeriesTranslationService _seriesTranslationService;
-        private readonly IRefreshEpisodeService _refreshEpisodeService;
+        private readonly IRefreshContentService _refreshEpisodeService;
         private readonly IEventAggregator _eventAggregator;
         private readonly IDiskScanService _diskScanService;
         private readonly ICheckIfSeriesShouldBeRefreshed _checkIfSeriesShouldBeRefreshed;
@@ -33,7 +33,7 @@ namespace NzbDrone.Core.Tv
         public RefreshSeriesService(IProvideSeriesInfo seriesInfo,
                                     ISeriesService seriesService,
                                     ISeriesTranslationService seriesTranslationService,
-                                    IRefreshEpisodeService refreshEpisodeService,
+                                    IRefreshContentService refreshEpisodeService,
                                     IEventAggregator eventAggregator,
                                     IDiskScanService diskScanService,
                                     ICheckIfSeriesShouldBeRefreshed checkIfSeriesShouldBeRefreshed,
@@ -62,7 +62,7 @@ namespace NzbDrone.Core.Tv
             _logger.ProgressInfo("Updating {0}", series.Title);
 
             Series seriesInfo;
-            List<Episode> episodes;
+            List<Content> episodes;
 
             try
             {

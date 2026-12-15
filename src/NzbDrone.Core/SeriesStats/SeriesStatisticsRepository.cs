@@ -37,7 +37,7 @@ namespace NzbDrone.Core.SeriesStats
         {
             var time = DateTime.UtcNow;
 
-            return MapResults(Query(EpisodesBuilder(time).Where<Episode>(x => x.SeriesId == seriesId), _selectEpisodesTemplate),
+            return MapResults(Query(EpisodesBuilder(time).Where<Content>(x => x.SeriesId == seriesId), _selectEpisodesTemplate),
                 Query(EpisodeFilesBuilder().Where<EpisodeFile>(x => x.SeriesId == seriesId), _selectEpisodeFilesTemplate));
         }
 
@@ -86,8 +86,8 @@ namespace NzbDrone.Core.SeriesStats
                              MAX(CASE WHEN ""AirDateUtc"" >= @currentDate OR ""Monitored"" = {falseIndicator} THEN NULL ELSE ""AirDateUtc"" END) AS PreviousAiringString,
                              MAX(""AirDate"") AS LastAiredString",
                 parameters)
-            .GroupBy<Episode>(x => x.SeriesId)
-            .GroupBy<Episode>(x => x.SeasonNumber);
+            .GroupBy<Content>(x => x.SeriesId)
+            .GroupBy<Content>(x => x.SeasonNumber);
         }
 
         private SqlBuilder EpisodeFilesBuilder()

@@ -43,12 +43,12 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
 
             CustomFormatsTestHelpers.GivenCustomFormats();
 
-            var singleEpisodeList = new List<Episode> { new Episode { Id = FIRST_EPISODE_ID, SeasonNumber = 12, EpisodeNumber = 3 } };
-            var doubleEpisodeList = new List<Episode>
+            var singleEpisodeList = new List<Content> { new Content { Id = FIRST_EPISODE_ID, SeasonNumber = 12, EpisodeNumber = 3 } };
+            var doubleEpisodeList = new List<Content>
             {
-                                                            new Episode { Id = FIRST_EPISODE_ID, SeasonNumber = 12, EpisodeNumber = 3 },
-                                                            new Episode { Id = SECOND_EPISODE_ID, SeasonNumber = 12, EpisodeNumber = 4 },
-                                                            new Episode { Id = 3, SeasonNumber = 12, EpisodeNumber = 5 }
+                                                            new Content { Id = FIRST_EPISODE_ID, SeasonNumber = 12, EpisodeNumber = 3 },
+                                                            new Content { Id = SECOND_EPISODE_ID, SeasonNumber = 12, EpisodeNumber = 4 },
+                                                            new Content { Id = 3, SeasonNumber = 12, EpisodeNumber = 5 }
             };
 
             _fakeSeries = Builder<Series>.CreateNew()

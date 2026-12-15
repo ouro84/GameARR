@@ -265,7 +265,7 @@ namespace NzbDrone.Core.Notifications.Slack
             return payload;
         }
 
-        private string GetTitle(Series series, List<Episode> episodes)
+        private string GetTitle(Series series, List<Content> episodes)
         {
             if (series == null)
             {

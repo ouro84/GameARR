@@ -7,23 +7,23 @@ using NzbDrone.Core.Qualities;
 
 namespace NzbDrone.Core.Tv
 {
-    public interface IEpisodeCutoffService
+    public interface IContentCutoffService
     {
-        PagingSpec<Episode> EpisodesWhereCutoffUnmet(PagingSpec<Episode> pagingSpec, HashSet<int> seriesTags = null, List<int> quality = null);
+        PagingSpec<Content> EpisodesWhereCutoffUnmet(PagingSpec<Content> pagingSpec, HashSet<int> seriesTags = null, List<int> quality = null);
     }
 
-    public class EpisodeCutoffService : IEpisodeCutoffService
+    public class ContentCutoffService : IContentCutoffService
     {
-        private readonly IEpisodeRepository _episodeRepository;
+        private readonly IContentRepository _episodeRepository;
         private readonly IQualityProfileService _qualityProfileService;
 
-        public EpisodeCutoffService(IEpisodeRepository episodeRepository, IQualityProfileService qualityProfileService)
+        public ContentCutoffService(IContentRepository episodeRepository, IQualityProfileService qualityProfileService)
         {
             _episodeRepository = episodeRepository;
             _qualityProfileService = qualityProfileService;
         }
 
-        public PagingSpec<Episode> EpisodesWhereCutoffUnmet(PagingSpec<Episode> pagingSpec, HashSet<int> seriesTags = null, List<int> quality = null)
+        public PagingSpec<Content> EpisodesWhereCutoffUnmet(PagingSpec<Content> pagingSpec, HashSet<int> seriesTags = null, List<int> quality = null)
         {
             var qualitiesBelowCutoff = new List<QualitiesBelowCutoff>();
             var profiles = _qualityProfileService.All();
@@ -43,7 +43,7 @@ namespace NzbDrone.Core.Tv
 
             if (qualitiesBelowCutoff.Empty())
             {
-                pagingSpec.Records = new List<Episode>();
+                pagingSpec.Records = new List<Content>();
 
                 return pagingSpec;
             }

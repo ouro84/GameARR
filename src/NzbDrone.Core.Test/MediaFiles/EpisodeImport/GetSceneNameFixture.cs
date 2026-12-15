@@ -30,13 +30,13 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
                                         .With(s => s.Path = @"C:\Test\TV\Series Title".AsOsAgnostic())
                                         .Build();
 
-            var episode = Builder<Episode>.CreateNew()
+            var episode = Builder<Content>.CreateNew()
                                           .Build();
 
             _localEpisode = new LocalEpisode
                             {
                                 Series = series,
-                                Episodes = new List<Episode> { episode },
+                                Episodes = new List<Content> { episode },
                                 Path = Path.Combine(series.Path, "Series Title - S02E23 - Episode Title.mkv"),
                                 Quality = new QualityModel(Quality.Bluray720p),
                                 ReleaseGroup = "DRONE"

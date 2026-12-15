@@ -23,7 +23,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
                                      .With(s => s.SeriesType = SeriesTypes.Standard)
                                      .Build();
 
-            var episodes = Builder<Episode>.CreateListOfSize(1)
+            var episodes = Builder<Content>.CreateListOfSize(1)
                                            .All()
                                            .With(e => e.SeasonNumber = 1)
                                            .Build()

@@ -106,7 +106,7 @@ namespace NzbDrone.Core.Tv
 
         private Series AddSkyhookData(Series newSeries)
         {
-            Tuple<Series, List<Episode>> tuple;
+            Tuple<Series, List<Content>> tuple;
 
             try
             {

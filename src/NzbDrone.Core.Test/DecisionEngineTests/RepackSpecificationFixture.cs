@@ -17,7 +17,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
     public class RepackSpecificationFixture : CoreTest<RepackSpecification>
     {
         private ParsedEpisodeInfo _parsedEpisodeInfo;
-        private List<Episode> _episodes;
+        private List<Content> _episodes;
 
         [SetUp]
         public void Setup()
@@ -30,7 +30,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                                            .With(p => p.ReleaseGroup = "Sonarr")
                                                            .Build();
 
-            _episodes = Builder<Episode>.CreateListOfSize(1)
+            _episodes = Builder<Content>.CreateListOfSize(1)
                                         .All()
                                         .With(e => e.EpisodeFileId = 0)
                                         .BuildList();

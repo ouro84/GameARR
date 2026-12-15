@@ -6,9 +6,9 @@ using NzbDrone.Core.MediaFiles;
 
 namespace NzbDrone.Core.Tv
 {
-    public class Episode : ModelBase, IComparable
+    public class Content : ModelBase, IComparable
     {
-        public Episode()
+        public Content()
         {
             Images = new List<MediaCover.MediaCover>();
         }
@@ -51,7 +51,7 @@ namespace NzbDrone.Core.Tv
 
         public int CompareTo(object obj)
         {
-            var other = (Episode)obj;
+            var other = (Content)obj;
 
             if (SeasonNumber > other.SeasonNumber)
             {

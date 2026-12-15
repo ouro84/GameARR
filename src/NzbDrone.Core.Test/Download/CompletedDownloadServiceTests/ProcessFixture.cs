@@ -65,7 +65,7 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
             return new RemoteEpisode
             {
                 Series = new Series(),
-                Episodes = new List<Episode> { new Episode { Id = 1 } }
+                Episodes = new List<Content> { new Content { Id = 1 } }
             };
         }
 

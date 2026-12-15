@@ -14,29 +14,29 @@ namespace NzbDrone.Core.Test.Download
     [TestFixture]
     public class RedownloadFailedDownloadServiceFixture : CoreTest<RedownloadFailedDownloadService>
     {
-        private List<Episode> _episodes;
+        private List<Content> _episodes;
 
         [SetUp]
         public void Setup()
         {
             _episodes = Enumerable.Range(1, 3)
-                .SelectMany(s => Enumerable.Range(1, 2).Select(e => new Episode { Id = (s * 10) + e, SeriesId = 1, SeasonNumber = s, EpisodeNumber = e }))
+                .SelectMany(s => Enumerable.Range(1, 2).Select(e => new Content { Id = (s * 10) + e, SeriesId = 1, SeasonNumber = s, EpisodeNumber = e }))
                 .ToList();
 
             Mocker.GetMock<IConfigService>()
                   .SetupGet(s => s.AutoRedownloadFailed)
                   .Returns(true);
 
-            Mocker.GetMock<IEpisodeService>()
+            Mocker.GetMock<IContentService>()
                   .Setup(s => s.GetEpisodes(It.IsAny<IEnumerable<int>>()))
                   .Returns<IEnumerable<int>>(ids => _episodes.Where(e => ids.Contains(e.Id)).ToList());
 
-            Mocker.GetMock<IEpisodeService>()
+            Mocker.GetMock<IContentService>()
                   .Setup(s => s.GetEpisodesBySeason(1, It.IsAny<int>()))
                   .Returns<int, int>((_, seasonNumber) => _episodes.Where(e => e.SeasonNumber == seasonNumber).ToList());
         }
 
-        private void GivenFailedDownload(IEnumerable<Episode> episodes)
+        private void GivenFailedDownload(IEnumerable<Content> episodes)
         {
             Subject.Handle(new DownloadFailedEvent
             {
@@ -51,7 +51,7 @@ namespace NzbDrone.Core.Test.Download
                   .Verify(v => v.Push(It.Is<SeasonSearchCommand>(c => c.SeriesId == 1 && c.SeasonNumber == seasonNumber), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Once());
         }
 
-        private void VerifyEpisodeSearch(IEnumerable<Episode> episodes)
+        private void VerifyEpisodeSearch(IEnumerable<Content> episodes)
         {
             var episodeIds = episodes.Select(e => e.Id).ToList();
 
@@ -107,7 +107,7 @@ namespace NzbDrone.Core.Test.Download
         [Test]
         public void should_search_for_episodes_if_download_contained_part_of_a_season()
         {
-            _episodes.Add(new Episode { Id = 13, SeriesId = 1, SeasonNumber = 1, EpisodeNumber = 3 });
+            _episodes.Add(new Content { Id = 13, SeriesId = 1, SeasonNumber = 1, EpisodeNumber = 3 });
 
             var episodes = _episodes.Where(e => e.SeasonNumber == 1).Take(2).ToList();
 

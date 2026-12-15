@@ -57,7 +57,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests
             remoteEpisode.ParsedEpisodeInfo = new ParsedEpisodeInfo();
             remoteEpisode.ParsedEpisodeInfo.FullSeason = false;
 
-            remoteEpisode.Episodes = new List<Episode>();
+            remoteEpisode.Episodes = new List<Content>();
 
             remoteEpisode.Series = new Series();
 

@@ -57,7 +57,7 @@ namespace NzbDrone.Core.Test.TvTests
         {
             Mocker.GetMock<IProvideSeriesInfo>()
                   .Setup(s => s.GetSeriesInfo(_series.TvdbId, Language.English, SeasonType.Official))
-                  .Returns(new Tuple<Series, List<Episode>>(series, new List<Episode>()));
+                  .Returns(new Tuple<Series, List<Content>>(series, new List<Content>()));
         }
 
         [Test]

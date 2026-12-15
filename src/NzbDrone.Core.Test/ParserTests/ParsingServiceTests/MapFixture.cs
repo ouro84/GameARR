@@ -18,7 +18,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
     public class MapFixture : TestBase<ParsingService>
     {
         private Series _series;
-        private List<Episode> _episodes;
+        private List<Content> _episodes;
         private ParsedEpisodeInfo _parsedEpisodeInfo;
         private SingleEpisodeSearchCriteria _singleEpisodeSearchCriteria;
 
@@ -31,9 +31,9 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
                 .With(s => s.SeasonType = SeasonType.Official)
                 .Build();
 
-            _episodes = Builder<Episode>.CreateListOfSize(1)
+            _episodes = Builder<Content>.CreateListOfSize(1)
                                         .All()
-                                        .With(e => e.AirDate = DateTime.Today.ToString(Episode.AIR_DATE_FORMAT))
+                                        .With(e => e.AirDate = DateTime.Today.ToString(Content.AIR_DATE_FORMAT))
                                         .Build()
                                         .ToList();
 
@@ -54,9 +54,9 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
                 Episodes = _episodes
             };
 
-            Mocker.GetMock<IEpisodeService>()
+            Mocker.GetMock<IContentService>()
                   .Setup(s => s.GetEpisodeBySeries(It.IsAny<int>()))
-                  .Returns(new List<Episode>());
+                  .Returns(new List<Content>());
 
             Mocker.GetMock<ISeriesService>()
                   .Setup(s => s.FindByTvRageId(It.IsAny<int>()))
@@ -373,9 +373,9 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             _parsedEpisodeInfo.EpisodeNumbers = [];
             _parsedEpisodeInfo.FullSeason = true;
 
-            Mocker.GetMock<IEpisodeService>()
+            Mocker.GetMock<IContentService>()
                   .Setup(s => s.GetEpisodeBySeries(_series.Id))
-                  .Returns([new Episode { Id = 1, SeasonNumber = 1 }, new Episode { Id = 2, SeasonNumber = 2 }, new Episode { Id = 3, SeasonNumber = 3 }]);
+                  .Returns([new Content { Id = 1, SeasonNumber = 1 }, new Content { Id = 2, SeasonNumber = 2 }, new Content { Id = 3, SeasonNumber = 3 }]);
 
             var result = Subject.Map(_parsedEpisodeInfo, _series.TvdbId, _series.TvRageId, _series.ImdbId, _series.TmdbId);
 

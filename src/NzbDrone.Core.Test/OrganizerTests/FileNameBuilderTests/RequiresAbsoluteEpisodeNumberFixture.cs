@@ -11,7 +11,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
     public class RequiresAbsoluteEpisodeNumberFixture : CoreTest<FileNameBuilder>
     {
         private Series _series;
-        private Episode _episode;
+        private Content _episode;
         private NamingConfig _namingConfig;
 
         [SetUp]
@@ -23,7 +23,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                     .With(s => s.Title = "South Park")
                     .Build();
 
-            _episode = Builder<Episode>.CreateNew()
+            _episode = Builder<Content>.CreateNew()
                             .With(e => e.Title = "City Sushi")
                             .With(e => e.SeasonNumber = 15)
                             .With(e => e.EpisodeNumber = 6)

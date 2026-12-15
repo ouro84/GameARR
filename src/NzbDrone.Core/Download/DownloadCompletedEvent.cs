@@ -11,11 +11,11 @@ namespace NzbDrone.Core.Download
     {
         public TrackedDownload TrackedDownload { get; private set; }
         public Series Series { get; private set; }
-        public List<Episode> Episodes { get; private set; }
+        public List<Content> Episodes { get; private set; }
         public List<EpisodeFile> EpisodeFiles { get; private set; }
         public GrabbedReleaseInfo Release { get; private set; }
 
-        public DownloadCompletedEvent(TrackedDownload trackedDownload, Series series, List<Episode> episodes, List<EpisodeFile> episodeFiles, GrabbedReleaseInfo release)
+        public DownloadCompletedEvent(TrackedDownload trackedDownload, Series series, List<Content> episodes, List<EpisodeFile> episodeFiles, GrabbedReleaseInfo release)
         {
             TrackedDownload = trackedDownload;
             Series = series;

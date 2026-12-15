@@ -29,7 +29,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
 
     public class TrackedDownloadService : ITrackedDownloadService,
                                           IHandle<EpisodeGrabbedEvent>,
-                                          IHandle<EpisodeInfoRefreshedEvent>,
+                                          IHandle<ContentInfoRefreshedEvent>,
                                           IHandle<SeriesAddedEvent>,
                                           IHandle<SeriesEditedEvent>,
                                           IHandle<SeriesBulkEditedEvent>,
@@ -309,7 +309,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
             }
         }
 
-        public void Handle(EpisodeInfoRefreshedEvent message)
+        public void Handle(ContentInfoRefreshedEvent message)
         {
             var removedEpisodeIds = message.Removed.Select(e => e.Id).ToHashSet();
 

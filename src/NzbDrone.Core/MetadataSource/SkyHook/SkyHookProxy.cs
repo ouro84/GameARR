@@ -35,7 +35,7 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
             _requestBuilder = requestBuilder.SkyHookTvdb;
         }
 
-        public Tuple<Series, List<Episode>> GetSeriesInfo(int tvdbSeriesId, Language language, string seasonType)
+        public Tuple<Series, List<Content>> GetSeriesInfo(int tvdbSeriesId, Language language, string seasonType)
         {
             var isoLanguage = IsoLanguages.Get(language) ?? IsoLanguages.Get(Language.English);
 
@@ -64,7 +64,7 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
             var episodes = httpResponse.Resource.Episodes.Select(MapEpisode);
             var series = MapSeries(httpResponse.Resource);
 
-            return new Tuple<Series, List<Episode>>(series, episodes.ToList());
+            return new Tuple<Series, List<Content>>(series, episodes.ToList());
         }
 
         public List<Series> SearchForNewSeriesByImdbId(string imdbId, Language language)
@@ -286,9 +286,9 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
             return newActor;
         }
 
-        private static Episode MapEpisode(EpisodeResource oracleEpisode)
+        private static Content MapEpisode(EpisodeResource oracleEpisode)
         {
-            var episode = new Episode();
+            var episode = new Content();
             episode.TvdbId = oracleEpisode.TvdbId;
             episode.Overview = oracleEpisode.Overview;
             episode.SeasonNumber = oracleEpisode.SeasonNumber;

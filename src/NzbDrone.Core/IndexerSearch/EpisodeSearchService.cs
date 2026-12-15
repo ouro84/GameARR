@@ -20,15 +20,15 @@ namespace NzbDrone.Core.IndexerSearch
     {
         private readonly ISearchForReleases _releaseSearchService;
         private readonly IProcessDownloadDecisions _processDownloadDecisions;
-        private readonly IEpisodeService _episodeService;
-        private readonly IEpisodeCutoffService _episodeCutoffService;
+        private readonly IContentService _episodeService;
+        private readonly IContentCutoffService _episodeCutoffService;
         private readonly IQueueService _queueService;
         private readonly Logger _logger;
 
         public EpisodeSearchService(ISearchForReleases releaseSearchService,
                                     IProcessDownloadDecisions processDownloadDecisions,
-                                    IEpisodeService episodeService,
-                                    IEpisodeCutoffService episodeCutoffService,
+                                    IContentService episodeService,
+                                    IContentCutoffService episodeCutoffService,
                                     IQueueService queueService,
                                     Logger logger)
         {
@@ -40,7 +40,7 @@ namespace NzbDrone.Core.IndexerSearch
             _logger = logger;
         }
 
-        private async Task SearchForBulkEpisodes(List<Episode> episodes, bool monitoredOnly, bool userInvokedSearch)
+        private async Task SearchForBulkEpisodes(List<Content> episodes, bool monitoredOnly, bool userInvokedSearch)
         {
             _logger.ProgressInfo("Performing search for {0} episodes", episodes.Count);
             var downloadedCount = 0;
@@ -121,7 +121,7 @@ namespace NzbDrone.Core.IndexerSearch
         public void Execute(MissingEpisodeSearchCommand message)
         {
             var monitored = message.Monitored;
-            List<Episode> episodes;
+            List<Content> episodes;
 
             if (message.SeriesId.HasValue)
             {
@@ -134,7 +134,7 @@ namespace NzbDrone.Core.IndexerSearch
             }
             else
             {
-                var pagingSpec = new PagingSpec<Episode>
+                var pagingSpec = new PagingSpec<Content>
                                  {
                                      Page = 1,
                                      PageSize = 1000000,
@@ -179,7 +179,7 @@ namespace NzbDrone.Core.IndexerSearch
         {
             var monitored = message.Monitored;
 
-            var pagingSpec = new PagingSpec<Episode>
+            var pagingSpec = new PagingSpec<Content>
                              {
                                  Page = 1,
                                  PageSize = 100000,

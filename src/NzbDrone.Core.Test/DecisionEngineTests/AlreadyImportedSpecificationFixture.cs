@@ -31,9 +31,9 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [SetUp]
         public void Setup()
         {
-            var singleEpisodeList = new List<Episode>
+            var singleEpisodeList = new List<Content>
                                     {
-                                        new Episode
+                                        new Content
                                         {
                                             Id = FIRST_EPISODE_ID,
                                             SeasonNumber = 12,

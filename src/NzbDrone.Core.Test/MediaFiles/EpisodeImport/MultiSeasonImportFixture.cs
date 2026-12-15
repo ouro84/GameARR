@@ -30,7 +30,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
         private const string Title = "Friends.S01-S03.1080p.BluRay.x264-GRP";
 
         private Series _series;
-        private List<Episode> _episodes;
+        private List<Content> _episodes;
         private string _root;
         private List<string> _files;
         private TrackedDownload _trackedDownload;
@@ -50,7 +50,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
             };
 
             _episodes = Enumerable.Range(1, 3)
-                .SelectMany(s => Enumerable.Range(1, 2).Select(e => new Episode { Id = (s * 10) + e, SeriesId = 1, SeasonNumber = s, EpisodeNumber = e }))
+                .SelectMany(s => Enumerable.Range(1, 2).Select(e => new Content { Id = (s * 10) + e, SeriesId = 1, SeasonNumber = s, EpisodeNumber = e }))
                 .ToList();
 
             _root = Path.Combine(@"C:\Downloads".AsOsAgnostic(), Title);
@@ -76,15 +76,15 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
                 }
             };
 
-            Mocker.GetMock<IEpisodeService>()
+            Mocker.GetMock<IContentService>()
                   .Setup(s => s.FindEpisode(1, It.IsAny<int>(), It.IsAny<int>()))
                   .Returns<int, int, int>((_, s, e) => _episodes.SingleOrDefault(x => x.SeasonNumber == s && x.EpisodeNumber == e));
 
-            Mocker.GetMock<IEpisodeService>()
+            Mocker.GetMock<IContentService>()
                   .Setup(s => s.GetEpisodesBySeason(1, It.IsAny<int>()))
                   .Returns<int, int>((_, s) => _episodes.Where(x => x.SeasonNumber == s).ToList());
 
-            Mocker.GetMock<IEpisodeService>()
+            Mocker.GetMock<IContentService>()
                   .Setup(s => s.GetEpisodeBySeries(1))
                   .Returns(() => _episodes);
 

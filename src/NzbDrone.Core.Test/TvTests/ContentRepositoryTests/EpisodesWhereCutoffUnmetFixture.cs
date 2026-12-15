@@ -12,16 +12,16 @@ using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
 
-namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
+namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
 {
     [TestFixture]
-    public class EpisodesWhereCutoffUnmetFixture : DbTest<EpisodeRepository, Episode>
+    public class EpisodesWhereCutoffUnmetFixture : DbTest<ContentRepository, Content>
     {
         private Series _monitoredSeries;
         private Series _unmonitoredSeries;
-        private PagingSpec<Episode> _pagingSpec;
+        private PagingSpec<Content> _pagingSpec;
         private List<QualitiesBelowCutoff> _qualitiesBelowCutoff;
-        private List<Episode> _unairedEpisodes;
+        private List<Content> _unairedEpisodes;
 
         [SetUp]
         public void Setup()
@@ -59,7 +59,7 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
             _monitoredSeries.Id = Db.Insert(_monitoredSeries).Id;
             _unmonitoredSeries.Id = Db.Insert(_unmonitoredSeries).Id;
 
-            _pagingSpec = new PagingSpec<Episode>
+            _pagingSpec = new PagingSpec<Content>
                               {
                                   Page = 1,
                                   PageSize = 10,
@@ -94,7 +94,7 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
             qualityRawHDLanguageMet = fileRepository.Insert(qualityRawHDLanguageMet);
             qualityRawHDLanguageExceed = fileRepository.Insert(qualityRawHDLanguageExceed);
 
-            var monitoredSeriesEpisodes = Builder<Episode>.CreateListOfSize(4)
+            var monitoredSeriesEpisodes = Builder<Content>.CreateListOfSize(4)
                                            .All()
                                            .With(e => e.Id = 0)
                                            .With(e => e.SeriesId = _monitoredSeries.Id)
@@ -110,7 +110,7 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
                                            .With(e => e.SeasonNumber = 0)
                                            .Build();
 
-            var unmonitoredSeriesEpisodes = Builder<Episode>.CreateListOfSize(3)
+            var unmonitoredSeriesEpisodes = Builder<Content>.CreateListOfSize(3)
                                            .All()
                                            .With(e => e.Id = 0)
                                            .With(e => e.SeriesId = _unmonitoredSeries.Id)
@@ -124,7 +124,7 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
                                            .With(e => e.SeasonNumber = 0)
                                            .Build();
 
-            _unairedEpisodes             = Builder<Episode>.CreateListOfSize(1)
+            _unairedEpisodes             = Builder<Content>.CreateListOfSize(1)
                                            .All()
                                            .With(e => e.Id = 0)
                                            .With(e => e.SeriesId = _monitoredSeries.Id)
@@ -223,7 +223,7 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
 
             var withEmpty = Subject.EpisodesWhereCutoffUnmet(_pagingSpec, _qualitiesBelowCutoff, false, new HashSet<int>(), new List<int>());
 
-            var freshSpec = new PagingSpec<Episode>
+            var freshSpec = new PagingSpec<Content>
             {
                 Page = 1,
                 PageSize = 10,

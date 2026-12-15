@@ -44,7 +44,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             var remoteEpisode = new RemoteEpisode
             {
                 Series = new Series() { Id = 5 },
-                Episodes = [new Episode { Id = 4 }],
+                Episodes = [new Content { Id = 4 }],
                 ParsedEpisodeInfo = new ParsedEpisodeInfo()
                 {
                     SeriesTitle = "TV Series",
@@ -118,7 +118,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             var remoteEpisode = new RemoteEpisode
             {
                 Series = new Series() { Id = 5 },
-                Episodes = [new Episode { Id = 4 }],
+                Episodes = [new Content { Id = 4 }],
                 ParsedEpisodeInfo = new ParsedEpisodeInfo()
                 {
                     SeriesTitle = "TV Series",
@@ -162,7 +162,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             var remoteEpisode = new RemoteEpisode
             {
                 Series = new Series() { Id = 5 },
-                Episodes = [new Episode { Id = 4 }],
+                Episodes = [new Content { Id = 4 }],
                 ParsedEpisodeInfo = new ParsedEpisodeInfo()
                 {
                     SeriesTitle = "TV Series",
@@ -227,7 +227,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             var remoteEpisode = new RemoteEpisode
                                 {
                                     Series = new Series() { Id = 5 },
-                                    Episodes = [new Episode { Id = 4 }],
+                                    Episodes = [new Content { Id = 4 }],
                                     ParsedEpisodeInfo = new ParsedEpisodeInfo()
                                                         {
                                                             SeriesTitle = "TV Series",
@@ -270,7 +270,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                   .Setup(s => s.Map(It.IsAny<ParsedEpisodeInfo>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), null))
                   .Returns(default(RemoteEpisode));
 
-            Subject.Handle(new EpisodeInfoRefreshedEvent(remoteEpisode.Series, new List<Episode>(), new List<Episode>(), remoteEpisode.Episodes));
+            Subject.Handle(new ContentInfoRefreshedEvent(remoteEpisode.Series, new List<Content>(), new List<Content>(), remoteEpisode.Episodes));
 
             var trackedDownloads = Subject.GetTrackedDownloads();
             trackedDownloads.Should().HaveCount(1);
@@ -285,7 +285,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             var remoteEpisode = new RemoteEpisode
             {
                 Series = new Series() { Id = 5 },
-                Episodes = [new Episode { Id = 4 }],
+                Episodes = [new Content { Id = 4 }],
                 ParsedEpisodeInfo = new ParsedEpisodeInfo()
                 {
                     SeriesTitle = "TV Series",
@@ -328,7 +328,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                   .Setup(s => s.Map(It.IsAny<ParsedEpisodeInfo>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), null))
                   .Returns(default(RemoteEpisode));
 
-            Subject.Handle(new EpisodeInfoRefreshedEvent(remoteEpisode.Series, new List<Episode>(), new List<Episode>(), remoteEpisode.Episodes));
+            Subject.Handle(new ContentInfoRefreshedEvent(remoteEpisode.Series, new List<Content>(), new List<Content>(), remoteEpisode.Episodes));
 
             var trackedDownloads = Subject.GetTrackedDownloads();
             trackedDownloads.Should().HaveCount(1);
@@ -343,7 +343,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             var remoteEpisode = new RemoteEpisode
             {
                 Series = new Series() { Id = 5 },
-                Episodes = [new Episode { Id = 4 }],
+                Episodes = [new Content { Id = 4 }],
                 ParsedEpisodeInfo = new ParsedEpisodeInfo()
                 {
                     SeriesTitle = "TV Series",
@@ -411,7 +411,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             var remoteEpisode = new RemoteEpisode
             {
                 Series = new Series { Id = 5 },
-                Episodes = [new Episode { Id = 4 }],
+                Episodes = [new Content { Id = 4 }],
                 ParsedEpisodeInfo = new ParsedEpisodeInfo
                 {
                     SeriesTitle = "TV Series",
@@ -476,7 +476,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             var remoteEpisode = new RemoteEpisode
             {
                 Series = new Series { Id = 5 },
-                Episodes = [new Episode { Id = 4 }],
+                Episodes = [new Content { Id = 4 }],
                 ParsedEpisodeInfo = new ParsedEpisodeInfo
                 {
                     SeriesTitle = "TV Series",
@@ -560,7 +560,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                                 {
                                     Series = series,
                                     AmbiguousSeries = ambiguousSeries ?? [],
-                                    Episodes = [new Episode { Id = 4 }],
+                                    Episodes = [new Content { Id = 4 }],
                                     ParsedEpisodeInfo = new ParsedEpisodeInfo
                                                         {
                                                             SeriesTitle = "TV Series",

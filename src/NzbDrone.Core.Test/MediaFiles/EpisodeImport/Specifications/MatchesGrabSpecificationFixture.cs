@@ -16,37 +16,37 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
     [TestFixture]
     public class MatchesGrabSpecificationFixture : CoreTest<MatchesGrabSpecification>
     {
-        private Episode _episode1;
-        private Episode _episode2;
-        private Episode _episode3;
+        private Content _episode1;
+        private Content _episode2;
+        private Content _episode3;
         private LocalEpisode _localEpisode;
         private DownloadClientItem _downloadClientItem;
 
         [SetUp]
         public void Setup()
         {
-            _episode1 = Builder<Episode>.CreateNew()
+            _episode1 = Builder<Content>.CreateNew()
                 .With(e => e.Id = 1)
                 .Build();
 
-            _episode2 = Builder<Episode>.CreateNew()
+            _episode2 = Builder<Content>.CreateNew()
                 .With(e => e.Id = 2)
                 .Build();
 
-            _episode3 = Builder<Episode>.CreateNew()
+            _episode3 = Builder<Content>.CreateNew()
                 .With(e => e.Id = 3)
                 .Build();
 
             _localEpisode = Builder<LocalEpisode>.CreateNew()
                                                  .With(l => l.Path = @"C:\Test\Unsorted\Series.Title.S01E01.720p.HDTV-Sonarr\S01E05.mkv".AsOsAgnostic())
-                                                 .With(l => l.Episodes = new List<Episode> { _episode1 })
+                                                 .With(l => l.Episodes = new List<Content> { _episode1 })
                                                  .With(l => l.Release = null)
                                                  .Build();
 
             _downloadClientItem = Builder<DownloadClientItem>.CreateNew().Build();
         }
 
-        private void GivenHistoryForEpisodes(params Episode[] episodes)
+        private void GivenHistoryForEpisodes(params Content[] episodes)
         {
             if (episodes.Empty())
             {

@@ -17,8 +17,8 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
     public class MultiEpisodeTitleFixture : CoreTest<FileNameBuilder>
     {
         private Series _series;
-        private Episode _episode1;
-        private Episode _episode2;
+        private Content _episode1;
+        private Content _episode2;
         private EpisodeFile _episodeFile;
         private NamingConfig _namingConfig;
 
@@ -36,14 +36,14 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             Mocker.GetMock<INamingConfigService>()
                   .Setup(c => c.GetConfig()).Returns(_namingConfig);
 
-            _episode1 = Builder<Episode>.CreateNew()
+            _episode1 = Builder<Content>.CreateNew()
                             .With(e => e.Title = "Episode Title")
                             .With(e => e.SeasonNumber = 15)
                             .With(e => e.EpisodeNumber = 6)
                             .With(e => e.AbsoluteEpisodeNumber = 100)
                             .Build();
 
-            _episode2 = Builder<Episode>.CreateNew()
+            _episode2 = Builder<Content>.CreateNew()
                             .With(e => e.Title = "Episode Title")
                             .With(e => e.SeasonNumber = 15)
                             .With(e => e.EpisodeNumber = 7)
@@ -76,7 +76,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
             _namingConfig.StandardEpisodeFormat = "{Episode Title} {Quality Full}";
 
-            Subject.BuildFileName(new List<Episode> { _episode1, _episode2 }, _series, _episodeFile)
+            Subject.BuildFileName(new List<Content> { _episode1, _episode2 }, _series, _episodeFile)
                    .Should().Be("Episode Title HDTV-720p");
         }
     }

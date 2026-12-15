@@ -18,7 +18,7 @@ namespace NzbDrone.Core.Test.SeriesStatsTests
     public class SeriesStatisticsFixture : DbTest<SeriesStatisticsRepository, Series>
     {
         private Series _series;
-        private Episode _episode;
+        private Content _episode;
         private EpisodeFile _episodeFile;
 
         [SetUp]
@@ -30,7 +30,7 @@ namespace NzbDrone.Core.Test.SeriesStatsTests
 
             _series.Id = Db.Insert(_series).Id;
 
-            _episode = Builder<Episode>.CreateNew()
+            _episode = Builder<Content>.CreateNew()
                                           .With(e => e.EpisodeFileId = 0)
                                           .With(e => e.Monitored = false)
                                           .With(e => e.SeriesId = _series.Id)

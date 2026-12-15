@@ -15,10 +15,10 @@ namespace Sonarr.Api.V5.Wanted;
 [V5ApiController("wanted/cutoff")]
 public class CutoffController : EpisodeControllerWithSignalR
 {
-    private readonly IEpisodeCutoffService _episodeCutoffService;
+    private readonly IContentCutoffService _episodeCutoffService;
 
-    public CutoffController(IEpisodeCutoffService episodeCutoffService,
-                        IEpisodeService episodeService,
+    public CutoffController(IContentCutoffService episodeCutoffService,
+                        IContentService episodeService,
                         ISeriesService seriesService,
                         IUpgradableSpecification upgradableSpecification,
                         ICustomFormatCalculationService formatCalculator,
@@ -41,7 +41,7 @@ public class CutoffController : EpisodeControllerWithSignalR
         [FromQuery] CutoffSubresource[]? includeSubresources = null)
     {
         var pagingResource = new PagingResource<EpisodeResource>(paging);
-        var pagingSpec = pagingResource.MapToPagingSpec<EpisodeResource, Episode>(
+        var pagingSpec = pagingResource.MapToPagingSpec<EpisodeResource, Content>(
             new HashSet<string>(StringComparer.OrdinalIgnoreCase)
             {
                 "episodes.airDateUtc",

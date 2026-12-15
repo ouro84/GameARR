@@ -25,11 +25,11 @@ namespace NzbDrone.Core.Organizer
         private static Series _standardSeries;
         private static Series _dailySeries;
         private static Series _animeSeries;
-        private static Episode _episode1;
-        private static Episode _episode2;
-        private static Episode _episode3;
-        private static List<Episode> _singleEpisode;
-        private static List<Episode> _multiEpisodes;
+        private static Content _episode1;
+        private static Content _episode2;
+        private static Content _episode3;
+        private static List<Content> _singleEpisode;
+        private static List<Content> _multiEpisodes;
         private static EpisodeFile _singleEpisodeFile;
         private static EpisodeFile _multiEpisodeFile;
         private static EpisodeFile _dailyEpisodeFile;
@@ -98,7 +98,7 @@ namespace NzbDrone.Core.Organizer
                 }
             };
 
-            _episode1 = new Episode
+            _episode1 = new Content
             {
                 SeasonNumber = 1,
                 EpisodeNumber = 1,
@@ -107,7 +107,7 @@ namespace NzbDrone.Core.Organizer
                 AbsoluteEpisodeNumber = 1,
             };
 
-            _episode2 = new Episode
+            _episode2 = new Content
             {
                 SeasonNumber = 1,
                 EpisodeNumber = 2,
@@ -115,7 +115,7 @@ namespace NzbDrone.Core.Organizer
                 AbsoluteEpisodeNumber = 2
             };
 
-            _episode3 = new Episode
+            _episode3 = new Content
             {
                 SeasonNumber = 1,
                 EpisodeNumber = 3,
@@ -123,8 +123,8 @@ namespace NzbDrone.Core.Organizer
                 AbsoluteEpisodeNumber = 3
             };
 
-            _singleEpisode = new List<Episode> { _episode1 };
-            _multiEpisodes = new List<Episode> { _episode1, _episode2, _episode3 };
+            _singleEpisode = new List<Content> { _episode1 };
+            _multiEpisodes = new List<Content> { _episode1, _episode2, _episode3 };
 
             var mediaInfo = new MediaInfoModel
             {
@@ -312,7 +312,7 @@ namespace NzbDrone.Core.Organizer
             return _buildFileNames.GetSeasonFolder(_standardSeries, 0, nameSpec);
         }
 
-        private string BuildSample(List<Episode> episodes, Series series, EpisodeFile episodeFile, NamingConfig nameSpec, List<CustomFormat> customFormats)
+        private string BuildSample(List<Content> episodes, Series series, EpisodeFile episodeFile, NamingConfig nameSpec, List<CustomFormat> customFormats)
         {
             try
             {

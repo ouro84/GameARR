@@ -39,7 +39,7 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
 
             Db.InsertMany(episodeFiles);
 
-            var episode = Builder<Episode>.CreateNew()
+            var episode = Builder<Content>.CreateNew()
                 .With(e => e.EpisodeFileId = episodeFiles.First().Id)
                 .BuildNew();
 
@@ -47,7 +47,7 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
 
             Subject.Clean();
             AllStoredModels.Should().HaveCount(1);
-            Db.All<Episode>().Should().Contain(e => e.EpisodeFileId == AllStoredModels.First().Id);
+            Db.All<Content>().Should().Contain(e => e.EpisodeFileId == AllStoredModels.First().Id);
         }
     }
 }

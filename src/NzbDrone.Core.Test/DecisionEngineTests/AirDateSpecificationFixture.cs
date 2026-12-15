@@ -27,7 +27,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                         {
                                             Tags = new HashSet<int>()
                                         },
-                               Episodes = Builder<Episode>.CreateListOfSize(1)
+                               Episodes = Builder<Content>.CreateListOfSize(1)
                                    .All()
                                    .With(e => e.AirDateUtc = DateTime.UtcNow)
                                    .Build()

@@ -24,7 +24,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators
         [SetUp]
         public void Setup()
         {
-            var episodes = Builder<Episode>.CreateListOfSize(1)
+            var episodes = Builder<Content>.CreateListOfSize(1)
                                            .BuildList();
 
             _series = Builder<Series>.CreateNew()
