@@ -140,6 +140,18 @@ produisent un autre encodage.
   `--jq`.
 - Builde toujours `src/Sonarr.sln`. Un `.csproj` seul produit environ
   540 fausses erreurs StyleCop SA1200.
+- Le poste a 8 Go de RAM. Quand la mémoire manque, Claude Code tue
+  les commandes lancées en arrière-plan : lance au premier plan
+  `scripts/check.sh backend` puis `scripts/check.sh frontend`, sur
+  le même commit, plutôt que `check.sh` entier en arrière-plan
+  (mesuré le 2026-12-15 : passage complet tué pendant le lint, les
+  deux moitiés passent).
+- Un renommage sémantique Roslyn (`Renamer.RenameSymbolAsync` sur
+  un `MSBuildWorkspace`) renomme les types partout, mais a laissé
+  166 références de méthodes dans les projets de test, surtout des
+  lambdas Moq. Le compilateur les signale toutes en CS1061 : builde
+  `src/Sonarr.sln` après chaque renommage et corrige aux positions
+  données (mesuré le 2026-12-15 sur les méthodes de `Core/Tv`).
 - Ne lance jamais deux suites de tests en même temps sur le poste :
   les tests vérifient les logs (« 0 Warn(s) were expected ») et
   partagent des ressources. Mesuré le 2026-12-13 : 35 échecs en
