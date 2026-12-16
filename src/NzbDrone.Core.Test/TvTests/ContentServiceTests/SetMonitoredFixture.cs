@@ -14,19 +14,19 @@ namespace NzbDrone.Core.Test.TvTests.ContentServiceTests
     public class SetMonitoredFixture : CoreTest<ContentService>
     {
         [Test]
-        public void should_publish_event_with_distinct_series_ids_when_setting_multiple_episodes()
+        public void should_publish_event_with_distinct_game_ids_when_setting_multiple_contents()
         {
-            var episodes = Builder<Content>.CreateListOfSize(3)
+            var contents = Builder<Content>.CreateListOfSize(3)
                 .TheFirst(2).With(e => e.GameId = 1)
                 .TheLast(1).With(e => e.GameId = 2)
                 .Build()
                 .ToList();
 
-            var ids = episodes.Select(e => e.Id).ToList();
+            var ids = contents.Select(e => e.Id).ToList();
 
             Mocker.GetMock<IContentRepository>()
                   .Setup(s => s.Get(It.IsAny<IEnumerable<int>>()))
-                  .Returns(episodes);
+                  .Returns(contents);
 
             Subject.SetMonitored(ids, false);
 
@@ -38,16 +38,16 @@ namespace NzbDrone.Core.Test.TvTests.ContentServiceTests
         }
 
         [Test]
-        public void should_publish_event_with_series_id_when_setting_single_episode()
+        public void should_publish_event_with_game_id_when_setting_single_content()
         {
-            var episode = Builder<Content>.CreateNew()
+            var content = Builder<Content>.CreateNew()
                 .With(e => e.Id = 10)
                 .With(e => e.GameId = 5)
                 .Build();
 
             Mocker.GetMock<IContentRepository>()
                   .Setup(s => s.Get(10))
-                  .Returns(episode);
+                  .Returns(content);
 
             Subject.SetContentMonitored(10, true);
 

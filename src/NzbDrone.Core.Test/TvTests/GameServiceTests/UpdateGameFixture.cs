@@ -13,22 +13,22 @@ namespace NzbDrone.Core.Test.TvTests.GameServiceTests
     [TestFixture]
     public class UpdateGameFixture : CoreTest<GameService>
     {
-        private Game _fakeSeries;
-        private Game _existingSeries;
+        private Game _fakeGame;
+        private Game _existingGame;
 
         [SetUp]
         public void Setup()
         {
-            _fakeSeries = Builder<Game>.CreateNew().Build();
-            _existingSeries = Builder<Game>.CreateNew().Build();
+            _fakeGame = Builder<Game>.CreateNew().Build();
+            _existingGame = Builder<Game>.CreateNew().Build();
 
-            _fakeSeries.Ports = new List<Port>
+            _fakeGame.Ports = new List<Port>
             {
                 new Port { PlatformId = 1, Monitored = true },
                 new Port { PlatformId = 2, Monitored = true }
             };
 
-            _existingSeries.Ports = new List<Port>
+            _existingGame.Ports = new List<Port>
             {
                 new Port { PlatformId = 1, Monitored = true },
                 new Port { PlatformId = 2, Monitored = true }
@@ -43,61 +43,61 @@ namespace NzbDrone.Core.Test.TvTests.GameServiceTests
                 .Returns<Game>(r => r);
         }
 
-        private void GivenExistingSeries()
+        private void GivenExistingGame()
         {
             Mocker.GetMock<IGameRepository>()
                   .Setup(s => s.Get(It.IsAny<int>()))
-                  .Returns(_existingSeries);
+                  .Returns(_existingGame);
         }
 
         [Test]
-        public void should_not_update_episodes_if_season_hasnt_changed()
+        public void should_not_update_contents_if_port_hasnt_changed()
         {
-            GivenExistingSeries();
+            GivenExistingGame();
 
-            Subject.UpdateGame(_fakeSeries);
+            Subject.UpdateGame(_fakeGame);
 
             Mocker.GetMock<IContentService>()
-                  .Verify(v => v.SetContentMonitoredByPort(_fakeSeries.Id, It.IsAny<int>(), It.IsAny<bool>()), Times.Never());
+                  .Verify(v => v.SetContentMonitoredByPort(_fakeGame.Id, It.IsAny<int>(), It.IsAny<bool>()), Times.Never());
         }
 
         [Test]
-        public void should_update_series_when_it_changes()
+        public void should_update_game_when_it_changes()
         {
-            GivenExistingSeries();
-            var seasonNumber = 1;
+            GivenExistingGame();
+            var platformId = 1;
             var monitored = false;
 
-            _fakeSeries.Ports.Single(s => s.PlatformId == seasonNumber).Monitored = monitored;
+            _fakeGame.Ports.Single(s => s.PlatformId == platformId).Monitored = monitored;
 
-            Subject.UpdateGame(_fakeSeries);
-
-            Mocker.GetMock<IContentService>()
-                  .Verify(v => v.SetContentMonitoredByPort(_fakeSeries.Id, seasonNumber, monitored), Times.Once());
+            Subject.UpdateGame(_fakeGame);
 
             Mocker.GetMock<IContentService>()
-                  .Verify(v => v.SetContentMonitoredByPort(_fakeSeries.Id, It.IsAny<int>(), It.IsAny<bool>()), Times.Once());
+                  .Verify(v => v.SetContentMonitoredByPort(_fakeGame.Id, platformId, monitored), Times.Once());
+
+            Mocker.GetMock<IContentService>()
+                  .Verify(v => v.SetContentMonitoredByPort(_fakeGame.Id, It.IsAny<int>(), It.IsAny<bool>()), Times.Once());
         }
 
         [Test]
         public void should_add_and_remove_tags()
         {
-            GivenExistingSeries();
-            var seasonNumber = 1;
+            GivenExistingGame();
+            var platformId = 1;
             var monitored = false;
 
-            _fakeSeries.Tags = new HashSet<int> { 1, 2 };
-            _fakeSeries.Ports.Single(s => s.PlatformId == seasonNumber).Monitored = monitored;
+            _fakeGame.Tags = new HashSet<int> { 1, 2 };
+            _fakeGame.Ports.Single(s => s.PlatformId == platformId).Monitored = monitored;
 
             Mocker.GetMock<IAutoTaggingService>()
-                .Setup(s => s.GetTagChanges(_fakeSeries))
+                .Setup(s => s.GetTagChanges(_fakeGame))
                 .Returns(new AutoTaggingChanges
                 {
                     TagsToAdd = new HashSet<int> { 3 },
                     TagsToRemove = new HashSet<int> { 1 }
                 });
 
-            var result = Subject.UpdateGame(_fakeSeries);
+            var result = Subject.UpdateGame(_fakeGame);
 
             result.Tags.Should().BeEquivalentTo(new[] { 2, 3 });
         }

@@ -16,11 +16,11 @@ namespace NzbDrone.Core.Tv
 {
     public interface IGameService
     {
-        Game GetGame(int seriesId);
-        List<Game> GetGames(IEnumerable<int> seriesIds);
-        List<Game> FindGames(IEnumerable<int> seriesIds);
-        Game AddGame(Game newSeries);
-        List<Game> AddGames(List<Game> newSeries);
+        Game GetGame(int gameId);
+        List<Game> GetGames(IEnumerable<int> gameIds);
+        List<Game> FindGames(IEnumerable<int> gameIds);
+        Game AddGame(Game newGame);
+        List<Game> AddGames(List<Game> newGames);
         Game FindByTvdbId(int tvdbId);
         List<Game> FindByTvRageId(int tvRageId);
         List<Game> FindByImdbId(string imdbId);
@@ -29,7 +29,7 @@ namespace NzbDrone.Core.Tv
         List<Game> FindAllByTitle(string title, int year);
         Game FindByTitleInexact(string title);
         Game FindByPath(string path);
-        void DeleteGames(List<int> seriesIds, bool deleteFiles, bool addImportListExclusion);
+        void DeleteGames(List<int> gameIds, bool deleteFiles, bool addImportListExclusion);
         List<Game> GetAllGames();
         List<Game> GetGamesByStatus(GameStatusType status);
         Dictionary<int, int> AllSeriesTvdbIds();
@@ -37,124 +37,124 @@ namespace NzbDrone.Core.Tv
         Dictionary<int, List<int>> GetAllGameTags();
         List<Game> AllForTag(int tagId);
         Dictionary<int, int> GetAllGameQualityProfiles();
-        Game UpdateGame(Game series, bool updateEpisodesToMatchSeason = true, bool publishUpdatedEvent = true);
-        List<Game> UpdateGames(List<Game> series, bool moveFiles);
-        Game UpdateGame(Game series, string sourcePath, string destinationPath, bool moveFiles);
+        Game UpdateGame(Game game, bool updateContentsToMatchPort = true, bool publishUpdatedEvent = true);
+        List<Game> UpdateGames(List<Game> games, bool moveFiles);
+        Game UpdateGame(Game game, string sourcePath, string destinationPath, bool moveFiles);
         bool GamePathExists(string folder);
-        void RemoveAddOptions(Game series);
-        bool UpdateAutoTaggingTags(Game series);
-        void UpdateTags(List<Game> series);
+        void RemoveAddOptions(Game game);
+        bool UpdateAutoTaggingTags(Game game);
+        void UpdateTags(List<Game> games);
     }
 
     public class GameService : IGameService, IHandle<ApplicationStartedEvent>
     {
-        private readonly IGameRepository _seriesRepository;
+        private readonly IGameRepository _gameRepository;
         private readonly IEventAggregator _eventAggregator;
-        private readonly IContentService _episodeService;
-        private readonly IBuildGamePaths _seriesPathBuilder;
+        private readonly IContentService _contentService;
+        private readonly IBuildGamePaths _gamePathBuilder;
         private readonly IAutoTaggingService _autoTaggingService;
         private readonly IManageCommandQueue _commandQueueManager;
         private readonly Logger _logger;
 
-        public GameService(IGameRepository seriesRepository,
+        public GameService(IGameRepository gameRepository,
                              IEventAggregator eventAggregator,
-                             IContentService episodeService,
-                             IBuildGamePaths seriesPathBuilder,
+                             IContentService contentService,
+                             IBuildGamePaths gamePathBuilder,
                              IAutoTaggingService autoTaggingService,
                              IManageCommandQueue commandQueueManager,
                              Logger logger)
         {
-            _seriesRepository = seriesRepository;
+            _gameRepository = gameRepository;
             _eventAggregator = eventAggregator;
-            _episodeService = episodeService;
-            _seriesPathBuilder = seriesPathBuilder;
+            _contentService = contentService;
+            _gamePathBuilder = gamePathBuilder;
             _autoTaggingService = autoTaggingService;
             _commandQueueManager = commandQueueManager;
             _logger = logger;
         }
 
-        public Game GetGame(int seriesId)
+        public Game GetGame(int gameId)
         {
-            return _seriesRepository.Get(seriesId);
+            return _gameRepository.Get(gameId);
         }
 
-        public List<Game> GetGames(IEnumerable<int> seriesIds)
+        public List<Game> GetGames(IEnumerable<int> gameIds)
         {
-            return _seriesRepository.Get(seriesIds).ToList();
+            return _gameRepository.Get(gameIds).ToList();
         }
 
-        public List<Game> FindGames(IEnumerable<int> seriesIds)
+        public List<Game> FindGames(IEnumerable<int> gameIds)
         {
-            return _seriesRepository.FindByIds(seriesIds.ToList());
+            return _gameRepository.FindByIds(gameIds.ToList());
         }
 
-        public Game AddGame(Game newSeries)
+        public Game AddGame(Game newGame)
         {
-            _seriesRepository.Insert(newSeries);
-            _eventAggregator.PublishEvent(new GameAddedEvent(GetGame(newSeries.Id)));
+            _gameRepository.Insert(newGame);
+            _eventAggregator.PublishEvent(new GameAddedEvent(GetGame(newGame.Id)));
 
-            return newSeries;
+            return newGame;
         }
 
-        public List<Game> AddGames(List<Game> newSeries)
+        public List<Game> AddGames(List<Game> newGames)
         {
-            _seriesRepository.InsertMany(newSeries);
-            _eventAggregator.PublishEvent(new GameImportedEvent(newSeries.Select(s => s.Id).ToList()));
+            _gameRepository.InsertMany(newGames);
+            _eventAggregator.PublishEvent(new GameImportedEvent(newGames.Select(s => s.Id).ToList()));
 
-            return newSeries;
+            return newGames;
         }
 
         public Game FindByTvdbId(int tvRageId)
         {
-            return _seriesRepository.FindByTvdbId(tvRageId);
+            return _gameRepository.FindByTvdbId(tvRageId);
         }
 
         public List<Game> FindByTvRageId(int tvRageId)
         {
-            return _seriesRepository.FindByTvRageId(tvRageId);
+            return _gameRepository.FindByTvRageId(tvRageId);
         }
 
         public List<Game> FindByImdbId(string imdbId)
         {
-            return _seriesRepository.FindByImdbId(imdbId);
+            return _gameRepository.FindByImdbId(imdbId);
         }
 
         public List<Game> FindByTmdbId(int tmdbId)
         {
-            return _seriesRepository.FindByTmdbId(tmdbId);
+            return _gameRepository.FindByTmdbId(tmdbId);
         }
 
         public List<Game> FindAllByTitle(string title)
         {
-            return _seriesRepository.FindAllByTitle(title.CleanSeriesTitle());
+            return _gameRepository.FindAllByTitle(title.CleanSeriesTitle());
         }
 
         public Game FindByTitleInexact(string title)
         {
-            // find any series clean title within the provided release title
+            // find any game clean title within the provided release title
             var cleanTitle = title.CleanSeriesTitle();
-            var list = _seriesRepository.FindByTitleInexact(cleanTitle);
+            var list = _gameRepository.FindByTitleInexact(cleanTitle);
             if (!list.Any())
             {
-                // no series matched
+                // no game matched
                 return null;
             }
 
             if (list.Count == 1)
             {
-                // return the first series if there is only one
+                // return the first game if there is only one
                 return list.Single();
             }
 
-            // build ordered list of series by position in the search string
+            // build ordered list of games by position in the search string
             var query =
-                list.SelectMany(series => new[] { series.CleanTitle, series.CleanOriginalTitle }
+                list.SelectMany(game => new[] { game.CleanTitle, game.CleanOriginalTitle }
                         .Where(t => t.IsNotNullOrWhiteSpace())
                         .Select(t => new
                         {
                             position = cleanTitle.IndexOf(t, StringComparison.Ordinal),
                             length = t.Length,
-                            series = series
+                            game = game
                         }))
                     .Where(s => s.position >= 0)
                     .ToList()
@@ -162,20 +162,20 @@ namespace NzbDrone.Core.Tv
                     .ThenByDescending(s => s.length)
                     .ToList();
 
-            // get the leftmost series that is the longest
-            // series are usually the first thing in release title, so we select the leftmost and longest match
-            var match = query.First().series;
+            // get the leftmost game that is the longest
+            // games are usually the first thing in release title, so we select the leftmost and longest match
+            var match = query.First().game;
 
-            if (query.Skip(1).Any(s => s.position == query[0].position && s.length == query[0].length && s.series != match))
+            if (query.Skip(1).Any(s => s.position == query[0].position && s.length == query[0].length && s.game != match))
             {
-                _logger.Debug("Multiple series equally match title {0}, unable to select one", title);
+                _logger.Debug("Multiple games equally match title {0}, unable to select one", title);
                 return null;
             }
 
-            _logger.Debug("Multiple series matched {0} from title {1}", match.Title, title);
+            _logger.Debug("Multiple games matched {0} from title {1}", match.Title, title);
             foreach (var entry in list)
             {
-                _logger.Debug("Multiple series match candidate: {0} cleantitle: {1}", entry.Title, entry.CleanTitle);
+                _logger.Debug("Multiple games match candidate: {0} cleantitle: {1}", entry.Title, entry.CleanTitle);
             }
 
             return match;
@@ -183,49 +183,49 @@ namespace NzbDrone.Core.Tv
 
         public Game FindByPath(string path)
         {
-            return _seriesRepository.FindByPath(path);
+            return _gameRepository.FindByPath(path);
         }
 
         public List<Game> FindAllByTitle(string title, int year)
         {
-            return _seriesRepository.FindAllByTitle(title.CleanSeriesTitle(), year);
+            return _gameRepository.FindAllByTitle(title.CleanSeriesTitle(), year);
         }
 
-        public void DeleteGames(List<int> seriesIds, bool deleteFiles, bool addImportListExclusion)
+        public void DeleteGames(List<int> gameIds, bool deleteFiles, bool addImportListExclusion)
         {
-            var series = _seriesRepository.Get(seriesIds).ToList();
-            _seriesRepository.DeleteMany(seriesIds);
-            _eventAggregator.PublishEvent(new GameDeletedEvent(series, deleteFiles, addImportListExclusion));
+            var games = _gameRepository.Get(gameIds).ToList();
+            _gameRepository.DeleteMany(gameIds);
+            _eventAggregator.PublishEvent(new GameDeletedEvent(games, deleteFiles, addImportListExclusion));
         }
 
         public List<Game> GetAllGames()
         {
-            return _seriesRepository.All().ToList();
+            return _gameRepository.All().ToList();
         }
 
         public List<Game> GetGamesByStatus(GameStatusType status)
         {
-            return _seriesRepository.FindByStatus(status);
+            return _gameRepository.FindByStatus(status);
         }
 
         public Dictionary<int, int> AllSeriesTvdbIds()
         {
-            return _seriesRepository.AllSeriesTvdbIds();
+            return _gameRepository.AllSeriesTvdbIds();
         }
 
         public Dictionary<int, string> GetAllGamePaths()
         {
-            return _seriesRepository.AllGamePaths();
+            return _gameRepository.AllGamePaths();
         }
 
         public Dictionary<int, List<int>> GetAllGameTags()
         {
-            return _seriesRepository.AllGameTags();
+            return _gameRepository.AllGameTags();
         }
 
         public Dictionary<int, int> GetAllGameQualityProfiles()
         {
-            return _seriesRepository.AllGameQualityProfiles();
+            return _gameRepository.AllGameQualityProfiles();
         }
 
         public List<Game> AllForTag(int tagId)
@@ -234,62 +234,62 @@ namespace NzbDrone.Core.Tv
                                  .ToList();
         }
 
-        // updateEpisodesToMatchSeason is an override for EpisodeMonitoredService to use so a change via Season pass doesn't get nuked by the seasons loop.
-        // TODO: Remove when seasons are split from series (or we come up with a better way to address this)
-        public Game UpdateGame(Game series, bool updateEpisodesToMatchSeason = true, bool publishUpdatedEvent = true)
+        // updateContentsToMatchPort is an override for ContentMonitoredService to use so a change via Season pass doesn't get nuked by the ports loop.
+        // TODO: Remove when ports are split from game (or we come up with a better way to address this)
+        public Game UpdateGame(Game game, bool updateContentsToMatchPort = true, bool publishUpdatedEvent = true)
         {
-            var storedSeries = GetGame(series.Id);
+            var storedGame = GetGame(game.Id);
 
-            var episodeMonitoredChanged = false;
+            var contentMonitoredChanged = false;
 
-            if (updateEpisodesToMatchSeason)
+            if (updateContentsToMatchPort)
             {
-                foreach (var season in series.Ports)
+                foreach (var port in game.Ports)
                 {
-                    var storedSeason = storedSeries.Ports.FirstOrDefault(s => s.PlatformId == season.PlatformId);
+                    var storedPort = storedGame.Ports.FirstOrDefault(s => s.PlatformId == port.PlatformId);
 
-                    if (storedSeason != null && season.Monitored != storedSeason.Monitored)
+                    if (storedPort != null && port.Monitored != storedPort.Monitored)
                     {
-                        _episodeService.SetContentMonitoredByPort(series.Id, season.PlatformId, season.Monitored);
-                        episodeMonitoredChanged = true;
+                        _contentService.SetContentMonitoredByPort(game.Id, port.PlatformId, port.Monitored);
+                        contentMonitoredChanged = true;
                     }
                 }
             }
 
-            // Never update AddOptions when updating a series, keep it the same as the existing stored series.
-            series.AddOptions = storedSeries.AddOptions;
-            UpdateAutoTaggingTags(series);
+            // Never update AddOptions when updating a game, keep it the same as the existing stored game.
+            game.AddOptions = storedGame.AddOptions;
+            UpdateAutoTaggingTags(game);
 
-            var updatedSeries = _seriesRepository.Update(series);
+            var updatedGame = _gameRepository.Update(game);
             if (publishUpdatedEvent)
             {
-                _eventAggregator.PublishEvent(new GameEditedEvent(updatedSeries, storedSeries, episodeMonitoredChanged));
+                _eventAggregator.PublishEvent(new GameEditedEvent(updatedGame, storedGame, contentMonitoredChanged));
             }
 
-            return updatedSeries;
+            return updatedGame;
         }
 
-        public List<Game> UpdateGames(List<Game> series, bool moveFiles)
+        public List<Game> UpdateGames(List<Game> games, bool moveFiles)
         {
-            _logger.Debug("Updating {0} series", series.Count);
+            _logger.Debug("Updating {0} games", games.Count);
 
-            var pendingMoveSeriesIds = GetGameIdsWithPendingMove();
+            var pendingMoveGameIds = GetGameIdsWithPendingMove();
             var moveQueue = new List<BulkMoveGame>();
             string destinationRootFolder = null;
 
-            foreach (var s in series)
+            foreach (var s in games)
             {
                 _logger.Trace("Updating: {0}", s.Title);
 
                 if (!s.RootFolderPath.IsNullOrWhiteSpace())
                 {
-                    if (pendingMoveSeriesIds.Contains(s.Id))
+                    if (pendingMoveGameIds.Contains(s.Id))
                     {
-                        _logger.Warn("Series '{0}' is already being moved from {1} to {2}, skipping path update.", s.Title, s.Path, s.PendingPath);
+                        _logger.Warn("Game '{0}' is already being moved from {1} to {2}, skipping path update.", s.Title, s.Path, s.PendingPath);
                     }
                     else
                     {
-                        var updatedPath = _seriesPathBuilder.BuildPath(s, !moveFiles);
+                        var updatedPath = _gamePathBuilder.BuildPath(s, !moveFiles);
 
                         if (moveFiles)
                         {
@@ -316,9 +316,9 @@ namespace NzbDrone.Core.Tv
                 UpdateAutoTaggingTags(s);
             }
 
-            _seriesRepository.UpdateMany(series);
-            _logger.Debug("{0} series updated", series.Count);
-            _eventAggregator.PublishEvent(new GameBulkEditedEvent(series));
+            _gameRepository.UpdateMany(games);
+            _logger.Debug("{0} games updated", games.Count);
+            _eventAggregator.PublishEvent(new GameBulkEditedEvent(games));
 
             if (moveQueue.Any())
             {
@@ -329,54 +329,54 @@ namespace NzbDrone.Core.Tv
                 });
             }
 
-            return series;
+            return games;
         }
 
-        public Game UpdateGame(Game series, string sourcePath, string destinationPath, bool moveFiles)
+        public Game UpdateGame(Game game, string sourcePath, string destinationPath, bool moveFiles)
         {
             var queueMove = false;
 
-            if (GetGameIdsWithPendingMove().Contains(series.Id))
+            if (GetGameIdsWithPendingMove().Contains(game.Id))
             {
-                series.Path = sourcePath;
+                game.Path = sourcePath;
 
-                _logger.Warn("Series '{0}' is already being moved from {1} to {2}, skipping path update.", series.Title, series.Path, series.PendingPath);
+                _logger.Warn("Game '{0}' is already being moved from {1} to {2}, skipping path update.", game.Title, game.Path, game.PendingPath);
             }
             else if (moveFiles)
             {
-                series.Path = sourcePath;
-                series.PendingPath = destinationPath;
+                game.Path = sourcePath;
+                game.PendingPath = destinationPath;
                 queueMove = true;
 
-                _logger.Trace("Path for '{0}' will be updated from {1} to {2} after files are moved successfully", series.Title, series.Path, destinationPath);
+                _logger.Trace("Path for '{0}' will be updated from {1} to {2} after files are moved successfully", game.Title, game.Path, destinationPath);
             }
             else
             {
-                series.Path = destinationPath;
-                series.PendingPath = null;
+                game.Path = destinationPath;
+                game.PendingPath = null;
 
-                _logger.Trace("Changing path for {0} to {1}", series.Title, series.Path);
+                _logger.Trace("Changing path for {0} to {1}", game.Title, game.Path);
             }
 
-            var updatedSeries = UpdateGame(series, true, true);
+            var updatedGame = UpdateGame(game, true, true);
 
             if (queueMove)
             {
                 _commandQueueManager.Push(new MoveGameCommand
                 {
-                    GameId = series.Id,
+                    GameId = game.Id,
                     SourcePath = sourcePath,
                     DestinationPath = destinationPath
                 },
                     trigger: CommandTrigger.Manual);
             }
 
-            return updatedSeries;
+            return updatedGame;
         }
 
         private HashSet<int> GetGameIdsWithPendingMove()
         {
-            var seriesIds = new HashSet<int>();
+            var gameIds = new HashSet<int>();
 
             foreach (var command in _commandQueueManager.All())
             {
@@ -387,18 +387,18 @@ namespace NzbDrone.Core.Tv
 
                 if (command.Body is MoveGameCommand moveCommand)
                 {
-                    seriesIds.Add(moveCommand.GameId);
+                    gameIds.Add(moveCommand.GameId);
                 }
                 else if (command.Body is BulkMoveGameCommand bulkCommand)
                 {
                     foreach (var m in bulkCommand.Games)
                     {
-                        seriesIds.Add(m.GameId);
+                        gameIds.Add(m.GameId);
                     }
                 }
             }
 
-            return seriesIds;
+            return gameIds;
         }
 
         [EventHandleOrder(EventHandleOrder.Last)]
@@ -409,89 +409,89 @@ namespace NzbDrone.Core.Tv
 
         private void ClearStalePendingPaths()
         {
-            var seriesWithPendingPath = _seriesRepository.All()
+            var gamesWithPendingPath = _gameRepository.All()
                 .Where(s => s.PendingPath.IsNotNullOrWhiteSpace())
                 .ToList();
 
-            if (seriesWithPendingPath.Empty())
+            if (gamesWithPendingPath.Empty())
             {
                 return;
             }
 
-            var pendingMoveSeriesIds = GetGameIdsWithPendingMove();
-            var staleSeries = seriesWithPendingPath.Where(s => !pendingMoveSeriesIds.Contains(s.Id)).ToList();
+            var pendingMoveGameIds = GetGameIdsWithPendingMove();
+            var staleGames = gamesWithPendingPath.Where(s => !pendingMoveGameIds.Contains(s.Id)).ToList();
 
-            if (staleSeries.Empty())
+            if (staleGames.Empty())
             {
                 return;
             }
 
-            foreach (var series in staleSeries)
+            foreach (var game in staleGames)
             {
-                _logger.Warn("Series '{0}' has a stale PendingPath ({1}) left over from an interrupted move, clearing it.", series.Title, series.PendingPath);
-                series.PendingPath = null;
+                _logger.Warn("Game '{0}' has a stale PendingPath ({1}) left over from an interrupted move, clearing it.", game.Title, game.PendingPath);
+                game.PendingPath = null;
             }
 
-            _seriesRepository.SetFields(staleSeries, s => s.PendingPath);
+            _gameRepository.SetFields(staleGames, s => s.PendingPath);
         }
 
         public bool GamePathExists(string folder)
         {
-            return _seriesRepository.GamePathExists(folder);
+            return _gameRepository.GamePathExists(folder);
         }
 
-        public void RemoveAddOptions(Game series)
+        public void RemoveAddOptions(Game game)
         {
-            _seriesRepository.SetFields(series, s => s.AddOptions);
+            _gameRepository.SetFields(game, s => s.AddOptions);
         }
 
-        public bool UpdateAutoTaggingTags(Game series)
+        public bool UpdateAutoTaggingTags(Game game)
         {
-            _logger.Trace("Updating tags for {0}", series);
+            _logger.Trace("Updating tags for {0}", game);
 
             var tagsAdded = new HashSet<int>();
             var tagsRemoved = new HashSet<int>();
-            var changes = _autoTaggingService.GetTagChanges(series);
+            var changes = _autoTaggingService.GetTagChanges(game);
 
             foreach (var tag in changes.TagsToRemove)
             {
-                if (series.Tags.Contains(tag))
+                if (game.Tags.Contains(tag))
                 {
-                    series.Tags.Remove(tag);
+                    game.Tags.Remove(tag);
                     tagsRemoved.Add(tag);
                 }
             }
 
             foreach (var tag in changes.TagsToAdd)
             {
-                if (!series.Tags.Contains(tag))
+                if (!game.Tags.Contains(tag))
                 {
-                    series.Tags.Add(tag);
+                    game.Tags.Add(tag);
                     tagsAdded.Add(tag);
                 }
             }
 
             if (tagsAdded.Any() || tagsRemoved.Any())
             {
-                _logger.Debug("Updated tags for '{0}'. Added: {1}, Removed: {2}", series.Title, tagsAdded.Count, tagsRemoved.Count);
+                _logger.Debug("Updated tags for '{0}'. Added: {1}, Removed: {2}", game.Title, tagsAdded.Count, tagsRemoved.Count);
 
                 return true;
             }
 
-            _logger.Debug("Tags not updated for '{0}'", series.Title);
+            _logger.Debug("Tags not updated for '{0}'", game.Title);
 
             return false;
         }
 
-        public void UpdateTags(List<Game> series)
+        public void UpdateTags(List<Game> games)
         {
-            if (series.Count == 0)
+            if (games.Count == 0)
             {
                 return;
             }
 
-            _seriesRepository.SetFields(series, s => s.Tags);
-            _eventAggregator.PublishEvent(new GameBulkEditedEvent(series));
+            _gameRepository.SetFields(games, s => s.Tags);
+            _eventAggregator.PublishEvent(new GameBulkEditedEvent(games));
         }
     }
 }

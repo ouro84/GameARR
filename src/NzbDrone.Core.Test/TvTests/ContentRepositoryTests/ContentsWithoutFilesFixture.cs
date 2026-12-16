@@ -13,14 +13,14 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
     [TestFixture]
     public class ContentsWithoutFilesFixture : DbTest<ContentRepository, Content>
     {
-        private Game _monitoredSeries;
-        private Game _unmonitoredSeries;
+        private Game _monitoredGame;
+        private Game _unmonitoredGame;
         private PagingSpec<Content> _pagingSpec;
 
         [SetUp]
         public void Setup()
         {
-            _monitoredSeries = Builder<Game>.CreateNew()
+            _monitoredGame = Builder<Game>.CreateNew()
                                         .With(s => s.Id = 0)
                                         .With(s => s.TvRageId = RandomNumber)
                                         .With(s => s.Runtime = 30)
@@ -29,7 +29,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
                                         .With(s => s.TitleSlug = "Title3")
                                         .Build();
 
-            _unmonitoredSeries = Builder<Game>.CreateNew()
+            _unmonitoredGame = Builder<Game>.CreateNew()
                                         .With(s => s.Id = 0)
                                         .With(s => s.TvdbId = RandomNumber)
                                         .With(s => s.Runtime = 30)
@@ -38,8 +38,8 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
                                         .With(s => s.TitleSlug = "Title2")
                                         .Build();
 
-            _monitoredSeries.Id = Db.Insert(_monitoredSeries).Id;
-            _unmonitoredSeries.Id = Db.Insert(_unmonitoredSeries).Id;
+            _monitoredGame.Id = Db.Insert(_monitoredGame).Id;
+            _unmonitoredGame.Id = Db.Insert(_unmonitoredGame).Id;
 
             _pagingSpec = new PagingSpec<Content>
                               {
@@ -49,10 +49,10 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
                                   SortDirection = SortDirection.Ascending
                               };
 
-            var monitoredSeriesEpisodes = Builder<Content>.CreateListOfSize(3)
+            var monitoredGameContents = Builder<Content>.CreateListOfSize(3)
                                            .All()
                                            .With(e => e.Id = 0)
-                                           .With(e => e.GameId = _monitoredSeries.Id)
+                                           .With(e => e.GameId = _monitoredGame.Id)
                                            .With(e => e.EpisodeFileId = 0)
                                            .With(e => e.ReleaseDate = DateTime.Now.AddDays(-5))
                                            .With(e => e.Monitored = true)
@@ -62,10 +62,10 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
                                            .With(e => e.PlatformId = 0)
                                            .Build();
 
-            var unmonitoredSeriesEpisodes = Builder<Content>.CreateListOfSize(3)
+            var unmonitoredGameContents = Builder<Content>.CreateListOfSize(3)
                                            .All()
                                            .With(e => e.Id = 0)
-                                           .With(e => e.GameId = _unmonitoredSeries.Id)
+                                           .With(e => e.GameId = _unmonitoredGame.Id)
                                            .With(e => e.EpisodeFileId = 0)
                                            .With(e => e.ReleaseDate = DateTime.Now.AddDays(-5))
                                            .With(e => e.Monitored = true)
@@ -75,18 +75,18 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
                                            .With(e => e.PlatformId = 0)
                                            .Build();
 
-            var unairedEpisodes           = Builder<Content>.CreateListOfSize(1)
+            var unreleasedContents           = Builder<Content>.CreateListOfSize(1)
                                            .All()
                                            .With(e => e.Id = 0)
-                                           .With(e => e.GameId = _monitoredSeries.Id)
+                                           .With(e => e.GameId = _monitoredGame.Id)
                                            .With(e => e.EpisodeFileId = 0)
                                            .With(e => e.ReleaseDate = DateTime.Now.AddDays(5))
                                            .With(e => e.Monitored = true)
                                            .Build();
 
-            Db.InsertMany(monitoredSeriesEpisodes);
-            Db.InsertMany(unmonitoredSeriesEpisodes);
-            Db.InsertMany(unairedEpisodes);
+            Db.InsertMany(monitoredGameContents);
+            Db.InsertMany(unmonitoredGameContents);
+            Db.InsertMany(unreleasedContents);
         }
 
         private void GivenMonitoredFilterExpression()
@@ -100,100 +100,100 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
         }
 
         [Test]
-        public void should_get_monitored_episodes()
+        public void should_get_monitored_contents()
         {
             GivenMonitoredFilterExpression();
 
-            var episodes = Subject.ContentsWithoutFiles(_pagingSpec, false);
+            var contents = Subject.ContentsWithoutFiles(_pagingSpec, false);
 
-            episodes.Records.Should().HaveCount(1);
+            contents.Records.Should().HaveCount(1);
         }
 
         [Test]
         [Ignore("Specials not implemented")]
         public void should_get_episode_including_specials()
         {
-            var episodes = Subject.ContentsWithoutFiles(_pagingSpec, true);
+            var contents = Subject.ContentsWithoutFiles(_pagingSpec, true);
 
-            episodes.Records.Should().HaveCount(2);
+            contents.Records.Should().HaveCount(2);
         }
 
         [Test]
-        public void should_not_include_unmonitored_episodes()
+        public void should_not_include_unmonitored_contents()
         {
             GivenMonitoredFilterExpression();
 
-            var episodes = Subject.ContentsWithoutFiles(_pagingSpec, false);
+            var contents = Subject.ContentsWithoutFiles(_pagingSpec, false);
 
-            episodes.Records.Should().NotContain(e => e.Monitored == false);
+            contents.Records.Should().NotContain(e => e.Monitored == false);
         }
 
         [Test]
-        public void should_not_contain_unmonitored_series()
+        public void should_not_contain_unmonitored_game()
         {
             GivenMonitoredFilterExpression();
 
-            var episodes = Subject.ContentsWithoutFiles(_pagingSpec, false);
+            var contents = Subject.ContentsWithoutFiles(_pagingSpec, false);
 
-            episodes.Records.Should().NotContain(e => e.GameId == _unmonitoredSeries.Id);
+            contents.Records.Should().NotContain(e => e.GameId == _unmonitoredGame.Id);
         }
 
         [Test]
         public void should_not_return_unaired()
         {
-            var episodes = Subject.ContentsWithoutFiles(_pagingSpec, false);
+            var contents = Subject.ContentsWithoutFiles(_pagingSpec, false);
 
-            episodes.TotalRecords.Should().Be(4);
+            contents.TotalRecords.Should().Be(4);
         }
 
         [Test]
-        public void should_not_return_episodes_on_air()
+        public void should_not_return_contents_on_air()
         {
-            var onAirEpisode = Builder<Content>.CreateNew()
+            var onAirContent = Builder<Content>.CreateNew()
                                                .With(e => e.Id = 0)
-                                               .With(e => e.GameId = _monitoredSeries.Id)
+                                               .With(e => e.GameId = _monitoredGame.Id)
                                                .With(e => e.EpisodeFileId = 0)
                                                .With(e => e.ReleaseDate = DateTime.Now.AddMinutes(-15))
                                                .With(e => e.Monitored = true)
                                                .Build();
 
-            Db.Insert(onAirEpisode);
+            Db.Insert(onAirContent);
 
-            var episodes = Subject.ContentsWithoutFiles(_pagingSpec, false);
+            var contents = Subject.ContentsWithoutFiles(_pagingSpec, false);
 
-            episodes.TotalRecords.Should().Be(4);
-            episodes.Records.Where(e => e.Id == onAirEpisode.Id).Should().BeEmpty();
+            contents.TotalRecords.Should().Be(4);
+            contents.Records.Where(e => e.Id == onAirContent.Id).Should().BeEmpty();
         }
 
         [Test]
-        public void should_filter_by_series_tags_when_provided()
+        public void should_filter_by_game_tags_when_provided()
         {
             GivenMonitoredFilterExpression();
 
-            var episodes = Subject.ContentsWithoutFiles(_pagingSpec, false, new HashSet<int> { 10 });
+            var contents = Subject.ContentsWithoutFiles(_pagingSpec, false, new HashSet<int> { 10 });
 
-            episodes.Records.Should().NotBeEmpty();
-            episodes.Records.Should().OnlyContain(e => e.GameId == _monitoredSeries.Id);
+            contents.Records.Should().NotBeEmpty();
+            contents.Records.Should().OnlyContain(e => e.GameId == _monitoredGame.Id);
         }
 
         [Test]
-        public void should_filter_by_series_tags_with_unmonitored_series()
+        public void should_filter_by_game_tags_with_unmonitored_game()
         {
             GivenUnmonitoredFilterExpression();
 
-            var episodes = Subject.ContentsWithoutFiles(_pagingSpec, false, new HashSet<int> { 30 });
+            var contents = Subject.ContentsWithoutFiles(_pagingSpec, false, new HashSet<int> { 30 });
 
-            episodes.Records.Should().OnlyContain(e => e.GameId == _unmonitoredSeries.Id);
+            contents.Records.Should().OnlyContain(e => e.GameId == _unmonitoredGame.Id);
         }
 
         [Test]
-        public void should_match_no_series_when_tag_id_unknown()
+        public void should_match_no_games_when_tag_id_unknown()
         {
             GivenMonitoredFilterExpression();
 
-            var episodes = Subject.ContentsWithoutFiles(_pagingSpec, false, new HashSet<int> { 9999 });
+            var contents = Subject.ContentsWithoutFiles(_pagingSpec, false, new HashSet<int> { 9999 });
 
-            episodes.Records.Should().BeEmpty();
+            contents.Records.Should().BeEmpty();
         }
 
         [Test]

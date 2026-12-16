@@ -9,42 +9,42 @@ namespace NzbDrone.Core.Tv
     public interface IGameTranslationService
     {
         List<GameTranslation> GetTranslations();
-        List<GameTranslation> GetTranslations(int seriesId);
-        List<GameTranslation> UpdateTranslations(int seriesId, List<GameTranslation> translations);
+        List<GameTranslation> GetTranslations(int gameId);
+        List<GameTranslation> UpdateTranslations(int gameId, List<GameTranslation> translations);
     }
 
     public class GameTranslationService : IGameTranslationService, IHandleAsync<GameDeletedEvent>
     {
-        private readonly IGameTranslationRepository _seriesTranslationRepository;
+        private readonly IGameTranslationRepository _gameTranslationRepository;
         private readonly Logger _logger;
 
-        public GameTranslationService(IGameTranslationRepository seriesTranslationRepository, Logger logger)
+        public GameTranslationService(IGameTranslationRepository gameTranslationRepository, Logger logger)
         {
-            _seriesTranslationRepository = seriesTranslationRepository;
+            _gameTranslationRepository = gameTranslationRepository;
             _logger = logger;
         }
 
         public List<GameTranslation> GetTranslations()
         {
-            return _seriesTranslationRepository.All().ToList();
+            return _gameTranslationRepository.All().ToList();
         }
 
-        public List<GameTranslation> GetTranslations(int seriesId)
+        public List<GameTranslation> GetTranslations(int gameId)
         {
-            return _seriesTranslationRepository.GetTranslations(seriesId);
+            return _gameTranslationRepository.GetTranslations(gameId);
         }
 
-        public List<GameTranslation> UpdateTranslations(int seriesId, List<GameTranslation> translations)
+        public List<GameTranslation> UpdateTranslations(int gameId, List<GameTranslation> translations)
         {
             var toAdd = new List<GameTranslation>();
             var toUpdate = new List<GameTranslation>();
-            var existing = GetTranslations(seriesId);
+            var existing = GetTranslations(gameId);
 
             translations.ForEach(translation =>
             {
                 var existingTranslation = existing.FirstOrDefault(e => e.Language == translation.Language);
 
-                translation.GameId = seriesId;
+                translation.GameId = gameId;
 
                 if (existingTranslation == null)
                 {
@@ -59,16 +59,16 @@ namespace NzbDrone.Core.Tv
                 }
             });
 
-            _seriesTranslationRepository.InsertMany(toAdd);
-            _seriesTranslationRepository.UpdateMany(toUpdate);
-            _seriesTranslationRepository.DeleteMany(existing);
+            _gameTranslationRepository.InsertMany(toAdd);
+            _gameTranslationRepository.UpdateMany(toUpdate);
+            _gameTranslationRepository.DeleteMany(existing);
 
             return translations;
         }
 
         public void HandleAsync(GameDeletedEvent message)
         {
-            _seriesTranslationRepository.DeleteTranslations(message.Games.Select(s => s.Id).ToList());
+            _gameTranslationRepository.DeleteTranslations(message.Games.Select(s => s.Id).ToList());
         }
     }
 }

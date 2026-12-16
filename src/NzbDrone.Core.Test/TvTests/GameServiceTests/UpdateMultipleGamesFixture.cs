@@ -18,12 +18,12 @@ namespace NzbDrone.Core.Test.TvTests.GameServiceTests
     [TestFixture]
     public class UpdateMultipleGamesFixture : CoreTest<GameService>
     {
-        private List<Game> _series;
+        private List<Game> _games;
 
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Game>.CreateListOfSize(5)
+            _games = Builder<Game>.CreateListOfSize(5)
                 .All()
                 .With(s => s.QualityProfileId = 1)
                 .With(s => s.Monitored)
@@ -42,7 +42,7 @@ namespace NzbDrone.Core.Test.TvTests.GameServiceTests
                 .Returns(new List<CommandModel>());
         }
 
-        private void GivenPendingMove(IEnumerable<int> seriesIds)
+        private void GivenPendingMove(IEnumerable<int> gameIds)
         {
             Mocker.GetMock<IManageCommandQueue>()
                 .Setup(s => s.All())
@@ -53,7 +53,7 @@ namespace NzbDrone.Core.Test.TvTests.GameServiceTests
                         Status = CommandStatus.Queued,
                         Body = new BulkMoveGameCommand
                         {
-                            Games = seriesIds.Select(id => new BulkMoveGame { GameId = id }).ToList()
+                            Games = gameIds.Select(id => new BulkMoveGame { GameId = id }).ToList()
                         }
                     }
                 });
@@ -62,37 +62,37 @@ namespace NzbDrone.Core.Test.TvTests.GameServiceTests
         [Test]
         public void should_call_repo_updateMany()
         {
-            Subject.UpdateGames(_series, true);
+            Subject.UpdateGames(_games, true);
 
-            Mocker.GetMock<IGameRepository>().Verify(v => v.UpdateMany(_series), Times.Once());
+            Mocker.GetMock<IGameRepository>().Verify(v => v.UpdateMany(_games), Times.Once());
         }
 
         [Test]
         public void should_update_path_when_rootFolderPath_is_supplied()
         {
             var newRoot = @"C:\Test\TV2".AsOsAgnostic();
-            _series.ForEach(s => s.RootFolderPath = newRoot);
+            _games.ForEach(s => s.RootFolderPath = newRoot);
 
             Mocker.GetMock<IBuildGamePaths>()
                   .Setup(s => s.BuildPath(It.IsAny<Game>(), true))
                   .Returns<Game, bool>((s, u) => Path.Combine(s.RootFolderPath, s.Title));
 
-            Subject.UpdateGames(_series, false).ForEach(s => s.Path.Should().StartWith(newRoot));
+            Subject.UpdateGames(_games, false).ForEach(s => s.Path.Should().StartWith(newRoot));
         }
 
         [Test]
         public void should_not_update_path_directly_when_deferring()
         {
             var newRoot = @"C:\Test\TV2".AsOsAgnostic();
-            _series.ForEach(s => s.RootFolderPath = newRoot);
+            _games.ForEach(s => s.RootFolderPath = newRoot);
 
             Mocker.GetMock<IBuildGamePaths>()
                   .Setup(s => s.BuildPath(It.IsAny<Game>(), false))
                   .Returns<Game, bool>((s, u) => Path.Combine(s.RootFolderPath, s.Title));
 
-            var originalPaths = _series.ToDictionary(s => s.Id, s => s.Path);
+            var originalPaths = _games.ToDictionary(s => s.Id, s => s.Path);
 
-            var result = Subject.UpdateGames(_series, true);
+            var result = Subject.UpdateGames(_games, true);
 
             result.Should().OnlyContain(s => s.Path == originalPaths[s.Id]);
         }
@@ -100,11 +100,11 @@ namespace NzbDrone.Core.Test.TvTests.GameServiceTests
         [Test]
         public void should_not_update_path_when_deferred_and_rootFolderPath_is_empty()
         {
-            var result = Subject.UpdateGames(_series, true);
+            var result = Subject.UpdateGames(_games, true);
 
             result.ForEach(s =>
             {
-                var expectedPath = _series.Single(ser => ser.Id == s.Id).Path;
+                var expectedPath = _games.Single(ser => ser.Id == s.Id).Path;
                 s.Path.Should().Be(expectedPath);
             });
 
@@ -112,38 +112,38 @@ namespace NzbDrone.Core.Test.TvTests.GameServiceTests
         }
 
         [Test]
-        public void should_be_able_to_update_many_series()
+        public void should_be_able_to_update_many_games()
         {
-            var series = Builder<Game>.CreateListOfSize(50)
+            var games = Builder<Game>.CreateListOfSize(50)
                                         .All()
                                         .With(s => s.Path = (@"C:\Test\TV\" + s.Path).AsOsAgnostic())
                                         .Build()
                                         .ToList();
 
             var newRoot = @"C:\Test\TV2".AsOsAgnostic();
-            series.ForEach(s => s.RootFolderPath = newRoot);
+            games.ForEach(s => s.RootFolderPath = newRoot);
 
             Mocker.GetMock<IBuildFileNames>()
                   .Setup(s => s.GetSeriesFolder(It.IsAny<Game>(), (NamingConfig)null))
                   .Returns<Game, NamingConfig>((s, n) => s.Title);
 
-            Subject.UpdateGames(series, false);
+            Subject.UpdateGames(games, false);
         }
 
         [Test]
         public void should_add_and_remove_tags()
         {
-            _series[0].Tags = new HashSet<int> { 1, 2 };
+            _games[0].Tags = new HashSet<int> { 1, 2 };
 
             Mocker.GetMock<IAutoTaggingService>()
-                .Setup(s => s.GetTagChanges(_series[0]))
+                .Setup(s => s.GetTagChanges(_games[0]))
                 .Returns(new AutoTaggingChanges
                 {
                     TagsToAdd = new HashSet<int> { 3 },
                     TagsToRemove = new HashSet<int> { 1 }
                 });
 
-            var result = Subject.UpdateGames(_series, false);
+            var result = Subject.UpdateGames(_games, false);
 
             result[0].Tags.Should().BeEquivalentTo(new[] { 2, 3 });
         }
@@ -154,17 +154,17 @@ namespace NzbDrone.Core.Test.TvTests.GameServiceTests
             var newRoot = @"C:\Test\TV2".AsOsAgnostic();
             var existingPendingPath = @"C:\Test\TV3\name".AsOsAgnostic();
 
-            _series.ForEach(s =>
+            _games.ForEach(s =>
             {
                 s.RootFolderPath = newRoot;
                 s.PendingPath = existingPendingPath;
             });
 
-            GivenPendingMove(_series.Select(s => s.Id));
+            GivenPendingMove(_games.Select(s => s.Id));
 
-            var result = Subject.UpdateGames(_series, true);
+            var result = Subject.UpdateGames(_games, true);
 
-            ExceptionVerification.ExpectedWarns(_series.Count);
+            ExceptionVerification.ExpectedWarns(_games.Count);
 
             result.Should().OnlyContain(s => s.PendingPath == existingPendingPath);
             Mocker.GetMock<IBuildGamePaths>().Verify(v => v.BuildPath(It.IsAny<Game>(), It.IsAny<bool>()), Times.Never());
@@ -174,13 +174,13 @@ namespace NzbDrone.Core.Test.TvTests.GameServiceTests
         public void should_set_pending_path_when_deferring()
         {
             var newRoot = @"C:\Test\TV2".AsOsAgnostic();
-            _series.ForEach(s => s.RootFolderPath = newRoot);
+            _games.ForEach(s => s.RootFolderPath = newRoot);
 
             Mocker.GetMock<IBuildGamePaths>()
                   .Setup(s => s.BuildPath(It.IsAny<Game>(), false))
                   .Returns<Game, bool>((s, u) => Path.Combine(s.RootFolderPath, s.Title));
 
-            var result = Subject.UpdateGames(_series, true);
+            var result = Subject.UpdateGames(_games, true);
 
             result.Should().OnlyContain(s => s.PendingPath != null && s.PendingPath.StartsWith(newRoot));
         }
@@ -189,33 +189,33 @@ namespace NzbDrone.Core.Test.TvTests.GameServiceTests
         public void should_push_bulk_move_command_when_deferring()
         {
             var newRoot = @"C:\Test\TV2".AsOsAgnostic();
-            _series.ForEach(s => s.RootFolderPath = newRoot);
+            _games.ForEach(s => s.RootFolderPath = newRoot);
 
             Mocker.GetMock<IBuildGamePaths>()
                   .Setup(s => s.BuildPath(It.IsAny<Game>(), false))
                   .Returns<Game, bool>((s, u) => Path.Combine(s.RootFolderPath, s.Title));
 
-            Subject.UpdateGames(_series, true);
+            Subject.UpdateGames(_games, true);
 
             Mocker.GetMock<IManageCommandQueue>()
-                .Verify(v => v.Push(It.Is<BulkMoveGameCommand>(c => c.Games.Select(m => m.GameId).ToList().SequenceEqual(_series.Select(s => s.Id).ToList())), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Once());
+                .Verify(v => v.Push(It.Is<BulkMoveGameCommand>(c => c.Games.Select(m => m.GameId).ToList().SequenceEqual(_games.Select(s => s.Id).ToList())), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Once());
         }
 
         [Test]
         public void should_not_push_bulk_move_command_when_a_move_is_already_pending()
         {
             var newRoot = @"C:\Test\TV2".AsOsAgnostic();
-            _series.ForEach(s =>
+            _games.ForEach(s =>
             {
                 s.RootFolderPath = newRoot;
                 s.PendingPath = @"C:\Test\TV3\name".AsOsAgnostic();
             });
 
-            GivenPendingMove(_series.Select(s => s.Id));
+            GivenPendingMove(_games.Select(s => s.Id));
 
-            Subject.UpdateGames(_series, true);
+            Subject.UpdateGames(_games, true);
 
-            ExceptionVerification.ExpectedWarns(_series.Count);
+            ExceptionVerification.ExpectedWarns(_games.Count);
 
             Mocker.GetMock<IManageCommandQueue>()
                 .Verify(v => v.Push(It.IsAny<BulkMoveGameCommand>(), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Never());
@@ -225,33 +225,33 @@ namespace NzbDrone.Core.Test.TvTests.GameServiceTests
         public void should_not_push_bulk_move_command_when_not_deferring()
         {
             var newRoot = @"C:\Test\TV2".AsOsAgnostic();
-            _series.ForEach(s => s.RootFolderPath = newRoot);
+            _games.ForEach(s => s.RootFolderPath = newRoot);
 
             Mocker.GetMock<IBuildGamePaths>()
                   .Setup(s => s.BuildPath(It.IsAny<Game>(), true))
                   .Returns<Game, bool>((s, u) => Path.Combine(s.RootFolderPath, s.Title));
 
-            Subject.UpdateGames(_series, false);
+            Subject.UpdateGames(_games, false);
 
             Mocker.GetMock<IManageCommandQueue>()
                 .Verify(v => v.Push(It.IsAny<BulkMoveGameCommand>(), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Never());
         }
 
         [Test]
-        public void should_not_touch_path_or_pending_path_for_series_with_genuine_pending_move_when_not_moving_files()
+        public void should_not_touch_path_or_pending_path_for_game_with_genuine_pending_move_when_not_moving_files()
         {
             var pendingPath = @"C:\Test\TV3\name".AsOsAgnostic();
-            _series.ForEach(s => s.PendingPath = pendingPath);
-            GivenPendingMove(_series.Select(s => s.Id));
+            _games.ForEach(s => s.PendingPath = pendingPath);
+            GivenPendingMove(_games.Select(s => s.Id));
 
-            var originalPaths = _series.ToDictionary(s => s.Id, s => s.Path);
+            var originalPaths = _games.ToDictionary(s => s.Id, s => s.Path);
 
-            _series[0].Tags = new HashSet<int> { 1 };
+            _games[0].Tags = new HashSet<int> { 1 };
             Mocker.GetMock<IAutoTaggingService>()
-                .Setup(s => s.GetTagChanges(_series[0]))
+                .Setup(s => s.GetTagChanges(_games[0]))
                 .Returns(new AutoTaggingChanges { TagsToAdd = new HashSet<int> { 2 } });
 
-            var result = Subject.UpdateGames(_series, false);
+            var result = Subject.UpdateGames(_games, false);
 
             result.Should().OnlyContain(s => s.Path == originalPaths[s.Id] && s.PendingPath == pendingPath);
             result[0].Tags.Should().Contain(2);

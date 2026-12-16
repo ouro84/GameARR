@@ -8,11 +8,11 @@ namespace NzbDrone.Core.Tv.Events
         public Game OldGame { get; private set; }
         public bool ContentsChanged { get; private set; }
 
-        public GameEditedEvent(Game series, Game oldSeries, bool episodesChanged = false)
+        public GameEditedEvent(Game game, Game oldGame, bool contentsChanged = false)
         {
-            Game = series;
-            OldGame = oldSeries;
-            ContentsChanged = episodesChanged;
+            Game = game;
+            OldGame = oldGame;
+            ContentsChanged = contentsChanged;
         }
     }
 }

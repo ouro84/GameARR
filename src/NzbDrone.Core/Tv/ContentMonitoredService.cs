@@ -8,159 +8,159 @@ namespace NzbDrone.Core.Tv
 {
     public interface IContentMonitoredService
     {
-        void SetContentMonitoredStatus(Game series, MonitoringOptions monitoringOptions);
+        void SetContentMonitoredStatus(Game game, MonitoringOptions monitoringOptions);
     }
 
     public class ContentMonitoredService : IContentMonitoredService
     {
-        private readonly IGameService _seriesService;
-        private readonly IContentService _episodeService;
+        private readonly IGameService _gameService;
+        private readonly IContentService _contentService;
         private readonly Logger _logger;
 
-        public ContentMonitoredService(IGameService seriesService, IContentService episodeService, Logger logger)
+        public ContentMonitoredService(IGameService gameService, IContentService contentService, Logger logger)
         {
-            _seriesService = seriesService;
-            _episodeService = episodeService;
+            _gameService = gameService;
+            _contentService = contentService;
             _logger = logger;
         }
 
-        public void SetContentMonitoredStatus(Game series, MonitoringOptions monitoringOptions)
+        public void SetContentMonitoredStatus(Game game, MonitoringOptions monitoringOptions)
         {
-            // Update the series without changing the episodes
+            // Update the game without changing the contents
             if (monitoringOptions == null)
             {
-                _seriesService.UpdateGame(series, false);
+                _gameService.UpdateGame(game, false);
                 return;
             }
 
             // Fallback for v2 endpoints
             if (monitoringOptions.Monitor == MonitorTypes.Unknown)
             {
-                LegacySetContentMonitoredStatus(series, monitoringOptions);
+                LegacySetContentMonitoredStatus(game, monitoringOptions);
                 return;
             }
 
-            // Skip episode level monitoring and use season information when series was added
+            // Skip content level monitoring and use port information when game was added
             if (monitoringOptions.Monitor == MonitorTypes.Skip)
             {
                 return;
             }
 
-            var firstSeason = series.Ports.Select(s => s.PlatformId).Where(s => s > 0).MinOrDefault();
-            var lastSeason = series.Ports.Select(s => s.PlatformId).MaxOrDefault();
+            var firstSeason = game.Ports.Select(s => s.PlatformId).Where(s => s > 0).MinOrDefault();
+            var lastSeason = game.Ports.Select(s => s.PlatformId).MaxOrDefault();
 
-            _logger.Debug("[{0}] Setting episode monitored status to {1}", series.Title, monitoringOptions.Monitor);
+            _logger.Debug("[{0}] Setting content monitored status to {1}", game.Title, monitoringOptions.Monitor);
 
-            var monitoredSeasons = _episodeService.SetContentMonitoredByGame(series.Id, monitoringOptions.Monitor, firstSeason, lastSeason);
+            var monitoredPorts = _contentService.SetContentMonitoredByGame(game.Id, monitoringOptions.Monitor, firstSeason, lastSeason);
 
-            foreach (var season in series.Ports)
+            foreach (var port in game.Ports)
             {
-                var seasonNumber = season.PlatformId;
+                var platformId = port.PlatformId;
 
                 // Monitor the last season when:
                 // - Not specials
                 // - The latest season
-                // - Set to monitor all episodes
+                // - Set to monitor all contents
                 // - Set to monitor future episodes and series is continuing or not yet aired
-                if (seasonNumber > 0 &&
-                    seasonNumber == lastSeason &&
+                if (platformId > 0 &&
+                    platformId == lastSeason &&
                     (monitoringOptions.Monitor == MonitorTypes.All ||
-                     (monitoringOptions.Monitor == MonitorTypes.Future && series.Status is GameStatusType.Continuing or GameStatusType.Upcoming)))
+                     (monitoringOptions.Monitor == MonitorTypes.Future && game.Status is GameStatusType.Continuing or GameStatusType.Upcoming)))
                 {
-                    season.Monitored = true;
+                    port.Monitored = true;
                 }
-                else if (seasonNumber == firstSeason && monitoringOptions.Monitor == MonitorTypes.Pilot)
+                else if (platformId == firstSeason && monitoringOptions.Monitor == MonitorTypes.Pilot)
                 {
                     // Don't monitor season 1 if only the pilot episode is monitored
-                    season.Monitored = false;
+                    port.Monitored = false;
                 }
-                else if (monitoredSeasons.Contains(seasonNumber))
+                else if (monitoredPorts.Contains(platformId))
                 {
-                    // Monitor the season if it has any monitor episodes
-                    season.Monitored = true;
+                    // Monitor the port if it has any monitor contents
+                    port.Monitored = true;
                 }
 
-                // Don't monitor the season
+                // Don't monitor the port
                 else
                 {
-                    season.Monitored = false;
+                    port.Monitored = false;
                 }
             }
 
-            _seriesService.UpdateGame(series, false);
+            _gameService.UpdateGame(game, false);
         }
 
-        private void LegacySetContentMonitoredStatus(Game series, MonitoringOptions monitoringOptions)
+        private void LegacySetContentMonitoredStatus(Game game, MonitoringOptions monitoringOptions)
         {
-            _logger.Debug("[{0}] Setting episode monitored status.", series.Title);
+            _logger.Debug("[{0}] Setting content monitored status.", game.Title);
 
-            var episodes = _episodeService.GetContentByGame(series.Id);
+            var contents = _contentService.GetContentByGame(game.Id);
 
             if (monitoringOptions.IgnoreContentsWithFiles)
             {
-                _logger.Debug("Unmonitoring Episodes with Files");
-                ToggleContentsMonitoredState(episodes.Where(e => e.HasFile), false);
+                _logger.Debug("Unmonitoring Contents with Files");
+                ToggleContentsMonitoredState(contents.Where(e => e.HasFile), false);
             }
             else
             {
-                _logger.Debug("Monitoring Episodes with Files");
-                ToggleContentsMonitoredState(episodes.Where(e => e.HasFile), true);
+                _logger.Debug("Monitoring Contents with Files");
+                ToggleContentsMonitoredState(contents.Where(e => e.HasFile), true);
             }
 
             if (monitoringOptions.IgnoreContentsWithoutFiles)
             {
-                _logger.Debug("Unmonitoring Episodes without Files");
-                ToggleContentsMonitoredState(episodes.Where(e => !e.HasFile && e.ReleaseDate.HasValue && e.ReleaseDate.Value.Before(DateTime.UtcNow)), false);
+                _logger.Debug("Unmonitoring Contents without Files");
+                ToggleContentsMonitoredState(contents.Where(e => !e.HasFile && e.ReleaseDate.HasValue && e.ReleaseDate.Value.Before(DateTime.UtcNow)), false);
             }
             else
             {
-                _logger.Debug("Monitoring Episodes without Files");
-                ToggleContentsMonitoredState(episodes.Where(e => !e.HasFile && e.ReleaseDate.HasValue && e.ReleaseDate.Value.Before(DateTime.UtcNow)), true);
+                _logger.Debug("Monitoring Contents without Files");
+                ToggleContentsMonitoredState(contents.Where(e => !e.HasFile && e.ReleaseDate.HasValue && e.ReleaseDate.Value.Before(DateTime.UtcNow)), true);
             }
 
-            var lastSeason = series.Ports.Select(s => s.PlatformId).MaxOrDefault();
+            var lastSeason = game.Ports.Select(s => s.PlatformId).MaxOrDefault();
 
-            foreach (var s in series.Ports)
+            foreach (var s in game.Ports)
             {
-                var season = s;
+                var port = s;
 
-                // If the season is unmonitored we should unmonitor all episodes in that season
+                // If the port is unmonitored we should unmonitor all contents in that port
 
-                if (!season.Monitored)
+                if (!port.Monitored)
                 {
-                    _logger.Debug("Unmonitoring all episodes in season {0}", season.PlatformId);
-                    ToggleContentsMonitoredState(episodes.Where(e => e.PlatformId == season.PlatformId), false);
+                    _logger.Debug("Unmonitoring all contents in port {0}", port.PlatformId);
+                    ToggleContentsMonitoredState(contents.Where(e => e.PlatformId == port.PlatformId), false);
                 }
 
                 // If the season is not the latest season and all it's episodes are unmonitored the season will be unmonitored
 
-                if (season.PlatformId < lastSeason)
+                if (port.PlatformId < lastSeason)
                 {
-                    if (episodes.Where(e => e.PlatformId == season.PlatformId).All(e => !e.Monitored))
+                    if (contents.Where(e => e.PlatformId == port.PlatformId).All(e => !e.Monitored))
                     {
-                        _logger.Debug("Unmonitoring season {0} because all episodes are not monitored", season.PlatformId);
-                        season.Monitored = false;
+                        _logger.Debug("Unmonitoring port {0} because all contents are not monitored", port.PlatformId);
+                        port.Monitored = false;
                     }
                 }
             }
 
-            _episodeService.UpdateContents(episodes);
+            _contentService.UpdateContents(contents);
 
-            _seriesService.UpdateGame(series, false);
+            _gameService.UpdateGame(game, false);
         }
 
-        private void ToggleContentsMonitoredState(IEnumerable<Content> episodes, bool monitored)
+        private void ToggleContentsMonitoredState(IEnumerable<Content> contents, bool monitored)
         {
-            foreach (var episode in episodes)
+            foreach (var content in contents)
             {
-                episode.Monitored = monitored;
+                content.Monitored = monitored;
             }
         }
 
-        private void ToggleContentsMonitoredState(List<Content> episodes, Func<Content, bool> predicate)
+        private void ToggleContentsMonitoredState(List<Content> contents, Func<Content, bool> predicate)
         {
-            ToggleContentsMonitoredState(episodes.Where(predicate), true);
-            ToggleContentsMonitoredState(episodes.Where(e => !predicate(e)), false);
+            ToggleContentsMonitoredState(contents.Where(predicate), true);
+            ToggleContentsMonitoredState(contents.Where(e => !predicate(e)), false);
         }
     }
 }

@@ -37,11 +37,11 @@ namespace NzbDrone.Core.Test.Datastore
 
             Db.Insert(episodeFile);
 
-            var episode = Builder<Content>.CreateNew()
+            var content = Builder<Content>.CreateNew()
                                           .With(c => c.EpisodeFileId = episodeFile.Id)
                                           .BuildNew();
 
-            Db.Insert(episode);
+            Db.Insert(content);
 
             var loadedEpisodeFile = Db.Single<Content>().EpisodeFile.Value;
 
@@ -58,11 +58,11 @@ namespace NzbDrone.Core.Test.Datastore
         [Test]
         public void one_to_one_should_not_query_db_if_foreign_key_is_zero()
         {
-            var episode = Builder<Content>.CreateNew()
+            var content = Builder<Content>.CreateNew()
                                           .With(c => c.EpisodeFileId = 0)
                                           .BuildNew();
 
-            Db.Insert(episode);
+            Db.Insert(content);
 
             Db.Single<Content>().EpisodeFile.Value.Should().BeNull();
         }

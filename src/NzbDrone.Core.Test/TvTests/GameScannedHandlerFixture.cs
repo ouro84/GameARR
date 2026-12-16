@@ -17,9 +17,9 @@ namespace NzbDrone.Core.Test.TvTests
     public class GameScannedHandlerFixture : CoreTest<GameScannedHandler>
     {
         [Test]
-        public void should_queue_search_before_publishing_series_add_completed()
+        public void should_queue_search_before_publishing_game_add_completed()
         {
-            var series = Builder<Game>.CreateNew()
+            var game = Builder<Game>.CreateNew()
                                         .With(s => s.AddOptions = new AddGameOptions { SearchForMissingContents = true })
                                         .Build();
 
@@ -33,7 +33,7 @@ namespace NzbDrone.Core.Test.TvTests
                   .Setup(s => s.PublishEvent(It.IsAny<GameAddCompletedEvent>()))
                   .Callback(() => calls.Add("addCompleted"));
 
-            Subject.Handle(new SeriesScannedEvent(series));
+            Subject.Handle(new SeriesScannedEvent(game));
 
             calls.Should().Equal("search", "addCompleted");
         }

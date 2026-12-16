@@ -20,198 +20,198 @@ namespace NzbDrone.Core.Tv
     public class RefreshGameService : IExecute<RefreshGameCommand>
     {
         private readonly IProvideSeriesInfo _seriesInfo;
-        private readonly IGameService _seriesService;
-        private readonly IGameTranslationService _seriesTranslationService;
-        private readonly IRefreshContentService _refreshEpisodeService;
+        private readonly IGameService _gameService;
+        private readonly IGameTranslationService _gameTranslationService;
+        private readonly IRefreshContentService _refreshContentService;
         private readonly IEventAggregator _eventAggregator;
         private readonly IDiskScanService _diskScanService;
-        private readonly ICheckIfGameShouldBeRefreshed _checkIfSeriesShouldBeRefreshed;
+        private readonly ICheckIfGameShouldBeRefreshed _checkIfGameShouldBeRefreshed;
         private readonly IConfigService _configService;
         private readonly ICommandResultReporter _commandResultReporter;
         private readonly Logger _logger;
 
         public RefreshGameService(IProvideSeriesInfo seriesInfo,
-                                    IGameService seriesService,
-                                    IGameTranslationService seriesTranslationService,
-                                    IRefreshContentService refreshEpisodeService,
+                                    IGameService gameService,
+                                    IGameTranslationService gameTranslationService,
+                                    IRefreshContentService refreshContentService,
                                     IEventAggregator eventAggregator,
                                     IDiskScanService diskScanService,
-                                    ICheckIfGameShouldBeRefreshed checkIfSeriesShouldBeRefreshed,
+                                    ICheckIfGameShouldBeRefreshed checkIfGameShouldBeRefreshed,
                                     IConfigService configService,
                                     ICommandResultReporter commandResultReporter,
                                     Logger logger)
         {
             _seriesInfo = seriesInfo;
-            _seriesService = seriesService;
-            _seriesTranslationService = seriesTranslationService;
-            _refreshEpisodeService = refreshEpisodeService;
+            _gameService = gameService;
+            _gameTranslationService = gameTranslationService;
+            _refreshContentService = refreshContentService;
             _eventAggregator = eventAggregator;
             _diskScanService = diskScanService;
-            _checkIfSeriesShouldBeRefreshed = checkIfSeriesShouldBeRefreshed;
+            _checkIfGameShouldBeRefreshed = checkIfGameShouldBeRefreshed;
             _configService = configService;
             _commandResultReporter = commandResultReporter;
             _logger = logger;
         }
 
-        private Game RefreshGameInfo(int seriesId)
+        private Game RefreshGameInfo(int gameId)
         {
-            // Get the series before updating, that way any changes made to the series after the refresh started,
-            // but before this series was refreshed won't be lost.
-            var series = _seriesService.GetGame(seriesId);
+            // Get the game before updating, that way any changes made to the game after the refresh started,
+            // but before this game was refreshed won't be lost.
+            var game = _gameService.GetGame(gameId);
 
-            _logger.ProgressInfo("Updating {0}", series.Title);
+            _logger.ProgressInfo("Updating {0}", game.Title);
 
-            Game seriesInfo;
-            List<Content> episodes;
+            Game gameInfo;
+            List<Content> contents;
 
             try
             {
-                var tuple = _seriesInfo.GetSeriesInfo(series.TvdbId, series.Language, series.SeasonType);
-                seriesInfo = tuple.Item1;
-                episodes = tuple.Item2;
+                var tuple = _seriesInfo.GetSeriesInfo(game.TvdbId, game.Language, game.SeasonType);
+                gameInfo = tuple.Item1;
+                contents = tuple.Item2;
             }
             catch (SeriesNotFoundException)
             {
-                if (series.Status != GameStatusType.Deleted)
+                if (game.Status != GameStatusType.Deleted)
                 {
-                    series.Status = GameStatusType.Deleted;
-                    _seriesService.UpdateGame(series, publishUpdatedEvent: false);
-                    _logger.Debug("Series marked as deleted on tvdb for {0}", series.Title);
-                    _eventAggregator.PublishEvent(new GameUpdatedEvent(series));
+                    game.Status = GameStatusType.Deleted;
+                    _gameService.UpdateGame(game, publishUpdatedEvent: false);
+                    _logger.Debug("Series marked as deleted on tvdb for {0}", game.Title);
+                    _eventAggregator.PublishEvent(new GameUpdatedEvent(game));
                 }
 
                 throw;
             }
 
-            if (series.TvdbId != seriesInfo.TvdbId)
+            if (game.TvdbId != gameInfo.TvdbId)
             {
-                _logger.Warn("Series '{0}' (tvdbid {1}) was replaced with '{2}' (tvdbid {3}), because the original was a duplicate.", series.Title, series.TvdbId, seriesInfo.Title, seriesInfo.TvdbId);
-                series.TvdbId = seriesInfo.TvdbId;
+                _logger.Warn("Series '{0}' (tvdbid {1}) was replaced with '{2}' (tvdbid {3}), because the original was a duplicate.", game.Title, game.TvdbId, gameInfo.Title, gameInfo.TvdbId);
+                game.TvdbId = gameInfo.TvdbId;
             }
 
-            series.Title = seriesInfo.Title;
-            series.Year = seriesInfo.Year;
-            series.TitleSlug = seriesInfo.TitleSlug;
-            series.TvRageId = seriesInfo.TvRageId;
-            series.TvMazeId = seriesInfo.TvMazeId;
-            series.TmdbId = seriesInfo.TmdbId;
-            series.ImdbId = seriesInfo.ImdbId;
-            series.MalIds = seriesInfo.MalIds;
-            series.AniListIds = seriesInfo.AniListIds;
-            series.AirTime = seriesInfo.AirTime;
-            series.Overview = seriesInfo.Overview;
-            series.OriginalLanguage = seriesInfo.OriginalLanguage;
-            series.Status = seriesInfo.Status;
-            series.CleanTitle = seriesInfo.CleanTitle;
-            series.SortTitle = seriesInfo.SortTitle;
-            series.LastInfoSync = DateTime.UtcNow;
-            series.Runtime = seriesInfo.Runtime;
-            series.Images = seriesInfo.Images;
-            series.Network = seriesInfo.Network;
-            series.FirstAired = seriesInfo.FirstAired;
-            series.LastAired = seriesInfo.LastAired;
-            series.Ratings = seriesInfo.Ratings;
-            series.Actors = seriesInfo.Actors;
-            series.Genres = seriesInfo.Genres;
-            series.Certification = seriesInfo.Certification;
-            series.OriginalCountry = seriesInfo.OriginalCountry;
-            series.OriginalTitle = seriesInfo.OriginalTitle;
-            series.CleanOriginalTitle = seriesInfo.CleanOriginalTitle;
-            series.SeasonTypes = seriesInfo.SeasonTypes;
+            game.Title = gameInfo.Title;
+            game.Year = gameInfo.Year;
+            game.TitleSlug = gameInfo.TitleSlug;
+            game.TvRageId = gameInfo.TvRageId;
+            game.TvMazeId = gameInfo.TvMazeId;
+            game.TmdbId = gameInfo.TmdbId;
+            game.ImdbId = gameInfo.ImdbId;
+            game.MalIds = gameInfo.MalIds;
+            game.AniListIds = gameInfo.AniListIds;
+            game.AirTime = gameInfo.AirTime;
+            game.Overview = gameInfo.Overview;
+            game.OriginalLanguage = gameInfo.OriginalLanguage;
+            game.Status = gameInfo.Status;
+            game.CleanTitle = gameInfo.CleanTitle;
+            game.SortTitle = gameInfo.SortTitle;
+            game.LastInfoSync = DateTime.UtcNow;
+            game.Runtime = gameInfo.Runtime;
+            game.Images = gameInfo.Images;
+            game.Network = gameInfo.Network;
+            game.FirstAired = gameInfo.FirstAired;
+            game.LastAired = gameInfo.LastAired;
+            game.Ratings = gameInfo.Ratings;
+            game.Actors = gameInfo.Actors;
+            game.Genres = gameInfo.Genres;
+            game.Certification = gameInfo.Certification;
+            game.OriginalCountry = gameInfo.OriginalCountry;
+            game.OriginalTitle = gameInfo.OriginalTitle;
+            game.CleanOriginalTitle = gameInfo.CleanOriginalTitle;
+            game.SeasonTypes = gameInfo.SeasonTypes;
 
             try
             {
-                series.Path = new DirectoryInfo(series.Path).FullName;
-                series.Path = series.Path.GetActualCasing();
+                game.Path = new DirectoryInfo(game.Path).FullName;
+                game.Path = game.Path.GetActualCasing();
             }
             catch (Exception e)
             {
-                _logger.Warn(e, "Couldn't update series path for " + series.Path);
+                _logger.Warn(e, "Couldn't update game path for " + game.Path);
             }
 
-            series.Ports = UpdatePorts(series, seriesInfo);
+            game.Ports = UpdatePorts(game, gameInfo);
 
-            _seriesService.UpdateGame(series, publishUpdatedEvent: false);
-            _seriesTranslationService.UpdateTranslations(series.Id, seriesInfo.Translations);
-            _refreshEpisodeService.RefreshContentInfo(series, episodes);
+            _gameService.UpdateGame(game, publishUpdatedEvent: false);
+            _gameTranslationService.UpdateTranslations(game.Id, gameInfo.Translations);
+            _refreshContentService.RefreshContentInfo(game, contents);
 
-            _logger.Debug("Finished series refresh for {0}", series.Title);
-            _eventAggregator.PublishEvent(new GameUpdatedEvent(series));
+            _logger.Debug("Finished game refresh for {0}", game.Title);
+            _eventAggregator.PublishEvent(new GameUpdatedEvent(game));
 
-            return series;
+            return game;
         }
 
-        private List<Port> UpdatePorts(Game series, Game seriesInfo)
+        private List<Port> UpdatePorts(Game game, Game gameInfo)
         {
-            var seasons = seriesInfo.Ports.DistinctBy(s => s.PlatformId).ToList();
+            var ports = gameInfo.Ports.DistinctBy(s => s.PlatformId).ToList();
 
-            foreach (var season in seasons)
+            foreach (var port in ports)
             {
-                var existingSeason = series.Ports.FirstOrDefault(s => s.PlatformId == season.PlatformId);
+                var existingPort = game.Ports.FirstOrDefault(s => s.PlatformId == port.PlatformId);
 
-                if (existingSeason == null)
+                if (existingPort == null)
                 {
-                    if (season.PlatformId == 0)
+                    if (port.PlatformId == 0)
                     {
-                        _logger.Debug("Ignoring season 0 for series [{0}] {1} by default", series.TvdbId, series.Title);
-                        season.Monitored = false;
+                        _logger.Debug("Ignoring season 0 for series [{0}] {1} by default", game.TvdbId, game.Title);
+                        port.Monitored = false;
                         continue;
                     }
 
-                    var monitorNewSeasons = series.MonitorNewItems == NewItemMonitorTypes.All;
+                    var monitorNewPorts = game.MonitorNewItems == NewItemMonitorTypes.All;
 
-                    _logger.Debug("New season ({0}) for series: [{1}] {2}, setting monitored to {3}", season.PlatformId, series.TvdbId, series.Title, monitorNewSeasons.ToString().ToLowerInvariant());
-                    season.Monitored = monitorNewSeasons;
+                    _logger.Debug("New port ({0}) for game: [{1}] {2}, setting monitored to {3}", port.PlatformId, game.TvdbId, game.Title, monitorNewPorts.ToString().ToLowerInvariant());
+                    port.Monitored = monitorNewPorts;
                 }
                 else
                 {
-                    season.Monitored = existingSeason.Monitored;
+                    port.Monitored = existingPort.Monitored;
                 }
             }
 
-            return seasons;
+            return ports;
         }
 
-        private void RescanGame(Game series, bool isNew, CommandTrigger trigger)
+        private void RescanGame(Game game, bool isNew, CommandTrigger trigger)
         {
             var rescanAfterRefresh = _configService.RescanAfterRefresh;
 
             if (isNew)
             {
-                _logger.Trace("Forcing rescan of {0}. Reason: New series", series);
+                _logger.Trace("Forcing rescan of {0}. Reason: New game", game);
             }
             else if (rescanAfterRefresh == RescanAfterRefreshType.Never)
             {
-                _logger.Trace("Skipping rescan of {0}. Reason: never rescan after refresh", series);
-                _eventAggregator.PublishEvent(new SeriesScanSkippedEvent(series, SeriesScanSkippedReason.NeverRescanAfterRefresh));
+                _logger.Trace("Skipping rescan of {0}. Reason: never rescan after refresh", game);
+                _eventAggregator.PublishEvent(new SeriesScanSkippedEvent(game, SeriesScanSkippedReason.NeverRescanAfterRefresh));
 
                 return;
             }
             else if (rescanAfterRefresh == RescanAfterRefreshType.AfterManual && trigger != CommandTrigger.Manual)
             {
-                _logger.Trace("Skipping rescan of {0}. Reason: not after automatic scans", series);
-                _eventAggregator.PublishEvent(new SeriesScanSkippedEvent(series, SeriesScanSkippedReason.RescanAfterManualRefreshOnly));
+                _logger.Trace("Skipping rescan of {0}. Reason: not after automatic scans", game);
+                _eventAggregator.PublishEvent(new SeriesScanSkippedEvent(game, SeriesScanSkippedReason.RescanAfterManualRefreshOnly));
 
                 return;
             }
 
             try
             {
-                _diskScanService.Scan(series);
+                _diskScanService.Scan(game);
             }
             catch (Exception e)
             {
-                _logger.Error(e, "Couldn't rescan series {0}", series);
+                _logger.Error(e, "Couldn't rescan game {0}", game);
             }
         }
 
-        private void UpdateTags(Game series)
+        private void UpdateTags(Game game)
         {
-            var tagsUpdated = _seriesService.UpdateAutoTaggingTags(series);
+            var tagsUpdated = _gameService.UpdateAutoTaggingTags(game);
 
             if (tagsUpdated)
             {
-                _seriesService.UpdateGame(series);
+                _gameService.UpdateGame(game);
             }
         }
 
@@ -222,67 +222,67 @@ namespace NzbDrone.Core.Tv
 
             if (message.GameIds.Any())
             {
-                foreach (var seriesId in message.GameIds)
+                foreach (var gameId in message.GameIds)
                 {
-                    var series = _seriesService.GetGame(seriesId);
+                    var game = _gameService.GetGame(gameId);
 
                     try
                     {
-                        series = RefreshGameInfo(seriesId);
-                        UpdateTags(series);
-                        RescanGame(series, isNew, trigger);
+                        game = RefreshGameInfo(gameId);
+                        UpdateTags(game);
+                        RescanGame(game, isNew, trigger);
                     }
                     catch (SeriesNotFoundException)
                     {
-                        _logger.Error("Series '{0}' (tvdbid {1}) was not found, it may have been removed from TheTVDB.", series.Title, series.TvdbId);
+                        _logger.Error("Series '{0}' (tvdbid {1}) was not found, it may have been removed from TheTVDB.", game.Title, game.TvdbId);
 
                         // Mark the result as indeterminate so it's not marked as a full success,
-                        // but we can still process other series if needed.
+                        // but we can still process other games if needed.
                         _commandResultReporter.Report(CommandResult.Indeterminate);
                     }
                     catch (Exception e)
                     {
-                        _logger.Error(e, "Couldn't refresh info for {0}", series);
-                        UpdateTags(series);
-                        RescanGame(series, isNew, trigger);
+                        _logger.Error(e, "Couldn't refresh info for {0}", game);
+                        UpdateTags(game);
+                        RescanGame(game, isNew, trigger);
 
                         // Mark the result as indeterminate so it's not marked as a full success,
-                        // but we can still process other series if needed.
+                        // but we can still process other games if needed.
                         _commandResultReporter.Report(CommandResult.Indeterminate);
                     }
                 }
             }
             else
             {
-                var allSeries = _seriesService.GetAllGames().OrderBy(c => c.SortTitle).ToList();
+                var allGames = _gameService.GetAllGames().OrderBy(c => c.SortTitle).ToList();
 
-                foreach (var series in allSeries)
+                foreach (var game in allGames)
                 {
-                    var seriesLocal = series;
-                    if (trigger == CommandTrigger.Manual || _checkIfSeriesShouldBeRefreshed.ShouldRefresh(seriesLocal))
+                    var gameLocal = game;
+                    if (trigger == CommandTrigger.Manual || _checkIfGameShouldBeRefreshed.ShouldRefresh(gameLocal))
                     {
                         try
                         {
-                            seriesLocal = RefreshGameInfo(seriesLocal.Id);
+                            gameLocal = RefreshGameInfo(gameLocal.Id);
                         }
                         catch (SeriesNotFoundException)
                         {
-                            _logger.Error("Series '{0}' (tvdbid {1}) was not found, it may have been removed from TheTVDB.", seriesLocal.Title, seriesLocal.TvdbId);
+                            _logger.Error("Series '{0}' (tvdbid {1}) was not found, it may have been removed from TheTVDB.", gameLocal.Title, gameLocal.TvdbId);
                             continue;
                         }
                         catch (Exception e)
                         {
-                            _logger.Error(e, "Couldn't refresh info for {0}", seriesLocal);
+                            _logger.Error(e, "Couldn't refresh info for {0}", gameLocal);
                         }
 
-                        UpdateTags(seriesLocal);
-                        RescanGame(seriesLocal, false, trigger);
+                        UpdateTags(gameLocal);
+                        RescanGame(gameLocal, false, trigger);
                     }
                     else
                     {
-                        _logger.Info("Skipping refresh of series: {0}", seriesLocal.Title);
-                        UpdateTags(seriesLocal);
-                        RescanGame(seriesLocal, false, trigger);
+                        _logger.Info("Skipping refresh of game: {0}", gameLocal.Title);
+                        UpdateTags(gameLocal);
+                        RescanGame(gameLocal, false, trigger);
                     }
                 }
             }

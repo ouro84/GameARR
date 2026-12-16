@@ -28,34 +28,34 @@ namespace NzbDrone.Core.Test.TvTests.GameServiceTests
         [Test]
         public void should_clear_stale_pending_path_with_no_backing_command()
         {
-            var staleSeries = Builder<Game>.CreateNew()
+            var staleGame = Builder<Game>.CreateNew()
                 .With(s => s.PendingPath = @"C:\Test\destination".AsOsAgnostic())
                 .Build();
 
             Mocker.GetMock<IGameRepository>()
                 .Setup(s => s.All())
-                .Returns(new List<Game> { staleSeries });
+                .Returns(new List<Game> { staleGame });
 
             Subject.Handle(new ApplicationStartedEvent());
 
-            staleSeries.PendingPath.Should().BeNull();
+            staleGame.PendingPath.Should().BeNull();
 
             ExceptionVerification.ExpectedWarns(1);
 
             Mocker.GetMock<IGameRepository>()
-                .Verify(v => v.SetFields(It.Is<IList<Game>>(l => l.Contains(staleSeries)), It.IsAny<Expression<Func<Game, object>>>()), Times.Once());
+                .Verify(v => v.SetFields(It.Is<IList<Game>>(l => l.Contains(staleGame)), It.IsAny<Expression<Func<Game, object>>>()), Times.Once());
         }
 
         [Test]
         public void should_not_clear_pending_path_with_a_genuine_pending_move()
         {
-            var genuineSeries = Builder<Game>.CreateNew()
+            var genuineGame = Builder<Game>.CreateNew()
                 .With(s => s.PendingPath = @"C:\Test\destination".AsOsAgnostic())
                 .Build();
 
             Mocker.GetMock<IGameRepository>()
                 .Setup(s => s.All())
-                .Returns(new List<Game> { genuineSeries });
+                .Returns(new List<Game> { genuineGame });
 
             Mocker.GetMock<IManageCommandQueue>()
                 .Setup(s => s.All())
@@ -64,13 +64,13 @@ namespace NzbDrone.Core.Test.TvTests.GameServiceTests
                     new CommandModel
                     {
                         Status = CommandStatus.Started,
-                        Body = new MoveGameCommand { GameId = genuineSeries.Id }
+                        Body = new MoveGameCommand { GameId = genuineGame.Id }
                     }
                 });
 
             Subject.Handle(new ApplicationStartedEvent());
 
-            genuineSeries.PendingPath.Should().Be(@"C:\Test\destination".AsOsAgnostic());
+            genuineGame.PendingPath.Should().Be(@"C:\Test\destination".AsOsAgnostic());
 
             Mocker.GetMock<IGameRepository>()
                 .Verify(v => v.SetFields(It.IsAny<IList<Game>>(), It.IsAny<Expression<Func<Game, object>>>()), Times.Never());

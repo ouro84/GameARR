@@ -13,43 +13,43 @@ namespace NzbDrone.Core.Tv
 {
     public interface IContentRefreshedService
     {
-        void Search(Game series);
+        void Search(Game game);
     }
 
     public class ContentRefreshedService : IContentRefreshedService, IHandle<ContentInfoRefreshedEvent>
     {
         private readonly IManageCommandQueue _commandQueueManager;
-        private readonly IContentService _episodeService;
+        private readonly IContentService _contentService;
         private readonly Logger _logger;
         private readonly ICached<List<int>> _searchCache;
 
         public ContentRefreshedService(ICacheManager cacheManager,
                                    IManageCommandQueue commandQueueManager,
-                                   IContentService episodeService,
+                                   IContentService contentService,
                                    Logger logger)
         {
             _commandQueueManager = commandQueueManager;
-            _episodeService = episodeService;
+            _contentService = contentService;
             _logger = logger;
             _searchCache = cacheManager.GetCache<List<int>>(GetType());
         }
 
-        public void Search(Game series)
+        public void Search(Game game)
         {
-            var previouslyAired = _searchCache.Find(series.Id.ToString());
+            var previouslyAired = _searchCache.Find(game.Id.ToString());
 
             if (previouslyAired != null && previouslyAired.Any())
             {
-                var missing = previouslyAired.Select(e => _episodeService.GetContent(e)).Where(e => !e.HasFile).ToList();
+                var missing = previouslyAired.Select(e => _contentService.GetContent(e)).Where(e => !e.HasFile).ToList();
 
                 if (missing.Any())
                 {
-                    _logger.Info("Searching for {MissingCount} episodes from '{SeriesTitle}' that were recently added or had absolute episode number added", missing.Count, series.Title);
+                    _logger.Info("Searching for {MissingCount} episodes from '{SeriesTitle}' that were recently added or had absolute episode number added", missing.Count, game.Title);
                     _commandQueueManager.Push(new EpisodeSearchCommand(missing.Select(e => e.Id).ToList()));
                 }
             }
 
-            _searchCache.Remove(series.Id.ToString());
+            _searchCache.Remove(game.Id.ToString());
         }
 
         public void Handle(ContentInfoRefreshedEvent message)
@@ -60,7 +60,7 @@ namespace NzbDrone.Core.Tv
 
                 if (!message.Game.Monitored)
                 {
-                    _logger.Debug("Series is not monitored");
+                    _logger.Debug("Game is not monitored");
                     return;
                 }
 
@@ -73,7 +73,7 @@ namespace NzbDrone.Core.Tv
 
                 if (previouslyAired.Empty())
                 {
-                    _logger.Debug("Newly added episodes all air in the future");
+                    _logger.Debug("Newly added contents all release in the future");
                 }
 
                 toSearch.AddRange(previouslyAired);

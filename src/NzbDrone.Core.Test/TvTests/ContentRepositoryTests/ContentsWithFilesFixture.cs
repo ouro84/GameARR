@@ -14,8 +14,8 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
     [TestFixture]
     public class ContentsWithFilesFixture : DbTest<ContentRepository, Content>
     {
-        private const int SERIES_ID = 1;
-        private List<Content> _episodes;
+        private const int GAME_ID = 1;
+        private List<Content> _contents;
         private List<EpisodeFile> _episodeFiles;
 
         [SetUp]
@@ -29,32 +29,32 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
 
             Db.InsertMany(_episodeFiles);
 
-            _episodes = Builder<Content>.CreateListOfSize(10)
+            _contents = Builder<Content>.CreateListOfSize(10)
                                         .All()
                                         .With(e => e.EpisodeFileId = 0)
-                                        .With(e => e.GameId = SERIES_ID)
+                                        .With(e => e.GameId = GAME_ID)
                                         .BuildListOfNew()
                                         .ToList();
 
             for (var i = 0; i < _episodeFiles.Count; i++)
             {
-                _episodes[i].EpisodeFileId = _episodeFiles[i].Id;
+                _contents[i].EpisodeFileId = _episodeFiles[i].Id;
             }
 
-            Db.InsertMany(_episodes);
+            Db.InsertMany(_contents);
         }
 
         [Test]
-        public void should_only_get_files_that_have_episode_files()
+        public void should_only_get_files_that_have_content_files()
         {
-            var result = Subject.ContentsWithFiles(SERIES_ID);
+            var result = Subject.ContentsWithFiles(GAME_ID);
 
             result.Should().OnlyContain(e => e.EpisodeFileId > 0);
             result.Should().HaveCount(_episodeFiles.Count);
         }
 
         [Test]
-        public void should_only_contain_episodes_for_the_given_series()
+        public void should_only_contain_contents_for_the_given_game()
         {
             var episodeFile = Builder<EpisodeFile>.CreateNew()
                                                   .With(f => f.RelativePath = "another path")
@@ -64,20 +64,20 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
 
             Db.Insert(episodeFile);
 
-            var episode = Builder<Content>.CreateNew()
-                                          .With(e => e.GameId = SERIES_ID + 10)
+            var content = Builder<Content>.CreateNew()
+                                          .With(e => e.GameId = GAME_ID + 10)
                                           .With(e => e.EpisodeFileId = episodeFile.Id)
                                           .BuildNew();
 
-            Db.Insert(episode);
+            Db.Insert(content);
 
-            Subject.ContentsWithFiles(episode.GameId).Should().OnlyContain(e => e.GameId == episode.GameId);
+            Subject.ContentsWithFiles(content.GameId).Should().OnlyContain(e => e.GameId == content.GameId);
         }
 
         [Test]
-        public void should_have_episode_file_loaded()
+        public void should_have_content_file_loaded()
         {
-            Subject.ContentsWithFiles(SERIES_ID).Should().OnlyContain(e => e.EpisodeFile.IsLoaded);
+            Subject.ContentsWithFiles(GAME_ID).Should().OnlyContain(e => e.EpisodeFile.IsLoaded);
         }
     }
 }

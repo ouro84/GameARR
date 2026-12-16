@@ -20,22 +20,22 @@ namespace NzbDrone.Core.Test.TvTests
     [TestFixture]
     public class AddGameFixture : CoreTest<AddGameService>
     {
-        private Game _fakeSeries;
+        private Game _fakeGame;
 
         [SetUp]
         public void Setup()
         {
-            _fakeSeries = Builder<Game>
+            _fakeGame = Builder<Game>
                 .CreateNew()
                 .With(s => s.Path = null)
                 .Build();
         }
 
-        private void GivenValidSeries(int tvdbId)
+        private void GivenValidGame(int tvdbId)
         {
             Mocker.GetMock<IProvideSeriesInfo>()
                   .Setup(s => s.GetSeriesInfo(tvdbId, Language.English, It.IsAny<string>()))
-                  .Returns(new Tuple<Game, List<Content>>(_fakeSeries, new List<Content>()));
+                  .Returns(new Tuple<Game, List<Content>>(_fakeGame, new List<Content>()));
         }
 
         private void GivenValidPath()
@@ -50,52 +50,52 @@ namespace NzbDrone.Core.Test.TvTests
         }
 
         [Test]
-        public void should_be_able_to_add_a_series_without_passing_in_title()
+        public void should_be_able_to_add_a_game_without_passing_in_title()
         {
-            var newSeries = new Game
+            var newGame = new Game
             {
                 TvdbId = 1,
                 RootFolderPath = @"C:\Test\TV",
                 Language = Language.English
             };
 
-            GivenValidSeries(newSeries.TvdbId);
+            GivenValidGame(newGame.TvdbId);
             GivenValidPath();
 
-            var series = Subject.AddGame(newSeries);
+            var game = Subject.AddGame(newGame);
 
-            series.Title.Should().Be(_fakeSeries.Title);
+            game.Title.Should().Be(_fakeGame.Title);
         }
 
         [Test]
         public void should_have_proper_path()
         {
-            var newSeries = new Game
+            var newGame = new Game
                             {
                                 TvdbId = 1,
                                 RootFolderPath = @"C:\Test\TV",
                                 Language = Language.English
                             };
 
-            GivenValidSeries(newSeries.TvdbId);
+            GivenValidGame(newGame.TvdbId);
             GivenValidPath();
 
-            var series = Subject.AddGame(newSeries);
+            var game = Subject.AddGame(newGame);
 
-            series.Path.Should().Be(Path.Combine(newSeries.RootFolderPath, _fakeSeries.Title));
+            game.Path.Should().Be(Path.Combine(newGame.RootFolderPath, _fakeGame.Title));
         }
 
         [Test]
-        public void should_throw_if_series_validation_fails()
+        public void should_throw_if_game_validation_fails()
         {
-            var newSeries = new Game
+            var newGame = new Game
             {
                 TvdbId = 1,
                 Path = @"C:\Test\TV\Title1",
                 Language = Language.English
             };
 
-            GivenValidSeries(newSeries.TvdbId);
+            GivenValidGame(newGame.TvdbId);
 
             Mocker.GetMock<IAddGameValidator>()
                   .Setup(s => s.Validate(It.IsAny<Game>()))
@@ -104,13 +104,13 @@ namespace NzbDrone.Core.Test.TvTests
                                                     new ValidationFailure("Path", "Test validation failure")
                                                 }));
 
-            Assert.Throws<ValidationException>(() => Subject.AddGame(newSeries));
+            Assert.Throws<ValidationException>(() => Subject.AddGame(newGame));
         }
 
         [Test]
-        public void should_throw_if_series_cannot_be_found()
+        public void should_throw_if_game_cannot_be_found()
         {
-            var newSeries = new Game
+            var newGame = new Game
             {
                 TvdbId = 1,
                 Path = @"C:\Test\TV\Title1",
@@ -118,8 +118,8 @@ namespace NzbDrone.Core.Test.TvTests
             };
 
             Mocker.GetMock<IProvideSeriesInfo>()
-                  .Setup(s => s.GetSeriesInfo(newSeries.TvdbId, Language.English, It.IsAny<string>()))
-                  .Throws(new SeriesNotFoundException(newSeries.TvdbId));
+                  .Setup(s => s.GetSeriesInfo(newGame.TvdbId, Language.English, It.IsAny<string>()))
+                  .Throws(new SeriesNotFoundException(newGame.TvdbId));
 
             Mocker.GetMock<IAddGameValidator>()
                   .Setup(s => s.Validate(It.IsAny<Game>()))
@@ -128,15 +128,15 @@ namespace NzbDrone.Core.Test.TvTests
                                                     new ValidationFailure("Path", "Test validation failure")
                                                 }));
 
-            Assert.Throws<ValidationException>(() => Subject.AddGame(newSeries));
+            Assert.Throws<ValidationException>(() => Subject.AddGame(newGame));
 
             ExceptionVerification.ExpectedErrors(1);
         }
 
         [Test]
-        public void should_fetch_series_info_using_the_language_on_the_series()
+        public void should_fetch_game_info_using_the_language_on_the_game()
         {
-            var newSeries = new Game
+            var newGame = new Game
             {
                 TvdbId = 1,
                 RootFolderPath = @"C:\Test\TV",
@@ -144,17 +144,17 @@ namespace NzbDrone.Core.Test.TvTests
             };
 
             Mocker.GetMock<IProvideSeriesInfo>()
-                  .Setup(s => s.GetSeriesInfo(newSeries.TvdbId, Language.Spanish, It.IsAny<string>()))
-                  .Returns(new Tuple<Game, List<Content>>(_fakeSeries, new List<Content>()));
+                  .Setup(s => s.GetSeriesInfo(newGame.TvdbId, Language.Spanish, It.IsAny<string>()))
+                  .Returns(new Tuple<Game, List<Content>>(_fakeGame, new List<Content>()));
 
             GivenValidPath();
 
-            var series = Subject.AddGame(newSeries);
+            var game = Subject.AddGame(newGame);
 
-            series.Language.Should().Be(Language.Spanish);
+            game.Language.Should().Be(Language.Spanish);
 
             Mocker.GetMock<IProvideSeriesInfo>()
-                  .Verify(s => s.GetSeriesInfo(newSeries.TvdbId, Language.Spanish, It.IsAny<string>()), Times.Once());
+                  .Verify(s => s.GetSeriesInfo(newGame.TvdbId, Language.Spanish, It.IsAny<string>()), Times.Once());
         }
     }
 }

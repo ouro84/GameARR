@@ -9,9 +9,9 @@ namespace NzbDrone.Core.Tv.Events
         public bool DeleteFiles { get; private set; }
         public bool AddImportListExclusion { get; private set; }
 
-        public GameDeletedEvent(List<Game> series, bool deleteFiles, bool addImportListExclusion)
+        public GameDeletedEvent(List<Game> games, bool deleteFiles, bool addImportListExclusion)
         {
-            Games = series;
+            Games = games;
             DeleteFiles = deleteFiles;
             AddImportListExclusion = addImportListExclusion;
         }

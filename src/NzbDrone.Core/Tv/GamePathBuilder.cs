@@ -9,7 +9,7 @@ namespace NzbDrone.Core.Tv
 {
     public interface IBuildGamePaths
     {
-        string BuildPath(Game series, bool useExistingRelativeFolder);
+        string BuildPath(Game game, bool useExistingRelativeFolder);
     }
 
     public class GamePathBuilder : IBuildGamePaths
@@ -25,34 +25,34 @@ namespace NzbDrone.Core.Tv
             _logger = logger;
         }
 
-        public string BuildPath(Game series, bool useExistingRelativeFolder)
+        public string BuildPath(Game game, bool useExistingRelativeFolder)
         {
-            if (series.RootFolderPath.IsNullOrWhiteSpace())
+            if (game.RootFolderPath.IsNullOrWhiteSpace())
             {
-                throw new ArgumentException("Root folder was not provided", nameof(series));
+                throw new ArgumentException("Root folder was not provided", nameof(game));
             }
 
-            if (useExistingRelativeFolder && series.Path.IsNotNullOrWhiteSpace())
+            if (useExistingRelativeFolder && game.Path.IsNotNullOrWhiteSpace())
             {
-                var relativePath = GetExistingRelativePath(series);
-                return Path.Combine(series.RootFolderPath, relativePath);
+                var relativePath = GetExistingRelativePath(game);
+                return Path.Combine(game.RootFolderPath, relativePath);
             }
 
-            return Path.Combine(series.RootFolderPath, _fileNameBuilder.GetSeriesFolder(series));
+            return Path.Combine(game.RootFolderPath, _fileNameBuilder.GetSeriesFolder(game));
         }
 
-        private string GetExistingRelativePath(Game series)
+        private string GetExistingRelativePath(Game game)
         {
-            var rootFolderPath = _rootFolderService.GetBestRootFolderPath(series.Path);
+            var rootFolderPath = _rootFolderService.GetBestRootFolderPath(game.Path);
 
-            if (rootFolderPath.IsParentPath(series.Path))
+            if (rootFolderPath.IsParentPath(game.Path))
             {
-                return rootFolderPath.GetRelativePath(series.Path);
+                return rootFolderPath.GetRelativePath(game.Path);
             }
 
-            var directoryName = series.Path.GetDirectoryName();
+            var directoryName = game.Path.GetDirectoryName();
 
-            _logger.Warn("Unable to get relative path for series path {0}, using series folder name {1}", series.Path, directoryName);
+            _logger.Warn("Unable to get relative path for series path {0}, using series folder name {1}", game.Path, directoryName);
 
             return directoryName;
         }

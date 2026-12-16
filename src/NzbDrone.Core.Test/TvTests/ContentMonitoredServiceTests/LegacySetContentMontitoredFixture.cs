@@ -13,23 +13,23 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
     [TestFixture]
     public class LegacySetContentMontitoredFixture : CoreTest<ContentMonitoredService>
     {
-        private Game _series;
-        private List<Content> _episodes;
+        private Game _game;
+        private List<Content> _contents;
 
         [SetUp]
         public void Setup()
         {
-            var seasons = 4;
+            var ports = 4;
 
-            _series = Builder<Game>.CreateNew()
-                                     .With(s => s.Ports = Builder<Port>.CreateListOfSize(seasons)
+            _game = Builder<Game>.CreateNew()
+                                     .With(s => s.Ports = Builder<Port>.CreateListOfSize(ports)
                                                                            .All()
                                                                            .With(n => n.Monitored = true)
                                                                            .Build()
                                                                            .ToList())
                                      .Build();
 
-            _episodes = Builder<Content>.CreateListOfSize(seasons)
+            _contents = Builder<Content>.CreateListOfSize(ports)
                                         .All()
                                         .With(e => e.Monitored = true)
                                         .With(e => e.ReleaseDate = DateTime.UtcNow.AddDays(-7))
@@ -56,23 +56,23 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
 
             Mocker.GetMock<IContentService>()
                   .Setup(s => s.GetContentByGame(It.IsAny<int>()))
-                  .Returns(_episodes);
+                  .Returns(_contents);
         }
 
         private void GivenSpecials()
         {
-            foreach (var episode in _episodes)
+            foreach (var content in _contents)
             {
-                episode.PlatformId = 0;
+                content.PlatformId = 0;
             }
 
-            _series.Ports = new List<Port> { new Port { Monitored = false, PlatformId = 0 } };
+            _game.Ports = new List<Port> { new Port { Monitored = false, PlatformId = 0 } };
         }
 
         [Test]
-        public void should_be_able_to_monitor_series_without_changing_episodes()
+        public void should_be_able_to_monitor_game_without_changing_contents()
         {
-            Subject.SetContentMonitoredStatus(_series, null);
+            Subject.SetContentMonitoredStatus(_game, null);
 
             Mocker.GetMock<IGameService>()
                   .Verify(v => v.UpdateGame(It.IsAny<Game>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Once());
@@ -82,16 +82,16 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
         }
 
         [Test]
-        public void should_be_able_to_monitor_all_episodes()
+        public void should_be_able_to_monitor_all_contents()
         {
-            Subject.SetContentMonitoredStatus(_series, new MonitoringOptions());
+            Subject.SetContentMonitoredStatus(_game, new MonitoringOptions());
 
             Mocker.GetMock<IContentService>()
                   .Verify(v => v.UpdateContents(It.Is<List<Content>>(l => l.All(e => e.Monitored))));
         }
 
         [Test]
-        public void should_be_able_to_monitor_missing_episodes_only()
+        public void should_be_able_to_monitor_missing_contents_only()
         {
             var monitoringOptions = new MonitoringOptions
                                     {
@@ -99,14 +99,14 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
                                         IgnoreContentsWithoutFiles = false
                                     };
 
-            Subject.SetContentMonitoredStatus(_series, monitoringOptions);
+            Subject.SetContentMonitoredStatus(_game, monitoringOptions);
 
             VerifyMonitored(e => !e.HasFile);
             VerifyNotMonitored(e => e.HasFile);
         }
 
         [Test]
-        public void should_be_able_to_monitor_new_episodes_only()
+        public void should_be_able_to_monitor_new_contents_only()
         {
             var monitoringOptions = new MonitoringOptions
             {
@@ -114,7 +114,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
                 IgnoreContentsWithoutFiles = true
             };
 
-            Subject.SetContentMonitoredStatus(_series, monitoringOptions);
+            Subject.SetContentMonitoredStatus(_game, monitoringOptions);
 
             VerifyMonitored(e => e.ReleaseDate.HasValue && e.ReleaseDate.Value.After(DateTime.UtcNow));
             VerifyMonitored(e => !e.ReleaseDate.HasValue);
@@ -132,7 +132,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
                 IgnoreContentsWithoutFiles = false
             };
 
-            Subject.SetContentMonitoredStatus(_series, monitoringOptions);
+            Subject.SetContentMonitoredStatus(_game, monitoringOptions);
 
             VerifyNotMonitored(e => e.PlatformId == 0);
         }
@@ -148,7 +148,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
                 IgnoreContentsWithoutFiles = true
             };
 
-            Subject.SetContentMonitoredStatus(_series, monitoringOptions);
+            Subject.SetContentMonitoredStatus(_game, monitoringOptions);
 
             VerifyNotMonitored(e => e.PlatformId == 0);
         }
@@ -156,13 +156,13 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
         [Test]
         public void should_not_monitor_season_when_all_episodes_are_monitored_except_latest_season()
         {
-            _series.Ports = Builder<Port>.CreateListOfSize(2)
+            _game.Ports = Builder<Port>.CreateListOfSize(2)
                                              .All()
                                              .With(n => n.Monitored = true)
                                              .Build()
                                              .ToList();
 
-            _episodes = Builder<Content>.CreateListOfSize(5)
+            _contents = Builder<Content>.CreateListOfSize(5)
                                         .All()
                                         .With(e => e.PlatformId = 1)
                                         .With(e => e.EpisodeFileId = 0)
@@ -174,34 +174,34 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
 
             Mocker.GetMock<IContentService>()
                   .Setup(s => s.GetContentByGame(It.IsAny<int>()))
-                  .Returns(_episodes);
+                  .Returns(_contents);
 
             var monitoringOptions = new MonitoringOptions
             {
                 IgnoreContentsWithoutFiles = true
             };
 
-            Subject.SetContentMonitoredStatus(_series, monitoringOptions);
+            Subject.SetContentMonitoredStatus(_game, monitoringOptions);
 
-            VerifySeasonMonitored(n => n.PlatformId == 2);
-            VerifySeasonNotMonitored(n => n.PlatformId == 1);
+            VerifyPortMonitored(n => n.PlatformId == 2);
+            VerifyPortNotMonitored(n => n.PlatformId == 1);
         }
 
         [Test]
-        public void should_ignore_episodes_when_season_is_not_monitored()
+        public void should_ignore_contents_when_port_is_not_monitored()
         {
-            _series.Ports.ForEach(s => s.Monitored = false);
+            _game.Ports.ForEach(s => s.Monitored = false);
 
-            Subject.SetContentMonitoredStatus(_series, new MonitoringOptions());
+            Subject.SetContentMonitoredStatus(_game, new MonitoringOptions());
 
             Mocker.GetMock<IContentService>()
                   .Verify(v => v.UpdateContents(It.Is<List<Content>>(l => l.All(e => !e.Monitored))));
         }
 
         [Test]
-        public void should_should_not_monitor_episodes_if_season_is_not_monitored()
+        public void should_should_not_monitor_contents_if_port_is_not_monitored()
         {
-            _series = Builder<Game>.CreateNew()
+            _game = Builder<Game>.CreateNew()
                                      .With(s => s.Ports = Builder<Port>.CreateListOfSize(2)
                                                                            .TheFirst(1)
                                                                            .With(n => n.Monitored = true)
@@ -211,7 +211,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
                                                                            .ToList())
                                      .Build();
 
-            var episodes = Builder<Content>.CreateListOfSize(10)
+            var contents = Builder<Content>.CreateListOfSize(10)
                                            .All()
                                            .With(e => e.Monitored = true)
                                            .With(e => e.EpisodeFileId = 0)
@@ -224,9 +224,9 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
 
             Mocker.GetMock<IContentService>()
                   .Setup(s => s.GetContentByGame(It.IsAny<int>()))
-                  .Returns(episodes);
+                  .Returns(contents);
 
-            Subject.SetContentMonitoredStatus(_series, new MonitoringOptions
+            Subject.SetContentMonitoredStatus(_game, new MonitoringOptions
                                                        {
                                                            IgnoreContentsWithFiles = true,
                                                            IgnoreContentsWithoutFiles = false
@@ -234,8 +234,8 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
 
             VerifyMonitored(e => e.PlatformId == 1);
             VerifyNotMonitored(e => e.PlatformId == 2);
-            VerifySeasonMonitored(s => s.PlatformId == 1);
-            VerifySeasonNotMonitored(s => s.PlatformId == 2);
+            VerifyPortMonitored(s => s.PlatformId == 1);
+            VerifyPortNotMonitored(s => s.PlatformId == 2);
         }
 
         private void VerifyMonitored(Func<Content, bool> predicate)
@@ -250,13 +250,13 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
                 .Verify(v => v.UpdateContents(It.Is<List<Content>>(l => l.Where(predicate).All(e => !e.Monitored))));
         }
 
-        private void VerifySeasonMonitored(Func<Port, bool> predicate)
+        private void VerifyPortMonitored(Func<Port, bool> predicate)
         {
             Mocker.GetMock<IGameService>()
                   .Verify(v => v.UpdateGame(It.Is<Game>(s => s.Ports.Where(predicate).All(n => n.Monitored)), It.IsAny<bool>(), It.IsAny<bool>()));
         }
 
-        private void VerifySeasonNotMonitored(Func<Port, bool> predicate)
+        private void VerifyPortNotMonitored(Func<Port, bool> predicate)
         {
             Mocker.GetMock<IGameService>()
                   .Verify(v => v.UpdateGame(It.Is<Game>(s => s.Ports.Where(predicate).All(n => !n.Monitored)), It.IsAny<bool>(), It.IsAny<bool>()));

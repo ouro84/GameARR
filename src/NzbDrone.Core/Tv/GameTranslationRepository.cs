@@ -6,8 +6,8 @@ namespace NzbDrone.Core.Tv
 {
     public interface IGameTranslationRepository : IBasicRepository<GameTranslation>
     {
-        List<GameTranslation> GetTranslations(int seriesId);
-        void DeleteTranslations(List<int> seriesIds);
+        List<GameTranslation> GetTranslations(int gameId);
+        void DeleteTranslations(List<int> gameIds);
     }
 
     public class GameTranslationRepository : BasicRepository<GameTranslation>, IGameTranslationRepository
@@ -17,14 +17,14 @@ namespace NzbDrone.Core.Tv
         {
         }
 
-        public List<GameTranslation> GetTranslations(int seriesId)
+        public List<GameTranslation> GetTranslations(int gameId)
         {
-            return Query(c => c.GameId == seriesId);
+            return Query(c => c.GameId == gameId);
         }
 
-        public void DeleteTranslations(List<int> seriesIds)
+        public void DeleteTranslations(List<int> gameIds)
         {
-            Delete(t => seriesIds.Contains(t.GameId));
+            Delete(t => gameIds.Contains(t.GameId));
         }
     }
 }

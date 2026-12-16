@@ -41,19 +41,19 @@ namespace NzbDrone.Core.Tv
         {
             cleanTitle = cleanTitle.ToLowerInvariant();
 
-            var series = Query(s => s.CleanOriginalTitle == cleanTitle || s.CleanTitle == cleanTitle)
+            var games = Query(s => s.CleanOriginalTitle == cleanTitle || s.CleanTitle == cleanTitle)
                                         .ToList();
 
-            return PreferCleanTitleMatches(series, cleanTitle);
+            return PreferCleanTitleMatches(games, cleanTitle);
         }
 
         public List<Game> FindAllByTitle(string cleanTitle, int year)
         {
             cleanTitle = cleanTitle.ToLowerInvariant();
 
-            var series = Query(s => (s.CleanOriginalTitle == cleanTitle || s.CleanTitle == cleanTitle) && s.Year == year).ToList();
+            var games = Query(s => (s.CleanOriginalTitle == cleanTitle || s.CleanTitle == cleanTitle) && s.Year == year).ToList();
 
-            return PreferCleanTitleMatches(series, cleanTitle);
+            return PreferCleanTitleMatches(games, cleanTitle);
         }
 
         public List<Game> FindByTitleInexact(string cleanTitle)
@@ -140,16 +140,16 @@ namespace NzbDrone.Core.Tv
             }
         }
 
-        private List<Game> PreferCleanTitleMatches(List<Game> series, string cleanTitle)
+        private List<Game> PreferCleanTitleMatches(List<Game> games, string cleanTitle)
         {
-            if (series.Count <= 1)
+            if (games.Count <= 1)
             {
-                return series;
+                return games;
             }
 
-            var exactMatches = series.Where(s => s.CleanTitle == cleanTitle).ToList();
+            var exactMatches = games.Where(s => s.CleanTitle == cleanTitle).ToList();
 
-            return exactMatches.Count > 0 ? exactMatches : series;
+            return exactMatches.Count > 0 ? exactMatches : games;
         }
     }
 }
