@@ -18,9 +18,9 @@ namespace NzbDrone.Core.Housekeeping.Housekeepers
             mapper.Execute(@"DELETE FROM ""EpisodeFiles""
                                      WHERE ""Id"" IN (
                                      SELECT ""EpisodeFiles"".""Id"" FROM ""EpisodeFiles""
-                                     LEFT OUTER JOIN ""Episodes""
-                                     ON ""EpisodeFiles"".""Id"" = ""Episodes"".""EpisodeFileId""
-                                     WHERE ""Episodes"".""Id"" IS NULL)");
+                                     LEFT OUTER JOIN ""Contents""
+                                     ON ""EpisodeFiles"".""Id"" = ""Contents"".""EpisodeFileId""
+                                     WHERE ""Contents"".""Id"" IS NULL)");
         }
     }
 }

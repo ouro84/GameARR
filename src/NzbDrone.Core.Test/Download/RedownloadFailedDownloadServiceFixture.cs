@@ -20,7 +20,7 @@ namespace NzbDrone.Core.Test.Download
         public void Setup()
         {
             _episodes = Enumerable.Range(1, 3)
-                .SelectMany(s => Enumerable.Range(1, 2).Select(e => new Content { Id = (s * 10) + e, SeriesId = 1, SeasonNumber = s, EpisodeNumber = e }))
+                .SelectMany(s => Enumerable.Range(1, 2).Select(e => new Content { Id = (s * 10) + e, GameId = 1, PlatformId = s, ContentNumber = e }))
                 .ToList();
 
             Mocker.GetMock<IConfigService>()
@@ -33,7 +33,7 @@ namespace NzbDrone.Core.Test.Download
 
             Mocker.GetMock<IContentService>()
                   .Setup(s => s.GetContentsByPort(1, It.IsAny<int>()))
-                  .Returns<int, int>((_, seasonNumber) => _episodes.Where(e => e.SeasonNumber == seasonNumber).ToList());
+                  .Returns<int, int>((_, seasonNumber) => _episodes.Where(e => e.PlatformId == seasonNumber).ToList());
         }
 
         private void GivenFailedDownload(IEnumerable<Content> episodes)
@@ -98,7 +98,7 @@ namespace NzbDrone.Core.Test.Download
         [Test]
         public void should_search_for_season_if_download_contained_entire_season()
         {
-            GivenFailedDownload(_episodes.Where(e => e.SeasonNumber == 2));
+            GivenFailedDownload(_episodes.Where(e => e.PlatformId == 2));
 
             VerifySeasonSearch(2);
             VerifyNoEpisodeSearch();
@@ -107,9 +107,9 @@ namespace NzbDrone.Core.Test.Download
         [Test]
         public void should_search_for_episodes_if_download_contained_part_of_a_season()
         {
-            _episodes.Add(new Content { Id = 13, SeriesId = 1, SeasonNumber = 1, EpisodeNumber = 3 });
+            _episodes.Add(new Content { Id = 13, GameId = 1, PlatformId = 1, ContentNumber = 3 });
 
-            var episodes = _episodes.Where(e => e.SeasonNumber == 1).Take(2).ToList();
+            var episodes = _episodes.Where(e => e.PlatformId == 1).Take(2).ToList();
 
             GivenFailedDownload(episodes);
 
@@ -131,8 +131,8 @@ namespace NzbDrone.Core.Test.Download
         [Test]
         public void should_search_for_episodes_of_partial_seasons_in_multi_season_download()
         {
-            var partialSeasonEpisode = _episodes.Single(e => e.SeasonNumber == 3 && e.EpisodeNumber == 1);
-            var episodes = _episodes.Where(e => e.SeasonNumber < 3).Append(partialSeasonEpisode).ToList();
+            var partialSeasonEpisode = _episodes.Single(e => e.PlatformId == 3 && e.ContentNumber == 1);
+            var episodes = _episodes.Where(e => e.PlatformId < 3).Append(partialSeasonEpisode).ToList();
 
             GivenFailedDownload(episodes);
 

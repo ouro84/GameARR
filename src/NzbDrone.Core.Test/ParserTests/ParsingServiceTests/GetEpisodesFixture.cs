@@ -49,8 +49,8 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             _singleEpisodeSearchCriteria = new SingleEpisodeSearchCriteria
             {
                 Series = _series,
-                EpisodeNumber = _episodes.First().EpisodeNumber,
-                SeasonNumber = _episodes.First().SeasonNumber,
+                EpisodeNumber = _episodes.First().ContentNumber,
+                SeasonNumber = _episodes.First().PlatformId,
                 Episodes = _episodes
             };
 
@@ -124,7 +124,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         {
             return Builder<Content>.CreateListOfSize(count)
                                    .All()
-                                   .With(e => e.SeasonNumber = seasonNumber)
+                                   .With(e => e.PlatformId = seasonNumber)
                                    .TheFirst(count)
                                    .With((e, i) => e.Id = (seasonNumber * 100) + i)
                                    .Build()
@@ -212,7 +212,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         [Test]
         public void should_fallback_to_findEpisode_when_search_criteria_match_fails()
         {
-            _episodes.First().EpisodeNumber = 10;
+            _episodes.First().ContentNumber = 10;
 
             Subject.Map(_parsedEpisodeInfo, _series.TvdbId, _series.TvRageId, _series.ImdbId, _series.TmdbId, _singleEpisodeSearchCriteria);
 
@@ -350,7 +350,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
 
             var result = Subject.GetEpisodes(_parsedEpisodeInfo, _series, true, null);
 
-            result.Select(e => e.SeasonNumber).Should().Equal(1, 1, 2, 2, 2, 3);
+            result.Select(e => e.PlatformId).Should().Equal(1, 1, 2, 2, 2, 3);
 
             Mocker.GetMock<IContentService>()
                 .Verify(v => v.GetContentByGame(_series.Id), Times.Once);
@@ -382,7 +382,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
 
             var result = Subject.GetEpisodes(_parsedEpisodeInfo, _series, false, null);
 
-            result.Select(e => e.SeasonNumber).Should().Equal(1, 1, 2, 2);
+            result.Select(e => e.PlatformId).Should().Equal(1, 1, 2, 2);
         }
 
         [Test]
@@ -396,8 +396,8 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
                   .Setup(s => s.FindContentByTitle(_series.TvdbId, 0, _parsedEpisodeInfo.ReleaseTitle))
                   .Returns(
                       Builder<Content>.CreateNew()
-                                      .With(e => e.SeasonNumber = 0)
-                                      .With(e => e.EpisodeNumber = 1)
+                                      .With(e => e.PlatformId = 0)
+                                      .With(e => e.ContentNumber = 1)
                                       .Build());
 
             Subject.Map(_parsedEpisodeInfo, _series.TvdbId, _series.TvRageId, _series.ImdbId, _series.TmdbId);

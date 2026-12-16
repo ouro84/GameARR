@@ -46,9 +46,9 @@ namespace NzbDrone.Core.IndexerSearch
             var downloadedCount = 0;
             var groups = new List<EpisodeSearchGroup>();
 
-            foreach (var series in episodes.GroupBy(e => e.SeriesId))
+            foreach (var series in episodes.GroupBy(e => e.GameId))
             {
-                foreach (var season in series.Select(e => e).GroupBy(e => e.SeasonNumber))
+                foreach (var season in series.Select(e => e).GroupBy(e => e.PlatformId))
                 {
                     groups.Add(new EpisodeSearchGroup
                     {
@@ -128,8 +128,8 @@ namespace NzbDrone.Core.IndexerSearch
                 episodes = _episodeService.GetContentByGame(message.SeriesId.Value)
                                           .Where(e => e.Monitored == monitored &&
                                                  !e.HasFile &&
-                                                 e.AirDateUtc.HasValue &&
-                                                 e.AirDateUtc.Value.Before(DateTime.UtcNow))
+                                                 e.ReleaseDate.HasValue &&
+                                                 e.ReleaseDate.Value.Before(DateTime.UtcNow))
                                           .ToList();
             }
             else
@@ -144,26 +144,26 @@ namespace NzbDrone.Core.IndexerSearch
 
                 if (monitored)
                 {
-                    pagingSpec.FilterExpressions.Add(v => v.Monitored == true && v.Series.Monitored == true);
+                    pagingSpec.FilterExpressions.Add(v => v.Monitored == true && v.Game.Monitored == true);
                 }
                 else
                 {
-                    pagingSpec.FilterExpressions.Add(v => v.Monitored == false || v.Series.Monitored == false);
+                    pagingSpec.FilterExpressions.Add(v => v.Monitored == false || v.Game.Monitored == false);
                 }
 
                 if (message.SeriesIds?.Any() == true)
                 {
-                    pagingSpec.FilterExpressions.Add(e => message.SeriesIds.Contains(e.SeriesId));
+                    pagingSpec.FilterExpressions.Add(e => message.SeriesIds.Contains(e.GameId));
                 }
 
                 if (message.QualityProfileIds?.Any() == true)
                 {
-                    pagingSpec.FilterExpressions.Add(e => message.QualityProfileIds.Contains(e.Series.QualityProfileId));
+                    pagingSpec.FilterExpressions.Add(e => message.QualityProfileIds.Contains(e.Game.QualityProfileId));
                 }
 
                 if (message.SeriesType?.Any() == true)
                 {
-                    pagingSpec.FilterExpressions.Add(e => message.SeriesType.Contains(e.Series.SeriesType));
+                    pagingSpec.FilterExpressions.Add(e => message.SeriesType.Contains(e.Game.SeriesType));
                 }
 
                 episodes = _episodeService.ContentsWithoutFiles(pagingSpec, true, message.SeriesTags).Records.ToList();
@@ -190,31 +190,31 @@ namespace NzbDrone.Core.IndexerSearch
             if (message.SeriesId.HasValue)
             {
                 var seriesId = message.SeriesId.Value;
-                pagingSpec.FilterExpressions.Add(v => v.SeriesId == seriesId);
+                pagingSpec.FilterExpressions.Add(v => v.GameId == seriesId);
             }
 
             if (monitored)
             {
-                pagingSpec.FilterExpressions.Add(v => v.Monitored == true && v.Series.Monitored == true);
+                pagingSpec.FilterExpressions.Add(v => v.Monitored == true && v.Game.Monitored == true);
             }
             else
             {
-                pagingSpec.FilterExpressions.Add(v => v.Monitored == false || v.Series.Monitored == false);
+                pagingSpec.FilterExpressions.Add(v => v.Monitored == false || v.Game.Monitored == false);
             }
 
             if (message.SeriesIds?.Any() == true)
             {
-                pagingSpec.FilterExpressions.Add(e => message.SeriesIds.Contains(e.SeriesId));
+                pagingSpec.FilterExpressions.Add(e => message.SeriesIds.Contains(e.GameId));
             }
 
             if (message.QualityProfileIds?.Any() == true)
             {
-                pagingSpec.FilterExpressions.Add(e => message.QualityProfileIds.Contains(e.Series.QualityProfileId));
+                pagingSpec.FilterExpressions.Add(e => message.QualityProfileIds.Contains(e.Game.QualityProfileId));
             }
 
             if (message.SeriesType?.Any() == true)
             {
-                pagingSpec.FilterExpressions.Add(e => message.SeriesType.Contains(e.Series.SeriesType));
+                pagingSpec.FilterExpressions.Add(e => message.SeriesType.Contains(e.Game.SeriesType));
             }
 
             var episodes = _episodeCutoffService.ContentsWhereCutoffUnmet(pagingSpec, message.SeriesTags, message.Quality).Records.ToList();

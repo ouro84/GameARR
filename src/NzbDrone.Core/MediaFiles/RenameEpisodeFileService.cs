@@ -79,7 +79,7 @@ namespace NzbDrone.Core.MediaFiles
         public List<RenameEpisodeFilePreview> GetRenamePreviews(List<int> seriesIds)
         {
             var seriesList = _seriesService.GetGames(seriesIds);
-            var episodesList = _episodeService.GetContentsByGames(seriesIds).ToLookup(e => e.SeriesId);
+            var episodesList = _episodeService.GetContentsByGames(seriesIds).ToLookup(e => e.GameId);
             var filesList = _mediaFileService.GetFilesBySeriesIds(seriesIds).ToLookup(f => f.SeriesId);
 
             return seriesList.SelectMany(series =>
@@ -109,7 +109,7 @@ namespace NzbDrone.Core.MediaFiles
                     continue;
                 }
 
-                var seasonNumber = episodesInFile.First().SeasonNumber;
+                var seasonNumber = episodesInFile.First().PlatformId;
                 var newPath = _filenameBuilder.BuildFilePath(episodesInFile, series, file, Path.GetExtension(episodeFilePath));
 
                 if (!episodeFilePath.PathEquals(newPath, StringComparison.Ordinal))
@@ -118,7 +118,7 @@ namespace NzbDrone.Core.MediaFiles
                     {
                         SeriesId = series.Id,
                         SeasonNumber = seasonNumber,
-                        EpisodeNumbers = episodesInFile.Select(e => e.EpisodeNumber).ToList(),
+                        EpisodeNumbers = episodesInFile.Select(e => e.ContentNumber).ToList(),
                         EpisodeFileId = file.Id,
                         ExistingPath = file.RelativePath,
                         NewPath = series.Path.GetRelativePath(newPath)

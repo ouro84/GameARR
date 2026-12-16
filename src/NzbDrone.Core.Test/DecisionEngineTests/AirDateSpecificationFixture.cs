@@ -29,7 +29,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                         },
                                Episodes = Builder<Content>.CreateListOfSize(1)
                                    .All()
-                                   .With(e => e.AirDateUtc = DateTime.UtcNow)
+                                   .With(e => e.ReleaseDate = DateTime.UtcNow)
                                    .Build()
                                    .ToList(),
                                Release = new ReleaseInfo
@@ -64,7 +64,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_be_true_if_release_date_is_after_air_date()
         {
-            _remoteEpisode.Episodes.First().AirDateUtc = DateTime.UtcNow;
+            _remoteEpisode.Episodes.First().ReleaseDate = DateTime.UtcNow;
             _remoteEpisode.Release.PublishDate = DateTime.UtcNow.AddDays(1);
 
             GivenSettings(true, 0);
@@ -75,7 +75,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_be_true_if_release_date_with_grace_period_is_after_air_date()
         {
-            _remoteEpisode.Episodes.First().AirDateUtc = DateTime.UtcNow;
+            _remoteEpisode.Episodes.First().ReleaseDate = DateTime.UtcNow;
             _remoteEpisode.Release.PublishDate = DateTime.UtcNow.AddDays(1);
 
             GivenSettings(true, -2);
@@ -87,7 +87,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_be_true_if_release_date_is_the_same_as_air_date()
         {
             var airDate = DateTime.UtcNow;
-            _remoteEpisode.Episodes.First().AirDateUtc = airDate;
+            _remoteEpisode.Episodes.First().ReleaseDate = airDate;
             _remoteEpisode.Release.PublishDate = airDate;
 
             GivenSettings(true, 0);
@@ -98,7 +98,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_be_false_if_air_date_is_null()
         {
-            _remoteEpisode.Episodes.First().AirDateUtc = null;
+            _remoteEpisode.Episodes.First().ReleaseDate = null;
 
             GivenSettings(true, -2);
 
@@ -108,7 +108,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_be_false_if_release_date_is_before_air_date()
         {
-            _remoteEpisode.Episodes.First().AirDateUtc = DateTime.UtcNow;
+            _remoteEpisode.Episodes.First().ReleaseDate = DateTime.UtcNow;
             _remoteEpisode.Release.PublishDate = DateTime.UtcNow.AddDays(-1);
 
             GivenSettings(true, 0);
@@ -119,7 +119,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_be_true_if_release_date_is_within_grace_period()
         {
-            _remoteEpisode.Episodes.First().AirDateUtc = DateTime.UtcNow;
+            _remoteEpisode.Episodes.First().ReleaseDate = DateTime.UtcNow;
             _remoteEpisode.Release.PublishDate = DateTime.UtcNow.AddHours(-1);
 
             GivenSettings(true, -2);
@@ -130,7 +130,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_be_false_if_release_date_with_grace_period_is_before_air_date()
         {
-            _remoteEpisode.Episodes.First().AirDateUtc = DateTime.UtcNow;
+            _remoteEpisode.Episodes.First().ReleaseDate = DateTime.UtcNow;
             _remoteEpisode.Release.PublishDate = DateTime.UtcNow.AddHours(-3);
 
             GivenSettings(true, -2);
@@ -141,7 +141,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_be_false_if_release_date_is_after_air_date_and_grace_period_is_positive()
         {
-            _remoteEpisode.Episodes.First().AirDateUtc = DateTime.UtcNow;
+            _remoteEpisode.Episodes.First().ReleaseDate = DateTime.UtcNow;
             _remoteEpisode.Release.PublishDate = DateTime.UtcNow.AddHours(1);
 
             GivenSettings(true, 2);
@@ -152,7 +152,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_be_false_if_release_date_with_highest_grace_period_is_before_air_date()
         {
-            _remoteEpisode.Episodes.First().AirDateUtc = DateTime.UtcNow;
+            _remoteEpisode.Episodes.First().ReleaseDate = DateTime.UtcNow;
             _remoteEpisode.Release.PublishDate = DateTime.UtcNow.AddDays(-1);
 
             Mocker.GetMock<IReleaseProfileService>()
@@ -177,7 +177,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_be_false_if_one_release_profile_does_not_allow_grabbing_before_air_date()
         {
-            _remoteEpisode.Episodes.First().AirDateUtc = DateTime.UtcNow;
+            _remoteEpisode.Episodes.First().ReleaseDate = DateTime.UtcNow;
             _remoteEpisode.Release.PublishDate = DateTime.UtcNow.AddDays(-1);
 
             Mocker.GetMock<IReleaseProfileService>()

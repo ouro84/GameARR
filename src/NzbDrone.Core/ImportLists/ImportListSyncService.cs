@@ -255,7 +255,7 @@ namespace NzbDrone.Core.ImportLists
                         SeasonType = SeasonType.Official,
                         Language = importList.Language,
                         SeasonFolder = importList.SeasonFolder,
-                        Seasons = item.Seasons,
+                        Ports = item.Seasons,
                         Tags = new HashSet<int>(importList.Tags),
                         AddOptions = new AddSeriesOptions
                         {

@@ -262,14 +262,14 @@ namespace NzbDrone.Core.MediaCover
 
         public void HandleAsync(GameUpdatedEvent message)
         {
-            var updated = EnsureCovers(message.Series);
+            var updated = EnsureCovers(message.Game);
 
-            _eventAggregator.PublishEvent(new MediaCoversUpdatedEvent(message.Series, updated));
+            _eventAggregator.PublishEvent(new MediaCoversUpdatedEvent(message.Game, updated));
         }
 
         public void HandleAsync(GameDeletedEvent message)
         {
-            foreach (var series in message.Series)
+            foreach (var series in message.Games)
             {
                 RemoveCoverExistsCache(series);
 

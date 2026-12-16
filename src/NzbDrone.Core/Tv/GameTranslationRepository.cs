@@ -19,12 +19,12 @@ namespace NzbDrone.Core.Tv
 
         public List<GameTranslation> GetTranslations(int seriesId)
         {
-            return Query(c => c.SeriesId == seriesId);
+            return Query(c => c.GameId == seriesId);
         }
 
         public void DeleteTranslations(List<int> seriesIds)
         {
-            Delete(t => seriesIds.Contains(t.SeriesId));
+            Delete(t => seriesIds.Contains(t.GameId));
         }
     }
 }

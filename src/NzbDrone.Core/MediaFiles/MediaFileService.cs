@@ -116,7 +116,7 @@ namespace NzbDrone.Core.MediaFiles
 
         public void HandleAsync(GameDeletedEvent message)
         {
-            _mediaFileRepository.DeleteForSeries(message.Series.Select(s => s.Id).ToList());
+            _mediaFileRepository.DeleteForSeries(message.Games.Select(s => s.Id).ToList());
         }
 
         public static List<string> FilterExistingFiles(List<string> files, List<EpisodeFile> seriesFiles, Game series)

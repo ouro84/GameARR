@@ -284,18 +284,18 @@ namespace NzbDrone.Core.Notifications.Slack
                 return $"{series.Title} - {episode.AirDate} - {episode.Title}";
             }
 
-            var seasonNumbers = episodes.Select(e => e.SeasonNumber).Distinct().Order().ToList();
+            var seasonNumbers = episodes.Select(e => e.PlatformId).Distinct().Order().ToList();
 
             if (seasonNumbers.Count > 1)
             {
                 return $"{series.Title} - {SeasonNumbersFormatter.Format(seasonNumbers)}";
             }
 
-            var episodeNumbers = string.Concat(episodes.Select(e => $"x{e.EpisodeNumber:00}"));
+            var episodeNumbers = string.Concat(episodes.Select(e => $"x{e.ContentNumber:00}"));
 
             var episodeTitles = string.Join(" + ", episodes.Select(e => e.Title));
 
-            return $"{series.Title} - {episodes.First().SeasonNumber}{episodeNumbers} - {episodeTitles}";
+            return $"{series.Title} - {episodes.First().PlatformId}{episodeNumbers} - {episodeTitles}";
         }
     }
 }

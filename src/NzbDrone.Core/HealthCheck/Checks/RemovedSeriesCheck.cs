@@ -55,12 +55,12 @@ namespace NzbDrone.Core.HealthCheck.Checks
 
         public bool ShouldCheckOnEvent(GameDeletedEvent deletedEvent)
         {
-            return deletedEvent.Series.Any(s => s.Status == SeriesStatusType.Deleted);
+            return deletedEvent.Games.Any(s => s.Status == SeriesStatusType.Deleted);
         }
 
         public bool ShouldCheckOnEvent(GameUpdatedEvent updatedEvent)
         {
-            return updatedEvent.Series.Status == SeriesStatusType.Deleted;
+            return updatedEvent.Game.Status == SeriesStatusType.Deleted;
         }
     }
 }

@@ -37,7 +37,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
 
             var episode = Builder<Content>.CreateListOfSize(2)
                                         .All()
-                                        .With(e => e.SeriesId = _series.Id)
+                                        .With(e => e.GameId = _series.Id)
                                         .With(e => e.EpisodeFileId = episodeFile.Id)
                                         .BuildListOfNew();
 

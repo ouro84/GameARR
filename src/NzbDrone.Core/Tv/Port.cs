@@ -10,7 +10,7 @@ namespace NzbDrone.Core.Tv
             Images = new List<MediaCover.MediaCover>();
         }
 
-        public int SeasonNumber { get; set; }
+        public int PlatformId { get; set; }
         public bool Monitored { get; set; }
         public string Title { get; set; }
         public List<MediaCover.MediaCover> Images { get; set; }

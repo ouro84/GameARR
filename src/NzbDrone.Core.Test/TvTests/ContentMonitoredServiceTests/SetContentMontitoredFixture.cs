@@ -18,16 +18,16 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
         {
             _series = Builder<Game>.CreateNew()
                                      .With(s => s.Status = SeriesStatusType.Continuing)
-                                     .With(s => s.Seasons = new List<Port>
+                                     .With(s => s.Ports = new List<Port>
                                                             {
-                                                                new Port { SeasonNumber = 0, Monitored = true },
-                                                                new Port { SeasonNumber = 1, Monitored = true },
-                                                                new Port { SeasonNumber = 2, Monitored = true }
+                                                                new Port { PlatformId = 0, Monitored = true },
+                                                                new Port { PlatformId = 1, Monitored = true },
+                                                                new Port { PlatformId = 2, Monitored = true }
                                                             })
                                      .Build();
 
-            GivenMonitoredSeasons(_series.Seasons.Where(s => s.SeasonNumber > 0 && s.Monitored)
-                                                 .Select(s => s.SeasonNumber)
+            GivenMonitoredSeasons(_series.Ports.Where(s => s.PlatformId > 0 && s.Monitored)
+                                                 .Select(s => s.PlatformId)
                                                  .ToArray());
         }
 
@@ -157,13 +157,13 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
         private void VerifySeasonMonitored(int seasonNumber)
         {
             Mocker.GetMock<IGameService>()
-                  .Verify(v => v.UpdateGame(It.Is<Game>(s => s.Seasons.Single(n => n.SeasonNumber == seasonNumber).Monitored), It.IsAny<bool>(), It.IsAny<bool>()));
+                  .Verify(v => v.UpdateGame(It.Is<Game>(s => s.Ports.Single(n => n.PlatformId == seasonNumber).Monitored), It.IsAny<bool>(), It.IsAny<bool>()));
         }
 
         private void VerifySeasonNotMonitored(int seasonNumber)
         {
             Mocker.GetMock<IGameService>()
-                  .Verify(v => v.UpdateGame(It.Is<Game>(s => !s.Seasons.Single(n => n.SeasonNumber == seasonNumber).Monitored), It.IsAny<bool>(), It.IsAny<bool>()));
+                  .Verify(v => v.UpdateGame(It.Is<Game>(s => !s.Ports.Single(n => n.PlatformId == seasonNumber).Monitored), It.IsAny<bool>(), It.IsAny<bool>()));
         }
     }
 }

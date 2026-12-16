@@ -103,12 +103,12 @@ namespace NzbDrone.Core.Datastore
 
             Mapper.Entity<EpisodeHistory>("History").RegisterModel();
 
-            Mapper.Entity<Game>("Series").RegisterModel()
+            Mapper.Entity<Game>("Games").RegisterModel()
                   .Ignore(s => s.RootFolderPath)
                   .Ignore(s => s.Translations)
                   .HasOne(s => s.QualityProfile, s => s.QualityProfileId);
 
-            Mapper.Entity<GameTranslation>("SeriesTranslations").RegisterModel();
+            Mapper.Entity<GameTranslation>("GameTranslations").RegisterModel();
 
             Mapper.Entity<EpisodeFile>("EpisodeFiles").RegisterModel()
                   .HasOne(f => f.Series, f => f.SeriesId)
@@ -117,9 +117,9 @@ namespace NzbDrone.Core.Datastore
                             t => t.Id > 0)
                   .Ignore(f => f.Path);
 
-            Mapper.Entity<Content>("Episodes").RegisterModel()
-                  .Ignore(e => e.SeriesTitle)
-                  .Ignore(e => e.Series)
+            Mapper.Entity<Content>("Contents").RegisterModel()
+                  .Ignore(e => e.GameTitle)
+                  .Ignore(e => e.Game)
                   .Ignore(e => e.HasFile)
                   .Ignore(e => e.AbsoluteEpisodeNumberAdded)
                   .HasOne(s => s.EpisodeFile, s => s.EpisodeFileId);

@@ -17,8 +17,8 @@ namespace NzbDrone.Core.Test.TvTests.ContentServiceTests
         public void should_publish_event_with_distinct_series_ids_when_setting_multiple_episodes()
         {
             var episodes = Builder<Content>.CreateListOfSize(3)
-                .TheFirst(2).With(e => e.SeriesId = 1)
-                .TheLast(1).With(e => e.SeriesId = 2)
+                .TheFirst(2).With(e => e.GameId = 1)
+                .TheLast(1).With(e => e.GameId = 2)
                 .Build()
                 .ToList();
 
@@ -34,7 +34,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentServiceTests
                   .Verify(v => v.SetMonitored(It.Is<IEnumerable<int>>(i => i.SequenceEqual(ids)), false), Times.Once());
 
             Mocker.GetMock<IEventAggregator>()
-                  .Verify(v => v.PublishEvent(It.Is<GameContentsMonitoredChangedEvent>(e => e.SeriesIds.OrderBy(i => i).SequenceEqual(new[] { 1, 2 }))), Times.Once());
+                  .Verify(v => v.PublishEvent(It.Is<GameContentsMonitoredChangedEvent>(e => e.GameIds.OrderBy(i => i).SequenceEqual(new[] { 1, 2 }))), Times.Once());
         }
 
         [Test]
@@ -42,7 +42,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentServiceTests
         {
             var episode = Builder<Content>.CreateNew()
                 .With(e => e.Id = 10)
-                .With(e => e.SeriesId = 5)
+                .With(e => e.GameId = 5)
                 .Build();
 
             Mocker.GetMock<IContentRepository>()
@@ -52,7 +52,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentServiceTests
             Subject.SetContentMonitored(10, true);
 
             Mocker.GetMock<IEventAggregator>()
-                  .Verify(v => v.PublishEvent(It.Is<GameContentsMonitoredChangedEvent>(e => e.SeriesIds.SequenceEqual(new[] { 5 }))), Times.Once());
+                  .Verify(v => v.PublishEvent(It.Is<GameContentsMonitoredChangedEvent>(e => e.GameIds.SequenceEqual(new[] { 5 }))), Times.Once());
         }
     }
 }

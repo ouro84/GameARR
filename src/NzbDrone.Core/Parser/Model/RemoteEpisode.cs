@@ -33,7 +33,7 @@ namespace NzbDrone.Core.Parser.Model
 
         public bool IsRecentEpisode()
         {
-            return Episodes.Any(e => e.AirDateUtc >= DateTime.UtcNow.Date.AddDays(-14));
+            return Episodes.Any(e => e.ReleaseDate >= DateTime.UtcNow.Date.AddDays(-14));
         }
 
         public override string ToString()

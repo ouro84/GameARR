@@ -52,15 +52,15 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Specifications
 
             var episodes = localEpisode.Episodes;
             var firstEpisode = episodes.First();
-            var episodesInSeason = _episodeService.GetContentsByPort(firstEpisode.SeriesId, firstEpisode.EpisodeNumber);
-            var allEpisodesOnTheSameDay = firstEpisode.AirDateUtc.HasValue && episodes.All(e =>
-                                              !e.AirDateUtc.HasValue ||
-                                              e.AirDateUtc.Value == firstEpisode.AirDateUtc.Value);
+            var episodesInSeason = _episodeService.GetContentsByPort(firstEpisode.GameId, firstEpisode.ContentNumber);
+            var allEpisodesOnTheSameDay = firstEpisode.ReleaseDate.HasValue && episodes.All(e =>
+                                              !e.ReleaseDate.HasValue ||
+                                              e.ReleaseDate.Value == firstEpisode.ReleaseDate.Value);
 
             if (episodeTitleRequired == EpisodeTitleRequiredType.BulkSeasonReleases &&
                 allEpisodesOnTheSameDay &&
-                episodesInSeason.Count(e => !e.AirDateUtc.HasValue ||
-                                            e.AirDateUtc.Value == firstEpisode.AirDateUtc.Value) < 4)
+                episodesInSeason.Count(e => !e.ReleaseDate.HasValue ||
+                                            e.ReleaseDate.Value == firstEpisode.ReleaseDate.Value) < 4)
             {
                 _logger.Debug("Episode title only required for bulk season releases");
                 return ImportSpecDecision.Accept();
@@ -68,7 +68,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Specifications
 
             foreach (var episode in episodes)
             {
-                var airDateUtc = episode.AirDateUtc;
+                var airDateUtc = episode.ReleaseDate;
                 var title = episode.Title;
 
                 if (airDateUtc.HasValue && airDateUtc.Value.Before(DateTime.UtcNow.AddHours(-48)))

@@ -46,7 +46,7 @@ namespace NzbDrone.Core.MediaFiles
         private bool ChangeFileDate(EpisodeFile episodeFile, Game series, List<Content> episodes)
         {
             var episodeFilePath = Path.Combine(series.Path, episodeFile.RelativePath);
-            var airDateUtc = episodes.First().AirDateUtc;
+            var airDateUtc = episodes.First().ReleaseDate;
 
             if (!airDateUtc.HasValue)
             {

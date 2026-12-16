@@ -43,8 +43,8 @@ public static class ReleaseResourceMapper
 
             Languages = remoteEpisode.Languages,
             MappedSeriesId = remoteEpisode.Series?.Id,
-            MappedSeasonNumber = remoteEpisode.Episodes.FirstOrDefault()?.SeasonNumber,
-            MappedEpisodeNumbers = remoteEpisode.Episodes.Select(v => v.EpisodeNumber).ToArray(),
+            MappedSeasonNumber = remoteEpisode.Episodes.FirstOrDefault()?.PlatformId,
+            MappedEpisodeNumbers = remoteEpisode.Episodes.Select(v => v.ContentNumber).ToArray(),
             MappedAbsoluteEpisodeNumbers = remoteEpisode.Episodes.Where(v => v.AbsoluteEpisodeNumber.HasValue).Select(v => v.AbsoluteEpisodeNumber!.Value).ToArray(),
             MappedEpisodeInfo = remoteEpisode.Episodes.Select(v => new ReleaseEpisodeResource(v)),
             EpisodeRequested = remoteEpisode.EpisodeRequested,
@@ -90,8 +90,8 @@ public class ReleaseEpisodeResource
     public ReleaseEpisodeResource(Content episode)
     {
         Id = episode.Id;
-        SeasonNumber = episode.SeasonNumber;
-        EpisodeNumber = episode.EpisodeNumber;
+        SeasonNumber = episode.PlatformId;
+        EpisodeNumber = episode.ContentNumber;
         AbsoluteEpisodeNumber = episode.AbsoluteEpisodeNumber;
         Title = episode.Title;
     }

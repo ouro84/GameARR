@@ -38,7 +38,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentServiceTests
             _episodes = Builder<Content>
                 .CreateListOfSize(1)
                 .All()
-                .With(e => e.SeriesId = _series.Id)
+                .With(e => e.GameId = _series.Id)
                 .With(e => e.Monitored = true)
                 .Build()
                 .ToList();
@@ -53,7 +53,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentServiceTests
             _episodes = Builder<Content>
                 .CreateListOfSize(2)
                 .All()
-                .With(e => e.SeriesId = _series.Id)
+                .With(e => e.GameId = _series.Id)
                 .With(e => e.Monitored = true)
                 .Build()
                 .ToList();

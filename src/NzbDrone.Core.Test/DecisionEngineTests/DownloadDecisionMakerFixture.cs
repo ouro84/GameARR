@@ -250,9 +250,9 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             var episodes = Builder<Content>.CreateListOfSize(2)
                 .All()
-                .With(v => v.SeriesId, series.Id)
-                .With(v => v.Series, series)
-                .With(v => v.SeasonNumber, 1)
+                .With(v => v.GameId, series.Id)
+                .With(v => v.Game, series)
+                .With(v => v.PlatformId, 1)
                 .BuildList();
 
             var criteria = new SeasonSearchCriteria { Episodes = episodes.Take(1).ToList(), SeasonNumber = 1 };
@@ -260,7 +260,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             var reports = episodes.Select(v =>
                 new ReleaseInfo()
                 {
-                    Title = string.Format("{0}.S{1:00}E{2:00}.720p.WEB-DL-DRONE", series.Title, v.SeasonNumber, v.EpisodeNumber)
+                    Title = string.Format("{0}.S{1:00}E{2:00}.720p.WEB-DL-DRONE", series.Title, v.PlatformId, v.ContentNumber)
                 }).ToList();
 
             Mocker.GetMock<IParsingService>()
@@ -271,7 +271,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                         DownloadAllowed = true,
                         ParsedEpisodeInfo = p,
                         Series = series,
-                        Episodes = episodes.Where(v => v.EpisodeNumber == p.EpisodeNumbers.First()).ToList()
+                        Episodes = episodes.Where(v => v.ContentNumber == p.EpisodeNumbers.First()).ToList()
                     });
 
             Mocker.SetConstant<IEnumerable<IDownloadDecisionEngineSpecification>>(new List<IDownloadDecisionEngineSpecification>

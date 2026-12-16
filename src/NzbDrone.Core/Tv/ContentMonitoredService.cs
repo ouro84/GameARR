@@ -46,16 +46,16 @@ namespace NzbDrone.Core.Tv
                 return;
             }
 
-            var firstSeason = series.Seasons.Select(s => s.SeasonNumber).Where(s => s > 0).MinOrDefault();
-            var lastSeason = series.Seasons.Select(s => s.SeasonNumber).MaxOrDefault();
+            var firstSeason = series.Ports.Select(s => s.PlatformId).Where(s => s > 0).MinOrDefault();
+            var lastSeason = series.Ports.Select(s => s.PlatformId).MaxOrDefault();
 
             _logger.Debug("[{0}] Setting episode monitored status to {1}", series.Title, monitoringOptions.Monitor);
 
             var monitoredSeasons = _episodeService.SetContentMonitoredByGame(series.Id, monitoringOptions.Monitor, firstSeason, lastSeason);
 
-            foreach (var season in series.Seasons)
+            foreach (var season in series.Ports)
             {
-                var seasonNumber = season.SeasonNumber;
+                var seasonNumber = season.PlatformId;
 
                 // Monitor the last season when:
                 // - Not specials
@@ -110,17 +110,17 @@ namespace NzbDrone.Core.Tv
             if (monitoringOptions.IgnoreEpisodesWithoutFiles)
             {
                 _logger.Debug("Unmonitoring Episodes without Files");
-                ToggleContentsMonitoredState(episodes.Where(e => !e.HasFile && e.AirDateUtc.HasValue && e.AirDateUtc.Value.Before(DateTime.UtcNow)), false);
+                ToggleContentsMonitoredState(episodes.Where(e => !e.HasFile && e.ReleaseDate.HasValue && e.ReleaseDate.Value.Before(DateTime.UtcNow)), false);
             }
             else
             {
                 _logger.Debug("Monitoring Episodes without Files");
-                ToggleContentsMonitoredState(episodes.Where(e => !e.HasFile && e.AirDateUtc.HasValue && e.AirDateUtc.Value.Before(DateTime.UtcNow)), true);
+                ToggleContentsMonitoredState(episodes.Where(e => !e.HasFile && e.ReleaseDate.HasValue && e.ReleaseDate.Value.Before(DateTime.UtcNow)), true);
             }
 
-            var lastSeason = series.Seasons.Select(s => s.SeasonNumber).MaxOrDefault();
+            var lastSeason = series.Ports.Select(s => s.PlatformId).MaxOrDefault();
 
-            foreach (var s in series.Seasons)
+            foreach (var s in series.Ports)
             {
                 var season = s;
 
@@ -128,17 +128,17 @@ namespace NzbDrone.Core.Tv
 
                 if (!season.Monitored)
                 {
-                    _logger.Debug("Unmonitoring all episodes in season {0}", season.SeasonNumber);
-                    ToggleContentsMonitoredState(episodes.Where(e => e.SeasonNumber == season.SeasonNumber), false);
+                    _logger.Debug("Unmonitoring all episodes in season {0}", season.PlatformId);
+                    ToggleContentsMonitoredState(episodes.Where(e => e.PlatformId == season.PlatformId), false);
                 }
 
                 // If the season is not the latest season and all it's episodes are unmonitored the season will be unmonitored
 
-                if (season.SeasonNumber < lastSeason)
+                if (season.PlatformId < lastSeason)
                 {
-                    if (episodes.Where(e => e.SeasonNumber == season.SeasonNumber).All(e => !e.Monitored))
+                    if (episodes.Where(e => e.PlatformId == season.PlatformId).All(e => !e.Monitored))
                     {
-                        _logger.Debug("Unmonitoring season {0} because all episodes are not monitored", season.SeasonNumber);
+                        _logger.Debug("Unmonitoring season {0} because all episodes are not monitored", season.PlatformId);
                         season.Monitored = false;
                     }
                 }

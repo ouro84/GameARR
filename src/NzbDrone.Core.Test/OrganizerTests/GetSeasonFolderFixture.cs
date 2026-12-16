@@ -32,11 +32,11 @@ namespace NzbDrone.Core.Test.OrganizerTests
 
             var series = new Game
             {
-                Title = seriesTitle, Seasons = new List<Port>
+                Title = seriesTitle, Ports = new List<Port>
                 {
                     new Port
                     {
-                        SeasonNumber = seasonNumber,
+                        PlatformId = seasonNumber,
                         Title = $"Part {seasonNumber}?"
                     }
                 }
@@ -55,11 +55,11 @@ namespace NzbDrone.Core.Test.OrganizerTests
             var series = new Game
             {
                 Title = "Series Title",
-                Seasons = new List<Port>
+                Ports = new List<Port>
                 {
                     new Port
                     {
-                        SeasonNumber = seasonNumber,
+                        PlatformId = seasonNumber,
                         Title = null
                     }
                 }
@@ -79,11 +79,11 @@ namespace NzbDrone.Core.Test.OrganizerTests
             var series = new Game
             {
                 Title = "Series Title",
-                Seasons = new List<Port>
+                Ports = new List<Port>
                 {
                     new Port
                     {
-                        SeasonNumber = seasonNumber,
+                        PlatformId = seasonNumber,
                         Title = null
                     }
                 }
@@ -102,11 +102,11 @@ namespace NzbDrone.Core.Test.OrganizerTests
             var series = new Game
             {
                 Title = "Series Title",
-                Seasons = new List<Port>
+                Ports = new List<Port>
                 {
                     new Port
                     {
-                        SeasonNumber = seasonNumber,
+                        PlatformId = seasonNumber,
                         Title = "Partial Title"
                     }
                 }
@@ -125,11 +125,11 @@ namespace NzbDrone.Core.Test.OrganizerTests
             var series = new Game
             {
                 Title = "Series Title",
-                Seasons = new List<Port>
+                Ports = new List<Port>
                 {
                     new Port
                     {
-                        SeasonNumber = seasonNumber,
+                        PlatformId = seasonNumber,
                         Title = "Partial Title"
                     }
                 }

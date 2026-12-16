@@ -33,8 +33,8 @@ namespace NzbDrone.Core.Test.SeriesStatsTests
             _episode = Builder<Content>.CreateNew()
                                           .With(e => e.EpisodeFileId = 0)
                                           .With(e => e.Monitored = false)
-                                          .With(e => e.SeriesId = _series.Id)
-                                          .With(e => e.AirDateUtc = DateTime.Today.AddDays(5))
+                                          .With(e => e.GameId = _series.Id)
+                                          .With(e => e.ReleaseDate = DateTime.Today.AddDays(5))
                                           .BuildNew();
 
             _episodeFile = Builder<EpisodeFile>.CreateNew()
@@ -51,7 +51,7 @@ namespace NzbDrone.Core.Test.SeriesStatsTests
 
         private void GivenOldEpisode()
         {
-            _episode.AirDateUtc = DateTime.Now.AddSeconds(-10);
+            _episode.ReleaseDate = DateTime.Now.AddSeconds(-10);
         }
 
         private void GivenMonitoredEpisode()
@@ -78,7 +78,7 @@ namespace NzbDrone.Core.Test.SeriesStatsTests
             var stats = Subject.SeriesStatistics();
 
             stats.Should().HaveCount(1);
-            stats.First().NextAiring.Should().BeCloseTo(_episode.AirDateUtc.Value, TimeSpan.FromMilliseconds(1000));
+            stats.First().NextAiring.Should().BeCloseTo(_episode.ReleaseDate.Value, TimeSpan.FromMilliseconds(1000));
             stats.First().PreviousAiring.Should().NotHaveValue();
         }
 
@@ -105,7 +105,7 @@ namespace NzbDrone.Core.Test.SeriesStatsTests
 
             stats.Should().HaveCount(1);
             stats.First().NextAiring.Should().NotHaveValue();
-            stats.First().PreviousAiring.Should().BeCloseTo(_episode.AirDateUtc.Value, TimeSpan.FromMilliseconds(1000));
+            stats.First().PreviousAiring.Should().BeCloseTo(_episode.ReleaseDate.Value, TimeSpan.FromMilliseconds(1000));
         }
 
         [Test]
@@ -178,7 +178,7 @@ namespace NzbDrone.Core.Test.SeriesStatsTests
             var episode2 = _episode.JsonClone();
 
             episode2.Id = 0;
-            episode2.EpisodeNumber += 1;
+            episode2.ContentNumber += 1;
 
             Db.Insert(episode2);
 

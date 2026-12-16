@@ -129,7 +129,7 @@ namespace NzbDrone.Core.Tv
                 _logger.Warn(e, "Couldn't update series path for " + series.Path);
             }
 
-            series.Seasons = UpdatePorts(series, seriesInfo);
+            series.Ports = UpdatePorts(series, seriesInfo);
 
             _seriesService.UpdateGame(series, publishUpdatedEvent: false);
             _seriesTranslationService.UpdateTranslations(series.Id, seriesInfo.Translations);
@@ -143,15 +143,15 @@ namespace NzbDrone.Core.Tv
 
         private List<Port> UpdatePorts(Game series, Game seriesInfo)
         {
-            var seasons = seriesInfo.Seasons.DistinctBy(s => s.SeasonNumber).ToList();
+            var seasons = seriesInfo.Ports.DistinctBy(s => s.PlatformId).ToList();
 
             foreach (var season in seasons)
             {
-                var existingSeason = series.Seasons.FirstOrDefault(s => s.SeasonNumber == season.SeasonNumber);
+                var existingSeason = series.Ports.FirstOrDefault(s => s.PlatformId == season.PlatformId);
 
                 if (existingSeason == null)
                 {
-                    if (season.SeasonNumber == 0)
+                    if (season.PlatformId == 0)
                     {
                         _logger.Debug("Ignoring season 0 for series [{0}] {1} by default", series.TvdbId, series.Title);
                         season.Monitored = false;
@@ -160,7 +160,7 @@ namespace NzbDrone.Core.Tv
 
                     var monitorNewSeasons = series.MonitorNewItems == NewItemMonitorTypes.All;
 
-                    _logger.Debug("New season ({0}) for series: [{1}] {2}, setting monitored to {3}", season.SeasonNumber, series.TvdbId, series.Title, monitorNewSeasons.ToString().ToLowerInvariant());
+                    _logger.Debug("New season ({0}) for series: [{1}] {2}, setting monitored to {3}", season.PlatformId, series.TvdbId, series.Title, monitorNewSeasons.ToString().ToLowerInvariant());
                     season.Monitored = monitorNewSeasons;
                 }
                 else

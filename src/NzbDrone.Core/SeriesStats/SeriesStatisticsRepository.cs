@@ -16,7 +16,7 @@ namespace NzbDrone.Core.SeriesStats
 
     public class SeriesStatisticsRepository : ISeriesStatisticsRepository
     {
-        private const string _selectEpisodesTemplate = "SELECT /**select**/ FROM \"Episodes\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
+        private const string _selectEpisodesTemplate = "SELECT /**select**/ FROM \"Contents\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
         private const string _selectEpisodeFilesTemplate = "SELECT /**select**/ FROM \"EpisodeFiles\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
 
         private readonly IMainDatabase _database;
@@ -37,7 +37,7 @@ namespace NzbDrone.Core.SeriesStats
         {
             var time = DateTime.UtcNow;
 
-            return MapResults(Query(EpisodesBuilder(time).Where<Content>(x => x.SeriesId == seriesId), _selectEpisodesTemplate),
+            return MapResults(Query(EpisodesBuilder(time).Where<Content>(x => x.GameId == seriesId), _selectEpisodesTemplate),
                 Query(EpisodeFilesBuilder().Where<EpisodeFile>(x => x.SeriesId == seriesId), _selectEpisodeFilesTemplate));
         }
 
@@ -75,19 +75,19 @@ namespace NzbDrone.Core.SeriesStats
             var falseIndicator = _database.DatabaseType == DatabaseType.PostgreSQL ? "false" : "0";
 
             return new SqlBuilder(_database.DatabaseType)
-            .Select($@"""Episodes"".""SeriesId"" AS SeriesId,
-                             ""Episodes"".""SeasonNumber"",
+            .Select($@"""Contents"".""GameId"" AS SeriesId,
+                             ""Contents"".""PlatformId"" AS SeasonNumber,
                              COUNT(*) AS TotalEpisodeCount,
-                             SUM(CASE WHEN ""AirDateUtc"" <= @currentDate OR ""EpisodeFileId"" > 0 THEN 1 ELSE 0 END) AS AvailableEpisodeCount,
-                             SUM(CASE WHEN (""Monitored"" = {trueIndicator} AND ""AirDateUtc"" <= @currentDate) OR ""EpisodeFileId"" > 0 THEN 1 ELSE 0 END) AS EpisodeCount,
+                             SUM(CASE WHEN ""ReleaseDate"" <= @currentDate OR ""EpisodeFileId"" > 0 THEN 1 ELSE 0 END) AS AvailableEpisodeCount,
+                             SUM(CASE WHEN (""Monitored"" = {trueIndicator} AND ""ReleaseDate"" <= @currentDate) OR ""EpisodeFileId"" > 0 THEN 1 ELSE 0 END) AS EpisodeCount,
                              SUM(CASE WHEN ""EpisodeFileId"" > 0 THEN 1 ELSE 0 END) AS EpisodeFileCount,
                              SUM(CASE WHEN ""Monitored"" = {trueIndicator} THEN 1 ELSE 0 END) AS MonitoredEpisodeCount,
-                             MIN(CASE WHEN ""AirDateUtc"" < @currentDate OR ""Monitored"" = {falseIndicator} THEN NULL ELSE ""AirDateUtc"" END) AS NextAiringString,
-                             MAX(CASE WHEN ""AirDateUtc"" >= @currentDate OR ""Monitored"" = {falseIndicator} THEN NULL ELSE ""AirDateUtc"" END) AS PreviousAiringString,
+                             MIN(CASE WHEN ""ReleaseDate"" < @currentDate OR ""Monitored"" = {falseIndicator} THEN NULL ELSE ""ReleaseDate"" END) AS NextAiringString,
+                             MAX(CASE WHEN ""ReleaseDate"" >= @currentDate OR ""Monitored"" = {falseIndicator} THEN NULL ELSE ""ReleaseDate"" END) AS PreviousAiringString,
                              MAX(""AirDate"") AS LastAiredString",
                 parameters)
-            .GroupBy<Content>(x => x.SeriesId)
-            .GroupBy<Content>(x => x.SeasonNumber);
+            .GroupBy<Content>(x => x.GameId)
+            .GroupBy<Content>(x => x.PlatformId);
         }
 
         private SqlBuilder EpisodeFilesBuilder()

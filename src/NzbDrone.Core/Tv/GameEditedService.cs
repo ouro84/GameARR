@@ -16,11 +16,11 @@ namespace NzbDrone.Core.Tv
 
         public void Handle(GameEditedEvent message)
         {
-            if (message.Series.SeriesType != message.OldSeries.SeriesType ||
-                message.Series.Language != message.OldSeries.Language ||
-                message.Series.SeasonType != message.OldSeries.SeasonType)
+            if (message.Game.SeriesType != message.OldGame.SeriesType ||
+                message.Game.Language != message.OldGame.Language ||
+                message.Game.SeasonType != message.OldGame.SeasonType)
             {
-                _commandQueueManager.Push(new RefreshSeriesCommand([message.Series.Id], false));
+                _commandQueueManager.Push(new RefreshSeriesCommand([message.Game.Id], false));
             }
         }
     }

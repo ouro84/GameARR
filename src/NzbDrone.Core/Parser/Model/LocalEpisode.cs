@@ -47,7 +47,7 @@ namespace NzbDrone.Core.Parser.Model
         {
             get
             {
-                var seasons = Episodes.Select(c => c.SeasonNumber).Distinct().ToList();
+                var seasons = Episodes.Select(c => c.PlatformId).Distinct().ToList();
 
                 if (seasons.Empty())
                 {

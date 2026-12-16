@@ -55,7 +55,7 @@ namespace Sonarr.Api.V5.Queue
                 SeriesId = model.Series?.Id,
                 EpisodeIds = model.Episodes?.Select(e => e.Id).ToList() ?? [],
                 Seasons = model.Episodes?
-                    .GroupBy(e => e.SeasonNumber)
+                    .GroupBy(e => e.PlatformId)
                     .OrderBy(g => g.Key)
                     .Select(g => new QueueSeasonResource
                     {

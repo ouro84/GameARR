@@ -151,7 +151,7 @@ namespace NzbDrone.Core.History
                     Date = DateTime.UtcNow,
                     Quality = message.Episode.ParsedEpisodeInfo.Quality,
                     SourceTitle = message.Episode.Release.Title,
-                    SeriesId = episode.SeriesId,
+                    SeriesId = episode.GameId,
                     EpisodeId = episode.Id,
                     DownloadId = message.DownloadId,
                     Languages = message.Episode.Languages,
@@ -367,7 +367,7 @@ namespace NzbDrone.Core.History
 
         public void Handle(GameDeletedEvent message)
         {
-            _historyRepository.DeleteForSeries(message.Series.Select(m => m.Id).ToList());
+            _historyRepository.DeleteForSeries(message.Games.Select(m => m.Id).ToList());
         }
 
         public List<EpisodeHistory> Since(DateTime date, EpisodeHistoryEventType? eventType)

@@ -257,7 +257,7 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
             }
 
             series.Actors = show.Actors.Select(MapActors).ToList();
-            series.Seasons = show.Seasons.Select(MapSeason).DistinctBy(s => s.SeasonNumber).ToList();
+            series.Ports = show.Seasons.Select(MapSeason).DistinctBy(s => s.PlatformId).ToList();
             series.Images = show.Images.Select(MapImage).ToList();
             series.Monitored = true;
 
@@ -291,8 +291,8 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
             var episode = new Content();
             episode.TvdbId = oracleEpisode.TvdbId;
             episode.Overview = oracleEpisode.Overview;
-            episode.SeasonNumber = oracleEpisode.SeasonNumber;
-            episode.EpisodeNumber = oracleEpisode.EpisodeNumber;
+            episode.PlatformId = oracleEpisode.SeasonNumber;
+            episode.ContentNumber = oracleEpisode.EpisodeNumber;
             episode.AbsoluteEpisodeNumber = oracleEpisode.AbsoluteEpisodeNumber;
             episode.Title = oracleEpisode.Title;
             episode.AiredAfterSeasonNumber = oracleEpisode.AiredAfterSeasonNumber;
@@ -300,7 +300,7 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
             episode.AiredBeforeEpisodeNumber = oracleEpisode.AiredBeforeEpisodeNumber;
 
             episode.AirDate = oracleEpisode.AirDate;
-            episode.AirDateUtc = oracleEpisode.AirDateUtc;
+            episode.ReleaseDate = oracleEpisode.AirDateUtc;
             episode.Runtime = oracleEpisode.Runtime;
             episode.FinaleType = oracleEpisode.FinaleType;
 
@@ -319,7 +319,7 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
         {
             return new Port
             {
-                SeasonNumber = seasonResource.SeasonNumber,
+                PlatformId = seasonResource.SeasonNumber,
                 Title = seasonResource.Title,
                 Images = seasonResource.Images.Select(MapImage).ToList(),
                 Monitored = seasonResource.SeasonNumber > 0

@@ -52,11 +52,11 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
     private void GivenEpisode(int seriesId, bool monitored = true, DateTime? airDateUtc = null, int episodeFileId = 0, int seasonNumber = 1)
     {
         var episode = Builder<Content>.CreateNew()
-                                      .With(e => e.SeriesId = seriesId)
-                                      .With(e => e.SeasonNumber = seasonNumber)
-                                      .With(e => e.EpisodeNumber = _nextEpisodeNumber++)
+                                      .With(e => e.GameId = seriesId)
+                                      .With(e => e.PlatformId = seasonNumber)
+                                      .With(e => e.ContentNumber = _nextEpisodeNumber++)
                                       .With(e => e.Monitored = monitored)
-                                      .With(e => e.AirDateUtc = airDateUtc)
+                                      .With(e => e.ReleaseDate = airDateUtc)
                                       .With(e => e.EpisodeFileId = episodeFileId)
                                       .BuildNew();
 

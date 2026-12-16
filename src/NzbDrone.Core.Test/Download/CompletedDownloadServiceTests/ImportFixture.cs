@@ -30,9 +30,9 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
         [SetUp]
         public void Setup()
         {
-            _episode1 = new Content { Id = 1, SeasonNumber = 1, EpisodeNumber = 1 };
-            _episode2 = new Content { Id = 2, SeasonNumber = 1, EpisodeNumber = 2 };
-            _episode3 = new Content { Id = 2, SeasonNumber = 1, EpisodeNumber = 3 };
+            _episode1 = new Content { Id = 1, PlatformId = 1, ContentNumber = 1 };
+            _episode2 = new Content { Id = 2, PlatformId = 1, ContentNumber = 2 };
+            _episode3 = new Content { Id = 2, PlatformId = 1, ContentNumber = 3 };
 
             var completed = Builder<DownloadClientItem>.CreateNew()
                                                     .With(h => h.Status = DownloadItemStatus.Completed)
@@ -111,7 +111,7 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
             _trackedDownload.DownloadItem.Title = "Drone.S01-S03.1080p.BluRay";
 
             var episodes = Enumerable.Range(1, 3)
-                .SelectMany(s => Enumerable.Range(1, 2).Select(e => new Content { Id = (s * 10) + e, SeasonNumber = s, EpisodeNumber = e }))
+                .SelectMany(s => Enumerable.Range(1, 2).Select(e => new Content { Id = (s * 10) + e, PlatformId = s, ContentNumber = e }))
                 .ToList();
 
             _trackedDownload.RemoteEpisode.ParsedEpisodeInfo = Parser.Parser.ParseTitle(_trackedDownload.DownloadItem.Title);
@@ -126,7 +126,7 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
                   .Setup(v => v.ProcessPath(It.IsAny<string>(), It.IsAny<ImportMode>(), It.IsAny<Game>(), It.IsAny<DownloadClientItem>()))
                   .Returns(episodes.Select(e => new ImportResult(
                           new ImportDecision(
-                              new LocalEpisode { Path = $@"C:\TestPath\Droned.S{e.SeasonNumber:00}E{e.EpisodeNumber:00}.mkv", Episodes = new List<Content> { e } })))
+                              new LocalEpisode { Path = $@"C:\TestPath\Droned.S{e.PlatformId:00}E{e.ContentNumber:00}.mkv", Episodes = new List<Content> { e } })))
                       .ToList());
         }
 
@@ -343,7 +343,7 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
         {
             var episodes = GivenMultiSeasonDownload();
 
-            GivenImportedEpisodes(episodes.Where(e => e.SeasonNumber == 1));
+            GivenImportedEpisodes(episodes.Where(e => e.PlatformId == 1));
 
             Subject.Import(_trackedDownload);
 

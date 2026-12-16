@@ -54,19 +54,19 @@ namespace NzbDrone.Core.Tv
 
         public void Handle(ContentInfoRefreshedEvent message)
         {
-            if (message.Series.AddOptions == null)
+            if (message.Game.AddOptions == null)
             {
                 var toSearch = new List<int>();
 
-                if (!message.Series.Monitored)
+                if (!message.Game.Monitored)
                 {
                     _logger.Debug("Series is not monitored");
                     return;
                 }
 
                 var previouslyAired = message.Added.Where(a =>
-                        a.AirDateUtc.HasValue &&
-                        a.AirDateUtc.Value.Between(DateTime.UtcNow.AddDays(-14), DateTime.UtcNow.AddDays(1)) &&
+                        a.ReleaseDate.HasValue &&
+                        a.ReleaseDate.Value.Between(DateTime.UtcNow.AddDays(-14), DateTime.UtcNow.AddDays(1)) &&
                         a.Monitored)
                     .Select(e => e.Id)
                     .ToList();
@@ -80,8 +80,8 @@ namespace NzbDrone.Core.Tv
 
                 var absoluteEpisodeNumberAdded = message.Updated.Where(a =>
                         a.AbsoluteEpisodeNumberAdded &&
-                        a.AirDateUtc.HasValue &&
-                        a.AirDateUtc.Value.Between(DateTime.UtcNow.AddDays(-14), DateTime.UtcNow.AddDays(1)) &&
+                        a.ReleaseDate.HasValue &&
+                        a.ReleaseDate.Value.Between(DateTime.UtcNow.AddDays(-14), DateTime.UtcNow.AddDays(1)) &&
                         a.Monitored)
                     .Select(e => e.Id)
                     .ToList();
@@ -95,7 +95,7 @@ namespace NzbDrone.Core.Tv
 
                 if (toSearch.Any())
                 {
-                    _searchCache.Set(message.Series.Id.ToString(), toSearch.Distinct().ToList());
+                    _searchCache.Set(message.Game.Id.ToString(), toSearch.Distinct().ToList());
                 }
             }
         }

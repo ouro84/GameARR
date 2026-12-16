@@ -58,23 +58,23 @@ namespace NzbDrone.Core.Notifications
                 return $"{series.Title} - {episode.AirDate} - {episode.Title} [{qualityString}]";
             }
 
-            if (episodes.Select(e => e.SeasonNumber).Distinct().Count() > 1)
+            if (episodes.Select(e => e.PlatformId).Distinct().Count() > 1)
             {
                 return GetFullSeasonMessage(series, episodes, quality);
             }
 
-            var episodeNumbers = string.Concat(episodes.Select(e => $"x{e.EpisodeNumber:00}"));
+            var episodeNumbers = string.Concat(episodes.Select(e => $"x{e.ContentNumber:00}"));
 
             var episodeTitles = string.Join(" + ", episodes.Select(e => e.Title));
 
-            return $"{series.Title} - {episodes.First().SeasonNumber}{episodeNumbers} - {episodeTitles} [{qualityString}]";
+            return $"{series.Title} - {episodes.First().PlatformId}{episodeNumbers} - {episodeTitles} [{qualityString}]";
         }
 
         private string GetFullSeasonMessage(Game series, List<Content> episodes, QualityModel quality)
         {
             var qualityString = GetQualityString(series, quality);
 
-            return $"{series.Title} - {SeasonNumbersFormatter.Format(episodes.Select(e => e.SeasonNumber))} [{qualityString}]";
+            return $"{series.Title} - {SeasonNumbersFormatter.Format(episodes.Select(e => e.PlatformId))} [{qualityString}]";
         }
 
         private string GetQualityString(Game series, QualityModel quality)
@@ -427,7 +427,7 @@ namespace NzbDrone.Core.Notifications
 
         public void Handle(GameAddCompletedEvent message)
         {
-            var series = message.Series;
+            var series = message.Game;
             var addMessage = new SeriesAddMessage
             {
                 Series = series,
@@ -454,7 +454,7 @@ namespace NzbDrone.Core.Notifications
 
         public void Handle(GameDeletedEvent message)
         {
-            foreach (var series in message.Series)
+            foreach (var series in message.Games)
             {
                 var deleteMessage = new SeriesDeleteMessage(series, message.DeleteFiles);
 

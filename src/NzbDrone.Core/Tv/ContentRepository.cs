@@ -45,40 +45,40 @@ namespace NzbDrone.Core.Tv
         protected override IEnumerable<Content> PagedQuery(SqlBuilder builder) =>
             _database.QueryJoined<Content, Game>(builder, (episode, series) =>
             {
-                episode.Series = series;
+                episode.Game = series;
                 return episode;
             });
 
         public Content Find(int seriesId, int season, int episodeNumber)
         {
-            return Query(s => s.SeriesId == seriesId && s.SeasonNumber == season && s.EpisodeNumber == episodeNumber)
+            return Query(s => s.GameId == seriesId && s.PlatformId == season && s.ContentNumber == episodeNumber)
                                .SingleOrDefault();
         }
 
         public Content Find(int seriesId, int absoluteEpisodeNumber)
         {
-            return Query(s => s.SeriesId == seriesId && s.AbsoluteEpisodeNumber == absoluteEpisodeNumber)
+            return Query(s => s.GameId == seriesId && s.AbsoluteEpisodeNumber == absoluteEpisodeNumber)
                         .SingleOrDefault();
         }
 
         public List<Content> Find(int seriesId, string date)
         {
-            return Query(s => s.SeriesId == seriesId && s.AirDate == date).ToList();
+            return Query(s => s.GameId == seriesId && s.AirDate == date).ToList();
         }
 
         public List<Content> GetContents(int seriesId)
         {
-            return Query(s => s.SeriesId == seriesId).ToList();
+            return Query(s => s.GameId == seriesId).ToList();
         }
 
         public List<Content> GetContents(int seriesId, int seasonNumber)
         {
-            return Query(s => s.SeriesId == seriesId && s.SeasonNumber == seasonNumber).ToList();
+            return Query(s => s.GameId == seriesId && s.PlatformId == seasonNumber).ToList();
         }
 
         public List<Content> GetContentsByGameIds(List<int> seriesIds)
         {
-            return Query(s => seriesIds.Contains(s.SeriesId)).ToList();
+            return Query(s => seriesIds.Contains(s.GameId)).ToList();
         }
 
         public List<Content> GetContentByFileId(int fileId)
@@ -90,7 +90,7 @@ namespace NzbDrone.Core.Tv
         {
             var builder = Builder()
                 .Join<Content, EpisodeFile>((e, ef) => e.EpisodeFileId == ef.Id)
-                .Where<Content>(e => e.SeriesId == seriesId);
+                .Where<Content>(e => e.GameId == seriesId);
 
             return _database.QueryJoined<Content, EpisodeFile>(
                 builder,
@@ -133,12 +133,12 @@ namespace NzbDrone.Core.Tv
 
         public List<Content> ContentsBetweenDates(DateTime startDate, DateTime endDate, bool includeUnmonitored, bool includeSpecials)
         {
-            var builder = Builder().Where<Content>(rg => rg.AirDateUtc >= startDate && rg.AirDateUtc <= endDate)
-                .Join<Content, Game>((l, r) => l.SeriesId == r.Id);
+            var builder = Builder().Where<Content>(rg => rg.ReleaseDate >= startDate && rg.ReleaseDate <= endDate)
+                .Join<Content, Game>((l, r) => l.GameId == r.Id);
 
             if (!includeSpecials)
             {
-                builder = builder.Where<Content>(e => e.SeasonNumber != 0);
+                builder = builder.Where<Content>(e => e.PlatformId != 0);
             }
 
             if (!includeUnmonitored)
@@ -162,7 +162,7 @@ namespace NzbDrone.Core.Tv
         {
             using (var conn = _database.OpenConnection())
             {
-                conn.Execute("UPDATE \"Episodes\" SET \"Monitored\" = @monitored WHERE \"SeriesId\" = @seriesId AND \"SeasonNumber\" = @seasonNumber AND \"Monitored\" != @monitored",
+                conn.Execute("UPDATE \"Contents\" SET \"Monitored\" = @monitored WHERE \"GameId\" = @seriesId AND \"PlatformId\" = @seasonNumber AND \"Monitored\" != @monitored",
                     new { seriesId = seriesId, seasonNumber = seasonNumber, monitored = monitored });
             }
         }
@@ -182,14 +182,14 @@ namespace NzbDrone.Core.Tv
 
             if (monitor is MonitorTypes.MonitorSpecials or MonitorTypes.UnmonitorSpecials)
             {
-                SetMonitoredWhere(conn, null, "\"SeriesId\" = @seriesId AND \"SeasonNumber\" = 0", monitor == MonitorTypes.MonitorSpecials, parameters);
+                SetMonitoredWhere(conn, null, "\"GameId\" = @seriesId AND \"PlatformId\" = 0", monitor == MonitorTypes.MonitorSpecials, parameters);
 
                 return GetPlatformIdsWithMonitoredContents(conn, seriesId);
             }
 
             if (monitor == MonitorTypes.None)
             {
-                SetMonitoredWhere(conn, null, "\"SeriesId\" = @seriesId", false, parameters);
+                SetMonitoredWhere(conn, null, "\"GameId\" = @seriesId", false, parameters);
 
                 return new List<int>();
             }
@@ -198,41 +198,41 @@ namespace NzbDrone.Core.Tv
 
             if (monitor == MonitorTypes.All)
             {
-                predicate = "\"SeasonNumber\" > 0";
+                predicate = "\"PlatformId\" > 0";
             }
             else if (monitor == MonitorTypes.Future)
             {
-                predicate = "\"SeasonNumber\" > 0 AND (\"AirDateUtc\" IS NULL OR \"AirDateUtc\" >= @now)";
+                predicate = "\"PlatformId\" > 0 AND (\"ReleaseDate\" IS NULL OR \"ReleaseDate\" >= @now)";
                 parameters.Add("now", DateTime.UtcNow);
             }
             else if (monitor == MonitorTypes.Missing)
             {
-                predicate = "\"SeasonNumber\" > 0 AND \"EpisodeFileId\" = 0";
+                predicate = "\"PlatformId\" > 0 AND \"EpisodeFileId\" = 0";
             }
             else if (monitor == MonitorTypes.Existing)
             {
-                predicate = "\"SeasonNumber\" > 0 AND \"EpisodeFileId\" <> 0";
+                predicate = "\"PlatformId\" > 0 AND \"EpisodeFileId\" <> 0";
             }
             else if (monitor == MonitorTypes.Pilot)
             {
-                predicate = "\"SeasonNumber\" > 0 AND \"SeasonNumber\" = @firstSeason AND \"EpisodeNumber\" = 1";
+                predicate = "\"PlatformId\" > 0 AND \"PlatformId\" = @firstSeason AND \"ContentNumber\" = 1";
                 parameters.Add("firstSeason", firstSeason);
             }
             else if (monitor == MonitorTypes.FirstSeason)
             {
-                predicate = "\"SeasonNumber\" > 0 AND \"SeasonNumber\" = @firstSeason";
+                predicate = "\"PlatformId\" > 0 AND \"PlatformId\" = @firstSeason";
                 parameters.Add("firstSeason", firstSeason);
             }
 #pragma warning disable CS0612
             else if (monitor is MonitorTypes.LastSeason or MonitorTypes.LatestSeason)
 #pragma warning restore CS0612
             {
-                predicate = "\"SeasonNumber\" > 0 AND \"SeasonNumber\" = @lastSeason";
+                predicate = "\"PlatformId\" > 0 AND \"PlatformId\" = @lastSeason";
                 parameters.Add("lastSeason", lastSeason);
             }
             else if (monitor == MonitorTypes.Recent)
             {
-                predicate = "\"SeasonNumber\" > 0 AND (\"AirDateUtc\" IS NULL OR \"AirDateUtc\" >= @cutoff)";
+                predicate = "\"PlatformId\" > 0 AND (\"ReleaseDate\" IS NULL OR \"ReleaseDate\" >= @cutoff)";
                 parameters.Add("cutoff", DateTime.UtcNow.AddDays(-90));
             }
             else
@@ -242,8 +242,8 @@ namespace NzbDrone.Core.Tv
 
             using (var tran = conn.BeginTransaction(IsolationLevel.ReadCommitted))
             {
-                SetMonitoredWhere(conn, tran, $"\"SeriesId\" = @seriesId AND ({predicate})", true, parameters);
-                SetMonitoredWhere(conn, tran, $"\"SeriesId\" = @seriesId AND NOT ({predicate})", false, parameters);
+                SetMonitoredWhere(conn, tran, $"\"GameId\" = @seriesId AND ({predicate})", true, parameters);
+                SetMonitoredWhere(conn, tran, $"\"GameId\" = @seriesId AND NOT ({predicate})", false, parameters);
                 tran.Commit();
             }
 
@@ -272,9 +272,9 @@ namespace NzbDrone.Core.Tv
         private SqlBuilder ContentsWithoutFilesBuilder(DateTime currentTime, int startingSeasonNumber, HashSet<int> seriesTags)
         {
             var builder = Builder()
-                .Join<Content, Game>((l, r) => l.SeriesId == r.Id)
+                .Join<Content, Game>((l, r) => l.GameId == r.Id)
                 .Where<Content>(f => f.EpisodeFileId == 0)
-                .Where<Content>(f => f.SeasonNumber >= startingSeasonNumber)
+                .Where<Content>(f => f.PlatformId >= startingSeasonNumber)
                 .Where(BuildAirDateUtcCutoffWhereClause(currentTime));
 
             if (seriesTags is { Count: > 0 })
@@ -289,21 +289,21 @@ namespace NzbDrone.Core.Tv
         {
             if (_database.DatabaseType == DatabaseType.PostgreSQL)
             {
-                return string.Format("\"Episodes\".\"AirDateUtc\" + make_interval(mins => \"Series\".\"Runtime\") <= '{0}'",
+                return string.Format("\"Contents\".\"ReleaseDate\" + make_interval(mins => \"Games\".\"Runtime\") <= '{0}'",
                                      currentTime.ToString("yyyy-MM-dd HH:mm:ss"));
             }
 
-            return string.Format("datetime(strftime('%s', \"Episodes\".\"AirDateUtc\") + \"Series\".\"Runtime\" * 60,  'unixepoch') <= '{0}'",
+            return string.Format("datetime(strftime('%s', \"Contents\".\"ReleaseDate\") + \"Games\".\"Runtime\" * 60,  'unixepoch') <= '{0}'",
                                  currentTime.ToString("yyyy-MM-dd HH:mm:ss"));
         }
 
         private SqlBuilder ContentsWhereCutoffUnmetBuilder(List<QualitiesBelowCutoff> qualitiesBelowCutoff, int startingSeasonNumber, HashSet<int> seriesTags, List<int> qualities, bool joinQualityRanks)
         {
             var builder = Builder()
-                .Join<Content, Game>((e, s) => e.SeriesId == s.Id)
+                .Join<Content, Game>((e, s) => e.GameId == s.Id)
                 .LeftJoin<Content, EpisodeFile>((e, ef) => e.EpisodeFileId == ef.Id)
                 .Where<Content>(e => e.EpisodeFileId != 0)
-                .Where<Content>(e => e.SeasonNumber >= startingSeasonNumber)
+                .Where<Content>(e => e.PlatformId >= startingSeasonNumber)
                 .Where(
                     string.Format("({0})",
                         BuildQualityCutoffWhereClause(qualitiesBelowCutoff)));
@@ -330,7 +330,7 @@ namespace NzbDrone.Core.Tv
 
                 builder.LeftJoin(
                     $"\"QualityProfileQualityRanks\" AS \"r\" " +
-                    $"ON \"r\".\"ProfileId\" = \"Series\".\"QualityProfileId\" " +
+                    $"ON \"r\".\"ProfileId\" = \"Games\".\"QualityProfileId\" " +
                     $"AND \"r\".\"QualityId\" = {qualityIdExpr}");
             }
 
@@ -345,7 +345,7 @@ namespace NzbDrone.Core.Tv
             {
                 foreach (var belowCutoff in profile.QualityIds)
                 {
-                    clauses.Add(string.Format("(\"Series\".\"QualityProfileId\" = {0} AND \"EpisodeFiles\".\"Quality\" LIKE '%_quality_: {1},%')", profile.ProfileId, belowCutoff));
+                    clauses.Add(string.Format("(\"Games\".\"QualityProfileId\" = {0} AND \"EpisodeFiles\".\"Quality\" LIKE '%_quality_: {1},%')", profile.ProfileId, belowCutoff));
                 }
             }
 
@@ -359,12 +359,12 @@ namespace NzbDrone.Core.Tv
             if (_database.DatabaseType == DatabaseType.PostgreSQL)
             {
                 return string.Format(
-                    "EXISTS (SELECT 1 FROM jsonb_array_elements_text(\"Series\".\"Tags\"::jsonb) AS elem WHERE elem::int IN ({0}))",
+                    "EXISTS (SELECT 1 FROM jsonb_array_elements_text(\"Games\".\"Tags\"::jsonb) AS elem WHERE elem::int IN ({0}))",
                     ids);
             }
 
             return string.Format(
-                "EXISTS (SELECT 1 FROM json_each(\"Series\".\"Tags\") WHERE json_each.value IN ({0}))",
+                "EXISTS (SELECT 1 FROM json_each(\"Games\".\"Tags\") WHERE json_each.value IN ({0}))",
                 ids);
         }
 
@@ -379,7 +379,7 @@ namespace NzbDrone.Core.Tv
 
         private List<int> GetPlatformIdsWithMonitoredContents(IDbConnection conn, int seriesId)
         {
-            return conn.Query<int>("SELECT DISTINCT \"SeasonNumber\" FROM \"Episodes\" WHERE \"SeriesId\" = @seriesId AND \"Monitored\" = @monitored",
+            return conn.Query<int>("SELECT DISTINCT \"PlatformId\" FROM \"Contents\" WHERE \"GameId\" = @seriesId AND \"Monitored\" = @monitored",
                 new { seriesId, monitored = true }).ToList();
         }
 
@@ -388,12 +388,12 @@ namespace NzbDrone.Core.Tv
             var p = new DynamicParameters(parameters);
             p.Add("monitored", monitored);
 
-            conn.Execute($"UPDATE \"Episodes\" SET \"Monitored\" = @monitored WHERE {whereClause} AND \"Monitored\" <> @monitored", p, tran);
+            conn.Execute($"UPDATE \"Contents\" SET \"Monitored\" = @monitored WHERE {whereClause} AND \"Monitored\" <> @monitored", p, tran);
         }
 
         private Content FindOneByAirDate(int seriesId, string date)
         {
-            var episodes = Query(s => s.SeriesId == seriesId && s.AirDate == date).ToList();
+            var episodes = Query(s => s.GameId == seriesId && s.AirDate == date).ToList();
 
             if (!episodes.Any())
             {
@@ -407,7 +407,7 @@ namespace NzbDrone.Core.Tv
 
             _logger.Debug("Multiple episodes with the same air date were found, will exclude specials");
 
-            var regularEpisodes = episodes.Where(e => e.SeasonNumber > 0).ToList();
+            var regularEpisodes = episodes.Where(e => e.PlatformId > 0).ToList();
 
             if (regularEpisodes.Count == 1)
             {

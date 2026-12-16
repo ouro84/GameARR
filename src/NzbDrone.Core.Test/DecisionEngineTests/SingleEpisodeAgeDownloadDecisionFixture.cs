@@ -28,7 +28,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void Setup()
         {
             _series = Builder<Game>.CreateNew()
-                                    .With(s => s.Seasons = Builder<Port>.CreateListOfSize(1).Build().ToList())
+                                    .With(s => s.Ports = Builder<Port>.CreateListOfSize(1).Build().ToList())
                                     .With(s => s.SeriesType = SeriesTypes.Standard)
                                     .Build();
 
@@ -64,9 +64,9 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             return new Content()
                    {
-                        SeasonNumber = 1,
-                        EpisodeNumber = number,
-                        AirDateUtc = DateTime.UtcNow.AddDays(-age)
+                        PlatformId = 1,
+                        ContentNumber = number,
+                        ReleaseDate = DateTime.UtcNow.AddDays(-age)
                    };
         }
 
@@ -80,7 +80,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             _parseResultSingle.Release.SeasonSearchMaximumSingleEpisodeAge = seasonSearchMaximumSingleEpisodeAge;
             _parseResultSingle.Episodes.Clear();
-            _parseResultSingle.Episodes.Add(_episodes.Find(e => e.EpisodeNumber == episode));
+            _parseResultSingle.Episodes.Add(_episodes.Find(e => e.ContentNumber == episode));
 
             Subject.IsSatisfiedBy(_parseResultSingle, _multiInfo).Accepted.Should().Be(expectedResult);
         }

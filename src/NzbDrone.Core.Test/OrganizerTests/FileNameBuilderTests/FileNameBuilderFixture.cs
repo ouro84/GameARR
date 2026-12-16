@@ -42,8 +42,8 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
             _episode1 = Builder<Content>.CreateNew()
                             .With(e => e.Title = "City Sushi")
-                            .With(e => e.SeasonNumber = 15)
-                            .With(e => e.EpisodeNumber = 6)
+                            .With(e => e.PlatformId = 15)
+                            .With(e => e.ContentNumber = 6)
                             .With(e => e.AbsoluteEpisodeNumber = 100)
                             .Build();
 
@@ -162,7 +162,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [Test]
         public void should_replace_season_number_with_single_digit()
         {
-            _episode1.SeasonNumber = 1;
+            _episode1.PlatformId = 1;
             _namingConfig.StandardEpisodeFormat = "{season}x{episode}";
 
             Subject.BuildFileName(new List<Content> { _episode1 }, _series, _episodeFile)
@@ -172,7 +172,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [Test]
         public void should_replace_season00_number_with_two_digits()
         {
-            _episode1.SeasonNumber = 1;
+            _episode1.PlatformId = 1;
             _namingConfig.StandardEpisodeFormat = "{season:00}x{episode}";
 
             Subject.BuildFileName(new List<Content> { _episode1 }, _series, _episodeFile)
@@ -182,7 +182,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [Test]
         public void should_replace_episode_number_with_single_digit()
         {
-            _episode1.SeasonNumber = 1;
+            _episode1.PlatformId = 1;
             _namingConfig.StandardEpisodeFormat = "{season}x{episode}";
 
             Subject.BuildFileName(new List<Content> { _episode1 }, _series, _episodeFile)
@@ -192,7 +192,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [Test]
         public void should_replace_episode00_number_with_two_digits()
         {
-            _episode1.SeasonNumber = 1;
+            _episode1.PlatformId = 1;
             _namingConfig.StandardEpisodeFormat = "{season}x{episode:00}";
 
             Subject.BuildFileName(new List<Content> { _episode1 }, _series, _episodeFile)
@@ -315,8 +315,8 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
             _episode1.AirDate = "2012-12-13";
             _episode1.Title = "Kristen Stewart";
-            _episode1.SeasonNumber = 1;
-            _episode1.EpisodeNumber = 5;
+            _episode1.PlatformId = 1;
+            _episode1.ContentNumber = 5;
 
             _episodeFile.SeasonNumber = 1;
 
@@ -334,8 +334,8 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
             _episode1.AirDate = "2012-12-13";
             _episode1.Title = "Kristen Stewart";
-            _episode1.SeasonNumber = 0;
-            _episode1.EpisodeNumber = 5;
+            _episode1.PlatformId = 0;
+            _episode1.ContentNumber = 5;
 
             _episodeFile.SeasonNumber = 0;
 
@@ -353,8 +353,8 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
             _episode1.AirDate = null;
             _episode1.Title = "Kristen Stewart";
-            _episode1.SeasonNumber = 1;
-            _episode1.EpisodeNumber = 5;
+            _episode1.PlatformId = 1;
+            _episode1.ContentNumber = 5;
 
             _episodeFile.SeasonNumber = 1;
 
@@ -404,8 +404,8 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
             var episode = Builder<Content>.CreateNew()
                             .With(e => e.Title = "Part 1.")
-                            .With(e => e.SeasonNumber = 6)
-                            .With(e => e.EpisodeNumber = 6)
+                            .With(e => e.PlatformId = 6)
+                            .With(e => e.ContentNumber = 6)
                             .Build();
 
             Subject.BuildFileName(new List<Content> { episode }, new Game { Title = "30 Rock" }, _episodeFile)
@@ -420,8 +420,8 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
             var episode = Builder<Content>.CreateNew()
                             .With(e => e.Title = "Part 1?")
-                            .With(e => e.SeasonNumber = 6)
-                            .With(e => e.EpisodeNumber = 6)
+                            .With(e => e.PlatformId = 6)
+                            .With(e => e.ContentNumber = 6)
                             .Build();
 
             Subject.BuildFileName(new List<Content> { episode }, new Game { Title = "30 Rock" }, _episodeFile)
@@ -435,8 +435,8 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
             var episode = Builder<Content>.CreateNew()
                             .With(e => e.Title = "Part 1")
-                            .With(e => e.SeasonNumber = 6)
-                            .With(e => e.EpisodeNumber = 6)
+                            .With(e => e.PlatformId = 6)
+                            .With(e => e.ContentNumber = 6)
                             .Build();
 
             Subject.BuildFileName(new List<Content> { episode }, new Game { Title = "Chicago P.D." }, _episodeFile)
@@ -450,8 +450,8 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
             var episode = Builder<Content>.CreateNew()
                             .With(e => e.Title = "Part 1")
-                            .With(e => e.SeasonNumber = 6)
-                            .With(e => e.EpisodeNumber = 6)
+                            .With(e => e.PlatformId = 6)
+                            .With(e => e.ContentNumber = 6)
                             .Build();
 
             Subject.BuildFileName(new List<Content> { episode }, new Game { Title = "Chicago P.D.." }, _episodeFile)

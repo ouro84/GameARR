@@ -5,7 +5,7 @@ namespace NzbDrone.Core.Tv
 {
     public class GameTranslation : ModelBase
     {
-        public int SeriesId { get; set; }
+        public int GameId { get; set; }
         public Language Language { get; set; }
         public string Title { get; set; }
         public string CleanTitle { get; set; }

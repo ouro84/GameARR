@@ -30,7 +30,7 @@ namespace NzbDrone.Core.Test.TvTests
             _gameOfThrones = Mocker.Resolve<SkyHookProxy>().GetSeriesInfo(121361, Language.English, SeasonType.Official); // Game of thrones
 
             // Remove specials.
-            _gameOfThrones.Item2.RemoveAll(v => v.SeasonNumber == 0);
+            _gameOfThrones.Item2.RemoveAll(v => v.PlatformId == 0);
         }
 
         private List<Content> GetEpisodes()
@@ -130,8 +130,8 @@ namespace NzbDrone.Core.Test.TvTests
         public void should_not_change_monitored_status_for_existing_episodes()
         {
             var series = GetSeries();
-            series.Seasons = new List<Port>();
-            series.Seasons.Add(new Port { SeasonNumber = 1, Monitored = false });
+            series.Ports = new List<Port>();
+            series.Ports.Add(new Port { PlatformId = 1, Monitored = false });
 
             var episodes = GetEpisodes();
 
@@ -150,14 +150,14 @@ namespace NzbDrone.Core.Test.TvTests
         public void should_not_set_monitored_status_for_old_episodes_to_false_if_episodes_existed()
         {
             var series = GetSeries();
-            series.Seasons = new List<Port>();
-            series.Seasons.Add(new Port { SeasonNumber = 1, Monitored = true });
+            series.Ports = new List<Port>();
+            series.Ports.Add(new Port { PlatformId = 1, Monitored = true });
 
-            var episodes = GetEpisodes().OrderBy(v => v.SeasonNumber).ThenBy(v => v.EpisodeNumber).Take(5).ToList();
+            var episodes = GetEpisodes().OrderBy(v => v.PlatformId).ThenBy(v => v.ContentNumber).Take(5).ToList();
 
-            episodes[1].AirDateUtc = DateTime.UtcNow.AddDays(-15);
-            episodes[2].AirDateUtc = DateTime.UtcNow.AddDays(-10);
-            episodes[3].AirDateUtc = DateTime.UtcNow.AddDays(1);
+            episodes[1].ReleaseDate = DateTime.UtcNow.AddDays(-15);
+            episodes[2].ReleaseDate = DateTime.UtcNow.AddDays(-10);
+            episodes[3].ReleaseDate = DateTime.UtcNow.AddDays(1);
 
             var existingEpisodes = episodes.Skip(4).ToList();
 
@@ -166,7 +166,7 @@ namespace NzbDrone.Core.Test.TvTests
 
             Subject.RefreshContentInfo(series, episodes);
 
-            _insertedEpisodes = _insertedEpisodes.OrderBy(v => v.EpisodeNumber).ToList();
+            _insertedEpisodes = _insertedEpisodes.OrderBy(v => v.ContentNumber).ToList();
 
             _insertedEpisodes.Should().HaveCount(4);
             _insertedEpisodes[0].Monitored.Should().Be(true);
@@ -185,8 +185,8 @@ namespace NzbDrone.Core.Test.TvTests
 
             var episodes = Builder<Content>.CreateListOfSize(5)
                                            .TheFirst(2)
-                                           .With(e => e.SeasonNumber = 1)
-                                           .With(e => e.EpisodeNumber = 1)
+                                           .With(e => e.PlatformId = 1)
+                                           .With(e => e.ContentNumber = 1)
                                            .Build()
                                            .ToList();
 
@@ -259,7 +259,7 @@ namespace NzbDrone.Core.Test.TvTests
 
             var episodes = Builder<Content>.CreateListOfSize(10)
                                            .All()
-                                           .With(v => v.AirDateUtc = null)
+                                           .With(v => v.ReleaseDate = null)
                                            .BuildListOfNew();
 
             Mocker.GetMock<IContentService>().Setup(c => c.GetContentByGame(It.IsAny<int>()))
@@ -273,7 +273,7 @@ namespace NzbDrone.Core.Test.TvTests
 
             updateEpisodes.Should().NotBeNull();
             updateEpisodes.Should().NotBeEmpty();
-            updateEpisodes.All(v => v.AirDateUtc.HasValue).Should().BeTrue();
+            updateEpisodes.All(v => v.ReleaseDate.HasValue).Should().BeTrue();
         }
 
         [Test]
@@ -304,16 +304,16 @@ namespace NzbDrone.Core.Test.TvTests
 
             var episodes = Builder<Content>.CreateListOfSize(2)
                                            .All()
-                                           .With(e => e.SeasonNumber = 1)
+                                           .With(e => e.PlatformId = 1)
                                            .With(e => e.AirDate = now.ToShortDateString())
-                                           .With(e => e.AirDateUtc = now)
+                                           .With(e => e.ReleaseDate = now)
                                            .Build()
                                            .ToList();
 
             Subject.RefreshContentInfo(series, episodes);
 
-            _insertedEpisodes.First().AirDateUtc.Value.ToString("s").Should().Be(episodes.First().AirDateUtc.Value.ToString("s"));
-            _insertedEpisodes.Last().AirDateUtc.Value.ToString("s").Should().Be(episodes.First().AirDateUtc.Value.AddMinutes(series.Runtime).ToString("s"));
+            _insertedEpisodes.First().ReleaseDate.Value.ToString("s").Should().Be(episodes.First().ReleaseDate.Value.ToString("s"));
+            _insertedEpisodes.Last().ReleaseDate.Value.ToString("s").Should().Be(episodes.First().ReleaseDate.Value.AddMinutes(series.Runtime).ToString("s"));
         }
 
         [Test]
@@ -327,15 +327,15 @@ namespace NzbDrone.Core.Test.TvTests
 
             var episodes = Builder<Content>.CreateListOfSize(4)
                                            .All()
-                                           .With(e => e.SeasonNumber = 1)
+                                           .With(e => e.PlatformId = 1)
                                            .With(e => e.AirDate = now.ToShortDateString())
-                                           .With(e => e.AirDateUtc = now)
+                                           .With(e => e.ReleaseDate = now)
                                            .Build()
                                            .ToList();
 
             Subject.RefreshContentInfo(series, episodes);
 
-            _insertedEpisodes.Should().OnlyContain(e => e.AirDateUtc.Value.ToString("s") == episodes.First().AirDateUtc.Value.ToString("s"));
+            _insertedEpisodes.Should().OnlyContain(e => e.ReleaseDate.Value.ToString("s") == episodes.First().ReleaseDate.Value.ToString("s"));
         }
 
         [Test]
@@ -346,13 +346,13 @@ namespace NzbDrone.Core.Test.TvTests
                 .ToList();
 
             episodes[0].AbsoluteEpisodeNumber = null;
-            episodes[0].SeasonNumber.Should().NotBe(episodes[1].SeasonNumber);
-            episodes[0].EpisodeNumber.Should().NotBe(episodes[1].EpisodeNumber);
+            episodes[0].PlatformId.Should().NotBe(episodes[1].PlatformId);
+            episodes[0].ContentNumber.Should().NotBe(episodes[1].ContentNumber);
 
             var existingEpisode = new Content
             {
-                SeasonNumber = episodes[0].SeasonNumber,
-                EpisodeNumber = episodes[0].EpisodeNumber,
+                PlatformId = episodes[0].PlatformId,
+                ContentNumber = episodes[0].ContentNumber,
                 AbsoluteEpisodeNumber = episodes[1].AbsoluteEpisodeNumber
             };
 
@@ -361,12 +361,12 @@ namespace NzbDrone.Core.Test.TvTests
 
             Subject.RefreshContentInfo(GetAnimeSeries(), episodes);
 
-            _updatedEpisodes.First().SeasonNumber.Should().Be(episodes[0].SeasonNumber);
-            _updatedEpisodes.First().EpisodeNumber.Should().Be(episodes[0].EpisodeNumber);
+            _updatedEpisodes.First().PlatformId.Should().Be(episodes[0].PlatformId);
+            _updatedEpisodes.First().ContentNumber.Should().Be(episodes[0].ContentNumber);
             _updatedEpisodes.First().AbsoluteEpisodeNumber.Should().Be(episodes[0].AbsoluteEpisodeNumber);
 
-            _insertedEpisodes.First().SeasonNumber.Should().Be(episodes[1].SeasonNumber);
-            _insertedEpisodes.First().EpisodeNumber.Should().Be(episodes[1].EpisodeNumber);
+            _insertedEpisodes.First().PlatformId.Should().Be(episodes[1].PlatformId);
+            _insertedEpisodes.First().ContentNumber.Should().Be(episodes[1].ContentNumber);
             _insertedEpisodes.First().AbsoluteEpisodeNumber.Should().Be(episodes[1].AbsoluteEpisodeNumber);
         }
 
@@ -390,8 +390,8 @@ namespace NzbDrone.Core.Test.TvTests
 
             Subject.RefreshContentInfo(GetAnimeSeries(), episodes);
 
-            _updatedEpisodes.First().SeasonNumber.Should().Be(episodes[1].SeasonNumber);
-            _updatedEpisodes.First().EpisodeNumber.Should().Be(episodes[1].EpisodeNumber);
+            _updatedEpisodes.First().PlatformId.Should().Be(episodes[1].PlatformId);
+            _updatedEpisodes.First().ContentNumber.Should().Be(episodes[1].ContentNumber);
             _updatedEpisodes.First().AbsoluteEpisodeNumber.Should().NotBeNull();
             _updatedEpisodes.First().AbsoluteEpisodeNumberAdded.Should().BeTrue();
 
@@ -402,19 +402,19 @@ namespace NzbDrone.Core.Test.TvTests
         public void should_monitor_new_episode_if_season_is_monitored()
         {
             var series = GetSeries();
-            series.Seasons = new List<Port>();
-            series.Seasons.Add(new Port { SeasonNumber = 1, Monitored = true });
+            series.Ports = new List<Port>();
+            series.Ports.Add(new Port { PlatformId = 1, Monitored = true });
 
             var episodes = Builder<Content>.CreateListOfSize(2)
                 .All()
-                .With(e => e.SeasonNumber = 1)
+                .With(e => e.PlatformId = 1)
                 .Build()
                 .ToList();
 
             var existingEpisode = new Content
             {
-                SeasonNumber = episodes[0].SeasonNumber,
-                EpisodeNumber = episodes[0].EpisodeNumber,
+                PlatformId = episodes[0].PlatformId,
+                ContentNumber = episodes[0].ContentNumber,
                 Monitored = true
             };
 
@@ -432,19 +432,19 @@ namespace NzbDrone.Core.Test.TvTests
         public void should_not_monitor_new_episode_if_season_is_not_monitored()
         {
             var series = GetSeries();
-            series.Seasons = new List<Port>();
-            series.Seasons.Add(new Port { SeasonNumber = 1, Monitored = false });
+            series.Ports = new List<Port>();
+            series.Ports.Add(new Port { PlatformId = 1, Monitored = false });
 
             var episodes = Builder<Content>.CreateListOfSize(2)
                 .All()
-                .With(e => e.SeasonNumber = 1)
+                .With(e => e.PlatformId = 1)
                 .Build()
                 .ToList();
 
             var existingEpisode = new Content
             {
-                SeasonNumber = episodes[0].SeasonNumber,
-                EpisodeNumber = episodes[0].EpisodeNumber,
+                PlatformId = episodes[0].PlatformId,
+                ContentNumber = episodes[0].ContentNumber,
                 Monitored = true
             };
 

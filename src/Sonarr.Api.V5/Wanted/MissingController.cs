@@ -49,26 +49,26 @@ public class MissingController : EpisodeControllerWithSignalR
 
         if (monitored)
         {
-            pagingSpec.FilterExpressions.Add(v => v.Monitored == true && v.Series.Monitored == true);
+            pagingSpec.FilterExpressions.Add(v => v.Monitored == true && v.Game.Monitored == true);
         }
         else
         {
-            pagingSpec.FilterExpressions.Add(v => v.Monitored == false || v.Series.Monitored == false);
+            pagingSpec.FilterExpressions.Add(v => v.Monitored == false || v.Game.Monitored == false);
         }
 
         if (seriesIds?.Any() == true)
         {
-            pagingSpec.FilterExpressions.Add(e => seriesIds.Contains(e.SeriesId));
+            pagingSpec.FilterExpressions.Add(e => seriesIds.Contains(e.GameId));
         }
 
         if (qualityProfileIds?.Any() == true)
         {
-            pagingSpec.FilterExpressions.Add(e => qualityProfileIds.Contains(e.Series.QualityProfileId));
+            pagingSpec.FilterExpressions.Add(e => qualityProfileIds.Contains(e.Game.QualityProfileId));
         }
 
         if (seriesType?.Any() == true)
         {
-            pagingSpec.FilterExpressions.Add(e => seriesType.Contains(e.Series.SeriesType));
+            pagingSpec.FilterExpressions.Add(e => seriesType.Contains(e.Game.SeriesType));
         }
 
         var includeSeries = includeSubresources.Contains(MissingSubresource.Series);

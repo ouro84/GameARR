@@ -134,7 +134,7 @@ public class ReleaseController : RestController<ReleaseResource>
                 {
                     var episode = _episodeService.GetContent(release.SearchInfo.EpisodeId.Value);
 
-                    remoteEpisode.Series = _seriesService.GetGame(episode.SeriesId);
+                    remoteEpisode.Series = _seriesService.GetGame(episode.GameId);
                     remoteEpisode.Episodes = new List<Content> { episode };
                 }
                 else if (release.SearchInfo?.SeriesId.HasValue == true)
