@@ -36,6 +36,13 @@ renomme pas non plus l'usage d'un membre de type anonyme créé par
 projection (`group.Key.SeasonNumber`) : même remède (mesuré le
 2026-12-15 sur `Core/Tv`).
 
+Renommer une variable projetée dans un objet anonyme (`new { seriesId }`)
+renomme aussi le membre. Si ce membre est un paramètre Dapper
+(`@seriesId` dans le SQL en chaîne), la requête casse sans erreur de
+compilation : après un renommage de variables ou de paramètres,
+cherche les projections `new { x }` dans le diff et accorde le SQL
+(mesuré le 2026-12-16 sur `ContentRepository`).
+
 Les clés i18n suivent leur code : un lot qui renomme un module renomme
 aussi ses clés dans `en.json` et `fr.json` ; un lot qui supprime du code
 retire les clés devenues orphelines, après un `git grep` sans appelant.
