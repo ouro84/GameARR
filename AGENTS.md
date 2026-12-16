@@ -43,6 +43,12 @@ compilation : après un renommage de variables ou de paramètres,
 cherche les projections `new { x }` dans le diff et accorde le SQL
 (mesuré le 2026-12-16 sur `ContentRepository`).
 
+L'outil de renommage (les deux programmes Roslyn, les preuves par
+jetons, l'attribution du reste d'un lot, les tables du lot B1) vit dans
+le dépôt privé `ouro84/gamearr-rename-tool`, hors de ce dépôt : ses
+tables contiennent les anciens noms et feraient monter le compteur.
+Pars de son dossier `lots/b1/` pour outiller un nouveau lot.
+
 Les clés i18n suivent leur code : un lot qui renomme un module renomme
 aussi ses clés dans `en.json` et `fr.json` ; un lot qui supprime du code
 retire les clés devenues orphelines, après un `git grep` sans appelant.

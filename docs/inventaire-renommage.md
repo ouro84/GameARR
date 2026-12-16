@@ -30,7 +30,7 @@ La colonne « Nature » est une proposition. Certains modules ne se renomment pa
 | B14 Traductions | `Core/Localization` (45 langues ; `en.json` : 479 lignes) | 8 177 | Supprimer les 43 autres langues (ADR 0004) ; langue d'UI limitée à English et Français |
 | B14b Traductions | `en.json`, `fr.json` | 425 clés | Renommer les clés restantes, en dernier ; les autres clés se renomment avec le lot qui touche leur code |
 | B15 Annexes | `Statistics`, `SeriesStats`, `History`, `Blocklisting`, `Housekeeping`, `HealthCheck`, `MediaCover`, `AutoTagging`, `RootFolders`, `Configuration`, `Validation`, divers | ≈ 1 000 + ≈ 900 | Renommer |
-| B16 API v5 | `Sonarr.Api.V5` | 1 675 | Renommer routes et ressources |
+| B16 API v5 | `Sonarr.Api.V5` | 1 675 | Renommer routes et ressources ; renommer aussi les clés de tri de la file d'attente (`QueueController`, tri en mémoire) avec les noms de colonnes du frontend qui les portent, et retirer leurs alias au singulier |
 | B17 API v3 | `Sonarr.Api.V3` | 1 466 | Supprimer (ADR 0004) |
 | B18 Autres tests | `Integration.Test`, `Api.Test`, `Common.Test`, `Automation.Test`, `Host*`, `Http*` | ≈ 370 | Renommer avec le lot testé |
 
