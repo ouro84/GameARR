@@ -26,6 +26,10 @@ _Avoid_: Édition, version
 Un élément récupérable d'un Portage : le jeu de base, une mise à jour ou un DLC.
 _Avoid_: Fichier, item, épisode
 
+**Date de sortie**:
+Le jour où un Contenu devient disponible sur sa Plateforme. Un Contenu est « sorti » une fois cette date passée, « non sorti » avant (`released` et `unreleased` dans le code). « Sortie » seul ne désigne jamais un Portage, et la Date de sortie n'est pas la date d'une release d'indexeur.
+_Avoid_: Date de diffusion, air date, date de parution
+
 **Recomp**:
 Une version PC native d'un Jeu console, obtenue par recompilation et qui exige le Contenu d'origine pour fonctionner.
 _Avoid_: Port PC, décompilation
