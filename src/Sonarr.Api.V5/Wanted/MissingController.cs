@@ -40,11 +40,11 @@ public class MissingController : EpisodeControllerWithSignalR
         var pagingSpec = pagingResource.MapToPagingSpec<EpisodeResource, Content>(
             new HashSet<string>(StringComparer.OrdinalIgnoreCase)
             {
-                "episodes.airDateUtc",
-                "episodes.lastSearchTime",
-                "series.sortTitle"
+                "contents.releaseDate",
+                "contents.lastSearchTime",
+                "games.sortTitle"
             },
-            "episodes.airDateUtc",
+            "contents.releaseDate",
             SortDirection.Ascending);
 
         if (monitored)

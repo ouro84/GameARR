@@ -25,7 +25,7 @@ const { useOptions, useOption, setOptions, setOption, setSort } =
           isModifiable: 'onlyPosition',
         },
         {
-          name: 'series.sortTitle',
+          name: 'games.sortTitle',
           label: () => translate('SeriesSingular'),
           isSortable: true,
           isVisible: true,

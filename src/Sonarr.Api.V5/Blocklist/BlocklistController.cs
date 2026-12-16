@@ -35,7 +35,7 @@ public class BlocklistController : Controller
                 "date",
                 "indexer",
                 "quality",
-                "series.sortTitle",
+                "games.sortTitle",
                 "sourceTitle"
             },
             "date",

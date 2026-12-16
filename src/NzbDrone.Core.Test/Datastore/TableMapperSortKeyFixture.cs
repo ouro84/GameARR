@@ -15,11 +15,11 @@ namespace NzbDrone.Core.Test.Datastore
             RuntimeHelpers.RunClassConstructor(typeof(DbFactory).TypeHandle);
         }
 
-        [TestCase("episodes.airDateUtc", "Contents", "ReleaseDate")]
-        [TestCase("episodes.lastSearchTime", "Contents", "LastSearchTime")]
-        [TestCase("series.sortTitle", "Games", "SortTitle")]
-        [TestCase("Episodes.AirDateUtc", "Contents", "ReleaseDate")]
-        [TestCase("SERIES.SORTTITLE", "Games", "SortTitle")]
+        [TestCase("contents.releaseDate", "Contents", "ReleaseDate")]
+        [TestCase("contents.lastSearchTime", "Contents", "LastSearchTime")]
+        [TestCase("games.sortTitle", "Games", "SortTitle")]
+        [TestCase("Contents.ReleaseDate", "Contents", "ReleaseDate")]
+        [TestCase("GAMES.SORTTITLE", "Games", "SortTitle")]
         public void should_map_api_sort_key_to_renamed_table_and_column(string sortKey, string table, string column)
         {
             var result = TableMapping.Mapper.GetSortKey(sortKey);
