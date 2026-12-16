@@ -10,14 +10,16 @@ La colonne « Nature » est une proposition. Certains modules ne se renomment pa
 
 | Lot | Dossiers | Lignes (code + tests) | Nature |
 |---|---|---|---|
-| B1 Modèle | `Core/Tv`, `Core.Test/TvTests`, et le reste de `Core/Datastore` et `Core.Test/Datastore` laissé par B2 | 1 231 + 1 301 | Restructurer : Series/Season/Episode → Game/Port/Content, profil et dossier racine portés par le Port. Modifier la migration initiale en place : tables et colonnes aux noms du glossaire |
+| B1 Modèle | `Core/Tv`, `Core.Test/TvTests`, et le reste de `Core/Datastore` et `Core.Test/Datastore` laissé par B2 | 1 231 + 1 301 | Renommer : Series/Season/Episode → Game/Port/Content, un Portage identifié par sa Plateforme (`PlatformId`, ADR 0005). Modifier la migration initiale en place : tables et colonnes aux noms du glossaire |
 | B2 Base de données | `Core/Datastore` (233 migrations), `Core.Test/Datastore` | 588 + 451 | Remplacer les 233 migrations par une migration initiale unique (ADR 0004). Tables et colonnes gardent les noms du modèle jusqu'à B1 |
-| B3 Métadonnées | `Core/MetadataSource` (SkyHook/TVDB) | 150 + 72 | Réécrire : fournisseur IGDB (ADR 0003) |
+| B2b PostgreSQL | `Core/Datastore`, branches par moteur | — | Supprimer : SQLite seul (#57), après B1 |
+| B3 Métadonnées | `Core/MetadataSource` (SkyHook/TVDB) | 150 + 72 | Réécrire : fournisseur IGDB (ADR 0003) ; créer `Platform` et sa table (ADR 0005) |
 | B4 Parser | `Core/Parser` | 866 + 2 300 | Réécrire : noms de releases de jeux (plateforme, région, format) |
 | B5 Scene/XEM | `Core/DataAugmentation` (Scene, Xem, DailySeries) | 170 + 165 | Supprimer : propre à la TV |
+| B5b Numérotation TV | `SeriesTypes`, numérotation absolue, date quotidienne, `SeasonType`, épisodes spéciaux (transverse) | — | Supprimer (#55), après B1 et avant B4, B6, B7, B10 |
 | B6 Fichiers | `Core/MediaFiles` | 1 441 + 1 915 | Renommer et adapter (fichiers multiples PC) |
-| B7 Nommage | `Core/Organizer` | 434 + 1 161 | Réécrire les tokens : convention ES-DE (ADR 0002) |
-| B8 Décision | `Core/DecisionEngine`, `Core/CustomFormats`, `Core/Profiles` | 525 + 1 572 | Adapter : Profil de préférences |
+| B7 Nommage | `Core/Organizer` | 434 + 1 161 | Réécrire les tokens : convention ES-DE (ADR 0002) ; dossier racine porté par la Plateforme (ADR 0005) |
+| B8 Décision | `Core/DecisionEngine`, `Core/CustomFormats`, `Core/Profiles` | 525 + 1 572 | Adapter : Profil de préférences, porté par la Plateforme (ADR 0005) |
 | B9 Téléchargement | `Core/Download`, `Core/Queue` | 720 + 1 151 | Renommer |
 | B10 Recherche | `Core/IndexerSearch`, `Core/Indexers` | 681 + 587 | Adapter : catégories Newznab jeux (1000 Console, 4000 PC) au lieu de 5000 TV |
 | B11 Listes d'import | `Core/ImportLists` | 253 + 234 | Trier : supprimer AniList, MyAnimeList, Simkl, Trakt, Tmdb, Plex, Sonarr et Rss (watchlist Plex seule) ; garder le socle et Custom |
