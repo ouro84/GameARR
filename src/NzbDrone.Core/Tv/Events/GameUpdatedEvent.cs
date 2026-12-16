@@ -6,9 +6,9 @@ namespace NzbDrone.Core.Tv.Events
     {
         public Game Game { get; private set; }
 
-        public GameUpdatedEvent(Game series)
+        public GameUpdatedEvent(Game game)
         {
-            Game = series;
+            Game = game;
         }
     }
 }

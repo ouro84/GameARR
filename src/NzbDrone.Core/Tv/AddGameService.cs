@@ -16,79 +16,79 @@ namespace NzbDrone.Core.Tv
 {
     public interface IAddGameService
     {
-        Game AddGame(Game newSeries);
-        List<Game> AddGames(List<Game> newSeries, bool ignoreErrors = false);
+        Game AddGame(Game newGame);
+        List<Game> AddGames(List<Game> newGames, bool ignoreErrors = false);
     }
 
     public class AddGameService : IAddGameService
     {
-        private readonly IGameService _seriesService;
+        private readonly IGameService _gameService;
         private readonly IProvideSeriesInfo _seriesInfo;
         private readonly IBuildFileNames _fileNameBuilder;
-        private readonly IAddGameValidator _addSeriesValidator;
+        private readonly IAddGameValidator _addGameValidator;
         private readonly Logger _logger;
 
-        public AddGameService(IGameService seriesService,
+        public AddGameService(IGameService gameService,
                                 IProvideSeriesInfo seriesInfo,
                                 IBuildFileNames fileNameBuilder,
-                                IAddGameValidator addSeriesValidator,
+                                IAddGameValidator addGameValidator,
                                 Logger logger)
         {
-            _seriesService = seriesService;
+            _gameService = gameService;
             _seriesInfo = seriesInfo;
             _fileNameBuilder = fileNameBuilder;
-            _addSeriesValidator = addSeriesValidator;
+            _addGameValidator = addGameValidator;
             _logger = logger;
         }
 
-        public Game AddGame(Game newSeries)
+        public Game AddGame(Game newGame)
         {
-            Ensure.That(newSeries, () => newSeries).IsNotNull();
+            Ensure.That(newGame, () => newGame).IsNotNull();
 
-            newSeries = AddSkyhookData(newSeries);
-            newSeries = SetPropertiesAndValidate(newSeries);
+            newGame = AddSkyhookData(newGame);
+            newGame = SetPropertiesAndValidate(newGame);
 
-            _logger.Info("Adding Series {0} Path: [{1}]", newSeries, newSeries.Path);
-            _seriesService.AddGame(newSeries);
+            _logger.Info("Adding Game {0} Path: [{1}]", newGame, newGame.Path);
+            _gameService.AddGame(newGame);
 
-            return newSeries;
+            return newGame;
         }
 
-        public List<Game> AddGames(List<Game> newSeries, bool ignoreErrors = false)
+        public List<Game> AddGames(List<Game> newGames, bool ignoreErrors = false)
         {
             var added = DateTime.UtcNow;
-            var seriesToAdd = new List<Game>();
-            var existingSeriesTvdbIds = _seriesService.AllSeriesTvdbIds();
+            var gamesToAdd = new List<Game>();
+            var existingSeriesTvdbIds = _gameService.AllSeriesTvdbIds();
 
-            foreach (var s in newSeries)
+            foreach (var s in newGames)
             {
                 if (s.Path.IsNullOrWhiteSpace())
                 {
-                    _logger.Info("Adding Series {0} Root Folder Path: [{1}]", s, s.RootFolderPath);
+                    _logger.Info("Adding Game {0} Root Folder Path: [{1}]", s, s.RootFolderPath);
                 }
                 else
                 {
-                    _logger.Info("Adding Series {0} Path: [{1}]", s, s.Path);
+                    _logger.Info("Adding Game {0} Path: [{1}]", s, s.Path);
                 }
 
                 try
                 {
-                    var series = AddSkyhookData(s);
-                    series = SetPropertiesAndValidate(series);
-                    series.Added = added;
-                    if (existingSeriesTvdbIds.ContainsValue(series.TvdbId))
+                    var game = AddSkyhookData(s);
+                    game = SetPropertiesAndValidate(game);
+                    game.Added = added;
+                    if (existingSeriesTvdbIds.ContainsValue(game.TvdbId))
                     {
                         _logger.Debug("TVDB ID {0} was not added due to validation failure: Series {1} already exists in database", s.TvdbId, s);
                         continue;
                     }
 
-                    if (seriesToAdd.Any(f => f.TvdbId == series.TvdbId))
+                    if (gamesToAdd.Any(f => f.TvdbId == game.TvdbId))
                     {
                         _logger.Trace("TVDB ID {0} was already added from another import list, not adding series {1} again", s.TvdbId, s);
                         continue;
                     }
 
-                    seriesToAdd.Add(series);
+                    gamesToAdd.Add(game);
                 }
                 catch (ValidationException ex)
                 {
@@ -101,62 +101,62 @@ namespace NzbDrone.Core.Tv
                 }
             }
 
-            return _seriesService.AddGames(seriesToAdd);
+            return _gameService.AddGames(gamesToAdd);
         }
 
-        private Game AddSkyhookData(Game newSeries)
+        private Game AddSkyhookData(Game newGame)
         {
             Tuple<Game, List<Content>> tuple;
 
             try
             {
-                tuple = _seriesInfo.GetSeriesInfo(newSeries.TvdbId, newSeries.Language, newSeries.SeasonType);
+                tuple = _seriesInfo.GetSeriesInfo(newGame.TvdbId, newGame.Language, newGame.SeasonType);
             }
             catch (SeriesNotFoundException)
             {
-                _logger.Error("Series {0} with TVDB ID {1} was not found, it may have been removed from TheTVDB. Path: {2}", newSeries, newSeries.TvdbId, newSeries.Path);
+                _logger.Error("Series {0} with TVDB ID {1} was not found, it may have been removed from TheTVDB. Path: {2}", newGame, newGame.TvdbId, newGame.Path);
 
                 throw new ValidationException(new List<ValidationFailure>
                                               {
-                                                  new ValidationFailure("TvdbId", $"A series with this ID was not found. Path: {newSeries.Path}", newSeries.TvdbId)
+                                                  new ValidationFailure("TvdbId", $"A game with this ID was not found. Path: {newGame.Path}", newGame.TvdbId)
                                               });
             }
 
-            var series = tuple.Item1;
+            var game = tuple.Item1;
 
-            // If seasons were passed in on the new series use them, otherwise use the seasons from Skyhook
-            newSeries.Ports = newSeries.Ports != null && newSeries.Ports.Any() ? newSeries.Ports : series.Ports;
+            // If ports were passed in on the new game use them, otherwise use the ports from Skyhook
+            newGame.Ports = newGame.Ports != null && newGame.Ports.Any() ? newGame.Ports : game.Ports;
 
-            series.ApplyChanges(newSeries);
+            game.ApplyChanges(newGame);
 
-            return series;
+            return game;
         }
 
-        private Game SetPropertiesAndValidate(Game newSeries)
+        private Game SetPropertiesAndValidate(Game newGame)
         {
-            if (string.IsNullOrWhiteSpace(newSeries.Path))
+            if (string.IsNullOrWhiteSpace(newGame.Path))
             {
-                var folderName = _fileNameBuilder.GetSeriesFolder(newSeries);
-                newSeries.Path = Path.Combine(newSeries.RootFolderPath, folderName);
+                var folderName = _fileNameBuilder.GetSeriesFolder(newGame);
+                newGame.Path = Path.Combine(newGame.RootFolderPath, folderName);
             }
 
-            newSeries.CleanTitle = newSeries.Title.CleanSeriesTitle();
-            newSeries.SortTitle = GameTitleNormalizer.Normalize(newSeries.Title, newSeries.TvdbId);
-            newSeries.Added = DateTime.UtcNow;
+            newGame.CleanTitle = newGame.Title.CleanSeriesTitle();
+            newGame.SortTitle = GameTitleNormalizer.Normalize(newGame.Title, newGame.TvdbId);
+            newGame.Added = DateTime.UtcNow;
 
-            if (newSeries.AddOptions != null && newSeries.AddOptions.Monitor == MonitorTypes.None)
+            if (newGame.AddOptions != null && newGame.AddOptions.Monitor == MonitorTypes.None)
             {
-                newSeries.Monitored = false;
+                newGame.Monitored = false;
             }
 
-            var validationResult = _addSeriesValidator.Validate(newSeries);
+            var validationResult = _addGameValidator.Validate(newGame);
 
             if (!validationResult.IsValid)
             {
                 throw new ValidationException(validationResult.Errors);
             }
 
-            return newSeries;
+            return newGame;
         }
     }
 }

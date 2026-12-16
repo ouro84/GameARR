@@ -292,10 +292,10 @@ public class StatisticsRepository : IStatisticsRepository
     private SqlBuilder SeriesBuilder(SeriesFilter seriesFilter)
     {
         var parameters = new DynamicParameters();
-        parameters.Add("continuing", (int)SeriesStatusType.Continuing, null);
-        parameters.Add("ended", (int)SeriesStatusType.Ended, null);
-        parameters.Add("upcoming", (int)SeriesStatusType.Upcoming, null);
-        parameters.Add("deleted", (int)SeriesStatusType.Deleted, null);
+        parameters.Add("continuing", (int)GameStatusType.Continuing, null);
+        parameters.Add("ended", (int)GameStatusType.Ended, null);
+        parameters.Add("upcoming", (int)GameStatusType.Upcoming, null);
+        parameters.Add("deleted", (int)GameStatusType.Deleted, null);
         parameters.Add("standard", (int)SeriesTypes.Standard, null);
         parameters.Add("daily", (int)SeriesTypes.Daily, null);
         parameters.Add("anime", (int)SeriesTypes.Anime, null);

@@ -57,8 +57,8 @@ export interface Ratings {
 
 export interface SeriesAddOptions {
   monitor: SeriesMonitor;
-  searchForMissingEpisodes: boolean;
-  searchForCutoffUnmetEpisodes: boolean;
+  searchForMissingContents: boolean;
+  searchForCutoffUnmetContents: boolean;
 }
 
 export interface Translation {

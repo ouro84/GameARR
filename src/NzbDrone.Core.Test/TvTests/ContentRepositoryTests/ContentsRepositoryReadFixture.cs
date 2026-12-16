@@ -13,20 +13,20 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
     [TestFixture]
     public class ContentsRepositoryReadFixture : DbTest<ContentRepository, Content>
     {
-        private Game _series;
+        private Game _game;
 
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Game>.CreateNew()
+            _game = Builder<Game>.CreateNew()
                                         .With(s => s.Runtime = 30)
                                         .BuildNew();
 
-            Db.Insert(_series);
+            Db.Insert(_game);
         }
 
         [Test]
-        public void should_get_episodes_by_file()
+        public void should_get_contents_by_file()
         {
             var episodeFile = Builder<EpisodeFile>.CreateNew()
                 .With(h => h.Quality = new QualityModel())
@@ -35,16 +35,16 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
 
             Db.Insert(episodeFile);
 
-            var episode = Builder<Content>.CreateListOfSize(2)
+            var content = Builder<Content>.CreateListOfSize(2)
                                         .All()
-                                        .With(e => e.GameId = _series.Id)
+                                        .With(e => e.GameId = _game.Id)
                                         .With(e => e.EpisodeFileId = episodeFile.Id)
                                         .BuildListOfNew();
 
-            Db.InsertMany(episode);
+            Db.InsertMany(content);
 
-            var episodes = Subject.GetContentByFileId(episodeFile.Id);
-            episodes.Should().HaveCount(2);
+            var contents = Subject.GetContentByFileId(episodeFile.Id);
+            contents.Should().HaveCount(2);
         }
     }
 }

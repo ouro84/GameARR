@@ -7,9 +7,9 @@ namespace NzbDrone.Core.Tv.Events
     {
         public List<int> GameIds { get; private set; }
 
-        public GameImportedEvent(List<int> seriesIds)
+        public GameImportedEvent(List<int> gameIds)
         {
-            GameIds = seriesIds;
+            GameIds = gameIds;
         }
     }
 }

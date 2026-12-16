@@ -16,51 +16,51 @@ namespace NzbDrone.Core.Test.TvTests.ContentServiceTests
     [TestFixture]
     public class HandleEpisodeFileDeletedFixture : CoreTest<ContentService>
     {
-        private Game _series;
+        private Game _game;
         private EpisodeFile _episodeFile;
-        private List<Content> _episodes;
+        private List<Content> _contents;
 
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Game>
+            _game = Builder<Game>
                 .CreateNew()
                 .Build();
 
             _episodeFile = Builder<EpisodeFile>
                 .CreateNew()
-                .With(e => e.SeriesId = _series.Id)
+                .With(e => e.SeriesId = _game.Id)
                 .Build();
         }
 
         private void GivenSingleEpisodeFile()
         {
-            _episodes = Builder<Content>
+            _contents = Builder<Content>
                 .CreateListOfSize(1)
                 .All()
-                .With(e => e.GameId = _series.Id)
+                .With(e => e.GameId = _game.Id)
                 .With(e => e.Monitored = true)
                 .Build()
                 .ToList();
 
             Mocker.GetMock<IContentRepository>()
                   .Setup(s => s.GetContentByFileId(_episodeFile.Id))
-                  .Returns(_episodes);
+                  .Returns(_contents);
         }
 
         private void GivenMultiEpisodeFile()
         {
-            _episodes = Builder<Content>
+            _contents = Builder<Content>
                 .CreateListOfSize(2)
                 .All()
-                .With(e => e.GameId = _series.Id)
+                .With(e => e.GameId = _game.Id)
                 .With(e => e.Monitored = true)
                 .Build()
                 .ToList();
 
             Mocker.GetMock<IContentRepository>()
                   .Setup(s => s.GetContentByFileId(_episodeFile.Id))
-                  .Returns(_episodes);
+                  .Returns(_contents);
         }
 
         [Test]
@@ -75,7 +75,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentServiceTests
         }
 
         [Test]
-        public void should_update_each_episode_for_file()
+        public void should_update_each_content_for_file()
         {
             GivenMultiEpisodeFile();
 
@@ -95,20 +95,20 @@ namespace NzbDrone.Core.Test.TvTests.ContentServiceTests
                   .Returns(true);
 
             Subject.Handle(new EpisodeFileDeletedEvent(_episodeFile, DeleteMediaFileReason.MissingFromDisk));
-            Subject.HandleAsync(new SeriesScannedEvent(_series));
+            Subject.HandleAsync(new SeriesScannedEvent(_game));
 
             Mocker.GetMock<IContentRepository>()
                 .Verify(v => v.SetMonitored(It.IsAny<IEnumerable<int>>(), false), Times.Once());
         }
 
         [Test]
-        public void should_leave_monitored_if_autoUnmonitor_is_true_and_missing_episode_is_replaced()
+        public void should_leave_monitored_if_autoUnmonitor_is_true_and_missing_content_is_replaced()
         {
             GivenSingleEpisodeFile();
 
             var newEpisodeFile = _episodeFile.JsonClone();
             newEpisodeFile.Id = 123;
-            newEpisodeFile.Episodes = new LazyLoaded<List<Content>>(_episodes);
+            newEpisodeFile.Episodes = new LazyLoaded<List<Content>>(_contents);
 
             Mocker.GetMock<IConfigService>()
                 .SetupGet(s => s.AutoUnmonitorPreviouslyDownloadedEpisodes)
@@ -116,7 +116,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentServiceTests
 
             Subject.Handle(new EpisodeFileDeletedEvent(_episodeFile, DeleteMediaFileReason.MissingFromDisk));
             Subject.Handle(new EpisodeFileAddedEvent(newEpisodeFile));
-            Subject.HandleAsync(new SeriesScannedEvent(_series));
+            Subject.HandleAsync(new SeriesScannedEvent(_game));
 
             Mocker.GetMock<IContentRepository>()
                 .Verify(v => v.SetMonitored(It.IsAny<IEnumerable<int>>(), false), Times.Never());

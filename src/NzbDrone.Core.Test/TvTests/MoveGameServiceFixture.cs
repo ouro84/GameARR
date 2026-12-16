@@ -16,31 +16,31 @@ namespace NzbDrone.Core.Test.TvTests
     [TestFixture]
     public class MoveGameServiceFixture : CoreTest<MoveGameService>
     {
-        private Game _series;
-        private MoveSeriesCommand _command;
-        private BulkMoveSeriesCommand _bulkCommand;
+        private Game _game;
+        private MoveGameCommand _command;
+        private BulkMoveGameCommand _bulkCommand;
 
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Game>
+            _game = Builder<Game>
                 .CreateNew()
                 .Build();
 
-            _command = new MoveSeriesCommand
+            _command = new MoveGameCommand
                        {
-                           SeriesId = 1,
+                           GameId = 1,
                            SourcePath = @"C:\Test\TV\Series".AsOsAgnostic(),
                            DestinationPath = @"C:\Test\TV2\Series".AsOsAgnostic()
                        };
 
-            _bulkCommand = new BulkMoveSeriesCommand
+            _bulkCommand = new BulkMoveGameCommand
                        {
-                           Series = new List<BulkMoveSeries>
+                           Games = new List<BulkMoveGame>
                                     {
-                                        new BulkMoveSeries
+                                        new BulkMoveGame
                                         {
-                                            SeriesId = 1,
+                                            GameId = 1,
                                             SourcePath = @"C:\Test\TV\Series".AsOsAgnostic()
                                         }
                                     },
@@ -49,7 +49,7 @@ namespace NzbDrone.Core.Test.TvTests
 
             Mocker.GetMock<IGameService>()
                   .Setup(s => s.GetGame(It.IsAny<int>()))
-                  .Returns(_series);
+                  .Returns(_game);
 
             Mocker.GetMock<IDiskProvider>()
                   .Setup(s => s.FolderExists(It.IsAny<string>()))
@@ -74,7 +74,7 @@ namespace NzbDrone.Core.Test.TvTests
         }
 
         [Test]
-        public void should_revert_series_path_on_error()
+        public void should_revert_game_path_on_error()
         {
             GivenFailedMove();
 
@@ -87,7 +87,7 @@ namespace NzbDrone.Core.Test.TvTests
         }
 
         [Test]
-        public void should_update_series_path_after_successful_move()
+        public void should_update_game_path_after_successful_move()
         {
             Subject.Execute(_command);
 
@@ -123,11 +123,11 @@ namespace NzbDrone.Core.Test.TvTests
             Subject.Execute(_bulkCommand);
 
             Mocker.GetMock<IDiskTransferService>()
-                  .Verify(v => v.TransferFolder(_bulkCommand.Series.First().SourcePath, expectedPath, TransferMode.Move), Times.Once());
+                  .Verify(v => v.TransferFolder(_bulkCommand.Games.First().SourcePath, expectedPath, TransferMode.Move), Times.Once());
         }
 
         [Test]
-        public void should_skip_series_folder_if_it_does_not_exist_and_update_path_when_destination_exists()
+        public void should_skip_game_folder_if_it_does_not_exist_and_update_path_when_destination_exists()
         {
             Mocker.GetMock<IDiskProvider>()
                   .Setup(s => s.FolderExists(_command.SourcePath))
@@ -183,7 +183,7 @@ namespace NzbDrone.Core.Test.TvTests
         [Test]
         public void should_clear_pending_path_after_successful_move()
         {
-            _series.PendingPath = _command.DestinationPath;
+            _game.PendingPath = _command.DestinationPath;
 
             Subject.Execute(_command);
 
@@ -195,7 +195,7 @@ namespace NzbDrone.Core.Test.TvTests
         public void should_clear_pending_path_after_failed_move()
         {
             GivenFailedMove();
-            _series.PendingPath = _command.DestinationPath;
+            _game.PendingPath = _command.DestinationPath;
 
             Subject.Execute(_command);
 
@@ -208,15 +208,15 @@ namespace NzbDrone.Core.Test.TvTests
         [Test]
         public void should_clear_pending_path_when_already_at_destination()
         {
-            _series.PendingPath = _command.DestinationPath;
+            _game.PendingPath = _command.DestinationPath;
 
             Mocker.GetMock<IDiskProvider>()
                   .Setup(s => s.FolderExists(It.IsAny<string>()))
                   .Returns(true);
 
-            Subject.Execute(new MoveSeriesCommand
+            Subject.Execute(new MoveGameCommand
             {
-                SeriesId = 1,
+                GameId = 1,
                 SourcePath = _command.SourcePath,
                 DestinationPath = _command.SourcePath
             });

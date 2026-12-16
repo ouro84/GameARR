@@ -76,7 +76,7 @@ function CutoffUnmetRow({
           return null;
         }
 
-        if (name === 'series.sortTitle') {
+        if (name === 'games.sortTitle') {
           return (
             <TableRowCell key={name}>
               <SeriesTitleLink
@@ -114,11 +114,11 @@ function CutoffUnmetRow({
           );
         }
 
-        if (name === 'episodes.airDateUtc') {
+        if (name === 'contents.releaseDate') {
           return <RelativeDateCell key={name} date={airDateUtc} />;
         }
 
-        if (name === 'episodes.lastSearchTime') {
+        if (name === 'contents.lastSearchTime') {
           return (
             <RelativeDateCell
               key={name}

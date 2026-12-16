@@ -12,23 +12,23 @@ using NzbDrone.Core.Tv.Events;
 
 namespace NzbDrone.Core.Tv
 {
-    public class MoveGameService : IExecute<MoveSeriesCommand>, IExecute<BulkMoveSeriesCommand>
+    public class MoveGameService : IExecute<MoveGameCommand>, IExecute<BulkMoveGameCommand>
     {
-        private readonly IGameService _seriesService;
+        private readonly IGameService _gameService;
         private readonly IBuildFileNames _filenameBuilder;
         private readonly IDiskProvider _diskProvider;
         private readonly IDiskTransferService _diskTransferService;
         private readonly IEventAggregator _eventAggregator;
         private readonly Logger _logger;
 
-        public MoveGameService(IGameService seriesService,
+        public MoveGameService(IGameService gameService,
                                  IBuildFileNames filenameBuilder,
                                  IDiskProvider diskProvider,
                                  IDiskTransferService diskTransferService,
                                  IEventAggregator eventAggregator,
                                  Logger logger)
         {
-            _seriesService = seriesService;
+            _gameService = gameService;
             _filenameBuilder = filenameBuilder;
             _diskProvider = diskProvider;
             _diskTransferService = diskTransferService;
@@ -36,12 +36,12 @@ namespace NzbDrone.Core.Tv
             _logger = logger;
         }
 
-        private void MoveSingleGame(Game series, string sourcePath, string destinationPath, int? index = null, int? total = null)
+        private void MoveSingleGame(Game game, string sourcePath, string destinationPath, int? index = null, int? total = null)
         {
             if (!sourcePath.IsPathValid(PathValidationType.CurrentOs))
             {
-                _logger.Warn("Folder '{0}' for '{1}' is invalid, unable to move series. Try moving files manually", sourcePath, series.Title);
-                UpdatePath(series.Id, destinationPath);
+                _logger.Warn("Folder '{0}' for '{1}' is invalid, unable to move game. Try moving files manually", sourcePath, game.Title);
+                UpdatePath(game.Id, destinationPath);
                 return;
             }
 
@@ -49,13 +49,13 @@ namespace NzbDrone.Core.Tv
             {
                 if (_diskProvider.FolderExists(destinationPath))
                 {
-                    _logger.Debug("Folder '{0}' for '{1}' does not exist, but '{2}' does, assuming the move already completed.", sourcePath, series.Title, destinationPath);
-                    UpdatePath(series.Id, destinationPath);
+                    _logger.Debug("Folder '{0}' for '{1}' does not exist, but '{2}' does, assuming the move already completed.", sourcePath, game.Title, destinationPath);
+                    UpdatePath(game.Id, destinationPath);
                 }
                 else
                 {
-                    _logger.Warn("Folder '{0}' for '{1}' does not exist and '{2}' was not found either, updating the series path anyway. Try moving files manually", sourcePath, series.Title, destinationPath);
-                    UpdatePath(series.Id, destinationPath);
+                    _logger.Warn("Folder '{0}' for '{1}' does not exist and '{2}' was not found either, updating the game path anyway. Try moving files manually", sourcePath, game.Title, destinationPath);
+                    UpdatePath(game.Id, destinationPath);
                 }
 
                 return;
@@ -63,17 +63,17 @@ namespace NzbDrone.Core.Tv
 
             if (index != null && total != null)
             {
-                _logger.ProgressInfo("Moving {0} from '{1}' to '{2}' ({3}/{4})", series.Title, sourcePath, destinationPath, index + 1, total);
+                _logger.ProgressInfo("Moving {0} from '{1}' to '{2}' ({3}/{4})", game.Title, sourcePath, destinationPath, index + 1, total);
             }
             else
             {
-                _logger.ProgressInfo("Moving {0} from '{1}' to '{2}'", series.Title, sourcePath, destinationPath);
+                _logger.ProgressInfo("Moving {0} from '{1}' to '{2}'", game.Title, sourcePath, destinationPath);
             }
 
             if (sourcePath.PathEquals(destinationPath))
             {
-                _logger.ProgressInfo("{0} is already in the specified location '{1}'.", series, destinationPath);
-                UpdatePath(series.Id, destinationPath);
+                _logger.ProgressInfo("{0} is already in the specified location '{1}'.", game, destinationPath);
+                UpdatePath(game.Id, destinationPath);
                 return;
             }
 
@@ -84,57 +84,57 @@ namespace NzbDrone.Core.Tv
                 _diskProvider.CreateFolder(new DirectoryInfo(destinationPath).Parent.FullName);
                 _diskTransferService.TransferFolder(sourcePath, destinationPath, TransferMode.Move);
 
-                _logger.ProgressInfo("{0} moved successfully to {1}", series.Title, destinationPath);
+                _logger.ProgressInfo("{0} moved successfully to {1}", game.Title, destinationPath);
 
-                UpdatePath(series.Id, destinationPath);
+                UpdatePath(game.Id, destinationPath);
 
-                _eventAggregator.PublishEvent(new GameMovedEvent(series, sourcePath, destinationPath));
+                _eventAggregator.PublishEvent(new GameMovedEvent(game, sourcePath, destinationPath));
             }
             catch (IOException ex)
             {
-                _logger.Error(ex, "Unable to move series from '{0}' to '{1}'. Try moving files manually", sourcePath, destinationPath);
+                _logger.Error(ex, "Unable to move game from '{0}' to '{1}'. Try moving files manually", sourcePath, destinationPath);
 
-                UpdatePath(series.Id, sourcePath);
+                UpdatePath(game.Id, sourcePath);
             }
             catch (Exception)
             {
-                UpdatePath(series.Id, sourcePath);
+                UpdatePath(game.Id, sourcePath);
                 throw;
             }
         }
 
-        private void UpdatePath(int seriesId, string path)
+        private void UpdatePath(int gameId, string path)
         {
-            var series = _seriesService.GetGame(seriesId);
+            var game = _gameService.GetGame(gameId);
 
-            series.Path = path;
-            series.PendingPath = null;
-            _seriesService.UpdateGame(series);
+            game.Path = path;
+            game.PendingPath = null;
+            _gameService.UpdateGame(game);
         }
 
-        public void Execute(MoveSeriesCommand message)
+        public void Execute(MoveGameCommand message)
         {
-            var series = _seriesService.GetGame(message.SeriesId);
-            MoveSingleGame(series, message.SourcePath, message.DestinationPath);
+            var game = _gameService.GetGame(message.GameId);
+            MoveSingleGame(game, message.SourcePath, message.DestinationPath);
         }
 
-        public void Execute(BulkMoveSeriesCommand message)
+        public void Execute(BulkMoveGameCommand message)
         {
-            var seriesToMove = message.Series;
+            var gamesToMove = message.Games;
             var destinationRootFolder = message.DestinationRootFolder;
 
-            _logger.ProgressInfo("Moving {0} series to '{1}'", seriesToMove.Count, destinationRootFolder);
+            _logger.ProgressInfo("Moving {0} games to '{1}'", gamesToMove.Count, destinationRootFolder);
 
-            for (var index = 0; index < seriesToMove.Count; index++)
+            for (var index = 0; index < gamesToMove.Count; index++)
             {
-                var s = seriesToMove[index];
-                var series = _seriesService.GetGame(s.SeriesId);
-                var destinationPath = Path.Combine(destinationRootFolder, _filenameBuilder.GetSeriesFolder(series));
+                var s = gamesToMove[index];
+                var game = _gameService.GetGame(s.GameId);
+                var destinationPath = Path.Combine(destinationRootFolder, _filenameBuilder.GetSeriesFolder(game));
 
-                MoveSingleGame(series, s.SourcePath, destinationPath, index, seriesToMove.Count);
+                MoveSingleGame(game, s.SourcePath, destinationPath, index, gamesToMove.Count);
             }
 
-            _logger.ProgressInfo("Finished moving {0} series to '{1}'", seriesToMove.Count, destinationRootFolder);
+            _logger.ProgressInfo("Finished moving {0} games to '{1}'", gamesToMove.Count, destinationRootFolder);
         }
     }
 }

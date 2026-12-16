@@ -33,7 +33,7 @@ namespace NzbDrone.Core.Tv
         public string Title { get; set; }
         public string CleanTitle { get; set; }
         public string SortTitle { get; set; }
-        public SeriesStatusType Status { get; set; }
+        public GameStatusType Status { get; set; }
         public string Overview { get; set; }
         public string AirTime { get; set; }
         public bool Monitored { get; set; }
@@ -68,32 +68,32 @@ namespace NzbDrone.Core.Tv
         public List<GameTranslation> Translations { get; set; }
         public List<Port> Ports { get; set; }
         public HashSet<int> Tags { get; set; }
-        public AddSeriesOptions AddOptions { get; set; }
+        public AddGameOptions AddOptions { get; set; }
 
         public override string ToString()
         {
             return string.Format("[{0}][{1}]", TvdbId, Title.NullSafe());
         }
 
-        public void ApplyChanges(Game otherSeries)
+        public void ApplyChanges(Game otherGame)
         {
-            TvdbId = otherSeries.TvdbId;
+            TvdbId = otherGame.TvdbId;
 
-            Ports = otherSeries.Ports;
-            Path = otherSeries.Path;
-            QualityProfileId = otherSeries.QualityProfileId;
+            Ports = otherGame.Ports;
+            Path = otherGame.Path;
+            QualityProfileId = otherGame.QualityProfileId;
 
-            SeasonFolder = otherSeries.SeasonFolder;
-            Monitored = otherSeries.Monitored;
-            MonitorNewItems = otherSeries.MonitorNewItems;
+            SeasonFolder = otherGame.SeasonFolder;
+            Monitored = otherGame.Monitored;
+            MonitorNewItems = otherGame.MonitorNewItems;
 
-            SeriesType = otherSeries.SeriesType;
-            RootFolderPath = otherSeries.RootFolderPath;
-            Tags = otherSeries.Tags;
-            AddOptions = otherSeries.AddOptions;
+            SeriesType = otherGame.SeriesType;
+            RootFolderPath = otherGame.RootFolderPath;
+            Tags = otherGame.Tags;
+            AddOptions = otherGame.AddOptions;
 
-            Language = otherSeries.Language;
-            SeasonType = otherSeries.SeasonType;
+            Language = otherGame.Language;
+            SeasonType = otherGame.SeasonType;
         }
     }
 }

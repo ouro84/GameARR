@@ -13,28 +13,28 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
         [SetUp]
         public void Setup()
         {
-            var series = Builder<Game>.CreateNew()
+            var game = Builder<Game>.CreateNew()
                                         .With(s => s.Id = 0)
                                         .With(s => s.Runtime = 30)
                                         .With(s => s.Monitored = true)
                                         .Build();
 
-            series.Id = Db.Insert(series).Id;
+            game.Id = Db.Insert(game).Id;
 
-            var episode = Builder<Content>.CreateNew()
+            var content = Builder<Content>.CreateNew()
                                           .With(e => e.Id = 0)
-                                          .With(e => e.GameId = series.Id)
+                                          .With(e => e.GameId = game.Id)
                                           .With(e => e.Monitored = true)
                                           .Build();
 
-            Db.Insert(episode);
+            Db.Insert(content);
         }
 
         [Test]
-        public void should_get_episodes()
+        public void should_get_contents()
         {
-            var episodes = Subject.ContentsBetweenDates(DateTime.Today.AddDays(-1), DateTime.Today.AddDays(3), false, true);
-            episodes.Should().HaveCount(1);
+            var contents = Subject.ContentsBetweenDates(DateTime.Today.AddDays(-1), DateTime.Today.AddDays(3), false, true);
+            contents.Should().HaveCount(1);
         }
     }
 }

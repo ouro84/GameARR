@@ -143,14 +143,14 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
     const allSeriesRefreshing =
       isSeriesRefreshingCommandExecuting &&
       seriesRefreshingCommand &&
-      (!('seriesIds' in seriesRefreshingCommand.body) ||
-        seriesRefreshingCommand.body.seriesIds.length === 0);
+      (!('gameIds' in seriesRefreshingCommand.body) ||
+        seriesRefreshingCommand.body.gameIds.length === 0);
 
     const isSeriesRefreshing =
       isSeriesRefreshingCommandExecuting &&
       seriesRefreshingCommand &&
-      'seriesIds' in seriesRefreshingCommand.body &&
-      seriesRefreshingCommand.body.seriesIds.includes(seriesId);
+      'gameIds' in seriesRefreshingCommand.body &&
+      seriesRefreshingCommand.body.gameIds.includes(seriesId);
 
     const isSearchingExecuting = isCommandExecuting(
       findCommand(commands, {
@@ -337,7 +337,7 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
   const handleRefreshPress = useCallback(() => {
     executeCommand({
       name: CommandNames.RefreshSeries,
-      seriesId,
+      gameId: seriesId,
     });
   }, [seriesId, executeCommand]);
 

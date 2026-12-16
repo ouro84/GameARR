@@ -63,7 +63,7 @@ function SeriesIndexRow(props: SeriesIndexRowProps) {
   const onRefreshPress = useCallback(() => {
     executeCommand({
       name: CommandNames.RefreshSeries,
-      seriesIds: [seriesId],
+      gameIds: [seriesId],
     });
   }, [seriesId, executeCommand]);
 

@@ -16,27 +16,27 @@ namespace NzbDrone.Core.Tv
     {
         Content GetContent(int id);
         List<Content> GetContents(IEnumerable<int> ids);
-        Content FindContent(int seriesId, int seasonNumber, int episodeNumber);
-        Content FindContent(int seriesId, int absoluteEpisodeNumber);
-        Content FindContentByTitle(int seriesId, int seasonNumber, string releaseTitle);
-        Content FindContent(int seriesId, string date, int? part);
-        List<Content> GetContentByGame(int seriesId);
-        List<Content> GetContentsByGames(List<int> seriesIds);
-        List<Content> GetContentsByPort(int seriesId, int seasonNumber);
-        List<Content> ContentsWithFiles(int seriesId);
-        PagingSpec<Content> ContentsWithoutFiles(PagingSpec<Content> pagingSpec, bool includeSpecials, HashSet<int> seriesTags = null);
+        Content FindContent(int gameId, int platformId, int contentNumber);
+        Content FindContent(int gameId, int absoluteEpisodeNumber);
+        Content FindContentByTitle(int gameId, int platformId, string releaseTitle);
+        Content FindContent(int gameId, string date, int? part);
+        List<Content> GetContentByGame(int gameId);
+        List<Content> GetContentsByGames(List<int> gameIds);
+        List<Content> GetContentsByPort(int gameId, int platformId);
+        List<Content> ContentsWithFiles(int gameId);
+        PagingSpec<Content> ContentsWithoutFiles(PagingSpec<Content> pagingSpec, bool includeSpecials, HashSet<int> gameTags = null);
         List<Content> GetContentsByFileId(int episodeFileId);
-        void UpdateContent(Content episode);
-        void SetContentMonitored(int episodeId, bool monitored);
+        void UpdateContent(Content content);
+        void SetContentMonitored(int contentId, bool monitored);
         void SetMonitored(IEnumerable<int> ids, bool monitored);
-        void UpdateContents(List<Content> episodes);
-        void UpdateLastSearchTime(List<Content> episodes);
+        void UpdateContents(List<Content> contents);
+        void UpdateLastSearchTime(List<Content> contents);
         List<Content> ContentsBetweenDates(DateTime start, DateTime end, bool includeUnmonitored, bool includeSpecials);
-        void InsertMany(List<Content> episodes);
-        void UpdateMany(List<Content> episodes);
-        void DeleteMany(List<Content> episodes);
-        void SetContentMonitoredByPort(int seriesId, int seasonNumber, bool monitored);
-        List<int> SetContentMonitoredByGame(int seriesId, MonitorTypes monitor, int firstSeason, int lastSeason);
+        void InsertMany(List<Content> contents);
+        void UpdateMany(List<Content> contents);
+        void DeleteMany(List<Content> contents);
+        void SetContentMonitoredByPort(int gameId, int platformId, bool monitored);
+        List<int> SetContentMonitoredByGame(int gameId, MonitorTypes monitor, int firstSeason, int lastSeason);
     }
 
     public class ContentService : IContentService,
@@ -45,15 +45,15 @@ namespace NzbDrone.Core.Tv
                                   IHandleAsync<GameDeletedEvent>,
                                   IHandleAsync<SeriesScannedEvent>
     {
-        private readonly IContentRepository _episodeRepository;
+        private readonly IContentRepository _contentRepository;
         private readonly IConfigService _configService;
         private readonly ICached<HashSet<int>> _cache;
         private readonly IEventAggregator _eventAggregator;
         private readonly Logger _logger;
 
-        public ContentService(IContentRepository episodeRepository, IConfigService configService, ICacheManager cacheManager, IEventAggregator eventAggregator, Logger logger)
+        public ContentService(IContentRepository contentRepository, IConfigService configService, ICacheManager cacheManager, IEventAggregator eventAggregator, Logger logger)
         {
-            _episodeRepository = episodeRepository;
+            _contentRepository = contentRepository;
             _configService = configService;
             _eventAggregator = eventAggregator;
             _cache = cacheManager.GetCache<HashSet<int>>(GetType());
@@ -62,195 +62,195 @@ namespace NzbDrone.Core.Tv
 
         public Content GetContent(int id)
         {
-            return _episodeRepository.Get(id);
+            return _contentRepository.Get(id);
         }
 
         public List<Content> GetContents(IEnumerable<int> ids)
         {
-            return _episodeRepository.Get(ids).ToList();
+            return _contentRepository.Get(ids).ToList();
         }
 
-        public Content FindContent(int seriesId, int seasonNumber, int episodeNumber)
+        public Content FindContent(int gameId, int platformId, int contentNumber)
         {
-            return _episodeRepository.Find(seriesId, seasonNumber, episodeNumber);
+            return _contentRepository.Find(gameId, platformId, contentNumber);
         }
 
-        public Content FindContent(int seriesId, int absoluteEpisodeNumber)
+        public Content FindContent(int gameId, int absoluteEpisodeNumber)
         {
-            return _episodeRepository.Find(seriesId, absoluteEpisodeNumber);
+            return _contentRepository.Find(gameId, absoluteEpisodeNumber);
         }
 
-        public Content FindContent(int seriesId, string date, int? part)
+        public Content FindContent(int gameId, string date, int? part)
         {
-            return FindOneByAirDate(seriesId, date, part);
+            return FindOneByAirDate(gameId, date, part);
         }
 
-        public List<Content> GetContentByGame(int seriesId)
+        public List<Content> GetContentByGame(int gameId)
         {
-            return _episodeRepository.GetContents(seriesId).ToList();
+            return _contentRepository.GetContents(gameId).ToList();
         }
 
-        public List<Content> GetContentsByGames(List<int> seriesIds)
+        public List<Content> GetContentsByGames(List<int> gameIds)
         {
-            return _episodeRepository.GetContentsByGameIds(seriesIds).ToList();
+            return _contentRepository.GetContentsByGameIds(gameIds).ToList();
         }
 
-        public List<Content> GetContentsByPort(int seriesId, int seasonNumber)
+        public List<Content> GetContentsByPort(int gameId, int platformId)
         {
-            return _episodeRepository.GetContents(seriesId, seasonNumber);
+            return _contentRepository.GetContents(gameId, platformId);
         }
 
-        public Content FindContentByTitle(int seriesId, int seasonNumber, string releaseTitle)
+        public Content FindContentByTitle(int gameId, int platformId, string releaseTitle)
         {
             // TODO: can replace this search mechanism with something smarter/faster/better
             var normalizedReleaseTitle = Parser.Parser.NormalizeEpisodeTitle(releaseTitle);
             var cleanNormalizedReleaseTitle = Parser.Parser.CleanSeriesTitle(normalizedReleaseTitle);
-            var episodes = _episodeRepository.GetContents(seriesId, seasonNumber);
+            var contents = _contentRepository.GetContents(gameId, platformId);
 
-            var possibleMatches = episodes.SelectMany(
-                episode => new[]
+            var possibleMatches = contents.SelectMany(
+                content => new[]
                 {
                     new
                     {
-                        Position = normalizedReleaseTitle.IndexOf(Parser.Parser.NormalizeEpisodeTitle(episode.Title), StringComparison.CurrentCultureIgnoreCase),
-                        Length = Parser.Parser.NormalizeEpisodeTitle(episode.Title).Length,
-                        Episode = episode
+                        Position = normalizedReleaseTitle.IndexOf(Parser.Parser.NormalizeEpisodeTitle(content.Title), StringComparison.CurrentCultureIgnoreCase),
+                        Length = Parser.Parser.NormalizeEpisodeTitle(content.Title).Length,
+                        Content = content
                     },
                     new
                     {
-                        Position = cleanNormalizedReleaseTitle.IndexOf(Parser.Parser.CleanSeriesTitle(Parser.Parser.NormalizeEpisodeTitle(episode.Title)), StringComparison.CurrentCultureIgnoreCase),
-                        Length = Parser.Parser.NormalizeEpisodeTitle(episode.Title).Length,
-                        Episode = episode
+                        Position = cleanNormalizedReleaseTitle.IndexOf(Parser.Parser.CleanSeriesTitle(Parser.Parser.NormalizeEpisodeTitle(content.Title)), StringComparison.CurrentCultureIgnoreCase),
+                        Length = Parser.Parser.NormalizeEpisodeTitle(content.Title).Length,
+                        Content = content
                     }
                 });
 
             var matches = possibleMatches
-                                .Where(e => e.Episode.Title.Length > 0 && e.Position >= 0)
+                                .Where(e => e.Content.Title.Length > 0 && e.Position >= 0)
                                 .OrderBy(e => e.Position)
                                 .ThenByDescending(e => e.Length)
                                 .ToList();
 
             if (matches.Any())
             {
-                return matches.First().Episode;
+                return matches.First().Content;
             }
 
             return null;
         }
 
-        public List<Content> ContentsWithFiles(int seriesId)
+        public List<Content> ContentsWithFiles(int gameId)
         {
-            return _episodeRepository.ContentsWithFiles(seriesId);
+            return _contentRepository.ContentsWithFiles(gameId);
         }
 
-        public PagingSpec<Content> ContentsWithoutFiles(PagingSpec<Content> pagingSpec, bool includeSpecials, HashSet<int> seriesTags = null)
+        public PagingSpec<Content> ContentsWithoutFiles(PagingSpec<Content> pagingSpec, bool includeSpecials, HashSet<int> gameTags = null)
         {
-            return _episodeRepository.ContentsWithoutFiles(pagingSpec, includeSpecials, seriesTags);
+            return _contentRepository.ContentsWithoutFiles(pagingSpec, includeSpecials, gameTags);
         }
 
         public List<Content> GetContentsByFileId(int episodeFileId)
         {
-            return _episodeRepository.GetContentByFileId(episodeFileId);
+            return _contentRepository.GetContentByFileId(episodeFileId);
         }
 
-        public void UpdateContent(Content episode)
+        public void UpdateContent(Content content)
         {
-            _episodeRepository.Update(episode);
+            _contentRepository.Update(content);
         }
 
-        public void SetContentMonitored(int episodeId, bool monitored)
+        public void SetContentMonitored(int contentId, bool monitored)
         {
-            var episode = _episodeRepository.Get(episodeId);
-            _episodeRepository.SetMonitoredFlat(episode, monitored);
+            var content = _contentRepository.Get(contentId);
+            _contentRepository.SetMonitoredFlat(content, monitored);
 
-            _logger.Debug("Monitored flag for Episode:{0} was set to {1}", episodeId, monitored);
+            _logger.Debug("Monitored flag for Content:{0} was set to {1}", contentId, monitored);
 
-            _eventAggregator.PublishEvent(new GameContentsMonitoredChangedEvent([episode.GameId]));
+            _eventAggregator.PublishEvent(new GameContentsMonitoredChangedEvent([content.GameId]));
         }
 
         public void SetMonitored(IEnumerable<int> ids, bool monitored)
         {
-            var episodeIds = ids.ToList();
+            var contentIds = ids.ToList();
 
-            _episodeRepository.SetMonitored(episodeIds, monitored);
+            _contentRepository.SetMonitored(contentIds, monitored);
 
-            var seriesIds = _episodeRepository.Get(episodeIds).Select(e => e.GameId).Distinct().ToList();
+            var gameIds = _contentRepository.Get(contentIds).Select(e => e.GameId).Distinct().ToList();
 
-            _eventAggregator.PublishEvent(new GameContentsMonitoredChangedEvent(seriesIds));
+            _eventAggregator.PublishEvent(new GameContentsMonitoredChangedEvent(gameIds));
         }
 
-        public void SetContentMonitoredByPort(int seriesId, int seasonNumber, bool monitored)
+        public void SetContentMonitoredByPort(int gameId, int platformId, bool monitored)
         {
-            _episodeRepository.SetMonitoredByPort(seriesId, seasonNumber, monitored);
+            _contentRepository.SetMonitoredByPort(gameId, platformId, monitored);
         }
 
-        public List<int> SetContentMonitoredByGame(int seriesId, MonitorTypes monitor, int firstSeason, int lastSeason)
+        public List<int> SetContentMonitoredByGame(int gameId, MonitorTypes monitor, int firstSeason, int lastSeason)
         {
-            return _episodeRepository.SetMonitored(seriesId, monitor, firstSeason, lastSeason);
+            return _contentRepository.SetMonitored(gameId, monitor, firstSeason, lastSeason);
         }
 
-        public void UpdateContents(List<Content> episodes)
+        public void UpdateContents(List<Content> contents)
         {
-            _episodeRepository.UpdateMany(episodes);
+            _contentRepository.UpdateMany(contents);
         }
 
-        public void UpdateLastSearchTime(List<Content> episodes)
+        public void UpdateLastSearchTime(List<Content> contents)
         {
-            _episodeRepository.SetFields(episodes, e => e.LastSearchTime);
+            _contentRepository.SetFields(contents, e => e.LastSearchTime);
         }
 
         public List<Content> ContentsBetweenDates(DateTime start, DateTime end, bool includeUnmonitored, bool includeSpecials)
         {
-            var episodes = _episodeRepository.ContentsBetweenDates(start.ToUniversalTime(), end.ToUniversalTime(), includeUnmonitored, includeSpecials);
+            var contents = _contentRepository.ContentsBetweenDates(start.ToUniversalTime(), end.ToUniversalTime(), includeUnmonitored, includeSpecials);
 
-            return episodes;
+            return contents;
         }
 
-        public void InsertMany(List<Content> episodes)
+        public void InsertMany(List<Content> contents)
         {
-            _episodeRepository.InsertMany(episodes);
+            _contentRepository.InsertMany(contents);
         }
 
-        public void UpdateMany(List<Content> episodes)
+        public void UpdateMany(List<Content> contents)
         {
-            _episodeRepository.UpdateMany(episodes);
+            _contentRepository.UpdateMany(contents);
         }
 
-        public void DeleteMany(List<Content> episodes)
+        public void DeleteMany(List<Content> contents)
         {
-            _episodeRepository.DeleteMany(episodes);
+            _contentRepository.DeleteMany(contents);
         }
 
-        private Content FindOneByAirDate(int seriesId, string date, int? part)
+        private Content FindOneByAirDate(int gameId, string date, int? part)
         {
-            var episodes = _episodeRepository.Find(seriesId, date);
+            var contents = _contentRepository.Find(gameId, date);
 
-            if (!episodes.Any())
+            if (!contents.Any())
             {
                 return null;
             }
 
-            if (episodes.Count == 1)
+            if (contents.Count == 1)
             {
-                return episodes.First();
+                return contents.First();
             }
 
             _logger.Debug("Multiple episodes with the same air date were found, will exclude specials");
 
-            var regularEpisodes = episodes.Where(e => e.PlatformId > 0).ToList();
+            var regularContents = contents.Where(e => e.PlatformId > 0).ToList();
 
-            if (regularEpisodes.Count == 1 && !part.HasValue)
+            if (regularContents.Count == 1 && !part.HasValue)
             {
                 _logger.Debug("Left with one episode after excluding specials");
-                return regularEpisodes.First();
+                return regularContents.First();
             }
-            else if (part.HasValue && part.Value <= regularEpisodes.Count)
+            else if (part.HasValue && part.Value <= regularContents.Count)
             {
-                var sortedEpisodes = regularEpisodes.OrderBy(e => e.PlatformId)
+                var sortedContents = regularContents.OrderBy(e => e.PlatformId)
                                                                .ThenBy(e => e.ContentNumber)
                                                                 .ToList();
 
-                return sortedEpisodes[part.Value - 1];
+                return sortedContents[part.Value - 1];
             }
 
             throw new InvalidOperationException($"Multiple episodes with the same air date found. Date: {date}");
@@ -258,55 +258,55 @@ namespace NzbDrone.Core.Tv
 
         public void Handle(EpisodeFileDeletedEvent message)
         {
-            foreach (var episode in GetContentsByFileId(message.EpisodeFile.Id))
+            foreach (var content in GetContentsByFileId(message.EpisodeFile.Id))
             {
-                _logger.Debug("Detaching episode {0} from file.", episode.Id);
+                _logger.Debug("Detaching content {0} from file.", content.Id);
 
-                var unmonitorEpisodes = _configService.AutoUnmonitorPreviouslyDownloadedEpisodes;
+                var unmonitorContents = _configService.AutoUnmonitorPreviouslyDownloadedEpisodes;
 
                 var unmonitorForReason = message.Reason != DeleteMediaFileReason.Upgrade &&
                                          message.Reason != DeleteMediaFileReason.ManualOverride &&
                                          message.Reason != DeleteMediaFileReason.MissingFromDisk;
 
-                // If episode is being unlinked because it's missing from disk store it for
-                if (message.Reason == DeleteMediaFileReason.MissingFromDisk && unmonitorEpisodes)
+                // If content is being unlinked because it's missing from disk store it for
+                if (message.Reason == DeleteMediaFileReason.MissingFromDisk && unmonitorContents)
                 {
                     lock (_cache)
                     {
-                        var ids = _cache.Get(episode.GameId.ToString(), () => new HashSet<int>());
+                        var ids = _cache.Get(content.GameId.ToString(), () => new HashSet<int>());
 
-                        ids.Add(episode.Id);
+                        ids.Add(content.Id);
                     }
                 }
 
-                _episodeRepository.ClearFileId(episode, unmonitorForReason && unmonitorEpisodes);
+                _contentRepository.ClearFileId(content, unmonitorForReason && unmonitorContents);
             }
         }
 
         public void Handle(EpisodeFileAddedEvent message)
         {
-            foreach (var episode in message.EpisodeFile.Episodes.Value)
+            foreach (var content in message.EpisodeFile.Episodes.Value)
             {
-                _episodeRepository.SetFileId(episode, message.EpisodeFile.Id);
+                _contentRepository.SetFileId(content, message.EpisodeFile.Id);
 
                 lock (_cache)
                 {
-                    var ids = _cache.Find(episode.GameId.ToString());
+                    var ids = _cache.Find(content.GameId.ToString());
 
-                    if (ids?.Contains(episode.Id) == true)
+                    if (ids?.Contains(content.Id) == true)
                     {
-                        ids.Remove(episode.Id);
+                        ids.Remove(content.Id);
                     }
                 }
 
-                _logger.Debug("Linking [{0}] > [{1}]", message.EpisodeFile.RelativePath, episode);
+                _logger.Debug("Linking [{0}] > [{1}]", message.EpisodeFile.RelativePath, content);
             }
         }
 
         public void HandleAsync(GameDeletedEvent message)
         {
-            var episodes = _episodeRepository.GetContentsByGameIds(message.Games.Select(s => s.Id).ToList());
-            _episodeRepository.DeleteMany(episodes);
+            var contents = _contentRepository.GetContentsByGameIds(message.Games.Select(s => s.Id).ToList());
+            _contentRepository.DeleteMany(contents);
         }
 
         public void HandleAsync(SeriesScannedEvent message)
@@ -317,7 +317,7 @@ namespace NzbDrone.Core.Tv
 
                 if (ids?.Any() == true)
                 {
-                    _episodeRepository.SetMonitored(ids, false);
+                    _contentRepository.SetMonitored(ids, false);
                 }
 
                 _cache.Remove(message.Series.Id.ToString());

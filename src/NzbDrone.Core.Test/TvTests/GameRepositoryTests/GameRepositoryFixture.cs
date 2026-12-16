@@ -26,17 +26,17 @@ namespace NzbDrone.Core.Test.TvTests.GameRepositoryTests
 
             Mocker.Resolve<QualityProfileRepository>().Insert(profile);
 
-            var series = Builder<Game>.CreateNew().BuildNew();
-            series.QualityProfileId = profile.Id;
+            var game = Builder<Game>.CreateNew().BuildNew();
+            game.QualityProfileId = profile.Id;
 
-            Subject.Insert(series);
+            Subject.Insert(game);
 
             StoredModel.QualityProfile.Should().NotBeNull();
         }
 
-        private void GivenSeries()
+        private void GivenGame()
         {
-            var series = Builder<Game>.CreateListOfSize(2)
+            var games = Builder<Game>.CreateListOfSize(2)
                 .All()
                 .With(a => a.Id = 0)
                 .TheFirst(1)
@@ -45,14 +45,14 @@ namespace NzbDrone.Core.Test.TvTests.GameRepositoryTests
                 .With(x => x.CleanTitle = "crownextralong")
                 .BuildList();
 
-            Subject.InsertMany(series);
+            Subject.InsertMany(games);
         }
 
         [TestCase("crow")]
         [TestCase("rownc")]
         public void should_find_no_inexact_matches(string cleanTitle)
         {
-            GivenSeries();
+            GivenGame();
 
             var found = Subject.FindByTitleInexact(cleanTitle);
             found.Should().BeEmpty();
@@ -63,7 +63,7 @@ namespace NzbDrone.Core.Test.TvTests.GameRepositoryTests
         [TestCase("acrowna")]
         public void should_find_one_inexact_match(string cleanTitle)
         {
-            GivenSeries();
+            GivenGame();
 
             var found = Subject.FindByTitleInexact(cleanTitle);
             found.Should().HaveCount(1);
@@ -76,7 +76,7 @@ namespace NzbDrone.Core.Test.TvTests.GameRepositoryTests
         [TestCase("acrownextralonga")]
         public void should_find_two_inexact_matches(string cleanTitle)
         {
-            GivenSeries();
+            GivenGame();
 
             var found = Subject.FindByTitleInexact(cleanTitle);
             found.Should().HaveCount(2);
@@ -84,16 +84,16 @@ namespace NzbDrone.Core.Test.TvTests.GameRepositoryTests
         }
 
         [Test]
-        public void should_find_all_series_with_an_ambiguous_title()
+        public void should_find_all_games_with_an_ambiguous_title()
         {
-            var series = Builder<Game>.CreateListOfSize(2)
+            var games = Builder<Game>.CreateListOfSize(2)
                 .All()
                 .With(a => a.Id = 0)
                 .With(a => a.CleanTitle = "breakingbad")
                 .With(a => a.Year = 2008)
                 .BuildList();
 
-            Subject.InsertMany(series);
+            Subject.InsertMany(games);
 
             Subject.FindAllByTitle("breakingbad").Should().HaveCount(2);
             Subject.FindAllByTitle("breakingbad", 2008).Should().HaveCount(2);

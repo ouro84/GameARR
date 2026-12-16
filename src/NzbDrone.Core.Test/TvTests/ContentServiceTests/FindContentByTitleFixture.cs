@@ -12,33 +12,33 @@ namespace NzbDrone.Core.Test.TvTests.ContentServiceTests
     [TestFixture]
     public class FindContentByTitleFixture : CoreTest<ContentService>
     {
-        private List<Content> _episodes;
+        private List<Content> _contents;
 
         [SetUp]
         public void Setup()
         {
-            _episodes = Builder<Content>.CreateListOfSize(5)
+            _contents = Builder<Content>.CreateListOfSize(5)
                                         .Build()
                                         .ToList();
         }
 
-        private void GivenEpisodesWithTitles(params string[] titles)
+        private void GivenContentsWithTitles(params string[] titles)
         {
             for (var i = 0; i < titles.Length; i++)
             {
-                _episodes[i].Title = titles[i];
+                _contents[i].Title = titles[i];
             }
 
             Mocker.GetMock<IContentRepository>()
                   .Setup(s => s.GetContents(It.IsAny<int>(), It.IsAny<int>()))
-                  .Returns(_episodes);
+                  .Returns(_contents);
         }
 
         [Test]
-        public void should_find_episode_by_title()
+        public void should_find_content_by_title()
         {
             const string expectedTitle = "A Journey to the Highlands";
-            GivenEpisodesWithTitles(expectedTitle);
+            GivenContentsWithTitles(expectedTitle);
 
             Subject.FindContentByTitle(1, 1, "Downton.Abbey.A.Journey.To.The.Highlands.720p.BluRay.x264-aAF")
                    .Title
@@ -50,7 +50,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentServiceTests
         public void should_prefer_longer_match()
         {
             const string expectedTitle = "Inside The Walking Dead: Walker University";
-            GivenEpisodesWithTitles("Inside The Walking Dead", expectedTitle);
+            GivenContentsWithTitles("Inside The Walking Dead", expectedTitle);
 
             Subject.FindContentByTitle(1, 1, "The.Walking.Dead.S04.Special.Inside.The.Walking.Dead.Walker.University.720p.HDTV.x264-W4F")
                    .Title
@@ -61,7 +61,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentServiceTests
         [Test]
         public void should_return_null_when_no_match_is_found()
         {
-            GivenEpisodesWithTitles();
+            GivenContentsWithTitles();
 
             Subject.FindContentByTitle(1, 1, "The.Walking.Dead.S04.Special.Inside.The.Walking.Dead.Walker.University.720p.HDTV.x264-W4F")
                    .Should()
@@ -72,7 +72,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentServiceTests
         public void should_handle_e00_specials()
         {
             const string expectedTitle = "Inside The Walking Dead: Walker University";
-            GivenEpisodesWithTitles("Inside The Walking Dead", expectedTitle, "Inside The Walking Dead Walker University 2");
+            GivenContentsWithTitles("Inside The Walking Dead", expectedTitle, "Inside The Walking Dead Walker University 2");
 
             Subject.FindContentByTitle(1, 1, "The.Walking.Dead.S04E00.Inside.The.Walking.Dead.Walker.University.720p.HDTV.x264-W4F")
                    .Title
@@ -86,12 +86,12 @@ namespace NzbDrone.Core.Test.TvTests.ContentServiceTests
         [TestCase("Who.1999.S10E00.Christmas.Special.The.Return.Of.Doctor.Mysterio.1080p.BluRay.x264-OUIJA", "The Return Of Doctor Mysterio", new[] { "Doctor Mysterio" })]
         public void should_handle_special(string releaseTitle, string expectedTitle, string[] rejectedTitles)
         {
-            GivenEpisodesWithTitles(rejectedTitles.Concat(new[] { expectedTitle }).ToArray());
+            GivenContentsWithTitles(rejectedTitles.Concat(new[] { expectedTitle }).ToArray());
 
-            var episode = Subject.FindContentByTitle(1, 0, releaseTitle);
+            var content = Subject.FindContentByTitle(1, 0, releaseTitle);
 
-            episode.Should().NotBeNull();
-            episode.Title.Should().Be(expectedTitle);
+            content.Should().NotBeNull();
+            content.Title.Should().Be(expectedTitle);
         }
 
         [Test]
@@ -100,12 +100,12 @@ namespace NzbDrone.Core.Test.TvTests.ContentServiceTests
             var releaseTitle = "The.Profit.S06E00.An.Inside.Look-Sweet.Petes.720p.HDTV.";
             var title = "An Inside Look- Sweet Petes";
 
-            GivenEpisodesWithTitles(title);
+            GivenContentsWithTitles(title);
 
-            var episode = Subject.FindContentByTitle(1, 0, releaseTitle);
+            var content = Subject.FindContentByTitle(1, 0, releaseTitle);
 
-            episode.Should().NotBeNull();
-            episode.Title.Should().Be(title);
+            content.Should().NotBeNull();
+            content.Title.Should().Be(title);
         }
     }
 }

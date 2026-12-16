@@ -25,22 +25,22 @@ namespace NzbDrone.Core.Test.HealthCheck.Checks
             {
                 series = Builder<Game>.CreateListOfSize(amount)
                     .All()
-                    .With(v => v.Status = SeriesStatusType.Continuing)
+                    .With(v => v.Status = GameStatusType.Continuing)
                     .BuildList();
             }
             else
             {
                 series = Builder<Game>.CreateListOfSize(amount)
                     .All()
-                    .With(v => v.Status = SeriesStatusType.Continuing)
+                    .With(v => v.Status = GameStatusType.Continuing)
                     .Random(deleted)
-                    .With(v => v.Status = SeriesStatusType.Deleted)
+                    .With(v => v.Status = GameStatusType.Deleted)
                     .BuildList();
             }
 
             Mocker.GetMock<IGameService>()
-                .Setup(v => v.GetGamesByStatus(SeriesStatusType.Deleted))
-                .Returns(series.Where(v => v.Status == SeriesStatusType.Deleted).ToList());
+                .Setup(v => v.GetGamesByStatus(GameStatusType.Deleted))
+                .Returns(series.Where(v => v.Status == GameStatusType.Deleted).ToList());
 
             Mocker.GetMock<ILocalizationService>()
                 .Setup(s => s.GetLocalizedString(It.IsAny<string>()))

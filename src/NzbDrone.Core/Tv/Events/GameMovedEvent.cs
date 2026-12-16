@@ -8,9 +8,9 @@ namespace NzbDrone.Core.Tv.Events
         public string SourcePath { get; set; }
         public string DestinationPath { get; set; }
 
-        public GameMovedEvent(Game series, string sourcePath, string destinationPath)
+        public GameMovedEvent(Game game, string sourcePath, string destinationPath)
         {
-            Game = series;
+            Game = game;
             SourcePath = sourcePath;
             DestinationPath = destinationPath;
         }

@@ -8,14 +8,6 @@ namespace NzbDrone.Core.Datastore
 {
     public class TableMapper
     {
-        // API sort keys that still name the Sonarr tables, mapped to the renamed table and column until the API keys are renamed.
-        private static readonly Dictionary<string, string> ApiSortKeys = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
-        {
-            { "episodes.airDateUtc", "Contents.ReleaseDate" },
-            { "episodes.lastSearchTime", "Contents.LastSearchTime" },
-            { "series.sortTitle", "Games.SortTitle" }
-        };
-
         private readonly HashSet<string> _allowedOrderBy = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
         public TableMapper()
@@ -101,8 +93,6 @@ namespace NzbDrone.Core.Datastore
 
         public (string Table, string Column) GetSortKey(string sortKey)
         {
-            sortKey = ApiSortKeys.GetValueOrDefault(sortKey, sortKey);
-
             string table = null;
 
             if (sortKey.Contains('.'))

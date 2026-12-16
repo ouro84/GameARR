@@ -9,21 +9,21 @@ namespace NzbDrone.Core.Tv
 {
     public interface IContentCutoffService
     {
-        PagingSpec<Content> ContentsWhereCutoffUnmet(PagingSpec<Content> pagingSpec, HashSet<int> seriesTags = null, List<int> quality = null);
+        PagingSpec<Content> ContentsWhereCutoffUnmet(PagingSpec<Content> pagingSpec, HashSet<int> gameTags = null, List<int> quality = null);
     }
 
     public class ContentCutoffService : IContentCutoffService
     {
-        private readonly IContentRepository _episodeRepository;
+        private readonly IContentRepository _contentRepository;
         private readonly IQualityProfileService _qualityProfileService;
 
-        public ContentCutoffService(IContentRepository episodeRepository, IQualityProfileService qualityProfileService)
+        public ContentCutoffService(IContentRepository contentRepository, IQualityProfileService qualityProfileService)
         {
-            _episodeRepository = episodeRepository;
+            _contentRepository = contentRepository;
             _qualityProfileService = qualityProfileService;
         }
 
-        public PagingSpec<Content> ContentsWhereCutoffUnmet(PagingSpec<Content> pagingSpec, HashSet<int> seriesTags = null, List<int> quality = null)
+        public PagingSpec<Content> ContentsWhereCutoffUnmet(PagingSpec<Content> pagingSpec, HashSet<int> gameTags = null, List<int> quality = null)
         {
             var qualitiesBelowCutoff = new List<QualitiesBelowCutoff>();
             var profiles = _qualityProfileService.All();
@@ -48,7 +48,7 @@ namespace NzbDrone.Core.Tv
                 return pagingSpec;
             }
 
-            return _episodeRepository.ContentsWhereCutoffUnmet(pagingSpec, qualitiesBelowCutoff, false, seriesTags, quality);
+            return _contentRepository.ContentsWhereCutoffUnmet(pagingSpec, qualitiesBelowCutoff, false, gameTags, quality);
         }
     }
 }

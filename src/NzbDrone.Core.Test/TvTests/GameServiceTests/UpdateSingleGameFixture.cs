@@ -15,12 +15,12 @@ namespace NzbDrone.Core.Test.TvTests.GameServiceTests
     [TestFixture]
     public class UpdateSingleGameFixture : CoreTest<GameService>
     {
-        private Game _series;
+        private Game _game;
 
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Game>.CreateNew()
+            _game = Builder<Game>.CreateNew()
                 .With(s => s.Path = @"C:\Test\source".AsOsAgnostic())
                 .With(s => s.PendingPath = null)
                 .Build();
@@ -31,7 +31,7 @@ namespace NzbDrone.Core.Test.TvTests.GameServiceTests
 
             Mocker.GetMock<IGameRepository>()
                 .Setup(s => s.Get(It.IsAny<int>()))
-                .Returns(_series);
+                .Returns(_game);
 
             Mocker.GetMock<IGameRepository>()
                 .Setup(s => s.Update(It.IsAny<Game>()))
@@ -47,10 +47,10 @@ namespace NzbDrone.Core.Test.TvTests.GameServiceTests
         {
             var destinationPath = @"C:\Test\destination".AsOsAgnostic();
 
-            var result = Subject.UpdateGame(_series, _series.Path, destinationPath, true);
+            var result = Subject.UpdateGame(_game, _game.Path, destinationPath, true);
 
             Mocker.GetMock<IManageCommandQueue>()
-                .Verify(v => v.Push(It.Is<MoveSeriesCommand>(c => c.SeriesId == _series.Id && c.SourcePath == _series.Path && c.DestinationPath == destinationPath), It.IsAny<CommandPriority>(), CommandTrigger.Manual), Times.Once());
+                .Verify(v => v.Push(It.Is<MoveGameCommand>(c => c.GameId == _game.Id && c.SourcePath == _game.Path && c.DestinationPath == destinationPath), It.IsAny<CommandPriority>(), CommandTrigger.Manual), Times.Once());
 
             result.Path.Should().Be(@"C:\Test\source".AsOsAgnostic());
             result.PendingPath.Should().Be(destinationPath);
@@ -60,7 +60,7 @@ namespace NzbDrone.Core.Test.TvTests.GameServiceTests
         public void should_not_queue_second_move_when_one_already_pending()
         {
             var existingPendingPath = @"C:\Test\pending".AsOsAgnostic();
-            _series.PendingPath = existingPendingPath;
+            _game.PendingPath = existingPendingPath;
 
             Mocker.GetMock<IManageCommandQueue>()
                 .Setup(s => s.All())
@@ -69,14 +69,14 @@ namespace NzbDrone.Core.Test.TvTests.GameServiceTests
                     new CommandModel
                     {
                         Status = CommandStatus.Started,
-                        Body = new MoveSeriesCommand { SeriesId = _series.Id }
+                        Body = new MoveGameCommand { GameId = _game.Id }
                     }
                 });
 
-            var result = Subject.UpdateGame(_series, _series.Path, @"C:\Test\new-destination".AsOsAgnostic(), true);
+            var result = Subject.UpdateGame(_game, _game.Path, @"C:\Test\new-destination".AsOsAgnostic(), true);
 
             Mocker.GetMock<IManageCommandQueue>()
-                .Verify(v => v.Push(It.IsAny<MoveSeriesCommand>(), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Never());
+                .Verify(v => v.Push(It.IsAny<MoveGameCommand>(), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Never());
 
             result.Path.Should().Be(@"C:\Test\source".AsOsAgnostic());
             result.PendingPath.Should().Be(existingPendingPath);
@@ -88,19 +88,19 @@ namespace NzbDrone.Core.Test.TvTests.GameServiceTests
         public void should_queue_move_when_pending_path_is_stale()
         {
             var staleExistingPendingPath = @"C:\Test\pending".AsOsAgnostic();
-            _series.PendingPath = staleExistingPendingPath;
+            _game.PendingPath = staleExistingPendingPath;
 
             Mocker.GetMock<IManageCommandQueue>()
                 .Setup(s => s.All())
                 .Returns(new List<CommandModel>());
 
             var newDestinationPath = @"C:\Test\new-destination".AsOsAgnostic();
-            var result = Subject.UpdateGame(_series, _series.Path, newDestinationPath, true);
+            var result = Subject.UpdateGame(_game, _game.Path, newDestinationPath, true);
 
             result.PendingPath.Should().Be(newDestinationPath);
 
             Mocker.GetMock<IManageCommandQueue>()
-                .Verify(v => v.Push(It.Is<MoveSeriesCommand>(c => c.SeriesId == _series.Id), It.IsAny<CommandPriority>(), CommandTrigger.Manual), Times.Once());
+                .Verify(v => v.Push(It.Is<MoveGameCommand>(c => c.GameId == _game.Id), It.IsAny<CommandPriority>(), CommandTrigger.Manual), Times.Once());
         }
 
         [Test]
@@ -108,10 +108,10 @@ namespace NzbDrone.Core.Test.TvTests.GameServiceTests
         {
             var destinationPath = @"C:\Test\destination".AsOsAgnostic();
 
-            var result = Subject.UpdateGame(_series, _series.Path, destinationPath, false);
+            var result = Subject.UpdateGame(_game, _game.Path, destinationPath, false);
 
             Mocker.GetMock<IManageCommandQueue>()
-                .Verify(v => v.Push(It.IsAny<MoveSeriesCommand>(), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Never());
+                .Verify(v => v.Push(It.IsAny<MoveGameCommand>(), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Never());
 
             result.Path.Should().Be(destinationPath);
         }
@@ -120,9 +120,9 @@ namespace NzbDrone.Core.Test.TvTests.GameServiceTests
         public void should_clear_stale_pending_path_when_updating_immediately()
         {
             var existingPendingPath = @"C:\Test\pending".AsOsAgnostic();
-            _series.PendingPath = existingPendingPath;
+            _game.PendingPath = existingPendingPath;
 
-            var result = Subject.UpdateGame(_series, _series.Path, @"C:\Test\destination".AsOsAgnostic(), false);
+            var result = Subject.UpdateGame(_game, _game.Path, @"C:\Test\destination".AsOsAgnostic(), false);
 
             result.PendingPath.Should().BeNull();
         }
@@ -131,8 +131,8 @@ namespace NzbDrone.Core.Test.TvTests.GameServiceTests
         public void should_not_overwrite_pending_path_when_a_move_is_already_pending_and_not_moving_files()
         {
             var existingPendingPath = @"C:\Test\pending".AsOsAgnostic();
-            var originalPath = _series.Path;
-            _series.PendingPath = existingPendingPath;
+            var originalPath = _game.Path;
+            _game.PendingPath = existingPendingPath;
 
             Mocker.GetMock<IManageCommandQueue>()
                 .Setup(s => s.All())
@@ -141,11 +141,11 @@ namespace NzbDrone.Core.Test.TvTests.GameServiceTests
                     new CommandModel
                     {
                         Status = CommandStatus.Started,
-                        Body = new MoveSeriesCommand { SeriesId = _series.Id }
+                        Body = new MoveGameCommand { GameId = _game.Id }
                     }
                 });
 
-            var result = Subject.UpdateGame(_series, _series.Path, @"C:\Test\destination".AsOsAgnostic(), false);
+            var result = Subject.UpdateGame(_game, _game.Path, @"C:\Test\destination".AsOsAgnostic(), false);
 
             result.Path.Should().Be(originalPath);
             result.PendingPath.Should().Be(existingPendingPath);

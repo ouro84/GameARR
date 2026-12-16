@@ -14,12 +14,12 @@ namespace NzbDrone.Core.Test.TvTests
     [TestFixture]
     public class GameFolderPathBuilderFixture : CoreTest<GamePathBuilder>
     {
-        private Game _series;
+        private Game _game;
 
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Game>.CreateNew()
+            _game = Builder<Game>.CreateNew()
                                      .With(s => s.Title = "Series Title")
                                      .With(s => s.Path = @"C:\Test\TV\Series.Title".AsOsAgnostic())
                                      .With(s => s.RootFolderPath = null)
@@ -29,7 +29,7 @@ namespace NzbDrone.Core.Test.TvTests
         public void GivenSeriesFolderName(string name)
         {
             Mocker.GetMock<IBuildFileNames>()
-                  .Setup(s => s.GetSeriesFolder(_series, null))
+                  .Setup(s => s.GetSeriesFolder(_game, null))
                   .Returns(name);
         }
 
@@ -41,27 +41,27 @@ namespace NzbDrone.Core.Test.TvTests
         }
 
         [Test]
-        public void should_create_new_series_path()
+        public void should_create_new_game_path()
         {
             var rootFolder = @"C:\Test\TV2".AsOsAgnostic();
 
-            GivenSeriesFolderName(_series.Title);
-            _series.RootFolderPath = rootFolder;
+            GivenSeriesFolderName(_game.Title);
+            _game.RootFolderPath = rootFolder;
 
-            Subject.BuildPath(_series, false).Should().Be(Path.Combine(rootFolder, _series.Title));
+            Subject.BuildPath(_game, false).Should().Be(Path.Combine(rootFolder, _game.Title));
         }
 
         [Test]
         public void should_reuse_existing_relative_folder_name()
         {
-            var folderName = Path.GetFileName(_series.Path);
+            var folderName = Path.GetFileName(_game.Path);
             var rootFolder = @"C:\Test\TV2".AsOsAgnostic();
 
-            GivenExistingRootFolder(Path.GetDirectoryName(_series.Path));
-            GivenSeriesFolderName(_series.Title);
-            _series.RootFolderPath = rootFolder;
+            GivenExistingRootFolder(Path.GetDirectoryName(_game.Path));
+            GivenSeriesFolderName(_game.Title);
+            _game.RootFolderPath = rootFolder;
 
-            Subject.BuildPath(_series, true).Should().Be(Path.Combine(rootFolder, folderName));
+            Subject.BuildPath(_game, true).Should().Be(Path.Combine(rootFolder, folderName));
         }
 
         [Test]
@@ -72,23 +72,23 @@ namespace NzbDrone.Core.Test.TvTests
             var rootFolder = @"C:\Test\TV2".AsOsAgnostic();
 
             GivenExistingRootFolder(existingRootFolder);
-            GivenSeriesFolderName(_series.Title);
-            _series.RootFolderPath = rootFolder;
-            _series.Path = Path.Combine(existingRootFolder, existingRelativePath);
+            GivenSeriesFolderName(_game.Title);
+            _game.RootFolderPath = rootFolder;
+            _game.Path = Path.Combine(existingRootFolder, existingRelativePath);
 
-            Subject.BuildPath(_series, true).Should().Be(Path.Combine(rootFolder, existingRelativePath));
+            Subject.BuildPath(_game, true).Should().Be(Path.Combine(rootFolder, existingRelativePath));
         }
 
         [Test]
-        public void should_use_built_path_for_new_series()
+        public void should_use_built_path_for_new_game()
         {
             var rootFolder = @"C:\Test\TV2".AsOsAgnostic();
 
-            GivenSeriesFolderName(_series.Title);
-            _series.RootFolderPath = rootFolder;
-            _series.Path = null;
+            GivenSeriesFolderName(_game.Title);
+            _game.RootFolderPath = rootFolder;
+            _game.Path = null;
 
-            Subject.BuildPath(_series, true).Should().Be(Path.Combine(rootFolder, _series.Title));
+            Subject.BuildPath(_game, true).Should().Be(Path.Combine(rootFolder, _game.Title));
         }
     }
 }

@@ -11,17 +11,17 @@ namespace NzbDrone.Core.Test.TvTests
     [TestFixture]
     public class ShouldRefreshGameFixture : TestBase<ShouldRefreshGame>
     {
-        private Game _series;
+        private Game _game;
 
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Game>.CreateNew()
-                                     .With(v => v.Status = SeriesStatusType.Continuing)
+            _game = Builder<Game>.CreateNew()
+                                     .With(v => v.Status = GameStatusType.Continuing)
                                      .Build();
 
             Mocker.GetMock<IContentService>()
-                  .Setup(s => s.GetContentByGame(_series.Id))
+                  .Setup(s => s.GetContentByGame(_game.Id))
                   .Returns(Builder<Content>.CreateListOfSize(2)
                                            .All()
                                            .With(e => e.ReleaseDate = DateTime.Today.AddDays(-100))
@@ -29,45 +29,45 @@ namespace NzbDrone.Core.Test.TvTests
                                            .ToList());
         }
 
-        private void GivenSeriesIsEnded()
+        private void GivenGameIsEnded()
         {
-            _series.Status = SeriesStatusType.Ended;
+            _game.Status = GameStatusType.Ended;
         }
 
-        private void GivenSeriesIsDeleted()
+        private void GivenGameIsDeleted()
         {
-            _series.Status = SeriesStatusType.Deleted;
+            _game.Status = GameStatusType.Deleted;
         }
 
-        private void GivenSeriesIsUpcoming()
+        private void GivenGameIsUpcoming()
         {
-            _series.Status = SeriesStatusType.Upcoming;
+            _game.Status = GameStatusType.Upcoming;
         }
 
-        private void GivenSeriesLastRefreshedMonthsAgo()
+        private void GivenGameLastRefreshedMonthsAgo()
         {
-            _series.LastInfoSync = DateTime.UtcNow.AddDays(-90);
+            _game.LastInfoSync = DateTime.UtcNow.AddDays(-90);
         }
 
-        private void GivenSeriesLastRefreshedYesterday()
+        private void GivenGameLastRefreshedYesterday()
         {
-            _series.LastInfoSync = DateTime.UtcNow.AddDays(-1);
+            _game.LastInfoSync = DateTime.UtcNow.AddDays(-1);
         }
 
-        private void GivenSeriesLastRefreshedHalfADayAgo()
+        private void GivenGameLastRefreshedHalfADayAgo()
         {
-            _series.LastInfoSync = DateTime.UtcNow.AddHours(-12);
+            _game.LastInfoSync = DateTime.UtcNow.AddHours(-12);
         }
 
-        private void GivenSeriesLastRefreshedRecently()
+        private void GivenGameLastRefreshedRecently()
         {
-            _series.LastInfoSync = DateTime.UtcNow.AddMinutes(-30);
+            _game.LastInfoSync = DateTime.UtcNow.AddMinutes(-30);
         }
 
         private void GivenRecentlyAired()
         {
             Mocker.GetMock<IContentService>()
-                              .Setup(s => s.GetContentByGame(_series.Id))
+                              .Setup(s => s.GetContentByGame(_game.Id))
                               .Returns(Builder<Content>.CreateListOfSize(2)
                                                        .TheFirst(1)
                                                        .With(e => e.ReleaseDate = DateTime.Today.AddDays(-7))
@@ -78,86 +78,86 @@ namespace NzbDrone.Core.Test.TvTests
         }
 
         [Test]
-        public void should_return_true_if_running_series_last_refreshed_more_than_6_hours_ago()
+        public void should_return_true_if_running_game_last_refreshed_more_than_6_hours_ago()
         {
-            GivenSeriesLastRefreshedHalfADayAgo();
+            GivenGameLastRefreshedHalfADayAgo();
 
-            Subject.ShouldRefresh(_series).Should().BeTrue();
+            Subject.ShouldRefresh(_game).Should().BeTrue();
         }
 
         [Test]
-        public void should_return_false_if_running_series_last_refreshed_less_than_6_hours_ago()
+        public void should_return_false_if_running_game_last_refreshed_less_than_6_hours_ago()
         {
-            GivenSeriesLastRefreshedRecently();
+            GivenGameLastRefreshedRecently();
 
-            Subject.ShouldRefresh(_series).Should().BeFalse();
+            Subject.ShouldRefresh(_game).Should().BeFalse();
         }
 
         [Test]
-        public void should_return_false_if_ended_series_last_refreshed_yesterday()
+        public void should_return_false_if_ended_game_last_refreshed_yesterday()
         {
-            GivenSeriesIsEnded();
-            GivenSeriesLastRefreshedYesterday();
+            GivenGameIsEnded();
+            GivenGameLastRefreshedYesterday();
 
-            Subject.ShouldRefresh(_series).Should().BeFalse();
+            Subject.ShouldRefresh(_game).Should().BeFalse();
         }
 
         [Test]
-        public void should_return_true_if_series_last_refreshed_more_than_30_days_ago()
+        public void should_return_true_if_game_last_refreshed_more_than_30_days_ago()
         {
-            GivenSeriesIsEnded();
-            GivenSeriesLastRefreshedMonthsAgo();
+            GivenGameIsEnded();
+            GivenGameLastRefreshedMonthsAgo();
 
-            Subject.ShouldRefresh(_series).Should().BeTrue();
+            Subject.ShouldRefresh(_game).Should().BeTrue();
         }
 
         [Test]
-        public void should_return_true_if_episode_aired_in_last_30_days()
+        public void should_return_true_if_content_released_in_last_30_days()
         {
-            GivenSeriesIsEnded();
-            GivenSeriesLastRefreshedYesterday();
+            GivenGameIsEnded();
+            GivenGameLastRefreshedYesterday();
 
             GivenRecentlyAired();
 
-            Subject.ShouldRefresh(_series).Should().BeTrue();
+            Subject.ShouldRefresh(_game).Should().BeTrue();
         }
 
         [Test]
         public void should_return_false_when_recently_refreshed_ended_show_has_not_aired_for_30_days()
         {
-            GivenSeriesIsEnded();
-            GivenSeriesLastRefreshedYesterday();
+            GivenGameIsEnded();
+            GivenGameLastRefreshedYesterday();
 
-            Subject.ShouldRefresh(_series).Should().BeFalse();
+            Subject.ShouldRefresh(_game).Should().BeFalse();
         }
 
         [Test]
         public void should_return_false_when_recently_refreshed_ended_show_aired_in_last_30_days()
         {
-            GivenSeriesIsEnded();
-            GivenSeriesLastRefreshedRecently();
+            GivenGameIsEnded();
+            GivenGameLastRefreshedRecently();
 
             GivenRecentlyAired();
 
-            Subject.ShouldRefresh(_series).Should().BeFalse();
+            Subject.ShouldRefresh(_game).Should().BeFalse();
         }
 
         [Test]
-        public void should_return_true_if_deleted_series_last_refreshed_more_than_6_hours_ago()
+        public void should_return_true_if_deleted_game_last_refreshed_more_than_6_hours_ago()
         {
-            GivenSeriesLastRefreshedHalfADayAgo();
-            GivenSeriesIsDeleted();
+            GivenGameLastRefreshedHalfADayAgo();
+            GivenGameIsDeleted();
 
-            Subject.ShouldRefresh(_series).Should().BeTrue();
+            Subject.ShouldRefresh(_game).Should().BeTrue();
         }
 
         [Test]
-        public void should_return_true_if_upcoming_series_last_refreshed_more_than_6_hours_ago()
+        public void should_return_true_if_upcoming_game_last_refreshed_more_than_6_hours_ago()
         {
-            GivenSeriesLastRefreshedHalfADayAgo();
-            GivenSeriesIsUpcoming();
+            GivenGameLastRefreshedHalfADayAgo();
+            GivenGameIsUpcoming();
 
-            Subject.ShouldRefresh(_series).Should().BeTrue();
+            Subject.ShouldRefresh(_game).Should().BeTrue();
         }
     }
 }

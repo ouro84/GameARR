@@ -7916,22 +7916,22 @@
   },
   "components": {
     "schemas": {
-      "AddSeriesOptions": {
+      "AddGameOptions": {
         "type": "object",
         "properties": {
-          "ignoreEpisodesWithFiles": {
+          "ignoreContentsWithFiles": {
             "type": "boolean"
           },
-          "ignoreEpisodesWithoutFiles": {
+          "ignoreContentsWithoutFiles": {
             "type": "boolean"
           },
           "monitor": {
             "$ref": "#/components/schemas/MonitorTypes"
           },
-          "searchForMissingEpisodes": {
+          "searchForMissingContents": {
             "type": "boolean"
           },
-          "searchForCutoffUnmetEpisodes": {
+          "searchForCutoffUnmetContents": {
             "type": "boolean"
           }
         },
@@ -9455,6 +9455,15 @@
           }
         },
         "additionalProperties": false
+      },
+      "GameStatusType": {
+        "enum": [
+          "continuing",
+          "ended",
+          "upcoming",
+          "deleted"
+        ],
+        "type": "string"
       },
       "GeneralSettingsResource": {
         "type": "object",
@@ -12835,7 +12844,7 @@
             "nullable": true
           },
           "status": {
-            "$ref": "#/components/schemas/SeriesStatusType"
+            "$ref": "#/components/schemas/GameStatusType"
           },
           "ended": {
             "type": "boolean",
@@ -13049,7 +13058,7 @@
             "format": "date-time"
           },
           "addOptions": {
-            "$ref": "#/components/schemas/AddSeriesOptions"
+            "$ref": "#/components/schemas/AddGameOptions"
           },
           "ratings": {
             "$ref": "#/components/schemas/Ratings"
@@ -13119,15 +13128,6 @@
           }
         },
         "additionalProperties": false
-      },
-      "SeriesStatusType": {
-        "enum": [
-          "continuing",
-          "ended",
-          "upcoming",
-          "deleted"
-        ],
-        "type": "string"
       },
       "SeriesSubresource": {
         "enum": [

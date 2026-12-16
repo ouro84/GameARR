@@ -257,9 +257,9 @@ namespace NzbDrone.Core.ImportLists
                         SeasonFolder = importList.SeasonFolder,
                         Ports = item.Seasons,
                         Tags = new HashSet<int>(importList.Tags),
-                        AddOptions = new AddSeriesOptions
+                        AddOptions = new AddGameOptions
                         {
-                            SearchForMissingEpisodes = importList.SearchForMissingEpisodes,
+                            SearchForMissingContents = importList.SearchForMissingEpisodes,
 
                             // If seasons are provided use them for syncing monitored status, otherwise use the list setting.
                             Monitor = item.Seasons.Any() ? MonitorTypes.Skip : importList.ShouldMonitor

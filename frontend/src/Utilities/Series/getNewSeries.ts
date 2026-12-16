@@ -36,8 +36,8 @@ function getNewSeries(series: Series, payload: NewSeriesPayload) {
 
   const addOptions = {
     monitor,
-    searchForMissingEpisodes,
-    searchForCutoffUnmetEpisodes,
+    searchForMissingContents: searchForMissingEpisodes,
+    searchForCutoffUnmetContents: searchForCutoffUnmetEpisodes,
   };
 
   series.addOptions = addOptions;

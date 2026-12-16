@@ -9,11 +9,11 @@ const { useOptions, useOption, setOptions, setOption, setSort } =
     return {
       pageSize: 20,
       selectedFilterKey: 'monitored',
-      sortKey: 'episodes.airDateUtc',
+      sortKey: 'contents.releaseDate',
       sortDirection: 'descending',
       columns: [
         {
-          name: 'series.sortTitle',
+          name: 'games.sortTitle',
           label: () => translate('SeriesTitle'),
           isSortable: true,
           isVisible: true,
@@ -29,13 +29,13 @@ const { useOptions, useOption, setOptions, setOption, setSort } =
           isVisible: true,
         },
         {
-          name: 'episodes.airDateUtc',
+          name: 'contents.releaseDate',
           label: () => translate('AirDate'),
           isSortable: true,
           isVisible: true,
         },
         {
-          name: 'episodes.lastSearchTime',
+          name: 'contents.lastSearchTime',
           label: () => translate('LastSearched'),
           isSortable: true,
           isVisible: false,

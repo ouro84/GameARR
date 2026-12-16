@@ -100,7 +100,7 @@ function HistoryRow(props: HistoryRowProps) {
           );
         }
 
-        if (name === 'series.sortTitle') {
+        if (name === 'games.sortTitle') {
           return (
             <TableRowCell key={name}>
               <SeriesTitleLink

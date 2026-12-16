@@ -20,7 +20,7 @@ namespace NzbDrone.Core.Tv
                 message.Game.Language != message.OldGame.Language ||
                 message.Game.SeasonType != message.OldGame.SeasonType)
             {
-                _commandQueueManager.Push(new RefreshSeriesCommand([message.Game.Id], false));
+                _commandQueueManager.Push(new RefreshGameCommand([message.Game.Id], false));
             }
         }
     }

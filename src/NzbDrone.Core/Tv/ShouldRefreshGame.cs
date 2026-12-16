@@ -7,71 +7,71 @@ namespace NzbDrone.Core.Tv
 {
     public interface ICheckIfGameShouldBeRefreshed
     {
-        bool ShouldRefresh(Game series);
+        bool ShouldRefresh(Game game);
     }
 
     public class ShouldRefreshGame : ICheckIfGameShouldBeRefreshed
     {
-        private readonly IContentService _episodeService;
+        private readonly IContentService _contentService;
         private readonly Logger _logger;
 
-        public ShouldRefreshGame(IContentService episodeService, Logger logger)
+        public ShouldRefreshGame(IContentService contentService, Logger logger)
         {
-            _episodeService = episodeService;
+            _contentService = contentService;
             _logger = logger;
         }
 
-        public bool ShouldRefresh(Game series)
+        public bool ShouldRefresh(Game game)
         {
             try
             {
-                if (series.LastInfoSync < DateTime.UtcNow.AddDays(-30))
+                if (game.LastInfoSync < DateTime.UtcNow.AddDays(-30))
                 {
-                    _logger.Trace("Series {0} last updated more than 30 days ago, should refresh.", series.Title);
+                    _logger.Trace("Game {0} last updated more than 30 days ago, should refresh.", game.Title);
                     return true;
                 }
 
-                var episodes = _episodeService.GetContentByGame(series.Id);
+                var contents = _contentService.GetContentByGame(game.Id);
 
-                var atLeastOneAiredEpisodeWithoutTitle = episodes.Any(e =>
+                var atLeastOneReleasedContentWithoutTitle = contents.Any(e =>
                     e.PlatformId > 0 &&
                     e.ReleaseDate.HasValue && e.ReleaseDate.Value.Before(DateTime.UtcNow) &&
                     e.Title.Equals("TBA", StringComparison.Ordinal));
 
-                if (atLeastOneAiredEpisodeWithoutTitle)
+                if (atLeastOneReleasedContentWithoutTitle)
                 {
-                    _logger.Trace("Series {0} with at least one aired episode with TBA title, should refresh.",
-                        series.Title);
+                    _logger.Trace("Game {0} with at least one released content with TBA title, should refresh.",
+                        game.Title);
                     return true;
                 }
 
-                if (series.LastInfoSync >= DateTime.UtcNow.AddHours(-6))
+                if (game.LastInfoSync >= DateTime.UtcNow.AddHours(-6))
                 {
-                    _logger.Trace("Series {0} last updated less than 6 hours ago, should not be refreshed.",
-                        series.Title);
+                    _logger.Trace("Game {0} last updated less than 6 hours ago, should not be refreshed.",
+                        game.Title);
                     return false;
                 }
 
-                if (series.Status != SeriesStatusType.Ended)
+                if (game.Status != GameStatusType.Ended)
                 {
-                    _logger.Trace("Series {0} is not ended, should refresh.", series.Title);
+                    _logger.Trace("Game {0} is not ended, should refresh.", game.Title);
                     return true;
                 }
 
-                var lastEpisode = episodes.MaxBy(e => e.ReleaseDate);
+                var lastContent = contents.MaxBy(e => e.ReleaseDate);
 
-                if (lastEpisode != null && lastEpisode.ReleaseDate > DateTime.UtcNow.AddDays(-30))
+                if (lastContent != null && lastContent.ReleaseDate > DateTime.UtcNow.AddDays(-30))
                 {
-                    _logger.Trace("Last episode in {0} aired less than 30 days ago, should refresh.", series.Title);
+                    _logger.Trace("Last content in {0} released less than 30 days ago, should refresh.", game.Title);
                     return true;
                 }
 
-                _logger.Trace("Series {0} ended long ago, should not be refreshed.", series.Title);
+                _logger.Trace("Game {0} ended long ago, should not be refreshed.", game.Title);
                 return false;
             }
             catch (Exception e)
             {
-                _logger.Error(e, "Unable to determine if series should refresh, will try to refresh.");
+                _logger.Error(e, "Unable to determine if game should refresh, will try to refresh.");
                 return true;
             }
         }

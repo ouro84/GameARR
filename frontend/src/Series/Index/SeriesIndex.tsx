@@ -119,7 +119,7 @@ function SeriesIndexBody({ seriesIndex }: SeriesIndexBodyProps) {
 
     executeCommand({
       name: CommandNames.RefreshSeries,
-      seriesIds: seriesToRefresh,
+      gameIds: seriesToRefresh,
     });
   }, [executeCommand, anySelected, isSelectMode, data, getSelectedIds]);
 

@@ -22,7 +22,7 @@ namespace NzbDrone.Core.HealthCheck.Checks
 
         public override HealthCheck Check()
         {
-            var deletedSeries = _seriesService.GetGamesByStatus(SeriesStatusType.Deleted);
+            var deletedSeries = _seriesService.GetGamesByStatus(GameStatusType.Deleted);
 
             if (deletedSeries.Empty())
             {
@@ -55,12 +55,12 @@ namespace NzbDrone.Core.HealthCheck.Checks
 
         public bool ShouldCheckOnEvent(GameDeletedEvent deletedEvent)
         {
-            return deletedEvent.Games.Any(s => s.Status == SeriesStatusType.Deleted);
+            return deletedEvent.Games.Any(s => s.Status == GameStatusType.Deleted);
         }
 
         public bool ShouldCheckOnEvent(GameUpdatedEvent updatedEvent)
         {
-            return updatedEvent.Game.Status == SeriesStatusType.Deleted;
+            return updatedEvent.Game.Status == GameStatusType.Deleted;
         }
     }
 }

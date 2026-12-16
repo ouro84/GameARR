@@ -86,7 +86,7 @@ function BlocklistRow({
           return null;
         }
 
-        if (name === 'series.sortTitle') {
+        if (name === 'games.sortTitle') {
           return (
             <TableRowCell key={name}>
               <SeriesTitleLink
