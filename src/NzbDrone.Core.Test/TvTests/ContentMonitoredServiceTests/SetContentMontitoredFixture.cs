@@ -18,16 +18,16 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
         {
             _series = Builder<Game>.CreateNew()
                                      .With(s => s.Status = SeriesStatusType.Continuing)
-                                     .With(s => s.Seasons = new List<Port>
+                                     .With(s => s.Ports = new List<Port>
                                                             {
-                                                                new Port { SeasonNumber = 0, Monitored = true },
-                                                                new Port { SeasonNumber = 1, Monitored = true },
-                                                                new Port { SeasonNumber = 2, Monitored = true }
+                                                                new Port { PlatformId = 0, Monitored = true },
+                                                                new Port { PlatformId = 1, Monitored = true },
+                                                                new Port { PlatformId = 2, Monitored = true }
                                                             })
                                      .Build();
 
-            GivenMonitoredSeasons(_series.Seasons.Where(s => s.SeasonNumber > 0 && s.Monitored)
-                                                 .Select(s => s.SeasonNumber)
+            GivenMonitoredSeasons(_series.Ports.Where(s => s.PlatformId > 0 && s.Monitored)
+                                                 .Select(s => s.PlatformId)
                                                  .ToArray());
         }
 
@@ -41,7 +41,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
         [Test]
         public void should_update_series_without_changing_episodes_when_options_are_null()
         {
-            Subject.SetEpisodeMonitoredStatus(_series, null);
+            Subject.SetContentMonitoredStatus(_series, null);
 
             Mocker.GetMock<IGameService>()
                   .Verify(v => v.UpdateGame(It.IsAny<Game>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Once());
@@ -53,7 +53,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
         [Test]
         public void should_do_nothing_when_skip()
         {
-            Subject.SetEpisodeMonitoredStatus(_series, new MonitoringOptions { Monitor = MonitorTypes.Skip });
+            Subject.SetContentMonitoredStatus(_series, new MonitoringOptions { Monitor = MonitorTypes.Skip });
 
             Mocker.GetMock<IContentService>()
                   .Verify(v => v.SetContentMonitoredByGame(It.IsAny<int>(), It.IsAny<MonitorTypes>(), It.IsAny<int>(), It.IsAny<int>()), Times.Never());
@@ -65,7 +65,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
         [Test]
         public void should_apply_monitored_status_with_first_and_last_season()
         {
-            Subject.SetEpisodeMonitoredStatus(_series, new MonitoringOptions { Monitor = MonitorTypes.Missing });
+            Subject.SetContentMonitoredStatus(_series, new MonitoringOptions { Monitor = MonitorTypes.Missing });
 
             Mocker.GetMock<IContentService>()
                   .Verify(v => v.SetContentMonitoredByGame(_series.Id, MonitorTypes.Missing, 1, 2), Times.Once());
@@ -74,7 +74,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
         [Test]
         public void should_monitor_last_season_when_monitoring_all()
         {
-            Subject.SetEpisodeMonitoredStatus(_series, new MonitoringOptions { Monitor = MonitorTypes.All });
+            Subject.SetContentMonitoredStatus(_series, new MonitoringOptions { Monitor = MonitorTypes.All });
 
             VerifySeasonMonitored(2);
         }
@@ -84,7 +84,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
         {
             _series.Status = SeriesStatusType.Continuing;
 
-            Subject.SetEpisodeMonitoredStatus(_series, new MonitoringOptions { Monitor = MonitorTypes.Future });
+            Subject.SetContentMonitoredStatus(_series, new MonitoringOptions { Monitor = MonitorTypes.Future });
 
             VerifySeasonMonitored(2);
         }
@@ -94,7 +94,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
         {
             _series.Status = SeriesStatusType.Upcoming;
 
-            Subject.SetEpisodeMonitoredStatus(_series, new MonitoringOptions { Monitor = MonitorTypes.Future });
+            Subject.SetContentMonitoredStatus(_series, new MonitoringOptions { Monitor = MonitorTypes.Future });
 
             VerifySeasonMonitored(2);
         }
@@ -106,7 +106,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
 
             GivenMonitoredSeasons();
 
-            Subject.SetEpisodeMonitoredStatus(_series, new MonitoringOptions { Monitor = MonitorTypes.Future });
+            Subject.SetContentMonitoredStatus(_series, new MonitoringOptions { Monitor = MonitorTypes.Future });
 
             VerifySeasonNotMonitored(2);
         }
@@ -116,7 +116,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
         {
             GivenMonitoredSeasons(1);
 
-            Subject.SetEpisodeMonitoredStatus(_series, new MonitoringOptions { Monitor = MonitorTypes.Pilot });
+            Subject.SetContentMonitoredStatus(_series, new MonitoringOptions { Monitor = MonitorTypes.Pilot });
 
             VerifySeasonNotMonitored(1);
         }
@@ -126,7 +126,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
         {
             GivenMonitoredSeasons(1);
 
-            Subject.SetEpisodeMonitoredStatus(_series, new MonitoringOptions { Monitor = MonitorTypes.Missing });
+            Subject.SetContentMonitoredStatus(_series, new MonitoringOptions { Monitor = MonitorTypes.Missing });
 
             VerifySeasonMonitored(1);
             VerifySeasonNotMonitored(2);
@@ -137,7 +137,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
         {
             GivenMonitoredSeasons();
 
-            Subject.SetEpisodeMonitoredStatus(_series, new MonitoringOptions { Monitor = MonitorTypes.None });
+            Subject.SetContentMonitoredStatus(_series, new MonitoringOptions { Monitor = MonitorTypes.None });
 
             VerifySeasonNotMonitored(0);
             VerifySeasonNotMonitored(1);
@@ -149,7 +149,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
         {
             GivenMonitoredSeasons(0);
 
-            Subject.SetEpisodeMonitoredStatus(_series, new MonitoringOptions { Monitor = MonitorTypes.MonitorSpecials });
+            Subject.SetContentMonitoredStatus(_series, new MonitoringOptions { Monitor = MonitorTypes.MonitorSpecials });
 
             VerifySeasonMonitored(0);
         }
@@ -157,13 +157,13 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
         private void VerifySeasonMonitored(int seasonNumber)
         {
             Mocker.GetMock<IGameService>()
-                  .Verify(v => v.UpdateGame(It.Is<Game>(s => s.Seasons.Single(n => n.SeasonNumber == seasonNumber).Monitored), It.IsAny<bool>(), It.IsAny<bool>()));
+                  .Verify(v => v.UpdateGame(It.Is<Game>(s => s.Ports.Single(n => n.PlatformId == seasonNumber).Monitored), It.IsAny<bool>(), It.IsAny<bool>()));
         }
 
         private void VerifySeasonNotMonitored(int seasonNumber)
         {
             Mocker.GetMock<IGameService>()
-                  .Verify(v => v.UpdateGame(It.Is<Game>(s => !s.Seasons.Single(n => n.SeasonNumber == seasonNumber).Monitored), It.IsAny<bool>(), It.IsAny<bool>()));
+                  .Verify(v => v.UpdateGame(It.Is<Game>(s => !s.Ports.Single(n => n.PlatformId == seasonNumber).Monitored), It.IsAny<bool>(), It.IsAny<bool>()));
         }
     }
 }

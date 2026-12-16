@@ -12,13 +12,13 @@ namespace NzbDrone.Core.Notifications.Webhook
         public WebhookEpisode(Content episode)
         {
             Id = episode.Id;
-            SeasonNumber = episode.SeasonNumber;
-            EpisodeNumber = episode.EpisodeNumber;
+            SeasonNumber = episode.PlatformId;
+            EpisodeNumber = episode.ContentNumber;
             Title = episode.Title;
             Overview = episode.Overview;
             AirDate = episode.AirDate;
-            AirDateUtc = episode.AirDateUtc;
-            SeriesId = episode.SeriesId;
+            AirDateUtc = episode.ReleaseDate;
+            SeriesId = episode.GameId;
             TvdbId = episode.TvdbId;
             FinaleType = episode.FinaleType;
         }

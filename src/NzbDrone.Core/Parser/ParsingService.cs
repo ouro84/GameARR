@@ -330,7 +330,7 @@ namespace NzbDrone.Core.Parser
 
         private List<Content> GetSeasonEpisodes(Game series, int seasonNumber)
         {
-            return _episodeService.GetEpisodesBySeason(series.Id, seasonNumber);
+            return _episodeService.GetContentsByPort(series.Id, seasonNumber);
         }
 
         private List<Content> GetMultiSeasonEpisodes(ParsedEpisodeInfo parsedEpisodeInfo, Game series)
@@ -340,7 +340,7 @@ namespace NzbDrone.Core.Parser
 
             foreach (var seasonNumber in parsedEpisodeInfo.SeasonNumbers)
             {
-                episodes.AddRange(seriesEpisodes.Where(e => e.SeasonNumber == seasonNumber));
+                episodes.AddRange(seriesEpisodes.Where(e => e.PlatformId == seasonNumber));
             }
 
             return episodes.DistinctBy(e => e.Id).ToList();
@@ -362,8 +362,8 @@ namespace NzbDrone.Core.Parser
                         {
                             Title = series.Title
                         },
-                    SeasonNumbers = [episode.SeasonNumber],
-                    EpisodeNumbers = new int[1] { episode.EpisodeNumber },
+                    SeasonNumbers = [episode.PlatformId],
+                    EpisodeNumbers = new int[1] { episode.ContentNumber },
                     FullSeason = false,
                     Quality = QualityParser.ParseQuality(releaseTitle),
                     ReleaseGroup = ReleaseGroupParser.ParseReleaseGroup(releaseTitle),
@@ -654,8 +654,8 @@ namespace NzbDrone.Core.Parser
                     _logger.Debug("Using absolute episode number {0} for: {1} - TVDB: {2}x{3:00}",
                                 absoluteEpisodeNumber,
                                 series.Title,
-                                episode.SeasonNumber,
-                                episode.EpisodeNumber);
+                                episode.PlatformId,
+                                episode.ContentNumber);
 
                     result.Add(episode);
                 }
@@ -679,7 +679,7 @@ namespace NzbDrone.Core.Parser
 
                 if (searchCriteria != null)
                 {
-                    episodeInfo = searchCriteria.Episodes.SingleOrDefault(e => e.SeasonNumber == seasonNumber && e.EpisodeNumber == episodeNumber);
+                    episodeInfo = searchCriteria.Episodes.SingleOrDefault(e => e.PlatformId == seasonNumber && e.ContentNumber == episodeNumber);
                 }
 
                 if (episodeInfo == null)

@@ -37,7 +37,7 @@ namespace NzbDrone.Core.Test.IndexerTests.BroadcastheNetTests
                 SeasonNumber = seasonNumber,
                 EpisodeNumber = episodeNumbers.First(),
                 Episodes = episodeNumbers
-                    .Select(e => new Content { SeasonNumber = seasonNumber, EpisodeNumber = e })
+                    .Select(e => new Content { PlatformId = seasonNumber, ContentNumber = e })
                     .ToList()
             };
         }
@@ -113,7 +113,7 @@ namespace NzbDrone.Core.Test.IndexerTests.BroadcastheNetTests
                 Series = _series,
                 SceneTitles = new List<string> { "Series Title" },
                 SeasonNumber = 1,
-                Episodes = new List<Content> { new Content { SeasonNumber = 1, EpisodeNumber = 99 } }
+                Episodes = new List<Content> { new Content { PlatformId = 1, ContentNumber = 99 } }
             };
 
             var results = Subject.GetSearchRequests(criteria);
@@ -137,8 +137,8 @@ namespace NzbDrone.Core.Test.IndexerTests.BroadcastheNetTests
                 SeasonNumber = 1,
                 Episodes = new List<Content>
                 {
-                    new Content { SeasonNumber = 1, EpisodeNumber = 1 },
-                    new Content { SeasonNumber = 2, EpisodeNumber = 1 }
+                    new Content { PlatformId = 1, ContentNumber = 1 },
+                    new Content { PlatformId = 2, ContentNumber = 1 }
                 }
             };
 
@@ -162,7 +162,7 @@ namespace NzbDrone.Core.Test.IndexerTests.BroadcastheNetTests
                 SeasonNumber = 1,
                 EpisodeNumber = episodeNumber,
                 AbsoluteEpisodeNumber = episodeNumber,
-                Episodes = new List<Content> { new Content { SeasonNumber = 1, EpisodeNumber = episodeNumber } }
+                Episodes = new List<Content> { new Content { PlatformId = 1, ContentNumber = episodeNumber } }
             };
 
             var results = Subject.GetSearchRequests(criteria);

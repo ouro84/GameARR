@@ -32,7 +32,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
             _episodes = Builder<Content>.CreateListOfSize(10)
                                         .All()
                                         .With(e => e.EpisodeFileId = 0)
-                                        .With(e => e.SeriesId = SERIES_ID)
+                                        .With(e => e.GameId = SERIES_ID)
                                         .BuildListOfNew()
                                         .ToList();
 
@@ -65,13 +65,13 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
             Db.Insert(episodeFile);
 
             var episode = Builder<Content>.CreateNew()
-                                          .With(e => e.SeriesId = SERIES_ID + 10)
+                                          .With(e => e.GameId = SERIES_ID + 10)
                                           .With(e => e.EpisodeFileId = episodeFile.Id)
                                           .BuildNew();
 
             Db.Insert(episode);
 
-            Subject.ContentsWithFiles(episode.SeriesId).Should().OnlyContain(e => e.SeriesId == episode.SeriesId);
+            Subject.ContentsWithFiles(episode.GameId).Should().OnlyContain(e => e.GameId == episode.GameId);
         }
 
         [Test]

@@ -25,6 +25,17 @@ est prêt quand tous ses bloqueurs sont fermés. Une arête de politique
 (signalée par un commentaire sur l'issue) se lève seulement avec
 l'accord de l'utilisateur.
 
+Un renommage sémantique Roslyn (`Renamer.RenameSymbolAsync` sur un
+`MSBuildWorkspace`) renomme les types partout, mais a laissé 166
+références de méthodes dans les projets de test, surtout des lambdas
+Moq. Le compilateur les signale toutes en CS1061 : builde
+`src/Sonarr.sln` après chaque renommage et corrige aux positions
+données. Quand un ancien nom se scinde (`GetSeries` → `GetGame` et
+`GetGames`), choisis d'après le type des arguments. Roslyn ne
+renomme pas non plus l'usage d'un membre de type anonyme créé par
+projection (`group.Key.SeasonNumber`) : même remède (mesuré le
+2026-12-15 sur `Core/Tv`).
+
 Les clés i18n suivent leur code : un lot qui renomme un module renomme
 aussi ses clés dans `en.json` et `fr.json` ; un lot qui supprime du code
 retire les clés devenues orphelines, après un `git grep` sans appelant.
@@ -146,16 +157,14 @@ produisent un autre encodage.
   le même commit, plutôt que `check.sh` entier en arrière-plan
   (mesuré le 2026-12-15 : passage complet tué pendant le lint, les
   deux moitiés passent).
-- Un renommage sémantique Roslyn (`Renamer.RenameSymbolAsync` sur
-  un `MSBuildWorkspace`) renomme les types partout, mais a laissé
-  166 références de méthodes dans les projets de test, surtout des
-  lambdas Moq. Le compilateur les signale toutes en CS1061 : builde
-  `src/Sonarr.sln` après chaque renommage et corrige aux positions
-  données (mesuré le 2026-12-15 sur les méthodes de `Core/Tv`).
 - Ne lance jamais deux suites de tests en même temps sur le poste :
   les tests vérifient les logs (« 0 Warn(s) were expected ») et
   partagent des ressources. Mesuré le 2026-12-13 : 35 échecs en
   parallèle, 0 en série.
+- `DatabaseTargetFixture` (`Core.Test/InstrumentationTests`) attend
+  une écriture de log asynchrone par `Thread.Sleep(1000)` : il échoue
+  quand le poste est chargé (« Sequence contains no elements »), puis
+  passe une fois relancé (vu 3 fois le 2026-12-15, mémoire saturée).
 - Le premier test d'un processus `dotnet test` ne capte pas les logs :
   un test qui attend une erreur loggée (`ExpectedErrors(1)`) échoue
   s'il tourne en premier, par exemple seul derrière un `--filter`.

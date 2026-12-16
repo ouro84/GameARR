@@ -190,7 +190,7 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
     [Produces("application/json")]
     public Results<Created<SeriesResource>, NotFound> AddSeries([FromBody] SeriesResource seriesResource)
     {
-        var series = _addSeriesService.AddSeries(seriesResource.ToModel());
+        var series = _addSeriesService.AddGame(seriesResource.ToModel());
 
         return TypedCreated(series.Id);
     }
@@ -219,7 +219,7 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
         lock (_seriesLockPool.GetLock(id))
         {
             var series = _seriesService.GetGame(id);
-            var season = series.Seasons.FirstOrDefault(s => s.SeasonNumber == seasonResource.SeasonNumber);
+            var season = series.Ports.FirstOrDefault(s => s.PlatformId == seasonResource.SeasonNumber);
 
             if (season == null)
             {
@@ -305,7 +305,7 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
     private void PopulateTranslations(List<SeriesResource> resources)
     {
         var translations = _seriesTranslationService.GetTranslations()
-            .GroupBy(t => t.SeriesId)
+            .GroupBy(t => t.GameId)
             .ToDictionary(g => g.Key, g => g.ToList());
 
         foreach (var resource in resources)
@@ -353,27 +353,27 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
     [NonAction]
     public void Handle(GameUpdatedEvent message)
     {
-        BroadcastResourceChange(ModelAction.Updated, message.Series.Id);
+        BroadcastResourceChange(ModelAction.Updated, message.Game.Id);
     }
 
     [NonAction]
     public void Handle(GameEditedEvent message)
     {
-        var resource = GetSeriesResource(message.Series, false);
+        var resource = GetSeriesResource(message.Game, false);
 
         if (resource == null)
         {
             return;
         }
 
-        resource.EpisodesChanged = message.EpisodesChanged;
+        resource.EpisodesChanged = message.ContentsChanged;
         BroadcastResourceChange(ModelAction.Updated, resource);
     }
 
     [NonAction]
     public void Handle(GameDeletedEvent message)
     {
-        foreach (var series in message.Series)
+        foreach (var series in message.Games)
         {
             var resource = GetSeriesResource(series, false);
 
@@ -395,7 +395,7 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
     [NonAction]
     public void Handle(GameBulkEditedEvent message)
     {
-        foreach (var series in message.Series)
+        foreach (var series in message.Games)
         {
             var resource = GetSeriesResource(series, false);
 
@@ -420,7 +420,7 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
     [NonAction]
     public void Handle(GameContentsMonitoredChangedEvent message)
     {
-        foreach (var seriesId in message.SeriesIds)
+        foreach (var seriesId in message.GameIds)
         {
             BroadcastResourceChange(ModelAction.Updated, seriesId);
         }

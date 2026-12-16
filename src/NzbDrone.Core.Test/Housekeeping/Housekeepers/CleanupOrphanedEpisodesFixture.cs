@@ -31,13 +31,13 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
 
             var episodes = Builder<Content>.CreateListOfSize(2)
                                           .TheFirst(1)
-                                          .With(e => e.SeriesId = series.Id)
+                                          .With(e => e.GameId = series.Id)
                                           .BuildListOfNew();
 
             Db.InsertMany(episodes);
             Subject.Clean();
             AllStoredModels.Should().HaveCount(1);
-            AllStoredModels.Should().Contain(e => e.SeriesId == series.Id);
+            AllStoredModels.Should().Contain(e => e.GameId == series.Id);
         }
     }
 }

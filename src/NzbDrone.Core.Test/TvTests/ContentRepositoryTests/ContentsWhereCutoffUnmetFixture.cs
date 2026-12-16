@@ -97,8 +97,8 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
             var monitoredSeriesEpisodes = Builder<Content>.CreateListOfSize(4)
                                            .All()
                                            .With(e => e.Id = 0)
-                                           .With(e => e.SeriesId = _monitoredSeries.Id)
-                                           .With(e => e.AirDateUtc = DateTime.Now.AddDays(-5))
+                                           .With(e => e.GameId = _monitoredSeries.Id)
+                                           .With(e => e.ReleaseDate = DateTime.Now.AddDays(-5))
                                            .With(e => e.Monitored = true)
                                            .With(e => e.EpisodeFileId = qualityUnmetLanguageUnmet.Id)
                                            .TheFirst(1)
@@ -107,28 +107,28 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
                                            .TheNext(1)
                                            .With(e => e.EpisodeFileId = qualityRawHDLanguageExceed.Id)
                                            .TheLast(1)
-                                           .With(e => e.SeasonNumber = 0)
+                                           .With(e => e.PlatformId = 0)
                                            .Build();
 
             var unmonitoredSeriesEpisodes = Builder<Content>.CreateListOfSize(3)
                                            .All()
                                            .With(e => e.Id = 0)
-                                           .With(e => e.SeriesId = _unmonitoredSeries.Id)
-                                           .With(e => e.AirDateUtc = DateTime.Now.AddDays(-5))
+                                           .With(e => e.GameId = _unmonitoredSeries.Id)
+                                           .With(e => e.ReleaseDate = DateTime.Now.AddDays(-5))
                                            .With(e => e.Monitored = true)
                                            .With(e => e.EpisodeFileId = qualityRawHDLanguageUnmet.Id)
                                            .TheFirst(1)
                                            .With(e => e.Monitored = false)
                                            .With(e => e.EpisodeFileId = qualityMetLanguageMet.Id)
                                            .TheLast(1)
-                                           .With(e => e.SeasonNumber = 0)
+                                           .With(e => e.PlatformId = 0)
                                            .Build();
 
             _unairedEpisodes             = Builder<Content>.CreateListOfSize(1)
                                            .All()
                                            .With(e => e.Id = 0)
-                                           .With(e => e.SeriesId = _monitoredSeries.Id)
-                                           .With(e => e.AirDateUtc = DateTime.Now.AddDays(5))
+                                           .With(e => e.GameId = _monitoredSeries.Id)
+                                           .With(e => e.ReleaseDate = DateTime.Now.AddDays(5))
                                            .With(e => e.Monitored = true)
                                            .With(e => e.EpisodeFileId = qualityUnmetLanguageUnmet.Id)
                                            .Build()
@@ -140,12 +140,12 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
 
         private void GivenMonitoredFilterExpression()
         {
-            _pagingSpec.FilterExpressions.Add(e => e.Monitored == true && e.Series.Monitored == true);
+            _pagingSpec.FilterExpressions.Add(e => e.Monitored == true && e.Game.Monitored == true);
         }
 
         private void GivenUnmonitoredFilterExpression()
         {
-            _pagingSpec.FilterExpressions.Add(e => e.Monitored == false || e.Series.Monitored == false);
+            _pagingSpec.FilterExpressions.Add(e => e.Monitored == false || e.Game.Monitored == false);
         }
 
         [Test]
@@ -178,7 +178,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
             var spec = Subject.ContentsWhereCutoffUnmet(_pagingSpec, _qualitiesBelowCutoff, false);
 
             spec.Records.Should().HaveCount(1);
-            spec.Records.Should().OnlyContain(e => e.Series.Monitored);
+            spec.Records.Should().OnlyContain(e => e.Game.Monitored);
         }
 
         [Test]
@@ -191,7 +191,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
             var spec = Subject.ContentsWhereCutoffUnmet(_pagingSpec, _qualitiesBelowCutoff, false);
 
             spec.Records.Should().HaveCount(2);
-            spec.Records.Should().OnlyContain(e => e.Series.Monitored);
+            spec.Records.Should().OnlyContain(e => e.Game.Monitored);
         }
 
         [Test]
@@ -202,7 +202,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
             var result = Subject.ContentsWhereCutoffUnmet(_pagingSpec, _qualitiesBelowCutoff, false, new HashSet<int> { 10 });
 
             result.Records.Should().NotBeEmpty();
-            result.Records.Should().OnlyContain(e => e.SeriesId == _monitoredSeries.Id);
+            result.Records.Should().OnlyContain(e => e.GameId == _monitoredSeries.Id);
         }
 
         [Test]
@@ -230,7 +230,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
                 SortKey = "AirDate",
                 SortDirection = SortDirection.Ascending
             };
-            freshSpec.FilterExpressions.Add(e => e.Monitored == true && e.Series.Monitored == true);
+            freshSpec.FilterExpressions.Add(e => e.Monitored == true && e.Game.Monitored == true);
             var withNull = Subject.ContentsWhereCutoffUnmet(freshSpec, _qualitiesBelowCutoff, false, null, null);
 
             withEmpty.TotalRecords.Should().Be(withNull.TotalRecords);

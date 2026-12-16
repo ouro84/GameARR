@@ -39,7 +39,7 @@ public class CalendarFeedController : Controller
         }
 
         var episodes = _episodeService.ContentsBetweenDates(start, end, unmonitored, includeSpecials);
-        var seriesById = _seriesService.FindGames(episodes.Select(e => e.SeriesId).Distinct()).ToDictionary(s => s.Id);
+        var seriesById = _seriesService.FindGames(episodes.Select(e => e.GameId).Distinct()).ToDictionary(s => s.Id);
         var calendar = new Ical.Net.Calendar
         {
             ProductId = "-//sonarr.tv//Sonarr//EN"
@@ -49,14 +49,14 @@ public class CalendarFeedController : Controller
         calendar.AddProperty(new CalendarProperty("NAME", calendarName));
         calendar.AddProperty(new CalendarProperty("X-WR-CALNAME", calendarName));
 
-        foreach (var episode in episodes.OrderBy(v => v.AirDateUtc!.Value))
+        foreach (var episode in episodes.OrderBy(v => v.ReleaseDate!.Value))
         {
-            if (!seriesById.TryGetValue(episode.SeriesId, out var series))
+            if (!seriesById.TryGetValue(episode.GameId, out var series))
             {
                 continue;
             }
 
-            if (premieresOnly && (episode.SeasonNumber == 0 || episode.EpisodeNumber != 1))
+            if (premieresOnly && (episode.PlatformId == 0 || episode.ContentNumber != 1))
             {
                 continue;
             }
@@ -74,12 +74,12 @@ public class CalendarFeedController : Controller
 
             if (asAllDay)
             {
-                occurrence.Start = new CalDateTime(episode.AirDateUtc!.Value, false);
+                occurrence.Start = new CalDateTime(episode.ReleaseDate!.Value, false);
             }
             else
             {
-                occurrence.Start = new CalDateTime(episode.AirDateUtc!.Value, true);
-                occurrence.End = new CalDateTime(episode.AirDateUtc.Value.AddMinutes(series.Runtime), true);
+                occurrence.Start = new CalDateTime(episode.ReleaseDate!.Value, true);
+                occurrence.End = new CalDateTime(episode.ReleaseDate.Value.AddMinutes(series.Runtime), true);
             }
 
             switch (series.SeriesType)
@@ -88,7 +88,7 @@ public class CalendarFeedController : Controller
                     occurrence.Summary = $"{series.Title} - {episode.Title}";
                     break;
                 default:
-                    occurrence.Summary = $"{series.Title} - {episode.SeasonNumber}x{episode.EpisodeNumber:00} - {episode.Title}";
+                    occurrence.Summary = $"{series.Title} - {episode.PlatformId}x{episode.ContentNumber:00} - {episode.Title}";
                     break;
             }
         }

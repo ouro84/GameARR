@@ -23,7 +23,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
 
             var episode = Builder<Content>.CreateNew()
                                           .With(e => e.Id = 0)
-                                          .With(e => e.SeriesId = series.Id)
+                                          .With(e => e.GameId = series.Id)
                                           .With(e => e.Monitored = true)
                                           .Build();
 

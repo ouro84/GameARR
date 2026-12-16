@@ -168,13 +168,13 @@ namespace NzbDrone.Core.Test.Qualities
         {
             var episode = new Content
             {
-                SeriesId = seriesId,
-                SeasonNumber = seasonNumber,
-                EpisodeNumber = episodeNumber,
+                GameId = seriesId,
+                PlatformId = seasonNumber,
+                ContentNumber = episodeNumber,
                 Title = $"s{seasonNumber}e{episodeNumber}",
                 EpisodeFileId = episodeFileId,
                 Monitored = true,
-                AirDateUtc = DateTime.UtcNow.AddDays(-1)
+                ReleaseDate = DateTime.UtcNow.AddDays(-1)
             };
 
             episode.Id = Db.Insert(episode).Id;

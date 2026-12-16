@@ -100,8 +100,8 @@ namespace NzbDrone.Core.Organizer
 
         private bool ValidateSeasonAndEpisodeNumbers(List<Content> episodes, ParsedEpisodeInfo parsedEpisodeInfo)
         {
-            if (!parsedEpisodeInfo.SeasonNumbers.Contains(episodes.First().SeasonNumber) ||
-                !parsedEpisodeInfo.EpisodeNumbers.OrderBy(e => e).SequenceEqual(episodes.Select(e => e.EpisodeNumber).OrderBy(e => e)))
+            if (!parsedEpisodeInfo.SeasonNumbers.Contains(episodes.First().PlatformId) ||
+                !parsedEpisodeInfo.EpisodeNumbers.OrderBy(e => e).SequenceEqual(episodes.Select(e => e.ContentNumber).OrderBy(e => e)))
             {
                 return false;
             }

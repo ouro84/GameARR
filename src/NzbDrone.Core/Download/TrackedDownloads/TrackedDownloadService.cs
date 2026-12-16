@@ -331,8 +331,8 @@ namespace NzbDrone.Core.Download.TrackedDownloads
             var cachedItems = _cache.Values
                 .Where(t =>
                     t.RemoteEpisode?.Series == null ||
-                    message.Series?.TvdbId == t.RemoteEpisode.Series.TvdbId ||
-                    SharesTitle(t.RemoteEpisode, message.Series))
+                    message.Game?.TvdbId == t.RemoteEpisode.Series.TvdbId ||
+                    SharesTitle(t.RemoteEpisode, message.Game))
                 .ToList();
 
             if (cachedItems.Any())
@@ -348,7 +348,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
             var cachedItems = _cache.Values
                 .Where(t =>
                     t.RemoteEpisode?.Series != null &&
-                    t.RemoteEpisode.Series.Id == message.Series?.Id)
+                    t.RemoteEpisode.Series.Id == message.Game?.Id)
                 .ToList();
 
             if (cachedItems.Any())
@@ -361,7 +361,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
 
         public void Handle(GameBulkEditedEvent message)
         {
-            var seriesIds = message.Series.Select(s => s.Id).ToHashSet();
+            var seriesIds = message.Games.Select(s => s.Id).ToHashSet();
 
             var cachedItems = _cache.Values
                 .Where(t =>
@@ -379,7 +379,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
 
         public void Handle(GameDeletedEvent message)
         {
-            var seriesIds = message.Series.Select(s => s.Id).ToHashSet();
+            var seriesIds = message.Games.Select(s => s.Id).ToHashSet();
 
             var cachedItems = _cache.Values
                 .Where(t =>

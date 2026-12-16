@@ -71,7 +71,7 @@ namespace NzbDrone.Core.History
             var builder = Builder()
                 .Join<EpisodeHistory, Content>((h, a) => h.EpisodeId == a.Id)
                 .Join<EpisodeHistory, Game>((h, a) => h.SeriesId == a.Id)
-                .Where<EpisodeHistory>(h => h.SeriesId == seriesId && h.Episode.SeasonNumber == seasonNumber);
+                .Where<EpisodeHistory>(h => h.SeriesId == seriesId && h.Episode.PlatformId == seasonNumber);
 
             if (eventType.HasValue)
             {
@@ -165,7 +165,7 @@ namespace NzbDrone.Core.History
 
                 builder.LeftJoin(
                     $"\"QualityProfileQualityRanks\" AS \"r\" " +
-                    $"ON \"r\".\"ProfileId\" = \"Series\".\"QualityProfileId\" " +
+                    $"ON \"r\".\"ProfileId\" = \"Games\".\"QualityProfileId\" " +
                     $"AND \"r\".\"QualityId\" = {qualityIdExpr}");
             }
 

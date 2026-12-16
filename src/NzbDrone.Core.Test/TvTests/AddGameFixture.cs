@@ -62,7 +62,7 @@ namespace NzbDrone.Core.Test.TvTests
             GivenValidSeries(newSeries.TvdbId);
             GivenValidPath();
 
-            var series = Subject.AddSeries(newSeries);
+            var series = Subject.AddGame(newSeries);
 
             series.Title.Should().Be(_fakeSeries.Title);
         }
@@ -80,7 +80,7 @@ namespace NzbDrone.Core.Test.TvTests
             GivenValidSeries(newSeries.TvdbId);
             GivenValidPath();
 
-            var series = Subject.AddSeries(newSeries);
+            var series = Subject.AddGame(newSeries);
 
             series.Path.Should().Be(Path.Combine(newSeries.RootFolderPath, _fakeSeries.Title));
         }
@@ -104,7 +104,7 @@ namespace NzbDrone.Core.Test.TvTests
                                                     new ValidationFailure("Path", "Test validation failure")
                                                 }));
 
-            Assert.Throws<ValidationException>(() => Subject.AddSeries(newSeries));
+            Assert.Throws<ValidationException>(() => Subject.AddGame(newSeries));
         }
 
         [Test]
@@ -128,7 +128,7 @@ namespace NzbDrone.Core.Test.TvTests
                                                     new ValidationFailure("Path", "Test validation failure")
                                                 }));
 
-            Assert.Throws<ValidationException>(() => Subject.AddSeries(newSeries));
+            Assert.Throws<ValidationException>(() => Subject.AddGame(newSeries));
 
             ExceptionVerification.ExpectedErrors(1);
         }
@@ -149,7 +149,7 @@ namespace NzbDrone.Core.Test.TvTests
 
             GivenValidPath();
 
-            var series = Subject.AddSeries(newSeries);
+            var series = Subject.AddGame(newSeries);
 
             series.Language.Should().Be(Language.Spanish);
 

@@ -18,9 +18,9 @@ namespace NzbDrone.Core.Test.TvTests.ContentServiceTests
         private Content CreateEpisode(int seasonNumber, int episodeNumber)
         {
             var episode = Builder<Content>.CreateNew()
-                                          .With(e => e.SeriesId = 1)
-                                          .With(e => e.SeasonNumber = seasonNumber)
-                                          .With(e => e.EpisodeNumber = episodeNumber)
+                                          .With(e => e.GameId = 1)
+                                          .With(e => e.PlatformId = seasonNumber)
+                                          .With(e => e.ContentNumber = episodeNumber)
                                           .With(e => e.AirDate = AIR_DATE)
                                           .BuildNew();
 

@@ -53,7 +53,7 @@ namespace NzbDrone.Core.Tv
             _logger = logger;
         }
 
-        private Game RefreshSeriesInfo(int seriesId)
+        private Game RefreshGameInfo(int seriesId)
         {
             // Get the series before updating, that way any changes made to the series after the refresh started,
             // but before this series was refreshed won't be lost.
@@ -129,11 +129,11 @@ namespace NzbDrone.Core.Tv
                 _logger.Warn(e, "Couldn't update series path for " + series.Path);
             }
 
-            series.Seasons = UpdateSeasons(series, seriesInfo);
+            series.Ports = UpdatePorts(series, seriesInfo);
 
             _seriesService.UpdateGame(series, publishUpdatedEvent: false);
             _seriesTranslationService.UpdateTranslations(series.Id, seriesInfo.Translations);
-            _refreshEpisodeService.RefreshEpisodeInfo(series, episodes);
+            _refreshEpisodeService.RefreshContentInfo(series, episodes);
 
             _logger.Debug("Finished series refresh for {0}", series.Title);
             _eventAggregator.PublishEvent(new GameUpdatedEvent(series));
@@ -141,17 +141,17 @@ namespace NzbDrone.Core.Tv
             return series;
         }
 
-        private List<Port> UpdateSeasons(Game series, Game seriesInfo)
+        private List<Port> UpdatePorts(Game series, Game seriesInfo)
         {
-            var seasons = seriesInfo.Seasons.DistinctBy(s => s.SeasonNumber).ToList();
+            var seasons = seriesInfo.Ports.DistinctBy(s => s.PlatformId).ToList();
 
             foreach (var season in seasons)
             {
-                var existingSeason = series.Seasons.FirstOrDefault(s => s.SeasonNumber == season.SeasonNumber);
+                var existingSeason = series.Ports.FirstOrDefault(s => s.PlatformId == season.PlatformId);
 
                 if (existingSeason == null)
                 {
-                    if (season.SeasonNumber == 0)
+                    if (season.PlatformId == 0)
                     {
                         _logger.Debug("Ignoring season 0 for series [{0}] {1} by default", series.TvdbId, series.Title);
                         season.Monitored = false;
@@ -160,7 +160,7 @@ namespace NzbDrone.Core.Tv
 
                     var monitorNewSeasons = series.MonitorNewItems == NewItemMonitorTypes.All;
 
-                    _logger.Debug("New season ({0}) for series: [{1}] {2}, setting monitored to {3}", season.SeasonNumber, series.TvdbId, series.Title, monitorNewSeasons.ToString().ToLowerInvariant());
+                    _logger.Debug("New season ({0}) for series: [{1}] {2}, setting monitored to {3}", season.PlatformId, series.TvdbId, series.Title, monitorNewSeasons.ToString().ToLowerInvariant());
                     season.Monitored = monitorNewSeasons;
                 }
                 else
@@ -172,7 +172,7 @@ namespace NzbDrone.Core.Tv
             return seasons;
         }
 
-        private void RescanSeries(Game series, bool isNew, CommandTrigger trigger)
+        private void RescanGame(Game series, bool isNew, CommandTrigger trigger)
         {
             var rescanAfterRefresh = _configService.RescanAfterRefresh;
 
@@ -228,9 +228,9 @@ namespace NzbDrone.Core.Tv
 
                     try
                     {
-                        series = RefreshSeriesInfo(seriesId);
+                        series = RefreshGameInfo(seriesId);
                         UpdateTags(series);
-                        RescanSeries(series, isNew, trigger);
+                        RescanGame(series, isNew, trigger);
                     }
                     catch (SeriesNotFoundException)
                     {
@@ -244,7 +244,7 @@ namespace NzbDrone.Core.Tv
                     {
                         _logger.Error(e, "Couldn't refresh info for {0}", series);
                         UpdateTags(series);
-                        RescanSeries(series, isNew, trigger);
+                        RescanGame(series, isNew, trigger);
 
                         // Mark the result as indeterminate so it's not marked as a full success,
                         // but we can still process other series if needed.
@@ -263,7 +263,7 @@ namespace NzbDrone.Core.Tv
                     {
                         try
                         {
-                            seriesLocal = RefreshSeriesInfo(seriesLocal.Id);
+                            seriesLocal = RefreshGameInfo(seriesLocal.Id);
                         }
                         catch (SeriesNotFoundException)
                         {
@@ -276,13 +276,13 @@ namespace NzbDrone.Core.Tv
                         }
 
                         UpdateTags(seriesLocal);
-                        RescanSeries(seriesLocal, false, trigger);
+                        RescanGame(seriesLocal, false, trigger);
                     }
                     else
                     {
                         _logger.Info("Skipping refresh of series: {0}", seriesLocal.Title);
                         UpdateTags(seriesLocal);
-                        RescanSeries(seriesLocal, false, trigger);
+                        RescanGame(seriesLocal, false, trigger);
                     }
                 }
             }

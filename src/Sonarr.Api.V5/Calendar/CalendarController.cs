@@ -35,7 +35,7 @@ namespace Sonarr.Api.V5.Calendar
             var startUse = start ?? DateTime.Today;
             var endUse = end ?? DateTime.Today.AddDays(2);
             var episodes = _episodeService.ContentsBetweenDates(startUse, endUse, includeUnmonitored, includeSpecials);
-            var seriesById = _seriesService.FindGames(episodes.Select(e => e.SeriesId).Distinct()).ToDictionary(s => s.Id);
+            var seriesById = _seriesService.FindGames(episodes.Select(e => e.GameId).Distinct()).ToDictionary(s => s.Id);
             var parsedTags = new List<int>();
             var result = new List<Content>();
 
@@ -46,7 +46,7 @@ namespace Sonarr.Api.V5.Calendar
 
             foreach (var episode in episodes)
             {
-                if (!seriesById.TryGetValue(episode.SeriesId, out var series))
+                if (!seriesById.TryGetValue(episode.GameId, out var series))
                 {
                     continue;
                 }
@@ -56,7 +56,7 @@ namespace Sonarr.Api.V5.Calendar
                     continue;
                 }
 
-                episode.Series = series;
+                episode.Game = series;
 
                 result.Add(episode);
             }

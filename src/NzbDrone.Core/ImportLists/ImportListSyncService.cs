@@ -255,7 +255,7 @@ namespace NzbDrone.Core.ImportLists
                         SeasonType = SeasonType.Official,
                         Language = importList.Language,
                         SeasonFolder = importList.SeasonFolder,
-                        Seasons = item.Seasons,
+                        Ports = item.Seasons,
                         Tags = new HashSet<int>(importList.Tags),
                         AddOptions = new AddSeriesOptions
                         {
@@ -279,7 +279,7 @@ namespace NzbDrone.Core.ImportLists
                 }
             }
 
-            _addSeriesService.AddSeries(seriesToAdd, true);
+            _addSeriesService.AddGames(seriesToAdd, true);
             UpdateTagsOnPendingSeries(existingSeriesToUpdate);
 
             _logger.ProgressInfo("Import List Sync Completed. Items found: {0}, Series added: {1}", items.Count, seriesToAdd.Count);

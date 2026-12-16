@@ -35,9 +35,9 @@ public class SeasonPassController : Controller
 
             if (s.Seasons.Any())
             {
-                foreach (var seriesSeason in series.Seasons)
+                foreach (var seriesSeason in series.Ports)
                 {
-                    var season = s.Seasons.FirstOrDefault(c => c.SeasonNumber == seriesSeason.SeasonNumber);
+                    var season = s.Seasons.FirstOrDefault(c => c.SeasonNumber == seriesSeason.PlatformId);
 
                     if (season != null)
                     {
@@ -51,7 +51,7 @@ public class SeasonPassController : Controller
                 series.Monitored = false;
             }
 
-            _episodeMonitoredService.SetEpisodeMonitoredStatus(series, resource.MonitoringOptions.ToModel());
+            _episodeMonitoredService.SetContentMonitoredStatus(series, resource.MonitoringOptions.ToModel());
         }
 
         return TypedResults.NoContent();

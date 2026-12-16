@@ -37,15 +37,15 @@ namespace NzbDrone.Core.IndexerSearch
             var userInvokedSearch = message.Trigger == CommandTrigger.Manual;
             var profile = series.QualityProfile.Value;
 
-            if (series.Seasons.None(s => s.Monitored))
+            if (series.Ports.None(s => s.Monitored))
             {
                 _logger.Debug("No seasons of {0} are monitored, searching for all monitored episodes", series.Title);
 
                 var episodes = _episodeService.GetContentByGame(series.Id)
                     .Where(e => e.Monitored &&
                                 !e.HasFile &&
-                                e.AirDateUtc.HasValue &&
-                                e.AirDateUtc.Value.Before(DateTime.UtcNow))
+                                e.ReleaseDate.HasValue &&
+                                e.ReleaseDate.Value.Before(DateTime.UtcNow))
                     .ToList();
 
                 foreach (var episode in episodes)
@@ -57,15 +57,15 @@ namespace NzbDrone.Core.IndexerSearch
             }
             else
             {
-                foreach (var season in series.Seasons.OrderBy(s => s.SeasonNumber))
+                foreach (var season in series.Ports.OrderBy(s => s.PlatformId))
                 {
                     if (!season.Monitored)
                     {
-                        _logger.Debug("Season {0} of {1} is not monitored, skipping search", season.SeasonNumber, series.Title);
+                        _logger.Debug("Season {0} of {1} is not monitored, skipping search", season.PlatformId, series.Title);
                         continue;
                     }
 
-                    var decisions = _releaseSearchService.SeasonSearch(message.SeriesId, season.SeasonNumber, !profile.UpgradeAllowed, true, userInvokedSearch, false).GetAwaiter().GetResult();
+                    var decisions = _releaseSearchService.SeasonSearch(message.SeriesId, season.PlatformId, !profile.UpgradeAllowed, true, userInvokedSearch, false).GetAwaiter().GetResult();
                     var processDecisions = _processDownloadDecisions.ProcessDecisions(decisions).GetAwaiter().GetResult();
                     downloadedCount += processDecisions.Grabbed.Count;
                 }

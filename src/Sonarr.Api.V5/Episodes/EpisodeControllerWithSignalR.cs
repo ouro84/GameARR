@@ -63,7 +63,7 @@ public abstract class EpisodeControllerWithSignalR : RestControllerWithSignalR<E
 
         if (includeSeries || includeEpisodeFile || includeImages)
         {
-            var series = episode.Series ?? _seriesService.GetGame(episode.SeriesId);
+            var series = episode.Game ?? _seriesService.GetGame(episode.GameId);
 
             if (includeSeries)
             {
@@ -96,7 +96,7 @@ public abstract class EpisodeControllerWithSignalR : RestControllerWithSignalR<E
                 var episode = episodes[i];
                 var resource = result[i];
 
-                var series = episode.Series ?? seriesDict.GetValueOrDefault(episodes[i].SeriesId) ?? _seriesService.GetGame(episodes[i].SeriesId);
+                var series = episode.Game ?? seriesDict.GetValueOrDefault(episodes[i].GameId) ?? _seriesService.GetGame(episodes[i].GameId);
                 seriesDict[series.Id] = series;
 
                 if (includeSeries)

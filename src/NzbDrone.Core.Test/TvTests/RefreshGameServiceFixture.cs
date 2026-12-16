@@ -27,14 +27,14 @@ namespace NzbDrone.Core.Test.TvTests
         public void Setup()
         {
             var season1 = Builder<Port>.CreateNew()
-                                         .With(s => s.SeasonNumber = 1)
+                                         .With(s => s.PlatformId = 1)
                                          .Build();
 
             _series = Builder<Game>.CreateNew()
                                      .With(s => s.Status = SeriesStatusType.Continuing)
                                      .With(s => s.Language = Language.English)
                                      .With(s => s.SeasonType = SeasonType.Official)
-                                     .With(s => s.Seasons = new List<Port>
+                                     .With(s => s.Ports = new List<Port>
                                                             {
                                                                 season1
                                                             })
@@ -66,8 +66,8 @@ namespace NzbDrone.Core.Test.TvTests
             _series.MonitorNewItems = NewItemMonitorTypes.All;
 
             var newSeriesInfo = _series.JsonClone();
-            newSeriesInfo.Seasons.Add(Builder<Port>.CreateNew()
-                                         .With(s => s.SeasonNumber = 2)
+            newSeriesInfo.Ports.Add(Builder<Port>.CreateNew()
+                                         .With(s => s.PlatformId = 2)
                                          .Build());
 
             GivenNewSeriesInfo(newSeriesInfo);
@@ -75,7 +75,7 @@ namespace NzbDrone.Core.Test.TvTests
             Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));
 
             Mocker.GetMock<IGameService>()
-                .Verify(v => v.UpdateGame(It.Is<Game>(s => s.Seasons.Count == 2 && s.Seasons.Single(season => season.SeasonNumber == 2).Monitored == true), It.IsAny<bool>(), It.IsAny<bool>()));
+                .Verify(v => v.UpdateGame(It.Is<Game>(s => s.Ports.Count == 2 && s.Ports.Single(season => season.PlatformId == 2).Monitored == true), It.IsAny<bool>(), It.IsAny<bool>()));
         }
 
         [Test]
@@ -84,8 +84,8 @@ namespace NzbDrone.Core.Test.TvTests
             _series.MonitorNewItems = NewItemMonitorTypes.None;
 
             var newSeriesInfo = _series.JsonClone();
-            newSeriesInfo.Seasons.Add(Builder<Port>.CreateNew()
-                .With(s => s.SeasonNumber = 2)
+            newSeriesInfo.Ports.Add(Builder<Port>.CreateNew()
+                .With(s => s.PlatformId = 2)
                 .Build());
 
             GivenNewSeriesInfo(newSeriesInfo);
@@ -93,15 +93,15 @@ namespace NzbDrone.Core.Test.TvTests
             Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));
 
             Mocker.GetMock<IGameService>()
-                .Verify(v => v.UpdateGame(It.Is<Game>(s => s.Seasons.Count == 2 && s.Seasons.Single(season => season.SeasonNumber == 2).Monitored == false), It.IsAny<bool>(), It.IsAny<bool>()));
+                .Verify(v => v.UpdateGame(It.Is<Game>(s => s.Ports.Count == 2 && s.Ports.Single(season => season.PlatformId == 2).Monitored == false), It.IsAny<bool>(), It.IsAny<bool>()));
         }
 
         [Test]
         public void should_not_monitor_new_special_season_automatically()
         {
             var series = _series.JsonClone();
-            series.Seasons.Add(Builder<Port>.CreateNew()
-                                         .With(s => s.SeasonNumber = 0)
+            series.Ports.Add(Builder<Port>.CreateNew()
+                                         .With(s => s.PlatformId = 0)
                                          .Build());
 
             GivenNewSeriesInfo(series);
@@ -109,7 +109,7 @@ namespace NzbDrone.Core.Test.TvTests
             Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));
 
             Mocker.GetMock<IGameService>()
-                .Verify(v => v.UpdateGame(It.Is<Game>(s => s.Seasons.Count == 2 && s.Seasons.Single(season => season.SeasonNumber == 0).Monitored == false), It.IsAny<bool>(), It.IsAny<bool>()));
+                .Verify(v => v.UpdateGame(It.Is<Game>(s => s.Ports.Count == 2 && s.Ports.Single(season => season.PlatformId == 0).Monitored == false), It.IsAny<bool>(), It.IsAny<bool>()));
         }
 
         [Test]
@@ -209,16 +209,16 @@ namespace NzbDrone.Core.Test.TvTests
         public void should_not_throw_if_duplicate_season_is_in_existing_info()
         {
             var newSeriesInfo = _series.JsonClone();
-            newSeriesInfo.Seasons.Add(Builder<Port>.CreateNew()
-                                         .With(s => s.SeasonNumber = 2)
+            newSeriesInfo.Ports.Add(Builder<Port>.CreateNew()
+                                         .With(s => s.PlatformId = 2)
                                          .Build());
 
-            _series.Seasons.Add(Builder<Port>.CreateNew()
-                                         .With(s => s.SeasonNumber = 2)
+            _series.Ports.Add(Builder<Port>.CreateNew()
+                                         .With(s => s.PlatformId = 2)
                                          .Build());
 
-            _series.Seasons.Add(Builder<Port>.CreateNew()
-                                         .With(s => s.SeasonNumber = 2)
+            _series.Ports.Add(Builder<Port>.CreateNew()
+                                         .With(s => s.PlatformId = 2)
                                          .Build());
 
             GivenNewSeriesInfo(newSeriesInfo);
@@ -226,19 +226,19 @@ namespace NzbDrone.Core.Test.TvTests
             Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));
 
             Mocker.GetMock<IGameService>()
-                  .Verify(v => v.UpdateGame(It.Is<Game>(s => s.Seasons.Count == 2), It.IsAny<bool>(), It.IsAny<bool>()));
+                  .Verify(v => v.UpdateGame(It.Is<Game>(s => s.Ports.Count == 2), It.IsAny<bool>(), It.IsAny<bool>()));
         }
 
         [Test]
         public void should_filter_duplicate_seasons()
         {
             var newSeriesInfo = _series.JsonClone();
-            newSeriesInfo.Seasons.Add(Builder<Port>.CreateNew()
-                                         .With(s => s.SeasonNumber = 2)
+            newSeriesInfo.Ports.Add(Builder<Port>.CreateNew()
+                                         .With(s => s.PlatformId = 2)
                                          .Build());
 
-            newSeriesInfo.Seasons.Add(Builder<Port>.CreateNew()
-                                         .With(s => s.SeasonNumber = 2)
+            newSeriesInfo.Ports.Add(Builder<Port>.CreateNew()
+                                         .With(s => s.PlatformId = 2)
                                          .Build());
 
             GivenNewSeriesInfo(newSeriesInfo);
@@ -246,7 +246,7 @@ namespace NzbDrone.Core.Test.TvTests
             Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));
 
             Mocker.GetMock<IGameService>()
-                  .Verify(v => v.UpdateGame(It.Is<Game>(s => s.Seasons.Count == 2), It.IsAny<bool>(), It.IsAny<bool>()));
+                  .Verify(v => v.UpdateGame(It.Is<Game>(s => s.Ports.Count == 2), It.IsAny<bool>(), It.IsAny<bool>()));
         }
 
         [Test]

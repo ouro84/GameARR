@@ -306,7 +306,7 @@ namespace Sonarr.Api.V5.Queue
                     return q => q.Episodes.FirstOrDefault();
                 case "episode.airDateUtc":
                 case "episodes.airDateUtc":
-                    return q => q.Episodes.FirstOrDefault()?.AirDateUtc ?? DateTime.MinValue;
+                    return q => q.Episodes.FirstOrDefault()?.ReleaseDate ?? DateTime.MinValue;
                 case "episode.title":
                 case "episodes.title":
                     return q => q.Episodes.FirstOrDefault()?.Title ?? string.Empty;

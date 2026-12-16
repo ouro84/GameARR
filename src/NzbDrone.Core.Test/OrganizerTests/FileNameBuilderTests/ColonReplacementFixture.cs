@@ -36,8 +36,8 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
             _episode1 = Builder<Content>.CreateNew()
                             .With(e => e.Title = "What Happens in Vegas")
-                            .With(e => e.SeasonNumber = 1)
-                            .With(e => e.EpisodeNumber = 6)
+                            .With(e => e.PlatformId = 1)
+                            .With(e => e.ContentNumber = 6)
                             .With(e => e.AbsoluteEpisodeNumber = 100)
                             .Build();
 

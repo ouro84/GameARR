@@ -18,7 +18,7 @@ public static class SeasonResourceMapper
     {
         return new SeasonResource
         {
-            SeasonNumber = model.SeasonNumber,
+            SeasonNumber = model.PlatformId,
             Monitored = model.Monitored,
             Title = model.Title,
             Images = includeImages ? model.Images : null
@@ -29,7 +29,7 @@ public static class SeasonResourceMapper
     {
         return new Port
         {
-            SeasonNumber = resource.SeasonNumber,
+            PlatformId = resource.SeasonNumber,
             Monitored = resource.Monitored,
             Title = resource.Title
         };

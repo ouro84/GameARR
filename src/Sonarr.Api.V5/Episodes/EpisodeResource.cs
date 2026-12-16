@@ -45,14 +45,14 @@ namespace Sonarr.Api.V5.Episodes
             {
                 Id = model.Id,
 
-                SeriesId = model.SeriesId,
+                SeriesId = model.GameId,
                 TvdbId = model.TvdbId,
                 EpisodeFileId = model.EpisodeFileId,
-                SeasonNumber = model.SeasonNumber,
-                EpisodeNumber = model.EpisodeNumber,
+                SeasonNumber = model.PlatformId,
+                EpisodeNumber = model.ContentNumber,
                 Title = model.Title,
                 AirDate = model.AirDate,
-                AirDateUtc = model.AirDateUtc,
+                AirDateUtc = model.ReleaseDate,
                 Runtime = model.Runtime,
                 FinaleType = model.FinaleType,
                 Overview = model.Overview,

@@ -45,8 +45,8 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
             var episodes = episodeNumbers.Select(n =>
                 Builder<Content>.CreateNew()
                                 .With(e => e.Id = (seasonNumber * 10) + n)
-                                .With(e => e.SeasonNumber = seasonNumber)
-                                .With(e => e.EpisodeNumber = n)
+                                .With(e => e.PlatformId = seasonNumber)
+                                .With(e => e.ContentNumber = n)
                                 .Build())
             .ToList();
 

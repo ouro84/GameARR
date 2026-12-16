@@ -5,11 +5,11 @@ namespace NzbDrone.Core.Tv.Events
 {
     public class GameBulkEditedEvent : IEvent
     {
-        public List<Game> Series { get; private set; }
+        public List<Game> Games { get; private set; }
 
         public GameBulkEditedEvent(List<Game> series)
         {
-            Series = series;
+            Games = series;
         }
     }
 }

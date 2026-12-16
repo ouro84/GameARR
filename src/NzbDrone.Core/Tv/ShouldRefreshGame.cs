@@ -34,8 +34,8 @@ namespace NzbDrone.Core.Tv
                 var episodes = _episodeService.GetContentByGame(series.Id);
 
                 var atLeastOneAiredEpisodeWithoutTitle = episodes.Any(e =>
-                    e.SeasonNumber > 0 &&
-                    e.AirDateUtc.HasValue && e.AirDateUtc.Value.Before(DateTime.UtcNow) &&
+                    e.PlatformId > 0 &&
+                    e.ReleaseDate.HasValue && e.ReleaseDate.Value.Before(DateTime.UtcNow) &&
                     e.Title.Equals("TBA", StringComparison.Ordinal));
 
                 if (atLeastOneAiredEpisodeWithoutTitle)
@@ -58,9 +58,9 @@ namespace NzbDrone.Core.Tv
                     return true;
                 }
 
-                var lastEpisode = episodes.MaxBy(e => e.AirDateUtc);
+                var lastEpisode = episodes.MaxBy(e => e.ReleaseDate);
 
-                if (lastEpisode != null && lastEpisode.AirDateUtc > DateTime.UtcNow.AddDays(-30))
+                if (lastEpisode != null && lastEpisode.ReleaseDate > DateTime.UtcNow.AddDays(-30))
                 {
                     _logger.Trace("Last episode in {0} aired less than 30 days ago, should refresh.", series.Title);
                     return true;

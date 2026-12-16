@@ -134,16 +134,16 @@ namespace NzbDrone.Core.Datastore.Migration
             Create.Index("IX_EpisodeFiles_SeriesId").OnTable("EpisodeFiles")
                 .OnColumn("SeriesId").Ascending();
 
-            Create.TableForModel("Episodes")
-                .WithColumn("SeriesId").AsInt32().NotNullable()
-                .WithColumn("SeasonNumber").AsInt32().NotNullable()
-                .WithColumn("EpisodeNumber").AsInt32().NotNullable()
+            Create.TableForModel("Contents")
+                .WithColumn("GameId").AsInt32().NotNullable()
+                .WithColumn("PlatformId").AsInt32().NotNullable()
+                .WithColumn("ContentNumber").AsInt32().NotNullable()
                 .WithColumn("Title").AsString().Nullable()
                 .WithColumn("Overview").AsString().Nullable()
                 .WithColumn("EpisodeFileId").AsInt32().Nullable()
                 .WithColumn("AbsoluteEpisodeNumber").AsInt32().Nullable()
                 .WithColumn("Monitored").AsBoolean().Nullable()
-                .WithColumn("AirDateUtc").AsDateTimeOffset().Nullable()
+                .WithColumn("ReleaseDate").AsDateTimeOffset().Nullable()
                 .WithColumn("AirDate").AsString().Nullable()
                 .WithColumn("Ratings").AsString().Nullable()
                 .WithColumn("Images").AsString().Nullable()
@@ -155,20 +155,20 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("Runtime").AsInt32().NotNullable()
                 .WithColumn("FinaleType").AsString().Nullable();
 
-            Create.Index("IX_Episodes_EpisodeFileId").OnTable("Episodes")
+            Create.Index("IX_Contents_EpisodeFileId").OnTable("Contents")
                 .OnColumn("EpisodeFileId").Ascending();
 
-            Create.Index("IX_Episodes_SeriesId").OnTable("Episodes")
-                .OnColumn("SeriesId").Ascending();
+            Create.Index("IX_Contents_GameId").OnTable("Contents")
+                .OnColumn("GameId").Ascending();
 
-            Create.Index("IX_Episodes_SeriesId_AirDate").OnTable("Episodes")
-                .OnColumn("SeriesId").Ascending()
+            Create.Index("IX_Contents_GameId_AirDate").OnTable("Contents")
+                .OnColumn("GameId").Ascending()
                 .OnColumn("AirDate").Ascending();
 
-            Create.Index("IX_Episodes_SeriesId_SeasonNumber_EpisodeNumber").OnTable("Episodes")
-                .OnColumn("SeriesId").Ascending()
-                .OnColumn("SeasonNumber").Ascending()
-                .OnColumn("EpisodeNumber").Ascending();
+            Create.Index("IX_Contents_GameId_PlatformId_ContentNumber").OnTable("Contents")
+                .OnColumn("GameId").Ascending()
+                .OnColumn("PlatformId").Ascending()
+                .OnColumn("ContentNumber").Ascending();
 
             Create.TableForModel("History")
                 .WithColumn("EpisodeId").AsInt32().NotNullable()
@@ -369,7 +369,7 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("LastExecution").AsDateTimeOffset().NotNullable()
                 .WithColumn("LastStartTime").AsDateTimeOffset().Nullable();
 
-            Create.TableForModel("Series")
+            Create.TableForModel("Games")
                 .WithColumn("TvdbId").AsInt32().NotNullable().Unique()
                 .WithColumn("TvRageId").AsInt32().NotNullable()
                 .WithColumn("ImdbId").AsString().Nullable()
@@ -389,7 +389,7 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("Network").AsString().Nullable()
                 .WithColumn("FirstAired").AsDateTimeOffset().Nullable()
                 .WithColumn("Year").AsInt32().Nullable()
-                .WithColumn("Seasons").AsString().Nullable()
+                .WithColumn("Ports").AsString().Nullable()
                 .WithColumn("Actors").AsString().Nullable()
                 .WithColumn("Ratings").AsString().Nullable()
                 .WithColumn("Genres").AsString().Nullable()
@@ -414,36 +414,36 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("OriginalCountry").AsString().Nullable()
                 .WithColumn("PendingPath").AsString().Nullable();
 
-            Create.Index("IX_Series_CleanOriginalTitle").OnTable("Series")
+            Create.Index("IX_Games_CleanOriginalTitle").OnTable("Games")
                 .OnColumn("CleanOriginalTitle").Ascending();
 
-            Create.Index("IX_Series_CleanTitle").OnTable("Series")
+            Create.Index("IX_Games_CleanTitle").OnTable("Games")
                 .OnColumn("CleanTitle").Ascending();
 
-            Create.Index("IX_Series_Path").OnTable("Series")
+            Create.Index("IX_Games_Path").OnTable("Games")
                 .OnColumn("Path").Ascending();
 
-            Create.Index("IX_Series_TitleSlug").OnTable("Series")
+            Create.Index("IX_Games_TitleSlug").OnTable("Games")
                 .OnColumn("TitleSlug").Ascending();
 
-            Create.Index("IX_Series_TmdbId").OnTable("Series")
+            Create.Index("IX_Games_TmdbId").OnTable("Games")
                 .OnColumn("TmdbId").Ascending();
 
-            Create.Index("IX_Series_TvMazeId").OnTable("Series")
+            Create.Index("IX_Games_TvMazeId").OnTable("Games")
                 .OnColumn("TvMazeId").Ascending();
 
-            Create.Index("IX_Series_TvRageId").OnTable("Series")
+            Create.Index("IX_Games_TvRageId").OnTable("Games")
                 .OnColumn("TvRageId").Ascending();
 
-            Create.TableForModel("SeriesTranslations")
-                .WithColumn("SeriesId").AsInt32().NotNullable()
+            Create.TableForModel("GameTranslations")
+                .WithColumn("GameId").AsInt32().NotNullable()
                 .WithColumn("Title").AsString().Nullable()
                 .WithColumn("CleanTitle").AsString().Nullable()
                 .WithColumn("Overview").AsString().Nullable()
                 .WithColumn("Language").AsInt32().NotNullable();
 
-            Create.Index("IX_SeriesTranslations_SeriesId").OnTable("SeriesTranslations")
-                .OnColumn("SeriesId").Ascending();
+            Create.Index("IX_GameTranslations_GameId").OnTable("GameTranslations")
+                .OnColumn("GameId").Ascending();
 
             Create.TableForModel("Tags")
                 .WithColumn("Label").AsString().NotNullable().Unique();

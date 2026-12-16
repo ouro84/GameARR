@@ -22,16 +22,16 @@ namespace NzbDrone.Core.Test.TvTests.GameServiceTests
             _fakeSeries = Builder<Game>.CreateNew().Build();
             _existingSeries = Builder<Game>.CreateNew().Build();
 
-            _fakeSeries.Seasons = new List<Port>
+            _fakeSeries.Ports = new List<Port>
             {
-                new Port { SeasonNumber = 1, Monitored = true },
-                new Port { SeasonNumber = 2, Monitored = true }
+                new Port { PlatformId = 1, Monitored = true },
+                new Port { PlatformId = 2, Monitored = true }
             };
 
-            _existingSeries.Seasons = new List<Port>
+            _existingSeries.Ports = new List<Port>
             {
-                new Port { SeasonNumber = 1, Monitored = true },
-                new Port { SeasonNumber = 2, Monitored = true }
+                new Port { PlatformId = 1, Monitored = true },
+                new Port { PlatformId = 2, Monitored = true }
             };
 
             Mocker.GetMock<IAutoTaggingService>()
@@ -58,7 +58,7 @@ namespace NzbDrone.Core.Test.TvTests.GameServiceTests
             Subject.UpdateGame(_fakeSeries);
 
             Mocker.GetMock<IContentService>()
-                  .Verify(v => v.SetEpisodeMonitoredBySeason(_fakeSeries.Id, It.IsAny<int>(), It.IsAny<bool>()), Times.Never());
+                  .Verify(v => v.SetContentMonitoredByPort(_fakeSeries.Id, It.IsAny<int>(), It.IsAny<bool>()), Times.Never());
         }
 
         [Test]
@@ -68,15 +68,15 @@ namespace NzbDrone.Core.Test.TvTests.GameServiceTests
             var seasonNumber = 1;
             var monitored = false;
 
-            _fakeSeries.Seasons.Single(s => s.SeasonNumber == seasonNumber).Monitored = monitored;
+            _fakeSeries.Ports.Single(s => s.PlatformId == seasonNumber).Monitored = monitored;
 
             Subject.UpdateGame(_fakeSeries);
 
             Mocker.GetMock<IContentService>()
-                  .Verify(v => v.SetEpisodeMonitoredBySeason(_fakeSeries.Id, seasonNumber, monitored), Times.Once());
+                  .Verify(v => v.SetContentMonitoredByPort(_fakeSeries.Id, seasonNumber, monitored), Times.Once());
 
             Mocker.GetMock<IContentService>()
-                  .Verify(v => v.SetEpisodeMonitoredBySeason(_fakeSeries.Id, It.IsAny<int>(), It.IsAny<bool>()), Times.Once());
+                  .Verify(v => v.SetContentMonitoredByPort(_fakeSeries.Id, It.IsAny<int>(), It.IsAny<bool>()), Times.Once());
         }
 
         [Test]
@@ -87,7 +87,7 @@ namespace NzbDrone.Core.Test.TvTests.GameServiceTests
             var monitored = false;
 
             _fakeSeries.Tags = new HashSet<int> { 1, 2 };
-            _fakeSeries.Seasons.Single(s => s.SeasonNumber == seasonNumber).Monitored = monitored;
+            _fakeSeries.Ports.Single(s => s.PlatformId == seasonNumber).Monitored = monitored;
 
             Mocker.GetMock<IAutoTaggingService>()
                 .Setup(s => s.GetTagChanges(_fakeSeries))

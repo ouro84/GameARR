@@ -229,7 +229,7 @@ namespace NzbDrone.Core.Download.History
 
         public void Handle(GameDeletedEvent message)
         {
-            _repository.DeleteBySeriesIds(message.Series.Select(m => m.Id).ToList());
+            _repository.DeleteBySeriesIds(message.Games.Select(m => m.Id).ToList());
         }
     }
 }

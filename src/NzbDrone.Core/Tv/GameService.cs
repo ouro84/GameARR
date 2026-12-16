@@ -244,13 +244,13 @@ namespace NzbDrone.Core.Tv
 
             if (updateEpisodesToMatchSeason)
             {
-                foreach (var season in series.Seasons)
+                foreach (var season in series.Ports)
                 {
-                    var storedSeason = storedSeries.Seasons.FirstOrDefault(s => s.SeasonNumber == season.SeasonNumber);
+                    var storedSeason = storedSeries.Ports.FirstOrDefault(s => s.PlatformId == season.PlatformId);
 
                     if (storedSeason != null && season.Monitored != storedSeason.Monitored)
                     {
-                        _episodeService.SetEpisodeMonitoredBySeason(series.Id, season.SeasonNumber, season.Monitored);
+                        _episodeService.SetContentMonitoredByPort(series.Id, season.PlatformId, season.Monitored);
                         episodeMonitoredChanged = true;
                     }
                 }

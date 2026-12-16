@@ -57,7 +57,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             return Builder<Content>.CreateNew()
                             .With(e => e.Id = id)
-                            .With(e => e.EpisodeNumber = id)
+                            .With(e => e.ContentNumber = id)
                             .With(e => e.Runtime = 0)
                             .Build();
         }
@@ -146,7 +146,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             decisions.Add(new DownloadDecision(remoteEpisode2));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteEpisode.Episodes.First().EpisodeNumber.Should().Be(1);
+            qualifiedReports.First().RemoteEpisode.Episodes.First().ContentNumber.Should().Be(1);
         }
 
         [Test]
@@ -160,7 +160,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             decisions.Add(new DownloadDecision(remoteEpisode2));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteEpisode.Episodes.First().EpisodeNumber.Should().Be(1);
+            qualifiedReports.First().RemoteEpisode.Episodes.First().ContentNumber.Should().Be(1);
         }
 
         [Test]

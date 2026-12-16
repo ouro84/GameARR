@@ -5,11 +5,11 @@ namespace NzbDrone.Core.Tv.Events
 {
     public class GameContentsMonitoredChangedEvent : IEvent
     {
-        public List<int> SeriesIds { get; private set; }
+        public List<int> GameIds { get; private set; }
 
         public GameContentsMonitoredChangedEvent(List<int> seriesIds)
         {
-            SeriesIds = seriesIds;
+            GameIds = seriesIds;
         }
     }
 }

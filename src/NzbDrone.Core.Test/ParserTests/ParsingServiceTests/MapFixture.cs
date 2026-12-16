@@ -49,8 +49,8 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             _singleEpisodeSearchCriteria = new SingleEpisodeSearchCriteria
             {
                 Series = _series,
-                EpisodeNumber = _episodes.First().EpisodeNumber,
-                SeasonNumber = _episodes.First().SeasonNumber,
+                EpisodeNumber = _episodes.First().ContentNumber,
+                SeasonNumber = _episodes.First().PlatformId,
                 Episodes = _episodes
             };
 
@@ -375,11 +375,11 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
 
             Mocker.GetMock<IContentService>()
                   .Setup(s => s.GetContentByGame(_series.Id))
-                  .Returns([new Content { Id = 1, SeasonNumber = 1 }, new Content { Id = 2, SeasonNumber = 2 }, new Content { Id = 3, SeasonNumber = 3 }]);
+                  .Returns([new Content { Id = 1, PlatformId = 1 }, new Content { Id = 2, PlatformId = 2 }, new Content { Id = 3, PlatformId = 3 }]);
 
             var result = Subject.Map(_parsedEpisodeInfo, _series.TvdbId, _series.TvRageId, _series.ImdbId, _series.TmdbId);
 
-            result.Episodes.Select(e => e.SeasonNumber).Should().Equal(1, 2);
+            result.Episodes.Select(e => e.PlatformId).Should().Equal(1, 2);
         }
 
         [Test]

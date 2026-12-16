@@ -30,7 +30,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 },
                 Episodes = Builder<Content>.CreateListOfSize(3)
                                            .All()
-                                           .With(s => s.SeriesId = series.Id)
+                                           .With(s => s.GameId = series.Id)
                                            .BuildList(),
                 Series = series,
                 Release = new ReleaseInfo
@@ -44,7 +44,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_return_true_if_is_not_a_multi_season_release()
         {
             _remoteEpisode.ParsedEpisodeInfo.SeasonNumbers = [1];
-            _remoteEpisode.Episodes.Last().AirDateUtc = DateTime.UtcNow.AddDays(+2);
+            _remoteEpisode.Episodes.Last().ReleaseDate = DateTime.UtcNow.AddDays(+2);
             Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeTrue();
         }
 

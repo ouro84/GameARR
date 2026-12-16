@@ -73,7 +73,7 @@ namespace NzbDrone.Core.MediaFiles
         {
             var filePath = _buildFileNames.BuildFilePath(episodes, series, episodeFile, Path.GetExtension(episodeFile.RelativePath));
 
-            EnsureEpisodeFolder(episodeFile, series, episodes.Select(v => v.SeasonNumber).First(), filePath);
+            EnsureEpisodeFolder(episodeFile, series, episodes.Select(v => v.PlatformId).First(), filePath);
 
             _logger.Debug("Renaming episode file: {0} to {1}", episodeFile, filePath);
 

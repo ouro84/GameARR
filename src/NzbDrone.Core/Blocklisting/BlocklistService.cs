@@ -159,7 +159,7 @@ namespace NzbDrone.Core.Blocklisting
 
         public void HandleAsync(GameDeletedEvent message)
         {
-            _blocklistRepository.DeleteForSeriesIds(message.Series.Select(m => m.Id).ToList());
+            _blocklistRepository.DeleteForSeriesIds(message.Games.Select(m => m.Id).ToList());
         }
     }
 }

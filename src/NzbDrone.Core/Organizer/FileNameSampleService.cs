@@ -50,11 +50,11 @@ namespace NzbDrone.Core.Organizer
                 TvdbId = 12345,
                 TvMazeId = 54321,
                 TmdbId = 11223,
-                Seasons = new List<Port>
+                Ports = new List<Port>
                 {
                     new Port
                     {
-                        SeasonNumber = 1,
+                        PlatformId = 1,
                         Title = "Part 1"
                     }
                 }
@@ -69,11 +69,11 @@ namespace NzbDrone.Core.Organizer
                 TvdbId = 12345,
                 TvMazeId = 54321,
                 TmdbId = 11223,
-                Seasons = new List<Port>
+                Ports = new List<Port>
                 {
                     new Port
                     {
-                        SeasonNumber = 1,
+                        PlatformId = 1,
                         Title = "Part 1"
                     }
                 }
@@ -88,11 +88,11 @@ namespace NzbDrone.Core.Organizer
                 TvdbId = 12345,
                 TvMazeId = 54321,
                 TmdbId = 11223,
-                Seasons = new List<Port>
+                Ports = new List<Port>
                 {
                     new Port
                     {
-                        SeasonNumber = 1,
+                        PlatformId = 1,
                         Title = "Part 1"
                     }
                 }
@@ -100,8 +100,8 @@ namespace NzbDrone.Core.Organizer
 
             _episode1 = new Content
             {
-                SeasonNumber = 1,
-                EpisodeNumber = 1,
+                PlatformId = 1,
+                ContentNumber = 1,
                 Title = "Episode Title (1)",
                 AirDate = "2013-10-30",
                 AbsoluteEpisodeNumber = 1,
@@ -109,16 +109,16 @@ namespace NzbDrone.Core.Organizer
 
             _episode2 = new Content
             {
-                SeasonNumber = 1,
-                EpisodeNumber = 2,
+                PlatformId = 1,
+                ContentNumber = 2,
                 Title = "Episode Title (2)",
                 AbsoluteEpisodeNumber = 2
             };
 
             _episode3 = new Content
             {
-                SeasonNumber = 1,
-                EpisodeNumber = 3,
+                PlatformId = 1,
+                ContentNumber = 3,
                 Title = "Episode Title (3)",
                 AbsoluteEpisodeNumber = 3
             };
@@ -304,7 +304,7 @@ namespace NzbDrone.Core.Organizer
 
         public string GetSeasonFolderSample(NamingConfig nameSpec)
         {
-            return _buildFileNames.GetSeasonFolder(_standardSeries, _episode1.SeasonNumber, nameSpec);
+            return _buildFileNames.GetSeasonFolder(_standardSeries, _episode1.PlatformId, nameSpec);
         }
 
         public string GetSpecialsFolderSample(NamingConfig nameSpec)

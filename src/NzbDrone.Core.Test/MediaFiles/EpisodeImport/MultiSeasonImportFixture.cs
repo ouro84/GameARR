@@ -50,12 +50,12 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
             };
 
             _episodes = Enumerable.Range(1, 3)
-                .SelectMany(s => Enumerable.Range(1, 2).Select(e => new Content { Id = (s * 10) + e, SeriesId = 1, SeasonNumber = s, EpisodeNumber = e }))
+                .SelectMany(s => Enumerable.Range(1, 2).Select(e => new Content { Id = (s * 10) + e, GameId = 1, PlatformId = s, ContentNumber = e }))
                 .ToList();
 
             _root = Path.Combine(@"C:\Downloads".AsOsAgnostic(), Title);
 
-            _files = _episodes.Select(e => Path.Combine(_root, $"Season {e.SeasonNumber}", $"Friends.S{e.SeasonNumber:00}E{e.EpisodeNumber:00}.1080p.BluRay.x264-GRP.mkv")).ToList();
+            _files = _episodes.Select(e => Path.Combine(_root, $"Season {e.PlatformId}", $"Friends.S{e.PlatformId:00}E{e.ContentNumber:00}.1080p.BluRay.x264-GRP.mkv")).ToList();
 
             _trackedDownload = new TrackedDownload
             {
@@ -78,11 +78,11 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
 
             Mocker.GetMock<IContentService>()
                   .Setup(s => s.FindContent(1, It.IsAny<int>(), It.IsAny<int>()))
-                  .Returns<int, int, int>((_, s, e) => _episodes.SingleOrDefault(x => x.SeasonNumber == s && x.EpisodeNumber == e));
+                  .Returns<int, int, int>((_, s, e) => _episodes.SingleOrDefault(x => x.PlatformId == s && x.ContentNumber == e));
 
             Mocker.GetMock<IContentService>()
-                  .Setup(s => s.GetEpisodesBySeason(1, It.IsAny<int>()))
-                  .Returns<int, int>((_, s) => _episodes.Where(x => x.SeasonNumber == s).ToList());
+                  .Setup(s => s.GetContentsByPort(1, It.IsAny<int>()))
+                  .Returns<int, int>((_, s) => _episodes.Where(x => x.PlatformId == s).ToList());
 
             Mocker.GetMock<IContentService>()
                   .Setup(s => s.GetContentByGame(1))
@@ -221,7 +221,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
         [Test]
         public void should_not_replace_better_existing_files_from_multi_season_download()
         {
-            foreach (var episode in _episodes.Where(e => e.SeasonNumber == 1))
+            foreach (var episode in _episodes.Where(e => e.PlatformId == 1))
             {
                 episode.EpisodeFileId = episode.Id;
                 episode.EpisodeFile = new LazyLoaded<EpisodeFile>(new EpisodeFile { Id = episode.Id, Quality = new QualityModel(Quality.Bluray2160p) });
@@ -230,7 +230,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
             Subject.Import(_trackedDownload);
 
             Mocker.GetMock<IUpgradeMediaFiles>()
-                  .Verify(s => s.UpgradeEpisodeFile(It.IsAny<EpisodeFile>(), It.Is<LocalEpisode>(l => l.Episodes.Any(e => e.SeasonNumber == 1)), It.IsAny<bool>()), Times.Never());
+                  .Verify(s => s.UpgradeEpisodeFile(It.IsAny<EpisodeFile>(), It.Is<LocalEpisode>(l => l.Episodes.Any(e => e.PlatformId == 1)), It.IsAny<bool>()), Times.Never());
 
             Mocker.GetMock<IUpgradeMediaFiles>()
                   .Verify(s => s.UpgradeEpisodeFile(It.IsAny<EpisodeFile>(), It.IsAny<LocalEpisode>(), It.IsAny<bool>()), Times.Exactly(4));

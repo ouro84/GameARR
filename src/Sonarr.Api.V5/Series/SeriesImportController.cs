@@ -23,7 +23,7 @@ namespace Sonarr.Api.V5.Series
         {
             var newSeries = resource.ToModel();
 
-            return TypedResults.Ok(_addSeriesService.AddSeries(newSeries).ToResource());
+            return TypedResults.Ok(_addSeriesService.AddGames(newSeries).ToResource());
         }
     }
 }

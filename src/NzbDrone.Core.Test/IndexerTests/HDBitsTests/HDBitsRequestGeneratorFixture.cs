@@ -35,7 +35,7 @@ namespace NzbDrone.Core.Test.IndexerTests.HDBitsTests
                 SeasonNumber = seasonNumber,
                 EpisodeNumber = episodeNumbers.First(),
                 Episodes = episodeNumbers
-                    .Select(e => new Content { SeasonNumber = seasonNumber, EpisodeNumber = e })
+                    .Select(e => new Content { PlatformId = seasonNumber, ContentNumber = e })
                     .ToList()
             };
         }
@@ -67,8 +67,8 @@ namespace NzbDrone.Core.Test.IndexerTests.HDBitsTests
                 SeasonNumber = 1,
                 Episodes =
                 [
-                    new Content { SeasonNumber = 1, EpisodeNumber = 1 },
-                    new Content { SeasonNumber = 2, EpisodeNumber = 1 }
+                    new Content { PlatformId = 1, ContentNumber = 1 },
+                    new Content { PlatformId = 2, ContentNumber = 1 }
                 ]
             };
 

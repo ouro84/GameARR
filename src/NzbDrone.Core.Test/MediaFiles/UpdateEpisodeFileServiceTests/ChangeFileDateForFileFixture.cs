@@ -37,7 +37,7 @@ namespace NzbDrone.Core.Test.MediaFiles.UpdateEpisodeFileServiceTests
 
             _episodes = Builder<Content>.CreateListOfSize(1)
                                         .All()
-                                        .With(e => e.AirDateUtc = _lastWrite.AddDays(2))
+                                        .With(e => e.ReleaseDate = _lastWrite.AddDays(2))
                                         .Build()
                                         .ToList();
 
@@ -76,7 +76,7 @@ namespace NzbDrone.Core.Test.MediaFiles.UpdateEpisodeFileServiceTests
                 .Verify(v => v.FileSetLastWriteTime(_episodeFile.Path, It.IsAny<DateTime>()), Times.Once());
 
             var actualWriteTime = Mocker.GetMock<IDiskProvider>().Object.FileGetLastWrite(_episodeFile.Path).ToLocalTime();
-            actualWriteTime.Should().Be(_episodes[0].AirDateUtc.Value.ToLocalTime().WithTicksFrom(previousWrite));
+            actualWriteTime.Should().Be(_episodes[0].ReleaseDate.Value.ToLocalTime().WithTicksFrom(previousWrite));
         }
 
         [Test]
@@ -85,7 +85,7 @@ namespace NzbDrone.Core.Test.MediaFiles.UpdateEpisodeFileServiceTests
             PosixOnly();
 
             var previousWrite = new DateTime(_lastWrite.Ticks, _lastWrite.Kind);
-            _episodes[0].AirDateUtc = _veryOldAirDateUtc;
+            _episodes[0].ReleaseDate = _veryOldAirDateUtc;
 
             Subject.ChangeFileDateForFile(_episodeFile, _series, _episodes);
             Subject.ChangeFileDateForFile(_episodeFile, _series, _episodes);
@@ -103,7 +103,7 @@ namespace NzbDrone.Core.Test.MediaFiles.UpdateEpisodeFileServiceTests
             WindowsOnly();
 
             var previousWrite = new DateTime(_lastWrite.Ticks, _lastWrite.Kind);
-            _episodes[0].AirDateUtc = _veryOldAirDateUtc;
+            _episodes[0].ReleaseDate = _veryOldAirDateUtc;
 
             Subject.ChangeFileDateForFile(_episodeFile, _series, _episodes);
             Subject.ChangeFileDateForFile(_episodeFile, _series, _episodes);
@@ -112,7 +112,7 @@ namespace NzbDrone.Core.Test.MediaFiles.UpdateEpisodeFileServiceTests
                 .Verify(v => v.FileSetLastWriteTime(_episodeFile.Path, It.IsAny<DateTime>()), Times.Once());
 
             var actualWriteTime = Mocker.GetMock<IDiskProvider>().Object.FileGetLastWrite(_episodeFile.Path).ToLocalTime();
-            actualWriteTime.Should().Be(_episodes[0].AirDateUtc.Value.ToLocalTime().WithTicksFrom(previousWrite));
+            actualWriteTime.Should().Be(_episodes[0].ReleaseDate.Value.ToLocalTime().WithTicksFrom(previousWrite));
         }
     }
 }

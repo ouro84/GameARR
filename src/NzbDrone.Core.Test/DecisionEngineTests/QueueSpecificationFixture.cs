@@ -50,7 +50,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                      .Build();
 
             _episode = Builder<Content>.CreateNew()
-                                       .With(e => e.SeriesId = _series.Id)
+                                       .With(e => e.GameId = _series.Id)
                                        .Build();
 
             _otherSeries = Builder<Game>.CreateNew()
@@ -58,10 +58,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                           .Build();
 
             _otherEpisode = Builder<Content>.CreateNew()
-                                            .With(e => e.SeriesId = _otherSeries.Id)
+                                            .With(e => e.GameId = _otherSeries.Id)
                                             .With(e => e.Id = 2)
-                                            .With(e => e.SeasonNumber = 2)
-                                            .With(e => e.EpisodeNumber = 2)
+                                            .With(e => e.PlatformId = 2)
+                                            .With(e => e.ContentNumber = 2)
                                             .Build();
 
             _releaseInfo = Builder<ReleaseInfo>.CreateNew()

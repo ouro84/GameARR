@@ -74,10 +74,10 @@ namespace NzbDrone.Core.Test.MetadataSource.SkyHook
         {
             episodes.Should().NotBeEmpty();
 
-            var episodeGroup = episodes.GroupBy(e => e.SeasonNumber.ToString("000") + e.EpisodeNumber.ToString("000"));
+            var episodeGroup = episodes.GroupBy(e => e.PlatformId.ToString("000") + e.ContentNumber.ToString("000"));
             episodeGroup.Should().OnlyContain(c => c.Count() == 1);
 
-            episodes.Should().Contain(c => c.SeasonNumber > 0);
+            episodes.Should().Contain(c => c.PlatformId > 0);
             episodes.Should().Contain(c => !string.IsNullOrWhiteSpace(c.Overview));
 
             foreach (var episode in episodes)
@@ -94,13 +94,13 @@ namespace NzbDrone.Core.Test.MetadataSource.SkyHook
             episode.Should().NotBeNull();
 
             // TODO: Is there a better way to validate that episode number or season number is greater than zero?
-            (episode.EpisodeNumber + episode.SeasonNumber).Should().NotBe(0);
+            (episode.ContentNumber + episode.PlatformId).Should().NotBe(0);
 
             episode.Should().NotBeNull();
 
-            if (episode.AirDateUtc.HasValue)
+            if (episode.ReleaseDate.HasValue)
             {
-                episode.AirDateUtc.Value.Kind.Should().Be(DateTimeKind.Utc);
+                episode.ReleaseDate.Value.Kind.Should().Be(DateTimeKind.Utc);
             }
 
             episode.Images.Any(i => i.CoverType == MediaCoverTypes.Screenshot && i.RemoteUrl.Contains("-940."))

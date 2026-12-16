@@ -44,7 +44,7 @@ namespace NzbDrone.Core.Tv
             {
                 var existingTranslation = existing.FirstOrDefault(e => e.Language == translation.Language);
 
-                translation.SeriesId = seriesId;
+                translation.GameId = seriesId;
 
                 if (existingTranslation == null)
                 {
@@ -68,7 +68,7 @@ namespace NzbDrone.Core.Tv
 
         public void HandleAsync(GameDeletedEvent message)
         {
-            _seriesTranslationRepository.DeleteTranslations(message.Series.Select(s => s.Id).ToList());
+            _seriesTranslationRepository.DeleteTranslations(message.Games.Select(s => s.Id).ToList());
         }
     }
 }

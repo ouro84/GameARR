@@ -175,7 +175,7 @@ namespace NzbDrone.Core.MediaFiles
             {
                 var allSeries = _seriesService.GetAllGamePaths();
 
-                foreach (var series in message.Series)
+                foreach (var series in message.Games)
                 {
                     foreach (var s in allSeries)
                     {

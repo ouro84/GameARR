@@ -728,18 +728,18 @@ namespace NzbDrone.Core.Notifications.Discord
                 return $"{series.Title} - {episode.AirDate} - {episode.Title}".Replace("`", "\\`");
             }
 
-            var seasonNumbers = episodes.Select(e => e.SeasonNumber).Distinct().Order().ToList();
+            var seasonNumbers = episodes.Select(e => e.PlatformId).Distinct().Order().ToList();
 
             if (seasonNumbers.Count > 1)
             {
                 return $"{series.Title} - {SeasonNumbersFormatter.Format(seasonNumbers)}".Replace("`", "\\`");
             }
 
-            var episodeNumbers = string.Concat(episodes.Select(e => $"x{e.EpisodeNumber:00}"));
+            var episodeNumbers = string.Concat(episodes.Select(e => $"x{e.ContentNumber:00}"));
 
             var episodeTitles = string.Join(" + ", episodes.Select(e => e.Title));
 
-            var title = $"{series.Title} - {episodes.First().SeasonNumber}{episodeNumbers} - {episodeTitles}".Replace("`", "\\`");
+            var title = $"{series.Title} - {episodes.First().PlatformId}{episodeNumbers} - {episodeTitles}".Replace("`", "\\`");
 
             return title.Length > 256 ? $"{title.AsSpan(0, 253).TrimEnd('\\')}..." : title;
         }

@@ -150,7 +150,7 @@ public class HistoryController : Controller
     public Ok<List<HistoryResource>> GetEpisodeHistory(int episodeId, EpisodeHistoryEventType? eventType = null, [FromQuery] HistorySubresource[]? includeSubresources = null)
     {
         var episode = _episodeService.GetContent(episodeId);
-        var series = _seriesService.GetGame(episode.SeriesId);
+        var series = _seriesService.GetGame(episode.GameId);
         var includeSeries = includeSubresources.Contains(HistorySubresource.Series);
         var includeEpisode = includeSubresources.Contains(HistorySubresource.Episode);
 

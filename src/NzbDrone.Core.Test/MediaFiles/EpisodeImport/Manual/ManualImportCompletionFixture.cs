@@ -46,7 +46,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Manual
 
             Mocker.GetMock<IContentService>()
                   .Setup(s => s.GetContents(It.IsAny<IEnumerable<int>>()))
-                  .Returns<IEnumerable<int>>(ids => ids.Select(id => new Content { Id = id, SeriesId = id }).ToList());
+                  .Returns<IEnumerable<int>>(ids => ids.Select(id => new Content { Id = id, GameId = id }).ToList());
 
             Mocker.GetMock<IAggregationService>()
                   .Setup(s => s.Augment(It.IsAny<LocalEpisode>(), It.IsAny<DownloadClientItem>()))

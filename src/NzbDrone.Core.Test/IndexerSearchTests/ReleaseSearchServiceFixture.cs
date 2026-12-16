@@ -49,19 +49,19 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                 .Returns(_series);
 
             Mocker.GetMock<IContentService>()
-                .Setup(v => v.GetEpisodesBySeason(_series.Id, It.IsAny<int>()))
-                .Returns<int, int>((i, j) => _episodes.Where(d => d.SeasonNumber == j).ToList());
+                .Setup(v => v.GetContentsByPort(_series.Id, It.IsAny<int>()))
+                .Returns<int, int>((i, j) => _episodes.Where(d => d.PlatformId == j).ToList());
         }
 
         private void WithEpisode(int seasonNumber, int episodeNumber, string airDate = null)
         {
             var episode = Builder<Content>.CreateNew()
-                .With(v => v.SeriesId == _series.Id)
-                .With(v => v.Series == _series)
-                .With(v => v.SeasonNumber, seasonNumber)
-                .With(v => v.EpisodeNumber, episodeNumber)
+                .With(v => v.GameId == _series.Id)
+                .With(v => v.Game == _series)
+                .With(v => v.PlatformId, seasonNumber)
+                .With(v => v.ContentNumber, episodeNumber)
                 .With(v => v.AirDate = airDate ?? $"{2000 + seasonNumber}-{(episodeNumber % 12) + 1:00}-05")
-                .With(v => v.AirDateUtc = DateTime.ParseExact(v.AirDate, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal).ToUniversalTime())
+                .With(v => v.ReleaseDate = DateTime.ParseExact(v.AirDate, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal).ToUniversalTime())
                 .With(v => v.Monitored = true)
                 .Build();
 
@@ -333,8 +333,8 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
             _series.SeriesType = SeriesTypes.Anime;
             _episodes.ForEach(e => e.EpisodeFileId = 0);
 
-            var season1 = _episodes.Where(e => e.SeasonNumber == 1).OrderBy(e => e.EpisodeNumber).ToList();
-            season1[season1.Count - 1].AirDateUtc = DateTime.UtcNow.AddHours(6);
+            var season1 = _episodes.Where(e => e.PlatformId == 1).OrderBy(e => e.ContentNumber).ToList();
+            season1[season1.Count - 1].ReleaseDate = DateTime.UtcNow.AddHours(6);
 
             var allCriteria = WatchForSearchCriteria();
 
@@ -351,9 +351,9 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
             _series.SeriesType = SeriesTypes.Anime;
             _episodes.ForEach(e => e.EpisodeFileId = 0);
 
-            var season1 = _episodes.Where(e => e.SeasonNumber == 1).OrderBy(e => e.EpisodeNumber).ToList();
-            season1[season1.Count - 1].AirDateUtc = DateTime.UtcNow.AddDays(5);
-            var subset = season1.Where(e => e.AirDateUtc.Value.Before(DateTime.UtcNow)).ToList();
+            var season1 = _episodes.Where(e => e.PlatformId == 1).OrderBy(e => e.ContentNumber).ToList();
+            season1[season1.Count - 1].ReleaseDate = DateTime.UtcNow.AddDays(5);
+            var subset = season1.Where(e => e.ReleaseDate.Value.Before(DateTime.UtcNow)).ToList();
 
             var allCriteria = WatchForSearchCriteria();
 
@@ -369,9 +369,9 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
             _series.SeriesType = SeriesTypes.Anime;
             _episodes.ForEach(e => e.EpisodeFileId = 0);
 
-            var season1 = _episodes.Where(e => e.SeasonNumber == 1).OrderBy(e => e.EpisodeNumber).ToList();
-            season1[0].AirDateUtc = DateTime.UtcNow.AddDays(-1);
-            season1[1].AirDateUtc = DateTime.UtcNow.AddDays(5);
+            var season1 = _episodes.Where(e => e.PlatformId == 1).OrderBy(e => e.ContentNumber).ToList();
+            season1[0].ReleaseDate = DateTime.UtcNow.AddDays(-1);
+            season1[1].ReleaseDate = DateTime.UtcNow.AddDays(5);
 
             var allCriteria = WatchForSearchCriteria();
 
@@ -389,9 +389,9 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
             _series.SeriesType = SeriesTypes.Anime;
             _episodes.ForEach(e => e.EpisodeFileId = 0);
 
-            var season1 = _episodes.Where(e => e.SeasonNumber == 1).OrderBy(e => e.EpisodeNumber).ToList();
-            season1[0].AirDateUtc = DateTime.UtcNow.AddDays(-1);
-            season1[season1.Count - 1].AirDateUtc = DateTime.UtcNow.AddDays(5);
+            var season1 = _episodes.Where(e => e.PlatformId == 1).OrderBy(e => e.ContentNumber).ToList();
+            season1[0].ReleaseDate = DateTime.UtcNow.AddDays(-1);
+            season1[season1.Count - 1].ReleaseDate = DateTime.UtcNow.AddDays(5);
 
             var allCriteria = WatchForSearchCriteria();
 
@@ -399,7 +399,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
 
             var criteria = allCriteria.OfType<AnimeEpisodeSearchCriteria>().ToList();
 
-            criteria.Count.Should().Be(season1.Count(e => e.AirDateUtc.Value.Before(DateTime.UtcNow)));
+            criteria.Count.Should().Be(season1.Count(e => e.ReleaseDate.Value.Before(DateTime.UtcNow)));
         }
 
         [Test]
@@ -410,9 +410,9 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
             _episodes.ForEach(e => e.Monitored = false);
             _episodes.ForEach(e => e.EpisodeFileId = 0);
 
-            var season1 = _episodes.Where(e => e.SeasonNumber == 1).OrderBy(e => e.EpisodeNumber).ToList();
-            season1[0].AirDateUtc = DateTime.UtcNow.AddDays(-1);
-            season1[season1.Count - 1].AirDateUtc = DateTime.UtcNow.AddDays(5);
+            var season1 = _episodes.Where(e => e.PlatformId == 1).OrderBy(e => e.ContentNumber).ToList();
+            season1[0].ReleaseDate = DateTime.UtcNow.AddDays(-1);
+            season1[season1.Count - 1].ReleaseDate = DateTime.UtcNow.AddDays(5);
 
             var allCriteria = WatchForSearchCriteria();
 
@@ -428,7 +428,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         {
             WithEpisodes();
             _series.SeriesType = SeriesTypes.Anime;
-            _episodes.ForEach(e => e.AirDateUtc = DateTime.UtcNow.AddDays(5));
+            _episodes.ForEach(e => e.ReleaseDate = DateTime.UtcNow.AddDays(5));
             _episodes.ForEach(e => e.EpisodeFileId = 0);
 
             var seasonNumber = 1;
@@ -465,9 +465,9 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
             _series.SeriesType = SeriesTypes.Anime;
             _episodes.ForEach(e => e.EpisodeFileId = 0);
 
-            var season1 = _episodes.Where(e => e.SeasonNumber == 1).OrderBy(e => e.EpisodeNumber).ToList();
-            season1[0].AirDateUtc = DateTime.UtcNow.AddDays(-1);
-            season1[season1.Count - 1].AirDateUtc = DateTime.UtcNow.AddDays(5);
+            var season1 = _episodes.Where(e => e.PlatformId == 1).OrderBy(e => e.ContentNumber).ToList();
+            season1[0].ReleaseDate = DateTime.UtcNow.AddDays(-1);
+            season1[season1.Count - 1].ReleaseDate = DateTime.UtcNow.AddDays(5);
 
             var allCriteria = WatchForSearchCriteria();
 
@@ -493,8 +493,8 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
 
             var criteria = allCriteria.OfType<AnimeSeasonSearchCriteria>().ToList();
 
-            var episodesForSeason1 = _episodes.Where(e => e.SeasonNumber == seasonNumber);
-            criteria.Count.Should().Be(episodesForSeason1.Select(e => e.SeasonNumber).Distinct().Count());
+            var episodesForSeason1 = _episodes.Where(e => e.PlatformId == seasonNumber);
+            criteria.Count.Should().Be(episodesForSeason1.Select(e => e.PlatformId).Distinct().Count());
         }
 
         [Test]
@@ -520,7 +520,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         {
             WithEpisodes();
             _series.SeriesType = SeriesTypes.Anime;
-            _episodes.ForEach(e => e.AirDateUtc = DateTime.UtcNow.AddDays(5));
+            _episodes.ForEach(e => e.ReleaseDate = DateTime.UtcNow.AddDays(5));
             _episodes.ForEach(e => e.EpisodeFileId = 0);
 
             var seasonNumber = 1;

@@ -33,7 +33,7 @@ namespace NzbDrone.Core.Test.QueueTests
 
             var episodes = Builder<Content>.CreateListOfSize(3)
                                           .All()
-                                          .With(e => e.SeriesId = series.Id)
+                                          .With(e => e.GameId = series.Id)
                                           .Build();
 
             var remoteEpisode = Builder<RemoteEpisode>.CreateNew()

@@ -30,11 +30,11 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
         {
             var episode = Builder<Content>.CreateNew()
                                           .With(e => e.Id = 0)
-                                          .With(e => e.SeriesId = _series.Id)
-                                          .With(e => e.SeasonNumber = seasonNumber)
-                                          .With(e => e.EpisodeNumber = episodeNumber)
+                                          .With(e => e.GameId = _series.Id)
+                                          .With(e => e.PlatformId = seasonNumber)
+                                          .With(e => e.ContentNumber = episodeNumber)
                                           .With(e => e.EpisodeFileId = hasFile ? 1 : 0)
-                                          .With(e => e.AirDateUtc = airDateUtc)
+                                          .With(e => e.ReleaseDate = airDateUtc)
                                           .With(e => e.Monitored = monitored)
                                           .Build();
 

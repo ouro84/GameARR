@@ -15,14 +15,14 @@ namespace NzbDrone.Core.Tv
 
         public const string AIR_DATE_FORMAT = "yyyy-MM-dd";
 
-        public int SeriesId { get; set; }
+        public int GameId { get; set; }
         public int TvdbId { get; set; }
         public int EpisodeFileId { get; set; }
-        public int SeasonNumber { get; set; }
-        public int EpisodeNumber { get; set; }
+        public int PlatformId { get; set; }
+        public int ContentNumber { get; set; }
         public string Title { get; set; }
         public string AirDate { get; set; }
-        public DateTime? AirDateUtc { get; set; }
+        public DateTime? ReleaseDate { get; set; }
         public string Overview { get; set; }
         public bool Monitored { get; set; }
         public int? AbsoluteEpisodeNumber { get; set; }
@@ -35,11 +35,11 @@ namespace NzbDrone.Core.Tv
         public int Runtime { get; set; }
         public string FinaleType { get; set; }
 
-        public string SeriesTitle { get; private set; }
+        public string GameTitle { get; private set; }
 
         public LazyLoaded<EpisodeFile> EpisodeFile { get; set; }
 
-        public Game Series { get; set; }
+        public Game Game { get; set; }
 
         public bool HasFile => EpisodeFileId > 0;
         public bool AbsoluteEpisodeNumberAdded { get; set; }
@@ -53,22 +53,22 @@ namespace NzbDrone.Core.Tv
         {
             var other = (Content)obj;
 
-            if (SeasonNumber > other.SeasonNumber)
+            if (PlatformId > other.PlatformId)
             {
                 return 1;
             }
 
-            if (SeasonNumber < other.SeasonNumber)
+            if (PlatformId < other.PlatformId)
             {
                 return -1;
             }
 
-            if (EpisodeNumber > other.EpisodeNumber)
+            if (ContentNumber > other.ContentNumber)
             {
                 return 1;
             }
 
-            if (EpisodeNumber < other.EpisodeNumber)
+            if (ContentNumber < other.ContentNumber)
             {
                 return -1;
             }

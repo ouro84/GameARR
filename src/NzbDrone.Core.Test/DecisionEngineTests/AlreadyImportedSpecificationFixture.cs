@@ -36,8 +36,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                         new Content
                                         {
                                             Id = FIRST_EPISODE_ID,
-                                            SeasonNumber = 12,
-                                            EpisodeNumber = 3,
+                                            PlatformId = 12,
+                                            ContentNumber = 3,
                                             EpisodeFileId = 1
                                         }
                                     };

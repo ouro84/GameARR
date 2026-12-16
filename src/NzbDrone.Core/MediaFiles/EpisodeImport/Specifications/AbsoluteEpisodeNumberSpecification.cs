@@ -35,7 +35,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Specifications
 
             foreach (var episode in localEpisode.Episodes)
             {
-                var airDateUtc = episode.AirDateUtc;
+                var airDateUtc = episode.ReleaseDate;
                 var absoluteEpisodeNumber = episode.AbsoluteEpisodeNumber;
 
                 if (airDateUtc.HasValue && airDateUtc.Value.Before(DateTime.UtcNow.AddDays(-1)))

@@ -50,7 +50,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
 
             foreach (var episode in subject.Episodes)
             {
-                var airDate = episode.AirDateUtc;
+                var airDate = episode.ReleaseDate;
 
                 if (!airDate.HasValue)
                 {
