@@ -95,8 +95,8 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
         {
             var monitoringOptions = new MonitoringOptions
                                     {
-                                        IgnoreEpisodesWithFiles = true,
-                                        IgnoreEpisodesWithoutFiles = false
+                                        IgnoreContentsWithFiles = true,
+                                        IgnoreContentsWithoutFiles = false
                                     };
 
             Subject.SetContentMonitoredStatus(_series, monitoringOptions);
@@ -110,8 +110,8 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
         {
             var monitoringOptions = new MonitoringOptions
             {
-                IgnoreEpisodesWithFiles = true,
-                IgnoreEpisodesWithoutFiles = true
+                IgnoreContentsWithFiles = true,
+                IgnoreContentsWithoutFiles = true
             };
 
             Subject.SetContentMonitoredStatus(_series, monitoringOptions);
@@ -128,8 +128,8 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
 
             var monitoringOptions = new MonitoringOptions
             {
-                IgnoreEpisodesWithFiles = true,
-                IgnoreEpisodesWithoutFiles = false
+                IgnoreContentsWithFiles = true,
+                IgnoreContentsWithoutFiles = false
             };
 
             Subject.SetContentMonitoredStatus(_series, monitoringOptions);
@@ -144,8 +144,8 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
 
             var monitoringOptions = new MonitoringOptions
             {
-                IgnoreEpisodesWithFiles = true,
-                IgnoreEpisodesWithoutFiles = true
+                IgnoreContentsWithFiles = true,
+                IgnoreContentsWithoutFiles = true
             };
 
             Subject.SetContentMonitoredStatus(_series, monitoringOptions);
@@ -178,7 +178,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
 
             var monitoringOptions = new MonitoringOptions
             {
-                IgnoreEpisodesWithoutFiles = true
+                IgnoreContentsWithoutFiles = true
             };
 
             Subject.SetContentMonitoredStatus(_series, monitoringOptions);
@@ -228,8 +228,8 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
 
             Subject.SetContentMonitoredStatus(_series, new MonitoringOptions
                                                        {
-                                                           IgnoreEpisodesWithFiles = true,
-                                                           IgnoreEpisodesWithoutFiles = false
+                                                           IgnoreContentsWithFiles = true,
+                                                           IgnoreContentsWithoutFiles = false
                                                        });
 
             VerifyMonitored(e => e.PlatformId == 1);

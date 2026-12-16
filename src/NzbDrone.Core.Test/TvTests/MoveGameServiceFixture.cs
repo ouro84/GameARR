@@ -17,8 +17,8 @@ namespace NzbDrone.Core.Test.TvTests
     public class MoveGameServiceFixture : CoreTest<MoveGameService>
     {
         private Game _series;
-        private MoveSeriesCommand _command;
-        private BulkMoveSeriesCommand _bulkCommand;
+        private MoveGameCommand _command;
+        private BulkMoveGameCommand _bulkCommand;
 
         [SetUp]
         public void Setup()
@@ -27,20 +27,20 @@ namespace NzbDrone.Core.Test.TvTests
                 .CreateNew()
                 .Build();
 
-            _command = new MoveSeriesCommand
+            _command = new MoveGameCommand
                        {
-                           SeriesId = 1,
+                           GameId = 1,
                            SourcePath = @"C:\Test\TV\Series".AsOsAgnostic(),
                            DestinationPath = @"C:\Test\TV2\Series".AsOsAgnostic()
                        };
 
-            _bulkCommand = new BulkMoveSeriesCommand
+            _bulkCommand = new BulkMoveGameCommand
                        {
-                           Series = new List<BulkMoveSeries>
+                           Games = new List<BulkMoveGame>
                                     {
-                                        new BulkMoveSeries
+                                        new BulkMoveGame
                                         {
-                                            SeriesId = 1,
+                                            GameId = 1,
                                             SourcePath = @"C:\Test\TV\Series".AsOsAgnostic()
                                         }
                                     },
@@ -123,7 +123,7 @@ namespace NzbDrone.Core.Test.TvTests
             Subject.Execute(_bulkCommand);
 
             Mocker.GetMock<IDiskTransferService>()
-                  .Verify(v => v.TransferFolder(_bulkCommand.Series.First().SourcePath, expectedPath, TransferMode.Move), Times.Once());
+                  .Verify(v => v.TransferFolder(_bulkCommand.Games.First().SourcePath, expectedPath, TransferMode.Move), Times.Once());
         }
 
         [Test]
@@ -214,9 +214,9 @@ namespace NzbDrone.Core.Test.TvTests
                   .Setup(s => s.FolderExists(It.IsAny<string>()))
                   .Returns(true);
 
-            Subject.Execute(new MoveSeriesCommand
+            Subject.Execute(new MoveGameCommand
             {
-                SeriesId = 1,
+                GameId = 1,
                 SourcePath = _command.SourcePath,
                 DestinationPath = _command.SourcePath
             });

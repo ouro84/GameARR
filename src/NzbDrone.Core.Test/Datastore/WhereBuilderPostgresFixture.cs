@@ -182,7 +182,7 @@ namespace NzbDrone.Core.Test.Datastore
         [Test]
         public void enum_as_int()
         {
-            _subject = Where(x => x.Status == SeriesStatusType.Upcoming);
+            _subject = Where(x => x.Status == GameStatusType.Upcoming);
 
             _subject.ToString().Should().Be($"(\"Games\".\"Status\" = @Clause1_P1)");
         }
@@ -190,7 +190,7 @@ namespace NzbDrone.Core.Test.Datastore
         [Test]
         public void enum_in_list()
         {
-            var allowed = new List<SeriesStatusType> { SeriesStatusType.Upcoming, SeriesStatusType.Continuing };
+            var allowed = new List<GameStatusType> { GameStatusType.Upcoming, GameStatusType.Continuing };
             _subject = Where(x => allowed.Contains(x.Status));
 
             _subject.ToString().Should().Be($"(\"Games\".\"Status\" = ANY (@Clause1_P1))");
@@ -199,7 +199,7 @@ namespace NzbDrone.Core.Test.Datastore
         [Test]
         public void enum_in_array()
         {
-            var allowed = new SeriesStatusType[] { SeriesStatusType.Upcoming, SeriesStatusType.Continuing };
+            var allowed = new GameStatusType[] { GameStatusType.Upcoming, GameStatusType.Continuing };
             _subject = Where(x => allowed.Contains(x.Status));
 
             _subject.ToString().Should().Be($"(\"Games\".\"Status\" = ANY (@Clause1_P1))");

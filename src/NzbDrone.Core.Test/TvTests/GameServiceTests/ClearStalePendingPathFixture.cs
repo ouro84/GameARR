@@ -64,7 +64,7 @@ namespace NzbDrone.Core.Test.TvTests.GameServiceTests
                     new CommandModel
                     {
                         Status = CommandStatus.Started,
-                        Body = new MoveSeriesCommand { SeriesId = genuineSeries.Id }
+                        Body = new MoveGameCommand { GameId = genuineSeries.Id }
                     }
                 });
 

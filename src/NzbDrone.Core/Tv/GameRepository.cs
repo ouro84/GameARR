@@ -18,7 +18,7 @@ namespace NzbDrone.Core.Tv
         List<Game> FindByTmdbId(int tmdbId);
         Game FindByPath(string path);
         List<Game> FindByIds(List<int> ids);
-        List<Game> FindByStatus(SeriesStatusType status);
+        List<Game> FindByStatus(GameStatusType status);
         Dictionary<int, int> AllSeriesTvdbIds();
         Dictionary<int, string> AllGamePaths();
         Dictionary<int, List<int>> AllGameTags();
@@ -99,7 +99,7 @@ namespace NzbDrone.Core.Tv
             return Query(s => ids.Contains(s.Id));
         }
 
-        public List<Game> FindByStatus(SeriesStatusType status)
+        public List<Game> FindByStatus(GameStatusType status)
         {
             return Query(s => s.Status == status);
         }

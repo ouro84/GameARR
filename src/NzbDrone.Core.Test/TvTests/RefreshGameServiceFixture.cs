@@ -31,7 +31,7 @@ namespace NzbDrone.Core.Test.TvTests
                                          .Build();
 
             _series = Builder<Game>.CreateNew()
-                                     .With(s => s.Status = SeriesStatusType.Continuing)
+                                     .With(s => s.Status = GameStatusType.Continuing)
                                      .With(s => s.Language = Language.English)
                                      .With(s => s.SeasonType = SeasonType.Official)
                                      .With(s => s.Ports = new List<Port>
@@ -72,7 +72,7 @@ namespace NzbDrone.Core.Test.TvTests
 
             GivenNewSeriesInfo(newSeriesInfo);
 
-            Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));
+            Subject.Execute(new RefreshGameCommand(new List<int> { _series.Id }));
 
             Mocker.GetMock<IGameService>()
                 .Verify(v => v.UpdateGame(It.Is<Game>(s => s.Ports.Count == 2 && s.Ports.Single(season => season.PlatformId == 2).Monitored == true), It.IsAny<bool>(), It.IsAny<bool>()));
@@ -90,7 +90,7 @@ namespace NzbDrone.Core.Test.TvTests
 
             GivenNewSeriesInfo(newSeriesInfo);
 
-            Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));
+            Subject.Execute(new RefreshGameCommand(new List<int> { _series.Id }));
 
             Mocker.GetMock<IGameService>()
                 .Verify(v => v.UpdateGame(It.Is<Game>(s => s.Ports.Count == 2 && s.Ports.Single(season => season.PlatformId == 2).Monitored == false), It.IsAny<bool>(), It.IsAny<bool>()));
@@ -106,7 +106,7 @@ namespace NzbDrone.Core.Test.TvTests
 
             GivenNewSeriesInfo(series);
 
-            Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));
+            Subject.Execute(new RefreshGameCommand(new List<int> { _series.Id }));
 
             Mocker.GetMock<IGameService>()
                 .Verify(v => v.UpdateGame(It.Is<Game>(s => s.Ports.Count == 2 && s.Ports.Single(season => season.PlatformId == 0).Monitored == false), It.IsAny<bool>(), It.IsAny<bool>()));
@@ -120,7 +120,7 @@ namespace NzbDrone.Core.Test.TvTests
 
             GivenNewSeriesInfo(newSeriesInfo);
 
-            Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));
+            Subject.Execute(new RefreshGameCommand(new List<int> { _series.Id }));
 
             Mocker.GetMock<IGameService>()
                 .Verify(v => v.UpdateGame(It.Is<Game>(s => s.TvRageId == newSeriesInfo.TvRageId), It.IsAny<bool>(), It.IsAny<bool>()));
@@ -134,7 +134,7 @@ namespace NzbDrone.Core.Test.TvTests
 
             GivenNewSeriesInfo(newSeriesInfo);
 
-            Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));
+            Subject.Execute(new RefreshGameCommand(new List<int> { _series.Id }));
 
             Mocker.GetMock<IGameService>()
                 .Verify(v => v.UpdateGame(It.Is<Game>(s => s.TvMazeId == newSeriesInfo.TvMazeId), It.IsAny<bool>(), It.IsAny<bool>()));
@@ -148,7 +148,7 @@ namespace NzbDrone.Core.Test.TvTests
 
             GivenNewSeriesInfo(newSeriesInfo);
 
-            Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));
+            Subject.Execute(new RefreshGameCommand(new List<int> { _series.Id }));
 
             Mocker.GetMock<IGameService>()
                 .Verify(v => v.UpdateGame(It.Is<Game>(s => s.TmdbId == newSeriesInfo.TmdbId), It.IsAny<bool>(), It.IsAny<bool>()));
@@ -157,10 +157,10 @@ namespace NzbDrone.Core.Test.TvTests
         [Test]
         public void should_log_error_if_tvdb_id_not_found()
         {
-            Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));
+            Subject.Execute(new RefreshGameCommand(new List<int> { _series.Id }));
 
             Mocker.GetMock<IGameService>()
-                .Verify(v => v.UpdateGame(It.Is<Game>(s => s.Status == SeriesStatusType.Deleted), It.IsAny<bool>(), It.IsAny<bool>()), Times.Once());
+                .Verify(v => v.UpdateGame(It.Is<Game>(s => s.Status == GameStatusType.Deleted), It.IsAny<bool>(), It.IsAny<bool>()), Times.Once());
 
             ExceptionVerification.ExpectedErrors(1);
         }
@@ -168,10 +168,10 @@ namespace NzbDrone.Core.Test.TvTests
         [Test]
         public void should_mark_as_deleted_if_tvdb_id_not_found()
         {
-            Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));
+            Subject.Execute(new RefreshGameCommand(new List<int> { _series.Id }));
 
             Mocker.GetMock<IGameService>()
-                .Verify(v => v.UpdateGame(It.Is<Game>(s => s.Status == SeriesStatusType.Deleted), It.IsAny<bool>(), It.IsAny<bool>()), Times.Once());
+                .Verify(v => v.UpdateGame(It.Is<Game>(s => s.Status == GameStatusType.Deleted), It.IsAny<bool>(), It.IsAny<bool>()), Times.Once());
 
             ExceptionVerification.ExpectedErrors(1);
         }
@@ -179,9 +179,9 @@ namespace NzbDrone.Core.Test.TvTests
         [Test]
         public void should_not_remark_as_deleted_if_tvdb_id_not_found()
         {
-            _series.Status = SeriesStatusType.Deleted;
+            _series.Status = GameStatusType.Deleted;
 
-            Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));
+            Subject.Execute(new RefreshGameCommand(new List<int> { _series.Id }));
 
             Mocker.GetMock<IGameService>()
                 .Verify(v => v.UpdateGame(It.IsAny<Game>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Never());
@@ -197,7 +197,7 @@ namespace NzbDrone.Core.Test.TvTests
 
             GivenNewSeriesInfo(newSeriesInfo);
 
-            Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));
+            Subject.Execute(new RefreshGameCommand(new List<int> { _series.Id }));
 
             Mocker.GetMock<IGameService>()
                 .Verify(v => v.UpdateGame(It.Is<Game>(s => s.TvdbId == newSeriesInfo.TvdbId), It.IsAny<bool>(), It.IsAny<bool>()));
@@ -223,7 +223,7 @@ namespace NzbDrone.Core.Test.TvTests
 
             GivenNewSeriesInfo(newSeriesInfo);
 
-            Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));
+            Subject.Execute(new RefreshGameCommand(new List<int> { _series.Id }));
 
             Mocker.GetMock<IGameService>()
                   .Verify(v => v.UpdateGame(It.Is<Game>(s => s.Ports.Count == 2), It.IsAny<bool>(), It.IsAny<bool>()));
@@ -243,7 +243,7 @@ namespace NzbDrone.Core.Test.TvTests
 
             GivenNewSeriesInfo(newSeriesInfo);
 
-            Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));
+            Subject.Execute(new RefreshGameCommand(new List<int> { _series.Id }));
 
             Mocker.GetMock<IGameService>()
                   .Verify(v => v.UpdateGame(It.Is<Game>(s => s.Ports.Count == 2), It.IsAny<bool>(), It.IsAny<bool>()));
@@ -256,7 +256,7 @@ namespace NzbDrone.Core.Test.TvTests
                   .Setup(s => s.GetSeriesInfo(_series.Id, Language.English, SeasonType.Official))
                   .Throws(new IOException());
 
-            Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));
+            Subject.Execute(new RefreshGameCommand(new List<int> { _series.Id }));
 
             Mocker.GetMock<IDiskScanService>()
                   .Verify(v => v.Scan(_series), Times.Once());
@@ -271,7 +271,7 @@ namespace NzbDrone.Core.Test.TvTests
                   .Setup(s => s.GetSeriesInfo(_series.Id, Language.English, SeasonType.Official))
                   .Throws(new SeriesNotFoundException(_series.Id));
 
-            Subject.Execute(new RefreshSeriesCommand(new List<int> { _series.Id }));
+            Subject.Execute(new RefreshGameCommand(new List<int> { _series.Id }));
 
             Mocker.GetMock<IDiskScanService>()
                   .Verify(v => v.Scan(_series), Times.Never());
@@ -300,7 +300,7 @@ namespace NzbDrone.Core.Test.TvTests
                   .Setup(s => s.UpdateAutoTaggingTags(It.IsAny<Game>()))
                   .Returns(true);
 
-            Subject.Execute(new RefreshSeriesCommand());
+            Subject.Execute(new RefreshGameCommand());
 
             Mocker.GetMock<IGameService>()
                   .Verify(v => v.UpdateAutoTaggingTags(_series), Times.Once());

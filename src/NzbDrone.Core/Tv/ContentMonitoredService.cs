@@ -65,7 +65,7 @@ namespace NzbDrone.Core.Tv
                 if (seasonNumber > 0 &&
                     seasonNumber == lastSeason &&
                     (monitoringOptions.Monitor == MonitorTypes.All ||
-                     (monitoringOptions.Monitor == MonitorTypes.Future && series.Status is SeriesStatusType.Continuing or SeriesStatusType.Upcoming)))
+                     (monitoringOptions.Monitor == MonitorTypes.Future && series.Status is GameStatusType.Continuing or GameStatusType.Upcoming)))
                 {
                     season.Monitored = true;
                 }
@@ -96,7 +96,7 @@ namespace NzbDrone.Core.Tv
 
             var episodes = _episodeService.GetContentByGame(series.Id);
 
-            if (monitoringOptions.IgnoreEpisodesWithFiles)
+            if (monitoringOptions.IgnoreContentsWithFiles)
             {
                 _logger.Debug("Unmonitoring Episodes with Files");
                 ToggleContentsMonitoredState(episodes.Where(e => e.HasFile), false);
@@ -107,7 +107,7 @@ namespace NzbDrone.Core.Tv
                 ToggleContentsMonitoredState(episodes.Where(e => e.HasFile), true);
             }
 
-            if (monitoringOptions.IgnoreEpisodesWithoutFiles)
+            if (monitoringOptions.IgnoreContentsWithoutFiles)
             {
                 _logger.Debug("Unmonitoring Episodes without Files");
                 ToggleContentsMonitoredState(episodes.Where(e => !e.HasFile && e.ReleaseDate.HasValue && e.ReleaseDate.Value.Before(DateTime.UtcNow)), false);

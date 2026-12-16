@@ -144,8 +144,8 @@ function AddNewSeriesModalContent({
       rootFolderPath: rootFolderPath.value,
       addOptions: {
         monitor: monitor.value,
-        searchForMissingEpisodes: searchForMissingEpisodes.value,
-        searchForCutoffUnmetEpisodes: searchForCutoffUnmetEpisodes.value,
+        searchForMissingContents: searchForMissingEpisodes.value,
+        searchForCutoffUnmetContents: searchForCutoffUnmetEpisodes.value,
       },
       qualityProfileId: qualityProfileId.value,
       seriesType,

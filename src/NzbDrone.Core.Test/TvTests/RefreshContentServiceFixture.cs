@@ -255,7 +255,7 @@ namespace NzbDrone.Core.Test.TvTests
         public void should_override_empty_airdate_for_direct_to_dvd()
         {
             var series = GetSeries();
-            series.Status = SeriesStatusType.Ended;
+            series.Status = GameStatusType.Ended;
 
             var episodes = Builder<Content>.CreateListOfSize(10)
                                            .All()

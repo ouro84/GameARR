@@ -51,9 +51,9 @@ namespace NzbDrone.Core.Test.TvTests.GameServiceTests
                     new CommandModel
                     {
                         Status = CommandStatus.Queued,
-                        Body = new BulkMoveSeriesCommand
+                        Body = new BulkMoveGameCommand
                         {
-                            Series = seriesIds.Select(id => new BulkMoveSeries { SeriesId = id }).ToList()
+                            Games = seriesIds.Select(id => new BulkMoveGame { GameId = id }).ToList()
                         }
                     }
                 });
@@ -198,7 +198,7 @@ namespace NzbDrone.Core.Test.TvTests.GameServiceTests
             Subject.UpdateGames(_series, true);
 
             Mocker.GetMock<IManageCommandQueue>()
-                .Verify(v => v.Push(It.Is<BulkMoveSeriesCommand>(c => c.Series.Select(m => m.SeriesId).ToList().SequenceEqual(_series.Select(s => s.Id).ToList())), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Once());
+                .Verify(v => v.Push(It.Is<BulkMoveGameCommand>(c => c.Games.Select(m => m.GameId).ToList().SequenceEqual(_series.Select(s => s.Id).ToList())), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Once());
         }
 
         [Test]
@@ -218,7 +218,7 @@ namespace NzbDrone.Core.Test.TvTests.GameServiceTests
             ExceptionVerification.ExpectedWarns(_series.Count);
 
             Mocker.GetMock<IManageCommandQueue>()
-                .Verify(v => v.Push(It.IsAny<BulkMoveSeriesCommand>(), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Never());
+                .Verify(v => v.Push(It.IsAny<BulkMoveGameCommand>(), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Never());
         }
 
         [Test]
@@ -234,7 +234,7 @@ namespace NzbDrone.Core.Test.TvTests.GameServiceTests
             Subject.UpdateGames(_series, false);
 
             Mocker.GetMock<IManageCommandQueue>()
-                .Verify(v => v.Push(It.IsAny<BulkMoveSeriesCommand>(), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Never());
+                .Verify(v => v.Push(It.IsAny<BulkMoveGameCommand>(), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Never());
         }
 
         [Test]

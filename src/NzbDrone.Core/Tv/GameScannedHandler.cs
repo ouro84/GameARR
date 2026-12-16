@@ -50,18 +50,18 @@ namespace NzbDrone.Core.Tv
             // This way multiple searches for the same season are skipped, though a season that can't be upgraded may be
             // searched, but the logs will be more explicit.
 
-            if (addOptions.SearchForMissingEpisodes && addOptions.SearchForCutoffUnmetEpisodes)
+            if (addOptions.SearchForMissingContents && addOptions.SearchForCutoffUnmetContents)
             {
                 _commandQueueManager.Push(new SeriesSearchCommand(series.Id));
             }
             else
             {
-                if (addOptions.SearchForMissingEpisodes)
+                if (addOptions.SearchForMissingContents)
                 {
                     _commandQueueManager.Push(new MissingEpisodeSearchCommand(series.Id));
                 }
 
-                if (addOptions.SearchForCutoffUnmetEpisodes)
+                if (addOptions.SearchForCutoffUnmetContents)
                 {
                     _commandQueueManager.Push(new CutoffUnmetEpisodeSearchCommand(series.Id));
                 }

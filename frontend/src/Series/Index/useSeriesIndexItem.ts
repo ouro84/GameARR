@@ -10,7 +10,7 @@ export function useSeriesIndexItem(seriesId: number) {
   const qualityProfile = useSeriesQualityProfile(series);
 
   const isRefreshingSeries = useCommandExecuting(CommandNames.RefreshSeries, {
-    seriesIds: [seriesId],
+    gameIds: [seriesId],
   });
 
   const isSearchingSeries = useCommandExecuting(CommandNames.SeriesSearch, {

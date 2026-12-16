@@ -17,7 +17,7 @@ using NzbDrone.Core.Tv.Events;
 
 namespace NzbDrone.Core.Tv
 {
-    public class RefreshGameService : IExecute<RefreshSeriesCommand>
+    public class RefreshGameService : IExecute<RefreshGameCommand>
     {
         private readonly IProvideSeriesInfo _seriesInfo;
         private readonly IGameService _seriesService;
@@ -72,9 +72,9 @@ namespace NzbDrone.Core.Tv
             }
             catch (SeriesNotFoundException)
             {
-                if (series.Status != SeriesStatusType.Deleted)
+                if (series.Status != GameStatusType.Deleted)
                 {
-                    series.Status = SeriesStatusType.Deleted;
+                    series.Status = GameStatusType.Deleted;
                     _seriesService.UpdateGame(series, publishUpdatedEvent: false);
                     _logger.Debug("Series marked as deleted on tvdb for {0}", series.Title);
                     _eventAggregator.PublishEvent(new GameUpdatedEvent(series));
@@ -215,14 +215,14 @@ namespace NzbDrone.Core.Tv
             }
         }
 
-        public void Execute(RefreshSeriesCommand message)
+        public void Execute(RefreshGameCommand message)
         {
             var trigger = message.Trigger;
-            var isNew = message.IsNewSeries;
+            var isNew = message.IsNewGame;
 
-            if (message.SeriesIds.Any())
+            if (message.GameIds.Any())
             {
-                foreach (var seriesId in message.SeriesIds)
+                foreach (var seriesId in message.GameIds)
                 {
                     var series = _seriesService.GetGame(seriesId);
 

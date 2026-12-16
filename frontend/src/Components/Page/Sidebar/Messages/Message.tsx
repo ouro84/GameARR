@@ -29,7 +29,7 @@ function Message({ id, hideAfter, name, message, type }: MessageProps) {
         return icons.SEARCH;
       case 'Housekeeping':
         return icons.HOUSEKEEPING;
-      case 'RefreshSeries':
+      case 'RefreshGame':
         return icons.REFRESH;
       case 'RssSync':
         return icons.RSS;

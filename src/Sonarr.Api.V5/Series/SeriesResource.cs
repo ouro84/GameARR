@@ -11,8 +11,8 @@ public class SeriesResource : RestResource
 {
     public string? Title { get; set; }
     public string? SortTitle { get; set; }
-    public SeriesStatusType Status { get; set; }
-    public bool Ended => Status == SeriesStatusType.Ended;
+    public GameStatusType Status { get; set; }
+    public bool Ended => Status == GameStatusType.Ended;
     public string? ProfileName { get; set; }
     public string? Overview { get; set; }
     public DateTime? NextAiring { get; set; }
@@ -57,7 +57,7 @@ public class SeriesResource : RestResource
     public string? OriginalCountry { get; set; }
     public HashSet<int>? Tags { get; set; }
     public DateTime Added { get; set; }
-    public AddSeriesOptions? AddOptions { get; set; }
+    public AddGameOptions? AddOptions { get; set; }
     public Ratings? Ratings { get; set; }
     public SeriesStatisticsResource? Statistics { get; set; }
     public bool? EpisodesChanged { get; set; }

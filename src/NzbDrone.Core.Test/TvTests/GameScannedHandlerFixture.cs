@@ -20,7 +20,7 @@ namespace NzbDrone.Core.Test.TvTests
         public void should_queue_search_before_publishing_series_add_completed()
         {
             var series = Builder<Game>.CreateNew()
-                                        .With(s => s.AddOptions = new AddSeriesOptions { SearchForMissingEpisodes = true })
+                                        .With(s => s.AddOptions = new AddGameOptions { SearchForMissingContents = true })
                                         .Build();
 
             var calls = new List<string>();

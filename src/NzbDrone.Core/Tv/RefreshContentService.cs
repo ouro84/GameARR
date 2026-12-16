@@ -93,7 +93,7 @@ namespace NzbDrone.Core.Tv
                     episodeToUpdate.Images = episode.Images;
 
                     // TheTVDB has a severe lack of season/series finales, this helps smooth out that limitation so they can be displayed in the UI
-                    if (series.Status == SeriesStatusType.Ended &&
+                    if (series.Status == GameStatusType.Ended &&
                         episodeToUpdate.FinaleType == null &&
                         episodeToUpdate.PlatformId > 0 &&
                         episodeToUpdate.PlatformId == latestSeason.PlatformId &&
@@ -215,7 +215,7 @@ namespace NzbDrone.Core.Tv
 
         private void AdjustDirectToDvdAirDate(Game series, IList<Content> allEpisodes)
         {
-            if (series.Status == SeriesStatusType.Ended && allEpisodes.All(v => !v.ReleaseDate.HasValue) && series.FirstAired.HasValue)
+            if (series.Status == GameStatusType.Ended && allEpisodes.All(v => !v.ReleaseDate.HasValue) && series.FirstAired.HasValue)
             {
                 foreach (var episode in allEpisodes)
                 {

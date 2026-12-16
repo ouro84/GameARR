@@ -19,12 +19,12 @@ namespace NzbDrone.Core.Tv
 
         public void Handle(GameAddedEvent message)
         {
-            _commandQueueManager.Push(new RefreshSeriesCommand(new List<int> { message.Game.Id }, true));
+            _commandQueueManager.Push(new RefreshGameCommand(new List<int> { message.Game.Id }, true));
         }
 
         public void Handle(GameImportedEvent message)
         {
-            _commandQueueManager.PushMany(message.GameIds.Select(s => new RefreshSeriesCommand(new List<int> { s }, true)).ToList());
+            _commandQueueManager.PushMany(message.GameIds.Select(s => new RefreshGameCommand(new List<int> { s }, true)).ToList());
         }
     }
 }

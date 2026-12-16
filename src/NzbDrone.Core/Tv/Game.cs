@@ -33,7 +33,7 @@ namespace NzbDrone.Core.Tv
         public string Title { get; set; }
         public string CleanTitle { get; set; }
         public string SortTitle { get; set; }
-        public SeriesStatusType Status { get; set; }
+        public GameStatusType Status { get; set; }
         public string Overview { get; set; }
         public string AirTime { get; set; }
         public bool Monitored { get; set; }
@@ -68,7 +68,7 @@ namespace NzbDrone.Core.Tv
         public List<GameTranslation> Translations { get; set; }
         public List<Port> Ports { get; set; }
         public HashSet<int> Tags { get; set; }
-        public AddSeriesOptions AddOptions { get; set; }
+        public AddGameOptions AddOptions { get; set; }
 
         public override string ToString()
         {

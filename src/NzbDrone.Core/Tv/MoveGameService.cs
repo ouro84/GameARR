@@ -12,7 +12,7 @@ using NzbDrone.Core.Tv.Events;
 
 namespace NzbDrone.Core.Tv
 {
-    public class MoveGameService : IExecute<MoveSeriesCommand>, IExecute<BulkMoveSeriesCommand>
+    public class MoveGameService : IExecute<MoveGameCommand>, IExecute<BulkMoveGameCommand>
     {
         private readonly IGameService _seriesService;
         private readonly IBuildFileNames _filenameBuilder;
@@ -112,15 +112,15 @@ namespace NzbDrone.Core.Tv
             _seriesService.UpdateGame(series);
         }
 
-        public void Execute(MoveSeriesCommand message)
+        public void Execute(MoveGameCommand message)
         {
-            var series = _seriesService.GetGame(message.SeriesId);
+            var series = _seriesService.GetGame(message.GameId);
             MoveSingleGame(series, message.SourcePath, message.DestinationPath);
         }
 
-        public void Execute(BulkMoveSeriesCommand message)
+        public void Execute(BulkMoveGameCommand message)
         {
-            var seriesToMove = message.Series;
+            var seriesToMove = message.Games;
             var destinationRootFolder = message.DestinationRootFolder;
 
             _logger.ProgressInfo("Moving {0} series to '{1}'", seriesToMove.Count, destinationRootFolder);
@@ -128,7 +128,7 @@ namespace NzbDrone.Core.Tv
             for (var index = 0; index < seriesToMove.Count; index++)
             {
                 var s = seriesToMove[index];
-                var series = _seriesService.GetGame(s.SeriesId);
+                var series = _seriesService.GetGame(s.GameId);
                 var destinationPath = Path.Combine(destinationRootFolder, _filenameBuilder.GetSeriesFolder(series));
 
                 MoveSingleGame(series, s.SourcePath, destinationPath, index, seriesToMove.Count);

@@ -17,7 +17,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
         public void Setup()
         {
             _series = Builder<Game>.CreateNew()
-                                     .With(s => s.Status = SeriesStatusType.Continuing)
+                                     .With(s => s.Status = GameStatusType.Continuing)
                                      .With(s => s.Ports = new List<Port>
                                                             {
                                                                 new Port { PlatformId = 0, Monitored = true },
@@ -82,7 +82,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
         [Test]
         public void should_monitor_last_season_when_monitoring_future_and_series_continuing()
         {
-            _series.Status = SeriesStatusType.Continuing;
+            _series.Status = GameStatusType.Continuing;
 
             Subject.SetContentMonitoredStatus(_series, new MonitoringOptions { Monitor = MonitorTypes.Future });
 
@@ -92,7 +92,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
         [Test]
         public void should_monitor_last_season_when_monitoring_future_and_series_upcoming()
         {
-            _series.Status = SeriesStatusType.Upcoming;
+            _series.Status = GameStatusType.Upcoming;
 
             Subject.SetContentMonitoredStatus(_series, new MonitoringOptions { Monitor = MonitorTypes.Future });
 
@@ -102,7 +102,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
         [Test]
         public void should_not_monitor_last_season_when_monitoring_future_and_series_ended()
         {
-            _series.Status = SeriesStatusType.Ended;
+            _series.Status = GameStatusType.Ended;
 
             GivenMonitoredSeasons();
 

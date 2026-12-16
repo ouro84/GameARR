@@ -37,6 +37,14 @@ export interface MultipleSeriesCommandBody extends BaseCommandBody {
   seriesIds: number[];
 }
 
+export interface GameCommandBody extends BaseCommandBody {
+  gameId: number;
+}
+
+export interface MultipleGameCommandBody extends BaseCommandBody {
+  gameIds: number[];
+}
+
 export interface SeasonCommandBody extends BaseCommandBody {
   seriesId: number;
   seasonNumber: number;
@@ -57,7 +65,7 @@ export interface RenameFilesCommandBody extends BaseCommandBody {
 }
 
 export interface MoveSeriesCommandBody extends BaseCommandBody {
-  seriesId: number;
+  gameId: number;
   destinationPath: string;
 }
 
@@ -75,6 +83,8 @@ export interface ManualImportCommandBody extends BaseCommandBody {
 export type CommandBody =
   | SeriesCommandBody
   | MultipleSeriesCommandBody
+  | GameCommandBody
+  | MultipleGameCommandBody
   | SeasonCommandBody
   | EpisodeCommandBody
   | SeriesEpisodeCommandBody
@@ -97,7 +107,7 @@ export interface NewCommandBody {
 }
 
 export interface CommandBodyMap {
-  RefreshSeries: SeriesCommandBody | MultipleSeriesCommandBody;
+  RefreshGame: GameCommandBody | MultipleGameCommandBody;
   SeriesSearch: SeriesCommandBody;
   SeasonSearch: SeasonCommandBody;
   EpisodeSearch: EpisodeCommandBody | SeriesEpisodeCommandBody;
@@ -105,7 +115,7 @@ export interface CommandBodyMap {
   CutoffUnmetEpisodeSearch: BaseCommandBody;
   RenameFiles: RenameFilesCommandBody;
   RenameSeries: MultipleSeriesCommandBody;
-  MoveSeries: MoveSeriesCommandBody;
+  MoveGame: MoveSeriesCommandBody;
   ManualImport: ManualImportCommandBody;
   DownloadedEpisodesScan: SeriesCommandBody | BaseCommandBody;
   RssSync: BaseCommandBody;

@@ -4,28 +4,28 @@ using NzbDrone.Core.Messaging.Commands;
 
 namespace NzbDrone.Core.Tv.Commands
 {
-    public class BulkMoveSeriesCommand : Command
+    public class BulkMoveGameCommand : Command
     {
-        public List<BulkMoveSeries> Series { get; set; }
+        public List<BulkMoveGame> Games { get; set; }
         public string DestinationRootFolder { get; set; }
 
         public override bool SendUpdatesToClient => true;
         public override bool RequiresDiskAccess => true;
     }
 
-    public class BulkMoveSeries : IEquatable<BulkMoveSeries>
+    public class BulkMoveGame : IEquatable<BulkMoveGame>
     {
-        public int SeriesId { get; set; }
+        public int GameId { get; set; }
         public string SourcePath { get; set; }
 
-        public bool Equals(BulkMoveSeries other)
+        public bool Equals(BulkMoveGame other)
         {
             if (other == null)
             {
                 return false;
             }
 
-            return SeriesId.Equals(other.SeriesId);
+            return GameId.Equals(other.GameId);
         }
 
         public override bool Equals(object obj)
@@ -40,12 +40,12 @@ namespace NzbDrone.Core.Tv.Commands
                 return false;
             }
 
-            return SeriesId.Equals(((BulkMoveSeries)obj).SeriesId);
+            return GameId.Equals(((BulkMoveGame)obj).GameId);
         }
 
         public override int GetHashCode()
         {
-            return SeriesId.GetHashCode();
+            return GameId.GetHashCode();
         }
     }
 }

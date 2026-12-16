@@ -326,19 +326,19 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
             };
         }
 
-        private static SeriesStatusType MapSeriesStatus(string status)
+        private static GameStatusType MapSeriesStatus(string status)
         {
             if (status.Equals("ended", StringComparison.InvariantCultureIgnoreCase))
             {
-                return SeriesStatusType.Ended;
+                return GameStatusType.Ended;
             }
 
             if (status.Equals("upcoming", StringComparison.InvariantCultureIgnoreCase))
             {
-                return SeriesStatusType.Upcoming;
+                return GameStatusType.Upcoming;
             }
 
-            return SeriesStatusType.Continuing;
+            return GameStatusType.Continuing;
         }
 
         private static Ratings MapRatings(RatingResource rating)

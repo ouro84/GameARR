@@ -17,7 +17,7 @@ namespace NzbDrone.Core.Test.TvTests
         public void Setup()
         {
             _series = Builder<Game>.CreateNew()
-                                     .With(v => v.Status = SeriesStatusType.Continuing)
+                                     .With(v => v.Status = GameStatusType.Continuing)
                                      .Build();
 
             Mocker.GetMock<IContentService>()
@@ -31,17 +31,17 @@ namespace NzbDrone.Core.Test.TvTests
 
         private void GivenSeriesIsEnded()
         {
-            _series.Status = SeriesStatusType.Ended;
+            _series.Status = GameStatusType.Ended;
         }
 
         private void GivenSeriesIsDeleted()
         {
-            _series.Status = SeriesStatusType.Deleted;
+            _series.Status = GameStatusType.Deleted;
         }
 
         private void GivenSeriesIsUpcoming()
         {
-            _series.Status = SeriesStatusType.Upcoming;
+            _series.Status = GameStatusType.Upcoming;
         }
 
         private void GivenSeriesLastRefreshedMonthsAgo()

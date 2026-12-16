@@ -1,6 +1,6 @@
 ﻿namespace NzbDrone.Core.Tv
 {
-    public enum SeriesStatusType
+    public enum GameStatusType
     {
         Deleted = -1,
         Continuing = 0,

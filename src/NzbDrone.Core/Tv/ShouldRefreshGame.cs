@@ -52,7 +52,7 @@ namespace NzbDrone.Core.Tv
                     return false;
                 }
 
-                if (series.Status != SeriesStatusType.Ended)
+                if (series.Status != GameStatusType.Ended)
                 {
                     _logger.Trace("Series {0} is not ended, should refresh.", series.Title);
                     return true;

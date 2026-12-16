@@ -31,7 +31,7 @@ namespace NzbDrone.Core.Tv
         Game FindByPath(string path);
         void DeleteGames(List<int> seriesIds, bool deleteFiles, bool addImportListExclusion);
         List<Game> GetAllGames();
-        List<Game> GetGamesByStatus(SeriesStatusType status);
+        List<Game> GetGamesByStatus(GameStatusType status);
         Dictionary<int, int> AllSeriesTvdbIds();
         Dictionary<int, string> GetAllGamePaths();
         Dictionary<int, List<int>> GetAllGameTags();
@@ -203,7 +203,7 @@ namespace NzbDrone.Core.Tv
             return _seriesRepository.All().ToList();
         }
 
-        public List<Game> GetGamesByStatus(SeriesStatusType status)
+        public List<Game> GetGamesByStatus(GameStatusType status)
         {
             return _seriesRepository.FindByStatus(status);
         }
@@ -274,7 +274,7 @@ namespace NzbDrone.Core.Tv
             _logger.Debug("Updating {0} series", series.Count);
 
             var pendingMoveSeriesIds = GetGameIdsWithPendingMove();
-            var moveQueue = new List<BulkMoveSeries>();
+            var moveQueue = new List<BulkMoveGame>();
             string destinationRootFolder = null;
 
             foreach (var s in series)
@@ -294,7 +294,7 @@ namespace NzbDrone.Core.Tv
                         if (moveFiles)
                         {
                             s.PendingPath = updatedPath;
-                            moveQueue.Add(new BulkMoveSeries { SeriesId = s.Id, SourcePath = s.Path });
+                            moveQueue.Add(new BulkMoveGame { GameId = s.Id, SourcePath = s.Path });
                             destinationRootFolder = s.RootFolderPath;
 
                             _logger.Trace("Path for '{0}' will be updated from {1} to {2} after files are moved successfully", s.Title, s.Path, updatedPath);
@@ -322,10 +322,10 @@ namespace NzbDrone.Core.Tv
 
             if (moveQueue.Any())
             {
-                _commandQueueManager.Push(new BulkMoveSeriesCommand
+                _commandQueueManager.Push(new BulkMoveGameCommand
                 {
                     DestinationRootFolder = destinationRootFolder,
-                    Series = moveQueue
+                    Games = moveQueue
                 });
             }
 
@@ -362,9 +362,9 @@ namespace NzbDrone.Core.Tv
 
             if (queueMove)
             {
-                _commandQueueManager.Push(new MoveSeriesCommand
+                _commandQueueManager.Push(new MoveGameCommand
                 {
-                    SeriesId = series.Id,
+                    GameId = series.Id,
                     SourcePath = sourcePath,
                     DestinationPath = destinationPath
                 },
@@ -385,15 +385,15 @@ namespace NzbDrone.Core.Tv
                     continue;
                 }
 
-                if (command.Body is MoveSeriesCommand moveCommand)
+                if (command.Body is MoveGameCommand moveCommand)
                 {
-                    seriesIds.Add(moveCommand.SeriesId);
+                    seriesIds.Add(moveCommand.GameId);
                 }
-                else if (command.Body is BulkMoveSeriesCommand bulkCommand)
+                else if (command.Body is BulkMoveGameCommand bulkCommand)
                 {
-                    foreach (var m in bulkCommand.Series)
+                    foreach (var m in bulkCommand.Games)
                     {
-                        seriesIds.Add(m.SeriesId);
+                        seriesIds.Add(m.GameId);
                     }
                 }
             }

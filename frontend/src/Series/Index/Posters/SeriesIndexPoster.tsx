@@ -79,7 +79,7 @@ function SeriesIndexPoster(props: SeriesIndexPosterProps) {
   const onRefreshPress = useCallback(() => {
     executeCommand({
       name: CommandNames.RefreshSeries,
-      seriesIds: [seriesId],
+      gameIds: [seriesId],
     });
   }, [seriesId, executeCommand]);
 

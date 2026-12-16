@@ -25,7 +25,7 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
     private int _nextQualityProfileNumber = 1;
 
     private Game GivenSeries(bool monitored = true,
-                               SeriesStatusType status = SeriesStatusType.Continuing,
+                               GameStatusType status = GameStatusType.Continuing,
                                SeriesTypes seriesType = SeriesTypes.Standard,
                                int qualityProfileId = 1,
                                string path = null,
@@ -130,10 +130,10 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
     [Test]
     public void should_count_series_by_monitored_and_status()
     {
-        GivenSeries(monitored: true, status: SeriesStatusType.Continuing);
-        GivenSeries(monitored: false, status: SeriesStatusType.Ended);
-        GivenSeries(monitored: true, status: SeriesStatusType.Upcoming);
-        GivenSeries(monitored: false, status: SeriesStatusType.Deleted);
+        GivenSeries(monitored: true, status: GameStatusType.Continuing);
+        GivenSeries(monitored: false, status: GameStatusType.Ended);
+        GivenSeries(monitored: true, status: GameStatusType.Upcoming);
+        GivenSeries(monitored: false, status: GameStatusType.Deleted);
 
         var stats = Subject.GetLibraryStatistics();
 

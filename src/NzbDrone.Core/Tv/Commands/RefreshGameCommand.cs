@@ -5,38 +5,38 @@ using NzbDrone.Core.Messaging.Commands;
 
 namespace NzbDrone.Core.Tv.Commands
 {
-    public class RefreshSeriesCommand : Command
+    public class RefreshGameCommand : Command
     {
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-        public int SeriesId
+        public int GameId
         {
             get => 0;
             set
             {
-                if (SeriesIds.Empty())
+                if (GameIds.Empty())
                 {
-                    SeriesIds.Add(value);
+                    GameIds.Add(value);
                 }
             }
         }
 
-        public List<int> SeriesIds { get; set; }
-        public bool IsNewSeries { get; set; }
+        public List<int> GameIds { get; set; }
+        public bool IsNewGame { get; set; }
 
-        public RefreshSeriesCommand()
+        public RefreshGameCommand()
         {
-            SeriesIds = new List<int>();
+            GameIds = new List<int>();
         }
 
-        public RefreshSeriesCommand(List<int> seriesIds, bool isNewSeries = false)
+        public RefreshGameCommand(List<int> gameIds, bool isNewGame = false)
         {
-            SeriesIds = seriesIds;
-            IsNewSeries = isNewSeries;
+            GameIds = gameIds;
+            IsNewGame = isNewGame;
         }
 
         public override bool SendUpdatesToClient => true;
 
-        public override bool UpdateScheduledTask => SeriesIds.Empty();
+        public override bool UpdateScheduledTask => GameIds.Empty();
 
         public override bool IsLongRunning => true;
 

@@ -57,8 +57,8 @@ export const useImportSeries = () => {
             seasonFolder: item.seasonFolder,
             addOptions: {
               monitor: item.monitor,
-              searchForMissingEpisodes: false,
-              searchForCutoffUnmetEpisodes: false,
+              searchForMissingContents: false,
+              searchForCutoffUnmetContents: false,
             },
             tags: [],
           };
