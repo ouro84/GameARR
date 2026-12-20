@@ -34,13 +34,6 @@ const seriesTypeOptions: ISeriesTypeOption[] = [
     },
   },
   {
-    key: seriesTypes.DAILY,
-    value: 'Daily / Date',
-    get format() {
-      return translate('DailyEpisodeTypeFormat', { format: '2020-05-25' });
-    },
-  },
-  {
     key: seriesTypes.ANIME,
     value: 'Anime / Absolute',
     get format() {

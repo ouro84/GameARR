@@ -142,13 +142,5 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
 
             Subject.IsSatisfiedBy(_localEpisode, null).Accepted.Should().BeTrue();
         }
-
-        [Test]
-        public void should_accept_daily_file()
-        {
-            GivenFileName("Series.Title.2024.03.05.1080p.WEB-DL.x264-RlsGrp");
-
-            Subject.IsSatisfiedBy(_localEpisode, null).Accepted.Should().BeTrue();
-        }
     }
 }

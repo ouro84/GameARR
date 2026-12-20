@@ -12,11 +12,6 @@ function SeriesTypePopoverContent() {
       />
 
       <DescriptionListItem
-        title={translate('Daily')}
-        data={translate('DailyEpisodeTypeDescription')}
-      />
-
-      <DescriptionListItem
         title={translate('Standard')}
         data={translate('StandardEpisodeTypeDescription')}
       />

@@ -305,7 +305,6 @@ namespace NzbDrone.Core.Test.TvTests
             var contents = Builder<Content>.CreateListOfSize(2)
                                            .All()
                                            .With(e => e.PlatformId = 1)
-                                           .With(e => e.AirDate = now.ToShortDateString())
                                            .With(e => e.ReleaseDate = now)
                                            .Build()
                                            .ToList();
@@ -328,7 +327,6 @@ namespace NzbDrone.Core.Test.TvTests
             var contents = Builder<Content>.CreateListOfSize(4)
                                            .All()
                                            .With(e => e.PlatformId = 1)
-                                           .With(e => e.AirDate = now.ToShortDateString())
                                            .With(e => e.ReleaseDate = now)
                                            .Build()
                                            .ToList();

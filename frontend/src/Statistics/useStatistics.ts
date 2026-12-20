@@ -42,7 +42,6 @@ export interface Statistics {
   upcomingSeriesCount: number;
   deletedSeriesCount: number;
   standardSeriesCount: number;
-  dailySeriesCount: number;
   animeSeriesCount: number;
   seasonCount: number;
   completedSeasonCount: number;

@@ -7,7 +7,6 @@ interface Episode extends ModelBase {
   episodeFileId: number;
   seasonNumber: number;
   episodeNumber: number;
-  airDate: string;
   airDateUtc?: string;
   lastSearchTime?: string;
   runtime: number;

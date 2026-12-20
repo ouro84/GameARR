@@ -10,7 +10,6 @@ public class NamingSettingsResource : RestResource
     public string? CustomColonReplacementFormat { get; set; }
     public int MultiEpisodeStyle { get; set; }
     public string? StandardEpisodeFormat { get; set; }
-    public string? DailyEpisodeFormat { get; set; }
     public string? AnimeEpisodeFormat { get; set; }
     public string? SeriesFolderFormat { get; set; }
     public string? SeasonFolderFormat { get; set; }

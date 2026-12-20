@@ -217,10 +217,6 @@ public class ReleaseController : RestController<ReleaseResource>
 
             return MapDecisions(prioritizedDecisions, history);
         }
-        catch (SearchFailedException ex)
-        {
-            throw new NzbDroneClientException(HttpStatusCode.BadRequest, ex.Message);
-        }
         catch (Exception ex)
         {
             _logger.Error(ex, "Episode search failed: " + ex.Message);
@@ -237,10 +233,6 @@ public class ReleaseController : RestController<ReleaseResource>
             var history = _historyService.GetBySeason(seriesId, seasonNumber, null);
 
             return MapDecisions(prioritizedDecisions, history);
-        }
-        catch (SearchFailedException ex)
-        {
-            throw new NzbDroneClientException(HttpStatusCode.BadRequest, ex.Message);
         }
         catch (Exception ex)
         {

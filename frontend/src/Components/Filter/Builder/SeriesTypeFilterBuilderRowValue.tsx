@@ -12,12 +12,6 @@ const seriesTypeList = [
     },
   },
   {
-    id: 'daily',
-    get name() {
-      return translate('Daily');
-    },
-  },
-  {
     id: 'standard',
     get name() {
       return translate('Standard');

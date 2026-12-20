@@ -3,7 +3,7 @@ import ReleaseType from 'InteractiveImport/ReleaseType';
 import Language from 'Language/Language';
 import Quality from 'Quality/Quality';
 
-export type SeriesType = 'anime' | 'daily' | 'standard';
+export type SeriesType = 'anime' | 'standard';
 export type SeriesMonitor =
   | 'all'
   | 'future'

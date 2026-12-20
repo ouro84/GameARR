@@ -61,7 +61,6 @@ public class StatisticsRepository : IStatisticsRepository
             UpcomingSeriesCount = seriesCounts.UpcomingSeriesCount,
             DeletedSeriesCount = seriesCounts.DeletedSeriesCount,
             StandardSeriesCount = seriesCounts.StandardSeriesCount,
-            DailySeriesCount = seriesCounts.DailySeriesCount,
             AnimeSeriesCount = seriesCounts.AnimeSeriesCount,
             SeasonCount = seasonCounts.SeasonCount,
             CompletedSeasonCount = seasonCounts.CompletedSeasonCount,
@@ -297,7 +296,6 @@ public class StatisticsRepository : IStatisticsRepository
         parameters.Add("upcoming", (int)GameStatusType.Upcoming, null);
         parameters.Add("deleted", (int)GameStatusType.Deleted, null);
         parameters.Add("standard", (int)SeriesTypes.Standard, null);
-        parameters.Add("daily", (int)SeriesTypes.Daily, null);
         parameters.Add("anime", (int)SeriesTypes.Anime, null);
 
         var trueIndicator = _database.DatabaseType == DatabaseType.PostgreSQL ? "true" : "1";
@@ -310,7 +308,6 @@ public class StatisticsRepository : IStatisticsRepository
                          COALESCE(SUM(CASE WHEN ""Status"" = @upcoming THEN 1 ELSE 0 END), 0) AS UpcomingSeriesCount,
                          COALESCE(SUM(CASE WHEN ""Status"" = @deleted THEN 1 ELSE 0 END), 0) AS DeletedSeriesCount,
                          COALESCE(SUM(CASE WHEN ""SeriesType"" = @standard THEN 1 ELSE 0 END), 0) AS StandardSeriesCount,
-                         COALESCE(SUM(CASE WHEN ""SeriesType"" = @daily THEN 1 ELSE 0 END), 0) AS DailySeriesCount,
                          COALESCE(SUM(CASE WHEN ""SeriesType"" = @anime THEN 1 ELSE 0 END), 0) AS AnimeSeriesCount",
                 parameters);
 
@@ -477,7 +474,6 @@ public class StatisticsRepository : IStatisticsRepository
         public int UpcomingSeriesCount { get; set; }
         public int DeletedSeriesCount { get; set; }
         public int StandardSeriesCount { get; set; }
-        public int DailySeriesCount { get; set; }
         public int AnimeSeriesCount { get; set; }
     }
 

@@ -63,7 +63,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
                               {
                                   Page = 1,
                                   PageSize = 10,
-                                  SortKey = "AirDate",
+                                  SortKey = "ReleaseDate",
                                   SortDirection = SortDirection.Ascending
                               };
 
@@ -227,7 +227,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
             {
                 Page = 1,
                 PageSize = 10,
-                SortKey = "AirDate",
+                SortKey = "ReleaseDate",
                 SortDirection = SortDirection.Ascending
             };
             freshSpec.FilterExpressions.Add(e => e.Monitored == true && e.Game.Monitored == true);

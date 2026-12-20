@@ -172,8 +172,7 @@ namespace NzbDrone.Core.Parser
             {
                 remoteEpisode.Series = series;
 
-                if (parsedEpisodeInfo.SeasonNumbers.Any() &&
-                    ValidateParsedEpisodeInfo.ValidateForSeriesType(parsedEpisodeInfo, series))
+                if (parsedEpisodeInfo.SeasonNumbers.Any())
                 {
                     remoteEpisode.Episodes = GetEpisodes(parsedEpisodeInfo, series, parsedEpisodeInfo.SeasonNumbers.First(), sceneSource: true, searchCriteria);
                 }
@@ -222,18 +221,6 @@ namespace NzbDrone.Core.Parser
                 }
 
                 return GetSeasonEpisodes(series, seasonNumber);
-            }
-
-            if (parsedEpisodeInfo.IsDaily)
-            {
-                var episodeInfo = GetDailyEpisode(series, parsedEpisodeInfo.AirDate, parsedEpisodeInfo.DailyPart, searchCriteria);
-
-                if (episodeInfo != null)
-                {
-                    return new List<Content> { episodeInfo };
-                }
-
-                return new List<Content>();
             }
 
             if (parsedEpisodeInfo.IsAbsoluteNumbering)
@@ -596,24 +583,6 @@ namespace NzbDrone.Core.Parser
         private static void AddAmbiguousSeries(List<Game> matches, List<Game> ambiguousSeries)
         {
             ambiguousSeries?.AddRange(matches.Where(s => ambiguousSeries.All(a => a.Id != s.Id)));
-        }
-
-        private Content GetDailyEpisode(Game series, string airDate, int? part, SearchCriteriaBase searchCriteria)
-        {
-            Content episodeInfo = null;
-
-            if (searchCriteria != null)
-            {
-                episodeInfo = searchCriteria.Episodes.SingleOrDefault(
-                    e => e.AirDate == airDate);
-            }
-
-            if (episodeInfo == null)
-            {
-                episodeInfo = _episodeService.FindContent(series.Id, airDate, part);
-            }
-
-            return episodeInfo;
         }
 
         private List<Content> GetAnimeEpisodes(Game series, ParsedEpisodeInfo parsedEpisodeInfo, bool sceneSource)

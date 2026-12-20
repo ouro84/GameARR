@@ -5303,13 +5303,6 @@
             }
           },
           {
-            "name": "dailyEpisodeFormat",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
             "name": "animeEpisodeFormat",
             "in": "query",
             "schema": {
@@ -9156,10 +9149,6 @@
             "type": "string",
             "nullable": true
           },
-          "airDate": {
-            "type": "string",
-            "nullable": true
-          },
           "airDateUtc": {
             "type": "string",
             "format": "date-time",
@@ -10980,10 +10969,6 @@
             "type": "string",
             "nullable": true
           },
-          "dailyEpisodeExample": {
-            "type": "string",
-            "nullable": true
-          },
           "animeEpisodeExample": {
             "type": "string",
             "nullable": true
@@ -11033,10 +11018,6 @@
             "format": "int32"
           },
           "standardEpisodeFormat": {
-            "type": "string",
-            "nullable": true
-          },
-          "dailyEpisodeFormat": {
             "type": "string",
             "nullable": true
           },
@@ -11194,10 +11175,6 @@
             },
             "nullable": true
           },
-          "airDate": {
-            "type": "string",
-            "nullable": true
-          },
           "languages": {
             "type": "array",
             "items": {
@@ -11243,15 +11220,6 @@
             "type": "string",
             "nullable": true
           },
-          "dailyPart": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
-          },
-          "isDaily": {
-            "type": "boolean",
-            "readOnly": true
-          },
           "isAbsoluteNumbering": {
             "type": "boolean",
             "readOnly": true
@@ -11295,10 +11263,6 @@
             },
             "nullable": true
           },
-          "airDate": {
-            "type": "string",
-            "nullable": true
-          },
           "seriesTitle": {
             "type": "string",
             "nullable": true
@@ -11318,9 +11282,6 @@
               "format": "int32"
             },
             "nullable": true
-          },
-          "isDaily": {
-            "type": "boolean"
           },
           "isAbsoluteNumbering": {
             "type": "boolean"
@@ -13139,7 +13100,6 @@
       "SeriesTypes": {
         "enum": [
           "standard",
-          "daily",
           "anime"
         ],
         "type": "string"
@@ -13209,10 +13169,6 @@
             "format": "int32"
           },
           "standardSeriesCount": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "dailySeriesCount": {
             "type": "integer",
             "format": "int32"
           },

@@ -64,8 +64,6 @@ namespace NzbDrone.Core.Organizer
         public static readonly Regex AbsoluteEpisodePatternRegex = new Regex(@"(?<separator>(?<=})[- ._]+?)?(?<absolute>{absolute(?:\:0+)?})(?<separator>[- ._]+?(?={))?",
                                                                     RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
-        public static readonly Regex AirDateRegex = new Regex(@"\{Air(\s|\W|_)Date\}", RegexOptions.Compiled | RegexOptions.IgnoreCase);
-
         public static readonly Regex SeriesTitleRegex = new Regex(@"(?<token>\{(?:Series)(?<separator>[- ._])(Clean)?Title(The)?(Without)?(Year)?(?::(?<customFormat>[0-9-]+))?\})",
                                                                             RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
@@ -151,11 +149,6 @@ namespace NzbDrone.Core.Organizer
                 throw new NamingFormatException("Standard episode format cannot be empty");
             }
 
-            if (namingConfig.DailyEpisodeFormat.IsNullOrWhiteSpace() && series.SeriesType == SeriesTypes.Daily)
-            {
-                throw new NamingFormatException("Daily episode format cannot be empty");
-            }
-
             if (namingConfig.AnimeEpisodeFormat.IsNullOrWhiteSpace() && series.SeriesType == SeriesTypes.Anime)
             {
                 throw new NamingFormatException("Anime episode format cannot be empty");
@@ -164,11 +157,6 @@ namespace NzbDrone.Core.Organizer
             var pattern = namingConfig.StandardEpisodeFormat;
 
             episodes = episodes.OrderBy(e => e.PlatformId).ThenBy(e => e.ContentNumber).ToList();
-
-            if (series.SeriesType == SeriesTypes.Daily && episodes.First().PlatformId > 0)
-            {
-                pattern = namingConfig.DailyEpisodeFormat;
-            }
 
             if (series.SeriesType == SeriesTypes.Anime &&
                 (episodes.All(e => e.AbsoluteEpisodeNumber.HasValue) ||
@@ -194,7 +182,6 @@ namespace NzbDrone.Core.Organizer
 
                 AddSeriesTokens(tokenHandlers, series, series.Title);
                 AddIdTokens(tokenHandlers, series);
-                AddEpisodeTokens(tokenHandlers, episodes);
                 AddEpisodeTitlePlaceholderTokens(tokenHandlers);
                 AddEpisodeFileTokens(tokenHandlers, episodeFile, !patternHasEpisodeIdentifier || episodeFile.Id == 0);
                 AddQualityTokens(tokenHandlers, series, episodeFile);
@@ -414,11 +401,6 @@ namespace NzbDrone.Core.Organizer
                 return false;
             }
 
-            if (series.SeriesType == SeriesTypes.Daily)
-            {
-                pattern = namingConfig.DailyEpisodeFormat;
-            }
-
             if (series.SeriesType == SeriesTypes.Anime && episodes.All(e => e.AbsoluteEpisodeNumber.HasValue))
             {
                 pattern = namingConfig.AnimeEpisodeFormat;
@@ -609,18 +591,6 @@ namespace NzbDrone.Core.Organizer
         {
             tokenHandlers["{Season Title}"] = m => title.IsNullOrWhiteSpace() ? string.Empty : Truncate(title, m.CustomFormat);
             tokenHandlers["{Season CleanTitle}"] = m => title.IsNullOrWhiteSpace() ? string.Empty : Truncate(CleanTitle(title), m.CustomFormat);
-        }
-
-        private void AddEpisodeTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, List<Content> episodes)
-        {
-            if (!episodes.First().AirDate.IsNullOrWhiteSpace())
-            {
-                tokenHandlers["{Air Date}"] = m => episodes.First().AirDate.Replace('-', ' ');
-            }
-            else
-            {
-                tokenHandlers["{Air Date}"] = m => "Unknown";
-            }
         }
 
         private void AddEpisodeTitlePlaceholderTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers)
@@ -1014,11 +984,6 @@ namespace NzbDrone.Core.Organizer
                 }
 
                 if (AbsoluteEpisodePatternRegex.IsMatch(pattern))
-                {
-                    return true;
-                }
-
-                if (AirDateRegex.IsMatch(pattern))
                 {
                     return true;
                 }

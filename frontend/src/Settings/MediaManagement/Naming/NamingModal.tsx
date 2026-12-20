@@ -54,7 +54,6 @@ interface TokenFlags {
   season: boolean;
   seasonTitle: boolean;
   episode: boolean;
-  daily: boolean;
   anime: boolean;
   additional: boolean;
 }
@@ -132,21 +131,6 @@ const fileNameTokens = [
     token:
       '{Series.CleanTitleYear}.S{season:00}E{episode:00}.{Episode.CleanTitle}.{Quality.Full}',
     example: "The.Series.Title's!.2010.S01E01.Episode.Title.WEBDL-1080p.Proper",
-  },
-];
-
-const fileNameDailyTokens = [
-  {
-    token:
-      '{Series TitleYear} - {Air-Date} - {Episode CleanTitle} {Quality Full}',
-    example:
-      "The Series Title's! (2010) - 2013-10-30 - Episode Title WEBDL-1080p Proper",
-  },
-  {
-    token:
-      '{Series.CleanTitleYear}.{Air.Date}.{Episode.CleanTitle}.{Quality.Full}',
-    example:
-      "The.Series.Title's!.2010.2013.10.30.Episode.Title.WEBDL-1080p.Proper",
   },
 ];
 
@@ -254,11 +238,6 @@ const episodeTokens = [
   { token: '{episode:00}', example: '01' },
 ];
 
-const airDateTokens = [
-  { token: '{Air-Date}', example: '2016-03-20' },
-  { token: '{Air Date}', example: '2016 03 20' },
-];
-
 const absoluteTokens = [
   { token: '{absolute:0}', example: '1' },
   { token: '{absolute:00}', example: '01' },
@@ -326,7 +305,6 @@ function getNamingTokenGroups({
   season,
   seasonTitle,
   episode,
-  daily,
   anime,
   additional,
 }: TokenFlags): TokenGroup[] {
@@ -334,10 +312,6 @@ function getNamingTokenGroups({
 
   if (episode) {
     const presets: Token[] = [];
-
-    if (daily) {
-      presets.push(...fileNameDailyTokens);
-    }
 
     if (anime) {
       presets.push(...fileNameAnimeTokens);
@@ -373,7 +347,6 @@ function getNamingTokenGroups({
 
   if (episode) {
     groups.push({ legend: translate('Episode'), tokens: episodeTokens });
-    groups.push({ legend: translate('AirDate'), tokens: airDateTokens });
 
     if (anime) {
       groups.push({
@@ -426,7 +399,6 @@ export interface NamingModalOptions {
   name: keyof Pick<
     NamingSettingsModel,
     | 'standardEpisodeFormat'
-    | 'dailyEpisodeFormat'
     | 'animeEpisodeFormat'
     | 'seriesFolderFormat'
     | 'seasonFolderFormat'
@@ -435,7 +407,6 @@ export interface NamingModalOptions {
   season?: boolean;
   seasonTitle?: boolean;
   episode?: boolean;
-  daily?: boolean;
   anime?: boolean;
   additional?: boolean;
 }
@@ -455,7 +426,6 @@ function NamingModal(props: NamingModalProps) {
     season = false,
     seasonTitle = false,
     episode = false,
-    daily = false,
     anime = false,
     additional = false,
     onInputChange,
@@ -523,7 +493,6 @@ function NamingModal(props: NamingModalProps) {
     season,
     seasonTitle,
     episode,
-    daily,
     anime,
     additional,
   });

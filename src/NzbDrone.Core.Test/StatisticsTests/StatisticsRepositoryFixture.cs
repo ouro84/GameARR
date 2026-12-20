@@ -113,7 +113,6 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
         stats.UpcomingSeriesCount.Should().Be(0);
         stats.DeletedSeriesCount.Should().Be(0);
         stats.StandardSeriesCount.Should().Be(0);
-        stats.DailySeriesCount.Should().Be(0);
         stats.AnimeSeriesCount.Should().Be(0);
         stats.TotalEpisodeCount.Should().Be(0);
         stats.MonitoredEpisodeCount.Should().Be(0);
@@ -150,13 +149,11 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
     {
         GivenSeries(seriesType: SeriesTypes.Standard);
         GivenSeries(seriesType: SeriesTypes.Standard);
-        GivenSeries(seriesType: SeriesTypes.Daily);
         GivenSeries(seriesType: SeriesTypes.Anime);
 
         var stats = Subject.GetLibraryStatistics();
 
         stats.StandardSeriesCount.Should().Be(2);
-        stats.DailySeriesCount.Should().Be(1);
         stats.AnimeSeriesCount.Should().Be(1);
     }
 
@@ -567,18 +564,16 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
     public void should_filter_by_multiple_series_types()
     {
         GivenSeries(seriesType: SeriesTypes.Standard);
-        GivenSeries(seriesType: SeriesTypes.Daily);
         GivenSeries(seriesType: SeriesTypes.Anime);
 
         var stats = Subject.GetLibraryStatistics(new StatisticsFilter
         {
-            SeriesTypes = new List<SeriesTypes> { SeriesTypes.Daily, SeriesTypes.Anime }
+            SeriesTypes = new List<SeriesTypes> { SeriesTypes.Standard, SeriesTypes.Anime }
         });
 
         stats.SeriesCount.Should().Be(2);
-        stats.DailySeriesCount.Should().Be(1);
+        stats.StandardSeriesCount.Should().Be(1);
         stats.AnimeSeriesCount.Should().Be(1);
-        stats.StandardSeriesCount.Should().Be(0);
     }
 
     [Test]
@@ -638,7 +633,6 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
     public void should_exclude_series_types()
     {
         GivenSeries(seriesType: SeriesTypes.Standard);
-        GivenSeries(seriesType: SeriesTypes.Daily);
         GivenSeries(seriesType: SeriesTypes.Anime);
 
         var stats = Subject.GetLibraryStatistics(new StatisticsFilter
@@ -647,7 +641,7 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
             SeriesTypesNot = true
         });
 
-        stats.SeriesCount.Should().Be(2);
+        stats.SeriesCount.Should().Be(1);
         stats.AnimeSeriesCount.Should().Be(0);
     }
 

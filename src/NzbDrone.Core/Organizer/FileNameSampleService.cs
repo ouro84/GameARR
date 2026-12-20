@@ -11,7 +11,6 @@ namespace NzbDrone.Core.Organizer
     {
         SampleResult GetStandardSample(NamingConfig nameSpec);
         SampleResult GetMultiEpisodeSample(NamingConfig nameSpec);
-        SampleResult GetDailySample(NamingConfig nameSpec);
         SampleResult GetAnimeSample(NamingConfig nameSpec);
         SampleResult GetAnimeMultiEpisodeSample(NamingConfig nameSpec);
         string GetSeriesFolderSample(NamingConfig nameSpec);
@@ -23,7 +22,6 @@ namespace NzbDrone.Core.Organizer
     {
         private readonly IBuildFileNames _buildFileNames;
         private static Game _standardSeries;
-        private static Game _dailySeries;
         private static Game _animeSeries;
         private static Content _episode1;
         private static Content _episode2;
@@ -32,7 +30,6 @@ namespace NzbDrone.Core.Organizer
         private static List<Content> _multiEpisodes;
         private static EpisodeFile _singleEpisodeFile;
         private static EpisodeFile _multiEpisodeFile;
-        private static EpisodeFile _dailyEpisodeFile;
         private static EpisodeFile _animeEpisodeFile;
         private static EpisodeFile _animeMultiEpisodeFile;
         private static List<CustomFormat> _customFormats;
@@ -44,25 +41,6 @@ namespace NzbDrone.Core.Organizer
             _standardSeries = new Game
             {
                 SeriesType = SeriesTypes.Standard,
-                Title = "The Series Title's!",
-                Year = 2010,
-                ImdbId = "tt12345",
-                TvdbId = 12345,
-                TvMazeId = 54321,
-                TmdbId = 11223,
-                Ports = new List<Port>
-                {
-                    new Port
-                    {
-                        PlatformId = 1,
-                        Title = "Part 1"
-                    }
-                }
-            };
-
-            _dailySeries = new Game
-            {
-                SeriesType = SeriesTypes.Daily,
                 Title = "The Series Title's!",
                 Year = 2010,
                 ImdbId = "tt12345",
@@ -103,7 +81,6 @@ namespace NzbDrone.Core.Organizer
                 PlatformId = 1,
                 ContentNumber = 1,
                 Title = "Episode Title (1)",
-                AirDate = "2013-10-30",
                 AbsoluteEpisodeNumber = 1,
             };
 
@@ -204,15 +181,6 @@ namespace NzbDrone.Core.Organizer
                 MediaInfo = mediaInfo,
             };
 
-            _dailyEpisodeFile = new EpisodeFile
-            {
-                Quality = new QualityModel(Quality.WEBDL1080p, new Revision(2)),
-                RelativePath = "The.Series.Title's!.2013.10.30.1080p.WEBDL.x264-EVOLVE.mkv",
-                SceneName = "The.Series.Title's!.2013.10.30.1080p.WEBDL.x264-EVOLVE",
-                ReleaseGroup = "RlsGrp",
-                MediaInfo = mediaInfo
-            };
-
             _animeEpisodeFile = new EpisodeFile
             {
                 Quality = new QualityModel(Quality.WEBDL1080p, new Revision(2)),
@@ -253,19 +221,6 @@ namespace NzbDrone.Core.Organizer
                 Series = _standardSeries,
                 Episodes = _multiEpisodes,
                 EpisodeFile = _multiEpisodeFile
-            };
-
-            return result;
-        }
-
-        public SampleResult GetDailySample(NamingConfig nameSpec)
-        {
-            var result = new SampleResult
-            {
-                FileName = BuildSample(_singleEpisode, _dailySeries, _dailyEpisodeFile, nameSpec, _customFormats),
-                Series = _dailySeries,
-                Episodes = _singleEpisode,
-                EpisodeFile = _dailyEpisodeFile
             };
 
             return result;

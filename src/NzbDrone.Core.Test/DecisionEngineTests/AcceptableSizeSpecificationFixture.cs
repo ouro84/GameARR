@@ -248,25 +248,12 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_treat_daily_series_as_single_episode()
-        {
-            _series.Runtime = 60;
-            _parseResultSingle.Series = _series;
-            _parseResultSingle.Series.SeriesType = SeriesTypes.Daily;
-            _parseResultSingle.Release.Size = 300.Megabytes();
-            _parseResultSingle.Episodes.First().Runtime = 60;
-
-            Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeTrue();
-        }
-
-        [Test]
         public void should_use_grouped_quality_limits()
         {
             _parseResultSingle.ParsedEpisodeInfo.Quality = new QualityModel(Quality.WEBDL720p);
 
             _series.Runtime = 30;
             _parseResultSingle.Series = _series;
-            _parseResultSingle.Series.SeriesType = SeriesTypes.Daily;
             _parseResultSingle.Release.Size = 500.Megabytes();
             _parseResultSingle.Episodes.First().Runtime = 30;
 
@@ -280,7 +267,6 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             _series.Runtime = 45;
             _parseResultSingle.Series = _series;
-            _parseResultSingle.Series.SeriesType = SeriesTypes.Daily;
             _parseResultSingle.Release.Size = 8000.Megabytes();
             _parseResultSingle.Episodes.First().Runtime = 30;
 
