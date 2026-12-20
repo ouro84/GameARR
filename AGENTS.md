@@ -94,6 +94,17 @@ non vérifié s'écrit « À CONFIRMER ».
   le filtre resterait « en attente » et bloquerait la PR.
 - Ne passe pas une PR en « prête » dans la même seconde qu'un push :
   laisse GitHub enregistrer le commit avant de déclencher la CI.
+- `main` exige une branche à jour (protection `strict: true`) : une PR
+  en retard sur `main` est refusée par `gh pr merge`
+  (`mergeStateStatus` vaut `BEHIND`). Rebase sur `origin/main`,
+  repousse en `--force-with-lease`, attends `ci-ok` (mesuré le
+  2026-12-20 sur #67).
+- Rien ne réveille une session à la fin d'un run GitHub : après le
+  passage en « prête », attends dans une boucle que
+  `gh pr view <n> --json mergeStateStatus` rende `CLEAN`, puis merge
+  dans le même tour. Supprime la branche distante seulement une fois
+  la PR à l'état `MERGED` : supprimer la branche d'une PR ouverte la
+  ferme (mesuré le 2026-12-20 sur #67).
 - Deux lots au plus en parallèle : l'un en direct, l'autre par un
   sous-agent dans un worktree. Le sous-agent commite en local sur
   `<type>/<n°issue>-<slug>`, ne pousse pas et ne lance pas
