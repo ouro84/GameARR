@@ -33,6 +33,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("abc.xyz.af6021c37f7852")]
         [TestCase("e096aeb3c2c0483a96f5b32fc6d10ff5")]
         [TestCase("_unpack e096aeb3c2c0483a96f5b32fc6d10ff5.mkv")]
+        [TestCase("ror-240618_1007-1022-")]
         public void should_not_parse_crap(string title)
         {
             Parser.Parser.ParseTitle(title).Should().BeNull();
@@ -40,7 +41,6 @@ namespace NzbDrone.Core.Test.ParserTests
         }
 
         [TestCase("علم نف) أ.دعادل الأبيض ٢٠٢٤ ٣ ٣")]
-        [TestCase("ror-240618_1007-1022-")]
         public void should_parse_unknown_formats_without_error(string title)
         {
             Parser.Parser.ParseTitle(title).Should().NotBeNull();

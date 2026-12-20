@@ -69,10 +69,6 @@
   line-height: 1.4;
 }
 
-.absoluteEpisodeNumber {
-  margin-left: 3px;
-}
-
 .statusContainer {
   display: inline-flex;
   align-items: center;

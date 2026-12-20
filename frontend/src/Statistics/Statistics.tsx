@@ -141,11 +141,6 @@ function Statistics() {
         value: data.standardSeriesCount,
         color: colors.bar,
       },
-      {
-        label: translate('Anime'),
-        value: data.animeSeriesCount,
-        color: colors.palette[4],
-      },
     ];
   }, [colors, data]);
 

@@ -48,7 +48,6 @@ namespace NzbDrone.Core.Test.ParserTests
             result.EpisodeNumbers.Should().HaveCount(1);
             result.SeasonNumbers.Should().Equal(season);
             result.EpisodeNumbers[0].Should().Be(episode);
-            result.AbsoluteEpisodeNumbers.Should().BeEmpty();
             result.FullSeason.Should().BeFalse();
 
             ExceptionVerification.IgnoreWarns();
@@ -64,7 +63,6 @@ namespace NzbDrone.Core.Test.ParserTests
             result.EpisodeNumbers.Should().HaveCount(episodes.Length);
             result.SeasonNumbers.Should().Equal(season);
             result.EpisodeNumbers.Should().BeEquivalentTo(episodes);
-            result.AbsoluteEpisodeNumbers.Should().BeEmpty();
             result.FullSeason.Should().BeFalse();
 
             ExceptionVerification.IgnoreWarns();

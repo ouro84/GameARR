@@ -44,7 +44,7 @@ namespace NzbDrone.Core.Tv
 
                 if (missing.Any())
                 {
-                    _logger.Info("Searching for {MissingCount} episodes from '{SeriesTitle}' that were recently added or had absolute episode number added", missing.Count, game.Title);
+                    _logger.Info("Searching for {MissingCount} episodes from '{SeriesTitle}' that were recently added", missing.Count, game.Title);
                     _commandQueueManager.Push(new EpisodeSearchCommand(missing.Select(e => e.Id).ToList()));
                 }
             }
@@ -56,8 +56,6 @@ namespace NzbDrone.Core.Tv
         {
             if (message.Game.AddOptions == null)
             {
-                var toSearch = new List<int>();
-
                 if (!message.Game.Monitored)
                 {
                     _logger.Debug("Game is not monitored");
@@ -75,27 +73,9 @@ namespace NzbDrone.Core.Tv
                 {
                     _logger.Debug("Newly added contents all release in the future");
                 }
-
-                toSearch.AddRange(previouslyAired);
-
-                var absoluteEpisodeNumberAdded = message.Updated.Where(a =>
-                        a.AbsoluteEpisodeNumberAdded &&
-                        a.ReleaseDate.HasValue &&
-                        a.ReleaseDate.Value.Between(DateTime.UtcNow.AddDays(-14), DateTime.UtcNow.AddDays(1)) &&
-                        a.Monitored)
-                    .Select(e => e.Id)
-                    .ToList();
-
-                if (absoluteEpisodeNumberAdded.Empty())
+                else
                 {
-                    _logger.Debug("No updated episodes recently aired and had absolute episode number added");
-                }
-
-                toSearch.AddRange(absoluteEpisodeNumberAdded);
-
-                if (toSearch.Any())
-                {
-                    _searchCache.Set(message.Game.Id.ToString(), toSearch.Distinct().ToList());
+                    _searchCache.Set(message.Game.Id.ToString(), previouslyAired);
                 }
             }
         }

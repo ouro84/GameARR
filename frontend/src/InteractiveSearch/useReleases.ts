@@ -34,7 +34,6 @@ export interface ReleaseEpisode {
   episodeFileId: number;
   seasonNumber: number;
   episodeNumber: number;
-  absoluteEpisodeNumber?: number;
   title: string;
 }
 
@@ -48,7 +47,6 @@ export interface Release extends ModelBase {
   mappedSeriesId?: number;
   mappedSeasonNumber?: number;
   mappedEpisodeNumbers?: number[];
-  mappedAbsoluteEpisodeNumbers?: number[];
   mappedEpisodeInfo: ReleaseEpisode[];
   episodeRequested: boolean;
   downloadAllowed: boolean;
@@ -65,8 +63,6 @@ export interface ParsedInfo {
   seasonNumbers: number[];
   seriesTitle: string;
   episodeNumbers: number[];
-  absoluteEpisodeNumbers?: number[];
-  isAbsoluteNumbering: boolean;
   isPossibleSpecialEpisode: boolean;
   special: boolean;
 }

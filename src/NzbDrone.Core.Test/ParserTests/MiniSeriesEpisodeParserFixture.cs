@@ -23,7 +23,6 @@ namespace NzbDrone.Core.Test.ParserTests
             result.SeasonNumbers.Should().Equal(1);
             result.EpisodeNumbers.First().Should().Be(episodeNumber);
             result.SeriesTitle.Should().Be(title);
-            result.AbsoluteEpisodeNumbers.Should().BeEmpty();
             result.FullSeason.Should().BeFalse();
         }
 
@@ -44,7 +43,6 @@ namespace NzbDrone.Core.Test.ParserTests
             result.SeasonNumbers.Should().Equal(1);
             result.EpisodeNumbers.First().Should().Be(episodeNumber);
             result.SeriesTitle.Should().Be(title);
-            result.AbsoluteEpisodeNumbers.Should().BeEmpty();
             result.FullSeason.Should().BeFalse();
         }
     }

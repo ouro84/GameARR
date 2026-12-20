@@ -44,7 +44,7 @@ namespace NzbDrone.Core.Notifications
 
         private string GetMessage(Game series, List<Content> episodes, QualityModel quality)
         {
-            var qualityString = GetQualityString(series, quality);
+            var qualityString = GetQualityString(quality);
 
             if (episodes.Empty())
             {
@@ -65,25 +65,18 @@ namespace NzbDrone.Core.Notifications
 
         private string GetFullSeasonMessage(Game series, List<Content> episodes, QualityModel quality)
         {
-            var qualityString = GetQualityString(series, quality);
+            var qualityString = GetQualityString(quality);
 
             return $"{series.Title} - {SeasonNumbersFormatter.Format(episodes.Select(e => e.PlatformId))} [{qualityString}]";
         }
 
-        private string GetQualityString(Game series, QualityModel quality)
+        private string GetQualityString(QualityModel quality)
         {
             var qualityString = quality.Quality.ToString();
 
             if (quality.Revision.Version > 1)
             {
-                if (series.SeriesType == SeriesTypes.Anime)
-                {
-                    qualityString += " v" + quality.Revision.Version;
-                }
-                else
-                {
-                    qualityString += " Proper";
-                }
+                qualityString += " Proper";
             }
 
             return qualityString;

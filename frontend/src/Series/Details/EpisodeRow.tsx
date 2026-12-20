@@ -32,7 +32,6 @@ interface EpisodeRowProps {
   monitored: boolean;
   seasonNumber: number;
   episodeNumber: number;
-  absoluteEpisodeNumber?: number;
   airDateUtc?: string;
   runtime?: number;
   title: string;
@@ -60,7 +59,6 @@ function EpisodeRow({
   monitored,
   seasonNumber,
   episodeNumber,
-  absoluteEpisodeNumber,
   airDateUtc,
   runtime,
   title,
@@ -75,11 +73,8 @@ function EpisodeRow({
   columns,
   onMonitorEpisodePress,
 }: EpisodeRowProps) {
-  const {
-    title: seriesTitle,
-    monitored: seriesMonitored,
-    seriesType,
-  } = useSingleSeries(seriesId)!;
+  const { title: seriesTitle, monitored: seriesMonitored } =
+    useSingleSeries(seriesId)!;
   const episodeFile = useEpisodeFile(episodeFileId);
 
   const customFormats = episodeFile?.customFormats ?? [];
@@ -116,19 +111,10 @@ function EpisodeRow({
 
         if (name === 'episodeNumber') {
           return (
-            <TableRowCell
-              key={name}
-              className={
-                seriesType === 'anime'
-                  ? styles.episodeNumberAnime
-                  : styles.episodeNumber
-              }
-            >
+            <TableRowCell key={name} className={styles.episodeNumber}>
               <EpisodeNumber
                 seasonNumber={seasonNumber}
                 episodeNumber={episodeNumber}
-                absoluteEpisodeNumber={absoluteEpisodeNumber}
-                seriesType={seriesType}
               />
             </TableRowCell>
           );

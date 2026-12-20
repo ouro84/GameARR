@@ -15,8 +15,6 @@ namespace NzbDrone.Core.Parser.Model
         public QualityModel Quality { get; set; }
         public List<int> SeasonNumbers { get; set; } = [];
         public int[] EpisodeNumbers { get; set; }
-        public int[] AbsoluteEpisodeNumbers { get; set; }
-        public decimal[] SpecialAbsoluteEpisodeNumbers { get; set; }
         public List<Language> Languages { get; set; }
         public bool FullSeason { get; set; }
         public bool IsPartialSeason { get; set; }
@@ -33,21 +31,7 @@ namespace NzbDrone.Core.Parser.Model
         public ParsedEpisodeInfo()
         {
             EpisodeNumbers = Array.Empty<int>();
-            AbsoluteEpisodeNumbers = Array.Empty<int>();
-            SpecialAbsoluteEpisodeNumbers = Array.Empty<decimal>();
             Languages = new List<Language>();
-        }
-
-        public bool IsAbsoluteNumbering
-        {
-            get
-            {
-                return AbsoluteEpisodeNumbers.Any();
-            }
-
-            private set
-            {
-            }
         }
 
         public bool IsPossibleSpecialEpisode
@@ -80,12 +64,12 @@ namespace NzbDrone.Core.Parser.Model
         {
             get
             {
-                if (EpisodeNumbers.Length > 1 || AbsoluteEpisodeNumbers.Length > 1)
+                if (EpisodeNumbers.Length > 1)
                 {
                     return Model.ReleaseType.MultiEpisode;
                 }
 
-                if (EpisodeNumbers.Length == 1 || AbsoluteEpisodeNumbers.Length == 1)
+                if (EpisodeNumbers.Length == 1)
                 {
                     return Model.ReleaseType.SingleEpisode;
                 }
@@ -110,10 +94,6 @@ namespace NzbDrone.Core.Parser.Model
             else if (EpisodeNumbers != null && EpisodeNumbers.Any())
             {
                 episodeString = string.Format("S{0:00}E{1}", SeasonNumbers.FirstOrDefault(), string.Join("-", EpisodeNumbers.Select(c => c.ToString("00"))));
-            }
-            else if (AbsoluteEpisodeNumbers != null && AbsoluteEpisodeNumbers.Any())
-            {
-                episodeString = string.Format("{0}", string.Join("-", AbsoluteEpisodeNumbers.Select(c => c.ToString("000"))));
             }
             else if (Special)
             {

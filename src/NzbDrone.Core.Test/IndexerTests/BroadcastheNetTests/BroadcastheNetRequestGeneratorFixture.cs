@@ -150,25 +150,5 @@ namespace NzbDrone.Core.Test.IndexerTests.BroadcastheNetTests
             names[2].Should().Contain(@"""Name"":""Season 2%""");
             names[3].Should().Contain(@"""Name"":""S02E%""");
         }
-
-        [TestCase(99, "S01E%99")]
-        [TestCase(100, "S01E100")]
-        public void should_search_for_three_digit_episode_number_for_anime(int episodeNumber, string expected)
-        {
-            var criteria = new AnimeEpisodeSearchCriteria
-            {
-                Series = _series,
-                SceneTitles = new List<string> { "Series Title" },
-                SeasonNumber = 1,
-                EpisodeNumber = episodeNumber,
-                AbsoluteEpisodeNumber = episodeNumber,
-                Episodes = new List<Content> { new Content { PlatformId = 1, ContentNumber = episodeNumber } }
-            };
-
-            var results = Subject.GetSearchRequests(criteria);
-
-            results.Tiers.Should().Be(1);
-            QueriedNames(results, 0)[0].Should().Contain($@"""Name"":""{expected}""");
-        }
     }
 }

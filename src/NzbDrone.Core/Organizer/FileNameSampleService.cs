@@ -11,8 +11,6 @@ namespace NzbDrone.Core.Organizer
     {
         SampleResult GetStandardSample(NamingConfig nameSpec);
         SampleResult GetMultiEpisodeSample(NamingConfig nameSpec);
-        SampleResult GetAnimeSample(NamingConfig nameSpec);
-        SampleResult GetAnimeMultiEpisodeSample(NamingConfig nameSpec);
         string GetSeriesFolderSample(NamingConfig nameSpec);
         string GetSeasonFolderSample(NamingConfig nameSpec);
         string GetSpecialsFolderSample(NamingConfig nameSpec);
@@ -22,7 +20,6 @@ namespace NzbDrone.Core.Organizer
     {
         private readonly IBuildFileNames _buildFileNames;
         private static Game _standardSeries;
-        private static Game _animeSeries;
         private static Content _episode1;
         private static Content _episode2;
         private static Content _episode3;
@@ -30,8 +27,6 @@ namespace NzbDrone.Core.Organizer
         private static List<Content> _multiEpisodes;
         private static EpisodeFile _singleEpisodeFile;
         private static EpisodeFile _multiEpisodeFile;
-        private static EpisodeFile _animeEpisodeFile;
-        private static EpisodeFile _animeMultiEpisodeFile;
         private static List<CustomFormat> _customFormats;
 
         public FileNameSampleService(IBuildFileNames buildFileNames)
@@ -57,47 +52,25 @@ namespace NzbDrone.Core.Organizer
                 }
             };
 
-            _animeSeries = new Game
-            {
-                SeriesType = SeriesTypes.Anime,
-                Title = "The Series Title's!",
-                Year = 2010,
-                ImdbId = "tt12345",
-                TvdbId = 12345,
-                TvMazeId = 54321,
-                TmdbId = 11223,
-                Ports = new List<Port>
-                {
-                    new Port
-                    {
-                        PlatformId = 1,
-                        Title = "Part 1"
-                    }
-                }
-            };
-
             _episode1 = new Content
             {
                 PlatformId = 1,
                 ContentNumber = 1,
-                Title = "Episode Title (1)",
-                AbsoluteEpisodeNumber = 1,
+                Title = "Episode Title (1)"
             };
 
             _episode2 = new Content
             {
                 PlatformId = 1,
                 ContentNumber = 2,
-                Title = "Episode Title (2)",
-                AbsoluteEpisodeNumber = 2
+                Title = "Episode Title (2)"
             };
 
             _episode3 = new Content
             {
                 PlatformId = 1,
                 ContentNumber = 3,
-                Title = "Episode Title (3)",
-                AbsoluteEpisodeNumber = 3
+                Title = "Episode Title (3)"
             };
 
             _singleEpisode = new List<Content> { _episode1 };
@@ -123,29 +96,6 @@ namespace NzbDrone.Core.Organizer
                 [
                     new MediaInfoSubtitleStreamModel { Language = "eng" },
                     new MediaInfoSubtitleStreamModel { Language = "ger" }
-                ],
-            };
-
-            var mediaInfoAnime = new MediaInfoModel
-            {
-                VideoFormat = "AVC",
-                VideoBitDepth = 10,
-                VideoColourPrimaries = "BT.2020",
-                VideoTransferCharacteristics = "HLG",
-                AudioStreams =
-                [
-                    new MediaInfoAudioStreamModel
-                    {
-                        Language = "jpn",
-                        Format = "dts",
-                        Channels = 6,
-                        ChannelPositions = "5.1",
-                    }
-                ],
-                SubtitleStreams =
-                [
-                    new MediaInfoSubtitleStreamModel { Language = "jpn" },
-                    new MediaInfoSubtitleStreamModel { Language = "eng" }
                 ],
             };
 
@@ -180,24 +130,6 @@ namespace NzbDrone.Core.Organizer
                 ReleaseGroup = "RlsGrp",
                 MediaInfo = mediaInfo,
             };
-
-            _animeEpisodeFile = new EpisodeFile
-            {
-                Quality = new QualityModel(Quality.WEBDL1080p, new Revision(2)),
-                RelativePath = "[RlsGroup] The Series Title's! - 001 [1080P].mkv",
-                SceneName = "[RlsGroup] The Series Title's! - 001 [1080P]",
-                ReleaseGroup = "RlsGrp",
-                MediaInfo = mediaInfoAnime
-            };
-
-            _animeMultiEpisodeFile = new EpisodeFile
-            {
-                Quality = new QualityModel(Quality.WEBDL1080p, new Revision(2)),
-                RelativePath = "[RlsGroup] The Series Title's! - 001 - 103 [1080p].mkv",
-                SceneName = "[RlsGroup] The Series Title's! - 001 - 103 [1080p]",
-                ReleaseGroup = "RlsGrp",
-                MediaInfo = mediaInfoAnime
-            };
         }
 
         public SampleResult GetStandardSample(NamingConfig nameSpec)
@@ -221,32 +153,6 @@ namespace NzbDrone.Core.Organizer
                 Series = _standardSeries,
                 Episodes = _multiEpisodes,
                 EpisodeFile = _multiEpisodeFile
-            };
-
-            return result;
-        }
-
-        public SampleResult GetAnimeSample(NamingConfig nameSpec)
-        {
-            var result = new SampleResult
-            {
-                FileName = BuildSample(_singleEpisode, _animeSeries, _animeEpisodeFile, nameSpec, _customFormats),
-                Series = _animeSeries,
-                Episodes = _singleEpisode,
-                EpisodeFile = _animeEpisodeFile
-            };
-
-            return result;
-        }
-
-        public SampleResult GetAnimeMultiEpisodeSample(NamingConfig nameSpec)
-        {
-            var result = new SampleResult
-            {
-                FileName = BuildSample(_multiEpisodes, _animeSeries, _animeMultiEpisodeFile, nameSpec, _customFormats),
-                Series = _animeSeries,
-                Episodes = _multiEpisodes,
-                EpisodeFile = _animeMultiEpisodeFile
             };
 
             return result;

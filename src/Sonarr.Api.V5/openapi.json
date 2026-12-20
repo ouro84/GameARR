@@ -5303,13 +5303,6 @@
             }
           },
           {
-            "name": "animeEpisodeFormat",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
             "name": "seriesFolderFormat",
             "in": "query",
             "schema": {
@@ -8952,8 +8945,6 @@
           "aboveMaximumSize",
           "alreadyImportedSameHash",
           "alreadyImportedSameName",
-          "unknownReleaseGroup",
-          "releaseGroupDoesNotMatch",
           "indexerDisabled",
           "blocklisted",
           "customFormatMinimumScore",
@@ -9175,11 +9166,6 @@
           },
           "monitored": {
             "type": "boolean"
-          },
-          "absoluteEpisodeNumber": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
           },
           "endTime": {
             "type": "string",
@@ -10102,7 +10088,6 @@
           "error",
           "decisionError",
           "noEpisodes",
-          "missingAbsoluteEpisodeNumber",
           "episodeAlreadyImported",
           "titleMissing",
           "titleTba",
@@ -10969,14 +10954,6 @@
             "type": "string",
             "nullable": true
           },
-          "animeEpisodeExample": {
-            "type": "string",
-            "nullable": true
-          },
-          "animeMultiEpisodeExample": {
-            "type": "string",
-            "nullable": true
-          },
           "seriesFolderExample": {
             "type": "string",
             "nullable": true
@@ -11018,10 +10995,6 @@
             "format": "int32"
           },
           "standardEpisodeFormat": {
-            "type": "string",
-            "nullable": true
-          },
-          "animeEpisodeFormat": {
             "type": "string",
             "nullable": true
           },
@@ -11159,22 +11132,6 @@
             },
             "nullable": true
           },
-          "absoluteEpisodeNumbers": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "format": "int32"
-            },
-            "nullable": true
-          },
-          "specialAbsoluteEpisodeNumbers": {
-            "type": "array",
-            "items": {
-              "type": "number",
-              "format": "double"
-            },
-            "nullable": true
-          },
           "languages": {
             "type": "array",
             "items": {
@@ -11219,10 +11176,6 @@
           "releaseTokens": {
             "type": "string",
             "nullable": true
-          },
-          "isAbsoluteNumbering": {
-            "type": "boolean",
-            "readOnly": true
           },
           "isPossibleSpecialEpisode": {
             "type": "boolean",
@@ -11274,17 +11227,6 @@
               "format": "int32"
             },
             "nullable": true
-          },
-          "absoluteEpisodeNumbers": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "format": "int32"
-            },
-            "nullable": true
-          },
-          "isAbsoluteNumbering": {
-            "type": "boolean"
           },
           "isPossibleSpecialEpisode": {
             "type": "boolean"
@@ -11960,11 +11902,6 @@
             "type": "integer",
             "format": "int32"
           },
-          "absoluteEpisodeNumber": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
-          },
           "title": {
             "type": "string",
             "nullable": true
@@ -12314,14 +12251,6 @@
             "nullable": true
           },
           "mappedEpisodeNumbers": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "format": "int32"
-            },
-            "nullable": true
-          },
-          "mappedAbsoluteEpisodeNumbers": {
             "type": "array",
             "items": {
               "type": "integer",
@@ -13099,8 +13028,7 @@
       },
       "SeriesTypes": {
         "enum": [
-          "standard",
-          "anime"
+          "standard"
         ],
         "type": "string"
       },
@@ -13169,10 +13097,6 @@
             "format": "int32"
           },
           "standardSeriesCount": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "animeSeriesCount": {
             "type": "integer",
             "format": "int32"
           },

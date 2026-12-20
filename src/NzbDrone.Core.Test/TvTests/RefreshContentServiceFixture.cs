@@ -45,14 +45,6 @@ namespace NzbDrone.Core.Test.TvTests
             return game;
         }
 
-        private Game GetAnimeSeries()
-        {
-            var game = Builder<Game>.CreateNew().Build();
-            game.SeriesType = SeriesTypes.Anime;
-
-            return game;
-        }
-
         [SetUp]
         public void Setup()
         {
@@ -198,60 +190,6 @@ namespace NzbDrone.Core.Test.TvTests
         }
 
         [Test]
-        public void should_set_absolute_episode_number_for_anime()
-        {
-            var contents = Builder<Content>.CreateListOfSize(3).Build().ToList();
-
-            Mocker.GetMock<IContentService>().Setup(c => c.GetContentByGame(It.IsAny<int>()))
-                .Returns(new List<Content>());
-
-            Subject.RefreshContentInfo(GetAnimeSeries(), contents);
-
-            _insertedContents.All(e => e.AbsoluteEpisodeNumber.HasValue).Should().BeTrue();
-            _updatedContents.Should().BeEmpty();
-            _deletedContents.Should().BeEmpty();
-        }
-
-        [Test]
-        public void should_set_absolute_episode_number_even_if_not_previously_set_for_anime()
-        {
-            var contents = Builder<Content>.CreateListOfSize(3).Build().ToList();
-
-            var existingContents = contents.JsonClone();
-            existingContents.ForEach(e => e.AbsoluteEpisodeNumber = null);
-
-            Mocker.GetMock<IContentService>().Setup(c => c.GetContentByGame(It.IsAny<int>()))
-                .Returns(existingContents);
-
-            Subject.RefreshContentInfo(GetAnimeSeries(), contents);
-
-            _insertedContents.Should().BeEmpty();
-            _updatedContents.All(e => e.AbsoluteEpisodeNumber.HasValue).Should().BeTrue();
-            _deletedContents.Should().BeEmpty();
-        }
-
-        [Test]
-        public void should_ignore_episodes_with_no_absolute_episode_in_distinct_by_absolute()
-        {
-            var contents = Builder<Content>.CreateListOfSize(10)
-                                           .Build()
-                                           .ToList();
-
-            contents[0].AbsoluteEpisodeNumber = null;
-            contents[1].AbsoluteEpisodeNumber = null;
-            contents[2].AbsoluteEpisodeNumber = null;
-            contents[3].AbsoluteEpisodeNumber = null;
-            contents[4].AbsoluteEpisodeNumber = null;
-
-            Mocker.GetMock<IContentService>().Setup(c => c.GetContentByGame(It.IsAny<int>()))
-                .Returns(new List<Content>());
-
-            Subject.RefreshContentInfo(GetAnimeSeries(), contents);
-
-            _insertedContents.Should().HaveCount(contents.Count);
-        }
-
-        [Test]
         public void should_override_empty_airdate_for_direct_to_dvd()
         {
             var game = GetGame();
@@ -334,66 +272,6 @@ namespace NzbDrone.Core.Test.TvTests
             Subject.RefreshContentInfo(game, contents);
 
             _insertedContents.Should().OnlyContain(e => e.ReleaseDate.Value.ToString("s") == contents.First().ReleaseDate.Value.ToString("s"));
-        }
-
-        [Test]
-        public void should_match_anime_episodes_by_season_and_episode_numbers()
-        {
-            var contents = Builder<Content>.CreateListOfSize(2)
-                .Build()
-                .ToList();
-
-            contents[0].AbsoluteEpisodeNumber = null;
-            contents[0].PlatformId.Should().NotBe(contents[1].PlatformId);
-            contents[0].ContentNumber.Should().NotBe(contents[1].ContentNumber);
-
-            var existingContent = new Content
-            {
-                PlatformId = contents[0].PlatformId,
-                ContentNumber = contents[0].ContentNumber,
-                AbsoluteEpisodeNumber = contents[1].AbsoluteEpisodeNumber
-            };
-
-            Mocker.GetMock<IContentService>().Setup(c => c.GetContentByGame(It.IsAny<int>()))
-                .Returns(new List<Content> { existingContent });
-
-            Subject.RefreshContentInfo(GetAnimeSeries(), contents);
-
-            _updatedContents.First().PlatformId.Should().Be(contents[0].PlatformId);
-            _updatedContents.First().ContentNumber.Should().Be(contents[0].ContentNumber);
-            _updatedContents.First().AbsoluteEpisodeNumber.Should().Be(contents[0].AbsoluteEpisodeNumber);
-
-            _insertedContents.First().PlatformId.Should().Be(contents[1].PlatformId);
-            _insertedContents.First().ContentNumber.Should().Be(contents[1].ContentNumber);
-            _insertedContents.First().AbsoluteEpisodeNumber.Should().Be(contents[1].AbsoluteEpisodeNumber);
-        }
-
-        [Test]
-        public void should_mark_updated_episodes_that_have_newly_added_absolute_episode_number()
-        {
-            var contents = Builder<Content>.CreateListOfSize(3)
-                .Build()
-                .ToList();
-
-            var existingContents = new List<Content>
-            {
-                contents[0],
-                contents[1]
-            };
-
-            existingContents[0].AbsoluteEpisodeNumber = null;
-
-            Mocker.GetMock<IContentService>().Setup(c => c.GetContentByGame(It.IsAny<int>()))
-                .Returns(existingContents);
-
-            Subject.RefreshContentInfo(GetAnimeSeries(), contents);
-
-            _updatedContents.First().PlatformId.Should().Be(contents[1].PlatformId);
-            _updatedContents.First().ContentNumber.Should().Be(contents[1].ContentNumber);
-            _updatedContents.First().AbsoluteEpisodeNumber.Should().NotBeNull();
-            _updatedContents.First().AbsoluteEpisodeNumberAdded.Should().BeTrue();
-
-            _insertedContents.Any(e => e.AbsoluteEpisodeNumberAdded).Should().BeFalse();
         }
 
         [Test]

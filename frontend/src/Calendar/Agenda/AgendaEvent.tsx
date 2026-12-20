@@ -28,7 +28,6 @@ interface AgendaEventProps {
   title: string;
   seasonNumber: number;
   episodeNumber: number;
-  absoluteEpisodeNumber?: number;
   airDateUtc: string;
   monitored: boolean;
   hasFile: boolean;
@@ -43,7 +42,6 @@ function AgendaEvent(props: AgendaEventProps) {
     title,
     seasonNumber,
     episodeNumber,
-    absoluteEpisodeNumber,
     airDateUtc,
     monitored,
     hasFile,
@@ -75,8 +73,6 @@ function AgendaEvent(props: AgendaEventProps) {
     endTime,
     isMonitored
   );
-  const missingAbsoluteNumber =
-    series.seriesType === 'anime' && seasonNumber > 0 && !absoluteEpisodeNumber;
   const eventLabel = translate('CalendarOpenEpisodeDetails', {
     series: series.title,
     episode: `${seasonNumber}x${padNumber(episodeNumber, 2)}`,
@@ -125,11 +121,6 @@ function AgendaEvent(props: AgendaEventProps) {
           {showEpisodeInformation ? (
             <div className={styles.seasonEpisodeNumber}>
               {seasonNumber}x{padNumber(episodeNumber, 2)}
-              {series.seriesType === 'anime' && absoluteEpisodeNumber && (
-                <span className={styles.absoluteEpisodeNumber}>
-                  ({absoluteEpisodeNumber})
-                </span>
-              )}
               <div className={styles.episodeSeparator}> - </div>
             </div>
           ) : null}
@@ -137,15 +128,6 @@ function AgendaEvent(props: AgendaEventProps) {
           <div className={styles.episodeTitle}>
             {showEpisodeInformation ? title : null}
           </div>
-
-          {missingAbsoluteNumber ? (
-            <Icon
-              className={styles.statusIcon}
-              name={icons.WARNING}
-              kind={kinds.WARNING}
-              title={translate('EpisodeMissingAbsoluteNumber')}
-            />
-          ) : null}
 
           {queueItem ? (
             <span className={styles.statusIcon}>

@@ -3,6 +3,5 @@
     public enum SeriesTypes
     {
         Standard = 0,
-        Anime = 2,
     }
 }

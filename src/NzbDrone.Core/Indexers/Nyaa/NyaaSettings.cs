@@ -36,9 +36,6 @@ namespace NzbDrone.Core.Indexers.Nyaa
         [FieldDefinition(0, Label = "IndexerSettingsWebsiteUrl")]
         public string BaseUrl { get; set; }
 
-        [FieldDefinition(1, Label = "IndexerSettingsAnimeStandardFormatSearch", Type = FieldType.Checkbox, HelpText = "IndexerSettingsAnimeStandardFormatSearchHelpText")]
-        public bool AnimeStandardFormatSearch { get; set; }
-
         [FieldDefinition(2, Label = "IndexerSettingsAdditionalParameters", Advanced = true, HelpText = "IndexerSettingsAdditionalNewznabParametersHelpText")]
         public string AdditionalParameters { get; set; }
 

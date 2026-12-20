@@ -33,13 +33,6 @@ const seriesTypeOptions: ISeriesTypeOption[] = [
       return translate('StandardEpisodeTypeFormat', { format: 'S01E05' });
     },
   },
-  {
-    key: seriesTypes.ANIME,
-    value: 'Anime / Absolute',
-    get format() {
-      return translate('AnimeEpisodeTypeFormat', { format: '005' });
-    },
-  },
 ];
 
 function SeriesTypeSelectInput(props: SeriesTypeSelectInputProps) {

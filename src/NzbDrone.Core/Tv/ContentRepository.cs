@@ -13,7 +13,6 @@ namespace NzbDrone.Core.Tv
     public interface IContentRepository : IBasicRepository<Content>
     {
         Content Find(int gameId, int port, int contentNumber);
-        Content Find(int gameId, int absoluteEpisodeNumber);
         List<Content> GetContents(int gameId);
         List<Content> GetContents(int gameId, int platformId);
         List<Content> GetContentsByGameIds(List<int> gameIds);
@@ -48,12 +47,6 @@ namespace NzbDrone.Core.Tv
         {
             return Query(s => s.GameId == gameId && s.PlatformId == port && s.ContentNumber == contentNumber)
                                .SingleOrDefault();
-        }
-
-        public Content Find(int gameId, int absoluteEpisodeNumber)
-        {
-            return Query(s => s.GameId == gameId && s.AbsoluteEpisodeNumber == absoluteEpisodeNumber)
-                        .SingleOrDefault();
         }
 
         public List<Content> GetContents(int gameId)

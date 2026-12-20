@@ -1,5 +1,3 @@
-using System.Collections.Generic;
-using System.IO;
 using FizzWare.NBuilder;
 using FluentAssertions;
 using NUnit.Framework;
@@ -32,14 +30,6 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
         private void GivenFileName(string fileName)
         {
             _localEpisode.FileEpisodeInfo = Parser.Parser.ParseTitle(fileName);
-        }
-
-        private void GivenAnimeFileInFolder(string path, Content episode)
-        {
-            _localEpisode.Series.SeriesType = SeriesTypes.Anime;
-            _localEpisode.Path = path.AsOsAgnostic();
-            _localEpisode.Episodes = new List<Content> { episode };
-            GivenFileName(Path.GetFileNameWithoutExtension(_localEpisode.Path));
         }
 
         [Test]
@@ -95,52 +85,6 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
             _localEpisode.FileEpisodeInfo.IsMiniSeries.Should().BeTrue();
 
             Subject.IsSatisfiedBy(_localEpisode, null).Accepted.Should().BeFalse();
-        }
-
-        [Test]
-        public void should_reject_absolute_numbered_file_for_standard_series()
-        {
-            GivenFileName("[RlsGrp] Series Title - 05 [1080p]");
-
-            Subject.IsSatisfiedBy(_localEpisode, null).Accepted.Should().BeFalse();
-        }
-
-        [Test]
-        public void should_accept_absolute_numbered_file_for_anime_series()
-        {
-            _localEpisode.Series.SeriesType = SeriesTypes.Anime;
-            GivenFileName("[RlsGrp] Series Title - 05 [1080p]");
-
-            Subject.IsSatisfiedBy(_localEpisode, null).Accepted.Should().BeTrue();
-        }
-
-        [TestCase(@"C:\Test\Series.Title.S01-S03\[RlsGrp] Series Title S2 [BD 1080p]\[RlsGrp] Series Title - 05 [1080p].mkv")]
-        [TestCase(@"C:\Test\Series.Title.S01-S03\Season 2\[RlsGrp] Series Title - 05 [1080p].mkv")]
-        [TestCase(@"C:\Test\Series.Title.S01-S03\Season 2\Disc 1\[RlsGrp] Series Title - 05 [1080p].mkv")]
-        public void should_reject_absolute_numbered_anime_file_mapped_outside_its_season_folder(string path)
-        {
-            GivenAnimeFileInFolder(path, new Content { PlatformId = 1, ContentNumber = 5 });
-
-            var result = Subject.IsSatisfiedBy(_localEpisode, null);
-
-            result.Accepted.Should().BeFalse();
-            result.Reason.Should().Be(ImportRejectionReason.MultiSeason);
-        }
-
-        [Test]
-        public void should_accept_absolute_numbered_anime_file_mapped_to_its_season_folder()
-        {
-            GivenAnimeFileInFolder(@"C:\Test\Series.Title.S01-S03\Season 2\[RlsGrp] Series Title - 17 [1080p].mkv", new Content { PlatformId = 2, ContentNumber = 5 });
-
-            Subject.IsSatisfiedBy(_localEpisode, null).Accepted.Should().BeTrue();
-        }
-
-        [Test]
-        public void should_not_look_for_season_folder_above_the_pack()
-        {
-            GivenAnimeFileInFolder(@"C:\Season 2\Series.Title.S01-S03\Disc 1\[RlsGrp] Series Title - 05 [1080p].mkv", new Content { PlatformId = 1, ContentNumber = 5 });
-
-            Subject.IsSatisfiedBy(_localEpisode, null).Accepted.Should().BeTrue();
         }
     }
 }

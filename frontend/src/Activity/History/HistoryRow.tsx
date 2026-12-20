@@ -118,8 +118,6 @@ function HistoryRow(props: HistoryRowProps) {
               <SeasonEpisodeNumber
                 seasonNumber={episode.seasonNumber}
                 episodeNumber={episode.episodeNumber}
-                absoluteEpisodeNumber={episode.absoluteEpisodeNumber}
-                seriesType={series.seriesType}
               />
             </TableRowCell>
           );

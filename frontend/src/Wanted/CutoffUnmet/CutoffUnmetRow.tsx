@@ -23,7 +23,6 @@ interface CutoffUnmetRowProps {
   episodeFileId?: number;
   seasonNumber: number;
   episodeNumber: number;
-  absoluteEpisodeNumber?: number;
   airDateUtc?: string;
   lastSearchTime?: string;
   title: string;
@@ -36,7 +35,6 @@ function CutoffUnmetRow({
   episodeFileId,
   seasonNumber,
   episodeNumber,
-  absoluteEpisodeNumber,
   airDateUtc,
   lastSearchTime,
   title,
@@ -94,8 +92,6 @@ function CutoffUnmetRow({
               <SeasonEpisodeNumber
                 seasonNumber={seasonNumber}
                 episodeNumber={episodeNumber}
-                absoluteEpisodeNumber={absoluteEpisodeNumber}
-                seriesType={series.seriesType}
               />
             </TableRowCell>
           );

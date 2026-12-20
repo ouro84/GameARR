@@ -33,8 +33,6 @@ public enum DownloadRejectionReason
     AboveMaximumSize,
     AlreadyImportedSameHash,
     AlreadyImportedSameName,
-    UnknownReleaseGroup,
-    ReleaseGroupDoesNotMatch,
     IndexerDisabled,
     Blocklisted,
     CustomFormatMinimumScore,

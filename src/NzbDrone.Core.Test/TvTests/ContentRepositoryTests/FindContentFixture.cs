@@ -18,7 +18,6 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
                                        .With(e => e.GameId = 1)
                                        .With(e => e.PlatformId = 1)
                                        .With(e => e.ContentNumber = 3)
-                                       .With(e => e.AbsoluteEpisodeNumber = 3)
                                        .BuildNew();
 
             _content1 = Db.Insert(_content1);
@@ -39,15 +38,6 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
             Subject.Find(_content1.GameId, _content1.PlatformId + 1, _content1.ContentNumber)
                    .Should()
                    .BeNull();
-        }
-
-        [Test]
-        public void should_find_episode_by_absolute_numbering()
-        {
-            Subject.Find(_content1.GameId, _content1.AbsoluteEpisodeNumber.Value)
-                .Id
-                .Should()
-                .Be(_content1.Id);
         }
     }
 }

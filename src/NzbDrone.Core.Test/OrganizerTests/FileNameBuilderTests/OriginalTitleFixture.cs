@@ -32,7 +32,6 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                             .With(e => e.Title = "City Sushi")
                             .With(e => e.PlatformId = 15)
                             .With(e => e.ContentNumber = 6)
-                            .With(e => e.AbsoluteEpisodeNumber = 100)
                             .Build();
 
             _episodeFile = new EpisodeFile { Id = 5, Quality = new QualityModel(Quality.HDTV720p), ReleaseGroup = "SonarrTest" };
@@ -84,18 +83,6 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         }
 
         [Test]
-        public void should_include_current_filename_if_not_including_absolute_episode_number_token_for_anime_series()
-        {
-            _series.SeriesType = SeriesTypes.Anime;
-            _episode.AbsoluteEpisodeNumber = 123;
-            _episodeFile.RelativePath = "My Series - 123 - City Sushi";
-            _namingConfig.AnimeEpisodeFormat = "{Original Title} {Quality Title}";
-
-            Subject.BuildFileName(new List<Content> { _episode }, _series, _episodeFile)
-                   .Should().Be("My Series - 123 - City Sushi HDTV-720p");
-        }
-
-        [Test]
         public void should_not_include_current_filename_if_including_season_and_episode_tokens_for_standard_series()
         {
             _episodeFile.RelativePath = "My Series - S15E06 - City Sushi";
@@ -103,18 +90,6 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
             Subject.BuildFileName(new List<Content> { _episode }, _series, _episodeFile)
                    .Should().Be("My Series - S15E06");
-        }
-
-        [Test]
-        public void should_not_include_current_filename_if_including_absolute_episode_number_token_for_anime_series()
-        {
-            _series.SeriesType = SeriesTypes.Anime;
-            _episode.AbsoluteEpisodeNumber = 123;
-            _episodeFile.RelativePath = "My Series - 123 - City Sushi";
-            _namingConfig.AnimeEpisodeFormat = "{Series Title} - {absolute:00} {[Original Title]}";
-
-            Subject.BuildFileName(new List<Content> { _episode }, _series, _episodeFile)
-                   .Should().Be("My Series - 123");
         }
 
         [Test]
@@ -126,19 +101,6 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
             Subject.BuildFileName(new List<Content> { _episode }, _series, _episodeFile)
                    .Should().Be("My Series - S15E06 [My Series - S15E06 - City Sushi]");
-        }
-
-        [Test]
-        public void should_include_current_filename_for_new_file_if_including_absolute_episode_number_token_for_anime_series()
-        {
-            _series.SeriesType = SeriesTypes.Anime;
-            _episode.AbsoluteEpisodeNumber = 123;
-            _episodeFile.Id = 0;
-            _episodeFile.RelativePath = "My Series - 123 - City Sushi";
-            _namingConfig.AnimeEpisodeFormat = "{Series Title} - {absolute:00} {[Original Title]}";
-
-            Subject.BuildFileName(new List<Content> { _episode }, _series, _episodeFile)
-                   .Should().Be("My Series - 123 [My Series - 123 - City Sushi]");
         }
     }
 }

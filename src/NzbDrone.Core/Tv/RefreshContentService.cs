@@ -40,12 +40,7 @@ namespace NzbDrone.Core.Tv
             var newList = new List<Content>();
             var dupeFreeRemoteContents = remoteContents.DistinctBy(m => new { m.PlatformId, m.ContentNumber }).ToList();
 
-            if (game.SeriesType == SeriesTypes.Anime)
-            {
-                dupeFreeRemoteContents = MapAbsoluteEpisodeNumbers(dupeFreeRemoteContents);
-            }
-
-            var orderedContents = OrderContents(game, dupeFreeRemoteContents).ToList();
+            var orderedContents = dupeFreeRemoteContents.OrderBy(e => e.PlatformId).ThenBy(e => e.ContentNumber).ToList();
 
             foreach (var content in orderedContents)
             {
@@ -57,14 +52,6 @@ namespace NzbDrone.Core.Tv
                     {
                         existingContents.Remove(contentToUpdate);
                         updateList.Add(contentToUpdate);
-
-                        // Anime series with newly added absolute episode number
-                        if (game.SeriesType == SeriesTypes.Anime &&
-                            !contentToUpdate.AbsoluteEpisodeNumber.HasValue &&
-                            content.AbsoluteEpisodeNumber.HasValue)
-                        {
-                            contentToUpdate.AbsoluteEpisodeNumberAdded = true;
-                        }
                     }
                     else
                     {
@@ -77,7 +64,6 @@ namespace NzbDrone.Core.Tv
                     contentToUpdate.TvdbId = content.TvdbId;
                     contentToUpdate.ContentNumber = content.ContentNumber;
                     contentToUpdate.PlatformId = content.PlatformId;
-                    contentToUpdate.AbsoluteEpisodeNumber = content.AbsoluteEpisodeNumber;
                     contentToUpdate.Title = content.Title ?? "TBA";
                     contentToUpdate.Overview = content.Overview;
                     contentToUpdate.ReleaseDate = content.ReleaseDate;
@@ -201,33 +187,6 @@ namespace NzbDrone.Core.Tv
                     content.ReleaseDate = game.FirstAired;
                 }
             }
-        }
-
-        private List<Content> MapAbsoluteEpisodeNumbers(List<Content> remoteContents)
-        {
-            // Return all episodes with no abs number, but distinct for those with abs number
-            return remoteContents.Where(e => e.AbsoluteEpisodeNumber.HasValue)
-                                 .OrderByDescending(e => e.PlatformId)
-                                 .DistinctBy(e => e.AbsoluteEpisodeNumber.Value)
-                                 .Concat(remoteContents.Where(e => !e.AbsoluteEpisodeNumber.HasValue))
-                                 .ToList();
-        }
-
-        private IEnumerable<Content> OrderContents(Game game, List<Content> contents)
-        {
-            if (game.SeriesType == SeriesTypes.Anime)
-            {
-                var withAbs = contents.Where(e => e.AbsoluteEpisodeNumber.HasValue)
-                                      .OrderBy(e => e.AbsoluteEpisodeNumber);
-
-                var withoutAbs = contents.Where(e => !e.AbsoluteEpisodeNumber.HasValue)
-                                         .OrderBy(e => e.PlatformId)
-                                         .ThenBy(e => e.ContentNumber);
-
-                return withAbs.Concat(withoutAbs);
-            }
-
-            return contents.OrderBy(e => e.PlatformId).ThenBy(e => e.ContentNumber);
         }
     }
 }

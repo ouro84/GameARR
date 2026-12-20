@@ -7,7 +7,6 @@ using NzbDrone.Core.Indexers;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Profiles.Delay;
 using NzbDrone.Core.Qualities;
-using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.DecisionEngine
 {
@@ -106,12 +105,6 @@ namespace NzbDrone.Core.DecisionEngine
             if (seasonPackCompare != 0)
             {
                 return seasonPackCompare;
-            }
-
-            if (x.RemoteEpisode.Series.SeriesType == SeriesTypes.Anime &&
-                y.RemoteEpisode.Series.SeriesType == SeriesTypes.Anime)
-            {
-                return CompareBy(x.RemoteEpisode, y.RemoteEpisode, remoteEpisode => remoteEpisode.Episodes.Count);
             }
 
             return CompareByReverse(x.RemoteEpisode, y.RemoteEpisode, remoteEpisode => remoteEpisode.Episodes.Count);

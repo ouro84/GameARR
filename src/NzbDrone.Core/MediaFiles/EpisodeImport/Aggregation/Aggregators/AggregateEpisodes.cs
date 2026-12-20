@@ -35,14 +35,12 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Aggregation.Aggregators
             if (!localEpisode.OtherVideoFiles && !SceneChecker.IsSceneTitle(Path.GetFileNameWithoutExtension(localEpisode.Path)))
             {
                 if (downloadClientEpisodeInfo != null &&
-                    !downloadClientEpisodeInfo.FullSeason &&
-                    PreferOtherEpisodeInfo(parsedEpisodeInfo, downloadClientEpisodeInfo))
+                    !downloadClientEpisodeInfo.FullSeason)
                 {
                     parsedEpisodeInfo = localEpisode.DownloadClientEpisodeInfo;
                 }
                 else if (folderEpisodeInfo != null &&
-                         !folderEpisodeInfo.FullSeason &&
-                         PreferOtherEpisodeInfo(parsedEpisodeInfo, folderEpisodeInfo))
+                         !folderEpisodeInfo.FullSeason)
                 {
                     parsedEpisodeInfo = localEpisode.FolderEpisodeInfo;
                 }
@@ -86,22 +84,6 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Aggregation.Aggregators
             }
 
             return episodes;
-        }
-
-        private bool PreferOtherEpisodeInfo(ParsedEpisodeInfo fileEpisodeInfo, ParsedEpisodeInfo otherEpisodeInfo)
-        {
-            if (fileEpisodeInfo == null)
-            {
-                return true;
-            }
-
-            // When the files episode info is not absolute prefer it over a parsed episode info that is absolute
-            if (!fileEpisodeInfo.IsAbsoluteNumbering && otherEpisodeInfo.IsAbsoluteNumbering)
-            {
-                return false;
-            }
-
-            return true;
         }
     }
 }

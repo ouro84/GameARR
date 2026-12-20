@@ -31,7 +31,6 @@ function ParseResult(props: ParseResultProps) {
     releaseHash,
     seasonNumbers = [],
     episodeNumbers,
-    absoluteEpisodeNumbers,
     special,
     fullSeason,
     isMultiSeason,
@@ -85,28 +84,12 @@ function ParseResult(props: ParseResultProps) {
                   ? translate('SeasonNumbers')
                   : translate('SeasonNumber')
               }
-              data={
-                seasonNumbers.length === 0 ||
-                (seasonNumbers.length === 1 &&
-                  seasonNumbers[0] === 0 &&
-                  absoluteEpisodeNumbers.length)
-                  ? '-'
-                  : seasonNumbers.join(', ')
-              }
+              data={seasonNumbers.length === 0 ? '-' : seasonNumbers.join(', ')}
             />
 
             <ParseResultItem
               title={translate('EpisodeNumbers')}
               data={episodeNumbers.join(', ') || '-'}
-            />
-
-            <ParseResultItem
-              title={translate('AbsoluteEpisodeNumbers')}
-              data={
-                absoluteEpisodeNumbers.length
-                  ? absoluteEpisodeNumbers.join(', ')
-                  : '-'
-              }
             />
           </div>
 
@@ -213,9 +196,6 @@ function ParseResult(props: ParseResultProps) {
                   return (
                     <div key={e.id}>
                       {e.seasonNumber}x{padNumber(e.episodeNumber, 2)}
-                      {series?.seriesType === 'anime' && e.absoluteEpisodeNumber
-                        ? ` (${e.absoluteEpisodeNumber})`
-                        : ''}{' '}
                       {` - ${e.title}`}
                     </div>
                   );

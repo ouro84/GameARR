@@ -320,24 +320,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_prefer_multiepisode_over_single_episode_for_anime()
-        {
-            var remoteEpisode1 = GivenRemoteEpisode(new List<Content> { GivenEpisode(1), GivenEpisode(2) }, new QualityModel(Quality.HDTV720p), Language.English);
-            var remoteEpisode2 = GivenRemoteEpisode(new List<Content> { GivenEpisode(1) }, new QualityModel(Quality.HDTV720p), Language.English);
-
-            remoteEpisode1.Series.SeriesType = SeriesTypes.Anime;
-            remoteEpisode2.Series.SeriesType = SeriesTypes.Anime;
-
-            var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteEpisode1));
-            decisions.Add(new DownloadDecision(remoteEpisode2));
-
-            var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteEpisode.Episodes.Count.Should().Be(remoteEpisode1.Episodes.Count);
-        }
-
-        [Test]
-        public void should_prefer_single_episode_over_multi_episode_for_non_anime()
+        public void should_prefer_single_episode_over_multi_episode()
         {
             var remoteEpisode1 = GivenRemoteEpisode(new List<Content> { GivenEpisode(1), GivenEpisode(2) }, new QualityModel(Quality.HDTV720p), Language.English);
             var remoteEpisode2 = GivenRemoteEpisode(new List<Content> { GivenEpisode(1) }, new QualityModel(Quality.HDTV720p), Language.English);

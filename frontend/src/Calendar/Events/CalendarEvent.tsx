@@ -28,7 +28,6 @@ interface CalendarEventProps {
   title: string;
   seasonNumber: number;
   episodeNumber: number;
-  absoluteEpisodeNumber?: number;
   airDateUtc: string;
   monitored: boolean;
   hasFile: boolean;
@@ -44,7 +43,6 @@ function CalendarEvent(props: CalendarEventProps) {
     title,
     seasonNumber,
     episodeNumber,
-    absoluteEpisodeNumber,
     airDateUtc,
     monitored,
     hasFile,
@@ -92,8 +90,6 @@ function CalendarEvent(props: CalendarEventProps) {
     endTime,
     isMonitored
   );
-  const missingAbsoluteNumber =
-    series.seriesType === 'anime' && seasonNumber > 0 && !absoluteEpisodeNumber;
   const eventLabel = translate('CalendarOpenEpisodeDetails', {
     series: series.title,
     episode: `${seasonNumber}x${padNumber(episodeNumber, 2)}`,
@@ -126,15 +122,6 @@ function CalendarEvent(props: CalendarEventProps) {
               fullColorEvents && 'fullColor'
             )}
           >
-            {missingAbsoluteNumber ? (
-              <Icon
-                className={styles.statusIcon}
-                name={icons.WARNING}
-                kind={kinds.WARNING}
-                title={translate('EpisodeMissingAbsoluteNumber')}
-              />
-            ) : null}
-
             {queueItem ? (
               <span className={styles.statusIcon}>
                 <CalendarEventQueueDetails {...queueItem} />
@@ -190,11 +177,6 @@ function CalendarEvent(props: CalendarEventProps) {
 
             <div>
               {seasonNumber}x{padNumber(episodeNumber, 2)}
-              {series.seriesType === 'anime' && absoluteEpisodeNumber ? (
-                <span className={styles.absoluteEpisodeNumber}>
-                  ({absoluteEpisodeNumber})
-                </span>
-              ) : null}
             </div>
           </div>
         ) : null}
