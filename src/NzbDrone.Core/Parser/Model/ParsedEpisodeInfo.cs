@@ -17,7 +17,6 @@ namespace NzbDrone.Core.Parser.Model
         public int[] EpisodeNumbers { get; set; }
         public int[] AbsoluteEpisodeNumbers { get; set; }
         public decimal[] SpecialAbsoluteEpisodeNumbers { get; set; }
-        public string AirDate { get; set; }
         public List<Language> Languages { get; set; }
         public bool FullSeason { get; set; }
         public bool IsPartialSeason { get; set; }
@@ -30,7 +29,6 @@ namespace NzbDrone.Core.Parser.Model
         public string ReleaseHash { get; set; }
         public int SeasonPart { get; set; }
         public string ReleaseTokens { get; set; }
-        public int? DailyPart { get; set; }
 
         public ParsedEpisodeInfo()
         {
@@ -38,18 +36,6 @@ namespace NzbDrone.Core.Parser.Model
             AbsoluteEpisodeNumbers = Array.Empty<int>();
             SpecialAbsoluteEpisodeNumbers = Array.Empty<decimal>();
             Languages = new List<Language>();
-        }
-
-        public bool IsDaily
-        {
-            get
-            {
-                return !string.IsNullOrWhiteSpace(AirDate);
-            }
-
-            private set
-            {
-            }
         }
 
         public bool IsAbsoluteNumbering
@@ -68,8 +54,7 @@ namespace NzbDrone.Core.Parser.Model
         {
             get
             {
-                return ((AirDate.IsNullOrWhiteSpace() &&
-                       SeriesTitle.IsNullOrWhiteSpace() &&
+                return ((SeriesTitle.IsNullOrWhiteSpace() &&
                        (EpisodeNumbers.Length == 0 || SeasonNumbers.FirstOrDefault(-1) == 0)) || (!SeriesTitle.IsNullOrWhiteSpace() && Special)) ||
                        (EpisodeNumbers.Length == 1 && EpisodeNumbers[0] == 0);
             }
@@ -118,11 +103,7 @@ namespace NzbDrone.Core.Parser.Model
         {
             var episodeString = "[Unknown Episode]";
 
-            if (IsDaily && EpisodeNumbers.Empty())
-            {
-                episodeString = string.Format("{0}", AirDate);
-            }
-            else if (FullSeason)
+            if (FullSeason)
             {
                 episodeString = SeasonNumbers.Any() ? SeasonNumbersFormatter.Format(SeasonNumbers, "00") : "[Unknown Season]";
             }

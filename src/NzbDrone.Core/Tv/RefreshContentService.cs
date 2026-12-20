@@ -80,7 +80,6 @@ namespace NzbDrone.Core.Tv
                     contentToUpdate.AbsoluteEpisodeNumber = content.AbsoluteEpisodeNumber;
                     contentToUpdate.Title = content.Title ?? "TBA";
                     contentToUpdate.Overview = content.Overview;
-                    contentToUpdate.AirDate = content.AirDate;
                     contentToUpdate.ReleaseDate = content.ReleaseDate;
                     contentToUpdate.Runtime = content.Runtime;
                     contentToUpdate.Ratings = content.Ratings;
@@ -171,7 +170,7 @@ namespace NzbDrone.Core.Tv
         private void AdjustMultiEpisodeAirTime(Game game, IEnumerable<Content> allContents)
         {
             var groups = allContents.Where(c => c.ReleaseDate.HasValue)
-                                    .GroupBy(e => new { e.PlatformId, e.AirDate })
+                                    .GroupBy(e => new { e.PlatformId, ReleaseDay = e.ReleaseDate.Value.Date })
                                     .Where(g => g.Count() > 1)
                                     .ToList();
 
@@ -200,7 +199,6 @@ namespace NzbDrone.Core.Tv
                 foreach (var content in allContents)
                 {
                     content.ReleaseDate = game.FirstAired;
-                    content.AirDate = game.FirstAired.Value.ToString("yyyy-MM-dd");
                 }
             }
         }

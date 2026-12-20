@@ -1,13 +1,11 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using NLog;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Instrumentation.Extensions;
 using NzbDrone.Core.DecisionEngine;
-using NzbDrone.Core.Exceptions;
 using NzbDrone.Core.Indexers;
 using NzbDrone.Core.IndexerSearch.Definitions;
 using NzbDrone.Core.Parser.Model;
@@ -55,17 +53,6 @@ namespace NzbDrone.Core.IndexerSearch
         {
             var series = _seriesService.GetGame(episode.GameId);
 
-            if (series.SeriesType == SeriesTypes.Daily)
-            {
-                if (string.IsNullOrWhiteSpace(episode.AirDate))
-                {
-                    _logger.Error("Daily episode is missing an air date. Try refreshing the series info.");
-                    throw new SearchFailedException("Air date is missing");
-                }
-
-                return await SearchDaily(series, episode, false, userInvokedSearch, interactiveSearch);
-            }
-
             if (series.SeriesType == SeriesTypes.Anime)
             {
                 if (episode.PlatformId == 0 &&
@@ -112,11 +99,6 @@ namespace NzbDrone.Core.IndexerSearch
             if (series.SeriesType == SeriesTypes.Anime)
             {
                 return await SearchAnimeSeason(series, episodes, monitoredOnly, userInvokedSearch, interactiveSearch);
-            }
-
-            if (series.SeriesType == SeriesTypes.Daily)
-            {
-                return await SearchDailySeason(series, episodes, monitoredOnly, userInvokedSearch, interactiveSearch);
             }
 
             var downloadDecisions = new List<DownloadDecision>();
@@ -167,17 +149,6 @@ namespace NzbDrone.Core.IndexerSearch
             var searchSpec = Get<SingleEpisodeSearchCriteria>(series, new List<Content> { episode }, monitoredOnly, userInvokedSearch, interactiveSearch);
             searchSpec.SeasonNumber = episode.PlatformId;
             searchSpec.EpisodeNumber = episode.ContentNumber;
-
-            var downloadDecisions = await Dispatch(indexer => indexer.Fetch(searchSpec), searchSpec);
-
-            return DeDupeDecisions(downloadDecisions);
-        }
-
-        private async Task<List<DownloadDecision>> SearchDaily(Game series, Content episode, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch)
-        {
-            var airDate = DateTime.ParseExact(episode.AirDate, Content.AIR_DATE_FORMAT, CultureInfo.InvariantCulture);
-            var searchSpec = Get<DailyEpisodeSearchCriteria>(series, new List<Content> { episode }, monitoredOnly, userInvokedSearch, interactiveSearch);
-            searchSpec.AirDate = airDate;
 
             var downloadDecisions = await Dispatch(indexer => indexer.Fetch(searchSpec), searchSpec);
 
@@ -258,37 +229,6 @@ namespace NzbDrone.Core.IndexerSearch
             foreach (var episode in episodesToSearch.Where(ep => !allEpisodesAiredOrAiringSoon))
             {
                 downloadDecisions.AddRange(await SearchAnime(series, episode, monitoredOnly, userInvokedSearch, interactiveSearch, true));
-            }
-
-            return DeDupeDecisions(downloadDecisions);
-        }
-
-        private async Task<List<DownloadDecision>> SearchDailySeason(Game series, List<Content> episodes, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch)
-        {
-            var downloadDecisions = new List<DownloadDecision>();
-
-            // Episode needs to be monitored if it's not an interactive search
-            // and Ensure episode has an airdate
-            var episodesToSearch = episodes
-                .Where(ep => interactiveSearch || !monitoredOnly || ep.Monitored)
-                .Where(ep => ep.AirDate.IsNotNullOrWhiteSpace())
-                .ToList();
-
-            foreach (var yearGroup in episodesToSearch.GroupBy(v => DateTime.ParseExact(v.AirDate, Content.AIR_DATE_FORMAT, CultureInfo.InvariantCulture).Year))
-            {
-                var yearEpisodes = yearGroup.ToList();
-
-                if (yearEpisodes.Count > 1)
-                {
-                    var searchSpec = Get<DailySeasonSearchCriteria>(series, yearEpisodes, monitoredOnly, userInvokedSearch, interactiveSearch);
-                    searchSpec.Year = yearGroup.Key;
-
-                    downloadDecisions.AddRange(await Dispatch(indexer => indexer.Fetch(searchSpec), searchSpec));
-                }
-                else
-                {
-                    downloadDecisions.AddRange(await SearchDaily(series, yearEpisodes.First(), monitoredOnly, userInvokedSearch, interactiveSearch));
-                }
             }
 
             return DeDupeDecisions(downloadDecisions);

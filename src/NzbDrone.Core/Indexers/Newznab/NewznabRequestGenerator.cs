@@ -42,7 +42,7 @@ namespace NzbDrone.Core.Indexers.Newznab
             }
         }
 
-        // Used for standard/daily
+        // Used for standard
         private bool SupportsTvQuerySearch
         {
             get
@@ -54,7 +54,7 @@ namespace NzbDrone.Core.Indexers.Newznab
             }
         }
 
-        // Used for standard/daily
+        // Used for standard
         private bool SupportsTvTitleSearch
         {
             get
@@ -274,72 +274,6 @@ namespace NzbDrone.Core.Indexers.Newznab
                 Settings.Categories,
                 searchCriteria,
                 $"&season={NewznabifySeasonNumber(searchCriteria.SeasonNumber)}");
-
-            return pageableRequests;
-        }
-
-        public virtual IndexerPageableRequestChain GetSearchRequests(DailyEpisodeSearchCriteria searchCriteria)
-        {
-            var pageableRequests = new IndexerPageableRequestChain();
-
-            if (!SupportsEpisodeSearch)
-            {
-                _logger.Debug("Indexer capabilities lacking season & ep query parameters, no Daily series search possible: {0}", Definition.Name);
-
-                return pageableRequests;
-            }
-
-            if (!SupportsTvTextSearches && !SupportsTvIdSearches)
-            {
-                _logger.Debug("Indexer capabilities lacking q, title, tvdbid, imdbid, rid and tvmazeid parameters, no Daily series search possible: {0}", Definition.Name);
-
-                return pageableRequests;
-            }
-
-            AddTvIdPageableRequests(pageableRequests,
-                Settings.Categories,
-                searchCriteria,
-                $"&season={searchCriteria.AirDate:yyyy}&ep={searchCriteria.AirDate:MM}/{searchCriteria.AirDate:dd}");
-
-            pageableRequests.AddTier();
-
-            AddTitlePageableRequests(pageableRequests,
-                Settings.Categories,
-                searchCriteria,
-                $"&season={searchCriteria.AirDate:yyyy}&ep={searchCriteria.AirDate:MM}/{searchCriteria.AirDate:dd}");
-
-            return pageableRequests;
-        }
-
-        public virtual IndexerPageableRequestChain GetSearchRequests(DailySeasonSearchCriteria searchCriteria)
-        {
-            var pageableRequests = new IndexerPageableRequestChain();
-
-            if (!SupportsEpisodeSearch)
-            {
-                _logger.Debug("Indexer capabilities lacking season query parameter, no Daily series search possible: {0}", Definition.Name);
-
-                return pageableRequests;
-            }
-
-            if (!SupportsTvTextSearches && !SupportsTvIdSearches)
-            {
-                _logger.Debug("Indexer capabilities lacking q, title, tvdbid, imdbid, rid and tvmazeid parameters, no Daily series search possible: {0}", Definition.Name);
-
-                return pageableRequests;
-            }
-
-            AddTvIdPageableRequests(pageableRequests,
-                Settings.Categories,
-                searchCriteria,
-                $"&season={searchCriteria.Year}");
-
-            pageableRequests.AddTier();
-
-            AddTitlePageableRequests(pageableRequests,
-                Settings.Categories,
-                searchCriteria,
-                $"&season={searchCriteria.Year}");
 
             return pageableRequests;
         }

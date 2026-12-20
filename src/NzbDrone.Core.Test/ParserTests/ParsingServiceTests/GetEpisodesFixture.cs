@@ -32,7 +32,6 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
 
             _episodes = Builder<Content>.CreateListOfSize(1)
                                         .All()
-                                        .With(e => e.AirDate = DateTime.Today.ToString(Content.AIR_DATE_FORMAT))
                                         .Build()
                                         .ToList();
 
@@ -62,45 +61,6 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
                   .Returns(new List<Content>());
         }
 
-        private void GivenDailySeries()
-        {
-            _series.SeriesType = SeriesTypes.Daily;
-        }
-
-        [TestCase(2)]
-        [TestCase(7)]
-        [TestCase(14)]
-        public void should_match_early_daily_release_to_known_air_date(int days)
-        {
-            GivenDailySeries();
-            var airDate = DateTime.Today.AddDays(days).ToString(Content.AIR_DATE_FORMAT);
-            _episodes[0].AirDate = airDate;
-            var parsed = Parser.Parser.ParseTitle($"30.Stone.{airDate}.1080p.WEB-DL.H264-Sonarr");
-            parsed.Should().NotBeNull();
-
-            Mocker.GetMock<IContentService>()
-                  .Setup(s => s.FindContent(_series.Id, airDate, null))
-                  .Returns(_episodes[0]);
-
-            Subject.Map(parsed, _series).Episodes.Should().ContainSingle().Which.Should().Be(_episodes[0]);
-        }
-
-        [Test]
-        public void should_not_match_early_daily_release_without_matching_episode_metadata()
-        {
-            GivenDailySeries();
-            var airDate = DateTime.Today.AddDays(7).ToString(Content.AIR_DATE_FORMAT);
-            var parsed = Parser.Parser.ParseTitle($"30.Stone.{airDate}.1080p.WEB-DL.H264-Sonarr");
-            parsed.Should().NotBeNull();
-
-            Subject.Map(parsed, _series).Episodes.Should().BeEmpty();
-        }
-
-        private void GivenDailyParseResult()
-        {
-            _parsedEpisodeInfo.AirDate = DateTime.Today.ToString(Content.AIR_DATE_FORMAT);
-        }
-
         private void GivenAbsoluteNumberingSeries()
         {
             _parsedEpisodeInfo.AbsoluteEpisodeNumbers = [1];
@@ -128,66 +88,6 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
                                    .With((e, i) => e.Id = (seasonNumber * 100) + i)
                                    .Build()
                                    .ToList();
-        }
-
-        [Test]
-        public void should_get_daily_episode_episode_when_search_criteria_is_null()
-        {
-            GivenDailySeries();
-            GivenDailyParseResult();
-
-            Subject.Map(_parsedEpisodeInfo, _series.TvdbId, _series.TvRageId, _series.ImdbId, _series.TmdbId);
-
-            Mocker.GetMock<IContentService>()
-                .Verify(v => v.FindContent(It.IsAny<int>(), It.IsAny<string>(), null), Times.Once());
-        }
-
-        [Test]
-        public void should_use_search_criteria_episode_when_it_matches_daily()
-        {
-            GivenDailySeries();
-            GivenDailyParseResult();
-
-            Subject.Map(_parsedEpisodeInfo, _series.TvdbId, _series.TvRageId, _series.ImdbId, _series.TmdbId, _singleEpisodeSearchCriteria);
-
-            Mocker.GetMock<IContentService>()
-                .Verify(v => v.FindContent(It.IsAny<int>(), It.IsAny<string>(), null), Times.Never());
-        }
-
-        [Test]
-        public void should_fallback_to_daily_episode_lookup_when_search_criteria_episode_doesnt_match()
-        {
-            GivenDailySeries();
-            _parsedEpisodeInfo.AirDate = DateTime.Today.AddDays(-5).ToString(Content.AIR_DATE_FORMAT);
-
-            Subject.Map(_parsedEpisodeInfo, _series.TvdbId, _series.TvRageId, _series.ImdbId, _series.TmdbId, _singleEpisodeSearchCriteria);
-
-            Mocker.GetMock<IContentService>()
-                .Verify(v => v.FindContent(It.IsAny<int>(), It.IsAny<string>(), null), Times.Once());
-        }
-
-        [Test]
-        public void should_get_daily_episode_episode_should_lookup_including_daily_part()
-        {
-            GivenDailySeries();
-            GivenDailyParseResult();
-            _parsedEpisodeInfo.DailyPart = 1;
-
-            Subject.Map(_parsedEpisodeInfo, _series.TvdbId, _series.TvRageId, _series.ImdbId, _series.TmdbId);
-
-            Mocker.GetMock<IContentService>()
-                  .Verify(v => v.FindContent(It.IsAny<int>(), It.IsAny<string>(), 1), Times.Once());
-        }
-
-        [Test]
-        public void should_use_search_criteria_episode_when_it_matches_absolute()
-        {
-            GivenAbsoluteNumberingSeries();
-
-            Subject.Map(_parsedEpisodeInfo, _series.TvdbId, _series.TvRageId, _series.ImdbId, _series.TmdbId, _singleEpisodeSearchCriteria);
-
-            Mocker.GetMock<IContentService>()
-                .Verify(v => v.FindContent(It.IsAny<int>(), It.IsAny<string>(), null), Times.Never());
         }
 
         [Test]

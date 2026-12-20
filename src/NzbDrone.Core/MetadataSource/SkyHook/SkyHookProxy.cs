@@ -296,7 +296,6 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
             episode.AbsoluteEpisodeNumber = oracleEpisode.AbsoluteEpisodeNumber;
             episode.Title = oracleEpisode.Title;
 
-            episode.AirDate = oracleEpisode.AirDate;
             episode.ReleaseDate = oracleEpisode.AirDateUtc;
             episode.Runtime = oracleEpisode.Runtime;
 

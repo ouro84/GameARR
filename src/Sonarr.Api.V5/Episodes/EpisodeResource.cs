@@ -16,7 +16,6 @@ namespace Sonarr.Api.V5.Episodes
         public int SeasonNumber { get; set; }
         public int EpisodeNumber { get; set; }
         public string? Title { get; set; }
-        public string? AirDate { get; set; }
         public DateTime? AirDateUtc { get; set; }
         public DateTime? LastSearchTime { get; set; }
         public int Runtime { get; set; }
@@ -50,7 +49,6 @@ namespace Sonarr.Api.V5.Episodes
                 SeasonNumber = model.PlatformId,
                 EpisodeNumber = model.ContentNumber,
                 Title = model.Title,
-                AirDate = model.AirDate,
                 AirDateUtc = model.ReleaseDate,
                 Runtime = model.Runtime,
                 Overview = model.Overview,

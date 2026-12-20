@@ -16,7 +16,6 @@ namespace NzbDrone.Core.Notifications.Webhook
             EpisodeNumber = episode.ContentNumber;
             Title = episode.Title;
             Overview = episode.Overview;
-            AirDate = episode.AirDate;
             AirDateUtc = episode.ReleaseDate;
             SeriesId = episode.GameId;
             TvdbId = episode.TvdbId;
@@ -27,7 +26,6 @@ namespace NzbDrone.Core.Notifications.Webhook
         public int SeasonNumber { get; set; }
         public string Title { get; set; }
         public string Overview { get; set; }
-        public string AirDate { get; set; }
         public DateTime? AirDateUtc { get; set; }
         public int SeriesId { get; set; }
         public int TvdbId { get; set; }

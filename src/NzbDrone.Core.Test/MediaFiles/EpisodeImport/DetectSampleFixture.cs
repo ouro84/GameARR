@@ -168,18 +168,6 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
         }
 
         [Test]
-        public void should_not_treat_daily_episode_a_special()
-        {
-            GivenRuntime(600);
-            _series.SeriesType = SeriesTypes.Daily;
-            _localEpisode.Episodes[0].PlatformId = 0;
-
-            Subject.IsSample(_localEpisode.Series,
-                _localEpisode.Path,
-                _localEpisode.IsSpecial).Should().Be(DetectSampleResult.NotSample);
-        }
-
-        [Test]
         public void should_return_false_for_anime_special()
         {
             _series.SeriesType = SeriesTypes.Anime;

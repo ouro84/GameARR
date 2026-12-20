@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using FizzWare.NBuilder;
@@ -53,15 +52,14 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                 .Returns<int, int>((i, j) => _episodes.Where(d => d.PlatformId == j).ToList());
         }
 
-        private void WithEpisode(int seasonNumber, int episodeNumber, string airDate = null)
+        private void WithEpisode(int seasonNumber, int episodeNumber)
         {
             var episode = Builder<Content>.CreateNew()
                 .With(v => v.GameId == _series.Id)
                 .With(v => v.Game == _series)
                 .With(v => v.PlatformId, seasonNumber)
                 .With(v => v.ContentNumber, episodeNumber)
-                .With(v => v.AirDate = airDate ?? $"{2000 + seasonNumber}-{(episodeNumber % 12) + 1:00}-05")
-                .With(v => v.ReleaseDate = DateTime.ParseExact(v.AirDate, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal).ToUniversalTime())
+                .With(v => v.ReleaseDate = new DateTime(2000 + seasonNumber, (episodeNumber % 12) + 1, 5, 0, 0, 0, DateTimeKind.Utc))
                 .With(v => v.Monitored = true)
                 .Build();
 
@@ -101,14 +99,6 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
 
             _mockIndexer.Setup(v => v.Fetch(It.IsAny<SeasonSearchCriteria>()))
                 .Callback<SeasonSearchCriteria>(s => result.Add(s))
-                .ReturnsAsync(new List<Parser.Model.ReleaseInfo>());
-
-            _mockIndexer.Setup(v => v.Fetch(It.IsAny<DailyEpisodeSearchCriteria>()))
-                .Callback<DailyEpisodeSearchCriteria>(s => result.Add(s))
-                .ReturnsAsync(new List<Parser.Model.ReleaseInfo>());
-
-            _mockIndexer.Setup(v => v.Fetch(It.IsAny<DailySeasonSearchCriteria>()))
-                .Callback<DailySeasonSearchCriteria>(s => result.Add(s))
                 .ReturnsAsync(new List<Parser.Model.ReleaseInfo>());
 
             _mockIndexer.Setup(v => v.Fetch(It.IsAny<AnimeEpisodeSearchCriteria>()))
@@ -548,68 +538,6 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
             var criteria = allCriteria.OfType<AnimeSeasonSearchCriteria>().ToList();
 
             criteria.Count.Should().Be(0);
-        }
-
-        [Test]
-        public async Task season_search_for_daily_should_search_multiple_years()
-        {
-            WithEpisode(1, 1, "2005-12-30");
-            WithEpisode(1, 2, "2005-12-31");
-            WithEpisode(1, 3, "2006-01-01");
-            WithEpisode(1, 4, "2006-01-02");
-            _series.SeriesType = SeriesTypes.Daily;
-
-            var allCriteria = WatchForSearchCriteria();
-
-            await Subject.SeasonSearch(_series.Id, 1, false, false, true, false);
-
-            var criteria = allCriteria.OfType<DailySeasonSearchCriteria>().ToList();
-
-            criteria.Count.Should().Be(2);
-            criteria[0].Year.Should().Be(2005);
-            criteria[1].Year.Should().Be(2006);
-        }
-
-        [Test]
-        public async Task season_search_for_daily_should_search_single_episode_if_possible()
-        {
-            WithEpisode(1, 1, "2005-12-30");
-            WithEpisode(1, 2, "2005-12-31");
-            WithEpisode(1, 3, "2006-01-01");
-            _series.SeriesType = SeriesTypes.Daily;
-
-            var allCriteria = WatchForSearchCriteria();
-
-            await Subject.SeasonSearch(_series.Id, 1, false, false, true, false);
-
-            var criteria1 = allCriteria.OfType<DailySeasonSearchCriteria>().ToList();
-            var criteria2 = allCriteria.OfType<DailyEpisodeSearchCriteria>().ToList();
-
-            criteria1.Count.Should().Be(1);
-            criteria1[0].Year.Should().Be(2005);
-
-            criteria2.Count.Should().Be(1);
-            criteria2[0].AirDate.Should().Be(new DateTime(2006, 1, 1));
-        }
-
-        [Test]
-        public async Task season_search_for_daily_should_not_search_for_unmonitored_episodes()
-        {
-            WithEpisode(1, 1, "2005-12-30");
-            WithEpisode(1, 2, "2005-12-31");
-            WithEpisode(1, 3, "2006-01-01");
-            _series.SeriesType = SeriesTypes.Daily;
-            _episodes[0].Monitored = false;
-
-            var allCriteria = WatchForSearchCriteria();
-
-            await Subject.SeasonSearch(_series.Id, 1, false, true, true, false);
-
-            var criteria1 = allCriteria.OfType<DailySeasonSearchCriteria>().ToList();
-            var criteria2 = allCriteria.OfType<DailyEpisodeSearchCriteria>().ToList();
-
-            criteria1.Should().HaveCount(0);
-            criteria2.Should().HaveCount(2);
         }
     }
 }

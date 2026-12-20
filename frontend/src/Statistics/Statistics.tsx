@@ -142,11 +142,6 @@ function Statistics() {
         color: colors.bar,
       },
       {
-        label: translate('Daily'),
-        value: data.dailySeriesCount,
-        color: colors.warningColor,
-      },
-      {
         label: translate('Anime'),
         value: data.animeSeriesCount,
         color: colors.palette[4],

@@ -82,7 +82,6 @@ function EpisodeDetailsModalContent({
     seasonNumber,
     episodeNumber,
     absoluteEpisodeNumber,
-    airDate,
     monitored,
   } = episode;
 
@@ -147,7 +146,6 @@ function EpisodeDetailsModalContent({
               seasonNumber={seasonNumber}
               episodeNumber={episodeNumber}
               absoluteEpisodeNumber={absoluteEpisodeNumber}
-              airDate={airDate}
               seriesType={seriesType}
             />
           </span>

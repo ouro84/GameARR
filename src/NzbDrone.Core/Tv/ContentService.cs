@@ -19,7 +19,6 @@ namespace NzbDrone.Core.Tv
         Content FindContent(int gameId, int platformId, int contentNumber);
         Content FindContent(int gameId, int absoluteEpisodeNumber);
         Content FindContentByTitle(int gameId, int platformId, string releaseTitle);
-        Content FindContent(int gameId, string date, int? part);
         List<Content> GetContentByGame(int gameId);
         List<Content> GetContentsByGames(List<int> gameIds);
         List<Content> GetContentsByPort(int gameId, int platformId);
@@ -78,11 +77,6 @@ namespace NzbDrone.Core.Tv
         public Content FindContent(int gameId, int absoluteEpisodeNumber)
         {
             return _contentRepository.Find(gameId, absoluteEpisodeNumber);
-        }
-
-        public Content FindContent(int gameId, string date, int? part)
-        {
-            return FindOneByAirDate(gameId, date, part);
         }
 
         public List<Content> GetContentByGame(int gameId)
@@ -219,41 +213,6 @@ namespace NzbDrone.Core.Tv
         public void DeleteMany(List<Content> contents)
         {
             _contentRepository.DeleteMany(contents);
-        }
-
-        private Content FindOneByAirDate(int gameId, string date, int? part)
-        {
-            var contents = _contentRepository.Find(gameId, date);
-
-            if (!contents.Any())
-            {
-                return null;
-            }
-
-            if (contents.Count == 1)
-            {
-                return contents.First();
-            }
-
-            _logger.Debug("Multiple episodes with the same air date were found, will exclude specials");
-
-            var regularContents = contents.Where(e => e.PlatformId > 0).ToList();
-
-            if (regularContents.Count == 1 && !part.HasValue)
-            {
-                _logger.Debug("Left with one episode after excluding specials");
-                return regularContents.First();
-            }
-            else if (part.HasValue && part.Value <= regularContents.Count)
-            {
-                var sortedContents = regularContents.OrderBy(e => e.PlatformId)
-                                                               .ThenBy(e => e.ContentNumber)
-                                                                .ToList();
-
-                return sortedContents[part.Value - 1];
-            }
-
-            throw new InvalidOperationException($"Multiple episodes with the same air date found. Date: {date}");
         }
 
         public void Handle(EpisodeFileDeletedEvent message)

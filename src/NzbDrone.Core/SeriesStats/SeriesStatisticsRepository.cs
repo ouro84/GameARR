@@ -84,7 +84,7 @@ namespace NzbDrone.Core.SeriesStats
                              SUM(CASE WHEN ""Monitored"" = {trueIndicator} THEN 1 ELSE 0 END) AS MonitoredEpisodeCount,
                              MIN(CASE WHEN ""ReleaseDate"" < @currentDate OR ""Monitored"" = {falseIndicator} THEN NULL ELSE ""ReleaseDate"" END) AS NextAiringString,
                              MAX(CASE WHEN ""ReleaseDate"" >= @currentDate OR ""Monitored"" = {falseIndicator} THEN NULL ELSE ""ReleaseDate"" END) AS PreviousAiringString,
-                             MAX(""AirDate"") AS LastAiredString",
+                             MAX(""ReleaseDate"") AS LastAiredString",
                 parameters)
             .GroupBy<Content>(x => x.GameId)
             .GroupBy<Content>(x => x.PlatformId);

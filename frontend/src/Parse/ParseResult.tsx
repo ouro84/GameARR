@@ -36,8 +36,6 @@ function ParseResult(props: ParseResultProps) {
     fullSeason,
     isMultiSeason,
     isPartialSeason,
-    isDaily,
-    airDate,
     quality,
   } = parsedEpisodeInfo;
 
@@ -109,16 +107,6 @@ function ParseResult(props: ParseResultProps) {
                   ? absoluteEpisodeNumbers.join(', ')
                   : '-'
               }
-            />
-
-            <ParseResultItem
-              title={translate('Daily')}
-              data={isDaily ? 'True' : 'False'}
-            />
-
-            <ParseResultItem
-              title={translate('AirDate')}
-              data={airDate ?? '-'}
             />
           </div>
 

@@ -1,5 +1,6 @@
 import React, { useCallback } from 'react';
 import { useSelect } from 'App/Select/SelectContext';
+import RelativeDateCell from 'Components/Table/Cells/RelativeDateCell';
 import TableRowCell from 'Components/Table/Cells/TableRowCell';
 import TableSelectCell from 'Components/Table/Cells/TableSelectCell';
 import TableRowButton from 'Components/Table/TableRowButton';
@@ -17,7 +18,7 @@ interface SelectEpisodeRowProps {
   episodeNumber: number;
   absoluteEpisodeNumber: number | undefined;
   title: string;
-  airDate: string;
+  airDateUtc?: string;
   isAnime: boolean;
   isSelected?: boolean;
 }
@@ -28,7 +29,7 @@ function SelectEpisodeRow({
   episodeNumber,
   absoluteEpisodeNumber,
   title,
-  airDate,
+  airDateUtc,
   isAnime,
 }: SelectEpisodeRowProps) {
   const { toggleSelected, useIsSelected } = useSelect<Episode>();
@@ -81,7 +82,7 @@ function SelectEpisodeRow({
 
       <TableRowCell>{title}</TableRowCell>
 
-      <TableRowCell>{airDate}</TableRowCell>
+      <RelativeDateCell date={airDateUtc} />
     </TableRowButton>
   );
 }

@@ -45,7 +45,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
                               {
                                   Page = 1,
                                   PageSize = 10,
-                                  SortKey = "AirDate",
+                                  SortKey = "ReleaseDate",
                                   SortDirection = SortDirection.Ascending
                               };
 

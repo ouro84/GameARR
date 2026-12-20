@@ -84,18 +84,6 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         }
 
         [Test]
-        public void should_include_current_filename_if_not_including_air_date_token_for_daily_series()
-        {
-            _series.SeriesType = SeriesTypes.Daily;
-            _episode.AirDate = "2022-04-28";
-            _episodeFile.RelativePath = "My Series - 2022-04-28 - City Sushi";
-            _namingConfig.DailyEpisodeFormat = "{Original Title} {Quality Title}";
-
-            Subject.BuildFileName(new List<Content> { _episode }, _series, _episodeFile)
-                   .Should().Be("My Series - 2022-04-28 - City Sushi HDTV-720p");
-        }
-
-        [Test]
         public void should_include_current_filename_if_not_including_absolute_episode_number_token_for_anime_series()
         {
             _series.SeriesType = SeriesTypes.Anime;
@@ -115,18 +103,6 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
             Subject.BuildFileName(new List<Content> { _episode }, _series, _episodeFile)
                    .Should().Be("My Series - S15E06");
-        }
-
-        [Test]
-        public void should_not_include_current_filename_if_including_air_date_token_for_daily_series()
-        {
-            _series.SeriesType = SeriesTypes.Daily;
-            _episode.AirDate = "2022-04-28";
-            _episodeFile.RelativePath = "My Series - 2022-04-28 - City Sushi";
-            _namingConfig.DailyEpisodeFormat = "{Series Title} - {Air-Date} {[Original Title]}";
-
-            Subject.BuildFileName(new List<Content> { _episode }, _series, _episodeFile)
-                   .Should().Be("My Series - 2022-04-28");
         }
 
         [Test]
@@ -150,19 +126,6 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
             Subject.BuildFileName(new List<Content> { _episode }, _series, _episodeFile)
                    .Should().Be("My Series - S15E06 [My Series - S15E06 - City Sushi]");
-        }
-
-        [Test]
-        public void should_include_current_filename_for_new_file_if_including_air_date_token_for_daily_series()
-        {
-            _series.SeriesType = SeriesTypes.Daily;
-            _episode.AirDate = "2022-04-28";
-            _episodeFile.Id = 0;
-            _episodeFile.RelativePath = "My Series - 2022-04-28 - City Sushi";
-            _namingConfig.DailyEpisodeFormat = "{Series Title} - {Air-Date} {[Original Title]}";
-
-            Subject.BuildFileName(new List<Content> { _episode }, _series, _episodeFile)
-                   .Should().Be("My Series - 2022-04-28 [My Series - 2022-04-28 - City Sushi]");
         }
 
         [Test]

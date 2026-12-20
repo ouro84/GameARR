@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Data;
 using System.Linq;
 using Dapper;
-using NLog;
 using NzbDrone.Core.Datastore;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Messaging.Events;
@@ -15,7 +14,6 @@ namespace NzbDrone.Core.Tv
     {
         Content Find(int gameId, int port, int contentNumber);
         Content Find(int gameId, int absoluteEpisodeNumber);
-        List<Content> Find(int gameId, string date);
         List<Content> GetContents(int gameId);
         List<Content> GetContents(int gameId, int platformId);
         List<Content> GetContentsByGameIds(List<int> gameIds);
@@ -34,12 +32,9 @@ namespace NzbDrone.Core.Tv
 
     public class ContentRepository : BasicRepository<Content>, IContentRepository
     {
-        private readonly Logger _logger;
-
-        public ContentRepository(IMainDatabase database, IEventAggregator eventAggregator, Logger logger)
+        public ContentRepository(IMainDatabase database, IEventAggregator eventAggregator)
             : base(database, eventAggregator)
         {
-            _logger = logger;
         }
 
         protected override IEnumerable<Content> PagedQuery(SqlBuilder builder) =>
@@ -59,11 +54,6 @@ namespace NzbDrone.Core.Tv
         {
             return Query(s => s.GameId == gameId && s.AbsoluteEpisodeNumber == absoluteEpisodeNumber)
                         .SingleOrDefault();
-        }
-
-        public List<Content> Find(int gameId, string date)
-        {
-            return Query(s => s.GameId == gameId && s.AirDate == date).ToList();
         }
 
         public List<Content> GetContents(int gameId)
@@ -389,33 +379,6 @@ namespace NzbDrone.Core.Tv
             p.Add("monitored", monitored);
 
             conn.Execute($"UPDATE \"Contents\" SET \"Monitored\" = @monitored WHERE {whereClause} AND \"Monitored\" <> @monitored", p, tran);
-        }
-
-        private Content FindOneByAirDate(int gameId, string date)
-        {
-            var contents = Query(s => s.GameId == gameId && s.AirDate == date).ToList();
-
-            if (!contents.Any())
-            {
-                return null;
-            }
-
-            if (contents.Count == 1)
-            {
-                return contents.First();
-            }
-
-            _logger.Debug("Multiple episodes with the same air date were found, will exclude specials");
-
-            var regularContents = contents.Where(e => e.PlatformId > 0).ToList();
-
-            if (regularContents.Count == 1)
-            {
-                _logger.Debug("Left with one episode after excluding specials");
-                return regularContents.First();
-            }
-
-            throw new InvalidOperationException("Multiple episodes with the same air date found");
         }
     }
 }

@@ -64,11 +64,6 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Specifications
                 return false;
             }
 
-            if (fileEpisodeInfo.IsDaily)
-            {
-                return true;
-            }
-
             if (IsAbsoluteOnly(fileEpisodeInfo))
             {
                 return series.SeriesType == SeriesTypes.Anime;

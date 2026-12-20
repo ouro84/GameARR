@@ -38,7 +38,7 @@ const columns = [
     isVisible: true,
   },
   {
-    name: 'airDate',
+    name: 'airDateUtc',
     label: () => translate('AirDate'),
     isVisible: true,
   },
@@ -246,7 +246,7 @@ function SelectEpisodeModalContentInner(props: SelectEpisodeModalContentProps) {
                       episodeNumber={item.episodeNumber}
                       absoluteEpisodeNumber={item.absoluteEpisodeNumber}
                       title={item.title}
-                      airDate={item.airDate}
+                      airDateUtc={item.airDateUtc}
                       isAnime={isAnime}
                     />
                   ) : null;

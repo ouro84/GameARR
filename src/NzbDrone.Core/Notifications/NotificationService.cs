@@ -51,13 +51,6 @@ namespace NzbDrone.Core.Notifications
                 return $"{series.Title} - [{qualityString}]";
             }
 
-            if (series.SeriesType == SeriesTypes.Daily)
-            {
-                var episode = episodes.First();
-
-                return $"{series.Title} - {episode.AirDate} - {episode.Title} [{qualityString}]";
-            }
-
             if (episodes.Select(e => e.PlatformId).Distinct().Count() > 1)
             {
                 return GetFullSeasonMessage(series, episodes, quality);

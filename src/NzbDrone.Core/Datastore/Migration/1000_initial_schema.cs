@@ -144,7 +144,6 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("AbsoluteEpisodeNumber").AsInt32().Nullable()
                 .WithColumn("Monitored").AsBoolean().Nullable()
                 .WithColumn("ReleaseDate").AsDateTimeOffset().Nullable()
-                .WithColumn("AirDate").AsString().Nullable()
                 .WithColumn("Ratings").AsString().Nullable()
                 .WithColumn("Images").AsString().Nullable()
                 .WithColumn("LastSearchTime").AsDateTimeOffset().Nullable()
@@ -156,10 +155,6 @@ namespace NzbDrone.Core.Datastore.Migration
 
             Create.Index("IX_Contents_GameId").OnTable("Contents")
                 .OnColumn("GameId").Ascending();
-
-            Create.Index("IX_Contents_GameId_AirDate").OnTable("Contents")
-                .OnColumn("GameId").Ascending()
-                .OnColumn("AirDate").Ascending();
 
             Create.Index("IX_Contents_GameId_PlatformId_ContentNumber").OnTable("Contents")
                 .OnColumn("GameId").Ascending()
@@ -264,7 +259,6 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("MultiEpisodeStyle").AsInt32().NotNullable()
                 .WithColumn("RenameEpisodes").AsBoolean().Nullable()
                 .WithColumn("StandardEpisodeFormat").AsString().Nullable()
-                .WithColumn("DailyEpisodeFormat").AsString().Nullable()
                 .WithColumn("SeasonFolderFormat").AsString().Nullable()
                 .WithColumn("SeriesFolderFormat").AsString().Nullable()
                 .WithColumn("AnimeEpisodeFormat").AsString().Nullable()

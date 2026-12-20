@@ -277,13 +277,6 @@ namespace NzbDrone.Core.Notifications.Slack
                 return series.Title;
             }
 
-            if (series.SeriesType == SeriesTypes.Daily)
-            {
-                var episode = episodes.First();
-
-                return $"{series.Title} - {episode.AirDate} - {episode.Title}";
-            }
-
             var seasonNumbers = episodes.Select(e => e.PlatformId).Distinct().Order().ToList();
 
             if (seasonNumbers.Count > 1)

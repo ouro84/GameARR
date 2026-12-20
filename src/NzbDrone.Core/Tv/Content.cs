@@ -13,15 +13,12 @@ namespace NzbDrone.Core.Tv
             Images = new List<MediaCover.MediaCover>();
         }
 
-        public const string AIR_DATE_FORMAT = "yyyy-MM-dd";
-
         public int GameId { get; set; }
         public int TvdbId { get; set; }
         public int EpisodeFileId { get; set; }
         public int PlatformId { get; set; }
         public int ContentNumber { get; set; }
         public string Title { get; set; }
-        public string AirDate { get; set; }
         public DateTime? ReleaseDate { get; set; }
         public string Overview { get; set; }
         public bool Monitored { get; set; }

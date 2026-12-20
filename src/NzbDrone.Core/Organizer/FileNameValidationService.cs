@@ -10,7 +10,6 @@ namespace NzbDrone.Core.Organizer
     public interface IFilenameValidationService
     {
         ValidationFailure ValidateStandardFilename(SampleResult sampleResult);
-        ValidationFailure ValidateDailyFilename(SampleResult sampleResult);
         ValidationFailure ValidateAnimeFilename(SampleResult sampleResult);
     }
 
@@ -28,36 +27,6 @@ namespace NzbDrone.Core.Organizer
             if (parsedEpisodeInfo == null)
             {
                 return validationFailure;
-            }
-
-            if (!ValidateSeasonAndEpisodeNumbers(sampleResult.Episodes, parsedEpisodeInfo))
-            {
-                return validationFailure;
-            }
-
-            return null;
-        }
-
-        public ValidationFailure ValidateDailyFilename(SampleResult sampleResult)
-        {
-            var validationFailure = new ValidationFailure("DailyEpisodeFormat", ERROR_MESSAGE);
-            var parsedEpisodeInfo = sampleResult.FileName.Contains(Path.DirectorySeparatorChar)
-                ? Parser.Parser.ParsePath(sampleResult.FileName)
-                : Parser.Parser.ParseTitle(sampleResult.FileName);
-
-            if (parsedEpisodeInfo == null)
-            {
-                return validationFailure;
-            }
-
-            if (parsedEpisodeInfo.IsDaily)
-            {
-                if (!parsedEpisodeInfo.AirDate.Equals(sampleResult.Episodes.Single().AirDate))
-                {
-                    return validationFailure;
-                }
-
-                return null;
             }
 
             if (!ValidateSeasonAndEpisodeNumbers(sampleResult.Episodes, parsedEpisodeInfo))
