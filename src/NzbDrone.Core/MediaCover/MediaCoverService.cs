@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Net;
-using System.Threading;
 using NLog;
 using NzbDrone.Common.Cache;
 using NzbDrone.Common.Disk;
@@ -19,7 +18,7 @@ namespace NzbDrone.Core.MediaCover
     public interface IMapCoversToLocal
     {
         void ConvertToLocalUrls(int seriesId, IEnumerable<MediaCover> covers, DateTime? added = null);
-        string GetCoverPath(int seriesId, MediaCoverTypes coverType, int? height = null);
+        string GetCoverPath(int seriesId, MediaCoverTypes coverType);
     }
 
     public class MediaCoverService :
@@ -28,7 +27,6 @@ namespace NzbDrone.Core.MediaCover
         IMapCoversToLocal
     {
         private readonly IMediaCoverProxy _mediaCoverProxy;
-        private readonly IImageResizer _resizer;
         private readonly IHttpClient _httpClient;
         private readonly IDiskProvider _diskProvider;
         private readonly ICoverExistsSpecification _coverExistsSpecification;
@@ -39,14 +37,9 @@ namespace NzbDrone.Core.MediaCover
         private readonly ICached<bool> _coverExistsCache;
         private readonly string _coverRootFolder;
 
-        // ImageSharp is slow on ARM (no hardware acceleration on mono yet)
-        // So limit the number of concurrent resizing tasks
-        private static readonly SemaphoreSlim Semaphore = new((int)Math.Ceiling(Environment.ProcessorCount / 2.0));
-
         private static readonly TimeSpan CoverExistsCheckWindow = TimeSpan.FromDays(1);
 
         public MediaCoverService(IMediaCoverProxy mediaCoverProxy,
-                                 IImageResizer resizer,
                                  IHttpClient httpClient,
                                  IDiskProvider diskProvider,
                                  IAppFolderInfo appFolderInfo,
@@ -57,7 +50,6 @@ namespace NzbDrone.Core.MediaCover
                                  Logger logger)
         {
             _mediaCoverProxy = mediaCoverProxy;
-            _resizer = resizer;
             _httpClient = httpClient;
             _diskProvider = diskProvider;
             _coverExistsSpecification = coverExistsSpecification;
@@ -69,11 +61,9 @@ namespace NzbDrone.Core.MediaCover
             _coverRootFolder = appFolderInfo.GetMediaCoverPath();
         }
 
-        public string GetCoverPath(int seriesId, MediaCoverTypes coverType, int? height = null)
+        public string GetCoverPath(int seriesId, MediaCoverTypes coverType)
         {
-            var heightSuffix = height.HasValue ? $"-{height}" : "";
-
-            return Path.Combine(GetSeriesCoverPath(seriesId), coverType.ToString().ToLowerInvariant() + heightSuffix + GetExtension(coverType));
+            return Path.Combine(GetSeriesCoverPath(seriesId), coverType.ToString().ToLowerInvariant() + GetExtension(coverType));
         }
 
         public void ConvertToLocalUrls(int seriesId, IEnumerable<MediaCover> covers, DateTime? added = null)
@@ -138,7 +128,6 @@ namespace NzbDrone.Core.MediaCover
         private bool EnsureCovers(Game series)
         {
             var updated = false;
-            var toResize = new List<Tuple<MediaCover, bool>>();
 
             foreach (var cover in series.Images)
             {
@@ -148,11 +137,10 @@ namespace NzbDrone.Core.MediaCover
                 }
 
                 var fileName = GetCoverPath(series.Id, cover.CoverType);
-                var alreadyExists = false;
 
                 try
                 {
-                    alreadyExists = _coverExistsSpecification.AlreadyExists(cover.RemoteUrl, fileName);
+                    var alreadyExists = _coverExistsSpecification.AlreadyExists(cover.RemoteUrl, fileName);
 
                     if (!alreadyExists)
                     {
@@ -177,22 +165,6 @@ namespace NzbDrone.Core.MediaCover
                 {
                     _logger.Error(e, "Couldn't download media cover for {0}", series);
                 }
-
-                toResize.Add(Tuple.Create(cover, alreadyExists));
-            }
-
-            try
-            {
-                Semaphore.Wait();
-
-                foreach (var tuple in toResize)
-                {
-                    EnsureResizedCovers(series, tuple.Item1, !tuple.Item2);
-                }
-            }
-            finally
-            {
-                Semaphore.Release();
             }
 
             return updated;
@@ -204,51 +176,6 @@ namespace NzbDrone.Core.MediaCover
 
             _logger.Info("Downloading {0} for {1} {2}", cover.CoverType, series, cover.RemoteUrl);
             _httpClient.DownloadFile(cover.RemoteUrl, fileName);
-        }
-
-        private void EnsureResizedCovers(Game series, MediaCover cover, bool forceResize)
-        {
-            int[] heights;
-
-            switch (cover.CoverType)
-            {
-                default:
-                    return;
-
-                case MediaCoverTypes.Poster:
-                case MediaCoverTypes.Headshot:
-                    heights = new[] { 500, 250 };
-                    break;
-
-                case MediaCoverTypes.Banner:
-                    heights = new[] { 70, 35 };
-                    break;
-
-                case MediaCoverTypes.Fanart:
-                case MediaCoverTypes.Screenshot:
-                    heights = new[] { 360, 180 };
-                    break;
-            }
-
-            foreach (var height in heights)
-            {
-                var mainFileName = GetCoverPath(series.Id, cover.CoverType);
-                var resizeFileName = GetCoverPath(series.Id, cover.CoverType, height);
-
-                if (forceResize || !_diskProvider.FileExists(resizeFileName) || _diskProvider.GetFileSize(resizeFileName) == 0)
-                {
-                    _logger.Debug("Resizing {0}-{1} for {2}", cover.CoverType, height, series);
-
-                    try
-                    {
-                        _resizer.Resize(mainFileName, resizeFileName, height);
-                    }
-                    catch
-                    {
-                        _logger.Debug("Couldn't resize media cover {0}-{1} for {2}, using full size image instead.", cover.CoverType, height, series);
-                    }
-                }
-            }
         }
 
         private static string GetExtension(MediaCoverTypes coverType)
