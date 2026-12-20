@@ -201,9 +201,9 @@ produisent un autre encodage.
   à l'écriture (mesuré le 2026-12-20).
 - `scripts/check-openapi.sh` compare `openapi.json` à `HEAD` : après
   une régénération voulue, il échoue (« out of date ») tant que le
-  fichier régénéré n'est pas commité. Dans un worktree, après un
-  passage vert, `git status` peut lister `openapi.json` modifié alors
-  que `git diff` est vide (fins de ligne) : `git checkout --
+  fichier régénéré n'est pas commité. Après un passage vert,
+  `git status` peut lister `openapi.json` modifié alors que
+  `git diff` est vide (fins de ligne) : `git checkout --
   src/Sonarr.Api.V5/openapi.json` (mesuré le 2026-12-20).
 - Le premier test d'un processus `dotnet test` ne capte pas les logs :
   un test qui attend une erreur loggée (`ExpectedErrors(1)`) échoue
