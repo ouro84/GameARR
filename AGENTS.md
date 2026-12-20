@@ -174,10 +174,6 @@ produisent un autre encodage.
   les tests vérifient les logs (« 0 Warn(s) were expected ») et
   partagent des ressources. Mesuré le 2026-12-13 : 35 échecs en
   parallèle, 0 en série.
-- `DatabaseTargetFixture` (`Core.Test/InstrumentationTests`) attend
-  une écriture de log asynchrone par `Thread.Sleep(1000)` : il échoue
-  quand le poste est chargé (« Sequence contains no elements »), puis
-  passe une fois relancé (vu 3 fois le 2026-12-15, mémoire saturée).
 - Le premier test d'un processus `dotnet test` ne capte pas les logs :
   un test qui attend une erreur loggée (`ExpectedErrors(1)`) échoue
   s'il tourne en premier, par exemple seul derrière un `--filter`.
