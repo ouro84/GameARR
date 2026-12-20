@@ -55,11 +55,14 @@ check_backend() {
     -p:EnableWindowsTargeting=true \
     -t:PublishAllRids
 
+  # Only the tests take the machine-wide lock: a build may run next to
+  # another worktree's tests.
   step "Backend unit tests"
   (
+    test_lock="$PWD/scripts/test-lock.sh"
     cd "_tests/$framework/$runtime/publish"
     [[ "$platform" == Posix ]] && chmod +x Sonarr.Test.Dummy ffprobe
-    "$dotnet" test ./Sonarr.*.Test.dll \
+    bash "$test_lock" "$dotnet" test ./Sonarr.*.Test.dll \
       --filter "TestCategory!=ManualTest&TestCategory!=$excluded_os&TestCategory!=IntegrationTest&TestCategory!=AutomationTest"
   )
 

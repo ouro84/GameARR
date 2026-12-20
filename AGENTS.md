@@ -100,6 +100,10 @@ non vérifié s'écrit « À CONFIRMER ».
   `scripts/check.sh` ; la session principale pousse, rebase et merge.
   Deux lots en parallèle ne partagent aucun fichier, sauf un fichier
   généré, qui se régénère par son script au rebase.
+- Une pile de PR sur une même issue compte pour un lot : la PR
+  suivante part de la branche de la précédente, dans un autre worktree,
+  pendant que la session principale vérifie et merge la précédente
+  (mesuré le 2026-12-20 sur #55).
 - Un piège ou une convention découverte met à jour ce fichier dans la
   même PR.
 - Un problème trouvé en cours de lot se règle dans la PR du lot s'il
@@ -173,7 +177,23 @@ produisent un autre encodage.
 - Ne lance jamais deux suites de tests en même temps sur le poste :
   les tests vérifient les logs (« 0 Warn(s) were expected ») et
   partagent des ressources. Mesuré le 2026-12-13 : 35 échecs en
-  parallèle, 0 en série.
+  parallèle, 0 en série. Passe donc chaque `dotnet test` par
+  `scripts/test-lock.sh dotnet test …`, dans la session principale
+  comme dans un sous-agent : le script attend le verrou du poste et
+  reprend celui d'un processus tué. `scripts/check.sh` le prend déjà
+  pour ses tests : ne l'enveloppe pas dans `test-lock.sh`, il
+  s'attendrait lui-même. Un build, le lint et le typecheck n'en ont
+  pas besoin.
+- `core.autocrlf=true` : les fichiers de l'arbre de travail sont en
+  CRLF, sauf les `.sh`. Un remplacement par script qui cherche un
+  texte en LF ne trouve rien : normalise avant de chercher, restaure
+  à l'écriture (mesuré le 2026-12-20).
+- `scripts/check-openapi.sh` compare `openapi.json` à `HEAD` : après
+  une régénération voulue, il échoue (« out of date ») tant que le
+  fichier régénéré n'est pas commité. Dans un worktree, après un
+  passage vert, `git status` peut lister `openapi.json` modifié alors
+  que `git diff` est vide (fins de ligne) : `git checkout --
+  src/Sonarr.Api.V5/openapi.json` (mesuré le 2026-12-20).
 - Le premier test d'un processus `dotnet test` ne capte pas les logs :
   un test qui attend une erreur loggée (`ExpectedErrors(1)`) échoue
   s'il tourne en premier, par exemple seul derrière un `--filter`.
