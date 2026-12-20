@@ -172,12 +172,6 @@ const SORT_PREDICATES = {
     return language?.name ?? '';
   },
 
-  seasonType: (item: Series, _: SortDirection) => {
-    const { seasonType, seasonTypes } = item;
-
-    return seasonTypes?.find((s) => s.type === seasonType)?.name ?? seasonType;
-  },
-
   ratings: (item: Series, _: SortDirection) => {
     const { ratings } = item;
 
@@ -793,7 +787,6 @@ export const useSaveSeries = () => {
       {
         images,
         seasons,
-        seasonTypes,
         statistics,
         translations,
         ...payload

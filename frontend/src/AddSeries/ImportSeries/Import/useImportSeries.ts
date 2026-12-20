@@ -53,7 +53,6 @@ export const useImportSeries = () => {
             path: item.path,
             seriesType: item.seriesType,
             language: item.language,
-            seasonType: item.seasonType,
             seasonFolder: item.seasonFolder,
             addOptions: {
               monitor: item.monitor,

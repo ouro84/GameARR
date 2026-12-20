@@ -35,13 +35,14 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
             _requestBuilder = requestBuilder.SkyHookTvdb;
         }
 
-        public Tuple<Game, List<Content>> GetSeriesInfo(int tvdbSeriesId, Language language, string seasonType)
+        public Tuple<Game, List<Content>> GetSeriesInfo(int tvdbSeriesId, Language language)
         {
             var isoLanguage = IsoLanguages.Get(language) ?? IsoLanguages.Get(Language.English);
 
+            // SkyHook takes the episode order as the last segment; GameARR always asks for the official order.
             var httpRequest = _requestBuilder.Create()
                                              .SetSegment("route", "shows")
-                                             .Resource($"{isoLanguage.ThreeLetterCode}/{tvdbSeriesId}/{seasonType}")
+                                             .Resource($"{isoLanguage.ThreeLetterCode}/{tvdbSeriesId}/official")
                                              .Build();
 
             httpRequest.AllowAutoRedirect = true;
@@ -131,7 +132,7 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
                             return new List<Game> { existingSeries };
                         }
 
-                        return new List<Game> { GetSeriesInfo(tvdbId, language, SeasonType.Official).Item1 };
+                        return new List<Game> { GetSeriesInfo(tvdbId, language).Item1 };
                     }
                     catch (SeriesNotFoundException)
                     {
@@ -261,7 +262,6 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
             series.Images = show.Images.Select(MapImage).ToList();
             series.Monitored = true;
 
-            series.SeasonTypes = show.SeasonTypes.Select(MapSeasonType).ToList();
             series.Translations = MapTranslations(show.Translations);
 
             return series;
@@ -295,14 +295,10 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
             episode.ContentNumber = oracleEpisode.EpisodeNumber;
             episode.AbsoluteEpisodeNumber = oracleEpisode.AbsoluteEpisodeNumber;
             episode.Title = oracleEpisode.Title;
-            episode.AiredAfterSeasonNumber = oracleEpisode.AiredAfterSeasonNumber;
-            episode.AiredBeforeSeasonNumber = oracleEpisode.AiredBeforeSeasonNumber;
-            episode.AiredBeforeEpisodeNumber = oracleEpisode.AiredBeforeEpisodeNumber;
 
             episode.AirDate = oracleEpisode.AirDate;
             episode.ReleaseDate = oracleEpisode.AirDateUtc;
             episode.Runtime = oracleEpisode.Runtime;
-            episode.FinaleType = oracleEpisode.FinaleType;
 
             episode.Ratings = MapRatings(oracleEpisode.Rating);
 
@@ -379,17 +375,6 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
                 default:
                     return MediaCoverTypes.Unknown;
             }
-        }
-
-        private static SeasonType MapSeasonType(SeasonTypeResource seasonType)
-        {
-            return new SeasonType
-            {
-                Name = seasonType.Name,
-                Type = seasonType.Type,
-                SeasonNumbers = seasonType.SeasonNumbers,
-                EpisodeCount = seasonType.EpisodeCount
-            };
         }
 
         private static List<GameTranslation> MapTranslations(List<TranslationResource> translations)

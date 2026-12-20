@@ -53,7 +53,6 @@ function AddNewSeriesModalContent({
     year,
     overview: lookupOverview,
     images,
-    seasonTypes,
     translations,
     folder: originalFolder,
     folders,
@@ -92,12 +91,6 @@ function AddNewSeriesModalContent({
       ? settings.seriesType.value
       : initialSeriesType
   );
-  const [seasonType, setSeasonType] = useState(
-    () =>
-      seasonTypes.find((s) => s.type === 'official')?.type ??
-      seasonTypes[0]?.type ??
-      'official'
-  );
 
   const {
     monitor,
@@ -124,13 +117,6 @@ function AddNewSeriesModalContent({
     []
   );
 
-  const handleSeasonTypeChange = useCallback(
-    ({ value }: InputChanged<string>) => {
-      setSeasonType(value);
-    },
-    []
-  );
-
   const handleQualityProfileIdChange = useCallback(
     ({ value }: InputChanged<string | number>) => {
       setAddSeriesOption('qualityProfileId', value as number);
@@ -149,7 +135,6 @@ function AddNewSeriesModalContent({
       },
       qualityProfileId: qualityProfileId.value,
       seriesType,
-      seasonType,
       language,
       seasonFolder: seasonFolder.value,
       tags: tags.value,
@@ -157,7 +142,6 @@ function AddNewSeriesModalContent({
   }, [
     series,
     seriesType,
-    seasonType,
     rootFolderPath,
     language,
     monitor,
@@ -313,21 +297,6 @@ function AddNewSeriesModalContent({
                   value={language}
                   includeAny={false}
                   onChange={handleLanguageChange}
-                />
-              </FormRow>
-
-              <FormRow>
-                <FormLabel>{translate('SeasonType')}</FormLabel>
-
-                <FormInputHelpText text={translate('SeasonTypeHelpText')} />
-                <FormInput
-                  type={inputTypes.SEASON_TYPE_SELECT}
-                  name="seasonType"
-                  value={seasonType}
-                  seasonTypes={seasonTypes}
-                  includeNoChange={false}
-                  includeMixed={false}
-                  onChange={handleSeasonTypeChange}
                 />
               </FormRow>
             </Form>

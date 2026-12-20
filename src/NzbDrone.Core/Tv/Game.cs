@@ -14,7 +14,6 @@ namespace NzbDrone.Core.Tv
             Images = new List<MediaCover.MediaCover>();
             Genres = new List<string>();
             Actors = new List<Actor>();
-            SeasonTypes = new List<SeasonType>();
             Translations = new List<GameTranslation>();
             Ports = new List<Port>();
             Tags = new HashSet<int>();
@@ -63,8 +62,6 @@ namespace NzbDrone.Core.Tv
         public string OriginalCountry { get; set; }
         public string OriginalTitle { get; set; }
         public string CleanOriginalTitle { get; set; }
-        public string SeasonType { get; set; }
-        public List<SeasonType> SeasonTypes { get; set; }
         public List<GameTranslation> Translations { get; set; }
         public List<Port> Ports { get; set; }
         public HashSet<int> Tags { get; set; }
@@ -93,7 +90,6 @@ namespace NzbDrone.Core.Tv
             AddOptions = otherGame.AddOptions;
 
             Language = otherGame.Language;
-            SeasonType = otherGame.SeasonType;
         }
     }
 }

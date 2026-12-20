@@ -28,7 +28,6 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             _series = Builder<Game>.CreateNew()
                 .With(s => s.Title = "30 Stone")
                 .With(s => s.CleanTitle = "stone")
-                .With(s => s.SeasonType = SeasonType.Official)
                 .Build();
 
             _episodes = Builder<Content>.CreateListOfSize(1)
@@ -292,20 +291,6 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             _parsedEpisodeInfo.EpisodeNumbers = Array.Empty<int>();
 
             Subject.GetEpisodes(_parsedEpisodeInfo, _series, false, null);
-
-            Mocker.GetMock<IContentService>()
-                  .Verify(v => v.FindContent(It.IsAny<int>(), 2, It.IsAny<int>()), Times.Never());
-        }
-
-        [Test]
-        public void should_not_find_episode_by_parsed_season_and_absolute_episode_number_when_series_uses_non_official_season_order()
-        {
-            GivenAbsoluteNumberingSeries();
-            _series.SeasonType = "dvd";
-            _parsedEpisodeInfo.SeasonNumbers = [2];
-            _parsedEpisodeInfo.EpisodeNumbers = Array.Empty<int>();
-
-            Subject.GetEpisodes(_parsedEpisodeInfo, _series, true, null);
 
             Mocker.GetMock<IContentService>()
                   .Verify(v => v.FindContent(It.IsAny<int>(), 2, It.IsAny<int>()), Times.Never());

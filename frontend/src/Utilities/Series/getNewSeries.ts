@@ -13,7 +13,6 @@ interface NewSeriesPayload {
   qualityProfileId: number;
   seriesType: SeriesType;
   seasonFolder: boolean;
-  seasonType: string;
   tags: number[];
   searchForMissingEpisodes?: boolean;
   searchForCutoffUnmetEpisodes?: boolean;
@@ -26,7 +25,6 @@ function getNewSeries(series: Series, payload: NewSeriesPayload) {
     monitorNewItems,
     qualityProfileId,
     seriesType,
-    seasonType,
     language,
     seasonFolder,
     tags,
@@ -46,7 +44,6 @@ function getNewSeries(series: Series, payload: NewSeriesPayload) {
   series.qualityProfileId = qualityProfileId;
   series.rootFolderPath = rootFolderPath;
   series.seriesType = seriesType;
-  series.seasonType = seasonType;
   series.language = language;
   series.seasonFolder = seasonFolder;
   series.tags = tags;

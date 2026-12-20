@@ -13,7 +13,6 @@ import { useCalendarOptions } from 'Calendar/calendarOptionsStore';
 import getStatusStyle from 'Calendar/getStatusStyle';
 import Icon from 'Components/Icon';
 import Link from 'Components/Link/Link';
-import getFinaleTypeName from 'Episode/getFinaleTypeName';
 import { icons, kinds } from 'Helpers/Props';
 import { useSingleSeries } from 'Series/useSeries';
 import { useUiSettingsValues } from 'Settings/UI/useUiSettings';
@@ -43,8 +42,7 @@ function CalendarEventGroup({
 
   const { timeFormat } = useUiSettingsValues();
 
-  const { showEpisodeInformation, showFinaleIcon, fullColorEvents } =
-    useCalendarOptions();
+  const { showEpisodeInformation, fullColorEvents } = useCalendarOptions();
 
   const [isExpanded, setIsExpanded] = useState(false);
   const expandedContentId = useId();
@@ -206,23 +204,6 @@ function CalendarEventGroup({
                   ? translate('SeriesPremiere')
                   : translate('SeasonPremiere')
               }
-            />
-          ) : null}
-
-          {showFinaleIcon && lastEpisode.finaleType ? (
-            <Icon
-              titleWrapperClassName={styles.statusIcon}
-              name={
-                lastEpisode.finaleType === 'series'
-                  ? icons.FINALE_SERIES
-                  : icons.FINALE_SEASON
-              }
-              kind={
-                lastEpisode.finaleType === 'series'
-                  ? kinds.DANGER
-                  : kinds.WARNING
-              }
-              title={getFinaleTypeName(lastEpisode.finaleType)}
             />
           ) : null}
         </div>

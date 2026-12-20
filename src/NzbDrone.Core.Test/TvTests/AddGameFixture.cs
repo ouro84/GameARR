@@ -34,7 +34,7 @@ namespace NzbDrone.Core.Test.TvTests
         private void GivenValidGame(int tvdbId)
         {
             Mocker.GetMock<IProvideSeriesInfo>()
-                  .Setup(s => s.GetSeriesInfo(tvdbId, Language.English, It.IsAny<string>()))
+                  .Setup(s => s.GetSeriesInfo(tvdbId, Language.English))
                   .Returns(new Tuple<Game, List<Content>>(_fakeGame, new List<Content>()));
         }
 
@@ -118,7 +118,7 @@ namespace NzbDrone.Core.Test.TvTests
             };
 
             Mocker.GetMock<IProvideSeriesInfo>()
-                  .Setup(s => s.GetSeriesInfo(newGame.TvdbId, Language.English, It.IsAny<string>()))
+                  .Setup(s => s.GetSeriesInfo(newGame.TvdbId, Language.English))
                   .Throws(new SeriesNotFoundException(newGame.TvdbId));
 
             Mocker.GetMock<IAddGameValidator>()
@@ -144,7 +144,7 @@ namespace NzbDrone.Core.Test.TvTests
             };
 
             Mocker.GetMock<IProvideSeriesInfo>()
-                  .Setup(s => s.GetSeriesInfo(newGame.TvdbId, Language.Spanish, It.IsAny<string>()))
+                  .Setup(s => s.GetSeriesInfo(newGame.TvdbId, Language.Spanish))
                   .Returns(new Tuple<Game, List<Content>>(_fakeGame, new List<Content>()));
 
             GivenValidPath();
@@ -154,7 +154,7 @@ namespace NzbDrone.Core.Test.TvTests
             game.Language.Should().Be(Language.Spanish);
 
             Mocker.GetMock<IProvideSeriesInfo>()
-                  .Verify(s => s.GetSeriesInfo(newGame.TvdbId, Language.Spanish, It.IsAny<string>()), Times.Once());
+                  .Verify(s => s.GetSeriesInfo(newGame.TvdbId, Language.Spanish), Times.Once());
         }
     }
 }

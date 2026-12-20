@@ -139,8 +139,6 @@ function SeriesIndexRow(props: SeriesIndexRowProps) {
     certification,
     year,
     language,
-    seasonType,
-    seasonTypes,
     genres = [],
     ratings,
     seasons = [],
@@ -552,15 +550,6 @@ function SeriesIndexRow(props: SeriesIndexRowProps) {
           return (
             <VirtualTableRowCell key={name} className={styles[name]}>
               {language.name}
-            </VirtualTableRowCell>
-          );
-        }
-
-        if (name === 'seasonType') {
-          return (
-            <VirtualTableRowCell key={name} className={styles[name]}>
-              {seasonTypes.find((s) => s.type === seasonType)?.name ??
-                seasonType}
             </VirtualTableRowCell>
           );
         }

@@ -60,8 +60,7 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
                         SystemFolderValidator systemFolderValidator,
                         QualityProfileExistsValidator qualityProfileExistsValidator,
                         RootFolderExistsValidator rootFolderExistsValidator,
-                        SeriesFolderAsRootFolderValidator seriesFolderAsRootFolderValidator,
-                        SeriesSeasonTypeValidator seriesSeasonTypeValidator)
+                        SeriesFolderAsRootFolderValidator seriesFolderAsRootFolderValidator)
         : base(signalRBroadcaster)
     {
         _seriesService = seriesService;
@@ -104,9 +103,6 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
             .NotNull()
             .Must(l => IsoLanguages.Get(l!) != null)
             .WithMessage("Invalid Language value");
-
-        SharedValidator.RuleFor(s => s.SeasonType).NotEmpty();
-        PutValidator.RuleFor(s => s.SeasonType).SetValidator(seriesSeasonTypeValidator);
 
         PostValidator.RuleFor(s => s.Title).NotEmpty();
         PostValidator.RuleFor(s => s.TvdbId).GreaterThan(0).SetValidator(seriesExistsValidator);
