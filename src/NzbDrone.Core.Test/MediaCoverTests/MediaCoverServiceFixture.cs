@@ -1,16 +1,20 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net;
 using FizzWare.NBuilder;
 using FluentAssertions;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Common.Disk;
 using NzbDrone.Common.EnvironmentInfo;
+using NzbDrone.Common.Http;
 using NzbDrone.Core.MediaCover;
+using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
 using NzbDrone.Core.Tv.Events;
+using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.MediaCoverTests
 {
@@ -144,100 +148,54 @@ namespace NzbDrone.Core.Test.MediaCoverTests
         }
 
         [Test]
-        public void should_resize_covers_if_main_downloaded()
+        public void should_download_cover_if_it_does_not_exist()
         {
             Mocker.GetMock<ICoverExistsSpecification>()
                   .Setup(v => v.AlreadyExists(It.IsAny<string>(), It.IsAny<string>()))
                   .Returns(false);
 
-            Mocker.GetMock<IDiskProvider>()
-                  .Setup(v => v.FileExists(It.IsAny<string>()))
-                  .Returns(true);
-
             Subject.HandleAsync(new GameUpdatedEvent(_series));
 
-            Mocker.GetMock<IImageResizer>()
-                  .Verify(v => v.Resize(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>()), Times.Exactly(2));
+            Mocker.GetMock<IHttpClient>()
+                  .Verify(v => v.DownloadFile(It.IsAny<string>(), It.IsAny<string>()), Times.Once());
+
+            Mocker.GetMock<IEventAggregator>()
+                  .Verify(v => v.PublishEvent(It.Is<MediaCoversUpdatedEvent>(e => e.Updated)), Times.Once());
         }
 
         [Test]
-        public void should_resize_covers_if_missing()
+        public void should_not_download_cover_if_it_already_exists()
         {
             Mocker.GetMock<ICoverExistsSpecification>()
                   .Setup(v => v.AlreadyExists(It.IsAny<string>(), It.IsAny<string>()))
                   .Returns(true);
 
-            Mocker.GetMock<IDiskProvider>()
-                  .Setup(v => v.FileExists(It.IsAny<string>()))
+            Subject.HandleAsync(new GameUpdatedEvent(_series));
+
+            Mocker.GetMock<IHttpClient>()
+                  .Verify(v => v.DownloadFile(It.IsAny<string>(), It.IsAny<string>()), Times.Never());
+
+            Mocker.GetMock<IEventAggregator>()
+                  .Verify(v => v.PublishEvent(It.Is<MediaCoversUpdatedEvent>(e => !e.Updated)), Times.Once());
+        }
+
+        [Test]
+        public void should_warn_and_not_flag_update_if_download_fails()
+        {
+            Mocker.GetMock<ICoverExistsSpecification>()
+                  .Setup(v => v.AlreadyExists(It.IsAny<string>(), It.IsAny<string>()))
                   .Returns(false);
 
-            Subject.HandleAsync(new GameUpdatedEvent(_series));
-
-            Mocker.GetMock<IImageResizer>()
-                  .Verify(v => v.Resize(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>()), Times.Exactly(2));
-        }
-
-        [Test]
-        public void should_not_resize_covers_if_exists()
-        {
-            Mocker.GetMock<ICoverExistsSpecification>()
-                  .Setup(v => v.AlreadyExists(It.IsAny<string>(), It.IsAny<string>()))
-                  .Returns(true);
-
-            Mocker.GetMock<IDiskProvider>()
-                  .Setup(v => v.FileExists(It.IsAny<string>()))
-                  .Returns(true);
-
-            Mocker.GetMock<IDiskProvider>()
-                  .Setup(v => v.GetFileSize(It.IsAny<string>()))
-                  .Returns(1000);
+            Mocker.GetMock<IHttpClient>()
+                  .Setup(v => v.DownloadFile(It.IsAny<string>(), It.IsAny<string>()))
+                  .Throws(new WebException("boom"));
 
             Subject.HandleAsync(new GameUpdatedEvent(_series));
 
-            Mocker.GetMock<IImageResizer>()
-                  .Verify(v => v.Resize(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>()), Times.Never());
-        }
+            ExceptionVerification.ExpectedWarns(1);
 
-        [Test]
-        public void should_resize_covers_if_existing_is_empty()
-        {
-            Mocker.GetMock<ICoverExistsSpecification>()
-                  .Setup(v => v.AlreadyExists(It.IsAny<string>(), It.IsAny<string>()))
-                  .Returns(true);
-
-            Mocker.GetMock<IDiskProvider>()
-                  .Setup(v => v.FileExists(It.IsAny<string>()))
-                  .Returns(true);
-
-            Mocker.GetMock<IDiskProvider>()
-                  .Setup(v => v.GetFileSize(It.IsAny<string>()))
-                  .Returns(0);
-
-            Subject.HandleAsync(new GameUpdatedEvent(_series));
-
-            Mocker.GetMock<IImageResizer>()
-                  .Verify(v => v.Resize(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>()), Times.Exactly(2));
-        }
-
-        [Test]
-        public void should_log_error_if_resize_failed()
-        {
-            Mocker.GetMock<ICoverExistsSpecification>()
-                  .Setup(v => v.AlreadyExists(It.IsAny<string>(), It.IsAny<string>()))
-                  .Returns(true);
-
-            Mocker.GetMock<IDiskProvider>()
-                  .Setup(v => v.FileExists(It.IsAny<string>()))
-                  .Returns(false);
-
-            Mocker.GetMock<IImageResizer>()
-                  .Setup(v => v.Resize(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>()))
-                  .Throws<ApplicationException>();
-
-            Subject.HandleAsync(new GameUpdatedEvent(_series));
-
-            Mocker.GetMock<IImageResizer>()
-                  .Verify(v => v.Resize(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>()), Times.Exactly(2));
+            Mocker.GetMock<IEventAggregator>()
+                  .Verify(v => v.PublishEvent(It.Is<MediaCoversUpdatedEvent>(e => !e.Updated)), Times.Once());
         }
     }
 }
