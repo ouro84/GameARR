@@ -25,14 +25,6 @@ namespace NzbDrone.Core.Organizer
             return ruleBuilder.SetValidator(new ValidStandardEpisodeFormatValidator());
         }
 
-        public static IRuleBuilderOptions<T, string> ValidAnimeEpisodeFormat<T>(this IRuleBuilder<T, string> ruleBuilder)
-        {
-            ruleBuilder.SetValidator(new NotEmptyValidator(null));
-            ruleBuilder.SetValidator(new IllegalCharactersValidator());
-
-            return ruleBuilder.SetValidator(new ValidAnimeEpisodeFormatValidator());
-        }
-
         public static IRuleBuilderOptions<T, string> ValidSeriesFolderFormat<T>(this IRuleBuilder<T, string> ruleBuilder)
         {
             ruleBuilder.SetValidator(new NotEmptyValidator(null));
@@ -78,25 +70,6 @@ namespace NzbDrone.Core.Organizer
 
             return FileNameBuilder.SeasonEpisodePatternRegex.IsMatch(value) ||
                    (FileNameBuilder.SeasonRegex.IsMatch(value) && FileNameBuilder.EpisodeRegex.IsMatch(value)) ||
-                   FileNameValidation.OriginalTokenRegex.IsMatch(value);
-        }
-    }
-
-    public class ValidAnimeEpisodeFormatValidator : PropertyValidator
-    {
-        protected override string GetDefaultMessageTemplate() =>
-            "Must contain Absolute Episode number OR Season and Episode OR Original Title";
-
-        protected override bool IsValid(PropertyValidatorContext context)
-        {
-            if (context.PropertyValue is not string value)
-            {
-                return false;
-            }
-
-            return FileNameBuilder.SeasonEpisodePatternRegex.IsMatch(value) ||
-                   (FileNameBuilder.SeasonRegex.IsMatch(value) && FileNameBuilder.EpisodeRegex.IsMatch(value)) ||
-                   FileNameBuilder.AbsoluteEpisodePatternRegex.IsMatch(value) ||
                    FileNameValidation.OriginalTokenRegex.IsMatch(value);
         }
     }

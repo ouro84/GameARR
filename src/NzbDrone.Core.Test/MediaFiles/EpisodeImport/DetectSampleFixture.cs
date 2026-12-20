@@ -168,9 +168,8 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
         }
 
         [Test]
-        public void should_return_false_for_anime_special()
+        public void should_return_false_for_special()
         {
-            _series.SeriesType = SeriesTypes.Anime;
             _localEpisode.Episodes[0].PlatformId = 0;
 
             Subject.IsSample(_localEpisode.Series,

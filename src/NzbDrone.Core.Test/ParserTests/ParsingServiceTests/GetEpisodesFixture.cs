@@ -40,7 +40,6 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
                 SeriesTitle = _series.Title,
                 SeasonNumbers = [1],
                 EpisodeNumbers = [1],
-                AbsoluteEpisodeNumbers = Array.Empty<int>(),
                 Languages = [Language.English]
             };
 
@@ -59,11 +58,6 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             Mocker.GetMock<IContentService>()
                   .Setup(s => s.GetContentByGame(It.IsAny<int>()))
                   .Returns(new List<Content>());
-        }
-
-        private void GivenAbsoluteNumberingSeries()
-        {
-            _parsedEpisodeInfo.AbsoluteEpisodeNumbers = [1];
         }
 
         private void GivenFullSeason()
@@ -117,83 +111,6 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
 
             Mocker.GetMock<IContentService>()
                 .Verify(v => v.FindContent(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>()), Times.Once());
-        }
-
-        [Test]
-        public void should_look_for_episode_in_season_zero_if_absolute_special()
-        {
-            GivenAbsoluteNumberingSeries();
-
-            _parsedEpisodeInfo.Special = true;
-
-            Subject.GetEpisodes(_parsedEpisodeInfo, _series, true, null);
-
-            Mocker.GetMock<IContentService>()
-                  .Verify(v => v.FindContent(It.IsAny<int>(), 0, It.IsAny<int>()), Times.Once());
-        }
-
-        [Test]
-        public void should_find_episode_by_absolute_episode_number_only_when_season_number_is_1()
-        {
-            GivenAbsoluteNumberingSeries();
-            _parsedEpisodeInfo.SeasonNumbers = [1];
-            _parsedEpisodeInfo.EpisodeNumbers = Array.Empty<int>();
-
-            Mocker.GetMock<IContentService>()
-                  .Setup(s => s.FindContent(_series.Id, _parsedEpisodeInfo.AbsoluteEpisodeNumbers.First()))
-                  .Returns(_episodes.First());
-
-            var result = Subject.GetEpisodes(_parsedEpisodeInfo, _series, true, null);
-
-            result.Should().ContainSingle().Which.Should().Be(_episodes.First());
-
-            Mocker.GetMock<IContentService>()
-                  .Verify(v => v.FindContent(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>()), Times.Never());
-        }
-
-        [TestCase(2)]
-        [TestCase(20)]
-        public void should_find_episode_by_parsed_season_and_absolute_episode_number_when_season_number_is_2_or_higher(int seasonNumber)
-        {
-            GivenAbsoluteNumberingSeries();
-            _parsedEpisodeInfo.SeasonNumbers = [seasonNumber];
-            _parsedEpisodeInfo.EpisodeNumbers = Array.Empty<int>();
-
-            Mocker.GetMock<IContentService>()
-                  .Setup(s => s.FindContent(It.IsAny<int>(), seasonNumber, It.IsAny<int>()))
-                  .Returns(_episodes.First());
-
-            Subject.GetEpisodes(_parsedEpisodeInfo, _series, true, null);
-
-            Mocker.GetMock<IContentService>()
-                  .Verify(v => v.FindContent(It.IsAny<int>(), seasonNumber, It.IsAny<int>()), Times.Once());
-        }
-
-        [TestCase(2)]
-        [TestCase(20)]
-        public void should_not_find_episode_by_parsed_season_and_absolute_episode_number_when_season_number_is_2_or_higher_and_a_episode_number_was_parsed(int seasonNumber)
-        {
-            GivenAbsoluteNumberingSeries();
-            _parsedEpisodeInfo.SeasonNumbers = [seasonNumber];
-            _parsedEpisodeInfo.EpisodeNumbers = [1];
-
-            Subject.GetEpisodes(_parsedEpisodeInfo, _series, true, null);
-
-            Mocker.GetMock<IContentService>()
-                  .Verify(v => v.FindContent(It.IsAny<int>(), seasonNumber, It.IsAny<int>()), Times.Never());
-        }
-
-        [Test]
-        public void should_not_find_episode_by_parsed_season_and_absolute_episode_number_when_not_a_scene_source()
-        {
-            GivenAbsoluteNumberingSeries();
-            _parsedEpisodeInfo.SeasonNumbers = [2];
-            _parsedEpisodeInfo.EpisodeNumbers = Array.Empty<int>();
-
-            Subject.GetEpisodes(_parsedEpisodeInfo, _series, false, null);
-
-            Mocker.GetMock<IContentService>()
-                  .Verify(v => v.FindContent(It.IsAny<int>(), 2, It.IsAny<int>()), Times.Never());
         }
 
         [Test]

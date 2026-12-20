@@ -41,21 +41,18 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                             .With(e => e.Title = "City Sushi")
                             .With(e => e.PlatformId = 15)
                             .With(e => e.ContentNumber = 6)
-                            .With(e => e.AbsoluteEpisodeNumber = 100)
                             .Build();
 
             _episode2 = Builder<Content>.CreateNew()
                             .With(e => e.Title = "City Sushi")
                             .With(e => e.PlatformId = 15)
                             .With(e => e.ContentNumber = 7)
-                            .With(e => e.AbsoluteEpisodeNumber = 101)
                             .Build();
 
             _episode3 = Builder<Content>.CreateNew()
                             .With(e => e.Title = "City Sushi")
                             .With(e => e.PlatformId = 15)
                             .With(e => e.ContentNumber = 8)
-                            .With(e => e.AbsoluteEpisodeNumber = 102)
                             .Build();
 
             _episodeFile = new EpisodeFile { Quality = new QualityModel(Quality.HDTV720p), ReleaseGroup = "SonarrTest" };
@@ -124,27 +121,6 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         }
 
         [Test]
-        public void should_use_dash_as_separator_when_multi_episode_style_is_extend_for_anime()
-        {
-            _series.SeriesType = SeriesTypes.Anime;
-            _namingConfig.AnimeEpisodeFormat = "{Series Title} - {absolute:000} - {Episode Title}";
-
-            Subject.BuildFileName(new List<Content> { _episode1, _episode2 }, _series, _episodeFile)
-                   .Should().Be("South Park - 100-101 - City Sushi");
-        }
-
-        [Test]
-        public void should_duplicate_absolute_pattern_when_multi_episode_style_is_duplicate()
-        {
-            _series.SeriesType = SeriesTypes.Anime;
-            _namingConfig.MultiEpisodeStyle = MultiEpisodeStyle.Duplicate;
-            _namingConfig.AnimeEpisodeFormat = "{Series Title} - {absolute:000} - {Episode Title}";
-
-            Subject.BuildFileName(new List<Content> { _episode1, _episode2, _episode3 }, _series, _episodeFile)
-                   .Should().Be("South Park - 100 - 101 - 102 - City Sushi");
-        }
-
-        [Test]
         public void should_get_proper_filename_when_multi_episode_is_duplicated_and_bracket_follows_pattern()
         {
             _namingConfig.StandardEpisodeFormat =
@@ -166,28 +142,6 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         }
 
         [Test]
-        public void should_format_range_multi_episode_anime_properly()
-        {
-            _series.SeriesType = SeriesTypes.Anime;
-            _namingConfig.MultiEpisodeStyle = MultiEpisodeStyle.Range;
-            _namingConfig.AnimeEpisodeFormat = "{Series Title} - {absolute:000} - {Episode Title}";
-
-            Subject.BuildFileName(new List<Content> { _episode1, _episode2, _episode3 }, _series, _episodeFile)
-                   .Should().Be("South Park - 100-102 - City Sushi");
-        }
-
-        [Test]
-        public void should_format_repeat_multi_episode_anime_properly()
-        {
-            _series.SeriesType = SeriesTypes.Anime;
-            _namingConfig.MultiEpisodeStyle = MultiEpisodeStyle.Repeat;
-            _namingConfig.AnimeEpisodeFormat = "{Series Title} - {absolute:000} - {Episode Title}";
-
-            Subject.BuildFileName(new List<Content> { _episode1, _episode2, _episode3 }, _series, _episodeFile)
-                   .Should().Be("South Park - 100-101-102 - City Sushi");
-        }
-
-        [Test]
         public void should_format_single_episode_with_range_multi_episode_properly()
         {
             _namingConfig.StandardEpisodeFormat = "{Series Title} - S{season:00}E{episode:00} - {Episode Title}";
@@ -195,28 +149,6 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
             Subject.BuildFileName(new List<Content> { _episode1 }, _series, _episodeFile)
                 .Should().Be("South Park - S15E06 - City Sushi");
-        }
-
-        [Test]
-        public void should_format_single_anime_episode_with_range_multi_episode_properly()
-        {
-            _series.SeriesType = SeriesTypes.Anime;
-            _namingConfig.MultiEpisodeStyle = MultiEpisodeStyle.Range;
-            _namingConfig.AnimeEpisodeFormat = "{Series Title} - {absolute:000} - {Episode Title}";
-
-            Subject.BuildFileName(new List<Content> { _episode1 }, _series, _episodeFile)
-                   .Should().Be("South Park - 100 - City Sushi");
-        }
-
-        [Test]
-        public void should_default_to_dash_when_serparator_is_not_set_for_absolute_number()
-        {
-            _series.SeriesType = SeriesTypes.Anime;
-            _namingConfig.MultiEpisodeStyle = MultiEpisodeStyle.Duplicate;
-            _namingConfig.AnimeEpisodeFormat = "{Series Title} - {season}x{episode:00} - [{absolute:000}] - {Episode Title} - {Quality Title}";
-
-            Subject.BuildFileName(new List<Content> { _episode1, _episode2 }, _series, _episodeFile)
-                   .Should().Be("South Park - 15x06 - 15x07 - [100-101] - City Sushi - HDTV-720p");
         }
 
         [Test]
@@ -230,17 +162,6 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         }
 
         [Test]
-        public void should_format_prefixed_range_multi_episode_anime_properly()
-        {
-            _series.SeriesType = SeriesTypes.Anime;
-            _namingConfig.MultiEpisodeStyle = MultiEpisodeStyle.PrefixedRange;
-            _namingConfig.AnimeEpisodeFormat = "{Series Title} - {absolute:000} - {Episode Title}";
-
-            Subject.BuildFileName(new List<Content> { _episode1, _episode2, _episode3 }, _series, _episodeFile)
-                   .Should().Be("South Park - 100-102 - City Sushi");
-        }
-
-        [Test]
         public void should_format_single_episode_with_prefixed_range_multi_episode_properly()
         {
             _namingConfig.StandardEpisodeFormat = "{Series Title} - S{season:00}E{episode:00} - {Episode Title}";
@@ -248,17 +169,6 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
             Subject.BuildFileName(new List<Content> { _episode1 }, _series, _episodeFile)
                 .Should().Be("South Park - S15E06 - City Sushi");
-        }
-
-        [Test]
-        public void should_format_single_anime_episode_with_prefixed_range_multi_episode_properly()
-        {
-            _series.SeriesType = SeriesTypes.Anime;
-            _namingConfig.MultiEpisodeStyle = MultiEpisodeStyle.PrefixedRange;
-            _namingConfig.AnimeEpisodeFormat = "{Series Title} - {absolute:000} - {Episode Title}";
-
-            Subject.BuildFileName(new List<Content> { _episode1 }, _series, _episodeFile)
-                   .Should().Be("South Park - 100 - City Sushi");
         }
 
         [Test]

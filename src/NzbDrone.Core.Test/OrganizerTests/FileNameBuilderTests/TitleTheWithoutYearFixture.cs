@@ -31,7 +31,6 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                             .With(e => e.Title = "City Sushi")
                             .With(e => e.PlatformId = 15)
                             .With(e => e.ContentNumber = 6)
-                            .With(e => e.AbsoluteEpisodeNumber = 100)
                             .Build();
 
             _episodeFile = new EpisodeFile { Quality = new QualityModel(Quality.HDTV720p), ReleaseGroup = "SonarrTest" };

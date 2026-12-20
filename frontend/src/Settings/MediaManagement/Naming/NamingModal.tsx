@@ -54,7 +54,6 @@ interface TokenFlags {
   season: boolean;
   seasonTitle: boolean;
   episode: boolean;
-  anime: boolean;
   additional: boolean;
 }
 
@@ -131,27 +130,6 @@ const fileNameTokens = [
     token:
       '{Series.CleanTitleYear}.S{season:00}E{episode:00}.{Episode.CleanTitle}.{Quality.Full}',
     example: "The.Series.Title's!.2010.S01E01.Episode.Title.WEBDL-1080p.Proper",
-  },
-];
-
-const fileNameAnimeTokens = [
-  {
-    token:
-      '{Series TitleYear} - S{season:00}E{episode:00} - {absolute:000} - {Episode CleanTitle} {Quality Full}',
-    example:
-      "The Series Title's! (2010) - S01E01 - 001- Episode Title WEBDL-1080p Proper",
-  },
-  {
-    token:
-      '{Series TitleYear} - {season:0}x{episode:00} - {absolute:000} - {Episode CleanTitle} {Quality Full}',
-    example:
-      "The Series Title's! (2010) - 1x01 - 001 - Episode Title WEBDL-1080p Proper",
-  },
-  {
-    token:
-      '{Series.CleanTitleYear}.S{season:00}E{episode:00}.{absolute:000}.{Episode.CleanTitle}.{Quality.Full}',
-    example:
-      "The.Series.Title's!.2010.S01E01.001.Episode.Title.WEBDL-1080p.Proper",
   },
 ];
 
@@ -238,12 +216,6 @@ const episodeTokens = [
   { token: '{episode:00}', example: '01' },
 ];
 
-const absoluteTokens = [
-  { token: '{absolute:0}', example: '1' },
-  { token: '{absolute:00}', example: '01' },
-  { token: '{absolute:000}', example: '001' },
-];
-
 const episodeTitleTokens = [
   { token: '{Episode Title}', example: "Episode's Title", footNotes: '1' },
   { token: '{Episode CleanTitle}', example: 'Episodes Title', footNotes: '1' },
@@ -286,9 +258,8 @@ const otherTokens = [
     example: 'Surround Sound',
     footNotes: '2',
   },
+  { token: '{Release Hash}', example: 'ABCDEFGH' },
 ];
-
-const otherAnimeTokens = [{ token: '{Release Hash}', example: 'ABCDEFGH' }];
 
 const originalTokens = [
   {
@@ -305,24 +276,15 @@ function getNamingTokenGroups({
   season,
   seasonTitle,
   episode,
-  anime,
   additional,
 }: TokenFlags): TokenGroup[] {
   const groups: TokenGroup[] = [];
 
   if (episode) {
-    const presets: Token[] = [];
-
-    if (anime) {
-      presets.push(...fileNameAnimeTokens);
-    }
-
-    presets.push(...fileNameTokens);
-
     groups.push({
       legend: translate('Presets'),
       caption: translate('NamingPresetsHelpText'),
-      tokens: presets,
+      tokens: fileNameTokens,
       size: sizes.LARGE,
       isFullFilename: true,
     });
@@ -347,13 +309,6 @@ function getNamingTokenGroups({
 
   if (episode) {
     groups.push({ legend: translate('Episode'), tokens: episodeTokens });
-
-    if (anime) {
-      groups.push({
-        legend: translate('AbsoluteEpisodeNumber'),
-        tokens: absoluteTokens,
-      });
-    }
   }
 
   if (additional) {
@@ -376,13 +331,10 @@ function getNamingTokenGroups({
 
     groups.push({
       legend: translate('Other'),
-      tokens: withFootNotes(
-        anime ? [...otherTokens, ...otherAnimeTokens] : otherTokens,
-        {
-          1: translate('ReleaseGroupFootNote'),
-          2: translate('CustomFormatFootNote'),
-        }
-      ),
+      tokens: withFootNotes(otherTokens, {
+        1: translate('ReleaseGroupFootNote'),
+        2: translate('CustomFormatFootNote'),
+      }),
     });
 
     groups.push({
@@ -399,7 +351,6 @@ export interface NamingModalOptions {
   name: keyof Pick<
     NamingSettingsModel,
     | 'standardEpisodeFormat'
-    | 'animeEpisodeFormat'
     | 'seriesFolderFormat'
     | 'seasonFolderFormat'
     | 'specialsFolderFormat'
@@ -407,7 +358,6 @@ export interface NamingModalOptions {
   season?: boolean;
   seasonTitle?: boolean;
   episode?: boolean;
-  anime?: boolean;
   additional?: boolean;
 }
 
@@ -426,7 +376,6 @@ function NamingModal(props: NamingModalProps) {
     season = false,
     seasonTitle = false,
     episode = false,
-    anime = false,
     additional = false,
     onInputChange,
     onModalClose,
@@ -493,7 +442,6 @@ function NamingModal(props: NamingModalProps) {
     season,
     seasonTitle,
     episode,
-    anime,
     additional,
   });
 

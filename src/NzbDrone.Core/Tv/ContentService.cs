@@ -17,7 +17,6 @@ namespace NzbDrone.Core.Tv
         Content GetContent(int id);
         List<Content> GetContents(IEnumerable<int> ids);
         Content FindContent(int gameId, int platformId, int contentNumber);
-        Content FindContent(int gameId, int absoluteEpisodeNumber);
         Content FindContentByTitle(int gameId, int platformId, string releaseTitle);
         List<Content> GetContentByGame(int gameId);
         List<Content> GetContentsByGames(List<int> gameIds);
@@ -72,11 +71,6 @@ namespace NzbDrone.Core.Tv
         public Content FindContent(int gameId, int platformId, int contentNumber)
         {
             return _contentRepository.Find(gameId, platformId, contentNumber);
-        }
-
-        public Content FindContent(int gameId, int absoluteEpisodeNumber)
-        {
-            return _contentRepository.Find(gameId, absoluteEpisodeNumber);
         }
 
         public List<Content> GetContentByGame(int gameId)

@@ -174,7 +174,7 @@ namespace NzbDrone.Core.Parser
 
                 if (parsedEpisodeInfo.SeasonNumbers.Any())
                 {
-                    remoteEpisode.Episodes = GetEpisodes(parsedEpisodeInfo, series, parsedEpisodeInfo.SeasonNumbers.First(), sceneSource: true, searchCriteria);
+                    remoteEpisode.Episodes = GetEpisodes(parsedEpisodeInfo, series, parsedEpisodeInfo.SeasonNumbers.First(), searchCriteria);
                 }
             }
 
@@ -208,10 +208,10 @@ namespace NzbDrone.Core.Parser
                 return new List<Content>();
             }
 
-            return GetEpisodes(parsedEpisodeInfo, series, parsedEpisodeInfo.SeasonNumbers.First(), sceneSource, searchCriteria);
+            return GetEpisodes(parsedEpisodeInfo, series, parsedEpisodeInfo.SeasonNumbers.First(), searchCriteria);
         }
 
-        private List<Content> GetEpisodes(ParsedEpisodeInfo parsedEpisodeInfo, Game series, int seasonNumber, bool sceneSource, SearchCriteriaBase searchCriteria)
+        private List<Content> GetEpisodes(ParsedEpisodeInfo parsedEpisodeInfo, Game series, int seasonNumber, SearchCriteriaBase searchCriteria)
         {
             if (parsedEpisodeInfo.FullSeason)
             {
@@ -221,11 +221,6 @@ namespace NzbDrone.Core.Parser
                 }
 
                 return GetSeasonEpisodes(series, seasonNumber);
-            }
-
-            if (parsedEpisodeInfo.IsAbsoluteNumbering)
-            {
-                return GetAnimeEpisodes(series, parsedEpisodeInfo, sceneSource);
             }
 
             if (parsedEpisodeInfo.IsPossibleSceneSeasonSpecial)
@@ -583,46 +578,6 @@ namespace NzbDrone.Core.Parser
         private static void AddAmbiguousSeries(List<Game> matches, List<Game> ambiguousSeries)
         {
             ambiguousSeries?.AddRange(matches.Where(s => ambiguousSeries.All(a => a.Id != s.Id)));
-        }
-
-        private List<Content> GetAnimeEpisodes(Game series, ParsedEpisodeInfo parsedEpisodeInfo, bool sceneSource)
-        {
-            var result = new List<Content>();
-
-            foreach (var absoluteEpisodeNumber in parsedEpisodeInfo.AbsoluteEpisodeNumbers)
-            {
-                var episodes = new List<Content>();
-
-                if (parsedEpisodeInfo.Special)
-                {
-                    var episode = _episodeService.FindContent(series.Id, 0, absoluteEpisodeNumber);
-                    episodes.AddIfNotNull(episode);
-                }
-                else if (sceneSource && parsedEpisodeInfo.SeasonNumbers.FirstOrDefault() > 1 && parsedEpisodeInfo.EpisodeNumbers.Empty())
-                {
-                    var episode = _episodeService.FindContent(series.Id, parsedEpisodeInfo.SeasonNumbers.First(), absoluteEpisodeNumber);
-                    episodes.AddIfNotNull(episode);
-                }
-
-                if (episodes.Empty())
-                {
-                    var episode = _episodeService.FindContent(series.Id, absoluteEpisodeNumber);
-                    episodes.AddIfNotNull(episode);
-                }
-
-                foreach (var episode in episodes)
-                {
-                    _logger.Debug("Using absolute episode number {0} for: {1} - TVDB: {2}x{3:00}",
-                                absoluteEpisodeNumber,
-                                series.Title,
-                                episode.PlatformId,
-                                episode.ContentNumber);
-
-                    result.Add(episode);
-                }
-            }
-
-            return result;
         }
 
         private List<Content> GetStandardEpisodes(Game series, ParsedEpisodeInfo parsedEpisodeInfo, int seasonNumber, SearchCriteriaBase searchCriteria)

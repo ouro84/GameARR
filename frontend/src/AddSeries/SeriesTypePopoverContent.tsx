@@ -7,11 +7,6 @@ function SeriesTypePopoverContent() {
   return (
     <DescriptionList>
       <DescriptionListItem
-        title={translate('Anime')}
-        data={translate('AnimeEpisodeTypeDescription')}
-      />
-
-      <DescriptionListItem
         title={translate('Standard')}
         data={translate('StandardEpisodeTypeDescription')}
       />

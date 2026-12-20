@@ -14,8 +14,6 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
     {
         private SingleEpisodeSearchCriteria _singleEpisodeSearchCriteria;
         private SeasonSearchCriteria _seasonSearchCriteria;
-        private AnimeEpisodeSearchCriteria _animeSearchCriteria;
-        private AnimeSeasonSearchCriteria _animeSeasonSearchCriteria;
         private NewznabCapabilities _capabilities;
 
         [SetUp]
@@ -30,7 +28,6 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
             {
                 BaseUrl = "http://127.0.0.1:1234/",
                 Categories = new[] { 1, 2 },
-                AnimeCategories = new[] { 3, 4 },
                 ApiKey = "abcd",
             };
 
@@ -49,22 +46,6 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
                 SeasonNumber = 1,
             };
 
-            _animeSearchCriteria = new AnimeEpisodeSearchCriteria()
-            {
-                Series = new Tv.Game { TvRageId = 10, TvdbId = 20, TvMazeId = 30, ImdbId = "t40", TmdbId = 50 },
-                SceneTitles = new List<string>() { "Monkey+Island" },
-                AbsoluteEpisodeNumber = 100,
-                SeasonNumber = 5,
-                EpisodeNumber = 4
-            };
-
-            _animeSeasonSearchCriteria = new AnimeSeasonSearchCriteria()
-            {
-                Series = new Tv.Game { TvRageId = 10, TvdbId = 20, TvMazeId = 30, ImdbId = "t40", TmdbId = 50 },
-                SceneTitles = new List<string> { "Monkey Island" },
-                SeasonNumber = 3,
-            };
-
             _capabilities = new NewznabCapabilities();
 
             Mocker.GetMock<INewznabCapabilitiesProvider>()
@@ -81,13 +62,13 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
 
             var page = results.GetAllTiers().First().First();
 
-            page.Url.Query.Should().Contain("&cat=1,2,3,4&");
+            page.Url.Query.Should().Contain("&cat=1,2&");
         }
 
         [Test]
         public void should_not_have_duplicate_categories()
         {
-            Subject.Settings.Categories = new[] { 1, 2, 3 };
+            Subject.Settings.Categories = new[] { 1, 2, 2, 3 };
 
             var results = Subject.GetRecentRequests();
 
@@ -95,37 +76,13 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
 
             var page = results.GetAllTiers().First().First();
 
-            page.Url.FullUri.Should().Contain("&cat=1,2,3,4&");
-        }
-
-        [Test]
-        public void should_use_only_anime_categories_for_anime_search()
-        {
-            var results = Subject.GetSearchRequests(_animeSearchCriteria);
-
-            results.GetAllTiers().Should().HaveCount(2);
-
-            var pages = results.GetTier(0).Select(t => t.First()).ToList();
-
-            pages[0].Url.FullUri.Should().Contain("&cat=3,4&");
-            pages[1].Url.FullUri.Should().Contain("&cat=3,4&");
-        }
-
-        [Test]
-        public void should_use_mode_search_for_anime()
-        {
-            var results = Subject.GetSearchRequests(_animeSearchCriteria);
-
-            results.GetAllTiers().Should().HaveCount(2);
-
-            results.GetAllTiers().First().First().Url.FullUri.Should().Contain("?t=tvsearch&");
-            results.GetAllTiers().Last().First().Url.FullUri.Should().Contain("?t=search&");
+            page.Url.FullUri.Should().Contain("&cat=1,2,3&");
         }
 
         [Test]
         public void should_return_subsequent_pages()
         {
-            var results = Subject.GetSearchRequests(_animeSearchCriteria);
+            var results = Subject.GetSearchRequests(_singleEpisodeSearchCriteria);
 
             results.GetAllTiers().Should().HaveCount(2);
 
@@ -139,54 +96,13 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [Test]
         public void should_not_get_unlimited_pages()
         {
-            var results = Subject.GetSearchRequests(_animeSearchCriteria);
+            var results = Subject.GetSearchRequests(_singleEpisodeSearchCriteria);
 
             results.GetAllTiers().Should().HaveCount(2);
 
             var pages = results.GetAllTiers().First().Take(500).ToList();
 
             pages.Count.Should().BeLessThan(500);
-        }
-
-        [Test]
-        public void should_use_only_absolute_numbering_for_anime_search()
-        {
-            var results = Subject.GetSearchRequests(_animeSearchCriteria);
-
-            results.GetAllTiers().Should().HaveCount(2);
-
-            var pages = results.GetTier(0).Select(t => t.First()).ToList();
-
-            pages[0].Url.FullUri.Should().Contain("rid=10&q=100");
-            pages[1].Url.FullUri.Should().Contain("q=Monkey%20Island+100");
-        }
-
-        [Test]
-        public void should_also_use_standard_numbering_for_anime_search()
-        {
-            Subject.Settings.AnimeStandardFormatSearch = true;
-            var results = Subject.GetSearchRequests(_animeSearchCriteria);
-
-            results.GetTier(0).Should().HaveCount(4);
-            var pages = results.GetTier(0).Select(t => t.First()).ToList();
-
-            pages[0].Url.FullUri.Should().Contain("rid=10&q=100");
-            pages[1].Url.FullUri.Should().Contain("rid=10&season=5&ep=4");
-            pages[2].Url.FullUri.Should().Contain("q=Monkey%20Island+100");
-            pages[3].Url.FullUri.Should().Contain("q=Monkey%20Island&season=5&ep=4");
-        }
-
-        [Test]
-        public void should_search_by_standard_season_number()
-        {
-            Subject.Settings.AnimeStandardFormatSearch = true;
-            var results = Subject.GetSearchRequests(_animeSeasonSearchCriteria);
-
-            results.GetTier(0).Should().HaveCount(2);
-            var pages = results.GetTier(0).Select(t => t.First()).ToList();
-
-            pages[0].Url.FullUri.Should().Contain("rid=10&season=3");
-            pages[1].Url.FullUri.Should().Contain("q=Monkey%20Island&season=3");
         }
 
         [Test]

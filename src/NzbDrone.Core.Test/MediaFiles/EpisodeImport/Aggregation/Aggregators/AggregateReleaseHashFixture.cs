@@ -23,9 +23,9 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators
         [Test]
         public void should_prefer_file()
         {
-            var fileEpisodeInfo = Parser.Parser.ParseTitle("[DHD] Series Title! - 08 (1280x720 10bit AAC) [ABCDEF01]");
-            var folderEpisodeInfo = Parser.Parser.ParseTitle("[DHD] Series Title! - 08 [12345678]");
-            var downloadClientEpisodeInfo = Parser.Parser.ParseTitle("[DHD] Series Title! - 08 (1280x720 10bit AAC) [ABCD1234]");
+            var fileEpisodeInfo = Parser.Parser.ParseTitle("[DHD] Series Title! - S01E08 (1280x720 10bit AAC) [ABCDEF01]");
+            var folderEpisodeInfo = Parser.Parser.ParseTitle("[DHD] Series Title! - S01E08 [12345678]");
+            var downloadClientEpisodeInfo = Parser.Parser.ParseTitle("[DHD] Series Title! - S01E08 (1280x720 10bit AAC) [ABCD1234]");
             var localEpisode = new LocalEpisode
             {
                 FileEpisodeInfo = fileEpisodeInfo,
@@ -43,9 +43,9 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators
         [Test]
         public void should_fallback_to_downloadclient()
         {
-            var fileEpisodeInfo = Parser.Parser.ParseTitle("[DHD] Series Title! - 08 (1280x720 10bit AAC)");
-            var downloadClientEpisodeInfo = Parser.Parser.ParseTitle("[DHD] Series Title! - 08 (1280x720 10bit AAC) [ABCD1234]");
-            var folderEpisodeInfo = Parser.Parser.ParseTitle("[DHD] Series Title! - 08 [12345678]");
+            var fileEpisodeInfo = Parser.Parser.ParseTitle("[DHD] Series Title! - S01E08 (1280x720 10bit AAC)");
+            var downloadClientEpisodeInfo = Parser.Parser.ParseTitle("[DHD] Series Title! - S01E08 (1280x720 10bit AAC) [ABCD1234]");
+            var folderEpisodeInfo = Parser.Parser.ParseTitle("[DHD] Series Title! - S01E08 [12345678]");
             var localEpisode = new LocalEpisode
             {
                 FileEpisodeInfo = fileEpisodeInfo,
@@ -63,9 +63,9 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators
         [Test]
         public void should_fallback_to_folder()
         {
-            var fileEpisodeInfo = Parser.Parser.ParseTitle("[DHD] Series Title! - 08 (1280x720 10bit AAC)");
-            var downloadClientEpisodeInfo = Parser.Parser.ParseTitle("[DHD] Series Title! - 08 (1280x720 10bit AAC)");
-            var folderEpisodeInfo = Parser.Parser.ParseTitle("[DHD] Series Title! - 08 [12345678]");
+            var fileEpisodeInfo = Parser.Parser.ParseTitle("[DHD] Series Title! - S01E08 (1280x720 10bit AAC)");
+            var downloadClientEpisodeInfo = Parser.Parser.ParseTitle("[DHD] Series Title! - S01E08 (1280x720 10bit AAC)");
+            var folderEpisodeInfo = Parser.Parser.ParseTitle("[DHD] Series Title! - S01E08 [12345678]");
             var localEpisode = new LocalEpisode
             {
                 FileEpisodeInfo = fileEpisodeInfo,

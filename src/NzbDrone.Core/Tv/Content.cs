@@ -22,7 +22,6 @@ namespace NzbDrone.Core.Tv
         public DateTime? ReleaseDate { get; set; }
         public string Overview { get; set; }
         public bool Monitored { get; set; }
-        public int? AbsoluteEpisodeNumber { get; set; }
         public Ratings Ratings { get; set; }
         public List<MediaCover.MediaCover> Images { get; set; }
         public DateTime? LastSearchTime { get; set; }
@@ -35,7 +34,6 @@ namespace NzbDrone.Core.Tv
         public Game Game { get; set; }
 
         public bool HasFile => EpisodeFileId > 0;
-        public bool AbsoluteEpisodeNumberAdded { get; set; }
 
         public override string ToString()
         {

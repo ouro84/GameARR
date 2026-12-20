@@ -15,7 +15,6 @@ namespace NzbDrone.Core.Test.IndexerTests.IntegrationTests
     public class IndexerIntegrationTests : CoreTest
     {
         private SingleEpisodeSearchCriteria _singleSearchCriteria;
-        private AnimeEpisodeSearchCriteria _animeSearchCriteria;
 
         [SetUp]
         public void SetUp()
@@ -28,12 +27,6 @@ namespace NzbDrone.Core.Test.IndexerTests.IntegrationTests
                     SeasonNumber = 1,
                     EpisodeNumber = 1
                 };
-
-            _animeSearchCriteria = new AnimeEpisodeSearchCriteria()
-            {
-                SceneTitles = new List<string> { "Steins;Gate" },
-                AbsoluteEpisodeNumber = 1
-            };
         }
 
         private void ValidateTorrentResult(IList<ReleaseInfo> reports, bool hasSize = false, bool hasInfoUrl = false, bool hasMagnet = false)

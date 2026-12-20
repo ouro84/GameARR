@@ -71,18 +71,6 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
     });
   }, [setNamingModalOpen, setNamingModalOptions]);
 
-  const handleAnimeNamingModalOpenClick = useCallback(() => {
-    setNamingModalOpen();
-
-    setNamingModalOptions({
-      name: 'animeEpisodeFormat',
-      season: true,
-      episode: true,
-      anime: true,
-      additional: true,
-    });
-  }, [setNamingModalOpen, setNamingModalOptions]);
-
   const handleSeriesFolderNamingModalOpenClick = useCallback(() => {
     setNamingModalOpen();
 
@@ -143,8 +131,6 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
 
   const standardEpisodeFormatHelpTexts = [];
   const standardEpisodeFormatErrors = [];
-  const animeEpisodeFormatHelpTexts = [];
-  const animeEpisodeFormatErrors = [];
   const seriesFolderFormatHelpTexts = [];
   const seriesFolderFormatErrors = [];
   const seasonFolderFormatHelpTexts = [];
@@ -169,26 +155,6 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
       );
     } else {
       standardEpisodeFormatErrors.push({
-        message: translate('MultiEpisodeInvalidFormat'),
-      });
-    }
-
-    if (examples.animeEpisodeExample) {
-      animeEpisodeFormatHelpTexts.push(
-        `${translate('SingleEpisode')}: ${examples.animeEpisodeExample}`
-      );
-    } else {
-      animeEpisodeFormatErrors.push({
-        message: translate('SingleEpisodeInvalidFormat'),
-      });
-    }
-
-    if (examples.animeMultiEpisodeExample) {
-      animeEpisodeFormatHelpTexts.push(
-        `${translate('MultiEpisode')}: ${examples.animeMultiEpisodeExample}`
-      );
-    } else {
-      animeEpisodeFormatErrors.push({
         message: translate('MultiEpisodeInvalidFormat'),
       });
     }
@@ -299,59 +265,30 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
           ) : null}
 
           {renameEpisodes ? (
-            <>
-              <FormRow size={sizes.LARGE}>
-                <FormLabel>{translate('StandardEpisodeFormat')}</FormLabel>
+            <FormRow size={sizes.LARGE}>
+              <FormLabel>{translate('StandardEpisodeFormat')}</FormLabel>
 
-                {standardEpisodeFormatHelpTexts.map((text, index) => (
-                  <FormInputHelpText key={index} text={text} />
-                ))}
+              {standardEpisodeFormatHelpTexts.map((text, index) => (
+                <FormInputHelpText key={index} text={text} />
+              ))}
 
-                <FormInput
-                  inputClassName={styles.namingInput}
-                  type={inputTypes.TEXT}
-                  name="standardEpisodeFormat"
-                  buttons={
-                    <FormInputButton
-                      onPress={handleStandardNamingModalOpenClick}
-                    >
-                      ?
-                    </FormInputButton>
-                  }
-                  onChange={handleInputChange}
-                  {...settings.standardEpisodeFormat}
-                  errors={[
-                    ...standardEpisodeFormatErrors,
-                    ...settings.standardEpisodeFormat.errors,
-                  ]}
-                />
-              </FormRow>
-
-              <FormRow size={sizes.LARGE}>
-                <FormLabel>{translate('AnimeEpisodeFormat')}</FormLabel>
-
-                {animeEpisodeFormatHelpTexts.map((text, index) => (
-                  <FormInputHelpText key={index} text={text} />
-                ))}
-
-                <FormInput
-                  inputClassName={styles.namingInput}
-                  type={inputTypes.TEXT}
-                  name="animeEpisodeFormat"
-                  buttons={
-                    <FormInputButton onPress={handleAnimeNamingModalOpenClick}>
-                      ?
-                    </FormInputButton>
-                  }
-                  onChange={handleInputChange}
-                  {...settings.animeEpisodeFormat}
-                  errors={[
-                    ...animeEpisodeFormatErrors,
-                    ...settings.animeEpisodeFormat.errors,
-                  ]}
-                />
-              </FormRow>
-            </>
+              <FormInput
+                inputClassName={styles.namingInput}
+                type={inputTypes.TEXT}
+                name="standardEpisodeFormat"
+                buttons={
+                  <FormInputButton onPress={handleStandardNamingModalOpenClick}>
+                    ?
+                  </FormInputButton>
+                }
+                onChange={handleInputChange}
+                {...settings.standardEpisodeFormat}
+                errors={[
+                  ...standardEpisodeFormatErrors,
+                  ...settings.standardEpisodeFormat.errors,
+                ]}
+              />
+            </FormRow>
           ) : null}
 
           <FormRow size={sizes.MEDIUM}>

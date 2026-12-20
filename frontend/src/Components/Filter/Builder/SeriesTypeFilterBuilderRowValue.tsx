@@ -6,12 +6,6 @@ import FilterBuilderRowValue, {
 
 const seriesTypeList = [
   {
-    id: 'anime',
-    get name() {
-      return translate('Anime');
-    },
-  },
-  {
     id: 'standard',
     get name() {
       return translate('Standard');

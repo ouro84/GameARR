@@ -21,45 +21,6 @@ namespace NzbDrone.Core.Indexers.HDBits
             return pageableRequests;
         }
 
-        public virtual IndexerPageableRequestChain GetSearchRequests(AnimeEpisodeSearchCriteria searchCriteria)
-        {
-            var pageableRequests = new IndexerPageableRequestChain();
-            var queryBase = new TorrentQuery();
-
-            if (TryAddSearchParameters(queryBase, searchCriteria))
-            {
-                foreach (var episode in searchCriteria.Episodes)
-                {
-                    var query = queryBase.Clone();
-
-                    query.TvdbInfo.Season = episode.PlatformId;
-                    query.TvdbInfo.Episode = episode.ContentNumber;
-                }
-            }
-
-            return pageableRequests;
-        }
-
-        public virtual IndexerPageableRequestChain GetSearchRequests(AnimeSeasonSearchCriteria searchCriteria)
-        {
-            var pageableRequests = new IndexerPageableRequestChain();
-            var queryBase = new TorrentQuery();
-
-            if (TryAddSearchParameters(queryBase, searchCriteria))
-            {
-                foreach (var seasonNumber in searchCriteria.Episodes.Select(e => e.PlatformId).Distinct())
-                {
-                    var query = queryBase.Clone();
-
-                    query.TvdbInfo.Season = seasonNumber;
-
-                    pageableRequests.Add(GetRequest(query));
-                }
-            }
-
-            return pageableRequests;
-        }
-
         public virtual IndexerPageableRequestChain GetSearchRequests(SpecialEpisodeSearchCriteria searchCriteria)
         {
             return new IndexerPageableRequestChain();

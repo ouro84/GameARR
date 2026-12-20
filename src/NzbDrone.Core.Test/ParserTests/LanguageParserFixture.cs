@@ -499,7 +499,7 @@ namespace NzbDrone.Core.Test.ParserTests
             result.Languages.Should().Contain(Language.English);
         }
 
-        [TestCase("Серія (Сезон 1, серії 01-26 із 51) / Seri (Season 1, episodes 01-26) (2018) WEBRip-AVC 2Ukr/Tur")]
+        [TestCase("Серія (Сезон 1, серії 01-26 із 51) / Seri S01E01-26 (2018) WEBRip-AVC 2Ukr/Tur")]
         public void should_parse_turkish_and_ukranian(string postTitle)
         {
             var result = Parser.Parser.ParseTitle(postTitle);

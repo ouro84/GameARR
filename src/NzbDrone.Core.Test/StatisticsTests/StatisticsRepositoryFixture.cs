@@ -113,7 +113,6 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
         stats.UpcomingSeriesCount.Should().Be(0);
         stats.DeletedSeriesCount.Should().Be(0);
         stats.StandardSeriesCount.Should().Be(0);
-        stats.AnimeSeriesCount.Should().Be(0);
         stats.TotalEpisodeCount.Should().Be(0);
         stats.MonitoredEpisodeCount.Should().Be(0);
         stats.DownloadedEpisodeCount.Should().Be(0);
@@ -149,12 +148,10 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
     {
         GivenSeries(seriesType: SeriesTypes.Standard);
         GivenSeries(seriesType: SeriesTypes.Standard);
-        GivenSeries(seriesType: SeriesTypes.Anime);
 
         var stats = Subject.GetLibraryStatistics();
 
         stats.StandardSeriesCount.Should().Be(2);
-        stats.AnimeSeriesCount.Should().Be(1);
     }
 
     [Test]
@@ -367,11 +364,11 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
     public void should_count_series_and_files_per_tag()
     {
         var hdTag = GivenTag("hd");
-        var animeTag = GivenTag("anime");
+        var fourKTag = GivenTag("4k");
         GivenTag("unused");
 
         var series1 = GivenSeries(tags: new HashSet<int> { hdTag.Id });
-        var series2 = GivenSeries(tags: new HashSet<int> { hdTag.Id, animeTag.Id });
+        var series2 = GivenSeries(tags: new HashSet<int> { hdTag.Id, fourKTag.Id });
         GivenSeries();
 
         GivenEpisodeFile(series1.Id, 100);
@@ -381,11 +378,11 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
 
         stats.TagStatistics.Should().HaveCount(3);
 
-        var animeStats = stats.TagStatistics[0];
-        animeStats.Label.Should().Be("anime");
-        animeStats.SeriesCount.Should().Be(1);
-        animeStats.EpisodeFileCount.Should().Be(1);
-        animeStats.SizeOnDisk.Should().Be(200);
+        var fourKStats = stats.TagStatistics[0];
+        fourKStats.Label.Should().Be("4k");
+        fourKStats.SeriesCount.Should().Be(1);
+        fourKStats.EpisodeFileCount.Should().Be(1);
+        fourKStats.SizeOnDisk.Should().Be(200);
 
         var hdStats = stats.TagStatistics[1];
         hdStats.Label.Should().Be("hd");
@@ -457,19 +454,16 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
     [Test]
     public void should_filter_by_series_type()
     {
-        var anime = GivenSeries(seriesType: SeriesTypes.Anime);
         var standard = GivenSeries(seriesType: SeriesTypes.Standard);
 
-        GivenEpisodeFile(anime.Id, 100);
         GivenEpisodeFile(standard.Id, 200);
 
-        var stats = Subject.GetLibraryStatistics(new StatisticsFilter { SeriesTypes = new List<SeriesTypes> { SeriesTypes.Anime } });
+        var stats = Subject.GetLibraryStatistics(new StatisticsFilter { SeriesTypes = new List<SeriesTypes> { SeriesTypes.Standard } });
 
         stats.SeriesCount.Should().Be(1);
-        stats.AnimeSeriesCount.Should().Be(1);
-        stats.StandardSeriesCount.Should().Be(0);
+        stats.StandardSeriesCount.Should().Be(1);
         stats.EpisodeFileCount.Should().Be(1);
-        stats.SizeOnDisk.Should().Be(100);
+        stats.SizeOnDisk.Should().Be(200);
     }
 
     [Test]
@@ -561,22 +555,6 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
     }
 
     [Test]
-    public void should_filter_by_multiple_series_types()
-    {
-        GivenSeries(seriesType: SeriesTypes.Standard);
-        GivenSeries(seriesType: SeriesTypes.Anime);
-
-        var stats = Subject.GetLibraryStatistics(new StatisticsFilter
-        {
-            SeriesTypes = new List<SeriesTypes> { SeriesTypes.Standard, SeriesTypes.Anime }
-        });
-
-        stats.SeriesCount.Should().Be(2);
-        stats.StandardSeriesCount.Should().Be(1);
-        stats.AnimeSeriesCount.Should().Be(1);
-    }
-
-    [Test]
     public void should_exclude_root_folders()
     {
         GivenSeries(path: "/tv/Show 1".AsOsAgnostic());
@@ -633,16 +611,14 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
     public void should_exclude_series_types()
     {
         GivenSeries(seriesType: SeriesTypes.Standard);
-        GivenSeries(seriesType: SeriesTypes.Anime);
 
         var stats = Subject.GetLibraryStatistics(new StatisticsFilter
         {
-            SeriesTypes = new List<SeriesTypes> { SeriesTypes.Anime },
+            SeriesTypes = new List<SeriesTypes> { SeriesTypes.Standard },
             SeriesTypesNot = true
         });
 
-        stats.SeriesCount.Should().Be(1);
-        stats.AnimeSeriesCount.Should().Be(0);
+        stats.SeriesCount.Should().Be(0);
     }
 
     [Test]

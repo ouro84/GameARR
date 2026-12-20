@@ -10,7 +10,6 @@ interface Episode extends ModelBase {
   airDateUtc?: string;
   lastSearchTime?: string;
   runtime: number;
-  absoluteEpisodeNumber?: number;
   overview: string;
   title: string;
   episodeFile?: object;

@@ -40,14 +40,12 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                             .With(e => e.Title = "Episode Title")
                             .With(e => e.PlatformId = 15)
                             .With(e => e.ContentNumber = 6)
-                            .With(e => e.AbsoluteEpisodeNumber = 100)
                             .Build();
 
             _episode2 = Builder<Content>.CreateNew()
                             .With(e => e.Title = "Episode Title")
                             .With(e => e.PlatformId = 15)
                             .With(e => e.ContentNumber = 7)
-                            .With(e => e.AbsoluteEpisodeNumber = 101)
                             .Build();
 
             _episodeFile = new EpisodeFile { Quality = new QualityModel(Quality.HDTV720p), ReleaseGroup = "SonarrTest" };

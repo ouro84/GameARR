@@ -51,13 +51,18 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("1234 [Sezon 3] [1080p] [NF] [WEB-DL] [H264] [DDP5.1.Atmos-K83] [Serial Polski]", "1234", 3)]
         [TestCase("1234 [Season 3] [1080p] [NF] [WEB-DL] [H264] [DDP5.1.Atmos-K83] [Serial Polski]", "1234", 3)]
         [TestCase("1234 (2026) (S03) [MULTi] [1080p] [NF] [WEB-DL] [H.264] [DD5.1-RX] [Serial polski]", "1234 (2026)", 3)]
+        [TestCase("[Vivid] Some Anime Show S01 [Web][MKV][h264 10-bit][1080p][AAC 2.0]", "Some Anime Show", 1)]
+        [TestCase("[Group] Title S01 12 13 [1080p]", "Title", 1)]
+        [TestCase("[Group] Title S03 10 11 [1080p]", "Title", 3)]
+        [TestCase("[Group] Title S1 05 [1080p]", "Title", 1)]
+        [TestCase("Anime, Title? | Japanse Anime, Title? [Season 1 + EXTRA] [BD 1080p x265 HEVC OPUS] [Dual-Audio]", "Anime, Title | Japanse Anime, Title", 1)]
+        [TestCase("[Judas] Japanse Anime, Title (Anime, Title?) (Season 1) [1080p][HEVC x265 10bit][Multi-Subs] (Batch)", "Japanse Anime, Title (Anime, Title)", 1)]
         public void should_parse_full_season_release(string postTitle, string title, int season)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
             result.SeasonNumbers.Should().Equal(season);
             result.SeriesTitle.Should().Be(title);
             result.EpisodeNumbers.Should().BeEmpty();
-            result.AbsoluteEpisodeNumbers.Should().BeEmpty();
             result.FullSeason.Should().BeTrue();
         }
 
@@ -72,7 +77,6 @@ namespace NzbDrone.Core.Test.ParserTests
             result.SeasonNumbers.Should().Equal(season);
             result.SeriesTitle.Should().Be(title);
             result.EpisodeNumbers.Should().BeEmpty();
-            result.AbsoluteEpisodeNumbers.Should().BeEmpty();
             result.FullSeason.Should().BeTrue();
             result.IsSeasonExtra.Should().BeTrue();
         }
@@ -86,7 +90,6 @@ namespace NzbDrone.Core.Test.ParserTests
             result.SeasonNumbers.Should().Equal(season);
             result.SeriesTitle.Should().Be(title);
             result.EpisodeNumbers.Should().BeEmpty();
-            result.AbsoluteEpisodeNumbers.Should().BeEmpty();
             result.FullSeason.Should().BeTrue();
             result.IsSeasonExtra.Should().BeTrue();
         }
@@ -103,7 +106,6 @@ namespace NzbDrone.Core.Test.ParserTests
             result.SeasonNumbers.Should().Equal(season);
             result.SeriesTitle.Should().Be(title);
             result.EpisodeNumbers.Should().BeEmpty();
-            result.AbsoluteEpisodeNumbers.Should().BeEmpty();
             result.FullSeason.Should().BeFalse();
             result.IsPartialSeason.Should().BeTrue();
             result.SeasonPart.Should().Be(seasonPart);
@@ -128,7 +130,6 @@ namespace NzbDrone.Core.Test.ParserTests
             var result = Parser.Parser.ParseTitle(postTitle);
             result.SeriesTitle.Should().Be(title);
             result.EpisodeNumbers.Should().BeEmpty();
-            result.AbsoluteEpisodeNumbers.Should().BeEmpty();
             result.FullSeason.Should().BeTrue();
             result.IsPartialSeason.Should().BeFalse();
             result.IsMultiSeason.Should().BeTrue();

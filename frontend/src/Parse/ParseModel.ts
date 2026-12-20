@@ -19,8 +19,6 @@ export interface ParsedEpisodeInfo {
   quality: QualityModel;
   seasonNumbers: number[] | undefined;
   episodeNumbers: number[];
-  absoluteEpisodeNumbers: number[];
-  specialAbsoluteEpisodeNumbers: number[];
   languages: Language[];
   fullSeason: boolean;
   isPartialSeason: boolean;
@@ -31,7 +29,6 @@ export interface ParsedEpisodeInfo {
   seasonPart: number;
   releaseGroup?: string;
   releaseTokens: string;
-  isAbsoluteNumbering: boolean;
   isPossibleSpecialEpisode: boolean;
   isPossibleSceneSeasonSpecial: boolean;
 }

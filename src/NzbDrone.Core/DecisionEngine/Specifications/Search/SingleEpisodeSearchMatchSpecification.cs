@@ -31,11 +31,6 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.Search
                 return IsSatisfiedBy(remoteEpisode, singleEpisodeSpec);
             }
 
-            if (searchCriteria is AnimeEpisodeSearchCriteria animeEpisodeSpec)
-            {
-                return IsSatisfiedBy(remoteEpisode, animeEpisodeSpec);
-            }
-
             return DownloadSpecDecision.Accept();
         }
 
@@ -57,17 +52,6 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.Search
             {
                 _logger.Debug("Episode number does not match searched episode number, skipping.");
                 return DownloadSpecDecision.Reject(DownloadRejectionReason.WrongEpisode, "Wrong episode");
-            }
-
-            return DownloadSpecDecision.Accept();
-        }
-
-        private DownloadSpecDecision IsSatisfiedBy(RemoteEpisode remoteEpisode, AnimeEpisodeSearchCriteria animeEpisodeSpec)
-        {
-            if (remoteEpisode.ParsedEpisodeInfo.FullSeason && !animeEpisodeSpec.IsSeasonSearch)
-            {
-                _logger.Debug("Full season result during single episode search, skipping.");
-                return DownloadSpecDecision.Reject(DownloadRejectionReason.FullSeason, "Full season pack");
             }
 
             return DownloadSpecDecision.Accept();

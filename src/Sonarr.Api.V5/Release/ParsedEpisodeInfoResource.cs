@@ -12,8 +12,6 @@ public class ParsedEpisodeInfoResource
     public List<int> SeasonNumbers { get; set; } = [];
     public string? SeriesTitle { get; set; }
     public int[] EpisodeNumbers { get; set; } = [];
-    public int[] AbsoluteEpisodeNumbers { get; set; } = [];
-    public bool IsAbsoluteNumbering { get; set; }
     public bool IsPossibleSpecialEpisode { get; set; }
     public bool Special { get; set; }
 }
@@ -31,8 +29,6 @@ public static class ParsedEpisodeInfoResourceMapper
             SeasonNumbers = parsedEpisodeInfo.SeasonNumbers,
             SeriesTitle = parsedEpisodeInfo.SeriesTitle,
             EpisodeNumbers = parsedEpisodeInfo.EpisodeNumbers,
-            AbsoluteEpisodeNumbers = parsedEpisodeInfo.AbsoluteEpisodeNumbers,
-            IsAbsoluteNumbering = parsedEpisodeInfo.IsAbsoluteNumbering,
             IsPossibleSpecialEpisode = parsedEpisodeInfo.IsPossibleSpecialEpisode,
             Special = parsedEpisodeInfo.Special,
         };

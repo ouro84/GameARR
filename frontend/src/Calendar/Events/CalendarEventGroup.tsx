@@ -56,38 +56,31 @@ function CalendarEventGroup({
   const endTime = moment(lastEpisode.airDateUtc).add(series.runtime, 'minutes');
   const seasonNumber = firstEpisode.seasonNumber;
 
-  const { allDownloaded, anyGrabbed, anyMonitored, allAbsoluteEpisodeNumbers } =
-    useMemo(() => {
-      let files = 0;
-      let grabbed = 0;
-      let monitored = 0;
-      let absoluteEpisodeNumbers = 0;
+  const { allDownloaded, anyGrabbed, anyMonitored } = useMemo(() => {
+    let files = 0;
+    let grabbed = 0;
+    let monitored = 0;
 
-      events.forEach((event) => {
-        if (event.episodeFileId) {
-          files++;
-        }
+    events.forEach((event) => {
+      if (event.episodeFileId) {
+        files++;
+      }
 
-        if (event.grabbed) {
-          grabbed++;
-        }
+      if (event.grabbed) {
+        grabbed++;
+      }
 
-        if (series.monitored && event.monitored) {
-          monitored++;
-        }
+      if (series.monitored && event.monitored) {
+        monitored++;
+      }
+    });
 
-        if (event.absoluteEpisodeNumber) {
-          absoluteEpisodeNumbers++;
-        }
-      });
-
-      return {
-        allDownloaded: files === events.length,
-        anyGrabbed: grabbed > 0,
-        anyMonitored: monitored > 0,
-        allAbsoluteEpisodeNumbers: absoluteEpisodeNumbers === events.length,
-      };
-    }, [series, events]);
+    return {
+      allDownloaded: files === events.length,
+      anyGrabbed: grabbed > 0,
+      anyMonitored: monitored > 0,
+    };
+  }, [series, events]);
 
   const anyDownloading = isDownloading || anyGrabbed;
 
@@ -98,10 +91,6 @@ function CalendarEventGroup({
     endTime,
     anyMonitored
   );
-  const isMissingAbsoluteNumber =
-    series.seriesType === 'anime' &&
-    seasonNumber > 0 &&
-    !allAbsoluteEpisodeNumbers;
   const expandLabel = translate('CalendarExpandEpisodeGroup', {
     count: events.length,
     series: series.title,
@@ -177,15 +166,6 @@ function CalendarEventGroup({
             fullColorEvents && 'fullColor'
           )}
         >
-          {isMissingAbsoluteNumber ? (
-            <Icon
-              titleWrapperClassName={styles.statusIcon}
-              name={icons.WARNING}
-              kind={kinds.WARNING}
-              title={translate('EpisodeMissingAbsoluteNumber')}
-            />
-          ) : null}
-
           {anyDownloading ? (
             <Icon
               titleWrapperClassName={styles.statusIcon}
@@ -221,14 +201,6 @@ function CalendarEventGroup({
           <div className={styles.episodeInfo}>
             {seasonNumber}x{padNumber(firstEpisode.episodeNumber, 2)}-
             {padNumber(lastEpisode.episodeNumber, 2)}
-            {series.seriesType === 'anime' &&
-            firstEpisode.absoluteEpisodeNumber &&
-            lastEpisode.absoluteEpisodeNumber ? (
-              <span className={styles.absoluteEpisodeNumber}>
-                ({firstEpisode.absoluteEpisodeNumber}-
-                {lastEpisode.absoluteEpisodeNumber})
-              </span>
-            ) : null}
           </div>
         ) : (
           <Link

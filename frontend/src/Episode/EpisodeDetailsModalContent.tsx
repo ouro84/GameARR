@@ -71,19 +71,12 @@ function EpisodeDetailsModalContent({
     title: seriesTitle,
     titleSlug,
     monitored: seriesMonitored,
-    seriesType,
     runtime,
   } = useSingleSeries(seriesId) as Series;
 
   const episode = useEpisode(episodeId, episodeEntity) as Episode;
 
-  const {
-    episodeFileId,
-    seasonNumber,
-    episodeNumber,
-    absoluteEpisodeNumber,
-    monitored,
-  } = episode;
+  const { episodeFileId, seasonNumber, episodeNumber, monitored } = episode;
 
   const { toggleEpisodesMonitored, isToggling } = useToggleEpisodesMonitored(
     getQueryKey(episodeEntity)!
@@ -145,8 +138,6 @@ function EpisodeDetailsModalContent({
             <SeasonEpisodeNumber
               seasonNumber={seasonNumber}
               episodeNumber={episodeNumber}
-              absoluteEpisodeNumber={absoluteEpisodeNumber}
-              seriesType={seriesType}
             />
           </span>
         </div>

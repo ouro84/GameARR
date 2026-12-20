@@ -19,7 +19,6 @@ public enum ImportRejectionReason
     Error,
     DecisionError,
     NoEpisodes,
-    MissingAbsoluteEpisodeNumber,
     EpisodeAlreadyImported,
     TitleMissing,
     TitleTba,

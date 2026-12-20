@@ -44,7 +44,6 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                             .With(e => e.Title = "City Sushi")
                             .With(e => e.PlatformId = 15)
                             .With(e => e.ContentNumber = 6)
-                            .With(e => e.AbsoluteEpisodeNumber = 100)
                             .Build();
 
             _episodeFile = new EpisodeFile { Quality = new QualityModel(Quality.HDTV720p), ReleaseGroup = "SonarrTest" };
@@ -402,75 +401,21 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         }
 
         [Test]
-        public void should_not_replace_absolute_numbering_when_series_is_not_anime()
-        {
-            _namingConfig.StandardEpisodeFormat = "{Series.Title}.S{season:00}E{episode:00}.{absolute:00}.{Episode.Title}";
-
-            Subject.BuildFileName(new List<Content> { _episode1 }, _series, _episodeFile)
-                   .Should().Be("South.Park.S15E06.City.Sushi");
-        }
-
-        [Test]
-        public void should_replace_standard_and_absolute_numbering_when_series_is_anime()
-        {
-            _series.SeriesType = SeriesTypes.Anime;
-            _namingConfig.AnimeEpisodeFormat = "{Series.Title}.S{season:00}E{episode:00}.{absolute:00}.{Episode.Title}";
-
-            Subject.BuildFileName(new List<Content> { _episode1 }, _series, _episodeFile)
-                   .Should().Be("South.Park.S15E06.100.City.Sushi");
-        }
-
-        [Test]
-        public void should_replace_standard_numbering_when_series_is_anime()
-        {
-            _series.SeriesType = SeriesTypes.Anime;
-            _namingConfig.AnimeEpisodeFormat = "{Series.Title}.S{season:00}E{episode:00}.{Episode.Title}";
-
-            Subject.BuildFileName(new List<Content> { _episode1 }, _series, _episodeFile)
-                   .Should().Be("South.Park.S15E06.City.Sushi");
-        }
-
-        [Test]
-        public void should_replace_absolute_numbering_when_series_is_anime()
-        {
-            _series.SeriesType = SeriesTypes.Anime;
-            _namingConfig.AnimeEpisodeFormat = "{Series.Title}.{absolute:00}.{Episode.Title}";
-
-            Subject.BuildFileName(new List<Content> { _episode1 }, _series, _episodeFile)
-                   .Should().Be("South.Park.100.City.Sushi");
-        }
-
-        [Test]
         public void should_replace_duplicate_numbering_individually()
         {
-            _series.SeriesType = SeriesTypes.Anime;
-            _namingConfig.AnimeEpisodeFormat = "{Series.Title}.{season}x{episode:00}.{absolute:000}\\{Series.Title}.S{season:00}E{episode:00}.{absolute:00}.{Episode.Title}";
+            _namingConfig.StandardEpisodeFormat = "{Series.Title}.{season}x{episode:00}\\{Series.Title}.S{season:00}E{episode:00}.{Episode.Title}";
 
             Subject.BuildFileName(new List<Content> { _episode1 }, _series, _episodeFile)
-                   .Should().Be("South.Park.15x06.100\\South.Park.S15E06.100.City.Sushi".AsOsAgnostic());
+                   .Should().Be("South.Park.15x06\\South.Park.S15E06.City.Sushi".AsOsAgnostic());
         }
 
         [Test]
         public void should_replace_individual_season_episode_tokens()
         {
-            _series.SeriesType = SeriesTypes.Anime;
-            _namingConfig.AnimeEpisodeFormat = "{Series Title} Season {season:0000} Episode {episode:0000}\\{Series.Title}.S{season:00}E{episode:00}.{absolute:00}.{Episode.Title}";
+            _namingConfig.StandardEpisodeFormat = "{Series Title} Season {season:0000} Episode {episode:0000}\\{Series.Title}.S{season:00}E{episode:00}.{Episode.Title}";
 
             Subject.BuildFileName(new List<Content> { _episode1 }, _series, _episodeFile)
-                   .Should().Be("South Park Season 0015 Episode 0006\\South.Park.S15E06.100.City.Sushi".AsOsAgnostic());
-        }
-
-        [Test]
-        public void should_use_standard_naming_when_anime_episode_has_no_absolute_number()
-        {
-            _series.SeriesType = SeriesTypes.Anime;
-            _episode1.AbsoluteEpisodeNumber = null;
-
-            _namingConfig.StandardEpisodeFormat = "{Series Title} - {season:0}x{episode:00} - {Episode Title}";
-            _namingConfig.AnimeEpisodeFormat = "{Series Title} - {absolute:000} - {Episode Title}";
-
-            Subject.BuildFileName(new List<Content> { _episode1, }, _series, _episodeFile)
-                   .Should().Be("South Park - 15x06 - City Sushi");
+                   .Should().Be("South Park Season 0015 Episode 0006\\South.Park.S15E06.City.Sushi".AsOsAgnostic());
         }
 
         [Test]
@@ -653,18 +598,6 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         }
 
         [Test]
-        public void should_replace_quality_proper_with_v2_for_anime_v2()
-        {
-            _series.SeriesType = SeriesTypes.Anime;
-            _namingConfig.AnimeEpisodeFormat = "{Quality Proper}";
-
-            GivenProper();
-
-            Subject.BuildFileName(new List<Content> { _episode1 }, _series, _episodeFile)
-                   .Should().Be("v2");
-        }
-
-        [Test]
         public void should_not_include_quality_proper_when_release_is_not_a_proper()
         {
             _namingConfig.StandardEpisodeFormat = "{Quality Title} {Quality Proper}";
@@ -750,11 +683,10 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [Test]
         public void should_not_require_a_separator_between_tokens()
         {
-            _series.SeriesType = SeriesTypes.Anime;
-            _namingConfig.AnimeEpisodeFormat = "[{Release Group}]{Series.CleanTitle}.{absolute:000}";
+            _namingConfig.StandardEpisodeFormat = "[{Release Group}]{Series.CleanTitle}.S{season:00}E{episode:00}";
 
             Subject.BuildFileName(new List<Content> { _episode1 }, _series, _episodeFile)
-                   .Should().Be("[SonarrTest]South.Park.100");
+                   .Should().Be("[SonarrTest]South.Park.S15E06");
         }
 
         [Test]

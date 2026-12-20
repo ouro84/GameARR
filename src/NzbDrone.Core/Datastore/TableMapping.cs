@@ -121,7 +121,6 @@ namespace NzbDrone.Core.Datastore
                   .Ignore(e => e.GameTitle)
                   .Ignore(e => e.Game)
                   .Ignore(e => e.HasFile)
-                  .Ignore(e => e.AbsoluteEpisodeNumberAdded)
                   .HasOne(s => s.EpisodeFile, s => s.EpisodeFileId);
 
             Mapper.Entity<QualityDefinition>("QualityDefinitions").RegisterModel()
