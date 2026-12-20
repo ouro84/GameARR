@@ -1,5 +1,4 @@
 using System;
-using System.Threading;
 using FluentAssertions;
 using NLog;
 using NUnit.Framework;
@@ -38,7 +37,7 @@ namespace NzbDrone.Core.Test.InstrumentationTests
         {
             _logger.Info(_uniqueMessage);
 
-            Thread.Sleep(1000);
+            LogManager.Flush();
 
             StoredModel.Message.Should().Be(_uniqueMessage);
             VerifyLog(StoredModel, LogLevel.Info);
@@ -55,7 +54,7 @@ namespace NzbDrone.Core.Test.InstrumentationTests
 
             _logger.Info(message);
 
-            Thread.Sleep(1000);
+            LogManager.Flush();
 
             StoredModel.Message.Should().HaveLength(message.Length);
             StoredModel.Message.Should().Be(message);
@@ -69,7 +68,7 @@ namespace NzbDrone.Core.Test.InstrumentationTests
 
             _logger.Error(ex, _uniqueMessage);
 
-            Thread.Sleep(1000);
+            LogManager.Flush();
 
             VerifyLog(StoredModel, LogLevel.Error);
             StoredModel.Message.Should().Be(_uniqueMessage + ": " + ex.Message);
@@ -87,7 +86,7 @@ namespace NzbDrone.Core.Test.InstrumentationTests
 
             _logger.Error(ex, _uniqueMessage);
 
-            Thread.Sleep(1000);
+            LogManager.Flush();
 
             StoredModel.Message.Should().Be(ex.Message);
 
@@ -102,7 +101,7 @@ namespace NzbDrone.Core.Test.InstrumentationTests
             var epFile = new EpisodeFile();
             _logger.Debug("File {0} no longer exists on disk. removing from database.", epFile.RelativePath);
 
-            Thread.Sleep(1000);
+            LogManager.Flush();
 
             epFile.RelativePath.Should().BeNull();
         }
