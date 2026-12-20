@@ -26,14 +26,10 @@ namespace NzbDrone.Core.Tv
         public string Overview { get; set; }
         public bool Monitored { get; set; }
         public int? AbsoluteEpisodeNumber { get; set; }
-        public int? AiredAfterSeasonNumber { get; set; }
-        public int? AiredBeforeSeasonNumber { get; set; }
-        public int? AiredBeforeEpisodeNumber { get; set; }
         public Ratings Ratings { get; set; }
         public List<MediaCover.MediaCover> Images { get; set; }
         public DateTime? LastSearchTime { get; set; }
         public int Runtime { get; set; }
-        public string FinaleType { get; set; }
 
         public string GameTitle { get; private set; }
 

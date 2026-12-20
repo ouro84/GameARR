@@ -70,7 +70,6 @@ import {
   LayoutList,
   ListChecks,
   ListFilter,
-  ListOrdered,
   Loader,
   LogOut,
   Menu,
@@ -105,8 +104,6 @@ import {
 import {
   CalendarCutoffNotMet,
   CalendarPremiere,
-  CalendarSeasonFinale,
-  CalendarSeriesFinale,
   CalendarSpecial,
 } from './customIcons';
 
@@ -151,8 +148,6 @@ export const FATAL = CircleX;
 export const FILE = File;
 export const FILE_MISSING = FileQuestion;
 export const FILTER = ListFilter;
-export const FINALE_SEASON = CalendarSeasonFinale;
-export const FINALE_SERIES = CalendarSeriesFinale;
 export const FLAG = Flag;
 export const FOOTNOTE = Asterisk;
 export const FOLDER = Folder;
@@ -204,7 +199,6 @@ export const REORDER = Menu;
 export const ROOT_FOLDER = FolderTree;
 export const RSS = Rss;
 export const SAVE = Save;
-export const SEASON_TYPE = ListOrdered;
 export const SCHEDULED = Clock;
 export const SCORE = UserPlus;
 export const SEARCH = Search;

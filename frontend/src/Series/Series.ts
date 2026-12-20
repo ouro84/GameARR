@@ -67,13 +67,6 @@ export interface Translation {
   overview: string;
 }
 
-export interface SeasonType {
-  name: string;
-  type: string;
-  seasonNumbers: number[];
-  episodeCount: number;
-}
-
 interface Series extends ModelBase {
   added: string;
   certification: string;
@@ -113,8 +106,6 @@ interface Series extends ModelBase {
   tvMazeId: number;
   tvRageId: number;
   tmdbId: number;
-  seasonType: string;
-  seasonTypes: SeasonType[];
   translations: Translation[];
   year: number;
   addOptions: SeriesAddOptions;

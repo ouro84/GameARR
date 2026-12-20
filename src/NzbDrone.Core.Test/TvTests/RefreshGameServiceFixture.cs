@@ -33,7 +33,6 @@ namespace NzbDrone.Core.Test.TvTests
             _game = Builder<Game>.CreateNew()
                                      .With(s => s.Status = GameStatusType.Continuing)
                                      .With(s => s.Language = Language.English)
-                                     .With(s => s.SeasonType = SeasonType.Official)
                                      .With(s => s.Ports = new List<Port>
                                                             {
                                                                 port1
@@ -45,8 +44,8 @@ namespace NzbDrone.Core.Test.TvTests
                   .Returns(_game);
 
             Mocker.GetMock<IProvideSeriesInfo>()
-                  .Setup(s => s.GetSeriesInfo(It.IsAny<int>(), It.IsAny<Language>(), It.IsAny<string>()))
-                  .Callback<int, Language, string>((p, _, _) => { throw new SeriesNotFoundException(p); });
+                  .Setup(s => s.GetSeriesInfo(It.IsAny<int>(), It.IsAny<Language>()))
+                  .Callback<int, Language>((p, _) => { throw new SeriesNotFoundException(p); });
 
             Mocker.GetMock<IAutoTaggingService>()
                 .Setup(s => s.GetTagChanges(_game))
@@ -56,7 +55,7 @@ namespace NzbDrone.Core.Test.TvTests
         private void GivenNewGameInfo(Game game)
         {
             Mocker.GetMock<IProvideSeriesInfo>()
-                  .Setup(s => s.GetSeriesInfo(_game.TvdbId, Language.English, SeasonType.Official))
+                  .Setup(s => s.GetSeriesInfo(_game.TvdbId, Language.English))
                   .Returns(new Tuple<Game, List<Content>>(game, new List<Content>()));
         }
 
@@ -253,7 +252,7 @@ namespace NzbDrone.Core.Test.TvTests
         public void should_rescan_game_if_updating_fails()
         {
             Mocker.GetMock<IProvideSeriesInfo>()
-                  .Setup(s => s.GetSeriesInfo(_game.Id, Language.English, SeasonType.Official))
+                  .Setup(s => s.GetSeriesInfo(_game.Id, Language.English))
                   .Throws(new IOException());
 
             Subject.Execute(new RefreshGameCommand(new List<int> { _game.Id }));
@@ -268,7 +267,7 @@ namespace NzbDrone.Core.Test.TvTests
         public void should_not_rescan_game_if_updating_fails_with_game_not_found()
         {
             Mocker.GetMock<IProvideSeriesInfo>()
-                  .Setup(s => s.GetSeriesInfo(_game.Id, Language.English, SeasonType.Official))
+                  .Setup(s => s.GetSeriesInfo(_game.Id, Language.English))
                   .Throws(new SeriesNotFoundException(_game.Id));
 
             Subject.Execute(new RefreshGameCommand(new List<int> { _game.Id }));

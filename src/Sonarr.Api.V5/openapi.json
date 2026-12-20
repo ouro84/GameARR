@@ -9174,10 +9174,6 @@
             "type": "integer",
             "format": "int32"
           },
-          "finaleType": {
-            "type": "string",
-            "nullable": true
-          },
           "overview": {
             "type": "string",
             "nullable": true
@@ -12703,32 +12699,6 @@
         },
         "additionalProperties": false
       },
-      "SeasonTypeResource": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "nullable": true
-          },
-          "type": {
-            "type": "string",
-            "nullable": true
-          },
-          "seasonNumbers": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "format": "int32"
-            },
-            "nullable": true
-          },
-          "episodeCount": {
-            "type": "integer",
-            "format": "int32"
-          }
-        },
-        "additionalProperties": false
-      },
       "SelectOption": {
         "type": "object",
         "properties": {
@@ -12893,21 +12863,10 @@
             "type": "string",
             "nullable": true
           },
-          "seasonType": {
-            "type": "string",
-            "nullable": true
-          },
           "seasons": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/SeasonResource"
-            },
-            "nullable": true
-          },
-          "seasonTypes": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/SeasonTypeResource"
             },
             "nullable": true
           },

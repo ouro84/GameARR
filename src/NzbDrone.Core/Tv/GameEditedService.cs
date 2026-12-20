@@ -17,8 +17,7 @@ namespace NzbDrone.Core.Tv
         public void Handle(GameEditedEvent message)
         {
             if (message.Game.SeriesType != message.OldGame.SeriesType ||
-                message.Game.Language != message.OldGame.Language ||
-                message.Game.SeasonType != message.OldGame.SeasonType)
+                message.Game.Language != message.OldGame.Language)
             {
                 _commandQueueManager.Push(new RefreshGameCommand([message.Game.Id], false));
             }

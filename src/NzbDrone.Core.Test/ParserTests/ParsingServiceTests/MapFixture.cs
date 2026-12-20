@@ -28,7 +28,6 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             _series = Builder<Game>.CreateNew()
                 .With(s => s.Title = "30 Stone")
                 .With(s => s.CleanTitle = "stone")
-                .With(s => s.SeasonType = SeasonType.Official)
                 .Build();
 
             _episodes = Builder<Content>.CreateListOfSize(1)
@@ -361,25 +360,6 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             var result = Subject.Map(_parsedEpisodeInfo, 0, 0, "", 0, null);
 
             result.Series.Should().Be(_series);
-        }
-
-        [Test]
-        public void should_use_season_numbers_for_multi_season_pack_when_series_uses_non_official_season_order()
-        {
-            GivenMatchByTvdbId();
-
-            _series.SeasonType = "dvd";
-            _parsedEpisodeInfo.SeasonNumbers = [1, 2];
-            _parsedEpisodeInfo.EpisodeNumbers = [];
-            _parsedEpisodeInfo.FullSeason = true;
-
-            Mocker.GetMock<IContentService>()
-                  .Setup(s => s.GetContentByGame(_series.Id))
-                  .Returns([new Content { Id = 1, PlatformId = 1 }, new Content { Id = 2, PlatformId = 2 }, new Content { Id = 3, PlatformId = 3 }]);
-
-            var result = Subject.Map(_parsedEpisodeInfo, _series.TvdbId, _series.TvRageId, _series.ImdbId, _series.TmdbId);
-
-            result.Episodes.Select(e => e.PlatformId).Should().Equal(1, 2);
         }
 
         [Test]

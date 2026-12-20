@@ -66,7 +66,7 @@ namespace NzbDrone.Core.Tv
 
             try
             {
-                var tuple = _seriesInfo.GetSeriesInfo(game.TvdbId, game.Language, game.SeasonType);
+                var tuple = _seriesInfo.GetSeriesInfo(game.TvdbId, game.Language);
                 gameInfo = tuple.Item1;
                 contents = tuple.Item2;
             }
@@ -117,7 +117,6 @@ namespace NzbDrone.Core.Tv
             game.OriginalCountry = gameInfo.OriginalCountry;
             game.OriginalTitle = gameInfo.OriginalTitle;
             game.CleanOriginalTitle = gameInfo.CleanOriginalTitle;
-            game.SeasonTypes = gameInfo.SeasonTypes;
 
             try
             {

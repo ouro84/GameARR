@@ -8,7 +8,6 @@ import Icon from 'Components/Icon';
 import Link from 'Components/Link/Link';
 import EpisodeDetailsModal from 'Episode/EpisodeDetailsModal';
 import episodeEntities from 'Episode/episodeEntities';
-import getFinaleTypeName from 'Episode/getFinaleTypeName';
 import { useEpisodeFile } from 'EpisodeFile/EpisodeFileProvider';
 import { icons, kinds } from 'Helpers/Props';
 import { useSingleSeries } from 'Series/useSeries';
@@ -32,7 +31,6 @@ interface CalendarEventProps {
   absoluteEpisodeNumber?: number;
   airDateUtc: string;
   monitored: boolean;
-  finaleType?: string;
   hasFile: boolean;
   grabbed?: boolean;
   onEventModalOpenToggle: (isOpen: boolean) => void;
@@ -49,7 +47,6 @@ function CalendarEvent(props: CalendarEventProps) {
     absoluteEpisodeNumber,
     airDateUtc,
     monitored,
-    finaleType,
     hasFile,
     grabbed,
     onEventModalOpenToggle,
@@ -63,7 +60,6 @@ function CalendarEvent(props: CalendarEventProps) {
 
   const {
     showEpisodeInformation,
-    showFinaleIcon,
     showSpecialIcon,
     showCutoffUnmetIcon,
     fullColorEvents,
@@ -174,19 +170,6 @@ function CalendarEvent(props: CalendarEventProps) {
                     ? translate('SeriesPremiere')
                     : translate('SeasonPremiere')
                 }
-              />
-            ) : null}
-
-            {showFinaleIcon && finaleType ? (
-              <Icon
-                className={styles.statusIcon}
-                name={
-                  finaleType === 'series'
-                    ? icons.FINALE_SERIES
-                    : icons.FINALE_SEASON
-                }
-                kind={finaleType === 'series' ? kinds.DANGER : kinds.WARNING}
-                title={getFinaleTypeName(finaleType)}
               />
             ) : null}
 

@@ -2,7 +2,6 @@ import React, { useCallback, useState } from 'react';
 import Link from 'Components/Link/Link';
 import EpisodeDetailsModal from 'Episode/EpisodeDetailsModal';
 import { EpisodeEntity } from 'Episode/useEpisode';
-import FinaleType from './FinaleType';
 import styles from './EpisodeTitleLink.module.css';
 
 interface EpisodeTitleLinkProps {
@@ -10,11 +9,10 @@ interface EpisodeTitleLinkProps {
   seriesId: number;
   episodeEntity: EpisodeEntity;
   episodeTitle: string;
-  finaleType?: string;
 }
 
 function EpisodeTitleLink(props: EpisodeTitleLinkProps) {
-  const { episodeTitle, finaleType, ...otherProps } = props;
+  const { episodeTitle, ...otherProps } = props;
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
   const handleLinkPress = useCallback(() => {
     setIsDetailsModalOpen(true);
@@ -28,8 +26,6 @@ function EpisodeTitleLink(props: EpisodeTitleLinkProps) {
       <Link className={styles.link} onPress={handleLinkPress}>
         {episodeTitle}
       </Link>
-
-      {finaleType ? <FinaleType finaleType={finaleType} /> : null}
 
       <EpisodeDetailsModal
         isOpen={isDetailsModalOpen}

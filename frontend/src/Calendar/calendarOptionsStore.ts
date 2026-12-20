@@ -7,7 +7,6 @@ export interface CalendarOptions {
   collapseMultipleEpisodes: boolean;
   showCoverArt: boolean;
   showEpisodeInformation: boolean;
-  showFinaleIcon: boolean;
   showSpecialIcon: boolean;
   showCutoffUnmetIcon: boolean;
   fullColorEvents: boolean;
@@ -21,7 +20,6 @@ const { useOptions, useOption, getOptions, getOption, setOptions, setOption } =
       collapseMultipleEpisodes: false,
       showCoverArt: true,
       showEpisodeInformation: true,
-      showFinaleIcon: false,
       showSpecialIcon: false,
       showCutoffUnmetIcon: false,
       fullColorEvents: false,

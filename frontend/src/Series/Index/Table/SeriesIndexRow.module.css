@@ -220,12 +220,6 @@
   flex: 0 0 130px;
 }
 
-.seasonType {
-  composes: cell;
-
-  flex: 0 0 110px;
-}
-
 .actions {
   composes: cell;
 

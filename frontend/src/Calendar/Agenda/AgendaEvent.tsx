@@ -10,7 +10,6 @@ import Icon from 'Components/Icon';
 import Link from 'Components/Link/Link';
 import EpisodeDetailsModal from 'Episode/EpisodeDetailsModal';
 import episodeEntities from 'Episode/episodeEntities';
-import getFinaleTypeName from 'Episode/getFinaleTypeName';
 import { useEpisodeFile } from 'EpisodeFile/EpisodeFileProvider';
 import { icons, kinds } from 'Helpers/Props';
 import SeriesPoster from 'Series/SeriesPoster';
@@ -32,7 +31,6 @@ interface AgendaEventProps {
   absoluteEpisodeNumber?: number;
   airDateUtc: string;
   monitored: boolean;
-  finaleType?: string;
   hasFile: boolean;
   grabbed?: boolean;
 }
@@ -48,7 +46,6 @@ function AgendaEvent(props: AgendaEventProps) {
     absoluteEpisodeNumber,
     airDateUtc,
     monitored,
-    finaleType,
     hasFile,
     grabbed,
   } = props;
@@ -61,7 +58,6 @@ function AgendaEvent(props: AgendaEventProps) {
   const {
     showCoverArt,
     showEpisodeInformation,
-    showFinaleIcon,
     showSpecialIcon,
     showCutoffUnmetIcon,
   } = useCalendarOptions();
@@ -188,19 +184,6 @@ function AgendaEvent(props: AgendaEventProps) {
               }
             />
           )}
-
-          {showFinaleIcon && finaleType ? (
-            <Icon
-              className={styles.statusIcon}
-              name={
-                finaleType === 'series'
-                  ? icons.FINALE_SERIES
-                  : icons.FINALE_SEASON
-              }
-              kind={finaleType === 'series' ? kinds.DANGER : kinds.WARNING}
-              title={getFinaleTypeName(finaleType)}
-            />
-          ) : null}
 
           {showSpecialIcon && (episodeNumber === 0 || seasonNumber === 0) ? (
             <Icon

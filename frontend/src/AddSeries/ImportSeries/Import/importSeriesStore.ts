@@ -38,7 +38,6 @@ export interface ImportSeriesItem {
   qualityProfileId: number;
   relativePath: string;
   seasonFolder: boolean;
-  seasonType: string;
   selectedSeries?: Series;
   seriesType: SeriesType;
   name: string;
@@ -82,7 +81,6 @@ export const useEnsureImportSeriesItems = (
         qualityProfileId,
         seriesType,
         seasonFolder,
-        seasonType: 'official',
         hasSearched: false,
       };
 

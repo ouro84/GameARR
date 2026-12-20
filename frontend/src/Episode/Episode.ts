@@ -19,7 +19,6 @@ interface Episode extends ModelBase {
   monitored: boolean;
   grabbed?: boolean;
   series?: Series;
-  finaleType?: string;
 }
 
 export default Episode;

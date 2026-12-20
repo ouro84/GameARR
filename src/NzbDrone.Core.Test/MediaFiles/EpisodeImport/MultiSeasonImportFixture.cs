@@ -44,7 +44,6 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
                 Title = "Friends",
                 CleanTitle = "friends",
                 SeriesType = SeriesTypes.Standard,
-                SeasonType = SeasonType.Official,
                 QualityProfile = new QualityProfile { Items = Qualities.QualityFixture.GetDefaultQualities() },
                 Path = @"C:\TV\Friends".AsOsAgnostic()
             };

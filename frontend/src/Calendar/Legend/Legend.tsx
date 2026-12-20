@@ -6,36 +6,10 @@ import LegendItem from './LegendItem';
 import styles from './Legend.module.css';
 
 function Legend() {
-  const {
-    showFinaleIcon,
-    showSpecialIcon,
-    showCutoffUnmetIcon,
-    fullColorEvents,
-  } = useCalendarOptions();
+  const { showSpecialIcon, showCutoffUnmetIcon, fullColorEvents } =
+    useCalendarOptions();
 
   const iconsToShow = [];
-
-  if (showFinaleIcon) {
-    iconsToShow.push(
-      <LegendItem
-        name={translate('SeasonFinale')}
-        icon={icons.FINALE_SEASON}
-        kind={kinds.WARNING}
-        fullColorEvents={fullColorEvents}
-        tooltip={translate('CalendarLegendSeriesFinaleTooltip')}
-      />
-    );
-
-    iconsToShow.push(
-      <LegendItem
-        name={translate('SeriesFinale')}
-        icon={icons.FINALE_SERIES}
-        kind={kinds.DANGER}
-        fullColorEvents={fullColorEvents}
-        tooltip={translate('CalendarLegendSeriesFinaleTooltip')}
-      />
-    );
-  }
 
   if (showSpecialIcon) {
     iconsToShow.push(

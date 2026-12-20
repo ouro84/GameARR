@@ -156,8 +156,6 @@ namespace NzbDrone.Core.Parser
                 ParsedEpisodeInfo = parsedEpisodeInfo
             };
 
-            var sceneSource = true;
-
             if (series == null)
             {
                 var seriesMatch = FindSeries(parsedEpisodeInfo, tvdbId, tvRageId, imdbId, tmdbId, searchCriteria);
@@ -174,16 +172,10 @@ namespace NzbDrone.Core.Parser
             {
                 remoteEpisode.Series = series;
 
-                // Non-official order doesn't look up episodes by parsed season and absolute number
-                if (series.SeasonType != SeasonType.Official)
-                {
-                    sceneSource = false;
-                }
-
                 if (parsedEpisodeInfo.SeasonNumbers.Any() &&
                     ValidateParsedEpisodeInfo.ValidateForSeriesType(parsedEpisodeInfo, series))
                 {
-                    remoteEpisode.Episodes = GetEpisodes(parsedEpisodeInfo, series, parsedEpisodeInfo.SeasonNumbers.First(), sceneSource, searchCriteria);
+                    remoteEpisode.Episodes = GetEpisodes(parsedEpisodeInfo, series, parsedEpisodeInfo.SeasonNumbers.First(), sceneSource: true, searchCriteria);
                 }
             }
 

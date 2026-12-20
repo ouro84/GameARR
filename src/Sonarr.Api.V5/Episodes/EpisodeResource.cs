@@ -20,7 +20,6 @@ namespace Sonarr.Api.V5.Episodes
         public DateTime? AirDateUtc { get; set; }
         public DateTime? LastSearchTime { get; set; }
         public int Runtime { get; set; }
-        public string? FinaleType { get; set; }
         public string? Overview { get; set; }
         public EpisodeFileResource? EpisodeFile { get; set; }
         public bool HasFile { get; set; }
@@ -54,7 +53,6 @@ namespace Sonarr.Api.V5.Episodes
                 AirDate = model.AirDate,
                 AirDateUtc = model.ReleaseDate,
                 Runtime = model.Runtime,
-                FinaleType = model.FinaleType,
                 Overview = model.Overview,
                 LastSearchTime = model.LastSearchTime,
 

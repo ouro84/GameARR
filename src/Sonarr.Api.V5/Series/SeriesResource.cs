@@ -23,9 +23,7 @@ public class SeriesResource : RestResource
     public Language? Language { get; set; }
     public Language? OriginalLanguage { get; set; }
     public string? RemotePoster { get; set; }
-    public string? SeasonType { get; set; }
     public List<SeasonResource> Seasons { get; set; } = [];
-    public List<SeasonTypeResource> SeasonTypes { get; set; } = [];
     public List<SeriesTranslationResource> Translations { get; set; } = [];
     public int Year { get; set; }
     public string? Path { get; set; }
@@ -81,9 +79,7 @@ public static class SeriesResourceMapper
             AirTime = model.AirTime,
             Images = model.Images?.Select(i => new MediaCover(i.CoverType, i.RemoteUrl) { Url = i.Url }).ToList(),
             Language = model.Language ?? Language.English,
-            SeasonType = model.SeasonType,
             Seasons = model.Ports.ToResource(includeSeasonImages),
-            SeasonTypes = model.SeasonTypes.ToResource(),
             Translations = model.Translations.ToResource(),
             Year = model.Year,
             OriginalCountry = model.OriginalCountry,
@@ -131,7 +127,6 @@ public static class SeriesResourceMapper
             AirTime = resource.AirTime,
             Images = resource.Images,
             Language = resource.Language,
-            SeasonType = resource.SeasonType,
             Ports = resource.Seasons?.ToModel() ?? [],
             Year = resource.Year,
             OriginalLanguage = resource.OriginalLanguage,

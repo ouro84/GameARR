@@ -46,8 +46,6 @@ namespace NzbDrone.Core.Tv
             }
 
             var orderedContents = OrderContents(game, dupeFreeRemoteContents).ToList();
-            var contentsPerPort = orderedContents.GroupBy(s => s.PlatformId).ToDictionary(g => g.Key, g => g.Count());
-            var latestSeason = ports.MaxBy(s => s.PlatformId);
 
             foreach (var content in orderedContents)
             {
@@ -80,31 +78,13 @@ namespace NzbDrone.Core.Tv
                     contentToUpdate.ContentNumber = content.ContentNumber;
                     contentToUpdate.PlatformId = content.PlatformId;
                     contentToUpdate.AbsoluteEpisodeNumber = content.AbsoluteEpisodeNumber;
-                    contentToUpdate.AiredAfterSeasonNumber = content.AiredAfterSeasonNumber;
-                    contentToUpdate.AiredBeforeSeasonNumber = content.AiredBeforeSeasonNumber;
-                    contentToUpdate.AiredBeforeEpisodeNumber = content.AiredBeforeEpisodeNumber;
                     contentToUpdate.Title = content.Title ?? "TBA";
                     contentToUpdate.Overview = content.Overview;
                     contentToUpdate.AirDate = content.AirDate;
                     contentToUpdate.ReleaseDate = content.ReleaseDate;
                     contentToUpdate.Runtime = content.Runtime;
-                    contentToUpdate.FinaleType = content.FinaleType;
                     contentToUpdate.Ratings = content.Ratings;
                     contentToUpdate.Images = content.Images;
-
-                    // TheTVDB has a severe lack of season/series finales, this helps smooth out that limitation so they can be displayed in the UI
-                    if (game.Status == GameStatusType.Ended &&
-                        contentToUpdate.FinaleType == null &&
-                        contentToUpdate.PlatformId > 0 &&
-                        contentToUpdate.PlatformId == latestSeason.PlatformId &&
-                        contentToUpdate.ContentNumber > 1 &&
-                        contentToUpdate.ContentNumber == contentsPerPort[contentToUpdate.PlatformId] &&
-                        contentToUpdate.ReleaseDate.HasValue &&
-                        contentToUpdate.ReleaseDate.Value.After(DateTime.UtcNow.AddDays(-14)) &&
-                        orderedContents.None(e => e.PlatformId == latestSeason.PlatformId && e.FinaleType != null))
-                    {
-                        contentToUpdate.FinaleType = "series";
-                    }
 
                     successCount++;
                 }

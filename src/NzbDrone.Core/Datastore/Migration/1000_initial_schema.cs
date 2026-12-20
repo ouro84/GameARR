@@ -148,12 +148,8 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("Ratings").AsString().Nullable()
                 .WithColumn("Images").AsString().Nullable()
                 .WithColumn("LastSearchTime").AsDateTimeOffset().Nullable()
-                .WithColumn("AiredAfterSeasonNumber").AsInt32().Nullable()
-                .WithColumn("AiredBeforeSeasonNumber").AsInt32().Nullable()
-                .WithColumn("AiredBeforeEpisodeNumber").AsInt32().Nullable()
                 .WithColumn("TvdbId").AsInt32().Nullable()
-                .WithColumn("Runtime").AsInt32().NotNullable()
-                .WithColumn("FinaleType").AsString().Nullable();
+                .WithColumn("Runtime").AsInt32().NotNullable();
 
             Create.Index("IX_Contents_EpisodeFileId").OnTable("Contents")
                 .OnColumn("EpisodeFileId").Ascending();
@@ -407,8 +403,6 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("Language").AsInt32().Nullable()
                 .WithColumn("OriginalTitle").AsString().Nullable()
                 .WithColumn("CleanOriginalTitle").AsString().Nullable()
-                .WithColumn("SeasonType").AsString().Nullable()
-                .WithColumn("SeasonTypes").AsString().Nullable()
                 .WithColumn("MalIds").AsString().NotNullable()
                 .WithColumn("AniListIds").AsString().NotNullable()
                 .WithColumn("OriginalCountry").AsString().Nullable()

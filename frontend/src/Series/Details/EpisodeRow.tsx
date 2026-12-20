@@ -35,7 +35,6 @@ interface EpisodeRowProps {
   absoluteEpisodeNumber?: number;
   airDateUtc?: string;
   runtime?: number;
-  finaleType?: string;
   title: string;
   isSaving?: boolean;
   // episodeFilePath?: string;
@@ -64,7 +63,6 @@ function EpisodeRow({
   absoluteEpisodeNumber,
   airDateUtc,
   runtime,
-  finaleType,
   title,
   isSaving,
   // episodeFilePath,
@@ -144,7 +142,6 @@ function EpisodeRow({
                 seriesId={seriesId}
                 episodeTitle={title}
                 episodeEntity="episodes"
-                finaleType={finaleType}
               />
             </TableRowCell>
           );
