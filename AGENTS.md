@@ -198,7 +198,9 @@ produisent un autre encodage.
 - `core.autocrlf=true` : les fichiers de l'arbre de travail sont en
   CRLF, sauf les `.sh`. Un remplacement par script qui cherche un
   texte en LF ne trouve rien : normalise avant de chercher, restaure
-  à l'écriture (mesuré le 2026-12-20).
+  à l'écriture (mesuré le 2026-12-20). `sed -i` sous Git Bash réécrit
+  un fichier CRLF en LF : remets les fins de ligne après coup (mesuré
+  le 2026-12-21 sur 11 fichiers de test).
 - `scripts/check-openapi.sh` compare `openapi.json` à `HEAD` : après
   une régénération voulue, il échoue (« out of date ») tant que le
   fichier régénéré n'est pas commité. Après un passage vert,
