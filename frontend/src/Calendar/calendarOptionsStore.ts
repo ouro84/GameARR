@@ -7,7 +7,6 @@ export interface CalendarOptions {
   collapseMultipleEpisodes: boolean;
   showCoverArt: boolean;
   showEpisodeInformation: boolean;
-  showSpecialIcon: boolean;
   showCutoffUnmetIcon: boolean;
   fullColorEvents: boolean;
   selectedFilterKey: SelectedFilterKey;
@@ -20,7 +19,6 @@ const { useOptions, useOption, getOptions, getOption, setOptions, setOption } =
       collapseMultipleEpisodes: false,
       showCoverArt: true,
       showEpisodeInformation: true,
-      showSpecialIcon: false,
       showCutoffUnmetIcon: false,
       fullColorEvents: false,
       selectedFilterKey: 'monitored',

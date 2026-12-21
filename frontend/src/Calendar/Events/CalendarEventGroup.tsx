@@ -174,7 +174,7 @@ function CalendarEventGroup({
             />
           ) : null}
 
-          {firstEpisode.episodeNumber === 1 && seasonNumber > 0 ? (
+          {firstEpisode.episodeNumber === 1 ? (
             <Icon
               titleWrapperClassName={styles.statusIcon}
               name={icons.PREMIERE}

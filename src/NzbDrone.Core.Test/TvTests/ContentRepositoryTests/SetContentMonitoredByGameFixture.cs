@@ -47,16 +47,18 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
         }
 
         [Test]
-        public void should_monitor_all_regular_episodes_and_unmonitor_specials_for_all()
+        public void should_monitor_every_content_of_every_port_for_all()
         {
-            var special = GivenContent(0, 1, false, DateTime.UtcNow.AddDays(-1), monitored: true);
+            var platformZero = GivenContent(0, 1, false, DateTime.UtcNow.AddDays(-1));
             var aired = GivenContent(1, 1, false, DateTime.UtcNow.AddDays(-1));
             var withFile = GivenContent(2, 1, true, DateTime.UtcNow.AddDays(-1));
 
-            Subject.SetMonitored(_game.Id, MonitorTypes.All, 1, 2);
+            var monitoredPorts = Subject.SetMonitored(_game.Id, MonitorTypes.All, 0, 2);
+
+            monitoredPorts.Should().BeEquivalentTo(new[] { 0, 1, 2 });
 
             var monitored = MonitoredByContentId();
-            monitored[special.Id].Should().BeFalse();
+            monitored[platformZero.Id].Should().BeTrue();
             monitored[aired.Id].Should().BeTrue();
             monitored[withFile.Id].Should().BeTrue();
         }
@@ -64,13 +66,13 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
         [Test]
         public void should_unmonitor_everything_for_none()
         {
-            var special = GivenContent(0, 1, false, DateTime.UtcNow.AddDays(-1), monitored: true);
+            var platformZero = GivenContent(0, 1, false, DateTime.UtcNow.AddDays(-1), monitored: true);
             var regular = GivenContent(1, 1, true, DateTime.UtcNow.AddDays(-1), monitored: true);
 
-            Subject.SetMonitored(_game.Id, MonitorTypes.None, 1, 2);
+            Subject.SetMonitored(_game.Id, MonitorTypes.None, 0, 1);
 
             var monitored = MonitoredByContentId();
-            monitored[special.Id].Should().BeFalse();
+            monitored[platformZero.Id].Should().BeFalse();
             monitored[regular.Id].Should().BeFalse();
         }
 
@@ -171,38 +173,6 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
             var monitored = MonitoredByContentId();
             monitored[firstSeason.Id].Should().BeFalse();
             monitored[lastSeason.Id].Should().BeTrue();
-        }
-
-        [Test]
-        public void should_only_change_specials_for_monitor_specials()
-        {
-            var special = GivenContent(0, 1, false, DateTime.UtcNow.AddDays(-1));
-            var regularMonitored = GivenContent(1, 1, false, DateTime.UtcNow.AddDays(-1), monitored: true);
-            var regularUnmonitored = GivenContent(1, 2, false, DateTime.UtcNow.AddDays(-1));
-
-            Subject.SetMonitored(_game.Id, MonitorTypes.MonitorSpecials, 1, 1);
-
-            var monitored = MonitoredByContentId();
-            monitored[special.Id].Should().BeTrue();
-
-            monitored[regularMonitored.Id].Should().BeTrue();
-            monitored[regularUnmonitored.Id].Should().BeFalse();
-        }
-
-        [Test]
-        public void should_only_change_specials_for_unmonitor_specials()
-        {
-            var special = GivenContent(0, 1, false, DateTime.UtcNow.AddDays(-1), monitored: true);
-            var regularMonitored = GivenContent(1, 1, false, DateTime.UtcNow.AddDays(-1), monitored: true);
-            var regularUnmonitored = GivenContent(1, 2, false, DateTime.UtcNow.AddDays(-1));
-
-            Subject.SetMonitored(_game.Id, MonitorTypes.UnmonitorSpecials, 1, 1);
-
-            var monitored = MonitoredByContentId();
-            monitored[special.Id].Should().BeFalse();
-
-            monitored[regularMonitored.Id].Should().BeTrue();
-            monitored[regularUnmonitored.Id].Should().BeFalse();
         }
 
         [Test]

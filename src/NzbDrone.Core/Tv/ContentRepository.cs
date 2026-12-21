@@ -18,9 +18,9 @@ namespace NzbDrone.Core.Tv
         List<Content> GetContentsByGameIds(List<int> gameIds);
         List<Content> GetContentByFileId(int fileId);
         List<Content> ContentsWithFiles(int gameId);
-        PagingSpec<Content> ContentsWithoutFiles(PagingSpec<Content> pagingSpec, bool includeSpecials, HashSet<int> gameTags = null);
-        PagingSpec<Content> ContentsWhereCutoffUnmet(PagingSpec<Content> pagingSpec, List<QualitiesBelowCutoff> qualitiesBelowCutoff, bool includeSpecials, HashSet<int> gameTags = null, List<int> quality = null);
-        List<Content> ContentsBetweenDates(DateTime startDate, DateTime endDate, bool includeUnmonitored, bool includeSpecials);
+        PagingSpec<Content> ContentsWithoutFiles(PagingSpec<Content> pagingSpec, HashSet<int> gameTags = null);
+        PagingSpec<Content> ContentsWhereCutoffUnmet(PagingSpec<Content> pagingSpec, List<QualitiesBelowCutoff> qualitiesBelowCutoff, HashSet<int> gameTags = null, List<int> quality = null);
+        List<Content> ContentsBetweenDates(DateTime startDate, DateTime endDate, bool includeUnmonitored);
         void SetMonitoredFlat(Content content, bool monitored);
         void SetMonitoredByPort(int gameId, int platformId, bool monitored);
         void SetMonitored(IEnumerable<int> ids, bool monitored);
@@ -84,45 +84,33 @@ namespace NzbDrone.Core.Tv
                 }).ToList();
         }
 
-        public PagingSpec<Content> ContentsWithoutFiles(PagingSpec<Content> pagingSpec, bool includeSpecials, HashSet<int> gameTags = null)
+        public PagingSpec<Content> ContentsWithoutFiles(PagingSpec<Content> pagingSpec, HashSet<int> gameTags = null)
         {
             var currentTime = DateTime.UtcNow;
-            var startingPlatformId = 1;
 
-            if (includeSpecials)
-            {
-                startingPlatformId = 0;
-            }
-
-            pagingSpec.Records = GetPagedRecords(ContentsWithoutFilesBuilder(currentTime, startingPlatformId, gameTags), pagingSpec, PagedQuery);
-            pagingSpec.TotalRecords = GetPagedRecordCount(ContentsWithoutFilesBuilder(currentTime, startingPlatformId, gameTags).SelectCountDistinct<Content>(x => x.Id), pagingSpec);
+            pagingSpec.Records = GetPagedRecords(ContentsWithoutFilesBuilder(currentTime, gameTags), pagingSpec, PagedQuery);
+            pagingSpec.TotalRecords = GetPagedRecordCount(ContentsWithoutFilesBuilder(currentTime, gameTags).SelectCountDistinct<Content>(x => x.Id), pagingSpec);
 
             return pagingSpec;
         }
 
-        public PagingSpec<Content> ContentsWhereCutoffUnmet(PagingSpec<Content> pagingSpec, List<QualitiesBelowCutoff> qualitiesBelowCutoff, bool includeSpecials, HashSet<int> gameTags = null, List<int> quality = null)
+        public PagingSpec<Content> ContentsWhereCutoffUnmet(PagingSpec<Content> pagingSpec, List<QualitiesBelowCutoff> qualitiesBelowCutoff, HashSet<int> gameTags = null, List<int> quality = null)
         {
-            var startingPlatformId = includeSpecials ? 0 : 1;
             var sortingByQuality = string.Equals(pagingSpec.SortKey, "quality", StringComparison.OrdinalIgnoreCase);
             var customSortExpression = sortingByQuality ? "MAX(COALESCE(\"r\".\"Score\", -1))" : null;
 
-            pagingSpec.Records = GetPagedRecords(ContentsWhereCutoffUnmetBuilder(qualitiesBelowCutoff, startingPlatformId, gameTags, quality, sortingByQuality), pagingSpec, PagedQuery, customSortExpression);
+            pagingSpec.Records = GetPagedRecords(ContentsWhereCutoffUnmetBuilder(qualitiesBelowCutoff, gameTags, quality, sortingByQuality), pagingSpec, PagedQuery, customSortExpression);
 
             var countTemplate = $"SELECT COUNT(*) FROM (SELECT /**select**/ FROM \"{TableMapping.Mapper.TableNameMapping(typeof(Content))}\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/) AS \"Inner\"";
-            pagingSpec.TotalRecords = GetPagedRecordCount(ContentsWhereCutoffUnmetBuilder(qualitiesBelowCutoff, startingPlatformId, gameTags, quality, sortingByQuality).Select(typeof(Content)), pagingSpec, countTemplate);
+            pagingSpec.TotalRecords = GetPagedRecordCount(ContentsWhereCutoffUnmetBuilder(qualitiesBelowCutoff, gameTags, quality, sortingByQuality).Select(typeof(Content)), pagingSpec, countTemplate);
 
             return pagingSpec;
         }
 
-        public List<Content> ContentsBetweenDates(DateTime startDate, DateTime endDate, bool includeUnmonitored, bool includeSpecials)
+        public List<Content> ContentsBetweenDates(DateTime startDate, DateTime endDate, bool includeUnmonitored)
         {
             var builder = Builder().Where<Content>(rg => rg.ReleaseDate >= startDate && rg.ReleaseDate <= endDate)
                 .Join<Content, Game>((l, r) => l.GameId == r.Id);
-
-            if (!includeSpecials)
-            {
-                builder = builder.Where<Content>(e => e.PlatformId != 0);
-            }
 
             if (!includeUnmonitored)
             {
@@ -163,13 +151,6 @@ namespace NzbDrone.Core.Tv
 
             using var conn = _database.OpenConnection();
 
-            if (monitor is MonitorTypes.MonitorSpecials or MonitorTypes.UnmonitorSpecials)
-            {
-                SetMonitoredWhere(conn, null, "\"GameId\" = @gameId AND \"PlatformId\" = 0", monitor == MonitorTypes.MonitorSpecials, parameters);
-
-                return GetPlatformIdsWithMonitoredContents(conn, gameId);
-            }
-
             if (monitor == MonitorTypes.None)
             {
                 SetMonitoredWhere(conn, null, "\"GameId\" = @gameId", false, parameters);
@@ -177,45 +158,48 @@ namespace NzbDrone.Core.Tv
                 return new List<int>();
             }
 
-            string predicate;
-
             if (monitor == MonitorTypes.All)
             {
-                predicate = "\"PlatformId\" > 0";
+                SetMonitoredWhere(conn, null, "\"GameId\" = @gameId", true, parameters);
+
+                return GetPlatformIdsWithMonitoredContents(conn, gameId);
             }
-            else if (monitor == MonitorTypes.Future)
+
+            string predicate;
+
+            if (monitor == MonitorTypes.Future)
             {
-                predicate = "\"PlatformId\" > 0 AND (\"ReleaseDate\" IS NULL OR \"ReleaseDate\" >= @now)";
+                predicate = "\"ReleaseDate\" IS NULL OR \"ReleaseDate\" >= @now";
                 parameters.Add("now", DateTime.UtcNow);
             }
             else if (monitor == MonitorTypes.Missing)
             {
-                predicate = "\"PlatformId\" > 0 AND \"EpisodeFileId\" = 0";
+                predicate = "\"EpisodeFileId\" = 0";
             }
             else if (monitor == MonitorTypes.Existing)
             {
-                predicate = "\"PlatformId\" > 0 AND \"EpisodeFileId\" <> 0";
+                predicate = "\"EpisodeFileId\" <> 0";
             }
             else if (monitor == MonitorTypes.Pilot)
             {
-                predicate = "\"PlatformId\" > 0 AND \"PlatformId\" = @firstSeason AND \"ContentNumber\" = 1";
+                predicate = "\"PlatformId\" = @firstSeason AND \"ContentNumber\" = 1";
                 parameters.Add("firstSeason", firstSeason);
             }
             else if (monitor == MonitorTypes.FirstSeason)
             {
-                predicate = "\"PlatformId\" > 0 AND \"PlatformId\" = @firstSeason";
+                predicate = "\"PlatformId\" = @firstSeason";
                 parameters.Add("firstSeason", firstSeason);
             }
 #pragma warning disable CS0612
             else if (monitor is MonitorTypes.LastSeason or MonitorTypes.LatestSeason)
 #pragma warning restore CS0612
             {
-                predicate = "\"PlatformId\" > 0 AND \"PlatformId\" = @lastSeason";
+                predicate = "\"PlatformId\" = @lastSeason";
                 parameters.Add("lastSeason", lastSeason);
             }
             else if (monitor == MonitorTypes.Recent)
             {
-                predicate = "\"PlatformId\" > 0 AND (\"ReleaseDate\" IS NULL OR \"ReleaseDate\" >= @cutoff)";
+                predicate = "\"ReleaseDate\" IS NULL OR \"ReleaseDate\" >= @cutoff";
                 parameters.Add("cutoff", DateTime.UtcNow.AddDays(-90));
             }
             else
@@ -252,12 +236,11 @@ namespace NzbDrone.Core.Tv
             ModelUpdated(content, true);
         }
 
-        private SqlBuilder ContentsWithoutFilesBuilder(DateTime currentTime, int startingPlatformId, HashSet<int> gameTags)
+        private SqlBuilder ContentsWithoutFilesBuilder(DateTime currentTime, HashSet<int> gameTags)
         {
             var builder = Builder()
                 .Join<Content, Game>((l, r) => l.GameId == r.Id)
                 .Where<Content>(f => f.EpisodeFileId == 0)
-                .Where<Content>(f => f.PlatformId >= startingPlatformId)
                 .Where(BuildAirDateUtcCutoffWhereClause(currentTime));
 
             if (gameTags is { Count: > 0 })
@@ -280,13 +263,12 @@ namespace NzbDrone.Core.Tv
                                  currentTime.ToString("yyyy-MM-dd HH:mm:ss"));
         }
 
-        private SqlBuilder ContentsWhereCutoffUnmetBuilder(List<QualitiesBelowCutoff> qualitiesBelowCutoff, int startingPlatformId, HashSet<int> gameTags, List<int> qualities, bool joinQualityRanks)
+        private SqlBuilder ContentsWhereCutoffUnmetBuilder(List<QualitiesBelowCutoff> qualitiesBelowCutoff, HashSet<int> gameTags, List<int> qualities, bool joinQualityRanks)
         {
             var builder = Builder()
                 .Join<Content, Game>((e, s) => e.GameId == s.Id)
                 .LeftJoin<Content, EpisodeFile>((e, ef) => e.EpisodeFileId == ef.Id)
                 .Where<Content>(e => e.EpisodeFileId != 0)
-                .Where<Content>(e => e.PlatformId >= startingPlatformId)
                 .Where(
                     string.Format("({0})",
                         BuildQualityCutoffWhereClause(qualitiesBelowCutoff)));

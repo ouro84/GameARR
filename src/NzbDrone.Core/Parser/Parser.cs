@@ -86,10 +86,6 @@ namespace NzbDrone.Core.Parser
                 new Regex(@"^(?<title>.+?)(?:(?:[-_\W](?<![()\[!]))+(?<season>(?<!\d+)(?:\d{1,2}|\d{4})(?!\d+))(?:x{1,2}(?<episode>\d{1,3}(?!\d+)))+){2,}",
                     RegexOptions.IgnoreCase | RegexOptions.Compiled),
 
-                // Single episodes with a title (S01E05, 1x05, etc) followed by ".5 [SP]"
-                new Regex(@"^(?<title>.+?)(?:(?:[-_\W](?<![()\[!]))+S?(?<season>(?<!\d+)(?:\d{1,2})(?!\d+))(?:[ex]|\W[ex]|_){1,2}(?<episode>\d{2,3}(?!\d+|(?:[ex]|\W[ex]|_|-){1,2}\d+))(?<special>\.5[ .]\[SP\]))",
-                    RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
                 // Single episodes with a title (S01E05, 1x05, etc) and trailing info in slashes
                 new Regex(@"^(?<title>.+?)(?:(?:[-_\W](?<![()\[!]))+S?(?<season>(?<!\d+)(?:\d{1,2})(?!\d+))(?:[ex]|\W[ex]|_){1,2}(?<episode>\d{2,3}(?!\d+|(?:[ex]|\W[ex]|_|-){1,2}\d+))).+?(?:\[.+?\])(?!\\)",
                     RegexOptions.IgnoreCase | RegexOptions.Compiled),
@@ -292,22 +288,9 @@ namespace NzbDrone.Core.Parser
                 new Regex(@"^(?:S?(?<season>(?<!\d+)(?:\d{1,2}|\d{4})(?!\d+))(?:(?:[-_ ]?[ex])(?<episode>\d{1}(?!\d+))))",
                     RegexOptions.IgnoreCase | RegexOptions.Compiled),
 
-                // Anime OVA special
-                new Regex(@"^\[(?<subgroup>.+?)\][-_. ]?(?<title>.+?)(?:[-_. ]+(?<special>special|ova|ovd|ncop|nced)).*?(?<hash>[(\[][0-9A-F]{8}[)\]])?(?:$|\.mkv)",
-                    RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
                 // Episodes with a title, 3 digit season number, Single episodes (S001E05, 1x05, etc) & Multi-episode (S001E05E06, S001E05-06, S001E05 E06, etc)
                 new Regex(@"^(?<title>.+?)(?:(?:[-_\W](?<![()\[!]))+S?(?<season>(?<!\d+)(?:\d{3})(?!\d+))(?:[ex]|\W[ex]){1,2}(?<episode>\d{2,3}(?!\d+))(?:(?:\-|[ex]|\W[ex]|_){1,2}(?<episode>\d{2,3}(?!\d+)))*)(?:[-_. ]|$)",
                     RegexOptions.IgnoreCase | RegexOptions.Compiled),
-            };
-
-        private static readonly Regex[] SpecialEpisodeTitleRegex = new Regex[]
-            {
-                new Regex(@"\.S\d+E00\.(?<episodetitle>.+?)(?:\.(?:720p|1080p|2160p|HDTV|WEB|WEBRip|WEB-DL)\.|$)",
-                          RegexOptions.IgnoreCase | RegexOptions.Compiled),
-
-                new Regex(@"\.S\d+\.Special\.(?<episodetitle>.+?)(?:\.(?:720p|1080p|2160p|HDTV|WEB|WEBRip|WEB-DL)\.|$)",
-                          RegexOptions.IgnoreCase | RegexOptions.Compiled)
             };
 
         private static readonly Regex[] RejectHashedReleasesRegexes = new Regex[]
@@ -356,7 +339,7 @@ namespace NzbDrone.Core.Parser
 
         private static readonly Regex[] SeasonFolderRegexes = new Regex[]
             {
-                new Regex(@"^(Season[ ._-]*\d+|Specials)$", RegexOptions.Compiled)
+                new Regex(@"^Season[ ._-]*\d+$", RegexOptions.Compiled)
             };
 
         // Regex to detect whether the title was reversed.
@@ -386,7 +369,6 @@ namespace NzbDrone.Core.Parser
         private static readonly Regex PartRegex = new Regex(@"\(\d+\)$", RegexOptions.Compiled);
         private static readonly Regex PunctuationRegex = new Regex(@"[^\w\s]", RegexOptions.Compiled);
         private static readonly Regex ArticleWordRegex = new Regex(@"^(a|an|the)\s", RegexOptions.IgnoreCase | RegexOptions.Compiled);
-        private static readonly Regex SpecialEpisodeWordRegex = new Regex(@"\b(part|special|edition|christmas)\b\s?", RegexOptions.IgnoreCase | RegexOptions.Compiled);
         private static readonly Regex DuplicateSpacesRegex = new Regex(@"\s{2,}", RegexOptions.Compiled);
         private static readonly Regex SeasonFolderRegex = new Regex(@"^(?:S|Season|Saison|Series|Stagione|Sezon)[-_. ]*(?<season>(?<!\d+)\d{1,4}(?!\d+))(?:[_. ]+(?!\d+)|$)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
         private static readonly Regex SimpleEpisodeNumberRegex = new Regex(@"^[ex]?(?<episode>(?<!\d+)\d{1,3}(?!\d+))(?:[ex-](?<episode>(?<!\d+)\d{1,3}(?!\d+)))?(?:[_. ](?!\d+)(?<remaining>.+)|$)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
@@ -565,12 +547,6 @@ namespace NzbDrone.Core.Parser
 
                         if (result != null)
                         {
-                            if (result.FullSeason && result.ReleaseTokens.ContainsIgnoreCase("Special"))
-                            {
-                                result.FullSeason = false;
-                                result.Special = true;
-                            }
-
                             result.Languages = LanguageParser.ParseLanguages(result.ReleaseTokens);
                             Logger.Debug("Languages parsed: {0}", string.Join(", ", result.Languages));
 
@@ -645,18 +621,6 @@ namespace NzbDrone.Core.Parser
 
         public static string NormalizeEpisodeTitle(string title)
         {
-            var match = SpecialEpisodeTitleRegex
-                        .Select(v => v.Match(title))
-                        .FirstOrDefault(v => v.Success);
-
-            if (match != null)
-            {
-                title = match.Groups["episodetitle"].Value;
-            }
-
-            // Disabled, Until we run into specific testcases for the removal of these words.
-            // title = SpecialEpisodeWordRegex.Replace(title, string.Empty);
-
             title = PartRegex.Replace(title, "");
             title = PunctuationRegex.Replace(title, " ");
             title = DuplicateSpacesRegex.Replace(title, " ");
@@ -766,11 +730,6 @@ namespace NzbDrone.Core.Parser
 
                     lastSeasonEpisodeStringIndex = Math.Max(lastSeasonEpisodeStringIndex, episodeCaptures.Last().EndIndex());
 
-                    if (matchGroup.Groups["special"].Success)
-                    {
-                        result.Special = true;
-                    }
-
                     if (matchGroup.Groups["splitepisode"].Success)
                     {
                         result.IsSplitEpisode = true;
@@ -794,10 +753,6 @@ namespace NzbDrone.Core.Parser
                     {
                         result.SeasonPart = Convert.ToInt32(seasonPart);
                         result.IsPartialSeason = true;
-                    }
-                    else if (matchCollection[0].Groups["special"].Success)
-                    {
-                        result.Special = true;
                     }
                     else
                     {

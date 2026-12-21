@@ -33,7 +33,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
         [Test]
         public void should_get_contents()
         {
-            var contents = Subject.ContentsBetweenDates(DateTime.Today.AddDays(-1), DateTime.Today.AddDays(3), false, true);
+            var contents = Subject.ContentsBetweenDates(DateTime.Today.AddDays(-1), DateTime.Today.AddDays(3), false);
             contents.Should().HaveCount(1);
         }
     }

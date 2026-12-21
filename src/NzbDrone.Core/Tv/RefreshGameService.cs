@@ -150,13 +150,6 @@ namespace NzbDrone.Core.Tv
 
                 if (existingPort == null)
                 {
-                    if (port.PlatformId == 0)
-                    {
-                        _logger.Debug("Ignoring season 0 for series [{0}] {1} by default", game.TvdbId, game.Title);
-                        port.Monitored = false;
-                        continue;
-                    }
-
                     var monitorNewPorts = game.MonitorNewItems == NewItemMonitorTypes.All;
 
                     _logger.Debug("New port ({0}) for game: [{1}] {2}, setting monitored to {3}", port.PlatformId, game.TvdbId, game.Title, monitorNewPorts.ToString().ToLowerInvariant());

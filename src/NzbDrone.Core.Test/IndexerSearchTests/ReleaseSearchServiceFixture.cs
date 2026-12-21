@@ -100,10 +100,6 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                 .Callback<SeasonSearchCriteria>(s => result.Add(s))
                 .ReturnsAsync(new List<Parser.Model.ReleaseInfo>());
 
-            _mockIndexer.Setup(v => v.Fetch(It.IsAny<SpecialEpisodeSearchCriteria>()))
-                .Callback<SpecialEpisodeSearchCriteria>(s => result.Add(s))
-                .ReturnsAsync(new List<Parser.Model.ReleaseInfo>());
-
             return result;
         }
 
@@ -275,6 +271,23 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
             episodeCriteria.Count.Should().Be(1);
             episodeCriteria[0].SeasonNumber.Should().Be(5);
             episodeCriteria[0].EpisodeNumber.Should().Be(1);
+        }
+
+        [Test]
+        public async Task seasonsearch_should_search_platform_zero_like_any_other_port()
+        {
+            WithEpisode(0, 1);
+            WithEpisode(0, 2);
+
+            var allCriteria = WatchForSearchCriteria();
+
+            await Subject.SeasonSearch(_series.Id, 0, false, false, true, false);
+
+            var criteria = allCriteria.OfType<SeasonSearchCriteria>().ToList();
+
+            allCriteria.Should().HaveCount(1);
+            criteria.Count.Should().Be(1);
+            criteria[0].SeasonNumber.Should().Be(0);
         }
 
         [Test]

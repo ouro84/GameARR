@@ -260,8 +260,7 @@ namespace NzbDrone.Core.Organizer
             AddSeasonNumberToken(tokenHandlers, seasonNumber);
             AddSeasonTitleToken(tokenHandlers, title);
 
-            var format = seasonNumber == 0 ? namingConfig.SpecialsFolderFormat : namingConfig.SeasonFolderFormat;
-            var folderName = ReplaceTokens(format, tokenHandlers, namingConfig);
+            var folderName = ReplaceTokens(namingConfig.SeasonFolderFormat, tokenHandlers, namingConfig);
 
             folderName = CleanFolderName(folderName).Trim(' ', '.', '-', '_');
             folderName = ReplaceReservedDeviceNames(folderName);

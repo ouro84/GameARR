@@ -96,22 +96,6 @@ namespace NzbDrone.Core.Test.TvTests
         }
 
         [Test]
-        public void should_not_monitor_new_special_season_automatically()
-        {
-            var game = _game.JsonClone();
-            game.Ports.Add(Builder<Port>.CreateNew()
-                                         .With(s => s.PlatformId = 0)
-                                         .Build());
-
-            GivenNewGameInfo(game);
-
-            Subject.Execute(new RefreshGameCommand(new List<int> { _game.Id }));
-
-            Mocker.GetMock<IGameService>()
-                .Verify(v => v.UpdateGame(It.Is<Game>(s => s.Ports.Count == 2 && s.Ports.Single(port => port.PlatformId == 0).Monitored == false), It.IsAny<bool>(), It.IsAny<bool>()));
-        }
-
-        [Test]
         public void should_update_tvrage_id_if_changed()
         {
             var newGameInfo = _game.JsonClone();

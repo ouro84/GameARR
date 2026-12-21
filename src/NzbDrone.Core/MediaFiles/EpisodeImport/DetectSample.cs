@@ -9,7 +9,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
 {
     public interface IDetectSample
     {
-        DetectSampleResult IsSample(Game series, string path, bool isSpecial);
+        DetectSampleResult IsSample(Game series, string path);
         DetectSampleResult IsSample(LocalEpisode localEpisode);
     }
 
@@ -24,9 +24,9 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
             _logger = logger;
         }
 
-        public DetectSampleResult IsSample(Game series, string path, bool isSpecial)
+        public DetectSampleResult IsSample(Game series, string path)
         {
-            var extensionResult = IsSample(path, isSpecial);
+            var extensionResult = IsSample(path);
 
             if (extensionResult != DetectSampleResult.Indeterminate)
             {
@@ -46,7 +46,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
 
         public DetectSampleResult IsSample(LocalEpisode localEpisode)
         {
-            var extensionResult = IsSample(localEpisode.Path, localEpisode.IsSpecial);
+            var extensionResult = IsSample(localEpisode.Path);
 
             if (extensionResult != DetectSampleResult.Indeterminate)
             {
@@ -75,14 +75,8 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
             return IsSample(localEpisode.Path, localEpisode.MediaInfo.RunTime, runtime);
         }
 
-        private DetectSampleResult IsSample(string path, bool isSpecial)
+        private DetectSampleResult IsSample(string path)
         {
-            if (isSpecial)
-            {
-                _logger.Debug("Special, skipping sample check");
-                return DetectSampleResult.NotSample;
-            }
-
             var extension = Path.GetExtension(path);
 
             if (extension != null && extension.Equals(".flv", StringComparison.InvariantCultureIgnoreCase))

@@ -63,8 +63,6 @@ export interface ParsedInfo {
   seasonNumbers: number[];
   seriesTitle: string;
   episodeNumbers: number[];
-  isPossibleSpecialEpisode: boolean;
-  special: boolean;
 }
 
 export interface ReleaseInfo {

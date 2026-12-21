@@ -26,12 +26,6 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
 
             var quality = subject.ParsedEpisodeInfo.Quality.Quality;
 
-            if (subject.ParsedEpisodeInfo.Special)
-            {
-                _logger.Debug("Special release found, skipping size check.");
-                return DownloadSpecDecision.Accept();
-            }
-
             if (subject.Release.Size == 0)
             {
                 _logger.Debug("Release has unknown size, skipping size check");
@@ -43,7 +37,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
 
             if (seriesRuntime == 0)
             {
-                var firstSeasonNumber = subject.Series.Ports.Where(s => s.PlatformId > 0).Min(s => s.PlatformId);
+                var firstSeasonNumber = subject.Series.Ports.Min(s => s.PlatformId);
                 var pilotEpisode = _episodeService.GetContentsByPort(subject.Series.Id, firstSeasonNumber).First();
 
                 if (subject.Episodes.First().PlatformId == pilotEpisode.PlatformId)

@@ -188,36 +188,11 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         }
 
         [Test]
-        public void should_use_season_zero_when_looking_up_is_partial_special_episode_found_by_title()
+        public void should_look_up_content_zero_by_its_number()
         {
             _parsedEpisodeInfo.SeasonNumbers = [1];
             _parsedEpisodeInfo.EpisodeNumbers = new int[] { 0 };
-            _parsedEpisodeInfo.ReleaseTitle = "Series.Title.S01E00.My.Special.Episode.1080p.AMZN.WEB-DL.DDP5.1.H264-TEPES";
-
-            Mocker.GetMock<IContentService>()
-                  .Setup(s => s.FindContentByTitle(_series.TvdbId, 0, _parsedEpisodeInfo.ReleaseTitle))
-                  .Returns(
-                      Builder<Content>.CreateNew()
-                                      .With(e => e.PlatformId = 0)
-                                      .With(e => e.ContentNumber = 1)
-                                      .Build());
-
-            Subject.Map(_parsedEpisodeInfo, _series.TvdbId, _series.TvRageId, _series.ImdbId, _series.TmdbId);
-
-            Mocker.GetMock<IContentService>()
-                  .Verify(v => v.FindContent(_series.TvdbId, 0, 1), Times.Once());
-        }
-
-        [Test]
-        public void should_use_original_parse_result_when_special_episode_lookup_by_title_fails()
-        {
-            _parsedEpisodeInfo.SeasonNumbers = [1];
-            _parsedEpisodeInfo.EpisodeNumbers = new int[] { 0 };
-            _parsedEpisodeInfo.ReleaseTitle = "Series.Title.S01E00.My.Special.Episode.1080p.AMZN.WEB-DL.DDP5.1.H264-TEPES";
-
-            Mocker.GetMock<IContentService>()
-                  .Setup(s => s.FindContentByTitle(_series.TvdbId, 0, _parsedEpisodeInfo.ReleaseTitle))
-                  .Returns((Content)null);
+            _parsedEpisodeInfo.ReleaseTitle = "Series.Title.S01E00.Episode.Title.1080p.AMZN.WEB-DL.DDP5.1.H264-TEPES";
 
             Subject.Map(_parsedEpisodeInfo, _series.TvdbId, _series.TvRageId, _series.ImdbId, _series.TmdbId);
 

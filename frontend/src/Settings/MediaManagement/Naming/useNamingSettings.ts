@@ -17,7 +17,6 @@ export interface NamingSettingsModel {
   standardEpisodeFormat: string;
   seriesFolderFormat: string;
   seasonFolderFormat: string;
-  specialsFolderFormat: string;
 }
 
 export interface NamingExamples {
@@ -25,7 +24,6 @@ export interface NamingExamples {
   multiEpisodeExample: string;
   seriesFolderExample: string;
   seasonFolderExample: string;
-  specialsFolderExample: string;
 }
 
 export const useNamingSettings = () => {

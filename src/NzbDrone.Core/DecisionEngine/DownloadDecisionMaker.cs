@@ -75,16 +75,6 @@ namespace NzbDrone.Core.DecisionEngine
                 {
                     parsedEpisodeInfo = Parser.Parser.ParseTitle(report.Title);
 
-                    if (parsedEpisodeInfo == null || parsedEpisodeInfo.IsPossibleSpecialEpisode)
-                    {
-                        var specialEpisodeInfo = _parsingService.ParseSpecialEpisodeTitle(parsedEpisodeInfo, report.Title, report.TvdbId, report.TvRageId, report.ImdbId, report.TmdbId, searchCriteria);
-
-                        if (specialEpisodeInfo != null)
-                        {
-                            parsedEpisodeInfo = specialEpisodeInfo;
-                        }
-                    }
-
                     if (parsedEpisodeInfo != null && !parsedEpisodeInfo.SeriesTitle.IsNullOrWhiteSpace())
                     {
                         var remoteEpisode = _parsingService.Map(parsedEpisodeInfo, report.TvdbId, report.TvRageId, report.ImdbId, report.TmdbId, searchCriteria);

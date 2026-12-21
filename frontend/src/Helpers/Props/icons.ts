@@ -101,11 +101,7 @@ import {
   Wrench,
   X,
 } from 'lucide-react';
-import {
-  CalendarCutoffNotMet,
-  CalendarPremiere,
-  CalendarSpecial,
-} from './customIcons';
+import { CalendarCutoffNotMet, CalendarPremiere } from './customIcons';
 
 export const ACTIONS = EllipsisVertical;
 export const ACTIVITY = Clock;
@@ -210,7 +206,6 @@ export const SHUTDOWN = Power;
 export const SORT = ArrowUpDown;
 export const SORT_ASCENDING = ArrowUp;
 export const SORT_DESCENDING = ArrowDown;
-export const SPECIAL = CalendarSpecial;
 export const SPINNER = Loader;
 export const SQUARE = Square;
 export const SQUARE_MINUS = SquareMinus;

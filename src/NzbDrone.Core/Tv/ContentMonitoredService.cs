@@ -46,7 +46,7 @@ namespace NzbDrone.Core.Tv
                 return;
             }
 
-            var firstSeason = game.Ports.Select(s => s.PlatformId).Where(s => s > 0).MinOrDefault();
+            var firstSeason = game.Ports.Select(s => s.PlatformId).MinOrDefault();
             var lastSeason = game.Ports.Select(s => s.PlatformId).MaxOrDefault();
 
             _logger.Debug("[{0}] Setting content monitored status to {1}", game.Title, monitoringOptions.Monitor);
@@ -58,12 +58,10 @@ namespace NzbDrone.Core.Tv
                 var platformId = port.PlatformId;
 
                 // Monitor the last season when:
-                // - Not specials
                 // - The latest season
                 // - Set to monitor all contents
                 // - Set to monitor future episodes and series is continuing or not yet aired
-                if (platformId > 0 &&
-                    platformId == lastSeason &&
+                if (platformId == lastSeason &&
                     (monitoringOptions.Monitor == MonitorTypes.All ||
                      (monitoringOptions.Monitor == MonitorTypes.Future && game.Status is GameStatusType.Continuing or GameStatusType.Upcoming)))
                 {

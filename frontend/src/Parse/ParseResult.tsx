@@ -31,7 +31,6 @@ function ParseResult(props: ParseResultProps) {
     releaseHash,
     seasonNumbers = [],
     episodeNumbers,
-    special,
     fullSeason,
     isMultiSeason,
     isPartialSeason,
@@ -94,11 +93,6 @@ function ParseResult(props: ParseResultProps) {
           </div>
 
           <div className={styles.column}>
-            <ParseResultItem
-              title={translate('Special')}
-              data={special ? translate('True') : translate('False')}
-            />
-
             <ParseResultItem
               title={translate('FullSeason')}
               data={fullSeason ? translate('True') : translate('False')}

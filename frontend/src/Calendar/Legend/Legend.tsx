@@ -6,22 +6,9 @@ import LegendItem from './LegendItem';
 import styles from './Legend.module.css';
 
 function Legend() {
-  const { showSpecialIcon, showCutoffUnmetIcon, fullColorEvents } =
-    useCalendarOptions();
+  const { showCutoffUnmetIcon, fullColorEvents } = useCalendarOptions();
 
   const iconsToShow = [];
-
-  if (showSpecialIcon) {
-    iconsToShow.push(
-      <LegendItem
-        name={translate('Special')}
-        icon={icons.SPECIAL}
-        kind={kinds.PINK}
-        fullColorEvents={fullColorEvents}
-        tooltip={translate('SpecialEpisode')}
-      />
-    );
-  }
 
   if (showCutoffUnmetIcon) {
     iconsToShow.push(

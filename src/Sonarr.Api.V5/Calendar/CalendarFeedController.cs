@@ -27,7 +27,7 @@ public class CalendarFeedController : Controller
     }
 
     [HttpGet("Sonarr.ics")]
-    public Results<ContentHttpResult, NoContent> GetCalendarFeed(int pastDays = 7, int futureDays = 28, string tags = "", bool unmonitored = false, bool premieresOnly = false, bool asAllDay = false, bool includeSpecials = true)
+    public Results<ContentHttpResult, NoContent> GetCalendarFeed(int pastDays = 7, int futureDays = 28, string tags = "", bool unmonitored = false, bool premieresOnly = false, bool asAllDay = false)
     {
         var start = DateTime.Today.AddDays(-pastDays);
         var end = DateTime.Today.AddDays(futureDays);
@@ -38,7 +38,7 @@ public class CalendarFeedController : Controller
             parsedTags.AddRange(tags.Split(',').Select(_tagService.GetTag).Select(t => t.Id));
         }
 
-        var episodes = _episodeService.ContentsBetweenDates(start, end, unmonitored, includeSpecials);
+        var episodes = _episodeService.ContentsBetweenDates(start, end, unmonitored);
         var seriesById = _seriesService.FindGames(episodes.Select(e => e.GameId).Distinct()).ToDictionary(s => s.Id);
         var calendar = new Ical.Net.Calendar
         {
@@ -56,7 +56,7 @@ public class CalendarFeedController : Controller
                 continue;
             }
 
-            if (premieresOnly && (episode.PlatformId == 0 || episode.ContentNumber != 1))
+            if (premieresOnly && episode.ContentNumber != 1)
             {
                 continue;
             }

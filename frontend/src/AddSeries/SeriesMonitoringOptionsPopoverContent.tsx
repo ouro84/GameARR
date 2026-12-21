@@ -47,16 +47,6 @@ function SeriesMonitoringOptionsPopoverContent() {
       />
 
       <DescriptionListItem
-        title={translate('MonitorSpecialEpisodes')}
-        data={translate('MonitorSpecialEpisodesDescription')}
-      />
-
-      <DescriptionListItem
-        title={translate('UnmonitorSpecialEpisodes')}
-        data={translate('UnmonitorSpecialsEpisodesDescription')}
-      />
-
-      <DescriptionListItem
         title={translate('MonitorNoEpisodes')}
         data={translate('MonitorNoEpisodesDescription')}
       />

@@ -38,18 +38,10 @@ namespace NzbDrone.Core.Indexers.Fanzub
         {
             var pageableRequests = new IndexerPageableRequestChain();
 
-            if (searchCriteria.SeasonNumber > 0)
-            {
-                var searchTitles = searchCriteria.CleanSceneTitles.SelectMany(v => GetSeasonSearchStrings(v, searchCriteria.SeasonNumber)).ToList();
-                pageableRequests.Add(GetPagedRequests(string.Join("|", searchTitles)));
-            }
+            var searchTitles = searchCriteria.CleanSceneTitles.SelectMany(v => GetSeasonSearchStrings(v, searchCriteria.SeasonNumber)).ToList();
+            pageableRequests.Add(GetPagedRequests(string.Join("|", searchTitles)));
 
             return pageableRequests;
-        }
-
-        public virtual IndexerPageableRequestChain GetSearchRequests(SpecialEpisodeSearchCriteria searchCriteria)
-        {
-            return new IndexerPageableRequestChain();
         }
 
         private IEnumerable<IndexerRequest> GetPagedRequests(string query)

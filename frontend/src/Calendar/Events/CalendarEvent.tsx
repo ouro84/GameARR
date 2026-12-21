@@ -56,12 +56,8 @@ function CalendarEvent(props: CalendarEventProps) {
 
   const { longDateFormat, timeFormat } = useUiSettingsValues();
 
-  const {
-    showEpisodeInformation,
-    showSpecialIcon,
-    showCutoffUnmetIcon,
-    fullColorEvents,
-  } = useCalendarOptions();
+  const { showEpisodeInformation, showCutoffUnmetIcon, fullColorEvents } =
+    useCalendarOptions();
 
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
 
@@ -147,7 +143,7 @@ function CalendarEvent(props: CalendarEventProps) {
               />
             ) : null}
 
-            {episodeNumber === 1 && seasonNumber > 0 ? (
+            {episodeNumber === 1 ? (
               <Icon
                 className={styles.statusIcon}
                 name={icons.PREMIERE}
@@ -157,15 +153,6 @@ function CalendarEvent(props: CalendarEventProps) {
                     ? translate('SeriesPremiere')
                     : translate('SeasonPremiere')
                 }
-              />
-            ) : null}
-
-            {showSpecialIcon && (episodeNumber === 0 || seasonNumber === 0) ? (
-              <Icon
-                className={styles.statusIcon}
-                name={icons.SPECIAL}
-                kind={kinds.PINK}
-                title={translate('Special')}
               />
             ) : null}
           </div>

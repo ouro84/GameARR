@@ -89,16 +89,6 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
     });
   }, [setNamingModalOpen, setNamingModalOptions]);
 
-  const handleSpecialsFolderNamingModalOpenClick = useCallback(() => {
-    setNamingModalOpen();
-
-    setNamingModalOptions({
-      name: 'specialsFolderFormat',
-      season: true,
-      seasonTitle: true,
-    });
-  }, [setNamingModalOpen, setNamingModalOptions]);
-
   const renameEpisodes = hasSettings && settings.renameEpisodes.value;
   const replaceIllegalCharacters =
     hasSettings && settings.replaceIllegalCharacters.value;
@@ -135,8 +125,6 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
   const seriesFolderFormatErrors = [];
   const seasonFolderFormatHelpTexts = [];
   const seasonFolderFormatErrors = [];
-  const specialsFolderFormatHelpTexts = [];
-  const specialsFolderFormatErrors = [];
 
   if (examplesPopulated) {
     if (examples.singleEpisodeExample) {
@@ -173,14 +161,6 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
       );
     } else {
       seasonFolderFormatErrors.push({ message: translate('InvalidFormat') });
-    }
-
-    if (examples.specialsFolderExample) {
-      specialsFolderFormatHelpTexts.push(
-        `${translate('Example')}: ${examples.specialsFolderExample}`
-      );
-    } else {
-      specialsFolderFormatErrors.push({ message: translate('InvalidFormat') });
     }
   }
 
@@ -343,33 +323,6 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
               errors={[
                 ...seasonFolderFormatErrors,
                 ...settings.seasonFolderFormat.errors,
-              ]}
-            />
-          </FormRow>
-
-          <FormRow size={sizes.MEDIUM}>
-            <FormLabel>{translate('SpecialsFolderFormat')}</FormLabel>
-
-            {specialsFolderFormatHelpTexts.map((text, index) => (
-              <FormInputHelpText key={index} text={text} />
-            ))}
-
-            <FormInput
-              inputClassName={styles.namingInput}
-              type={inputTypes.TEXT}
-              name="specialsFolderFormat"
-              buttons={
-                <FormInputButton
-                  onPress={handleSpecialsFolderNamingModalOpenClick}
-                >
-                  ?
-                </FormInputButton>
-              }
-              onChange={handleInputChange}
-              {...settings.specialsFolderFormat}
-              errors={[
-                ...specialsFolderFormatErrors,
-                ...settings.specialsFolderFormat.errors,
               ]}
             />
           </FormRow>

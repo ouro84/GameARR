@@ -48,7 +48,7 @@ namespace NzbDrone.Core.Tv
                 return pagingSpec;
             }
 
-            return _contentRepository.ContentsWhereCutoffUnmet(pagingSpec, qualitiesBelowCutoff, false, gameTags, quality);
+            return _contentRepository.ContentsWhereCutoffUnmet(pagingSpec, qualitiesBelowCutoff, gameTags, quality);
         }
     }
 }

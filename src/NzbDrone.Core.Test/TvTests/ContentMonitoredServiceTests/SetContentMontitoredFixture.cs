@@ -26,7 +26,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
                                                             })
                                      .Build();
 
-            GivenMonitoredPorts(_game.Ports.Where(s => s.PlatformId > 0 && s.Monitored)
+            GivenMonitoredPorts(_game.Ports.Where(s => s.Monitored)
                                                  .Select(s => s.PlatformId)
                                                  .ToArray());
         }
@@ -68,7 +68,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
             Subject.SetContentMonitoredStatus(_game, new MonitoringOptions { Monitor = MonitorTypes.Missing });
 
             Mocker.GetMock<IContentService>()
-                  .Verify(v => v.SetContentMonitoredByGame(_game.Id, MonitorTypes.Missing, 1, 2), Times.Once());
+                  .Verify(v => v.SetContentMonitoredByGame(_game.Id, MonitorTypes.Missing, 0, 2), Times.Once());
         }
 
         [Test]
@@ -114,11 +114,11 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
         [Test]
         public void should_not_monitor_first_season_when_monitoring_pilot()
         {
-            GivenMonitoredPorts(1);
+            GivenMonitoredPorts(0);
 
             Subject.SetContentMonitoredStatus(_game, new MonitoringOptions { Monitor = MonitorTypes.Pilot });
 
-            VerifyPortNotMonitored(1);
+            VerifyPortNotMonitored(0);
         }
 
         [Test]
@@ -142,16 +142,6 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
             VerifyPortNotMonitored(0);
             VerifyPortNotMonitored(1);
             VerifyPortNotMonitored(2);
-        }
-
-        [Test]
-        public void should_monitor_specials_season_when_specials_have_monitored_episodes()
-        {
-            GivenMonitoredPorts(0);
-
-            Subject.SetContentMonitoredStatus(_game, new MonitoringOptions { Monitor = MonitorTypes.MonitorSpecials });
-
-            VerifyPortMonitored(0);
         }
 
         private void VerifyPortMonitored(int platformId)

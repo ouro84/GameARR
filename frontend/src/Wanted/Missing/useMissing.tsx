@@ -34,29 +34,12 @@ export const FILTERS: Filter[] = [
       },
     ],
   },
-  {
-    key: 'excludeSpecials',
-    label: () => translate('ExcludeSpecials'),
-    filters: [
-      {
-        key: 'includeSpecials',
-        value: [false],
-        type: 'equal',
-      },
-    ],
-  },
 ];
 
 export const FILTER_BUILDER: FilterBuilderProp<Episode>[] = [
   {
     name: 'monitored',
     label: () => translate('Monitored'),
-    type: 'equal',
-    valueType: filterBuilderValueTypes.BOOL,
-  },
-  {
-    name: 'includeSpecials',
-    label: () => translate('IncludeSpecials'),
     type: 'equal',
     valueType: filterBuilderValueTypes.BOOL,
   },

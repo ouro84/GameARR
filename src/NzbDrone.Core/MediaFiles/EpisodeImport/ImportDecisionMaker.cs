@@ -74,7 +74,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
 
             // If not importing from a scene source (series folder for example), then assume all files are not samples
             // to avoid using media info on every file needlessly (especially if Analyse Media Files is disabled).
-            var nonSampleVideoFileCount = sceneSource ? GetNonSampleVideoFileCount(newFiles, series, downloadClientItemInfo, folderInfo) : videoFiles.Count;
+            var nonSampleVideoFileCount = sceneSource ? GetNonSampleVideoFileCount(newFiles, series) : videoFiles.Count;
 
             var decisions = new List<ImportDecision>();
 
@@ -204,16 +204,11 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
             return null;
         }
 
-        private int GetNonSampleVideoFileCount(List<string> videoFiles, Game series, ParsedEpisodeInfo downloadClientItemInfo, ParsedEpisodeInfo folderInfo)
+        private int GetNonSampleVideoFileCount(List<string> videoFiles, Game series)
         {
-            var isPossibleSpecialEpisode = downloadClientItemInfo?.IsPossibleSpecialEpisode ?? false;
-
-            // If we might already have a special, don't try to get it from the folder info.
-            isPossibleSpecialEpisode = isPossibleSpecialEpisode || (folderInfo?.IsPossibleSpecialEpisode ?? false);
-
             return videoFiles.Count(file =>
             {
-                var sample = _detectSample.IsSample(series, file, isPossibleSpecialEpisode);
+                var sample = _detectSample.IsSample(series, file);
 
                 if (sample == DetectSampleResult.Sample)
                 {

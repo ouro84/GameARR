@@ -36,7 +36,7 @@ public static class SeriesStatisticsResourceMapper
     {
         return new SeriesStatisticsResource
         {
-            SeasonCount = seasons?.Count(s => s.SeasonNumber > 0) ?? 0,
+            SeasonCount = seasons?.Count ?? 0,
             EpisodeFileCount = model.EpisodeFileCount,
             EpisodeCount = model.EpisodeCount,
             TotalEpisodeCount = model.TotalEpisodeCount,

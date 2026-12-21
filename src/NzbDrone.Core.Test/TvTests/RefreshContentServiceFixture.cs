@@ -29,7 +29,7 @@ namespace NzbDrone.Core.Test.TvTests
 
             _gameOfThrones = Mocker.Resolve<SkyHookProxy>().GetSeriesInfo(121361, Language.English); // Game of thrones
 
-            // Remove specials.
+            // Keep the numbered seasons of this TV fixture: the tests below build their ports from 1 up.
             _gameOfThrones.Item2.RemoveAll(v => v.PlatformId == 0);
         }
 

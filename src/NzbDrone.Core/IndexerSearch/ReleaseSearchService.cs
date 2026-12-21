@@ -53,12 +53,6 @@ namespace NzbDrone.Core.IndexerSearch
         {
             var series = _seriesService.GetGame(episode.GameId);
 
-            if (episode.PlatformId == 0)
-            {
-                // Search for special episodes in season 0
-                return await SearchSpecial(series, new List<Content> { episode }, false, userInvokedSearch, interactiveSearch);
-            }
-
             return await SearchSingle(series, episode, false, userInvokedSearch, interactiveSearch);
         }
 
@@ -90,13 +84,6 @@ namespace NzbDrone.Core.IndexerSearch
             foreach (var episodesInSeason in GroupBySeasonNumber(episodes))
             {
                 var searchSeasonNumber = episodesInSeason.First().PlatformId;
-
-                if (searchSeasonNumber == 0)
-                {
-                    // search for special episodes in season 0
-                    downloadDecisions.AddRange(await SearchSpecial(series, episodesInSeason, monitoredOnly, userInvokedSearch, interactiveSearch));
-                    continue;
-                }
 
                 if (episodesInSeason.Count == 1)
                 {
@@ -134,36 +121,6 @@ namespace NzbDrone.Core.IndexerSearch
             searchSpec.EpisodeNumber = episode.ContentNumber;
 
             var downloadDecisions = await Dispatch(indexer => indexer.Fetch(searchSpec), searchSpec);
-
-            return DeDupeDecisions(downloadDecisions);
-        }
-
-        private async Task<List<DownloadDecision>> SearchSpecial(Game series, List<Content> episodes, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch)
-        {
-            var downloadDecisions = new List<DownloadDecision>();
-
-            var searchSpec = Get<SpecialEpisodeSearchCriteria>(series, episodes, monitoredOnly, userInvokedSearch, interactiveSearch);
-
-            // build list of queries for each episode in the form: "<series> <episode-title>"
-            searchSpec.EpisodeQueryTitles = episodes.Where(e => !string.IsNullOrWhiteSpace(e.Title))
-                                                    .Where(e => interactiveSearch || !monitoredOnly || e.Monitored)
-                                                    .SelectMany(e => searchSpec.CleanSceneTitles.Select(title => title + " " + SearchCriteriaBase.GetCleanSceneTitle(e.Title)))
-                                                    .Distinct(StringComparer.InvariantCultureIgnoreCase)
-                                                    .ToArray();
-
-            downloadDecisions.AddRange(await Dispatch(indexer => indexer.Fetch(searchSpec), searchSpec));
-
-            // Search for each episode by season/episode number as well
-            foreach (var episode in episodes)
-            {
-                // Episode needs to be monitored if it's not an interactive search
-                if (!interactiveSearch && monitoredOnly && !episode.Monitored)
-                {
-                    continue;
-                }
-
-                downloadDecisions.AddRange(await SearchSingle(series, episode, monitoredOnly, userInvokedSearch, interactiveSearch));
-            }
 
             return DeDupeDecisions(downloadDecisions);
         }

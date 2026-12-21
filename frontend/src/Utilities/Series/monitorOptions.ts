@@ -56,18 +56,6 @@ const monitorOptions: MonitorOption[] = [
     },
   },
   {
-    key: 'monitorSpecials',
-    get value() {
-      return translate('MonitorSpecialEpisodes');
-    },
-  },
-  {
-    key: 'unmonitorSpecials',
-    get value() {
-      return translate('UnmonitorSpecialEpisodes');
-    },
-  },
-  {
     key: 'none',
     get value() {
       return translate('MonitorNoEpisodes');

@@ -53,12 +53,8 @@ function AgendaEvent(props: AgendaEventProps) {
   const queueItem = useQueueItemForEpisode(id);
   const { longDateFormat, timeFormat } = useUiSettingsValues();
 
-  const {
-    showCoverArt,
-    showEpisodeInformation,
-    showSpecialIcon,
-    showCutoffUnmetIcon,
-  } = useCalendarOptions();
+  const { showCoverArt, showEpisodeInformation, showCutoffUnmetIcon } =
+    useCalendarOptions();
 
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
 
@@ -154,7 +150,7 @@ function AgendaEvent(props: AgendaEventProps) {
             />
           ) : null}
 
-          {episodeNumber === 1 && seasonNumber > 0 && (
+          {episodeNumber === 1 && (
             <Icon
               className={styles.statusIcon}
               name={icons.PREMIERE}
@@ -166,15 +162,6 @@ function AgendaEvent(props: AgendaEventProps) {
               }
             />
           )}
-
-          {showSpecialIcon && (episodeNumber === 0 || seasonNumber === 0) ? (
-            <Icon
-              className={styles.statusIcon}
-              name={icons.SPECIAL}
-              kind={kinds.PINK}
-              title={translate('Special')}
-            />
-          ) : null}
         </div>
       </div>
 

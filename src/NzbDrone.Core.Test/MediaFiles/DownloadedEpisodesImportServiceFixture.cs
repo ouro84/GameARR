@@ -216,8 +216,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             Mocker.GetMock<IDetectSample>()
                   .Setup(s => s.IsSample(It.IsAny<Game>(),
-                      It.IsAny<string>(),
-                      It.IsAny<bool>()))
+                      It.IsAny<string>()))
                   .Returns(DetectSampleResult.Sample);
 
             Subject.ProcessRootFolder(new DirectoryInfo(_droneFactory));
@@ -286,8 +285,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             Mocker.GetMock<IDetectSample>()
                   .Setup(s => s.IsSample(It.IsAny<Game>(),
-                      It.IsAny<string>(),
-                      It.IsAny<bool>()))
+                      It.IsAny<string>()))
                   .Returns(DetectSampleResult.Sample);
 
             Mocker.GetMock<IDiskProvider>()
@@ -394,8 +392,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             Mocker.GetMock<IDetectSample>()
                   .Setup(s => s.IsSample(It.IsAny<Game>(),
-                      It.IsAny<string>(),
-                      It.IsAny<bool>()))
+                      It.IsAny<string>()))
                   .Returns(DetectSampleResult.Sample);
 
             Mocker.GetMock<IDiskProvider>()

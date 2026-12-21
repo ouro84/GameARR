@@ -30,11 +30,11 @@ namespace Sonarr.Api.V5.Calendar
 
         [HttpGet]
         [Produces("application/json")]
-        public Ok<List<EpisodeResource>> GetCalendar(DateTime? start, DateTime? end, bool includeUnmonitored = false, bool includeSpecials = true, string tags = "", [FromQuery] CalendarSubresource[]? includeSubresources = null)
+        public Ok<List<EpisodeResource>> GetCalendar(DateTime? start, DateTime? end, bool includeUnmonitored = false, string tags = "", [FromQuery] CalendarSubresource[]? includeSubresources = null)
         {
             var startUse = start ?? DateTime.Today;
             var endUse = end ?? DateTime.Today.AddDays(2);
-            var episodes = _episodeService.ContentsBetweenDates(startUse, endUse, includeUnmonitored, includeSpecials);
+            var episodes = _episodeService.ContentsBetweenDates(startUse, endUse, includeUnmonitored);
             var seriesById = _seriesService.FindGames(episodes.Select(e => e.GameId).Distinct()).ToDictionary(s => s.Id);
             var parsedTags = new List<int>();
             var result = new List<Content>();

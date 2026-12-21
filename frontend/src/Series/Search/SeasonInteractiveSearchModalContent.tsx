@@ -40,7 +40,7 @@ function SeasonInteractiveSearchModalContent({
         {seasonNumber === null
           ? translate('InteractiveSearchModalHeader')
           : translate('InteractiveSearchModalHeaderSeason', {
-              season: formatSeason(seasonNumber) as string,
+              season: formatSeason(seasonNumber),
             })}
       </ModalHeader>
 

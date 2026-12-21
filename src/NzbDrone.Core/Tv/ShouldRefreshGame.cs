@@ -34,7 +34,6 @@ namespace NzbDrone.Core.Tv
                 var contents = _contentService.GetContentByGame(game.Id);
 
                 var atLeastOneReleasedContentWithoutTitle = contents.Any(e =>
-                    e.PlatformId > 0 &&
                     e.ReleaseDate.HasValue && e.ReleaseDate.Value.Before(DateTime.UtcNow) &&
                     e.Title.Equals("TBA", StringComparison.Ordinal));
 

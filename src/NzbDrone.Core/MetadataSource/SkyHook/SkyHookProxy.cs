@@ -316,7 +316,7 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
                 PlatformId = seasonResource.SeasonNumber,
                 Title = seasonResource.Title,
                 Images = seasonResource.Images.Select(MapImage).ToList(),
-                Monitored = seasonResource.SeasonNumber > 0
+                Monitored = true
             };
         }
 

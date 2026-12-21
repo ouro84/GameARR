@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using NLog;
@@ -27,7 +26,6 @@ namespace NzbDrone.Core.Tv
         List<Game> FindByTmdbId(int tmdbId);
         List<Game> FindAllByTitle(string title);
         List<Game> FindAllByTitle(string title, int year);
-        Game FindByTitleInexact(string title);
         Game FindByPath(string path);
         void DeleteGames(List<int> gameIds, bool deleteFiles, bool addImportListExclusion);
         List<Game> GetAllGames();
@@ -127,58 +125,6 @@ namespace NzbDrone.Core.Tv
         public List<Game> FindAllByTitle(string title)
         {
             return _gameRepository.FindAllByTitle(title.CleanSeriesTitle());
-        }
-
-        public Game FindByTitleInexact(string title)
-        {
-            // find any game clean title within the provided release title
-            var cleanTitle = title.CleanSeriesTitle();
-            var list = _gameRepository.FindByTitleInexact(cleanTitle);
-            if (!list.Any())
-            {
-                // no game matched
-                return null;
-            }
-
-            if (list.Count == 1)
-            {
-                // return the first game if there is only one
-                return list.Single();
-            }
-
-            // build ordered list of games by position in the search string
-            var query =
-                list.SelectMany(game => new[] { game.CleanTitle, game.CleanOriginalTitle }
-                        .Where(t => t.IsNotNullOrWhiteSpace())
-                        .Select(t => new
-                        {
-                            position = cleanTitle.IndexOf(t, StringComparison.Ordinal),
-                            length = t.Length,
-                            game = game
-                        }))
-                    .Where(s => s.position >= 0)
-                    .ToList()
-                    .OrderBy(s => s.position)
-                    .ThenByDescending(s => s.length)
-                    .ToList();
-
-            // get the leftmost game that is the longest
-            // games are usually the first thing in release title, so we select the leftmost and longest match
-            var match = query.First().game;
-
-            if (query.Skip(1).Any(s => s.position == query[0].position && s.length == query[0].length && s.game != match))
-            {
-                _logger.Debug("Multiple games equally match title {0}, unable to select one", title);
-                return null;
-            }
-
-            _logger.Debug("Multiple games matched {0} from title {1}", match.Title, title);
-            foreach (var entry in list)
-            {
-                _logger.Debug("Multiple games match candidate: {0} cleantitle: {1}", entry.Title, entry.CleanTitle);
-            }
-
-            return match;
         }
 
         public Game FindByPath(string path)

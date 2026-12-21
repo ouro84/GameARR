@@ -157,69 +157,6 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
         }
 
         [Test]
-        public void should_parse_as_special_when_source_title_parsing_fails()
-        {
-            var remoteEpisode = new RemoteEpisode
-            {
-                Series = new Game() { Id = 5 },
-                Episodes = [new Content { Id = 4 }],
-                ParsedEpisodeInfo = new ParsedEpisodeInfo()
-                {
-                    SeriesTitle = "TV Series",
-                    SeasonNumbers = [0],
-                    EpisodeNumbers = [1]
-                }
-            };
-
-            Mocker.GetMock<IHistoryService>()
-                .Setup(s => s.FindByDownloadId(It.Is<string>(sr => sr == "35238")))
-                .Returns([
-                    new EpisodeHistory()
-                    {
-                        DownloadId = "35238",
-                        SourceTitle = "TV Series Special",
-                        SeriesId = 5,
-                        EpisodeId = 4
-                    }
-                ]);
-
-            Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.Map(It.Is<ParsedEpisodeInfo>(i => i.SeasonNumbers.Contains(0) && i.SeriesTitle == "TV Series"), It.IsAny<int>(), It.IsAny<IEnumerable<int>>()))
-                  .Returns(remoteEpisode);
-
-            Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.ParseSpecialEpisodeTitle(It.IsAny<ParsedEpisodeInfo>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), null))
-                  .Returns(remoteEpisode.ParsedEpisodeInfo);
-
-            var client = new DownloadClientDefinition()
-            {
-                Id = 1,
-                Protocol = DownloadProtocol.Torrent
-            };
-
-            var item = new DownloadClientItem()
-            {
-                Title = "The torrent release folder",
-                DownloadId = "35238",
-                DownloadClientInfo = new DownloadClientItemClientInfo
-                {
-                    Protocol = client.Protocol,
-                    Id = client.Id,
-                    Name = client.Name
-                }
-            };
-
-            var trackedDownload = Subject.TrackDownload(client, item);
-
-            trackedDownload.Should().NotBeNull();
-            trackedDownload.RemoteEpisode.Should().NotBeNull();
-            trackedDownload.RemoteEpisode.Series.Should().NotBeNull();
-            trackedDownload.RemoteEpisode.Series.Id.Should().Be(5);
-            trackedDownload.RemoteEpisode.Episodes.First().Id.Should().Be(4);
-            trackedDownload.RemoteEpisode.ParsedEpisodeInfo.SeasonNumbers.Should().Equal(0);
-        }
-
-        [Test]
         public void should_unmap_tracked_download_if_episode_deleted()
         {
             GivenDownloadHistory();
