@@ -21,7 +21,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
             _localEpisode = new LocalEpisode
             {
                 Path = @"C:\Test\Series.Title.S01-S03\Series.Title.S02E05.mkv".AsOsAgnostic(),
-                Series = Builder<Game>.CreateNew().With(s => s.SeriesType = SeriesTypes.Standard).Build(),
+                Series = Builder<Game>.CreateNew().Build(),
                 DownloadClientEpisodeInfo = Parser.Parser.ParseTitle("Series.Title.S01-S03.1080p.BluRay.x264-RlsGrp"),
                 FileEpisodeInfo = Parser.Parser.ParseTitle("Series.Title.S02E05.1080p.BluRay.x264-RlsGrp")
             };

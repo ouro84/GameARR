@@ -60,7 +60,6 @@ public class StatisticsRepository : IStatisticsRepository
             EndedSeriesCount = seriesCounts.EndedSeriesCount,
             UpcomingSeriesCount = seriesCounts.UpcomingSeriesCount,
             DeletedSeriesCount = seriesCounts.DeletedSeriesCount,
-            StandardSeriesCount = seriesCounts.StandardSeriesCount,
             SeasonCount = seasonCounts.SeasonCount,
             CompletedSeasonCount = seasonCounts.CompletedSeasonCount,
             TotalEpisodeCount = episodeCounts.TotalEpisodeCount,
@@ -136,19 +135,6 @@ public class StatisticsRepository : IStatisticsRepository
         {
             conditions.Add(@"""Games"".""Monitored"" = @monitoredFilter");
             parameters.Add("monitoredFilter", filter.Monitored.Value, null);
-        }
-
-        if (filter.SeriesTypes?.Count > 0)
-        {
-            var seriesTypeConditions = new List<string>();
-
-            for (var i = 0; i < filter.SeriesTypes.Count; i++)
-            {
-                seriesTypeConditions.Add($@"""Games"".""SeriesType"" = @seriesTypeFilter{i}");
-                parameters.Add($"seriesTypeFilter{i}", (int)filter.SeriesTypes[i], null);
-            }
-
-            conditions.Add(BuildConditionGroup(seriesTypeConditions, filter.SeriesTypesNot));
         }
 
         if (conditions.Count == 0)
@@ -294,7 +280,6 @@ public class StatisticsRepository : IStatisticsRepository
         parameters.Add("ended", (int)GameStatusType.Ended, null);
         parameters.Add("upcoming", (int)GameStatusType.Upcoming, null);
         parameters.Add("deleted", (int)GameStatusType.Deleted, null);
-        parameters.Add("standard", (int)SeriesTypes.Standard, null);
 
         var trueIndicator = _database.DatabaseType == DatabaseType.PostgreSQL ? "true" : "1";
 
@@ -304,8 +289,7 @@ public class StatisticsRepository : IStatisticsRepository
                          COALESCE(SUM(CASE WHEN ""Status"" = @continuing THEN 1 ELSE 0 END), 0) AS ContinuingSeriesCount,
                          COALESCE(SUM(CASE WHEN ""Status"" = @ended THEN 1 ELSE 0 END), 0) AS EndedSeriesCount,
                          COALESCE(SUM(CASE WHEN ""Status"" = @upcoming THEN 1 ELSE 0 END), 0) AS UpcomingSeriesCount,
-                         COALESCE(SUM(CASE WHEN ""Status"" = @deleted THEN 1 ELSE 0 END), 0) AS DeletedSeriesCount,
-                         COALESCE(SUM(CASE WHEN ""SeriesType"" = @standard THEN 1 ELSE 0 END), 0) AS StandardSeriesCount",
+                         COALESCE(SUM(CASE WHEN ""Status"" = @deleted THEN 1 ELSE 0 END), 0) AS DeletedSeriesCount",
                 parameters);
 
         if (seriesFilter != null)
@@ -470,7 +454,6 @@ public class StatisticsRepository : IStatisticsRepository
         public int EndedSeriesCount { get; set; }
         public int UpcomingSeriesCount { get; set; }
         public int DeletedSeriesCount { get; set; }
-        public int StandardSeriesCount { get; set; }
     }
 
     private class CompletedSeriesCounts

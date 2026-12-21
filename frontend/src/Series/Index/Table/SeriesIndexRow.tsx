@@ -22,7 +22,6 @@ import SeriesTitleLink from 'Series/SeriesTitleLink';
 import { SelectStateInputProps } from 'typings/props';
 import formatBytes from 'Utilities/Number/formatBytes';
 import getSeriesPath from 'Utilities/Series/getSeriesPath';
-import titleCase from 'Utilities/String/titleCase';
 import translate from 'Utilities/String/translate';
 import SeriesIndexProgressBar from '../ProgressBar/SeriesIndexProgressBar';
 import SeriesIndexActions from '../SeriesIndexActions';
@@ -133,7 +132,6 @@ function SeriesIndexRow(props: SeriesIndexRowProps) {
     statistics = {} as Statistics,
     seasonFolder,
     images,
-    seriesType,
     network,
     originalLanguage,
     certification,
@@ -224,14 +222,6 @@ function SeriesIndexRow(props: SeriesIndexRowProps) {
                   title={title}
                 />
               )}
-            </VirtualTableRowCell>
-          );
-        }
-
-        if (name === 'seriesType') {
-          return (
-            <VirtualTableRowCell key={name} className={styles[name]}>
-              {titleCase(seriesType)}
             </VirtualTableRowCell>
           );
         }

@@ -35,7 +35,6 @@ namespace NzbDrone.Core.Organizer
 
             _standardSeries = new Game
             {
-                SeriesType = SeriesTypes.Standard,
                 Title = "The Series Title's!",
                 Year = 2010,
                 ImdbId = "tt12345",

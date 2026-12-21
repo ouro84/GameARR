@@ -3,7 +3,6 @@ using System.Linq;
 using NLog;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Parser.Model;
-using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.DecisionEngine.Specifications
 {
@@ -30,7 +29,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
 
             if (subject.Release.SeasonSearchMaximumSingleEpisodeAge > 0)
             {
-                if (subject.Series.SeriesType == SeriesTypes.Standard && !subject.ParsedEpisodeInfo.FullSeason && subject.Episodes.Count >= 1)
+                if (!subject.ParsedEpisodeInfo.FullSeason && subject.Episodes.Count >= 1)
                 {
                     // test against episodes of the same season in the current search, and make sure they have an air date
                     var subset = searchCriteria.Episodes.Where(e => e.ReleaseDate.HasValue && e.PlatformId == subject.Episodes.First().PlatformId).ToList();

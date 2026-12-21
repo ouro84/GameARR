@@ -18,12 +18,6 @@
   flex-grow: 1;
 }
 
-.seriesType {
-  composes: headerCell from 'Components/Table/VirtualTableHeaderCell.module.css';
-
-  flex: 0 0 100px;
-}
-
 .network {
   composes: headerCell from 'Components/Table/VirtualTableHeaderCell.module.css';
 

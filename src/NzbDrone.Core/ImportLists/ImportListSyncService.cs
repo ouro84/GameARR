@@ -251,7 +251,6 @@ namespace NzbDrone.Core.ImportLists
                         MonitorNewItems = importList.MonitorNewItems,
                         RootFolderPath = importList.RootFolderPath,
                         QualityProfileId = importList.QualityProfileId,
-                        SeriesType = importList.SeriesType,
                         Language = importList.Language,
                         SeasonFolder = importList.SeasonFolder,
                         Ports = item.Seasons,

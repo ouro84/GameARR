@@ -133,7 +133,7 @@ namespace NzbDrone.Core.Organizer
                 return GetOriginalTitle(episodeFile, true) + extension;
             }
 
-            if (namingConfig.StandardEpisodeFormat.IsNullOrWhiteSpace() && series.SeriesType == SeriesTypes.Standard)
+            if (namingConfig.StandardEpisodeFormat.IsNullOrWhiteSpace())
             {
                 throw new NamingFormatException("Standard episode format cannot be empty");
             }

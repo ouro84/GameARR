@@ -66,7 +66,7 @@ function OrganizePreviewModalContentInner({
   const isPopulated = isPreviewFetched && isNamingFetched;
   const error = previewError || namingError;
   const { renameEpisodes } = naming;
-  const episodeFormat = naming[`${series.seriesType}EpisodeFormat`];
+  const episodeFormat = naming.standardEpisodeFormat;
 
   const selectAllValue = getValue(allSelected, allUnselected);
 

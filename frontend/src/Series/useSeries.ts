@@ -400,12 +400,6 @@ export const FILTER_BUILDER: FilterBuilderProp<Series>[] = [
     valueType: filterBuilderValueTypes.SERIES_STATUS,
   },
   {
-    name: 'seriesType',
-    label: () => translate('Type'),
-    type: filterBuilderTypes.EXACT,
-    valueType: filterBuilderValueTypes.SERIES_TYPES,
-  },
-  {
     name: 'title',
     label: () => translate('Title'),
     type: filterBuilderTypes.STRING,
@@ -739,7 +733,6 @@ interface SaveSeriesEditorPayload {
   seriesIds: number[];
   monitored?: boolean;
   qualityProfileId?: number;
-  seriesType?: string;
   seasonFolder?: boolean;
   rootFolderPath?: string;
   tags?: number[];

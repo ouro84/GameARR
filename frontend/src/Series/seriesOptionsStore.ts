@@ -100,12 +100,6 @@ const { useOptions, useOption, setOptions, setOption, setSort, getOptions } =
           isModifiable: 'disabled',
         },
         {
-          name: 'seriesType',
-          label: () => translate('Type'),
-          isSortable: true,
-          isVisible: false,
-        },
-        {
           name: 'network',
           label: () => translate('Network'),
           isSortable: true,

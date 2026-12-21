@@ -26,7 +26,6 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
 
     private Game GivenSeries(bool monitored = true,
                                GameStatusType status = GameStatusType.Continuing,
-                               SeriesTypes seriesType = SeriesTypes.Standard,
                                int qualityProfileId = 1,
                                string path = null,
                                HashSet<int> tags = null)
@@ -38,7 +37,6 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
                                     .With(s => s.TitleSlug = $"title-slug-{tvdbId}")
                                     .With(s => s.Monitored = monitored)
                                     .With(s => s.Status = status)
-                                    .With(s => s.SeriesType = seriesType)
                                     .With(s => s.QualityProfileId = qualityProfileId)
                                     .With(s => s.Path = (path ?? $"/tv/Title {tvdbId}").AsOsAgnostic())
                                     .With(s => s.Tags = tags ?? new HashSet<int>())
@@ -112,7 +110,6 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
         stats.EndedSeriesCount.Should().Be(0);
         stats.UpcomingSeriesCount.Should().Be(0);
         stats.DeletedSeriesCount.Should().Be(0);
-        stats.StandardSeriesCount.Should().Be(0);
         stats.TotalEpisodeCount.Should().Be(0);
         stats.MonitoredEpisodeCount.Should().Be(0);
         stats.DownloadedEpisodeCount.Should().Be(0);
@@ -141,17 +138,6 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
         stats.EndedSeriesCount.Should().Be(1);
         stats.UpcomingSeriesCount.Should().Be(1);
         stats.DeletedSeriesCount.Should().Be(1);
-    }
-
-    [Test]
-    public void should_count_series_by_type()
-    {
-        GivenSeries(seriesType: SeriesTypes.Standard);
-        GivenSeries(seriesType: SeriesTypes.Standard);
-
-        var stats = Subject.GetLibraryStatistics();
-
-        stats.StandardSeriesCount.Should().Be(2);
     }
 
     [Test]
@@ -452,21 +438,6 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
     }
 
     [Test]
-    public void should_filter_by_series_type()
-    {
-        var standard = GivenSeries(seriesType: SeriesTypes.Standard);
-
-        GivenEpisodeFile(standard.Id, 200);
-
-        var stats = Subject.GetLibraryStatistics(new StatisticsFilter { SeriesTypes = new List<SeriesTypes> { SeriesTypes.Standard } });
-
-        stats.SeriesCount.Should().Be(1);
-        stats.StandardSeriesCount.Should().Be(1);
-        stats.EpisodeFileCount.Should().Be(1);
-        stats.SizeOnDisk.Should().Be(200);
-    }
-
-    [Test]
     public void should_filter_by_tag()
     {
         var tag = GivenTag("4k");
@@ -605,20 +576,6 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
         });
 
         stats.SeriesCount.Should().Be(1);
-    }
-
-    [Test]
-    public void should_exclude_series_types()
-    {
-        GivenSeries(seriesType: SeriesTypes.Standard);
-
-        var stats = Subject.GetLibraryStatistics(new StatisticsFilter
-        {
-            SeriesTypes = new List<SeriesTypes> { SeriesTypes.Standard },
-            SeriesTypesNot = true
-        });
-
-        stats.SeriesCount.Should().Be(0);
     }
 
     [Test]
