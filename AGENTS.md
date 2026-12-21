@@ -151,6 +151,14 @@ non vérifié s'écrit « À CONFIRMER ».
   (« index … already exists », mesuré le 2026-12-15).
 - Tests unitaires sans réseau, sur des fixtures de vraies réponses
   (IGDB, indexeurs).
+- NBuilder remplit les champs numériques d'un objet de test avec des
+  valeurs de séquence (`Content.Runtime` vaut 1) : un test qui dépend
+  d'une valeur la fixe lui-même (mesuré le 2026-12-21 sur
+  `DetectSampleFixture`).
+- Retirer un champ d'une déstructuration ou d'un type union sur
+  plusieurs lignes fait échouer `corepack yarn lint` (prettier veut
+  une seule ligne) : `corepack yarn eslint --fix <fichiers>` (mesuré
+  le 2026-12-21).
 
 ## Langue
 
