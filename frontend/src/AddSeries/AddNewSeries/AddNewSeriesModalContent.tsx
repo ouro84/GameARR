@@ -6,7 +6,6 @@ import {
   useAddSeriesOptions,
 } from 'AddSeries/addSeriesOptionsStore';
 import SeriesMonitoringOptionsPopoverContent from 'AddSeries/SeriesMonitoringOptionsPopoverContent';
-import SeriesTypePopoverContent from 'AddSeries/SeriesTypePopoverContent';
 import { useAppDimension } from 'App/appStore';
 import CheckInput from 'Components/Form/CheckInput';
 import Form from 'Components/Form/Form';
@@ -26,7 +25,6 @@ import Popover from 'Components/Tooltip/Popover';
 import { icons, inputTypes, kinds, tooltipPositions } from 'Helpers/Props';
 import Language, { DEFAULT_LANGUAGE } from 'Language/Language';
 import { useLanguageById } from 'Language/useLanguages';
-import { SeriesType } from 'Series/Series';
 import SeriesPoster from 'Series/SeriesPoster';
 import { useMetadataSourceSettingsValues } from 'Settings/MetadataSource/useMetadataSourceSettings';
 import { useIsWindows } from 'System/Status/useSystemStatus';
@@ -38,13 +36,11 @@ import styles from './AddNewSeriesModalContent.module.css';
 
 export interface AddNewSeriesModalContentProps {
   series: AddSeries;
-  initialSeriesType: SeriesType;
   onModalClose: () => void;
 }
 
 function AddNewSeriesModalContent({
   series,
-  initialSeriesType,
   onModalClose,
 }: AddNewSeriesModalContentProps) {
   const {
@@ -86,12 +82,6 @@ function AddNewSeriesModalContent({
     return selectSettings(options, {}, addError);
   }, [options, addError]);
 
-  const [seriesType, setSeriesType] = useState<SeriesType>(
-    initialSeriesType === 'standard'
-      ? settings.seriesType.value
-      : initialSeriesType
-  );
-
   const {
     monitor,
     qualityProfileId,
@@ -99,7 +89,6 @@ function AddNewSeriesModalContent({
     searchForCutoffUnmetEpisodes,
     searchForMissingEpisodes,
     seasonFolder,
-    seriesType: seriesTypeSetting,
     tags,
   } = settings;
 
@@ -134,14 +123,12 @@ function AddNewSeriesModalContent({
         searchForCutoffUnmetContents: searchForCutoffUnmetEpisodes.value,
       },
       qualityProfileId: qualityProfileId.value,
-      seriesType,
       language,
       seasonFolder: seasonFolder.value,
       tags: tags.value,
     });
   }, [
     series,
-    seriesType,
     rootFolderPath,
     language,
     monitor,
@@ -152,10 +139,6 @@ function AddNewSeriesModalContent({
     tags,
     addSeries,
   ]);
-
-  useEffect(() => {
-    setSeriesType(seriesTypeSetting.value);
-  }, [seriesTypeSetting]);
 
   return (
     <ModalContent onModalClose={onModalClose}>
@@ -261,29 +244,6 @@ function AddNewSeriesModalContent({
                   name="qualityProfileId"
                   onChange={handleQualityProfileIdChange}
                   {...qualityProfileId}
-                />
-              </FormRow>
-
-              <FormRow>
-                <FormLabel>
-                  {translate('SeriesType')}
-
-                  <Popover
-                    anchor={
-                      <Icon className={styles.labelIcon} name={icons.INFO} />
-                    }
-                    title={translate('SeriesTypes')}
-                    body={<SeriesTypePopoverContent />}
-                    position={tooltipPositions.RIGHT}
-                  />
-                </FormLabel>
-                <FormInputHelpText text={translate('SeriesTypesHelpText')} />
-                <FormInput
-                  type={inputTypes.SERIES_TYPE_SELECT}
-                  name="seriesType"
-                  onChange={handleInputChange}
-                  {...seriesTypeSetting}
-                  value={seriesType}
                 />
               </FormRow>
 

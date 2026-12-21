@@ -3,7 +3,6 @@ import ReleaseType from 'InteractiveImport/ReleaseType';
 import Language from 'Language/Language';
 import Quality from 'Quality/Quality';
 
-export type SeriesType = 'standard';
 export type SeriesMonitor =
   | 'all'
   | 'future'
@@ -94,7 +93,6 @@ interface Series extends ModelBase {
   runtime: number;
   seasonFolder: boolean;
   seasons: Season[];
-  seriesType: SeriesType;
   sortTitle: string;
   statistics?: Statistics;
   status: SeriesStatus;

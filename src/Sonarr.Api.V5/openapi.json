@@ -1673,16 +1673,6 @@
             }
           },
           {
-            "name": "seriesType",
-            "in": "query",
-            "schema": {
-              "type": "array",
-              "items": {
-                "$ref": "#/components/schemas/SeriesTypes"
-              }
-            }
-          },
-          {
             "name": "seriesTags",
             "in": "query",
             "schema": {
@@ -5082,16 +5072,6 @@
             }
           },
           {
-            "name": "seriesType",
-            "in": "query",
-            "schema": {
-              "type": "array",
-              "items": {
-                "$ref": "#/components/schemas/SeriesTypes"
-              }
-            }
-          },
-          {
             "name": "seriesTags",
             "in": "query",
             "schema": {
@@ -7248,23 +7228,6 @@
           },
           {
             "name": "monitored",
-            "in": "query",
-            "schema": {
-              "type": "boolean"
-            }
-          },
-          {
-            "name": "seriesTypes",
-            "in": "query",
-            "schema": {
-              "type": "array",
-              "items": {
-                "$ref": "#/components/schemas/SeriesTypes"
-              }
-            }
-          },
-          {
-            "name": "seriesTypesNot",
             "in": "query",
             "schema": {
               "type": "boolean"
@@ -10020,9 +9983,6 @@
             "type": "integer",
             "format": "int32"
           },
-          "seriesType": {
-            "$ref": "#/components/schemas/SeriesTypes"
-          },
           "language": {
             "$ref": "#/components/schemas/Language"
           },
@@ -12637,9 +12597,6 @@
           "language": {
             "$ref": "#/components/schemas/Language"
           },
-          "seriesType": {
-            "$ref": "#/components/schemas/SeriesTypes"
-          },
           "seasonFolder": {
             "type": "boolean",
             "nullable": true
@@ -12840,9 +12797,6 @@
             "format": "date-time",
             "nullable": true
           },
-          "seriesType": {
-            "$ref": "#/components/schemas/SeriesTypes"
-          },
           "originalTitle": {
             "type": "string",
             "nullable": true
@@ -13026,12 +12980,6 @@
         },
         "additionalProperties": false
       },
-      "SeriesTypes": {
-        "enum": [
-          "standard"
-        ],
-        "type": "string"
-      },
       "Severity": {
         "enum": [
           "error",
@@ -13093,10 +13041,6 @@
             "format": "int32"
           },
           "deletedSeriesCount": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "standardSeriesCount": {
             "type": "integer",
             "format": "int32"
           },

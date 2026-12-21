@@ -24,7 +24,6 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
         public void Setup()
         {
             _series = Builder<Game>.CreateNew()
-                                     .With(s => s.SeriesType = SeriesTypes.Standard)
                                      .With(s => s.Runtime = 30)
                                      .Build();
 

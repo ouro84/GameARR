@@ -1,9 +1,5 @@
 import Language from 'Language/Language';
-import Series, {
-  MonitorNewItems,
-  SeriesMonitor,
-  SeriesType,
-} from 'Series/Series';
+import Series, { MonitorNewItems, SeriesMonitor } from 'Series/Series';
 
 interface NewSeriesPayload {
   rootFolderPath: string;
@@ -11,7 +7,6 @@ interface NewSeriesPayload {
   monitor: SeriesMonitor;
   monitorNewItems: MonitorNewItems;
   qualityProfileId: number;
-  seriesType: SeriesType;
   seasonFolder: boolean;
   tags: number[];
   searchForMissingEpisodes?: boolean;
@@ -24,7 +19,6 @@ function getNewSeries(series: Series, payload: NewSeriesPayload) {
     monitor,
     monitorNewItems,
     qualityProfileId,
-    seriesType,
     language,
     seasonFolder,
     tags,
@@ -43,7 +37,6 @@ function getNewSeries(series: Series, payload: NewSeriesPayload) {
   series.monitorNewItems = monitorNewItems;
   series.qualityProfileId = qualityProfileId;
   series.rootFolderPath = rootFolderPath;
-  series.seriesType = seriesType;
   series.language = language;
   series.seasonFolder = seasonFolder;
   series.tags = tags;

@@ -8,7 +8,6 @@ import EnhancedSelectInput, {
 import LanguageSelectInput from 'Components/Form/Select/LanguageSelectInput';
 import MonitorEpisodesSelectInput from 'Components/Form/Select/MonitorEpisodesSelectInput';
 import QualityProfileSelectInput from 'Components/Form/Select/QualityProfileSelectInput';
-import SeriesTypeSelectInput from 'Components/Form/Select/SeriesTypeSelectInput';
 import Label from 'Components/Label';
 import { kinds } from 'Helpers/Props';
 import SeriesPoster from 'Series/SeriesPoster';
@@ -23,8 +22,6 @@ import {
 } from './importSeriesStore';
 import ImportSeriesSelectSeries from './SelectSeries/ImportSeriesSelectSeries';
 import styles from './ImportSeriesCard.module.css';
-
-const HIDE_HINT = { includeHint: false };
 
 function getMatchStatusLabel(eligibility: ImportSeriesEligibility) {
   switch (eligibility) {
@@ -65,7 +62,6 @@ function ImportSeriesCard({
     monitor,
     qualityProfileId,
     seasonFolder,
-    seriesType,
     selectedSeries,
   } = item ?? {};
 
@@ -165,7 +161,6 @@ function ImportSeriesCard({
               <div className={styles.titleRow}>
                 <ImportSeriesSelectSeries
                   id={id}
-                  onInputChange={handleInputChange}
                   onEditingChange={setIsSearching}
                 />
               </div>
@@ -201,7 +196,6 @@ function ImportSeriesCard({
               <div className={styles.matchAction}>
                 <ImportSeriesSelectSeries
                   id={id}
-                  onInputChange={handleInputChange}
                   onEditingChange={setIsSearching}
                 />
               </div>
@@ -231,21 +225,6 @@ function ImportSeriesCard({
                 value={qualityProfileId}
                 modalTitle={translate('QualityProfile')}
                 isDisabled={!selectedSeries}
-                onChange={handleInputChange}
-              />
-            </div>
-
-            <div className={styles.setting}>
-              <div className={styles.settingLabel}>
-                {translate('SeriesType')}
-              </div>
-
-              <SeriesTypeSelectInput
-                name="seriesType"
-                value={seriesType}
-                modalTitle={translate('SeriesType')}
-                isDisabled={!selectedSeries}
-                selectedValueOptions={HIDE_HINT}
                 onChange={handleInputChange}
               />
             </div>

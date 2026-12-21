@@ -42,7 +42,6 @@ namespace NzbDrone.Core.Tv
         public DateTime? LastInfoSync { get; set; }
         public int Runtime { get; set; }
         public List<MediaCover.MediaCover> Images { get; set; }
-        public SeriesTypes SeriesType { get; set; }
         public string Network { get; set; }
         public string TitleSlug { get; set; }
         public string Path { get; set; }
@@ -84,7 +83,6 @@ namespace NzbDrone.Core.Tv
             Monitored = otherGame.Monitored;
             MonitorNewItems = otherGame.MonitorNewItems;
 
-            SeriesType = otherGame.SeriesType;
             RootFolderPath = otherGame.RootFolderPath;
             Tags = otherGame.Tags;
             AddOptions = otherGame.AddOptions;

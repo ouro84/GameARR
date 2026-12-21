@@ -41,7 +41,6 @@ public class SeriesResource : RestResource
     public HashSet<int>? AniListIds { get; set; }
     public DateTime? FirstAired { get; set; }
     public DateTime? LastAired { get; set; }
-    public SeriesTypes SeriesType { get; set; }
     public string? OriginalTitle { get; set; }
     public string? CleanTitle { get; set; }
     public string? CleanOriginalTitle { get; set; }
@@ -99,7 +98,6 @@ public static class SeriesResourceMapper
             AniListIds = model.AniListIds,
             FirstAired = model.FirstAired,
             LastAired = model.LastAired,
-            SeriesType = model.SeriesType,
             OriginalTitle = model.OriginalTitle,
             CleanTitle = model.CleanTitle,
             CleanOriginalTitle = model.CleanOriginalTitle,
@@ -143,7 +141,6 @@ public static class SeriesResourceMapper
             MalIds = resource.MalIds,
             AniListIds = resource.AniListIds,
             FirstAired = resource.FirstAired,
-            SeriesType = resource.SeriesType,
             OriginalTitle = resource.OriginalTitle,
             CleanTitle = resource.CleanTitle,
             CleanOriginalTitle = resource.CleanOriginalTitle,

@@ -29,7 +29,6 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             _series = Builder<Game>.CreateNew()
                                     .With(s => s.Ports = Builder<Port>.CreateListOfSize(1).Build().ToList())
-                                    .With(s => s.SeriesType = SeriesTypes.Standard)
                                     .Build();
 
             _episodes = new List<Content>();
