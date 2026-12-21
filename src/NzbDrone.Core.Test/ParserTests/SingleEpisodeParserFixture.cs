@@ -231,19 +231,6 @@ namespace NzbDrone.Core.Test.ParserTests
             result.FullSeason.Should().BeFalse();
         }
 
-        [TestCase("Series Title S01E11.5 [SP]-The Poppies Bloom Red on the Battlefield", "Series Title", 1, 11)]
-        public void should_parse_decimal_number_as_special(string postTitle, string title, int seasonNumber, int episodeNumber)
-        {
-            var result = Parser.Parser.ParseTitle(postTitle);
-            result.Should().NotBeNull();
-            result.EpisodeNumbers.Should().HaveCount(1);
-            result.SeasonNumbers.Should().Equal(seasonNumber);
-            result.EpisodeNumbers.First().Should().Be(episodeNumber);
-            result.SeriesTitle.Should().Be(title);
-            result.FullSeason.Should().BeFalse();
-            result.Special.Should().BeTrue();
-        }
-
         [TestCase("Series.Title.S06E01b.Fade.Out.Fade.in.Part.2.1080p.DSNP.WEB-DL.AAC2.0.H.264-FLUX", "Series Title", 6, 1)]
         public void should_parse_split_episode(string postTitle, string title, int seasonNumber, int episodeNumber)
         {
@@ -255,20 +242,6 @@ namespace NzbDrone.Core.Test.ParserTests
             result.SeriesTitle.Should().Be(title);
             result.FullSeason.Should().BeFalse();
             result.IsSplitEpisode.Should().BeTrue();
-        }
-
-        [TestCase("[Underwater] Another OVA - The Other -Karma- (BD 1080p) [3A561D0E].mkv", "Another")]
-        [TestCase("[sam] Long Series - NCOP [BD 1080p FLAC] [BBC3BC68].mkv", "Long Series")]
-        [TestCase("[sam] Long Series - NCED [BD 1080p FLAC] [BBC3BC68].mkv", "Long Series")]
-        public void should_parse_special_without_episode_number(string postTitle, string title)
-        {
-            var result = Parser.Parser.ParseTitle(postTitle);
-            result.Should().NotBeNull();
-            result.SeasonNumbers.Should().Equal(0);
-            result.EpisodeNumbers.Should().BeEmpty();
-            result.SeriesTitle.Should().Be(title);
-            result.FullSeason.Should().BeFalse();
-            result.Special.Should().BeTrue();
         }
     }
 }

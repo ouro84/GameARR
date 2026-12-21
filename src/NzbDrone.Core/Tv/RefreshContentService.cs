@@ -56,7 +56,7 @@ namespace NzbDrone.Core.Tv
                     else
                     {
                         contentToUpdate = new Content();
-                        contentToUpdate.Monitored = GetMonitoredStatus(content, ports, game);
+                        contentToUpdate.Monitored = GetMonitoredStatus(content, ports);
                         newList.Add(contentToUpdate);
                     }
 
@@ -108,13 +108,8 @@ namespace NzbDrone.Core.Tv
             }
         }
 
-        private bool GetMonitoredStatus(Content content, IEnumerable<Port> ports, Game game)
+        private bool GetMonitoredStatus(Content content, IEnumerable<Port> ports)
         {
-            if (content.ContentNumber == 0 && content.PlatformId != 1)
-            {
-                return false;
-            }
-
             var port = ports.SingleOrDefault(c => c.PlatformId == content.PlatformId);
             return port == null || port.Monitored;
         }
@@ -162,7 +157,7 @@ namespace NzbDrone.Core.Tv
 
             foreach (var group in groups)
             {
-                if (group.Key.PlatformId != 0 && group.Count() > 3)
+                if (group.Count() > 3)
                 {
                     _logger.Debug("Not adjusting multi-episode air times for series {0} season {1} since more than 3 episodes 'aired' on the same day", game.Title, group.Key.PlatformId);
                     continue;

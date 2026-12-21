@@ -30,7 +30,6 @@ public class NamingSettingsController : RestController<NamingSettingsResource>
         SharedValidator.RuleFor(c => c.StandardEpisodeFormat).ValidEpisodeFormat();
         SharedValidator.RuleFor(c => c.SeriesFolderFormat).ValidSeriesFolderFormat();
         SharedValidator.RuleFor(c => c.SeasonFolderFormat).ValidSeasonFolderFormat();
-        SharedValidator.RuleFor(c => c.SpecialsFolderFormat).ValidSpecialsFolderFormat();
         SharedValidator.RuleFor(c => c.CustomColonReplacementFormat).ValidCustomColonReplacement().When(c => c.ColonReplacementFormat == (int)ColonReplacementFormat.Custom);
     }
 
@@ -88,10 +87,6 @@ public class NamingSettingsController : RestController<NamingSettingsResource>
         sampleResource.SeasonFolderExample = nameSpec.SeasonFolderFormat.IsNullOrWhiteSpace()
             ? null
             : _filenameSampleService.GetSeasonFolderSample(nameSpec);
-
-        sampleResource.SpecialsFolderExample = nameSpec.SpecialsFolderFormat.IsNullOrWhiteSpace()
-            ? null
-            : _filenameSampleService.GetSpecialsFolderSample(nameSpec);
 
         return TypedResults.Ok(sampleResource);
     }

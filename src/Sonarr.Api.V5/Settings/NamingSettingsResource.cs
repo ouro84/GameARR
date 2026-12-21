@@ -12,5 +12,4 @@ public class NamingSettingsResource : RestResource
     public string? StandardEpisodeFormat { get; set; }
     public string? SeriesFolderFormat { get; set; }
     public string? SeasonFolderFormat { get; set; }
-    public string? SpecialsFolderFormat { get; set; }
 }

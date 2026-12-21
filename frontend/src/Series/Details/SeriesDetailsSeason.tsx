@@ -150,10 +150,7 @@ function SeriesDetailsSeason({
   const lastToggledEpisode = useRef<number | null>(null);
   const hasSetInitalExpand = useRef(false);
 
-  const seasonNumberTitle =
-    seasonNumber === 0
-      ? translate('Specials')
-      : translate('SeasonNumberToken', { seasonNumber });
+  const seasonNumberTitle = translate('SeasonNumberToken', { seasonNumber });
   const seasonActionsLabel = translate('SeasonActions', {
     season: seasonNumberTitle,
   });
@@ -297,7 +294,7 @@ function SeriesDetailsSeason({
           isAfter(item.airDateUtc) || isAfter(item.airDateUtc, { days: -30 })
       ) || items.every((item) => !item.airDateUtc);
 
-    onExpandPress(seasonNumber, expand && seasonNumber > 0);
+    onExpandPress(seasonNumber, expand);
   }, [items, seriesId, seasonNumber, onExpandPress]);
 
   useEffect(() => {

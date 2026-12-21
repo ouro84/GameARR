@@ -12,8 +12,6 @@ export type SeriesMonitor =
   | 'pilot'
   | 'firstSeason'
   | 'lastSeason'
-  | 'monitorSpecials'
-  | 'unmonitorSpecials'
   | 'none';
 
 export type SeriesStatus = 'continuing' | 'ended' | 'upcoming' | 'deleted';

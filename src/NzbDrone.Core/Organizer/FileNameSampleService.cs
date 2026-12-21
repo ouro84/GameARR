@@ -13,7 +13,6 @@ namespace NzbDrone.Core.Organizer
         SampleResult GetMultiEpisodeSample(NamingConfig nameSpec);
         string GetSeriesFolderSample(NamingConfig nameSpec);
         string GetSeasonFolderSample(NamingConfig nameSpec);
-        string GetSpecialsFolderSample(NamingConfig nameSpec);
     }
 
     public class FileNameSampleService : IFilenameSampleService
@@ -165,11 +164,6 @@ namespace NzbDrone.Core.Organizer
         public string GetSeasonFolderSample(NamingConfig nameSpec)
         {
             return _buildFileNames.GetSeasonFolder(_standardSeries, _episode1.PlatformId, nameSpec);
-        }
-
-        public string GetSpecialsFolderSample(NamingConfig nameSpec)
-        {
-            return _buildFileNames.GetSeasonFolder(_standardSeries, 0, nameSpec);
         }
 
         private string BuildSample(List<Content> episodes, Game series, EpisodeFile episodeFile, NamingConfig nameSpec, List<CustomFormat> customFormats)

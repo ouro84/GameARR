@@ -161,7 +161,7 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
     }
 
     [Test]
-    public void should_count_seasons_excluding_specials()
+    public void should_count_every_port_including_platform_zero()
     {
         var series = GivenSeries();
         var aired = DateTime.UtcNow.AddDays(-5);
@@ -172,8 +172,8 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
 
         var stats = Subject.GetLibraryStatistics();
 
-        stats.SeasonCount.Should().Be(2);
-        stats.CompletedSeasonCount.Should().Be(1);
+        stats.SeasonCount.Should().Be(3);
+        stats.CompletedSeasonCount.Should().Be(2);
     }
 
     [Test]

@@ -104,16 +104,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
         {
             GivenMonitoredFilterExpression();
 
-            var contents = Subject.ContentsWithoutFiles(_pagingSpec, false);
-
-            contents.Records.Should().HaveCount(1);
-        }
-
-        [Test]
-        [Ignore("Specials not implemented")]
-        public void should_get_episode_including_specials()
-        {
-            var contents = Subject.ContentsWithoutFiles(_pagingSpec, true);
+            var contents = Subject.ContentsWithoutFiles(_pagingSpec);
 
             contents.Records.Should().HaveCount(2);
         }
@@ -123,7 +114,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
         {
             GivenMonitoredFilterExpression();
 
-            var contents = Subject.ContentsWithoutFiles(_pagingSpec, false);
+            var contents = Subject.ContentsWithoutFiles(_pagingSpec);
 
             contents.Records.Should().NotContain(e => e.Monitored == false);
         }
@@ -133,7 +124,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
         {
             GivenMonitoredFilterExpression();
 
-            var contents = Subject.ContentsWithoutFiles(_pagingSpec, false);
+            var contents = Subject.ContentsWithoutFiles(_pagingSpec);
 
             contents.Records.Should().NotContain(e => e.GameId == _unmonitoredGame.Id);
         }
@@ -141,9 +132,9 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
         [Test]
         public void should_not_return_unaired()
         {
-            var contents = Subject.ContentsWithoutFiles(_pagingSpec, false);
+            var contents = Subject.ContentsWithoutFiles(_pagingSpec);
 
-            contents.TotalRecords.Should().Be(4);
+            contents.TotalRecords.Should().Be(6);
         }
 
         [Test]
@@ -159,9 +150,9 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
 
             Db.Insert(onAirContent);
 
-            var contents = Subject.ContentsWithoutFiles(_pagingSpec, false);
+            var contents = Subject.ContentsWithoutFiles(_pagingSpec);
 
-            contents.TotalRecords.Should().Be(4);
+            contents.TotalRecords.Should().Be(6);
             contents.Records.Where(e => e.Id == onAirContent.Id).Should().BeEmpty();
         }
 
@@ -170,7 +161,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
         {
             GivenMonitoredFilterExpression();
 
-            var contents = Subject.ContentsWithoutFiles(_pagingSpec, false, new HashSet<int> { 10 });
+            var contents = Subject.ContentsWithoutFiles(_pagingSpec, new HashSet<int> { 10 });
 
             contents.Records.Should().NotBeEmpty();
             contents.Records.Should().OnlyContain(e => e.GameId == _monitoredGame.Id);
@@ -181,7 +172,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
         {
             GivenUnmonitoredFilterExpression();
 
-            var contents = Subject.ContentsWithoutFiles(_pagingSpec, false, new HashSet<int> { 30 });
+            var contents = Subject.ContentsWithoutFiles(_pagingSpec, new HashSet<int> { 30 });
 
             contents.Records.Should().OnlyContain(e => e.GameId == _unmonitoredGame.Id);
         }
@@ -191,7 +182,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
         {
             GivenMonitoredFilterExpression();
 
-            var contents = Subject.ContentsWithoutFiles(_pagingSpec, false, new HashSet<int> { 9999 });
+            var contents = Subject.ContentsWithoutFiles(_pagingSpec, new HashSet<int> { 9999 });
 
             contents.Records.Should().BeEmpty();
         }
@@ -201,8 +192,8 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
         {
             GivenMonitoredFilterExpression();
 
-            var withFilter = Subject.ContentsWithoutFiles(_pagingSpec, false, new HashSet<int>());
-            var withNull = Subject.ContentsWithoutFiles(_pagingSpec, false, null);
+            var withFilter = Subject.ContentsWithoutFiles(_pagingSpec, new HashSet<int>());
+            var withNull = Subject.ContentsWithoutFiles(_pagingSpec, null);
 
             withFilter.TotalRecords.Should().Be(withNull.TotalRecords);
         }

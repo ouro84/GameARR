@@ -41,7 +41,6 @@ function CalendarOptionsModalContent({
     collapseMultipleEpisodes,
     showCoverArt,
     showEpisodeInformation,
-    showSpecialIcon,
     showCutoffUnmetIcon,
     fullColorEvents,
   } = useCalendarOptions();
@@ -133,19 +132,6 @@ function CalendarOptionsModalContent({
                 type={inputTypes.CHECK}
                 name="showEpisodeInformation"
                 value={showEpisodeInformation}
-                // @ts-expect-error - The typing for inputs needs more work
-                onChange={handleOptionInputChange}
-              />
-            </FormRow>
-
-            <FormRow>
-              <FormLabel>{translate('IconForSpecials')}</FormLabel>
-
-              <FormInputHelpText text={translate('IconForSpecialsHelpText')} />
-              <FormInput
-                type={inputTypes.CHECK}
-                name="showSpecialIcon"
-                value={showSpecialIcon}
                 // @ts-expect-error - The typing for inputs needs more work
                 onChange={handleOptionInputChange}
               />

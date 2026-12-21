@@ -12,8 +12,6 @@ public class ParsedEpisodeInfoResource
     public List<int> SeasonNumbers { get; set; } = [];
     public string? SeriesTitle { get; set; }
     public int[] EpisodeNumbers { get; set; } = [];
-    public bool IsPossibleSpecialEpisode { get; set; }
-    public bool Special { get; set; }
 }
 
 public static class ParsedEpisodeInfoResourceMapper
@@ -29,8 +27,6 @@ public static class ParsedEpisodeInfoResourceMapper
             SeasonNumbers = parsedEpisodeInfo.SeasonNumbers,
             SeriesTitle = parsedEpisodeInfo.SeriesTitle,
             EpisodeNumbers = parsedEpisodeInfo.EpisodeNumbers,
-            IsPossibleSpecialEpisode = parsedEpisodeInfo.IsPossibleSpecialEpisode,
-            Special = parsedEpisodeInfo.Special,
         };
     }
 }

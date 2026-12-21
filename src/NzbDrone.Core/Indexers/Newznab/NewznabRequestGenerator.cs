@@ -29,18 +29,6 @@ namespace NzbDrone.Core.Indexers.Newznab
             PageSize = 100;
         }
 
-        // Used for specials
-        private bool SupportsSearch
-        {
-            get
-            {
-                var capabilities = _capabilitiesProvider.GetCapabilities(Settings);
-
-                return capabilities.SupportedSearchParameters != null &&
-                       capabilities.SupportedSearchParameters.Contains("q");
-            }
-        }
-
         // Used for standard
         private bool SupportsTvQuerySearch
         {
@@ -216,14 +204,14 @@ namespace NzbDrone.Core.Indexers.Newznab
             AddTvIdPageableRequests(pageableRequests,
                 Settings.Categories,
                 searchCriteria,
-                $"&season={NewznabifySeasonNumber(searchCriteria.SeasonNumber)}&ep={searchCriteria.EpisodeNumber}");
+                $"&season={searchCriteria.SeasonNumber}&ep={searchCriteria.EpisodeNumber}");
 
             pageableRequests.AddTier();
 
             AddTitlePageableRequests(pageableRequests,
                 Settings.Categories,
                 searchCriteria,
-                $"&season={NewznabifySeasonNumber(searchCriteria.SeasonNumber)}&ep={searchCriteria.EpisodeNumber}");
+                $"&season={searchCriteria.SeasonNumber}&ep={searchCriteria.EpisodeNumber}");
 
             return pageableRequests;
         }
@@ -249,35 +237,14 @@ namespace NzbDrone.Core.Indexers.Newznab
             AddTvIdPageableRequests(pageableRequests,
                 Settings.Categories,
                 searchCriteria,
-                $"&season={NewznabifySeasonNumber(searchCriteria.SeasonNumber)}");
+                $"&season={searchCriteria.SeasonNumber}");
 
             pageableRequests.AddTier();
 
             AddTitlePageableRequests(pageableRequests,
                 Settings.Categories,
                 searchCriteria,
-                $"&season={NewznabifySeasonNumber(searchCriteria.SeasonNumber)}");
-
-            return pageableRequests;
-        }
-
-        public virtual IndexerPageableRequestChain GetSearchRequests(SpecialEpisodeSearchCriteria searchCriteria)
-        {
-            var pageableRequests = new IndexerPageableRequestChain();
-
-            if (SupportsSearch)
-            {
-                foreach (var queryTitle in searchCriteria.EpisodeQueryTitles)
-                {
-                    var query = queryTitle.Replace('+', ' ');
-                    query = System.Web.HttpUtility.UrlEncode(query);
-
-                    pageableRequests.Add(GetPagedRequests(MaxPages,
-                        Settings.Categories,
-                        "search",
-                        $"&q={query}"));
-                }
-            }
+                $"&season={searchCriteria.SeasonNumber}");
 
             return pageableRequests;
         }
@@ -420,12 +387,6 @@ namespace NzbDrone.Core.Indexers.Newznab
         {
             title = title.Replace("+", " ");
             return Uri.EscapeDataString(title);
-        }
-
-        // Temporary workaround for NNTMux considering season=0 -> null. '00' should work on existing newznab indexers.
-        private static string NewznabifySeasonNumber(int seasonNumber)
-        {
-            return seasonNumber == 0 ? "00" : seasonNumber.ToString();
         }
     }
 }

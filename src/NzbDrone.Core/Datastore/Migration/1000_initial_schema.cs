@@ -260,7 +260,6 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("SeasonFolderFormat").AsString().Nullable()
                 .WithColumn("SeriesFolderFormat").AsString().Nullable()
                 .WithColumn("ReplaceIllegalCharacters").AsBoolean().NotNullable().WithDefaultValue(true)
-                .WithColumn("SpecialsFolderFormat").AsString().Nullable()
                 .WithColumn("ColonReplacementFormat").AsInt32().NotNullable().WithDefaultValue(4)
                 .WithColumn("CustomColonReplacementFormat").AsString().NotNullable().WithDefaultValue("");
 

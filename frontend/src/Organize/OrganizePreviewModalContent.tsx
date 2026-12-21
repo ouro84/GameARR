@@ -99,7 +99,7 @@ function OrganizePreviewModalContentInner({
         {seasonNumber == null
           ? translate('OrganizeModalHeader')
           : translate('OrganizeModalHeaderSeason', {
-              season: formatSeason(seasonNumber) ?? '',
+              season: formatSeason(seasonNumber),
             })}
       </ModalHeader>
 

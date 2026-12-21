@@ -696,14 +696,6 @@
             }
           },
           {
-            "name": "includeSpecials",
-            "in": "query",
-            "schema": {
-              "type": "boolean",
-              "default": true
-            }
-          },
-          {
             "name": "tags",
             "in": "query",
             "schema": {
@@ -826,14 +818,6 @@
             "schema": {
               "type": "boolean",
               "default": false
-            }
-          },
-          {
-            "name": "includeSpecials",
-            "in": "query",
-            "schema": {
-              "type": "boolean",
-              "default": true
             }
           }
         ],
@@ -5042,14 +5026,6 @@
             }
           },
           {
-            "name": "includeSpecials",
-            "in": "query",
-            "schema": {
-              "type": "boolean",
-              "default": true
-            }
-          },
-          {
             "name": "seriesIds",
             "in": "query",
             "schema": {
@@ -5291,13 +5267,6 @@
           },
           {
             "name": "seasonFolderFormat",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "specialsFolderFormat",
             "in": "query",
             "schema": {
               "type": "string"
@@ -10887,8 +10856,6 @@
           "latestSeason",
           "pilot",
           "recent",
-          "monitorSpecials",
-          "unmonitorSpecials",
           "none",
           "skip"
         ],
@@ -10919,10 +10886,6 @@
             "nullable": true
           },
           "seasonFolderExample": {
-            "type": "string",
-            "nullable": true
-          },
-          "specialsFolderExample": {
             "type": "string",
             "nullable": true
           }
@@ -10963,10 +10926,6 @@
             "nullable": true
           },
           "seasonFolderFormat": {
-            "type": "string",
-            "nullable": true
-          },
-          "specialsFolderFormat": {
             "type": "string",
             "nullable": true
           }
@@ -11118,9 +11077,6 @@
           "isMiniSeries": {
             "type": "boolean"
           },
-          "special": {
-            "type": "boolean"
-          },
           "releaseGroup": {
             "type": "string",
             "nullable": true
@@ -11136,14 +11092,6 @@
           "releaseTokens": {
             "type": "string",
             "nullable": true
-          },
-          "isPossibleSpecialEpisode": {
-            "type": "boolean",
-            "readOnly": true
-          },
-          "isPossibleSceneSeasonSpecial": {
-            "type": "boolean",
-            "readOnly": true
           },
           "releaseType": {
             "$ref": "#/components/schemas/ReleaseType"
@@ -11187,12 +11135,6 @@
               "format": "int32"
             },
             "nullable": true
-          },
-          "isPossibleSpecialEpisode": {
-            "type": "boolean"
-          },
-          "special": {
-            "type": "boolean"
           }
         },
         "additionalProperties": false

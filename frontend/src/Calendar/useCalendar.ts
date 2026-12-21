@@ -41,12 +41,6 @@ export const FILTER_BUILDER: FilterBuilderProp<CalendarItem>[] = [
     valueType: filterBuilderValueTypes.BOOL,
   },
   {
-    name: 'includeSpecials',
-    label: () => translate('IncludeSpecials'),
-    type: 'equal',
-    valueType: filterBuilderValueTypes.BOOL,
-  },
-  {
     name: 'tags',
     label: () => translate('Tags'),
     type: 'contains',
@@ -90,7 +84,7 @@ const useCalendar = () => {
     return getPopulatableRange(dates[0], dates[dates.length - 1], view);
   }, [dates, view]);
 
-  const { includeUnmonitored, includeSpecials, tags } = useMemo(() => {
+  const { includeUnmonitored, tags } = useMemo(() => {
     const selectedFilters = findSelectedFilters(
       selectedFilterKey,
       FILTERS,
@@ -99,16 +93,11 @@ const useCalendar = () => {
 
     return selectedFilters.reduce<{
       includeUnmonitored: boolean;
-      includeSpecials: boolean;
       tags?: number[] | undefined;
     }>(
       (acc, filter) => {
         if (filter.key === 'unmonitored' && Array.isArray(filter.value)) {
           acc.includeUnmonitored = (filter.value as boolean[]).includes(true);
-        }
-
-        if (filter.key === 'includeSpecials' && Array.isArray(filter.value)) {
-          acc.includeSpecials = (filter.value as boolean[]).includes(true);
         }
 
         if (filter.key === 'tags' && filter.type === 'contains') {
@@ -119,7 +108,6 @@ const useCalendar = () => {
       },
       {
         includeUnmonitored: true,
-        includeSpecials: true,
       }
     );
   }, [customFilters, selectedFilterKey]);
@@ -130,7 +118,6 @@ const useCalendar = () => {
       start,
       end,
       includeUnmonitored,
-      includeSpecials,
       tags,
     },
     queryOptions: {

@@ -111,7 +111,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
                   .Returns(new EpisodeFileMoveResult());
 
             Mocker.GetMock<IDetectSample>()
-                  .Setup(s => s.IsSample(It.IsAny<Game>(), It.IsAny<string>(), It.IsAny<bool>()))
+                  .Setup(s => s.IsSample(It.IsAny<Game>(), It.IsAny<string>()))
                   .Returns(DetectSampleResult.NotSample);
 
             Mocker.GetMock<IDiskProvider>()

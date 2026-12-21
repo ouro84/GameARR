@@ -94,7 +94,7 @@ function SeriesHistoryModalContent({
         {seasonNumber == null
           ? translate('History')
           : translate('HistoryModalHeaderSeason', {
-              season: formatSeason(seasonNumber)!,
+              season: formatSeason(seasonNumber),
             })}
       </ModalHeader>
 

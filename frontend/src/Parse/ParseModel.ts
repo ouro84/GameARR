@@ -24,13 +24,10 @@ export interface ParsedEpisodeInfo {
   isPartialSeason: boolean;
   isMultiSeason: boolean;
   isSeasonExtra: boolean;
-  special: boolean;
   releaseHash: string;
   seasonPart: number;
   releaseGroup?: string;
   releaseTokens: string;
-  isPossibleSpecialEpisode: boolean;
-  isPossibleSceneSeasonSpecial: boolean;
 }
 
 export interface ParseModel extends ModelBase {

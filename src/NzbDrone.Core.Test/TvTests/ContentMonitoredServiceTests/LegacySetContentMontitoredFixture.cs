@@ -59,14 +59,14 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
                   .Returns(_contents);
         }
 
-        private void GivenSpecials()
+        private void GivenUnmonitoredPort()
         {
             foreach (var content in _contents)
             {
-                content.PlatformId = 0;
+                content.PlatformId = 3;
             }
 
-            _game.Ports = new List<Port> { new Port { Monitored = false, PlatformId = 0 } };
+            _game.Ports = new List<Port> { new Port { Monitored = false, PlatformId = 3 } };
         }
 
         [Test]
@@ -122,9 +122,9 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
         }
 
         [Test]
-        public void should_not_monitor_missing_specials()
+        public void should_not_monitor_missing_contents_of_unmonitored_port()
         {
-            GivenSpecials();
+            GivenUnmonitoredPort();
 
             var monitoringOptions = new MonitoringOptions
             {
@@ -134,13 +134,13 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
 
             Subject.SetContentMonitoredStatus(_game, monitoringOptions);
 
-            VerifyNotMonitored(e => e.PlatformId == 0);
+            VerifyNotMonitored(e => e.PlatformId == 3);
         }
 
         [Test]
-        public void should_not_monitor_new_specials()
+        public void should_not_monitor_new_contents_of_unmonitored_port()
         {
-            GivenSpecials();
+            GivenUnmonitoredPort();
 
             var monitoringOptions = new MonitoringOptions
             {
@@ -150,7 +150,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
 
             Subject.SetContentMonitoredStatus(_game, monitoringOptions);
 
-            VerifyNotMonitored(e => e.PlatformId == 0);
+            VerifyNotMonitored(e => e.PlatformId == 3);
         }
 
         [Test]

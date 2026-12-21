@@ -301,14 +301,12 @@ const FILTER_PREDICATES = {
     const { seasons = [] } = item;
 
     const hasMissingSeason = seasons.some((season) => {
-      const { seasonNumber } = season;
       const statistics = season.statistics;
       const episodeFileCount = statistics?.episodeFileCount ?? 0;
       const episodeCount = statistics?.episodeCount ?? 0;
       const totalEpisodeCount = statistics?.totalEpisodeCount ?? 0;
 
       return (
-        seasonNumber > 0 &&
         totalEpisodeCount > 0 &&
         episodeCount === totalEpisodeCount &&
         episodeFileCount === 0
@@ -327,11 +325,7 @@ const FILTER_PREDICATES = {
     const { seasons = [] } = item;
 
     const { monitoredCount, unmonitoredCount } = seasons.reduce(
-      (acc, { seasonNumber, monitored }) => {
-        if (seasonNumber <= 0) {
-          return acc;
-        }
-
+      (acc, { monitored }) => {
         if (monitored) {
           acc.monitoredCount++;
         } else {
@@ -360,25 +354,14 @@ const FILTER_PREDICATES = {
     type: FilterType
   ) => {
     const predicate = getFilterTypePredicate(type);
-    const { seasons, statistics = {} as Statistics } = item;
+    const { statistics = {} as Statistics } = item;
     const { monitoredEpisodeCount = 0, totalEpisodeCount = 0 } = statistics;
-    const specials = seasons?.find((s) => s.seasonNumber === 0);
-
-    // The monitored count and total count include specials, but those areskipped
-    // for seasons monitored status so we should to exclude them here too.
-
-    const monitoredCount =
-      monitoredEpisodeCount -
-      (specials?.statistics?.monitoredEpisodeCount ?? 0);
-
-    const totalCount =
-      totalEpisodeCount - (specials?.statistics?.totalEpisodeCount ?? 0);
 
     let episodesMonitoredStatus = 'partial';
 
-    if (monitoredCount === 0) {
+    if (monitoredEpisodeCount === 0) {
       episodesMonitoredStatus = 'none';
-    } else if (totalCount - monitoredCount === 0) {
+    } else if (totalEpisodeCount - monitoredEpisodeCount === 0) {
       episodesMonitoredStatus = 'all';
     }
 

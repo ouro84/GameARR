@@ -25,8 +25,6 @@ namespace NzbDrone.Core.Tv
 
         Pilot,
         Recent,
-        MonitorSpecials,
-        UnmonitorSpecials,
         None,
         Skip
     }

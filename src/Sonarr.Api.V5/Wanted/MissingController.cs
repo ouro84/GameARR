@@ -29,7 +29,6 @@ public class MissingController : EpisodeControllerWithSignalR
     public Ok<PagingResource<EpisodeResource>> GetMissingEpisodes(
         [FromQuery] PagingRequestResource paging,
         [FromQuery] bool monitored = true,
-        [FromQuery] bool includeSpecials = true,
         [FromQuery] List<int>? seriesIds = null,
         [FromQuery] List<int>? qualityProfileIds = null,
         [FromQuery] HashSet<int>? seriesTags = null,
@@ -68,7 +67,7 @@ public class MissingController : EpisodeControllerWithSignalR
         var includeSeries = includeSubresources.Contains(MissingSubresource.Series);
         var includeImages = includeSubresources.Contains(MissingSubresource.Images);
 
-        var resource = pagingSpec.ApplyToPage(spec => _episodeService.ContentsWithoutFiles(spec, includeSpecials, seriesTags), v => MapToResource(v, includeSeries, false, includeImages));
+        var resource = pagingSpec.ApplyToPage(spec => _episodeService.ContentsWithoutFiles(spec, seriesTags), v => MapToResource(v, includeSeries, false, includeImages));
 
         return TypedResults.Ok(resource);
     }

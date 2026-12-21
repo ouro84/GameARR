@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Qualities;
 
@@ -22,7 +21,6 @@ namespace NzbDrone.Core.Parser.Model
         public bool IsSeasonExtra { get; set; }
         public bool IsSplitEpisode { get; set; }
         public bool IsMiniSeries { get; set; }
-        public bool Special { get; set; }
         public string ReleaseGroup { get; set; }
         public string ReleaseHash { get; set; }
         public int SeasonPart { get; set; }
@@ -32,32 +30,6 @@ namespace NzbDrone.Core.Parser.Model
         {
             EpisodeNumbers = Array.Empty<int>();
             Languages = new List<Language>();
-        }
-
-        public bool IsPossibleSpecialEpisode
-        {
-            get
-            {
-                return ((SeriesTitle.IsNullOrWhiteSpace() &&
-                       (EpisodeNumbers.Length == 0 || SeasonNumbers.FirstOrDefault(-1) == 0)) || (!SeriesTitle.IsNullOrWhiteSpace() && Special)) ||
-                       (EpisodeNumbers.Length == 1 && EpisodeNumbers[0] == 0);
-            }
-
-            private set
-            {
-            }
-        }
-
-        public bool IsPossibleSceneSeasonSpecial
-        {
-            get
-            {
-                return SeasonNumbers.FirstOrDefault() != 0 && EpisodeNumbers.Length == 1 && EpisodeNumbers[0] == 0;
-            }
-
-            private set
-            {
-            }
         }
 
         public ReleaseType ReleaseType
@@ -94,17 +66,6 @@ namespace NzbDrone.Core.Parser.Model
             else if (EpisodeNumbers != null && EpisodeNumbers.Any())
             {
                 episodeString = string.Format("S{0:00}E{1}", SeasonNumbers.FirstOrDefault(), string.Join("-", EpisodeNumbers.Select(c => c.ToString("00"))));
-            }
-            else if (Special)
-            {
-                if (SeasonNumbers.FirstOrDefault() != 0)
-                {
-                    episodeString = string.Format("[Unknown Season {0:00} Special]", SeasonNumbers.First());
-                }
-                else
-                {
-                    episodeString = "[Unknown Special]";
-                }
             }
 
             return string.Format("{0} - {1} {2}", SeriesTitle, episodeString, Quality);

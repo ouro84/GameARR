@@ -11,7 +11,6 @@ namespace NzbDrone.Core.Tv
         bool GamePathExists(string path);
         List<Game> FindAllByTitle(string cleanTitle);
         List<Game> FindAllByTitle(string cleanTitle, int year);
-        List<Game> FindByTitleInexact(string cleanTitle);
         Game FindByTvdbId(int tvdbId);
         List<Game> FindByTvRageId(int tvRageId);
         List<Game> FindByImdbId(string imdbId);
@@ -54,18 +53,6 @@ namespace NzbDrone.Core.Tv
             var games = Query(s => (s.CleanOriginalTitle == cleanTitle || s.CleanTitle == cleanTitle) && s.Year == year).ToList();
 
             return PreferCleanTitleMatches(games, cleanTitle);
-        }
-
-        public List<Game> FindByTitleInexact(string cleanTitle)
-        {
-            var builder = Builder().Where($"(instr(@cleanTitle, \"Games\".\"CleanOriginalTitle\") OR instr(@cleanTitle, \"Games\".\"CleanTitle\"))", new { cleanTitle = cleanTitle });
-
-            if (_database.DatabaseType == DatabaseType.PostgreSQL)
-            {
-                builder = Builder().Where($"((strpos(@cleanTitle, \"Games\".\"CleanOriginalTitle\") > 0) OR (strpos(@cleanTitle, \"Games\".\"CleanTitle\") > 0))", new { cleanTitle = cleanTitle });
-            }
-
-            return Query(builder).ToList();
         }
 
         public Game FindByTvdbId(int tvdbId)

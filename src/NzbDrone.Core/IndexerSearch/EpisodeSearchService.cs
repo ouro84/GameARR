@@ -161,7 +161,7 @@ namespace NzbDrone.Core.IndexerSearch
                     pagingSpec.FilterExpressions.Add(e => message.QualityProfileIds.Contains(e.Game.QualityProfileId));
                 }
 
-                episodes = _episodeService.ContentsWithoutFiles(pagingSpec, true, message.SeriesTags).Records.ToList();
+                episodes = _episodeService.ContentsWithoutFiles(pagingSpec, message.SeriesTags).Records.ToList();
             }
 
             var queue = GetQueuedEpisodeIds();

@@ -17,19 +17,18 @@ namespace NzbDrone.Core.Tv
         Content GetContent(int id);
         List<Content> GetContents(IEnumerable<int> ids);
         Content FindContent(int gameId, int platformId, int contentNumber);
-        Content FindContentByTitle(int gameId, int platformId, string releaseTitle);
         List<Content> GetContentByGame(int gameId);
         List<Content> GetContentsByGames(List<int> gameIds);
         List<Content> GetContentsByPort(int gameId, int platformId);
         List<Content> ContentsWithFiles(int gameId);
-        PagingSpec<Content> ContentsWithoutFiles(PagingSpec<Content> pagingSpec, bool includeSpecials, HashSet<int> gameTags = null);
+        PagingSpec<Content> ContentsWithoutFiles(PagingSpec<Content> pagingSpec, HashSet<int> gameTags = null);
         List<Content> GetContentsByFileId(int episodeFileId);
         void UpdateContent(Content content);
         void SetContentMonitored(int contentId, bool monitored);
         void SetMonitored(IEnumerable<int> ids, bool monitored);
         void UpdateContents(List<Content> contents);
         void UpdateLastSearchTime(List<Content> contents);
-        List<Content> ContentsBetweenDates(DateTime start, DateTime end, bool includeUnmonitored, bool includeSpecials);
+        List<Content> ContentsBetweenDates(DateTime start, DateTime end, bool includeUnmonitored);
         void InsertMany(List<Content> contents);
         void UpdateMany(List<Content> contents);
         void DeleteMany(List<Content> contents);
@@ -88,52 +87,14 @@ namespace NzbDrone.Core.Tv
             return _contentRepository.GetContents(gameId, platformId);
         }
 
-        public Content FindContentByTitle(int gameId, int platformId, string releaseTitle)
-        {
-            // TODO: can replace this search mechanism with something smarter/faster/better
-            var normalizedReleaseTitle = Parser.Parser.NormalizeEpisodeTitle(releaseTitle);
-            var cleanNormalizedReleaseTitle = Parser.Parser.CleanSeriesTitle(normalizedReleaseTitle);
-            var contents = _contentRepository.GetContents(gameId, platformId);
-
-            var possibleMatches = contents.SelectMany(
-                content => new[]
-                {
-                    new
-                    {
-                        Position = normalizedReleaseTitle.IndexOf(Parser.Parser.NormalizeEpisodeTitle(content.Title), StringComparison.CurrentCultureIgnoreCase),
-                        Length = Parser.Parser.NormalizeEpisodeTitle(content.Title).Length,
-                        Content = content
-                    },
-                    new
-                    {
-                        Position = cleanNormalizedReleaseTitle.IndexOf(Parser.Parser.CleanSeriesTitle(Parser.Parser.NormalizeEpisodeTitle(content.Title)), StringComparison.CurrentCultureIgnoreCase),
-                        Length = Parser.Parser.NormalizeEpisodeTitle(content.Title).Length,
-                        Content = content
-                    }
-                });
-
-            var matches = possibleMatches
-                                .Where(e => e.Content.Title.Length > 0 && e.Position >= 0)
-                                .OrderBy(e => e.Position)
-                                .ThenByDescending(e => e.Length)
-                                .ToList();
-
-            if (matches.Any())
-            {
-                return matches.First().Content;
-            }
-
-            return null;
-        }
-
         public List<Content> ContentsWithFiles(int gameId)
         {
             return _contentRepository.ContentsWithFiles(gameId);
         }
 
-        public PagingSpec<Content> ContentsWithoutFiles(PagingSpec<Content> pagingSpec, bool includeSpecials, HashSet<int> gameTags = null)
+        public PagingSpec<Content> ContentsWithoutFiles(PagingSpec<Content> pagingSpec, HashSet<int> gameTags = null)
         {
-            return _contentRepository.ContentsWithoutFiles(pagingSpec, includeSpecials, gameTags);
+            return _contentRepository.ContentsWithoutFiles(pagingSpec, gameTags);
         }
 
         public List<Content> GetContentsByFileId(int episodeFileId)
@@ -187,9 +148,9 @@ namespace NzbDrone.Core.Tv
             _contentRepository.SetFields(contents, e => e.LastSearchTime);
         }
 
-        public List<Content> ContentsBetweenDates(DateTime start, DateTime end, bool includeUnmonitored, bool includeSpecials)
+        public List<Content> ContentsBetweenDates(DateTime start, DateTime end, bool includeUnmonitored)
         {
-            var contents = _contentRepository.ContentsBetweenDates(start.ToUniversalTime(), end.ToUniversalTime(), includeUnmonitored, includeSpecials);
+            var contents = _contentRepository.ContentsBetweenDates(start.ToUniversalTime(), end.ToUniversalTime(), includeUnmonitored);
 
             return contents;
         }

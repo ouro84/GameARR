@@ -261,7 +261,6 @@ public class StatisticsRepository : IStatisticsRepository
     private SqlBuilder SeasonsBuilder(DateTime currentDate, SeriesFilter seriesFilter)
     {
         var builder = EpisodeProgressBuilder(currentDate)
-            .Where(@"""Contents"".""PlatformId"" > 0")
             .GroupBy(@"""Contents"".""GameId"", ""Contents"".""PlatformId""");
 
         if (seriesFilter != null)
