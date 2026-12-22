@@ -4,7 +4,7 @@ using NzbDrone.Core.Languages;
 using NzbDrone.Core.Qualities;
 using Sonarr.Api.V5.CustomFormats;
 using Sonarr.Api.V5.Episodes;
-using Sonarr.Api.V5.Series;
+using Sonarr.Api.V5.Games;
 using Sonarr.Http.REST;
 
 namespace Sonarr.Api.V5.History;
@@ -12,7 +12,7 @@ namespace Sonarr.Api.V5.History;
 public class HistoryResource : RestResource
 {
     public int EpisodeId { get; set; }
-    public int SeriesId { get; set; }
+    public int GameId { get; set; }
     public required string SourceTitle { get; set; }
     public required List<Language> Languages { get; set; }
     public required QualityModel Quality { get; set; }
@@ -24,7 +24,7 @@ public class HistoryResource : RestResource
     public EpisodeHistoryEventType EventType { get; set; }
     public required Dictionary<string, string> Data { get; set; }
     public EpisodeResource? Episode { get; set; }
-    public SeriesResource? Series { get; set; }
+    public GameResource? Game { get; set; }
 }
 
 public static class HistoryResourceMapper
@@ -38,7 +38,7 @@ public static class HistoryResourceMapper
         {
             Id = model.Id,
             EpisodeId = model.EpisodeId,
-            SeriesId = model.SeriesId,
+            GameId = model.SeriesId,
             SourceTitle = model.SourceTitle,
             Languages = model.Languages,
             Quality = model.Quality,

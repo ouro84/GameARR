@@ -22,11 +22,11 @@ public class ManualImportController : Controller
 
     [HttpGet]
     [Produces("application/json")]
-    public Ok<List<ManualImportResource>> GetMediaFiles(string? folder, int? seriesId, int? seasonNumber, [FromQuery] string[]? downloadIds = null, bool filterExistingFiles = true)
+    public Ok<List<ManualImportResource>> GetMediaFiles(string? folder, int? gameId, int? seasonNumber, [FromQuery] string[]? downloadIds = null, bool filterExistingFiles = true)
     {
-        if (seriesId.HasValue && downloadIds == null)
+        if (gameId.HasValue && downloadIds == null)
         {
-            return TypedResults.Ok(_manualImportService.GetMediaFiles(seriesId.Value, seasonNumber)
+            return TypedResults.Ok(_manualImportService.GetMediaFiles(gameId.Value, seasonNumber)
                 .ToResource()
                 .Select(AddQualityWeight)
                 .ToList());
@@ -38,7 +38,7 @@ public class ManualImportController : Controller
 
             foreach (var downloadId in downloadIds.Distinct())
             {
-                files.AddRange(_manualImportService.GetMediaFiles(null, downloadId, seriesId, filterExistingFiles));
+                files.AddRange(_manualImportService.GetMediaFiles(null, downloadId, gameId, filterExistingFiles));
             }
 
             return TypedResults.Ok(files.ToResource()
@@ -46,7 +46,7 @@ public class ManualImportController : Controller
                 .ToList());
         }
 
-        return TypedResults.Ok(_manualImportService.GetMediaFiles(folder, null, seriesId, filterExistingFiles)
+        return TypedResults.Ok(_manualImportService.GetMediaFiles(folder, null, gameId, filterExistingFiles)
             .ToResource()
             .Select(AddQualityWeight)
             .ToList());
@@ -65,7 +65,7 @@ public class ManualImportController : Controller
 
         foreach (var item in items)
         {
-            var processedItem = _manualImportService.ReprocessItem(item.Path, item.DownloadId, item.SeriesId, item.SeasonNumber, item.EpisodeIds ?? new List<int>(), item.ReleaseGroup, item.Quality, item.Languages, item.IndexerFlags, item.ReleaseType);
+            var processedItem = _manualImportService.ReprocessItem(item.Path, item.DownloadId, item.GameId, item.SeasonNumber, item.EpisodeIds ?? new List<int>(), item.ReleaseGroup, item.Quality, item.Languages, item.IndexerFlags, item.ReleaseType);
 
             // Only use the processed item's languages, quality, and release group if the user hasn't specified them.
             // Languages won't be returned when reprocessing if the season/episode isn't filled in yet and we don't want to return no languages to the client.

@@ -4,6 +4,7 @@ using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
+using NzbDrone.Core.Tv;
 using Sonarr.Api.V5.CustomFormats;
 using Sonarr.Http.REST;
 
@@ -11,7 +12,7 @@ namespace Sonarr.Api.V5.EpisodeFiles
 {
     public class EpisodeFileResource : RestResource
     {
-        public int SeriesId { get; set; }
+        public int GameId { get; set; }
         public int SeasonNumber { get; set; }
         public string? RelativePath { get; set; }
         public string? Path { get; set; }
@@ -32,20 +33,20 @@ namespace Sonarr.Api.V5.EpisodeFiles
 
     public static class EpisodeFileResourceMapper
     {
-        public static EpisodeFileResource ToResource(this EpisodeFile model, NzbDrone.Core.Tv.Game series, IUpgradableSpecification upgradableSpecification, ICustomFormatCalculationService formatCalculationService)
+        public static EpisodeFileResource ToResource(this EpisodeFile model, Game game, IUpgradableSpecification upgradableSpecification, ICustomFormatCalculationService formatCalculationService)
         {
-            model.Series = series;
+            model.Series = game;
             var customFormats = formatCalculationService?.ParseCustomFormat(model, model.Series) ?? [];
-            var customFormatScore = series.QualityProfile?.Value?.CalculateCustomFormatScore(customFormats) ?? 0;
+            var customFormatScore = game.QualityProfile?.Value?.CalculateCustomFormatScore(customFormats) ?? 0;
 
             return new EpisodeFileResource
             {
                 Id = model.Id,
 
-                SeriesId = model.SeriesId,
+                GameId = model.SeriesId,
                 SeasonNumber = model.SeasonNumber,
                 RelativePath = model.RelativePath,
-                Path = Path.Combine(series.Path, model.RelativePath),
+                Path = Path.Combine(game.Path, model.RelativePath),
                 Size = model.Size,
                 DateAdded = model.DateAdded,
                 SceneName = model.SceneName,
@@ -53,7 +54,7 @@ namespace Sonarr.Api.V5.EpisodeFiles
                 Languages = model.Languages,
                 Quality = model.Quality,
                 MediaInfo = model.MediaInfo.ToResource(model.SceneName),
-                QualityCutoffNotMet = upgradableSpecification.QualityCutoffNotMet(series.QualityProfile!.Value, model.Quality),
+                QualityCutoffNotMet = upgradableSpecification.QualityCutoffNotMet(game.QualityProfile!.Value, model.Quality),
                 CustomFormats = customFormats.ToResource(false),
                 CustomFormatScore = customFormatScore,
                 IndexerFlags = (int)model.IndexerFlags,

@@ -2,7 +2,7 @@ namespace Sonarr.Api.V5.Calendar;
 
 public enum CalendarSubresource
 {
-    Series,
+    Game,
     EpisodeFile,
     Images
 }

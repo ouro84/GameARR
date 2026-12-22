@@ -1,20 +1,20 @@
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Tv;
 
-namespace Sonarr.Api.V5.Series
+namespace Sonarr.Api.V5.Games
 {
-    public class SeriesTranslationResource
+    public class GameTranslationResource
     {
         public Language? Language { get; set; }
         public string? Title { get; set; }
         public string? Overview { get; set; }
     }
 
-    public static class SeriesTranslationResourceMapper
+    public static class GameTranslationResourceMapper
     {
-        public static SeriesTranslationResource ToResource(this GameTranslation model)
+        public static GameTranslationResource ToResource(this GameTranslation model)
         {
-            return new SeriesTranslationResource
+            return new GameTranslationResource
             {
                 Language = model.Language,
                 Title = model.Title,
@@ -22,7 +22,7 @@ namespace Sonarr.Api.V5.Series
             };
         }
 
-        public static List<SeriesTranslationResource> ToResource(this IEnumerable<GameTranslation> models)
+        public static List<GameTranslationResource> ToResource(this IEnumerable<GameTranslation> models)
         {
             return models.Select(ToResource).ToList();
         }

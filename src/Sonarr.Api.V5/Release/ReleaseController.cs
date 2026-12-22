@@ -31,7 +31,7 @@ public class ReleaseController : RestController<ReleaseResource>
     private readonly IMakeDownloadDecision _downloadDecisionMaker;
     private readonly IPrioritizeDownloadDecision _prioritizeDownloadDecision;
     private readonly IDownloadService _downloadService;
-    private readonly IGameService _seriesService;
+    private readonly IGameService _gameService;
     private readonly IContentService _episodeService;
     private readonly IParsingService _parsingService;
     private readonly IHistoryService _historyService;
@@ -45,7 +45,7 @@ public class ReleaseController : RestController<ReleaseResource>
                          IMakeDownloadDecision downloadDecisionMaker,
                          IPrioritizeDownloadDecision prioritizeDownloadDecision,
                          IDownloadService downloadService,
-                         IGameService seriesService,
+                         IGameService gameService,
                          IContentService episodeService,
                          IParsingService parsingService,
                          IHistoryService historyService,
@@ -58,7 +58,7 @@ public class ReleaseController : RestController<ReleaseResource>
         _downloadDecisionMaker = downloadDecisionMaker;
         _prioritizeDownloadDecision = prioritizeDownloadDecision;
         _downloadService = downloadService;
-        _seriesService = seriesService;
+        _gameService = gameService;
         _episodeService = episodeService;
         _parsingService = parsingService;
         _historyService = historyService;
@@ -102,7 +102,7 @@ public class ReleaseController : RestController<ReleaseResource>
             {
                 var overrideInfo = release.Override;
 
-                Ensure.That(overrideInfo.SeriesId, () => release.Override.SeriesId).IsNotNull();
+                Ensure.That(overrideInfo.GameId, () => release.Override.GameId).IsNotNull();
                 Ensure.That(overrideInfo.EpisodeIds, () => overrideInfo.EpisodeIds).IsNotNull();
                 Ensure.That(overrideInfo.EpisodeIds, () => overrideInfo.EpisodeIds).HasItems();
                 Ensure.That(overrideInfo.Quality, () => overrideInfo.Quality).IsNotNull();
@@ -122,7 +122,7 @@ public class ReleaseController : RestController<ReleaseResource>
                     ReleaseSource = remoteEpisode.ReleaseSource
                 };
 
-                remoteEpisode.Series = _seriesService.GetGame(overrideInfo.SeriesId!.Value);
+                remoteEpisode.Series = _gameService.GetGame(overrideInfo.GameId!.Value);
                 remoteEpisode.Episodes = _episodeService.GetContents(overrideInfo.EpisodeIds);
                 remoteEpisode.ParsedEpisodeInfo.Quality = overrideInfo.Quality;
                 remoteEpisode.Languages = overrideInfo.Languages;
@@ -134,25 +134,25 @@ public class ReleaseController : RestController<ReleaseResource>
                 {
                     var episode = _episodeService.GetContent(release.SearchInfo.EpisodeId.Value);
 
-                    remoteEpisode.Series = _seriesService.GetGame(episode.GameId);
+                    remoteEpisode.Series = _gameService.GetGame(episode.GameId);
                     remoteEpisode.Episodes = new List<Content> { episode };
                 }
-                else if (release.SearchInfo?.SeriesId.HasValue == true)
+                else if (release.SearchInfo?.GameId.HasValue == true)
                 {
-                    var series = _seriesService.GetGame(release.SearchInfo.SeriesId.Value);
-                    var episodes = _parsingService.GetEpisodes(remoteEpisode.ParsedEpisodeInfo, series, true);
+                    var game = _gameService.GetGame(release.SearchInfo.GameId.Value);
+                    var episodes = _parsingService.GetEpisodes(remoteEpisode.ParsedEpisodeInfo, game, true);
 
                     if (episodes.Empty())
                     {
                         throw new NzbDroneClientException(HttpStatusCode.NotFound, "Unable to parse episodes in the release, will need to be manually provided");
                     }
 
-                    remoteEpisode.Series = series;
+                    remoteEpisode.Series = game;
                     remoteEpisode.Episodes = episodes;
                 }
                 else
                 {
-                    throw new NzbDroneClientException(HttpStatusCode.NotFound, "Unable to find matching series and episodes, will need to be manually provided");
+                    throw new NzbDroneClientException(HttpStatusCode.NotFound, "Unable to find matching game and episodes, will need to be manually provided");
                 }
             }
             else if (remoteEpisode.Episodes.Empty())
@@ -187,21 +187,21 @@ public class ReleaseController : RestController<ReleaseResource>
 
     [HttpGet]
     [Produces("application/json")]
-    public async Task<Results<Ok<List<ReleaseResource>>, BadRequest>> GetReleases(int? seriesId, int? episodeId, int? seasonNumber)
+    public async Task<Results<Ok<List<ReleaseResource>>, BadRequest>> GetReleases(int? gameId, int? episodeId, int? seasonNumber)
     {
         if (episodeId.HasValue)
         {
             return TypedResults.Ok(await GetEpisodeReleases(episodeId.Value));
         }
 
-        if (seriesId.HasValue && seasonNumber.HasValue)
+        if (gameId.HasValue && seasonNumber.HasValue)
         {
-            return TypedResults.Ok(await GetSeasonReleases(seriesId.Value, seasonNumber.Value));
+            return TypedResults.Ok(await GetSeasonReleases(gameId.Value, seasonNumber.Value));
         }
 
-        if (seriesId.HasValue || seasonNumber.HasValue)
+        if (gameId.HasValue || seasonNumber.HasValue)
         {
-            throw new NzbDroneClientException(HttpStatusCode.BadRequest, "seriesId and seasonNumber must be provided together");
+            throw new NzbDroneClientException(HttpStatusCode.BadRequest, "gameId and seasonNumber must be provided together");
         }
 
         return TypedResults.Ok(await GetRss());
@@ -224,13 +224,13 @@ public class ReleaseController : RestController<ReleaseResource>
         }
     }
 
-    private async Task<List<ReleaseResource>> GetSeasonReleases(int seriesId, int seasonNumber)
+    private async Task<List<ReleaseResource>> GetSeasonReleases(int gameId, int seasonNumber)
     {
         try
         {
-            var decisions = await _releaseSearchService.SeasonSearch(seriesId, seasonNumber, false, false, true, true);
+            var decisions = await _releaseSearchService.SeasonSearch(gameId, seasonNumber, false, false, true, true);
             var prioritizedDecisions = _prioritizeDownloadDecision.PrioritizeDecisions(decisions);
-            var history = _historyService.GetBySeason(seriesId, seasonNumber, null);
+            var history = _historyService.GetBySeason(gameId, seasonNumber, null);
 
             return MapDecisions(prioritizedDecisions, history);
         }

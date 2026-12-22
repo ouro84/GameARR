@@ -1,11 +1,11 @@
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Tv;
 
-namespace Sonarr.Api.V5.Series;
+namespace Sonarr.Api.V5.Games;
 
-public class SeriesEditorResource
+public class GameEditorResource
 {
-    public List<int> SeriesIds { get; set; } = [];
+    public List<int> GameIds { get; set; } = [];
     public bool? Monitored { get; set; }
     public NewItemMonitorTypes? MonitorNewItems { get; set; }
     public int? QualityProfileId { get; set; }

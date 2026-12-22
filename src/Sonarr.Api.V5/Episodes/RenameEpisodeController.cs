@@ -19,30 +19,30 @@ public class RenameEpisodeController : Controller
 
     [HttpGet]
     [Produces("application/json")]
-    public Ok<List<RenameEpisodeResource>> GetEpisodes(int seriesId, int? seasonNumber)
+    public Ok<List<RenameEpisodeResource>> GetEpisodes(int gameId, int? seasonNumber)
     {
         if (seasonNumber.HasValue)
         {
-            return TypedResults.Ok(_renameEpisodeFileService.GetRenamePreviews(seriesId, seasonNumber.Value).ToResource());
+            return TypedResults.Ok(_renameEpisodeFileService.GetRenamePreviews(gameId, seasonNumber.Value).ToResource());
         }
 
-        return TypedResults.Ok(_renameEpisodeFileService.GetRenamePreviews(seriesId).ToResource());
+        return TypedResults.Ok(_renameEpisodeFileService.GetRenamePreviews(gameId).ToResource());
     }
 
     [HttpGet("bulk")]
     [Produces("application/json")]
-    public Results<Ok<List<RenameEpisodeResource>>, BadRequest> GetEpisodes([FromQuery] List<int> seriesIds)
+    public Results<Ok<List<RenameEpisodeResource>>, BadRequest> GetEpisodes([FromQuery] List<int> gameIds)
     {
-        if (seriesIds is { Count: 0 })
+        if (gameIds is { Count: 0 })
         {
-            throw new BadRequestException("seriesIds must be provided");
+            throw new BadRequestException("gameIds must be provided");
         }
 
-        if (seriesIds.Any(seriesId => seriesId <= 0))
+        if (gameIds.Any(gameId => gameId <= 0))
         {
-            throw new BadRequestException("seriesIds must be positive integers");
+            throw new BadRequestException("gameIds must be positive integers");
         }
 
-        return TypedResults.Ok(_renameEpisodeFileService.GetRenamePreviews(seriesIds).ToResource());
+        return TypedResults.Ok(_renameEpisodeFileService.GetRenamePreviews(gameIds).ToResource());
     }
 }

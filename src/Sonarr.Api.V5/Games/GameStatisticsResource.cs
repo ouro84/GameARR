@@ -2,9 +2,9 @@ using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.SeriesStats;
 
-namespace Sonarr.Api.V5.Series;
+namespace Sonarr.Api.V5.Games;
 
-public class SeriesStatisticsResource
+public class GameStatisticsResource
 {
     public int SeasonCount { get; set; }
     public int EpisodeFileCount { get; set; }
@@ -30,11 +30,11 @@ public class SeriesStatisticsResource
     }
 }
 
-public static class SeriesStatisticsResourceMapper
+public static class GameStatisticsResourceMapper
 {
-    public static SeriesStatisticsResource ToResource(this SeriesStatistics model, List<SeasonResource>? seasons)
+    public static GameStatisticsResource ToResource(this SeriesStatistics model, List<SeasonResource>? seasons)
     {
-        return new SeriesStatisticsResource
+        return new GameStatisticsResource
         {
             SeasonCount = seasons?.Count ?? 0,
             EpisodeFileCount = model.EpisodeFileCount,

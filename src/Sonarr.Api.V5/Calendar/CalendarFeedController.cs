@@ -16,13 +16,13 @@ namespace Sonarr.Api.V5.Calendar;
 public class CalendarFeedController : Controller
 {
     private readonly IContentService _episodeService;
-    private readonly IGameService _seriesService;
+    private readonly IGameService _gameService;
     private readonly ITagService _tagService;
 
-    public CalendarFeedController(IContentService episodeService, IGameService seriesService, ITagService tagService)
+    public CalendarFeedController(IContentService episodeService, IGameService gameService, ITagService tagService)
     {
         _episodeService = episodeService;
-        _seriesService = seriesService;
+        _gameService = gameService;
         _tagService = tagService;
     }
 
@@ -39,7 +39,7 @@ public class CalendarFeedController : Controller
         }
 
         var episodes = _episodeService.ContentsBetweenDates(start, end, unmonitored);
-        var seriesById = _seriesService.FindGames(episodes.Select(e => e.GameId).Distinct()).ToDictionary(s => s.Id);
+        var gamesById = _gameService.FindGames(episodes.Select(e => e.GameId).Distinct()).ToDictionary(s => s.Id);
         var calendar = new Ical.Net.Calendar
         {
             ProductId = "-//sonarr.tv//Sonarr//EN"
@@ -51,12 +51,12 @@ public class CalendarFeedController : Controller
 
         foreach (var episode in episodes.OrderBy(v => v.ReleaseDate!.Value))
         {
-            if (!seriesById.TryGetValue(episode.GameId, out var series))
+            if (!gamesById.TryGetValue(episode.GameId, out var game))
             {
                 continue;
             }
 
-            if (parsedTags.Any() && parsedTags.None(series.Tags.Contains))
+            if (parsedTags.Any() && parsedTags.None(game.Tags.Contains))
             {
                 continue;
             }
@@ -65,7 +65,7 @@ public class CalendarFeedController : Controller
             occurrence.Uid = "NzbDrone_episode_" + episode.Id;
             occurrence.Status = episode.HasFile ? EventStatus.Confirmed : EventStatus.Tentative;
             occurrence.Description = episode.Overview;
-            occurrence.Categories = new List<string>() { series.Network };
+            occurrence.Categories = new List<string>() { game.Network };
 
             if (asAllDay)
             {
@@ -74,10 +74,10 @@ public class CalendarFeedController : Controller
             else
             {
                 occurrence.Start = new CalDateTime(episode.ReleaseDate!.Value, true);
-                occurrence.End = new CalDateTime(episode.ReleaseDate.Value.AddMinutes(series.Runtime), true);
+                occurrence.End = new CalDateTime(episode.ReleaseDate.Value.AddMinutes(game.Runtime), true);
             }
 
-            occurrence.Summary = $"{series.Title} - {episode.PlatformId}x{episode.ContentNumber:00} - {episode.Title}";
+            occurrence.Summary = $"{game.Title} - {episode.PlatformId}x{episode.ContentNumber:00} - {episode.Title}";
         }
 
         var serializer = new SerializerFactory().Build(calendar.GetType(), new SerializationContext()) as IStringSerializer;

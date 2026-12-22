@@ -9,13 +9,14 @@ using NzbDrone.Core.MetadataSource;
 using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.SeriesStats;
+using NzbDrone.Core.Tv;
 using Sonarr.Http;
 using Sonarr.Http.REST;
 
-namespace Sonarr.Api.V5.Series;
+namespace Sonarr.Api.V5.Games;
 
-[V5ApiController("series/lookup")]
-public class SeriesLookupController : Controller
+[V5ApiController("game/lookup")]
+public class GameLookupController : Controller
 {
     private readonly ISearchForNewSeries _searchProxy;
     private readonly IBuildFileNames _fileNameBuilder;
@@ -23,7 +24,7 @@ public class SeriesLookupController : Controller
     private readonly IImportListExclusionService _importListExclusionService;
     private readonly IConfigService _configService;
 
-    public SeriesLookupController(ISearchForNewSeries searchProxy, IBuildFileNames fileNameBuilder, IMapCoversToLocal coverMapper, IImportListExclusionService importListExclusionService, IConfigService configService)
+    public GameLookupController(ISearchForNewSeries searchProxy, IBuildFileNames fileNameBuilder, IMapCoversToLocal coverMapper, IImportListExclusionService importListExclusionService, IConfigService configService)
     {
         _searchProxy = searchProxy;
         _fileNameBuilder = fileNameBuilder;
@@ -34,7 +35,7 @@ public class SeriesLookupController : Controller
 
     [HttpGet]
     [Produces("application/json")]
-    public Ok<IEnumerable<SeriesResource>> Search([FromQuery] string term, [FromQuery] int? language = null)
+    public Ok<IEnumerable<GameResource>> Search([FromQuery] string term, [FromQuery] int? language = null)
     {
         var languageId = language ?? _configService.PreferredMetadataLanguage;
         var searchLanguage = Language.All.FirstOrDefault(l => l.Id == languageId);
@@ -48,32 +49,32 @@ public class SeriesLookupController : Controller
         return TypedResults.Ok(MapToResource(tvDbResults));
     }
 
-    private IEnumerable<SeriesResource> MapToResource(IEnumerable<NzbDrone.Core.Tv.Game> series)
+    private IEnumerable<GameResource> MapToResource(IEnumerable<Game> games)
     {
-        foreach (var currentSeries in series)
+        foreach (var game in games)
         {
-            var resource = currentSeries.ToResource();
+            var resource = game.ToResource();
 
             _coverMapper.ConvertToLocalUrls(resource.Id, resource.Images, resource.Added);
 
-            var poster = currentSeries.Images.FirstOrDefault(c => c.CoverType == MediaCoverTypes.Poster);
+            var poster = game.Images.FirstOrDefault(c => c.CoverType == MediaCoverTypes.Poster);
 
             if (poster != null)
             {
                 resource.RemotePoster = poster.RemoteUrl;
             }
 
-            resource.Folder = _fileNameBuilder.GetSeriesFolder(currentSeries);
+            resource.Folder = _fileNameBuilder.GetSeriesFolder(game);
             resource.Folders = [];
             resource.Statistics = new SeriesStatistics().ToResource(resource.Seasons);
-            resource.IsExcluded = _importListExclusionService.FindByTvdbId(currentSeries.TvdbId) is not null;
+            resource.IsExcluded = _importListExclusionService.FindByTvdbId(game.TvdbId) is not null;
 
-            foreach (var translation in currentSeries.Translations)
+            foreach (var translation in game.Translations)
             {
-                resource.Folders.Add(new SeriesFolderResource
+                resource.Folders.Add(new GameFolderResource
                 {
                     Language = translation.Language,
-                    Folder = _fileNameBuilder.GetSeriesFolder(currentSeries, translation.Title)
+                    Folder = _fileNameBuilder.GetSeriesFolder(game, translation.Title)
                 });
             }
 

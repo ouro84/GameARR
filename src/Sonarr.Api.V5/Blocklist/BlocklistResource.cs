@@ -3,14 +3,14 @@ using NzbDrone.Core.Indexers;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Qualities;
 using Sonarr.Api.V5.CustomFormats;
-using Sonarr.Api.V5.Series;
+using Sonarr.Api.V5.Games;
 using Sonarr.Http.REST;
 
 namespace Sonarr.Api.V5.Blocklist;
 
 public class BlocklistResource : RestResource
 {
-    public int SeriesId { get; set; }
+    public int GameId { get; set; }
     public required List<int> EpisodeIds { get; set; }
     public required string SourceTitle { get; set; }
     public required List<Language> Languages { get; set; }
@@ -22,7 +22,7 @@ public class BlocklistResource : RestResource
     public string? Message { get; set; }
     public string? Source { get; set; }
 
-    public required SeriesResource Series { get; set; }
+    public required GameResource Game { get; set; }
 }
 
 public static class BlocklistResourceMapper
@@ -32,7 +32,7 @@ public static class BlocklistResourceMapper
         return new BlocklistResource
         {
             Id = model.Id,
-            SeriesId = model.SeriesId,
+            GameId = model.SeriesId,
             EpisodeIds = model.EpisodeIds,
             SourceTitle = model.SourceTitle,
             Languages = model.Languages,
@@ -43,7 +43,7 @@ public static class BlocklistResourceMapper
             Indexer = model.Indexer,
             Message = model.Message,
             Source = model.Source,
-            Series = model.Series.ToResource()
+            Game = model.Series.ToResource()
         };
     }
 }

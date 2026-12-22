@@ -19,11 +19,11 @@ namespace Sonarr.Api.V5.Calendar
 
         public CalendarController(IBroadcastSignalRMessage signalR,
                             IContentService episodeService,
-                            IGameService seriesService,
+                            IGameService gameService,
                             IUpgradableSpecification qualityUpgradableSpecification,
                             ITagService tagService,
                             ICustomFormatCalculationService formatCalculator)
-            : base(episodeService, seriesService, qualityUpgradableSpecification, formatCalculator, signalR)
+            : base(episodeService, gameService, qualityUpgradableSpecification, formatCalculator, signalR)
         {
             _tagService = tagService;
         }
@@ -35,7 +35,7 @@ namespace Sonarr.Api.V5.Calendar
             var startUse = start ?? DateTime.Today;
             var endUse = end ?? DateTime.Today.AddDays(2);
             var episodes = _episodeService.ContentsBetweenDates(startUse, endUse, includeUnmonitored);
-            var seriesById = _seriesService.FindGames(episodes.Select(e => e.GameId).Distinct()).ToDictionary(s => s.Id);
+            var gamesById = _gameService.FindGames(episodes.Select(e => e.GameId).Distinct()).ToDictionary(s => s.Id);
             var parsedTags = new List<int>();
             var result = new List<Content>();
 
@@ -46,26 +46,26 @@ namespace Sonarr.Api.V5.Calendar
 
             foreach (var episode in episodes)
             {
-                if (!seriesById.TryGetValue(episode.GameId, out var series))
+                if (!gamesById.TryGetValue(episode.GameId, out var game))
                 {
                     continue;
                 }
 
-                if (parsedTags.Any() && parsedTags.None(series.Tags.Contains))
+                if (parsedTags.Any() && parsedTags.None(game.Tags.Contains))
                 {
                     continue;
                 }
 
-                episode.Game = series;
+                episode.Game = game;
 
                 result.Add(episode);
             }
 
-            var includeSeries = includeSubresources.Contains(CalendarSubresource.Series);
+            var includeGame = includeSubresources.Contains(CalendarSubresource.Game);
             var includeEpisodeFile = includeSubresources.Contains(CalendarSubresource.EpisodeFile);
             var includeEpisodeImages = includeSubresources.Contains(CalendarSubresource.Images);
 
-            var resources = MapToResource(result, includeSeries, includeEpisodeFile, includeEpisodeImages);
+            var resources = MapToResource(result, includeGame, includeEpisodeFile, includeEpisodeImages);
 
             return TypedResults.Ok(resources.OrderBy(e => e.AirDateUtc).ToList());
         }

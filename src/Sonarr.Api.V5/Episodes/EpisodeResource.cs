@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 using NzbDrone.Core.MediaCover;
 using NzbDrone.Core.Tv;
 using Sonarr.Api.V5.EpisodeFiles;
-using Sonarr.Api.V5.Series;
+using Sonarr.Api.V5.Games;
 using Sonarr.Http.REST;
 using Swashbuckle.AspNetCore.Annotations;
 
@@ -10,7 +10,7 @@ namespace Sonarr.Api.V5.Episodes
 {
     public class EpisodeResource : RestResource
     {
-        public int SeriesId { get; set; }
+        public int GameId { get; set; }
         public int TvdbId { get; set; }
         public int EpisodeFileId { get; set; }
         public int SeasonNumber { get; set; }
@@ -25,7 +25,7 @@ namespace Sonarr.Api.V5.Episodes
         public bool Monitored { get; set; }
         public DateTime? EndTime { get; set; }
         public DateTime? GrabDate { get; set; }
-        public SeriesResource? Series { get; set; }
+        public GameResource? Game { get; set; }
         public List<MediaCover>? Images { get; set; }
 
         // Hiding this so people don't think its usable (only used to set the initial state)
@@ -42,7 +42,7 @@ namespace Sonarr.Api.V5.Episodes
             {
                 Id = model.Id,
 
-                SeriesId = model.GameId,
+                GameId = model.GameId,
                 TvdbId = model.TvdbId,
                 EpisodeFileId = model.EpisodeFileId,
                 SeasonNumber = model.PlatformId,
@@ -56,9 +56,7 @@ namespace Sonarr.Api.V5.Episodes
                 // EpisodeFile
 
                 HasFile = model.HasFile,
-                Monitored = model.Monitored,
-
-                // Series = model.Series.MapToResource(),
+                Monitored = model.Monitored
             };
         }
 

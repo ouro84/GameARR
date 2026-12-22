@@ -26,7 +26,7 @@ public class BlocklistController : Controller
 
     [HttpGet]
     [Produces("application/json")]
-    public Ok<PagingResource<BlocklistResource>> GetBlocklist([FromQuery] PagingRequestResource paging, [FromQuery] int[]? seriesIds = null, [FromQuery] DownloadProtocol[]? protocols = null)
+    public Ok<PagingResource<BlocklistResource>> GetBlocklist([FromQuery] PagingRequestResource paging, [FromQuery] int[]? gameIds = null, [FromQuery] DownloadProtocol[]? protocols = null)
     {
         var pagingResource = new PagingResource<BlocklistResource>(paging);
         var pagingSpec = pagingResource.MapToPagingSpec<BlocklistResource, NzbDrone.Core.Blocklisting.Blocklist>(
@@ -41,9 +41,9 @@ public class BlocklistController : Controller
             "date",
             SortDirection.Descending);
 
-        if (seriesIds?.Any() == true)
+        if (gameIds?.Any() == true)
         {
-            pagingSpec.FilterExpressions.Add(b => seriesIds.Contains(b.SeriesId));
+            pagingSpec.FilterExpressions.Add(b => gameIds.Contains(b.SeriesId));
         }
 
         if (protocols?.Any() == true)

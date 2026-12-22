@@ -28,21 +28,21 @@ public class EpisodeFileController : RestControllerWithSignalR<EpisodeFileResour
 {
     private readonly IMediaFileService _mediaFileService;
     private readonly IDeleteMediaFiles _mediaFileDeletionService;
-    private readonly IGameService _seriesService;
+    private readonly IGameService _gameService;
     private readonly ICustomFormatCalculationService _formatCalculator;
     private readonly IUpgradableSpecification _upgradableSpecification;
 
     public EpisodeFileController(IBroadcastSignalRMessage signalRBroadcaster,
                          IMediaFileService mediaFileService,
                          IDeleteMediaFiles mediaFileDeletionService,
-                         IGameService seriesService,
+                         IGameService gameService,
                          ICustomFormatCalculationService formatCalculator,
                          IUpgradableSpecification upgradableSpecification)
         : base(signalRBroadcaster)
     {
         _mediaFileService = mediaFileService;
         _mediaFileDeletionService = mediaFileDeletionService;
-        _seriesService = seriesService;
+        _gameService = gameService;
         _formatCalculator = formatCalculator;
         _upgradableSpecification = upgradableSpecification;
     }
@@ -50,33 +50,33 @@ public class EpisodeFileController : RestControllerWithSignalR<EpisodeFileResour
     protected override EpisodeFileResource GetResourceById(int id)
     {
         var episodeFile = _mediaFileService.Get(id);
-        var series = _seriesService.GetGame(episodeFile.SeriesId);
+        var game = _gameService.GetGame(episodeFile.SeriesId);
 
-        var resource = episodeFile.ToResource(series, _upgradableSpecification, _formatCalculator);
+        var resource = episodeFile.ToResource(game, _upgradableSpecification, _formatCalculator);
 
         return resource;
     }
 
     [HttpGet]
     [Produces("application/json")]
-    public Results<Ok<List<EpisodeFileResource>>, BadRequest> GetEpisodeFiles(int? seriesId, [FromQuery] List<int>? episodeFileIds)
+    public Results<Ok<List<EpisodeFileResource>>, BadRequest> GetEpisodeFiles(int? gameId, [FromQuery] List<int>? episodeFileIds)
     {
-        if (!seriesId.HasValue && episodeFileIds?.Any() == false)
+        if (!gameId.HasValue && episodeFileIds?.Any() == false)
         {
-            throw new BadRequestException("seriesId or episodeFileIds must be provided");
+            throw new BadRequestException("gameId or episodeFileIds must be provided");
         }
 
-        if (seriesId.HasValue)
+        if (gameId.HasValue)
         {
-            var series = _seriesService.GetGame(seriesId.Value);
-            var files = _mediaFileService.GetFilesBySeries(seriesId.Value);
+            var game = _gameService.GetGame(gameId.Value);
+            var files = _mediaFileService.GetFilesBySeries(gameId.Value);
 
             if (files == null)
             {
                 return TypedResults.Ok(new List<EpisodeFileResource>());
             }
 
-            return TypedResults.Ok(files.ConvertAll(e => e.ToResource(series, _upgradableSpecification, _formatCalculator)));
+            return TypedResults.Ok(files.ConvertAll(e => e.ToResource(game, _upgradableSpecification, _formatCalculator)));
         }
         else
         {
@@ -84,7 +84,7 @@ public class EpisodeFileController : RestControllerWithSignalR<EpisodeFileResour
 
             return TypedResults.Ok(episodeFiles.GroupBy(e => e.SeriesId)
                                .SelectMany(f => f.ToList()
-                                                 .ConvertAll(e => e.ToResource(_seriesService.GetGame(f.Key), _upgradableSpecification, _formatCalculator)))
+                                                 .ConvertAll(e => e.ToResource(_gameService.GetGame(f.Key), _upgradableSpecification, _formatCalculator)))
                                .ToList());
         }
     }
@@ -120,9 +120,9 @@ public class EpisodeFileController : RestControllerWithSignalR<EpisodeFileResour
             throw new NzbDroneClientException(HttpStatusCode.NotFound, "Episode file not found");
         }
 
-        var series = _seriesService.GetGame(episodeFile.SeriesId);
+        var game = _gameService.GetGame(episodeFile.SeriesId);
 
-        _mediaFileDeletionService.DeleteEpisodeFile(series, episodeFile);
+        _mediaFileDeletionService.DeleteEpisodeFile(game, episodeFile);
 
         return TypedResults.NoContent();
     }
@@ -132,11 +132,11 @@ public class EpisodeFileController : RestControllerWithSignalR<EpisodeFileResour
     public NoContent DeleteEpisodeFiles([FromBody] EpisodeFileListResource resource)
     {
         var episodeFiles = _mediaFileService.GetFiles(resource.EpisodeFileIds);
-        var series = _seriesService.GetGame(episodeFiles.First().SeriesId);
+        var game = _gameService.GetGame(episodeFiles.First().SeriesId);
 
         foreach (var episodeFile in episodeFiles)
         {
-            _mediaFileDeletionService.DeleteEpisodeFile(series, episodeFile);
+            _mediaFileDeletionService.DeleteEpisodeFile(game, episodeFile);
         }
 
         return TypedResults.NoContent();
@@ -186,9 +186,9 @@ public class EpisodeFileController : RestControllerWithSignalR<EpisodeFileResour
 
         _mediaFileService.Update(episodeFiles);
 
-        var series = _seriesService.GetGame(episodeFiles.First().SeriesId);
+        var game = _gameService.GetGame(episodeFiles.First().SeriesId);
 
-        return TypedResults.Ok(episodeFiles.ConvertAll(f => f.ToResource(series, _upgradableSpecification, _formatCalculator)));
+        return TypedResults.Ok(episodeFiles.ConvertAll(f => f.ToResource(game, _upgradableSpecification, _formatCalculator)));
     }
 
     [NonAction]

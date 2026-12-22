@@ -4,7 +4,7 @@ namespace Sonarr.Api.V5.Episodes;
 
 public class RenameEpisodeResource : RestResource
 {
-    public int SeriesId { get; set; }
+    public int GameId { get; set; }
     public int SeasonNumber { get; set; }
     public List<int> EpisodeNumbers { get; set; } = [];
     public int EpisodeFileId { get; set; }
@@ -19,7 +19,7 @@ public static class RenameEpisodeResourceMapper
         return new RenameEpisodeResource
         {
             Id = model.EpisodeFileId,
-            SeriesId = model.SeriesId,
+            GameId = model.SeriesId,
             SeasonNumber = model.SeasonNumber,
             EpisodeNumbers = model.EpisodeNumbers.ToList(),
             EpisodeFileId = model.EpisodeFileId,

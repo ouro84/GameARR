@@ -10,7 +10,7 @@ public class ParsedEpisodeInfoResource
     public string? ReleaseHash { get; set; }
     public bool FullSeason { get; set; }
     public List<int> SeasonNumbers { get; set; } = [];
-    public string? SeriesTitle { get; set; }
+    public string? GameTitle { get; set; }
     public int[] EpisodeNumbers { get; set; } = [];
 }
 
@@ -25,7 +25,7 @@ public static class ParsedEpisodeInfoResourceMapper
             ReleaseHash = parsedEpisodeInfo.ReleaseHash,
             FullSeason = parsedEpisodeInfo.FullSeason,
             SeasonNumbers = parsedEpisodeInfo.SeasonNumbers,
-            SeriesTitle = parsedEpisodeInfo.SeriesTitle,
+            GameTitle = parsedEpisodeInfo.SeriesTitle,
             EpisodeNumbers = parsedEpisodeInfo.EpisodeNumbers,
         };
     }

@@ -17,7 +17,7 @@ public class ReleaseResource : RestResource
     public List<Language> Languages { get; set; } = [];
     public int? MappedSeasonNumber { get; set; }
     public int[] MappedEpisodeNumbers { get; set; } = [];
-    public int? MappedSeriesId { get; set; }
+    public int? MappedGameId { get; set; }
     public IEnumerable<ReleaseEpisodeResource> MappedEpisodeInfo { get; set; } = [];
     public bool EpisodeRequested { get; set; }
     public bool DownloadAllowed { get; set; }
@@ -41,7 +41,7 @@ public static class ReleaseResourceMapper
             Decision = new ReleaseDecisionResource(model),
 
             Languages = remoteEpisode.Languages,
-            MappedSeriesId = remoteEpisode.Series?.Id,
+            MappedGameId = remoteEpisode.Series?.Id,
             MappedSeasonNumber = remoteEpisode.Episodes.FirstOrDefault()?.PlatformId,
             MappedEpisodeNumbers = remoteEpisode.Episodes.Select(v => v.ContentNumber).ToArray(),
             MappedEpisodeInfo = remoteEpisode.Episodes.Select(v => new ReleaseEpisodeResource(v)),

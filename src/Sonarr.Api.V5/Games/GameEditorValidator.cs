@@ -1,14 +1,15 @@
 using FluentValidation;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Parser;
+using NzbDrone.Core.Tv;
 using NzbDrone.Core.Validation;
 using NzbDrone.Core.Validation.Paths;
 
-namespace Sonarr.Api.V5.Series;
+namespace Sonarr.Api.V5.Games;
 
-public class SeriesEditorValidator : AbstractValidator<NzbDrone.Core.Tv.Game>
+public class GameEditorValidator : AbstractValidator<Game>
 {
-    public SeriesEditorValidator(RootFolderExistsValidator rootFolderExistsValidator, QualityProfileExistsValidator qualityProfileExistsValidator)
+    public GameEditorValidator(RootFolderExistsValidator rootFolderExistsValidator, QualityProfileExistsValidator qualityProfileExistsValidator)
     {
         RuleFor(s => s.RootFolderPath).Cascade(CascadeMode.Stop)
             .IsValidPath()

@@ -7,7 +7,7 @@ using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
 using Sonarr.Api.V5.CustomFormats;
 using Sonarr.Api.V5.Episodes;
-using Sonarr.Api.V5.Series;
+using Sonarr.Api.V5.Games;
 using Sonarr.Http.REST;
 
 namespace Sonarr.Api.V5.ManualImport;
@@ -19,7 +19,7 @@ public class ManualImportResource : RestResource
     public string? FolderName { get; set; }
     public string? Name { get; set; }
     public long Size { get; set; }
-    public SeriesResource? Series { get; set; }
+    public GameResource? Game { get; set; }
     public int? SeasonNumber { get; set; }
     public List<EpisodeResource> Episodes { get; set; } = [];
     public int? EpisodeFileId { get; set; }
@@ -50,7 +50,7 @@ public static class ManualImportResourceMapper
             FolderName = model.FolderName,
             Name = model.Name,
             Size = model.Size,
-            Series = model.Series?.ToResource(),
+            Game = model.Series?.ToResource(),
             SeasonNumber = model.SeasonNumber,
             Episodes = model.Episodes?.ToResource() ?? [],
             EpisodeFileId = model.EpisodeFileId,

@@ -8,7 +8,7 @@ using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Tv;
 using NzbDrone.SignalR;
 using Sonarr.Api.V5.EpisodeFiles;
-using Sonarr.Api.V5.Series;
+using Sonarr.Api.V5.Games;
 using Sonarr.Http.REST;
 
 namespace Sonarr.Api.V5.Episodes;
@@ -19,25 +19,25 @@ public abstract class EpisodeControllerWithSignalR : RestControllerWithSignalR<E
                                                      IHandle<EpisodeFileDeletedEvent>
 {
     protected readonly IContentService _episodeService;
-    protected readonly IGameService _seriesService;
+    protected readonly IGameService _gameService;
     protected readonly IUpgradableSpecification _upgradableSpecification;
     protected readonly ICustomFormatCalculationService _formatCalculator;
 
     protected EpisodeControllerWithSignalR(IContentService episodeService,
-                                       IGameService seriesService,
+                                       IGameService gameService,
                                        IUpgradableSpecification upgradableSpecification,
                                        ICustomFormatCalculationService formatCalculator,
                                        IBroadcastSignalRMessage signalRBroadcaster)
         : base(signalRBroadcaster)
     {
         _episodeService = episodeService;
-        _seriesService = seriesService;
+        _gameService = gameService;
         _upgradableSpecification = upgradableSpecification;
         _formatCalculator = formatCalculator;
     }
 
     protected EpisodeControllerWithSignalR(IContentService episodeService,
-                                       IGameService seriesService,
+                                       IGameService gameService,
                                        IUpgradableSpecification upgradableSpecification,
                                        ICustomFormatCalculationService formatCalculator,
                                        IBroadcastSignalRMessage signalRBroadcaster,
@@ -45,7 +45,7 @@ public abstract class EpisodeControllerWithSignalR : RestControllerWithSignalR<E
         : base(signalRBroadcaster)
     {
         _episodeService = episodeService;
-        _seriesService = seriesService;
+        _gameService = gameService;
         _upgradableSpecification = upgradableSpecification;
         _formatCalculator = formatCalculator;
     }
@@ -57,22 +57,22 @@ public abstract class EpisodeControllerWithSignalR : RestControllerWithSignalR<E
         return resource;
     }
 
-    protected EpisodeResource MapToResource(Content episode, bool includeSeries, bool includeEpisodeFile, bool includeImages)
+    protected EpisodeResource MapToResource(Content episode, bool includeGame, bool includeEpisodeFile, bool includeImages)
     {
         var resource = episode.ToResource();
 
-        if (includeSeries || includeEpisodeFile || includeImages)
+        if (includeGame || includeEpisodeFile || includeImages)
         {
-            var series = episode.Game ?? _seriesService.GetGame(episode.GameId);
+            var game = episode.Game ?? _gameService.GetGame(episode.GameId);
 
-            if (includeSeries)
+            if (includeGame)
             {
-                resource.Series = series.ToResource();
+                resource.Game = game.ToResource();
             }
 
             if (includeEpisodeFile && episode.EpisodeFileId != 0)
             {
-                resource.EpisodeFile = episode.EpisodeFile.Value?.ToResource(series, _upgradableSpecification, _formatCalculator);
+                resource.EpisodeFile = episode.EpisodeFile.Value?.ToResource(game, _upgradableSpecification, _formatCalculator);
             }
 
             if (includeImages)
@@ -84,29 +84,29 @@ public abstract class EpisodeControllerWithSignalR : RestControllerWithSignalR<E
         return resource;
     }
 
-    protected List<EpisodeResource> MapToResource(List<Content> episodes, bool includeSeries, bool includeEpisodeFile, bool includeImages)
+    protected List<EpisodeResource> MapToResource(List<Content> episodes, bool includeGame, bool includeEpisodeFile, bool includeImages)
     {
         var result = episodes.ToResource();
 
-        if (includeSeries || includeEpisodeFile || includeImages)
+        if (includeGame || includeEpisodeFile || includeImages)
         {
-            var seriesDict = new Dictionary<int, NzbDrone.Core.Tv.Game>();
+            var gamesById = new Dictionary<int, Game>();
             for (var i = 0; i < episodes.Count; i++)
             {
                 var episode = episodes[i];
                 var resource = result[i];
 
-                var series = episode.Game ?? seriesDict.GetValueOrDefault(episodes[i].GameId) ?? _seriesService.GetGame(episodes[i].GameId);
-                seriesDict[series.Id] = series;
+                var game = episode.Game ?? gamesById.GetValueOrDefault(episodes[i].GameId) ?? _gameService.GetGame(episodes[i].GameId);
+                gamesById[game.Id] = game;
 
-                if (includeSeries)
+                if (includeGame)
                 {
-                    resource.Series = series.ToResource();
+                    resource.Game = game.ToResource();
                 }
 
                 if (includeEpisodeFile && episode.EpisodeFileId != 0)
                 {
-                    resource.EpisodeFile = episode.EpisodeFile.Value?.ToResource(series, _upgradableSpecification, _formatCalculator);
+                    resource.EpisodeFile = episode.EpisodeFile.Value?.ToResource(game, _upgradableSpecification, _formatCalculator);
                 }
 
                 if (includeImages)
