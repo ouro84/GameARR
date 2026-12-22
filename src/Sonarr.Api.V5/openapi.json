@@ -722,7 +722,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/EpisodeResource"
+                    "$ref": "#/components/schemas/ContentResource"
                   }
                 }
               }
@@ -753,7 +753,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/EpisodeResource"
+                  "$ref": "#/components/schemas/ContentResource"
                 }
               }
             }
@@ -1216,6 +1216,386 @@
         "responses": {
           "400": {
             "description": "Bad Request"
+          }
+        }
+      }
+    },
+    "/api/v5/content": {
+      "get": {
+        "tags": [
+          "Content"
+        ],
+        "parameters": [
+          {
+            "name": "gameId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "platformId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "contentIds",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "format": "int32"
+              }
+            }
+          },
+          {
+            "name": "contentFileId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "includeSubresources",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/ContentSubresource"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ContentResource"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          }
+        }
+      }
+    },
+    "/api/v5/content/{id}": {
+      "put": {
+        "tags": [
+          "Content"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContentResource"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContentResource"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Content"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContentResource"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/v5/content/monitor": {
+      "put": {
+        "tags": [
+          "Content"
+        ],
+        "parameters": [
+          {
+            "name": "includeSubresources",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/ContentSubresource"
+              }
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContentsMonitoredResource"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ContentResource"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v5/contentfile": {
+      "get": {
+        "tags": [
+          "ContentFile"
+        ],
+        "parameters": [
+          {
+            "name": "gameId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "contentFileIds",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "format": "int32"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ContentFileResource"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          }
+        }
+      }
+    },
+    "/api/v5/contentfile/{id}": {
+      "put": {
+        "tags": [
+          "ContentFile"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContentFileResource"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContentFileResource"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "ContentFile"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "ContentFile"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContentFileResource"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/v5/contentfile/bulk": {
+      "delete": {
+        "tags": [
+          "ContentFile"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContentFileListResource"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "ContentFile"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ContentFileResource"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ContentFileResource"
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -1688,7 +2068,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/EpisodeResourcePagingResource"
+                  "$ref": "#/components/schemas/ContentResourcePagingResource"
                 }
               }
             }
@@ -1718,7 +2098,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/EpisodeResource"
+                  "$ref": "#/components/schemas/ContentResource"
                 }
               }
             }
@@ -2371,386 +2751,6 @@
           },
           "404": {
             "description": "Not Found"
-          }
-        }
-      }
-    },
-    "/api/v5/episode": {
-      "get": {
-        "tags": [
-          "Episode"
-        ],
-        "parameters": [
-          {
-            "name": "gameId",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          },
-          {
-            "name": "platformId",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          },
-          {
-            "name": "episodeIds",
-            "in": "query",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "integer",
-                "format": "int32"
-              }
-            }
-          },
-          {
-            "name": "episodeFileId",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          },
-          {
-            "name": "includeSubresources",
-            "in": "query",
-            "schema": {
-              "type": "array",
-              "items": {
-                "$ref": "#/components/schemas/EpisodeSubresource"
-              }
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/EpisodeResource"
-                  }
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request"
-          }
-        }
-      }
-    },
-    "/api/v5/episode/{id}": {
-      "put": {
-        "tags": [
-          "Episode"
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/EpisodeResource"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/EpisodeResource"
-                }
-              }
-            }
-          }
-        }
-      },
-      "get": {
-        "tags": [
-          "Episode"
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/EpisodeResource"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found"
-          }
-        }
-      }
-    },
-    "/api/v5/episode/monitor": {
-      "put": {
-        "tags": [
-          "Episode"
-        ],
-        "parameters": [
-          {
-            "name": "includeSubresources",
-            "in": "query",
-            "schema": {
-              "type": "array",
-              "items": {
-                "$ref": "#/components/schemas/EpisodeSubresource"
-              }
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/EpisodesMonitoredResource"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/EpisodeResource"
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v5/episodefile": {
-      "get": {
-        "tags": [
-          "EpisodeFile"
-        ],
-        "parameters": [
-          {
-            "name": "gameId",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          },
-          {
-            "name": "episodeFileIds",
-            "in": "query",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "integer",
-                "format": "int32"
-              }
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/EpisodeFileResource"
-                  }
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request"
-          }
-        }
-      }
-    },
-    "/api/v5/episodefile/{id}": {
-      "put": {
-        "tags": [
-          "EpisodeFile"
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/EpisodeFileResource"
-              }
-            }
-          }
-        },
-        "responses": {
-          "202": {
-            "description": "Accepted",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/EpisodeFileResource"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found"
-          }
-        }
-      },
-      "delete": {
-        "tags": [
-          "EpisodeFile"
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "No Content"
-          },
-          "404": {
-            "description": "Not Found"
-          }
-        }
-      },
-      "get": {
-        "tags": [
-          "EpisodeFile"
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/EpisodeFileResource"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found"
-          }
-        }
-      }
-    },
-    "/api/v5/episodefile/bulk": {
-      "delete": {
-        "tags": [
-          "EpisodeFile"
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/EpisodeFileListResource"
-              }
-            }
-          }
-        },
-        "responses": {
-          "204": {
-            "description": "No Content"
-          }
-        }
-      },
-      "put": {
-        "tags": [
-          "EpisodeFile"
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/components/schemas/EpisodeFileResource"
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/EpisodeFileResource"
-                  }
-                }
-              }
-            }
           }
         }
       }
@@ -3425,7 +3425,7 @@
             }
           },
           {
-            "name": "episodeId",
+            "name": "contentId",
             "in": "query",
             "schema": {
               "type": "integer",
@@ -3652,14 +3652,14 @@
         }
       }
     },
-    "/api/v5/history/episode": {
+    "/api/v5/history/content": {
       "get": {
         "tags": [
           "History"
         ],
         "parameters": [
           {
-            "name": "episodeId",
+            "name": "contentId",
             "in": "query",
             "schema": {
               "type": "integer",
@@ -5472,7 +5472,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/EpisodeResourcePagingResource"
+                  "$ref": "#/components/schemas/ContentResourcePagingResource"
                 }
               }
             }
@@ -5502,7 +5502,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/EpisodeResource"
+                  "$ref": "#/components/schemas/ContentResource"
                 }
               }
             }
@@ -6376,7 +6376,7 @@
             }
           },
           {
-            "name": "episodeIds",
+            "name": "contentIds",
             "in": "query",
             "schema": {
               "type": "array",
@@ -6477,7 +6477,7 @@
             }
           },
           {
-            "name": "episodeId",
+            "name": "contentId",
             "in": "query",
             "schema": {
               "type": "integer",
@@ -6868,7 +6868,7 @@
     "/api/v5/rename": {
       "get": {
         "tags": [
-          "RenameEpisode"
+          "RenameContent"
         ],
         "parameters": [
           {
@@ -6896,7 +6896,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/RenameEpisodeResource"
+                    "$ref": "#/components/schemas/RenameContentResource"
                   }
                 }
               }
@@ -6908,7 +6908,7 @@
     "/api/v5/rename/bulk": {
       "get": {
         "tags": [
-          "RenameEpisode"
+          "RenameContent"
         ],
         "parameters": [
           {
@@ -6931,7 +6931,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/RenameEpisodeResource"
+                    "$ref": "#/components/schemas/RenameContentResource"
                   }
                 }
               }
@@ -8031,8 +8031,8 @@
       },
       "BlocklistResource": {
         "required": [
+          "contentIds",
           "customFormats",
-          "episodeIds",
           "game",
           "languages",
           "quality",
@@ -8048,7 +8048,7 @@
             "type": "integer",
             "format": "int32"
           },
-          "episodeIds": {
+          "contentIds": {
             "type": "array",
             "items": {
               "type": "integer",
@@ -8137,7 +8137,7 @@
       "CalendarSubresource": {
         "enum": [
           "game",
-          "episodeFile",
+          "contentFile",
           "images"
         ],
         "type": "string"
@@ -8467,6 +8467,238 @@
         },
         "additionalProperties": false
       },
+      "ContentFileListResource": {
+        "type": "object",
+        "properties": {
+          "contentFileIds": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ContentFileResource": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "gameId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "platformId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "relativePath": {
+            "type": "string",
+            "nullable": true
+          },
+          "path": {
+            "type": "string",
+            "nullable": true
+          },
+          "size": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "dateAdded": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "sceneName": {
+            "type": "string",
+            "nullable": true
+          },
+          "releaseGroup": {
+            "type": "string",
+            "nullable": true
+          },
+          "languages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Language"
+            },
+            "nullable": true
+          },
+          "quality": {
+            "$ref": "#/components/schemas/QualityModel"
+          },
+          "customFormats": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CustomFormatResource"
+            },
+            "nullable": true
+          },
+          "customFormatScore": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "indexerFlags": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "releaseType": {
+            "$ref": "#/components/schemas/ReleaseType"
+          },
+          "mediaInfo": {
+            "$ref": "#/components/schemas/MediaInfoResource"
+          },
+          "qualityCutoffNotMet": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ContentResource": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "gameId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "tvdbId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "contentFileId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "platformId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "contentNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "releaseDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "lastSearchTime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "runtime": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "overview": {
+            "type": "string",
+            "nullable": true
+          },
+          "contentFile": {
+            "$ref": "#/components/schemas/ContentFileResource"
+          },
+          "hasFile": {
+            "type": "boolean"
+          },
+          "monitored": {
+            "type": "boolean"
+          },
+          "endTime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "grabDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "game": {
+            "$ref": "#/components/schemas/GameResource"
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MediaCover"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ContentResourcePagingResource": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "sortKey": {
+            "type": "string",
+            "nullable": true
+          },
+          "sortDirection": {
+            "$ref": "#/components/schemas/SortDirection"
+          },
+          "totalRecords": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "records": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ContentResource"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ContentSubresource": {
+        "enum": [
+          "game",
+          "contentFile",
+          "images"
+        ],
+        "type": "string"
+      },
+      "ContentsMonitoredResource": {
+        "required": [
+          "contentIds"
+        ],
+        "type": "object",
+        "properties": {
+          "contentIds": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "nullable": true
+          },
+          "monitored": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
       "CustomFilterResource": {
         "type": "object",
         "properties": {
@@ -8593,7 +8825,7 @@
       "CutoffSubresource": {
         "enum": [
           "game",
-          "episodeFile",
+          "contentFile",
           "images"
         ],
         "type": "string"
@@ -8916,97 +9148,6 @@
         },
         "additionalProperties": false
       },
-      "EpisodeFileListResource": {
-        "type": "object",
-        "properties": {
-          "episodeFileIds": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "format": "int32"
-            },
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "EpisodeFileResource": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "gameId": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "platformId": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "relativePath": {
-            "type": "string",
-            "nullable": true
-          },
-          "path": {
-            "type": "string",
-            "nullable": true
-          },
-          "size": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "dateAdded": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "sceneName": {
-            "type": "string",
-            "nullable": true
-          },
-          "releaseGroup": {
-            "type": "string",
-            "nullable": true
-          },
-          "languages": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Language"
-            },
-            "nullable": true
-          },
-          "quality": {
-            "$ref": "#/components/schemas/QualityModel"
-          },
-          "customFormats": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/CustomFormatResource"
-            },
-            "nullable": true
-          },
-          "customFormatScore": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "indexerFlags": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
-          },
-          "releaseType": {
-            "$ref": "#/components/schemas/ReleaseType"
-          },
-          "mediaInfo": {
-            "$ref": "#/components/schemas/MediaInfoResource"
-          },
-          "qualityCutoffNotMet": {
-            "type": "boolean"
-          }
-        },
-        "additionalProperties": false
-      },
       "EpisodeHistoryEventType": {
         "enum": [
           "unknown",
@@ -9020,127 +9161,6 @@
         ],
         "type": "string"
       },
-      "EpisodeResource": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "gameId": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "tvdbId": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "episodeFileId": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "platformId": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "episodeNumber": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "title": {
-            "type": "string",
-            "nullable": true
-          },
-          "airDateUtc": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "lastSearchTime": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "runtime": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "overview": {
-            "type": "string",
-            "nullable": true
-          },
-          "episodeFile": {
-            "$ref": "#/components/schemas/EpisodeFileResource"
-          },
-          "hasFile": {
-            "type": "boolean"
-          },
-          "monitored": {
-            "type": "boolean"
-          },
-          "endTime": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "grabDate": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "game": {
-            "$ref": "#/components/schemas/GameResource"
-          },
-          "images": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/MediaCover"
-            },
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "EpisodeResourcePagingResource": {
-        "type": "object",
-        "properties": {
-          "page": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "pageSize": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "sortKey": {
-            "type": "string",
-            "nullable": true
-          },
-          "sortDirection": {
-            "$ref": "#/components/schemas/SortDirection"
-          },
-          "totalRecords": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "records": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/EpisodeResource"
-            },
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "EpisodeSubresource": {
-        "enum": [
-          "game",
-          "episodeFile",
-          "images"
-        ],
-        "type": "string"
-      },
       "EpisodeTitleRequiredType": {
         "enum": [
           "always",
@@ -9148,26 +9168,6 @@
           "never"
         ],
         "type": "string"
-      },
-      "EpisodesMonitoredResource": {
-        "required": [
-          "episodeIds"
-        ],
-        "type": "object",
-        "properties": {
-          "episodeIds": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "format": "int32"
-            },
-            "nullable": true
-          },
-          "monitored": {
-            "type": "boolean"
-          }
-        },
-        "additionalProperties": false
       },
       "Field": {
         "type": "object",
@@ -9636,7 +9636,7 @@
           "statistics": {
             "$ref": "#/components/schemas/GameStatisticsResource"
           },
-          "episodesChanged": {
+          "contentsChanged": {
             "type": "boolean",
             "nullable": true
           }
@@ -9650,19 +9650,19 @@
             "type": "integer",
             "format": "int32"
           },
-          "episodeFileCount": {
+          "contentFileCount": {
             "type": "integer",
             "format": "int32"
           },
-          "episodeCount": {
+          "contentCount": {
             "type": "integer",
             "format": "int32"
           },
-          "totalEpisodeCount": {
+          "totalContentCount": {
             "type": "integer",
             "format": "int32"
           },
-          "monitoredEpisodeCount": {
+          "monitoredContentCount": {
             "type": "integer",
             "format": "int32"
           },
@@ -9684,14 +9684,14 @@
             },
             "nullable": true
           },
-          "episodeFileQualities": {
+          "contentFileQualities": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Quality"
             },
             "nullable": true
           },
-          "percentOfEpisodes": {
+          "percentOfContents": {
             "type": "number",
             "format": "double",
             "readOnly": true
@@ -10028,7 +10028,7 @@
             "type": "integer",
             "format": "int32"
           },
-          "episodeId": {
+          "contentId": {
             "type": "integer",
             "format": "int32"
           },
@@ -10082,8 +10082,8 @@
             },
             "nullable": true
           },
-          "episode": {
-            "$ref": "#/components/schemas/EpisodeResource"
+          "content": {
+            "$ref": "#/components/schemas/ContentResource"
           },
           "game": {
             "$ref": "#/components/schemas/GameResource"
@@ -10126,7 +10126,7 @@
       "HistorySubresource": {
         "enum": [
           "game",
-          "episode"
+          "content"
         ],
         "type": "string"
       },
@@ -10792,14 +10792,14 @@
             "format": "int32",
             "nullable": true
           },
-          "episodes": {
+          "contents": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/EpisodeResource"
+              "$ref": "#/components/schemas/ContentResource"
             },
             "nullable": true
           },
-          "episodeIds": {
+          "contentIds": {
             "type": "array",
             "items": {
               "type": "integer",
@@ -10888,14 +10888,14 @@
             "format": "int32",
             "nullable": true
           },
-          "episodes": {
+          "contents": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/EpisodeResource"
+              "$ref": "#/components/schemas/ContentResource"
             },
             "nullable": true
           },
-          "episodeFileId": {
+          "contentFileId": {
             "type": "integer",
             "format": "int32",
             "nullable": true
@@ -11306,7 +11306,7 @@
             "format": "int32",
             "nullable": true
           },
-          "episodeIds": {
+          "contentIds": {
             "type": "array",
             "items": {
               "type": "integer",
@@ -11349,10 +11349,10 @@
           "game": {
             "$ref": "#/components/schemas/GameResource"
           },
-          "episodes": {
+          "contents": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/EpisodeResource"
+              "$ref": "#/components/schemas/ContentResource"
             },
             "nullable": true
           },
@@ -11487,7 +11487,7 @@
             "type": "string",
             "nullable": true
           },
-          "episodeNumbers": {
+          "contentNumbers": {
             "type": "array",
             "items": {
               "type": "integer",
@@ -11585,19 +11585,19 @@
             "format": "date-time",
             "nullable": true
           },
-          "episodeFileCount": {
+          "contentFileCount": {
             "type": "integer",
             "format": "int32"
           },
-          "episodeCount": {
+          "contentCount": {
             "type": "integer",
             "format": "int32"
           },
-          "totalEpisodeCount": {
+          "totalContentCount": {
             "type": "integer",
             "format": "int32"
           },
-          "monitoredEpisodeCount": {
+          "monitoredContentCount": {
             "type": "integer",
             "format": "int32"
           },
@@ -11619,14 +11619,14 @@
             },
             "nullable": true
           },
-          "episodeFileQualities": {
+          "contentFileQualities": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Quality"
             },
             "nullable": true
           },
-          "percentOfEpisodes": {
+          "percentOfContents": {
             "type": "number",
             "format": "double",
             "readOnly": true
@@ -11987,11 +11987,11 @@
             "type": "integer",
             "format": "int32"
           },
-          "episodeCount": {
+          "contentCount": {
             "type": "integer",
             "format": "int32"
           },
-          "episodesWithFilesCount": {
+          "contentsWithFilesCount": {
             "type": "integer",
             "format": "int32"
           }
@@ -12018,7 +12018,7 @@
             "format": "int32",
             "nullable": true
           },
-          "episodeIds": {
+          "contentIds": {
             "type": "array",
             "items": {
               "type": "integer",
@@ -12036,10 +12036,10 @@
           "game": {
             "$ref": "#/components/schemas/GameResource"
           },
-          "episodes": {
+          "contents": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/EpisodeResource"
+              "$ref": "#/components/schemas/ContentResource"
             },
             "nullable": true
           },
@@ -12133,7 +12133,7 @@
             "type": "string",
             "nullable": true
           },
-          "episodesWithFilesCount": {
+          "contentsWithFilesCount": {
             "type": "integer",
             "format": "int32"
           },
@@ -12227,7 +12227,7 @@
       "QueueSubresource": {
         "enum": [
           "game",
-          "episodes"
+          "contents"
         ],
         "type": "string"
       },
@@ -12252,6 +12252,28 @@
         ],
         "type": "string"
       },
+      "ReleaseContentResource": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "platformId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "contentNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "ReleaseDecisionResource": {
         "type": "object",
         "properties": {
@@ -12269,28 +12291,6 @@
             "items": {
               "$ref": "#/components/schemas/DownloadRejectionResource"
             },
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "ReleaseEpisodeResource": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "platformId": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "episodeNumber": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "title": {
-            "type": "string",
             "nullable": true
           }
         },
@@ -12637,7 +12637,7 @@
             "format": "int32",
             "nullable": true
           },
-          "mappedEpisodeNumbers": {
+          "mappedContentNumbers": {
             "type": "array",
             "items": {
               "type": "integer",
@@ -12650,14 +12650,14 @@
             "format": "int32",
             "nullable": true
           },
-          "mappedEpisodeInfo": {
+          "mappedContentInfo": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/ReleaseEpisodeResource"
+              "$ref": "#/components/schemas/ReleaseContentResource"
             },
             "nullable": true
           },
-          "episodeRequested": {
+          "contentRequested": {
             "type": "boolean"
           },
           "downloadAllowed": {
@@ -12713,7 +12713,7 @@
         },
         "additionalProperties": false
       },
-      "RenameEpisodeResource": {
+      "RenameContentResource": {
         "type": "object",
         "properties": {
           "id": {
@@ -12728,7 +12728,7 @@
             "type": "integer",
             "format": "int32"
           },
-          "episodeNumbers": {
+          "contentNumbers": {
             "type": "array",
             "items": {
               "type": "integer",
@@ -12736,7 +12736,7 @@
             },
             "nullable": true
           },
-          "episodeFileId": {
+          "contentFileId": {
             "type": "integer",
             "format": "int32"
           },
@@ -12834,7 +12834,7 @@
             "format": "int32",
             "nullable": true
           },
-          "episodeId": {
+          "contentId": {
             "type": "integer",
             "format": "int32",
             "nullable": true
@@ -13656,6 +13656,12 @@
       "name": "Connection"
     },
     {
+      "name": "Content"
+    },
+    {
+      "name": "ContentFile"
+    },
+    {
       "name": "CustomFilter"
     },
     {
@@ -13675,12 +13681,6 @@
     },
     {
       "name": "DownloadClientSettings"
-    },
-    {
-      "name": "Episode"
-    },
-    {
-      "name": "EpisodeFile"
     },
     {
       "name": "FileSystem"
@@ -13800,7 +13800,7 @@
       "name": "RemotePathMapping"
     },
     {
-      "name": "RenameEpisode"
+      "name": "RenameContent"
     },
     {
       "name": "RootFolder"
