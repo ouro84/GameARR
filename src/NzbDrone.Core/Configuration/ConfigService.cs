@@ -16,11 +16,6 @@ using NzbDrone.Core.Security;
 
 namespace NzbDrone.Core.Configuration
 {
-    public enum ConfigKey
-    {
-        DownloadedEpisodesFolder
-    }
-
     public class ConfigService : IConfigService
     {
         private readonly IConfigRepository _repository;
