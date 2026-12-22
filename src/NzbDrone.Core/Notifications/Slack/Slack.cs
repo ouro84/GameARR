@@ -281,7 +281,7 @@ namespace NzbDrone.Core.Notifications.Slack
 
             if (platformIds.Count > 1)
             {
-                return $"{game.Title} - {SeasonNumbersFormatter.Format(platformIds)}";
+                return $"{game.Title} - {PlatformIdsFormatter.Format(platformIds)}";
             }
 
             var contentNumbers = string.Concat(contents.Select(e => $"x{e.ContentNumber:00}"));

@@ -28,11 +28,11 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Specifications
             _logger = logger;
         }
 
-        public ImportSpecDecision IsSatisfiedBy(LocalEpisode localEpisode, DownloadClientItem downloadClientItem)
+        public ImportSpecDecision IsSatisfiedBy(LocalContent localContent, DownloadClientItem downloadClientItem)
         {
-            if (localEpisode.ExistingFile)
+            if (localContent.ExistingFile)
             {
-                _logger.Debug("{0} is in series folder, skipping check", localEpisode.Path);
+                _logger.Debug("{0} is in series folder, skipping check", localContent.Path);
                 return ImportSpecDecision.Accept();
             }
 
@@ -44,13 +44,13 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Specifications
                 return ImportSpecDecision.Accept();
             }
 
-            if (!_buildFileNames.RequiresEpisodeTitle(localEpisode.Series, localEpisode.Episodes))
+            if (!_buildFileNames.RequiresEpisodeTitle(localContent.Game, localContent.Contents))
             {
                 _logger.Debug("File name format does not require episode title, skipping check");
                 return ImportSpecDecision.Accept();
             }
 
-            var episodes = localEpisode.Episodes;
+            var episodes = localContent.Contents;
             var firstEpisode = episodes.First();
             var episodesInSeason = _episodeService.GetContentsByPort(firstEpisode.GameId, firstEpisode.ContentNumber);
             var allEpisodesOnTheSameDay = firstEpisode.ReleaseDate.HasValue && episodes.All(e =>

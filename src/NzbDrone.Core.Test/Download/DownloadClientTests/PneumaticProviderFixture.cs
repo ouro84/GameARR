@@ -28,7 +28,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests
         private string _pneumaticFolder;
         private string _strmFolder;
         private string _nzbPath;
-        private RemoteEpisode _remoteContent;
+        private RemoteContent _remoteContent;
         private IIndexer _indexer;
         private DownloadClientItem _downloadClientItem;
 
@@ -40,13 +40,13 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests
             _nzbPath = Path.Combine(_pneumaticFolder, _title + ".nzb").AsOsAgnostic();
             _strmFolder = @"d:\unsorted tv\".AsOsAgnostic();
 
-            _remoteContent = new RemoteEpisode();
+            _remoteContent = new RemoteContent();
             _remoteContent.Release = new ReleaseInfo();
             _remoteContent.Release.Title = _title;
             _remoteContent.Release.DownloadUrl = _nzbUrl;
 
-            _remoteContent.ParsedEpisodeInfo = new ParsedEpisodeInfo();
-            _remoteContent.ParsedEpisodeInfo.FullSeason = false;
+            _remoteContent.ParsedContentInfo = new ParsedContentInfo();
+            _remoteContent.ParsedContentInfo.FullPort = false;
 
             _indexer = new TestIndexer(Mocker.Resolve<IHttpClient>(),
                 Mocker.Resolve<IIndexerStatusService>(),
@@ -92,7 +92,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests
         public void should_throw_if_full_season_download()
         {
             _remoteContent.Release.Title = "30 Rock - Season 1";
-            _remoteContent.ParsedEpisodeInfo.FullSeason = true;
+            _remoteContent.ParsedContentInfo.FullPort = true;
 
             Assert.ThrowsAsync<NotSupportedException>(async () => await Subject.Download(_remoteContent, _indexer));
         }

@@ -16,7 +16,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.Search
     public class TorrentSeedingSpecificationFixture : TestBase<TorrentSeedingSpecification>
     {
         private Game _series;
-        private RemoteEpisode _remoteEpisode;
+        private RemoteContent _remoteContent;
         private IndexerDefinition _indexerDefinition;
 
         [SetUp]
@@ -24,9 +24,9 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.Search
         {
             _series = Builder<Game>.CreateNew().With(s => s.Id = 1).Build();
 
-            _remoteEpisode = new RemoteEpisode
+            _remoteContent = new RemoteContent
             {
-                Series = _series,
+                Game = _series,
                 Release = new TorrentInfo
                 {
                     IndexerId = 1,
@@ -47,27 +47,27 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.Search
 
         private void GivenReleaseSeeders(int? seeders)
         {
-            (_remoteEpisode.Release as TorrentInfo).Seeders = seeders;
+            (_remoteContent.Release as TorrentInfo).Seeders = seeders;
         }
 
         [Test]
         public void should_return_true_if_not_torrent()
         {
-            _remoteEpisode.Release = new ReleaseInfo
+            _remoteContent.Release = new ReleaseInfo
             {
                 IndexerId = 1,
                 Title = "Series.Title.S01.720p.BluRay.X264-RlsGrp"
             };
 
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_return_true_if_indexer_not_specified()
         {
-            _remoteEpisode.Release.IndexerId = 0;
+            _remoteContent.Release.IndexerId = 0;
 
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
@@ -77,7 +77,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.Search
                   .Setup(v => v.Get(It.IsAny<int>()))
                   .Callback<int>(i => { throw new ModelNotFoundException(typeof(IndexerDefinition), i); });
 
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
@@ -85,7 +85,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.Search
         {
             GivenReleaseSeeders(null);
 
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeTrue();
         }
 
         [TestCase(5)]
@@ -94,7 +94,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.Search
         {
             GivenReleaseSeeders(seeders);
 
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeTrue();
         }
 
         [TestCase(0)]
@@ -103,7 +103,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.Search
         {
             GivenReleaseSeeders(seeders);
 
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeFalse();
         }
     }
 }

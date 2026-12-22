@@ -8,32 +8,32 @@ using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.Parser.Model
 {
-    public class RemoteEpisode
+    public class RemoteContent
     {
         public ReleaseInfo Release { get; set; }
-        public ParsedEpisodeInfo ParsedEpisodeInfo { get; set; }
-        public Game Series { get; set; }
-        public List<Game> AmbiguousSeries { get; set; } = new List<Game>();
-        public List<Content> Episodes { get; set; }
-        public bool EpisodeRequested { get; set; }
+        public ParsedContentInfo ParsedContentInfo { get; set; }
+        public Game Game { get; set; }
+        public List<Game> AmbiguousGames { get; set; } = new List<Game>();
+        public List<Content> Contents { get; set; }
+        public bool ContentRequested { get; set; }
         public bool DownloadAllowed { get; set; }
         public TorrentSeedConfiguration SeedConfiguration { get; set; }
         public List<CustomFormat> CustomFormats { get; set; }
         public int CustomFormatScore { get; set; }
-        public SeriesMatchType SeriesMatchType { get; set; }
+        public GameMatchType GameMatchType { get; set; }
         public List<Language> Languages { get; set; }
         public ReleaseSourceType ReleaseSource { get; set; }
 
-        public RemoteEpisode()
+        public RemoteContent()
         {
-            Episodes = new List<Content>();
+            Contents = new List<Content>();
             CustomFormats = new List<CustomFormat>();
             Languages = new List<Language>();
         }
 
-        public bool IsRecentEpisode()
+        public bool IsRecentContent()
         {
-            return Episodes.Any(e => e.ReleaseDate >= DateTime.UtcNow.Date.AddDays(-14));
+            return Contents.Any(e => e.ReleaseDate >= DateTime.UtcNow.Date.AddDays(-14));
         }
 
         public override string ToString()

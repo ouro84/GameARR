@@ -18,7 +18,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
         public SpecificationPriority Priority => SpecificationPriority.Default;
         public RejectionType Type => RejectionType.Permanent;
 
-        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, ReleaseDecisionInformation information)
+        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteContent subject, ReleaseDecisionInformation information)
         {
             var searchCriteria = information.SearchCriteria;
 
@@ -29,10 +29,10 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
 
             if (subject.Release.SeasonSearchMaximumSingleEpisodeAge > 0)
             {
-                if (!subject.ParsedEpisodeInfo.FullSeason && subject.Episodes.Count >= 1)
+                if (!subject.ParsedContentInfo.FullPort && subject.Contents.Count >= 1)
                 {
                     // test against episodes of the same season in the current search, and make sure they have an air date
-                    var subset = searchCriteria.Episodes.Where(e => e.ReleaseDate.HasValue && e.PlatformId == subject.Episodes.First().PlatformId).ToList();
+                    var subset = searchCriteria.Episodes.Where(e => e.ReleaseDate.HasValue && e.PlatformId == subject.Contents.First().PlatformId).ToList();
 
                     if (subset.Count > 0 && subset.Max(e => e.ReleaseDate).Value.Before(DateTime.UtcNow - TimeSpan.FromDays(subject.Release.SeasonSearchMaximumSingleEpisodeAge)))
                     {

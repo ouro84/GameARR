@@ -22,7 +22,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Aggregation.Aggregators
             _logger = logger;
         }
 
-        public LocalEpisode Aggregate(LocalEpisode localEpisode, DownloadClientItem downloadClientItem)
+        public LocalContent Aggregate(LocalContent localContent, DownloadClientItem downloadClientItem)
         {
             var source = QualitySource.Unknown;
             var sourceConfidence = Confidence.Default;
@@ -33,7 +33,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Aggregation.Aggregators
 
             foreach (var augmentQuality in _augmentQualities)
             {
-                var augmentedQuality = augmentQuality.AugmentQuality(localEpisode, downloadClientItem);
+                var augmentedQuality = augmentQuality.AugmentQuality(localContent, downloadClientItem);
                 if (augmentedQuality == null)
                 {
                     continue;
@@ -106,9 +106,9 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Aggregation.Aggregators
 
             _logger.Debug("Using quality: {0}", quality);
 
-            localEpisode.Quality = quality;
+            localContent.Quality = quality;
 
-            return localEpisode;
+            return localContent;
         }
     }
 }

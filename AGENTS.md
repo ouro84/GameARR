@@ -36,6 +36,12 @@ renomme pas non plus l'usage d'un membre de type anonyme créé par
 projection (`group.Key.SeasonNumber`) : même remède (mesuré le
 2026-12-15 sur `Core/Tv`).
 
+Autre voie, sans ces oublis : lier chaque identifiant de la solution à
+son symbole d'origine en une seule passe (`SemanticModel.GetSymbolInfo`),
+puis remplacer les jetons d'après une table. Le build suivant n'a donné
+aucune erreur, lambdas Moq comprises (mesuré le
+2026-12-22 sur #4, 292 fichiers).
+
 Renommer une variable projetée dans un objet anonyme (`new { seriesId }`)
 renomme aussi le membre. Si ce membre est un paramètre Dapper
 (`@seriesId` dans le SQL en chaîne), la requête casse sans erreur de
@@ -177,6 +183,11 @@ non vérifié s'écrit « À CONFIRMER ».
   `SignalRListener.tsx` compare à une chaîne. Renommer la classe sans
   cette chaîne coupe la mise à jour en direct sans aucune erreur
   (mesuré le 2026-12-22 sur `GameResource`).
+- Une clé de `EpisodeHistory.Data` s'écrit en PascalCase dans
+  `HistoryService` (`GameMatchType`) et se relit en camelCase
+  (`gameMatchType` : constantes d'`EpisodeHistory`, frontend), car la
+  sérialisation change la casse. Renommer un seul côté ne produit aucune
+  erreur : cherche les deux graphies (mesuré le 2026-12-22 sur #4).
 - Le schéma de la base vit dans une seule migration,
   `Datastore/Migration/1000_initial_schema.cs` (ADR 0004).
   `.Unique()` sur une colonne FluentMigrator crée déjà, sous SQLite,

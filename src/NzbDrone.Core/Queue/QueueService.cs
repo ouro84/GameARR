@@ -45,9 +45,9 @@ namespace NzbDrone.Core.Queue
 
         private IEnumerable<Queue> MapQueue(TrackedDownload trackedDownload)
         {
-            if (trackedDownload.RemoteContent?.Episodes != null && trackedDownload.RemoteContent.Episodes.Any())
+            if (trackedDownload.RemoteContent?.Contents != null && trackedDownload.RemoteContent.Contents.Any())
             {
-                yield return MapQueueItem(trackedDownload, trackedDownload.RemoteContent.Episodes);
+                yield return MapQueueItem(trackedDownload, trackedDownload.RemoteContent.Contents);
             }
             else
             {
@@ -59,10 +59,10 @@ namespace NzbDrone.Core.Queue
         {
             var queue = new Queue
             {
-                Game = trackedDownload.RemoteContent?.Series,
+                Game = trackedDownload.RemoteContent?.Game,
                 Contents = contents,
                 Languages = trackedDownload.RemoteContent?.Languages ?? new List<Language> { Language.Unknown },
-                Quality = trackedDownload.RemoteContent?.ParsedEpisodeInfo.Quality ?? new QualityModel(Quality.Unknown),
+                Quality = trackedDownload.RemoteContent?.ParsedContentInfo.Quality ?? new QualityModel(Quality.Unknown),
                 Title = FileExtensions.RemoveFileExtension(trackedDownload.DownloadItem.Title),
                 Size = trackedDownload.DownloadItem.TotalSize,
                 SizeLeft = trackedDownload.DownloadItem.RemainingSize,

@@ -19,16 +19,16 @@ namespace NzbDrone.Core.Organizer
         public ValidationFailure ValidateStandardFilename(SampleResult sampleResult)
         {
             var validationFailure = new ValidationFailure("StandardContentFormat", ERROR_MESSAGE);
-            var parsedEpisodeInfo = sampleResult.FileName.Contains(Path.DirectorySeparatorChar)
+            var parsedContentInfo = sampleResult.FileName.Contains(Path.DirectorySeparatorChar)
                 ? Parser.Parser.ParsePath(sampleResult.FileName)
                 : Parser.Parser.ParseTitle(sampleResult.FileName);
 
-            if (parsedEpisodeInfo == null)
+            if (parsedContentInfo == null)
             {
                 return validationFailure;
             }
 
-            if (!ValidateSeasonAndEpisodeNumbers(sampleResult.Episodes, parsedEpisodeInfo))
+            if (!ValidateSeasonAndEpisodeNumbers(sampleResult.Episodes, parsedContentInfo))
             {
                 return validationFailure;
             }
@@ -36,10 +36,10 @@ namespace NzbDrone.Core.Organizer
             return null;
         }
 
-        private bool ValidateSeasonAndEpisodeNumbers(List<Content> episodes, ParsedEpisodeInfo parsedEpisodeInfo)
+        private bool ValidateSeasonAndEpisodeNumbers(List<Content> episodes, ParsedContentInfo parsedContentInfo)
         {
-            if (!parsedEpisodeInfo.SeasonNumbers.Contains(episodes.First().PlatformId) ||
-                !parsedEpisodeInfo.EpisodeNumbers.OrderBy(e => e).SequenceEqual(episodes.Select(e => e.ContentNumber).OrderBy(e => e)))
+            if (!parsedContentInfo.PlatformIds.Contains(episodes.First().PlatformId) ||
+                !parsedContentInfo.ContentNumbers.OrderBy(e => e).SequenceEqual(episodes.Select(e => e.ContentNumber).OrderBy(e => e)))
             {
                 return false;
             }

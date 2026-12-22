@@ -18,46 +18,46 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Aggregation.Aggregators
             _parsingService = parsingService;
         }
 
-        public LocalEpisode Aggregate(LocalEpisode localEpisode, DownloadClientItem downloadClientItem)
+        public LocalContent Aggregate(LocalContent localContent, DownloadClientItem downloadClientItem)
         {
-            localEpisode.Episodes = GetEpisodes(localEpisode);
+            localContent.Contents = GetEpisodes(localContent);
 
-            return localEpisode;
+            return localContent;
         }
 
-        private ParsedEpisodeInfo GetBestEpisodeInfo(LocalEpisode localEpisode)
+        private ParsedContentInfo GetBestContentInfo(LocalContent localContent)
         {
-            var parsedEpisodeInfo = localEpisode.FileEpisodeInfo;
-            var downloadClientEpisodeInfo = localEpisode.DownloadClientEpisodeInfo;
-            var folderEpisodeInfo = localEpisode.FolderEpisodeInfo;
+            var parsedContentInfo = localContent.FileContentInfo;
+            var downloadClientContentInfo = localContent.DownloadClientContentInfo;
+            var folderContentInfo = localContent.FolderContentInfo;
 
-            if (!localEpisode.OtherVideoFiles && !SceneChecker.IsSceneTitle(Path.GetFileNameWithoutExtension(localEpisode.Path)))
+            if (!localContent.OtherVideoFiles && !SceneChecker.IsSceneTitle(Path.GetFileNameWithoutExtension(localContent.Path)))
             {
-                if (downloadClientEpisodeInfo != null &&
-                    !downloadClientEpisodeInfo.FullSeason)
+                if (downloadClientContentInfo != null &&
+                    !downloadClientContentInfo.FullPort)
                 {
-                    parsedEpisodeInfo = localEpisode.DownloadClientEpisodeInfo;
+                    parsedContentInfo = localContent.DownloadClientContentInfo;
                 }
-                else if (folderEpisodeInfo != null &&
-                         !folderEpisodeInfo.FullSeason)
+                else if (folderContentInfo != null &&
+                         !folderContentInfo.FullPort)
                 {
-                    parsedEpisodeInfo = localEpisode.FolderEpisodeInfo;
+                    parsedContentInfo = localContent.FolderContentInfo;
                 }
             }
 
-            return parsedEpisodeInfo;
+            return parsedContentInfo;
         }
 
-        private List<Content> GetEpisodes(LocalEpisode localEpisode)
+        private List<Content> GetEpisodes(LocalContent localContent)
         {
-            var bestEpisodeInfoForEpisodes = GetBestEpisodeInfo(localEpisode);
+            var bestContentInfoForContents = GetBestContentInfo(localContent);
 
-            if (bestEpisodeInfoForEpisodes == null)
+            if (bestContentInfoForContents == null)
             {
                 return new List<Content>();
             }
 
-            return _parsingService.GetEpisodes(bestEpisodeInfoForEpisodes, localEpisode.Series, localEpisode.SceneSource);
+            return _parsingService.GetContents(bestContentInfoForContents, localContent.Game, localContent.SceneSource);
         }
     }
 }

@@ -13,14 +13,14 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Specifications
             _logger = logger;
         }
 
-        public ImportSpecDecision IsSatisfiedBy(LocalEpisode localEpisode, DownloadClientItem downloadClientItem)
+        public ImportSpecDecision IsSatisfiedBy(LocalContent localContent, DownloadClientItem downloadClientItem)
         {
-            if (localEpisode.FileEpisodeInfo == null)
+            if (localContent.FileContentInfo == null)
             {
                 return ImportSpecDecision.Accept();
             }
 
-            if (localEpisode.FileEpisodeInfo.IsSplitEpisode)
+            if (localContent.FileContentInfo.IsSplitContent)
             {
                 _logger.Debug("Single episode split into multiple files");
                 return ImportSpecDecision.Reject(ImportRejectionReason.SplitEpisode, "Single episode split into multiple files");

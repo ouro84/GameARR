@@ -48,10 +48,10 @@ namespace NzbDrone.Core.Test.HistoryTests
                                                   .With(f => f.SceneName = null)
                                                   .Build();
 
-            var localEpisode = new LocalEpisode
+            var localContent = new LocalContent
                                {
-                                   Series = series,
-                                   Episodes = episodes,
+                                   Game = series,
+                                   Contents = episodes,
                                    Path = @"C:\Test\Unsorted\Series.s01e01.mkv"
                                };
 
@@ -66,10 +66,10 @@ namespace NzbDrone.Core.Test.HistoryTests
                                          DownloadId = "abcd"
                                      };
 
-            Subject.Handle(new EpisodeImportedEvent(localEpisode, episodeFile, new List<DeletedEpisodeFile>(), true, downloadClientItem));
+            Subject.Handle(new EpisodeImportedEvent(localContent, episodeFile, new List<DeletedEpisodeFile>(), true, downloadClientItem));
 
             Mocker.GetMock<IHistoryRepository>()
-                .Verify(v => v.Insert(It.Is<EpisodeHistory>(h => h.SourceTitle == Path.GetFileNameWithoutExtension(localEpisode.Path))));
+                .Verify(v => v.Insert(It.Is<EpisodeHistory>(h => h.SourceTitle == Path.GetFileNameWithoutExtension(localContent.Path))));
         }
     }
 }

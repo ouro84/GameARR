@@ -132,7 +132,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.FreeboxDownloadTests
                   .Callback(PrepareClientToReturnQueuedItem);
         }
 
-        protected override RemoteEpisode CreateRemoteContent()
+        protected override RemoteContent CreateRemoteContent()
         {
             var content = base.CreateRemoteContent();
 
@@ -224,7 +224,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.FreeboxDownloadTests
                 ReleaseDate = DateTime.UtcNow.Date.AddDays(-ageDay)
             };
 
-            remoteContent.Episodes.Add(content);
+            remoteContent.Contents.Add(content);
 
             await Subject.Download(remoteContent, CreateIndexer());
 

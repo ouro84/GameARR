@@ -18,7 +18,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
     public class DetectSampleFixture : CoreTest<DetectSample>
     {
         private Game _series;
-        private LocalEpisode _localEpisode;
+        private LocalContent _localContent;
 
         [SetUp]
         public void Setup()
@@ -33,11 +33,11 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
                                            .Build()
                                            .ToList();
 
-            _localEpisode = new LocalEpisode
+            _localContent = new LocalContent
                                 {
                                     Path = @"C:\Test\30 Rock\30.rock.s01e01.avi",
-                                    Episodes = episodes,
-                                    Series = _series,
+                                    Contents = episodes,
+                                    Game = _series,
                                     Quality = new QualityModel(Quality.HDTV720p),
                                 };
         }
@@ -50,16 +50,16 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
                   .Setup(s => s.GetRunTime(It.IsAny<string>()))
                   .Returns(runtime);
 
-            _localEpisode.MediaInfo = Builder<MediaInfoModel>.CreateNew().With(m => m.RunTime = runtime).Build();
+            _localContent.MediaInfo = Builder<MediaInfoModel>.CreateNew().With(m => m.RunTime = runtime).Build();
         }
 
         [Test]
         public void should_return_false_for_flv()
         {
-            _localEpisode.Path = @"C:\Test\some.show.s01e01.flv";
+            _localContent.Path = @"C:\Test\some.show.s01e01.flv";
 
-            Subject.IsSample(_localEpisode.Series,
-                _localEpisode.Path).Should().Be(DetectSampleResult.NotSample);
+            Subject.IsSample(_localContent.Game,
+                _localContent.Path).Should().Be(DetectSampleResult.NotSample);
 
             Mocker.GetMock<IVideoFileInfoReader>().Verify(c => c.GetRunTime(It.IsAny<string>()), Times.Never());
         }
@@ -67,10 +67,10 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
         [Test]
         public void should_return_false_for_strm()
         {
-            _localEpisode.Path = @"C:\Test\some.show.s01e01.strm";
+            _localContent.Path = @"C:\Test\some.show.s01e01.strm";
 
-            Subject.IsSample(_localEpisode.Series,
-                _localEpisode.Path).Should().Be(DetectSampleResult.NotSample);
+            Subject.IsSample(_localContent.Game,
+                _localContent.Path).Should().Be(DetectSampleResult.NotSample);
 
             Mocker.GetMock<IVideoFileInfoReader>().Verify(c => c.GetRunTime(It.IsAny<string>()), Times.Never());
         }
@@ -80,8 +80,8 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
         {
             GivenRuntime(120);
 
-            Subject.IsSample(_localEpisode.Series,
-                             _localEpisode.Path);
+            Subject.IsSample(_localContent.Game,
+                             _localContent.Path);
 
             Mocker.GetMock<IVideoFileInfoReader>().Verify(v => v.GetRunTime(It.IsAny<string>()), Times.Once());
         }
@@ -91,8 +91,8 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
         {
             GivenRuntime(60);
 
-            Subject.IsSample(_localEpisode.Series,
-                _localEpisode.Path).Should().Be(DetectSampleResult.Sample);
+            Subject.IsSample(_localContent.Game,
+                _localContent.Path).Should().Be(DetectSampleResult.Sample);
         }
 
         [Test]
@@ -100,8 +100,8 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
         {
             GivenRuntime(600);
 
-            Subject.IsSample(_localEpisode.Series,
-                _localEpisode.Path).Should().Be(DetectSampleResult.NotSample);
+            Subject.IsSample(_localContent.Game,
+                _localContent.Path).Should().Be(DetectSampleResult.NotSample);
         }
 
         [Test]
@@ -110,8 +110,8 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
             _series.Runtime = 6;
             GivenRuntime(299);
 
-            Subject.IsSample(_localEpisode.Series,
-                _localEpisode.Path).Should().Be(DetectSampleResult.NotSample);
+            Subject.IsSample(_localContent.Game,
+                _localContent.Path).Should().Be(DetectSampleResult.NotSample);
         }
 
         [Test]
@@ -120,8 +120,8 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
             _series.Runtime = 2;
             GivenRuntime(60);
 
-            Subject.IsSample(_localEpisode.Series,
-                _localEpisode.Path).Should().Be(DetectSampleResult.NotSample);
+            Subject.IsSample(_localContent.Game,
+                _localContent.Path).Should().Be(DetectSampleResult.NotSample);
         }
 
         [Test]
@@ -130,8 +130,8 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
             _series.Runtime = 2;
             GivenRuntime(10);
 
-            Subject.IsSample(_localEpisode.Series,
-                _localEpisode.Path).Should().Be(DetectSampleResult.Sample);
+            Subject.IsSample(_localContent.Game,
+                _localContent.Path).Should().Be(DetectSampleResult.Sample);
         }
 
         [Test]
@@ -139,10 +139,10 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
         {
             GivenRuntime(60);
 
-            _localEpisode.Episodes.First().PlatformId = 0;
-            _localEpisode.Episodes.First().Runtime = 30;
+            _localContent.Contents.First().PlatformId = 0;
+            _localContent.Contents.First().Runtime = 30;
 
-            Subject.IsSample(_localEpisode).Should().Be(DetectSampleResult.Sample);
+            Subject.IsSample(_localContent).Should().Be(DetectSampleResult.Sample);
         }
 
         [Test]
@@ -152,8 +152,8 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
                   .Setup(s => s.GetRunTime(It.IsAny<string>()))
                   .Returns((TimeSpan?)null);
 
-            Subject.IsSample(_localEpisode.Series,
-                             _localEpisode.Path).Should().Be(DetectSampleResult.Indeterminate);
+            Subject.IsSample(_localContent.Game,
+                             _localContent.Path).Should().Be(DetectSampleResult.Indeterminate);
 
             ExceptionVerification.ExpectedErrors(1);
         }
@@ -163,10 +163,10 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
         {
             GivenRuntime(120);
 
-            _localEpisode.Series.Runtime = 30;
-            _localEpisode.Episodes.First().Runtime = 30;
+            _localContent.Game.Runtime = 30;
+            _localContent.Contents.First().Runtime = 30;
 
-            Subject.IsSample(_localEpisode).Should().Be(DetectSampleResult.Sample);
+            Subject.IsSample(_localContent).Should().Be(DetectSampleResult.Sample);
 
             Mocker.GetMock<IVideoFileInfoReader>().Verify(v => v.GetRunTime(It.IsAny<string>()), Times.Never());
         }
@@ -176,10 +176,10 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
         {
             GivenRuntime(120);
 
-            _localEpisode.Series.Runtime = 5;
-            _localEpisode.Episodes.First().Runtime = 30;
+            _localContent.Game.Runtime = 5;
+            _localContent.Contents.First().Runtime = 30;
 
-            Subject.IsSample(_localEpisode).Should().Be(DetectSampleResult.Sample);
+            Subject.IsSample(_localContent).Should().Be(DetectSampleResult.Sample);
         }
 
         [Test]
@@ -187,10 +187,10 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
         {
             GivenRuntime(120);
 
-            _localEpisode.Series.Runtime = 0;
-            _localEpisode.Episodes.First().Runtime = 0;
+            _localContent.Game.Runtime = 0;
+            _localContent.Contents.First().Runtime = 0;
 
-            Subject.IsSample(_localEpisode).Should().Be(DetectSampleResult.Sample);
+            Subject.IsSample(_localContent).Should().Be(DetectSampleResult.Sample);
         }
     }
 }

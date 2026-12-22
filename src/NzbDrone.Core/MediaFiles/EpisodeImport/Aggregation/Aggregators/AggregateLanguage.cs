@@ -22,14 +22,14 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Aggregation.Aggregators
             _logger = logger;
         }
 
-        public LocalEpisode Aggregate(LocalEpisode localEpisode, DownloadClientItem downloadClientItem)
+        public LocalContent Aggregate(LocalContent localContent, DownloadClientItem downloadClientItem)
         {
-            var languages = new List<Language> { localEpisode.Series?.OriginalLanguage ?? Language.Unknown };
+            var languages = new List<Language> { localContent.Game?.OriginalLanguage ?? Language.Unknown };
             var languagesConfidence = Confidence.Default;
 
             foreach (var augmentLanguage in _augmentLanguages)
             {
-                var augmentedLanguage = augmentLanguage.AugmentLanguage(localEpisode, downloadClientItem);
+                var augmentedLanguage = augmentLanguage.AugmentLanguage(localContent, downloadClientItem);
                 if (augmentedLanguage == null)
                 {
                     continue;
@@ -48,9 +48,9 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Aggregation.Aggregators
 
             _logger.Debug("Selected languages: {0}", string.Join(", ", languages.ToList()));
 
-            localEpisode.Languages = languages;
+            localContent.Languages = languages;
 
-            return localEpisode;
+            return localContent;
         }
     }
 }

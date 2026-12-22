@@ -41,7 +41,7 @@ namespace NzbDrone.Core.Download.Clients.Blackhole
             ScanGracePeriod = TimeSpan.FromSeconds(30);
         }
 
-        protected override string AddFromMagnetLink(RemoteEpisode remoteContent, string hash, string magnetLink)
+        protected override string AddFromMagnetLink(RemoteContent remoteContent, string hash, string magnetLink)
         {
             if (!Settings.SaveMagnetFiles)
             {
@@ -65,7 +65,7 @@ namespace NzbDrone.Core.Download.Clients.Blackhole
             return null;
         }
 
-        protected override string AddFromTorrentFile(RemoteEpisode remoteContent, string hash, string filename, byte[] fileContent)
+        protected override string AddFromTorrentFile(RemoteContent remoteContent, string hash, string filename, byte[] fileContent)
         {
             var title = remoteContent.Release.Title;
 

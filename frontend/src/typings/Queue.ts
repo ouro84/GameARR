@@ -53,7 +53,7 @@ interface Queue extends ModelBase {
   contentIds: number[];
   ports: QueueSeason[];
   downloadClientHasPostImportCategory: boolean;
-  isFullSeason: boolean;
+  isFullPort: boolean;
   contents?: Episode[];
 }
 

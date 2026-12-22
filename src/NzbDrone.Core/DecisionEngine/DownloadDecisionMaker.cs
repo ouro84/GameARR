@@ -67,71 +67,71 @@ namespace NzbDrone.Core.DecisionEngine
             foreach (var report in reports)
             {
                 DownloadDecision decision = null;
-                ParsedEpisodeInfo parsedEpisodeInfo = null;
+                ParsedContentInfo parsedContentInfo = null;
                 _logger.ProgressTrace("Processing release {0}/{1}", reportNumber, reports.Count);
                 _logger.Debug("Processing release '{0}' from '{1}'", report.Title, report.Indexer);
 
                 try
                 {
-                    parsedEpisodeInfo = Parser.Parser.ParseTitle(report.Title);
+                    parsedContentInfo = Parser.Parser.ParseTitle(report.Title);
 
-                    if (parsedEpisodeInfo != null && !parsedEpisodeInfo.SeriesTitle.IsNullOrWhiteSpace())
+                    if (parsedContentInfo != null && !parsedContentInfo.GameTitle.IsNullOrWhiteSpace())
                     {
-                        var remoteEpisode = _parsingService.Map(parsedEpisodeInfo, report.TvdbId, report.TvRageId, report.ImdbId, report.TmdbId, searchCriteria);
-                        remoteEpisode.Release = report;
-                        remoteEpisode.ReleaseSource = GetReleaseSource(pushedRelease, searchCriteria);
+                        var remoteContent = _parsingService.Map(parsedContentInfo, report.TvdbId, report.TvRageId, report.ImdbId, report.TmdbId, searchCriteria);
+                        remoteContent.Release = report;
+                        remoteContent.ReleaseSource = GetReleaseSource(pushedRelease, searchCriteria);
 
-                        if (remoteEpisode.Series == null)
+                        if (remoteContent.Game == null)
                         {
-                            if (remoteEpisode.AmbiguousSeries.IsAmbiguous())
+                            if (remoteContent.AmbiguousGames.IsAmbiguous())
                             {
-                                decision = new DownloadDecision(remoteEpisode, new DownloadRejection(DownloadRejectionReason.MultipleSeries, remoteEpisode.AmbiguousSeries.ToAmbiguousSeriesMessage()));
+                                decision = new DownloadDecision(remoteContent, new DownloadRejection(DownloadRejectionReason.MultipleSeries, remoteContent.AmbiguousGames.ToAmbiguousGamesMessage()));
                             }
                             else
                             {
-                                decision = new DownloadDecision(remoteEpisode, new DownloadRejection(DownloadRejectionReason.UnknownSeries, "Unknown Series"));
+                                decision = new DownloadDecision(remoteContent, new DownloadRejection(DownloadRejectionReason.UnknownSeries, "Unknown Series"));
                             }
                         }
-                        else if (remoteEpisode.Episodes.Empty())
+                        else if (remoteContent.Contents.Empty())
                         {
-                            decision = new DownloadDecision(remoteEpisode, new DownloadRejection(DownloadRejectionReason.UnknownEpisode, "Unable to identify correct episode(s) using release name"));
+                            decision = new DownloadDecision(remoteContent, new DownloadRejection(DownloadRejectionReason.UnknownEpisode, "Unable to identify correct episode(s) using release name"));
                         }
                         else
                         {
-                            _aggregationService.Augment(remoteEpisode);
+                            _aggregationService.Augment(remoteContent);
 
-                            remoteEpisode.CustomFormats = _formatCalculator.ParseCustomFormat(remoteEpisode, remoteEpisode.Release.Size);
-                            remoteEpisode.CustomFormatScore = remoteEpisode?.Series?.QualityProfile?.Value.CalculateCustomFormatScore(remoteEpisode.CustomFormats) ?? 0;
+                            remoteContent.CustomFormats = _formatCalculator.ParseCustomFormat(remoteContent, remoteContent.Release.Size);
+                            remoteContent.CustomFormatScore = remoteContent?.Game?.QualityProfile?.Value.CalculateCustomFormatScore(remoteContent.CustomFormats) ?? 0;
 
-                            _logger.Trace("Custom Format Score of '{0}' [{1}] calculated for '{2}'", remoteEpisode.CustomFormatScore, remoteEpisode.CustomFormats?.ConcatToString(), report.Title);
+                            _logger.Trace("Custom Format Score of '{0}' [{1}] calculated for '{2}'", remoteContent.CustomFormatScore, remoteContent.CustomFormats?.ConcatToString(), report.Title);
 
-                            remoteEpisode.DownloadAllowed = remoteEpisode.Episodes.Any();
-                            decision = GetDecisionForReport(remoteEpisode, new ReleaseDecisionInformation(pushedRelease, searchCriteria));
+                            remoteContent.DownloadAllowed = remoteContent.Contents.Any();
+                            decision = GetDecisionForReport(remoteContent, new ReleaseDecisionInformation(pushedRelease, searchCriteria));
                         }
                     }
 
                     if (searchCriteria != null)
                     {
-                        if (parsedEpisodeInfo == null)
+                        if (parsedContentInfo == null)
                         {
-                            parsedEpisodeInfo = new ParsedEpisodeInfo
+                            parsedContentInfo = new ParsedContentInfo
                             {
                                 Languages = LanguageParser.ParseLanguages(report.Title),
                                 Quality = QualityParser.ParseQuality(report.Title)
                             };
                         }
 
-                        if (parsedEpisodeInfo.SeriesTitle.IsNullOrWhiteSpace())
+                        if (parsedContentInfo.GameTitle.IsNullOrWhiteSpace())
                         {
-                            var remoteEpisode = new RemoteEpisode
+                            var remoteContent = new RemoteContent
                             {
                                 Release = report,
                                 ReleaseSource = GetReleaseSource(pushedRelease, searchCriteria),
-                                ParsedEpisodeInfo = parsedEpisodeInfo,
-                                Languages = parsedEpisodeInfo.Languages,
+                                ParsedContentInfo = parsedContentInfo,
+                                Languages = parsedContentInfo.Languages,
                             };
 
-                            decision = new DownloadDecision(remoteEpisode, new DownloadRejection(DownloadRejectionReason.UnableToParse, "Unable to parse release"));
+                            decision = new DownloadDecision(remoteContent, new DownloadRejection(DownloadRejectionReason.UnableToParse, "Unable to parse release"));
                         }
                     }
                 }
@@ -139,21 +139,21 @@ namespace NzbDrone.Core.DecisionEngine
                 {
                     _logger.Error(e, "Couldn't process release.");
 
-                    parsedEpisodeInfo ??= new ParsedEpisodeInfo
+                    parsedContentInfo ??= new ParsedContentInfo
                     {
                         Languages = LanguageParser.ParseLanguages(report.Title),
                         Quality = QualityParser.ParseQuality(report.Title)
                     };
 
-                    var remoteEpisode = new RemoteEpisode
+                    var remoteContent = new RemoteContent
                     {
                         Release = report,
                         ReleaseSource = GetReleaseSource(pushedRelease, searchCriteria),
-                        ParsedEpisodeInfo = parsedEpisodeInfo,
-                        Languages = parsedEpisodeInfo.Languages,
+                        ParsedContentInfo = parsedContentInfo,
+                        Languages = parsedContentInfo.Languages,
                     };
 
-                    decision = new DownloadDecision(remoteEpisode, new DownloadRejection(DownloadRejectionReason.Error, "Unexpected error processing release"));
+                    decision = new DownloadDecision(remoteContent, new DownloadRejection(DownloadRejectionReason.Error, "Unexpected error processing release"));
                 }
 
                 reportNumber++;
@@ -174,13 +174,13 @@ namespace NzbDrone.Core.DecisionEngine
             }
         }
 
-        private DownloadDecision GetDecisionForReport(RemoteEpisode remoteEpisode, ReleaseDecisionInformation information)
+        private DownloadDecision GetDecisionForReport(RemoteContent remoteContent, ReleaseDecisionInformation information)
         {
             var reasons = Array.Empty<DownloadRejection>();
 
             foreach (var specifications in _specifications.GroupBy(v => v.Priority).OrderBy(v => v.Key))
             {
-                reasons = specifications.Select(c => EvaluateSpec(c, remoteEpisode, information))
+                reasons = specifications.Select(c => EvaluateSpec(c, remoteContent, information))
                                         .Where(c => c != null)
                                         .ToArray();
 
@@ -190,14 +190,14 @@ namespace NzbDrone.Core.DecisionEngine
                 }
             }
 
-            return new DownloadDecision(remoteEpisode, reasons.ToArray());
+            return new DownloadDecision(remoteContent, reasons.ToArray());
         }
 
-        private DownloadRejection EvaluateSpec(IDownloadDecisionEngineSpecification spec, RemoteEpisode remoteEpisode, ReleaseDecisionInformation information)
+        private DownloadRejection EvaluateSpec(IDownloadDecisionEngineSpecification spec, RemoteContent remoteContent, ReleaseDecisionInformation information)
         {
             try
             {
-                var result = spec.IsSatisfiedBy(remoteEpisode, information);
+                var result = spec.IsSatisfiedBy(remoteContent, information);
 
                 if (!result.Accepted)
                 {
@@ -206,9 +206,9 @@ namespace NzbDrone.Core.DecisionEngine
             }
             catch (Exception e)
             {
-                e.Data.Add("report", remoteEpisode.Release.ToJson());
-                e.Data.Add("parsed", remoteEpisode.ParsedEpisodeInfo.ToJson());
-                _logger.Error(e, "Couldn't evaluate decision on {0}", remoteEpisode.Release.Title);
+                e.Data.Add("report", remoteContent.Release.ToJson());
+                e.Data.Add("parsed", remoteContent.ParsedContentInfo.ToJson());
+                _logger.Error(e, "Couldn't evaluate decision on {0}", remoteContent.Release.Title);
                 return new DownloadRejection(DownloadRejectionReason.DecisionError, $"{spec.GetType().Name}: {e.Message}");
             }
 

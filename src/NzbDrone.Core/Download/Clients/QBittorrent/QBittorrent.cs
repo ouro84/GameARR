@@ -73,7 +73,7 @@ namespace NzbDrone.Core.Download.Clients.QBittorrent
             }
         }
 
-        protected override string AddFromMagnetLink(RemoteEpisode remoteContent, string hash, string magnetLink)
+        protected override string AddFromMagnetLink(RemoteContent remoteContent, string hash, string magnetLink)
         {
             if (!Proxy.GetConfig(Settings).DhtEnabled && !magnetLink.Contains("&tr="))
             {
@@ -82,7 +82,7 @@ namespace NzbDrone.Core.Download.Clients.QBittorrent
 
             var setShareLimits = remoteContent.SeedConfiguration != null && (remoteContent.SeedConfiguration.Ratio.HasValue || remoteContent.SeedConfiguration.SeedTime.HasValue);
             var addHasSetShareLimits = setShareLimits && ProxyApiVersion >= new Version(2, 8, 1);
-            var isRecentContent = remoteContent.IsRecentEpisode();
+            var isRecentContent = remoteContent.IsRecentContent();
             var moveToTop = (isRecentContent && Settings.RecentPriority == (int)QBittorrentPriority.First) || (!isRecentContent && Settings.OlderPriority == (int)QBittorrentPriority.First);
             var forceStart = (QBittorrentState)Settings.InitialState == QBittorrentState.ForceStart;
 
@@ -95,7 +95,7 @@ namespace NzbDrone.Core.Download.Clients.QBittorrent
                 throw new DownloadClientDuplicateReleaseException(remoteContent.Release, "QBittorrent rejected the magnet link due to a conflict", ex);
             }
 
-            if ((!addHasSetShareLimits && setShareLimits) || moveToTop || forceStart || (Settings.AddGameTags && remoteContent.Series.Tags.Count > 0))
+            if ((!addHasSetShareLimits && setShareLimits) || moveToTop || forceStart || (Settings.AddGameTags && remoteContent.Game.Tags.Count > 0))
             {
                 if (!WaitForTorrent(hash))
                 {
@@ -138,11 +138,11 @@ namespace NzbDrone.Core.Download.Clients.QBittorrent
                     }
                 }
 
-                if (Settings.AddGameTags && remoteContent.Series.Tags.Count > 0)
+                if (Settings.AddGameTags && remoteContent.Game.Tags.Count > 0)
                 {
                     try
                     {
-                        Proxy.AddTags(hash.ToLower(), _tagRepository.GetTags(remoteContent.Series.Tags).Select(tag => tag.Label), Settings);
+                        Proxy.AddTags(hash.ToLower(), _tagRepository.GetTags(remoteContent.Game.Tags).Select(tag => tag.Label), Settings);
                     }
                     catch (Exception ex)
                     {
@@ -154,11 +154,11 @@ namespace NzbDrone.Core.Download.Clients.QBittorrent
             return hash;
         }
 
-        protected override string AddFromTorrentFile(RemoteEpisode remoteContent, string hash, string filename, byte[] fileContent)
+        protected override string AddFromTorrentFile(RemoteContent remoteContent, string hash, string filename, byte[] fileContent)
         {
             var setShareLimits = remoteContent.SeedConfiguration != null && (remoteContent.SeedConfiguration.Ratio.HasValue || remoteContent.SeedConfiguration.SeedTime.HasValue);
             var addHasSetShareLimits = setShareLimits && ProxyApiVersion >= new Version(2, 8, 1);
-            var isRecentContent = remoteContent.IsRecentEpisode();
+            var isRecentContent = remoteContent.IsRecentContent();
             var moveToTop = (isRecentContent && Settings.RecentPriority == (int)QBittorrentPriority.First) || (!isRecentContent && Settings.OlderPriority == (int)QBittorrentPriority.First);
             var forceStart = (QBittorrentState)Settings.InitialState == QBittorrentState.ForceStart;
 
@@ -171,7 +171,7 @@ namespace NzbDrone.Core.Download.Clients.QBittorrent
                 throw new DownloadClientDuplicateReleaseException(remoteContent.Release, "QBittorrent rejected the torrent file due to a conflict", ex);
             }
 
-            if ((!addHasSetShareLimits && setShareLimits) || moveToTop || forceStart || (Settings.AddGameTags && remoteContent.Series.Tags.Count > 0))
+            if ((!addHasSetShareLimits && setShareLimits) || moveToTop || forceStart || (Settings.AddGameTags && remoteContent.Game.Tags.Count > 0))
             {
                 if (!WaitForTorrent(hash))
                 {
@@ -214,11 +214,11 @@ namespace NzbDrone.Core.Download.Clients.QBittorrent
                     }
                 }
 
-                if (Settings.AddGameTags && remoteContent.Series.Tags.Count > 0)
+                if (Settings.AddGameTags && remoteContent.Game.Tags.Count > 0)
                 {
                     try
                     {
-                        Proxy.AddTags(hash.ToLower(), _tagRepository.GetTags(remoteContent.Series.Tags).Select(tag => tag.Label), Settings);
+                        Proxy.AddTags(hash.ToLower(), _tagRepository.GetTags(remoteContent.Game.Tags).Select(tag => tag.Label), Settings);
                     }
                     catch (Exception ex)
                     {

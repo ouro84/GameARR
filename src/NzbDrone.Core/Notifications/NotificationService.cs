@@ -67,7 +67,7 @@ namespace NzbDrone.Core.Notifications
         {
             var qualityString = GetQualityString(quality);
 
-            return $"{game.Title} - {SeasonNumbersFormatter.Format(contents.Select(e => e.PlatformId))} [{qualityString}]";
+            return $"{game.Title} - {PlatformIdsFormatter.Format(contents.Select(e => e.PlatformId))} [{qualityString}]";
         }
 
         private string GetQualityString(QualityModel quality)
@@ -125,9 +125,9 @@ namespace NzbDrone.Core.Notifications
         {
             var grabMessage = new GrabMessage
             {
-                Message = GetMessage(message.RemoteContent.Series, message.RemoteContent.Episodes, message.RemoteContent.ParsedEpisodeInfo.Quality),
-                Game = message.RemoteContent.Series,
-                Quality = message.RemoteContent.ParsedEpisodeInfo.Quality,
+                Message = GetMessage(message.RemoteContent.Game, message.RemoteContent.Contents, message.RemoteContent.ParsedContentInfo.Quality),
+                Game = message.RemoteContent.Game,
+                Quality = message.RemoteContent.ParsedContentInfo.Quality,
                 RemoteContent = message.RemoteContent,
                 DownloadClientType = message.DownloadClient,
                 DownloadClientName = message.DownloadClientName,
@@ -138,7 +138,7 @@ namespace NzbDrone.Core.Notifications
             {
                 try
                 {
-                    if (!ShouldHandleGame(notification.Definition, message.RemoteContent.Series))
+                    if (!ShouldHandleGame(notification.Definition, message.RemoteContent.Game))
                     {
                         continue;
                     }
@@ -163,22 +163,22 @@ namespace NzbDrone.Core.Notifications
 
             var downloadMessage = new DownloadMessage
             {
-                Message = GetMessage(message.EpisodeInfo.Series, message.EpisodeInfo.Episodes, message.EpisodeInfo.Quality),
-                Game = message.EpisodeInfo.Series,
-                ContentInfo = message.EpisodeInfo,
+                Message = GetMessage(message.ContentInfo.Game, message.ContentInfo.Contents, message.ContentInfo.Quality),
+                Game = message.ContentInfo.Game,
+                ContentInfo = message.ContentInfo,
                 ContentFile = message.ImportedEpisode,
                 OldFiles = message.OldFiles,
-                SourcePath = message.EpisodeInfo.Path,
+                SourcePath = message.ContentInfo.Path,
                 DownloadClientInfo = message.DownloadClientInfo,
                 DownloadId = message.DownloadId,
-                Release = message.EpisodeInfo.Release
+                Release = message.ContentInfo.Release
             };
 
             foreach (var notification in _notificationFactory.OnDownloadEnabled())
             {
                 try
                 {
-                    if (ShouldHandleGame(notification.Definition, message.EpisodeInfo.Series))
+                    if (ShouldHandleGame(notification.Definition, message.ContentInfo.Game))
                     {
                         if (downloadMessage.OldFiles.Empty() || ((NotificationDefinition)notification.Definition).OnUpgrade)
                         {
@@ -199,11 +199,11 @@ namespace NzbDrone.Core.Notifications
         {
             var game = message.Game;
             var contents = message.Contents;
-            var parsedContentInfo = message.TrackedDownload.RemoteContent.ParsedEpisodeInfo;
+            var parsedContentInfo = message.TrackedDownload.RemoteContent.ParsedContentInfo;
 
             var downloadMessage = new ImportCompleteMessage
             {
-                Message = parsedContentInfo.FullSeason
+                Message = parsedContentInfo.FullPort
                     ? GetFullPortMessage(game, contents, parsedContentInfo.Quality)
                     : GetMessage(game, contents, parsedContentInfo.Quality),
                 Game = game,
@@ -243,11 +243,11 @@ namespace NzbDrone.Core.Notifications
         {
             var game = message.Game;
             var contents = message.Contents;
-            var parsedContentInfo = message.ParsedEpisodeInfo;
+            var parsedContentInfo = message.ParsedContentInfo;
 
             var downloadMessage = new ImportCompleteMessage
             {
-                Message = parsedContentInfo.FullSeason
+                Message = parsedContentInfo.FullPort
                     ? GetFullPortMessage(game, contents, parsedContentInfo.Quality)
                     : GetMessage(game, contents, parsedContentInfo.Quality),
                 Game = game,
@@ -325,12 +325,12 @@ namespace NzbDrone.Core.Notifications
 
         public void Handle(ManualInteractionRequiredEvent message)
         {
-            var game = message.RemoteContent?.Series;
+            var game = message.RemoteContent?.Game;
             var mess = "";
 
             if (game != null)
             {
-                mess = GetMessage(game, message.RemoteContent.Episodes, message.RemoteContent.ParsedEpisodeInfo.Quality);
+                mess = GetMessage(game, message.RemoteContent.Contents, message.RemoteContent.ParsedContentInfo.Quality);
             }
 
             if (mess.IsNullOrWhiteSpace() && message.TrackedDownload.DownloadItem != null)
@@ -347,7 +347,7 @@ namespace NzbDrone.Core.Notifications
             {
                 Message = mess,
                 Game = game,
-                Quality = message.RemoteContent?.ParsedEpisodeInfo?.Quality,
+                Quality = message.RemoteContent?.ParsedContentInfo?.Quality,
                 RemoteContent = message.RemoteContent,
                 TrackedDownload = message.TrackedDownload,
                 DownloadClientInfo = message.TrackedDownload.DownloadItem?.DownloadClientInfo,
@@ -359,7 +359,7 @@ namespace NzbDrone.Core.Notifications
             {
                 try
                 {
-                    if (!ShouldHandleGame(notification.Definition, message.RemoteContent?.Series))
+                    if (!ShouldHandleGame(notification.Definition, message.RemoteContent?.Game))
                     {
                         continue;
                     }

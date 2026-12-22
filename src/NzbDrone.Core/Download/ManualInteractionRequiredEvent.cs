@@ -6,7 +6,7 @@ namespace NzbDrone.Core.Download
 {
     public class ManualInteractionRequiredEvent : IEvent
     {
-        public RemoteEpisode RemoteContent { get; private set; }
+        public RemoteContent RemoteContent { get; private set; }
         public TrackedDownload TrackedDownload { get; private set; }
         public GrabbedReleaseInfo Release { get; private set; }
 

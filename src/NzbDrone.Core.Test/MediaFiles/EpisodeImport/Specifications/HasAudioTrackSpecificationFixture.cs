@@ -16,7 +16,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
     public class HasAudioTrackSpecificationFixture : CoreTest<HasAudioTrackSpecification>
     {
         private Game _series;
-        private LocalEpisode _localEpisode;
+        private LocalContent _localContent;
         private string _rootFolder;
 
         [SetUp]
@@ -34,43 +34,43 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
                                            .Build()
                                            .ToList();
 
-             _localEpisode = new LocalEpisode
+             _localContent = new LocalContent
                                 {
                                     Path = @"C:\Test\Unsorted\30 Rock\30.rock.s01e01.avi".AsOsAgnostic(),
-                                    Episodes = episodes,
-                                    Series = _series
+                                    Contents = episodes,
+                                    Game = _series
                                 };
         }
 
         [Test]
         public void should_accept_if_media_info_is_null()
         {
-            _localEpisode.MediaInfo = null;
+            _localContent.MediaInfo = null;
 
-            Subject.IsSatisfiedBy(_localEpisode, null).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_localContent, null).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_reject_if_audio_stream_count_is_0()
         {
-            _localEpisode.MediaInfo = Builder<MediaInfoModel>.CreateNew()
+            _localContent.MediaInfo = Builder<MediaInfoModel>.CreateNew()
                 .With(m => m.AudioStreams = [])
                 .Build();
 
-            Subject.IsSatisfiedBy(_localEpisode, null).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_localContent, null).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void should_accept_if_audio_stream_count_is_0()
         {
-            _localEpisode.MediaInfo = Builder<MediaInfoModel>.CreateNew()
+            _localContent.MediaInfo = Builder<MediaInfoModel>.CreateNew()
                 .With(m => m.AudioStreams =
                 [
                     new MediaInfoAudioStreamModel { Language = "eng" },
                 ])
                 .Build();
 
-            Subject.IsSatisfiedBy(_localEpisode, null).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_localContent, null).Accepted.Should().BeTrue();
         }
     }
 }

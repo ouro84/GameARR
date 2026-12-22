@@ -18,7 +18,7 @@ namespace NzbDrone.Core.Download
 {
     public interface IDownloadService
     {
-        Task DownloadReport(RemoteEpisode remoteContent, int? downloadClientId);
+        Task DownloadReport(RemoteContent remoteContent, int? downloadClientId);
     }
 
     public class DownloadService : IDownloadService
@@ -51,11 +51,11 @@ namespace NzbDrone.Core.Download
             _logger = logger;
         }
 
-        public async Task DownloadReport(RemoteEpisode remoteContent, int? downloadClientId)
+        public async Task DownloadReport(RemoteContent remoteContent, int? downloadClientId)
         {
             var filterBlockedClients = remoteContent.ReleaseSource != ReleaseSourceType.InteractiveSearch;
 
-            var tags = remoteContent.Series?.Tags;
+            var tags = remoteContent.Game?.Tags;
 
             if (downloadClientId.HasValue)
             {
@@ -122,10 +122,10 @@ namespace NzbDrone.Core.Download
             throw new DownloadClientUnavailableException("All '{0}' download clients failed", remoteContent.Release.DownloadProtocol);
         }
 
-        private async Task DownloadReport(RemoteEpisode remoteContent, IDownloadClient downloadClient)
+        private async Task DownloadReport(RemoteContent remoteContent, IDownloadClient downloadClient)
         {
-            Ensure.That(remoteContent.Series, () => remoteContent.Series).IsNotNull();
-            Ensure.That(remoteContent.Episodes, () => remoteContent.Episodes).HasItems();
+            Ensure.That(remoteContent.Game, () => remoteContent.Game).IsNotNull();
+            Ensure.That(remoteContent.Contents, () => remoteContent.Contents).HasItems();
 
             var downloadTitle = remoteContent.Release.Title;
 

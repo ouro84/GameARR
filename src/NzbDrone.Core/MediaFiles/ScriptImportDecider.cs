@@ -17,7 +17,7 @@ namespace NzbDrone.Core.MediaFiles
 {
     public interface IImportScript
     {
-        public ScriptImportDecision TryImport(string sourcePath, string destinationFilePath, LocalEpisode localEpisode, EpisodeFile episodeFile, TransferMode mode);
+        public ScriptImportDecision TryImport(string sourcePath, string destinationFilePath, LocalContent localContent, EpisodeFile episodeFile, TransferMode mode);
     }
 
     public class ImportScriptService : IImportScript
@@ -93,12 +93,12 @@ namespace NzbDrone.Core.MediaFiles
             return new ScriptImportInfo(mediaFile, decision);
         }
 
-        public ScriptImportDecision TryImport(string sourcePath, string destinationFilePath, LocalEpisode localEpisode, EpisodeFile episodeFile, TransferMode mode)
+        public ScriptImportDecision TryImport(string sourcePath, string destinationFilePath, LocalContent localContent, EpisodeFile episodeFile, TransferMode mode)
         {
-            var series = localEpisode.Series;
-            var oldFiles = localEpisode.OldFiles;
-            var downloadClientInfo = localEpisode.DownloadItem?.DownloadClientInfo;
-            var downloadId = localEpisode.DownloadItem?.DownloadId;
+            var series = localContent.Game;
+            var oldFiles = localContent.OldFiles;
+            var downloadClientInfo = localContent.DownloadItem?.DownloadClientInfo;
+            var downloadId = localContent.DownloadItem?.DownloadId;
 
             if (!_configService.UseScriptImport)
             {
@@ -126,49 +126,49 @@ namespace NzbDrone.Core.MediaFiles
             environmentVariables.Add("Sonarr_Series_Genres", string.Join("|", series.Genres));
             environmentVariables.Add("Sonarr_Series_Tags", string.Join("|", _tagRepository.GetTags(series.Tags).Select(t => t.Label)));
 
-            environmentVariables.Add("Sonarr_EpisodeFile_EpisodeCount", localEpisode.Episodes.Count.ToString());
-            environmentVariables.Add("Sonarr_EpisodeFile_EpisodeIds", string.Join(",", localEpisode.Episodes.Select(e => e.Id)));
-            environmentVariables.Add("Sonarr_EpisodeFile_SeasonNumber", localEpisode.SeasonNumber.ToString());
-            environmentVariables.Add("Sonarr_EpisodeFile_EpisodeNumbers", string.Join(",", localEpisode.Episodes.Select(e => e.ContentNumber)));
-            environmentVariables.Add("Sonarr_EpisodeFile_EpisodeAirDatesUtc", string.Join(",", localEpisode.Episodes.Select(e => e.ReleaseDate)));
-            environmentVariables.Add("Sonarr_EpisodeFile_EpisodeTitles", string.Join("|", localEpisode.Episodes.Select(e => e.Title)));
-            environmentVariables.Add("Sonarr_EpisodeFile_EpisodeOverviews", string.Join("|", localEpisode.Episodes.Select(e => e.Overview)));
-            environmentVariables.Add("Sonarr_EpisodeFile_Quality", localEpisode.Quality.Quality.Name);
-            environmentVariables.Add("Sonarr_EpisodeFile_QualityVersion", localEpisode.Quality.Revision.Version.ToString());
-            environmentVariables.Add("Sonarr_EpisodeFile_ReleaseGroup", localEpisode.ReleaseGroup ?? string.Empty);
-            environmentVariables.Add("Sonarr_EpisodeFile_SceneName", localEpisode.SceneName ?? string.Empty);
+            environmentVariables.Add("Sonarr_EpisodeFile_EpisodeCount", localContent.Contents.Count.ToString());
+            environmentVariables.Add("Sonarr_EpisodeFile_EpisodeIds", string.Join(",", localContent.Contents.Select(e => e.Id)));
+            environmentVariables.Add("Sonarr_EpisodeFile_SeasonNumber", localContent.PlatformId.ToString());
+            environmentVariables.Add("Sonarr_EpisodeFile_EpisodeNumbers", string.Join(",", localContent.Contents.Select(e => e.ContentNumber)));
+            environmentVariables.Add("Sonarr_EpisodeFile_EpisodeAirDatesUtc", string.Join(",", localContent.Contents.Select(e => e.ReleaseDate)));
+            environmentVariables.Add("Sonarr_EpisodeFile_EpisodeTitles", string.Join("|", localContent.Contents.Select(e => e.Title)));
+            environmentVariables.Add("Sonarr_EpisodeFile_EpisodeOverviews", string.Join("|", localContent.Contents.Select(e => e.Overview)));
+            environmentVariables.Add("Sonarr_EpisodeFile_Quality", localContent.Quality.Quality.Name);
+            environmentVariables.Add("Sonarr_EpisodeFile_QualityVersion", localContent.Quality.Revision.Version.ToString());
+            environmentVariables.Add("Sonarr_EpisodeFile_ReleaseGroup", localContent.ReleaseGroup ?? string.Empty);
+            environmentVariables.Add("Sonarr_EpisodeFile_SceneName", localContent.SceneName ?? string.Empty);
 
             environmentVariables.Add("Sonarr_Download_Client", downloadClientInfo?.Name ?? string.Empty);
             environmentVariables.Add("Sonarr_Download_Client_Type", downloadClientInfo?.Type ?? string.Empty);
             environmentVariables.Add("Sonarr_Download_Id", downloadId ?? string.Empty);
 
-            if (localEpisode.MediaInfo == null)
+            if (localContent.MediaInfo == null)
             {
                 _logger.Trace("MediaInfo is null for episode file import. This may cause issues with the import script.");
             }
             else
             {
                 environmentVariables.Add("Sonarr_EpisodeFile_MediaInfo_AudioChannels",
-                    MediaInfoFormatter.FormatAudioChannels(localEpisode.MediaInfo.PrimaryAudioStream).ToString());
+                    MediaInfoFormatter.FormatAudioChannels(localContent.MediaInfo.PrimaryAudioStream).ToString());
                 environmentVariables.Add("Sonarr_EpisodeFile_MediaInfo_AudioCodec",
-                    MediaInfoFormatter.FormatAudioCodec(localEpisode.MediaInfo.PrimaryAudioStream, null));
+                    MediaInfoFormatter.FormatAudioCodec(localContent.MediaInfo.PrimaryAudioStream, null));
                 environmentVariables.Add("Sonarr_EpisodeFile_MediaInfo_AudioLanguages",
-                    localEpisode.MediaInfo.AudioStreams?.Select(l => l.Language).Distinct().ConcatToString(" / "));
+                    localContent.MediaInfo.AudioStreams?.Select(l => l.Language).Distinct().ConcatToString(" / "));
                 environmentVariables.Add("Sonarr_EpisodeFile_MediaInfo_Languages",
-                    localEpisode.MediaInfo.AudioStreams?.Select(l => l.Language).ConcatToString(" / "));
+                    localContent.MediaInfo.AudioStreams?.Select(l => l.Language).ConcatToString(" / "));
                 environmentVariables.Add("Sonarr_EpisodeFile_MediaInfo_Height",
-                    localEpisode.MediaInfo.Height.ToString());
-                environmentVariables.Add("Sonarr_EpisodeFile_MediaInfo_Width", localEpisode.MediaInfo.Width.ToString());
+                    localContent.MediaInfo.Height.ToString());
+                environmentVariables.Add("Sonarr_EpisodeFile_MediaInfo_Width", localContent.MediaInfo.Width.ToString());
                 environmentVariables.Add("Sonarr_EpisodeFile_MediaInfo_Subtitles",
-                    localEpisode.MediaInfo.SubtitleStreams?.Select(l => l.Language).ConcatToString(" / "));
+                    localContent.MediaInfo.SubtitleStreams?.Select(l => l.Language).ConcatToString(" / "));
                 environmentVariables.Add("Sonarr_EpisodeFile_MediaInfo_VideoCodec",
-                    MediaInfoFormatter.FormatVideoCodec(localEpisode.MediaInfo, null));
+                    MediaInfoFormatter.FormatVideoCodec(localContent.MediaInfo, null));
                 environmentVariables.Add("Sonarr_EpisodeFile_MediaInfo_VideoDynamicRangeType",
-                    MediaInfoFormatter.FormatVideoDynamicRangeType(localEpisode.MediaInfo));
+                    MediaInfoFormatter.FormatVideoDynamicRangeType(localContent.MediaInfo));
             }
 
-            environmentVariables.Add("Sonarr_EpisodeFile_CustomFormat", string.Join("|", localEpisode.CustomFormats));
-            environmentVariables.Add("Sonarr_EpisodeFile_CustomFormatScore", localEpisode.CustomFormatScore.ToString());
+            environmentVariables.Add("Sonarr_EpisodeFile_CustomFormat", string.Join("|", localContent.CustomFormats));
+            environmentVariables.Add("Sonarr_EpisodeFile_CustomFormatScore", localContent.CustomFormatScore.ToString());
 
             if (oldFiles.Any())
             {
@@ -200,7 +200,7 @@ namespace NzbDrone.Core.MediaFiles
 
             if (scriptImportInfo.Decision != ScriptImportDecision.DeferMove)
             {
-                localEpisode.ScriptImported = true;
+                localContent.ScriptImported = true;
             }
 
             if (scriptImportInfo.Decision == ScriptImportDecision.RenameRequested)

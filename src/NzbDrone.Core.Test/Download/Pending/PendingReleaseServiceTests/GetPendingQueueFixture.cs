@@ -53,10 +53,10 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
 
             // Every call returns new instances, as the real parsing service does
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.Map(It.IsAny<ParsedEpisodeInfo>(), It.IsAny<Game>()))
-                  .Returns<ParsedEpisodeInfo, Game>((info, _) => new RemoteEpisode
+                  .Setup(s => s.Map(It.IsAny<ParsedContentInfo>(), It.IsAny<Game>()))
+                  .Returns<ParsedContentInfo, Game>((info, _) => new RemoteContent
                   {
-                      Episodes = info.EpisodeNumbers.Select(n => new Content { Id = n }).ToList()
+                      Contents = info.ContentNumbers.Select(n => new Content { Id = n }).ToList()
                   });
         }
 
@@ -67,7 +67,7 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
                 Id = _pending.Count + 1,
                 GameId = _game.Id,
                 Title = title,
-                ParsedEpisodeInfo = new ParsedEpisodeInfo { EpisodeNumbers = contentIds, Quality = new QualityModel(quality) },
+                ParsedContentInfo = new ParsedContentInfo { ContentNumbers = contentIds, Quality = new QualityModel(quality) },
                 Release = new ReleaseInfo { Title = title, PublishDate = DateTime.UtcNow }
             });
         }

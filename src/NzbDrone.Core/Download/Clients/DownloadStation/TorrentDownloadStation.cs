@@ -163,7 +163,7 @@ namespace NzbDrone.Core.Download.Clients.DownloadStation
             return finalPath;
         }
 
-        protected override string AddFromMagnetLink(RemoteEpisode remoteContent, string hash, string magnetLink)
+        protected override string AddFromMagnetLink(RemoteContent remoteContent, string hash, string magnetLink)
         {
             var hashedSerialNumber = _serialNumberProvider.GetSerialNumber(Settings);
 
@@ -182,7 +182,7 @@ namespace NzbDrone.Core.Download.Clients.DownloadStation
             throw new DownloadClientException("Failed to add magnet task to Download Station");
         }
 
-        protected override string AddFromTorrentFile(RemoteEpisode remoteContent, string hash, string filename, byte[] fileContent)
+        protected override string AddFromTorrentFile(RemoteContent remoteContent, string hash, string filename, byte[] fileContent)
         {
             var hashedSerialNumber = _serialNumberProvider.GetSerialNumber(Settings);
 

@@ -23,7 +23,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
     {
         private Game _series;
         private Content _episode;
-        private RemoteEpisode _remoteEpisode;
+        private RemoteContent _remoteContent;
 
         private Game _otherSeries;
         private Content _otherEpisode;
@@ -64,15 +64,15 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
             _releaseInfo = Builder<ReleaseInfo>.CreateNew()
                                                .Build();
 
-            _remoteEpisode = Builder<RemoteEpisode>.CreateNew()
-                                                   .With(r => r.Series = _series)
-                                                   .With(r => r.Episodes = new List<Content> { _episode })
-                                                   .With(r => r.ParsedEpisodeInfo = new ParsedEpisodeInfo { Quality = new QualityModel(Quality.DVD), Languages = new List<Language> { Language.Spanish } })
+            _remoteContent = Builder<RemoteContent>.CreateNew()
+                                                   .With(r => r.Game = _series)
+                                                   .With(r => r.Contents = new List<Content> { _episode })
+                                                   .With(r => r.ParsedContentInfo = new ParsedContentInfo { Quality = new QualityModel(Quality.DVD), Languages = new List<Language> { Language.Spanish } })
                                                    .With(r => r.CustomFormats = new List<CustomFormat>())
                                                    .Build();
 
             Mocker.GetMock<ICustomFormatCalculationService>()
-                  .Setup(x => x.ParseCustomFormat(It.IsAny<RemoteEpisode>(), It.IsAny<long>()))
+                  .Setup(x => x.ParseCustomFormat(It.IsAny<RemoteContent>(), It.IsAny<long>()))
                   .Returns(new List<CustomFormat>());
         }
 
@@ -83,11 +83,11 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
                 .Returns(new List<Queue.Queue>());
         }
 
-        private void GivenPendingQueue(IEnumerable<RemoteEpisode> remoteEpisodes)
+        private void GivenPendingQueue(IEnumerable<RemoteContent> remoteContents)
         {
-            var queue = remoteEpisodes.Select(remoteEpisode => new Queue.Queue
+            var queue = remoteContents.Select(remoteContent => new Queue.Queue
             {
-                RemoteContent = remoteEpisode
+                RemoteContent = remoteContent
             });
 
             Mocker.GetMock<IPendingReleaseService>()
@@ -100,7 +100,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         {
             GivenEmptyPendingQueue();
 
-            Subject.IsSatisfiedBy(_remoteEpisode, _information).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteContent, _information).Accepted.Should().BeTrue();
 
             Mocker.GetMock<IPendingReleaseService>()
                 .Verify(s => s.GetPendingQueue(), Times.Once);
@@ -109,11 +109,11 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         [Test]
         public void should_return_true_when_not_pushed_release()
         {
-            _remoteEpisode.ReleaseSource = ReleaseSourceType.Rss;
+            _remoteContent.ReleaseSource = ReleaseSourceType.Rss;
 
             GivenEmptyPendingQueue();
 
-            Subject.IsSatisfiedBy(_remoteEpisode, _information).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteContent, _information).Accepted.Should().BeTrue();
 
             Mocker.GetMock<IPendingReleaseService>()
                 .Verify(s => s.GetPendingQueue(), Times.Never);
@@ -130,15 +130,15 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
                 {
                     new()
                     {
-                        RemoteContent = new RemoteEpisode
+                        RemoteContent = new RemoteContent
                         {
-                            Series = _otherSeries,
-                            Episodes = new List<Content> { _otherEpisode }
+                            Game = _otherSeries,
+                            Contents = new List<Content> { _otherEpisode }
                         }
                     }
                 });
 
-            Subject.IsSatisfiedBy(_remoteEpisode, _information).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteContent, _information).Accepted.Should().BeTrue();
 
             Mocker.GetMock<IPendingReleaseService>()
                 .Verify(s => s.GetPendingQueue(), Times.Once);
@@ -157,15 +157,15 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
                 {
                     new()
                     {
-                        RemoteContent = new RemoteEpisode
+                        RemoteContent = new RemoteContent
                         {
-                            Series = _series,
-                            Episodes = new List<Content> { _otherEpisode }
+                            Game = _series,
+                            Contents = new List<Content> { _otherEpisode }
                         }
                     }
                 });
 
-            Subject.IsSatisfiedBy(_remoteEpisode, _information).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteContent, _information).Accepted.Should().BeTrue();
 
             Mocker.GetMock<IPendingReleaseService>()
                 .Verify(s => s.GetPendingQueue(), Times.Once);
@@ -182,15 +182,15 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
                 {
                     new()
                     {
-                        RemoteContent = new RemoteEpisode
+                        RemoteContent = new RemoteContent
                         {
-                            Series = _series,
-                            Episodes = new List<Content> { _episode }
+                            Game = _series,
+                            Contents = new List<Content> { _episode }
                         }
                     }
                 });
 
-            Subject.IsSatisfiedBy(_remoteEpisode, _information).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteContent, _information).Accepted.Should().BeFalse();
 
             Mocker.GetMock<IPendingReleaseService>()
                 .Verify(s => s.GetPendingQueue(), Times.Once);

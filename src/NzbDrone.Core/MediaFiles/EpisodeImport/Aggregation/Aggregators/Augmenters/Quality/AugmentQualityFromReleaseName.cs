@@ -18,7 +18,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Aggregation.Aggregators.Augment
             _downloadHistoryService = downloadHistoryService;
         }
 
-        public AugmentQualityResult AugmentQuality(LocalEpisode localEpisode, DownloadClientItem downloadClientItem)
+        public AugmentQualityResult AugmentQuality(LocalContent localContent, DownloadClientItem downloadClientItem)
         {
             // Don't try to augment if we can't lookup the grabbed history by downloadId
             if (downloadClientItem == null)

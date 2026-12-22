@@ -49,13 +49,13 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Manual
                   .Returns<IEnumerable<int>>(ids => ids.Select(id => new Content { Id = id, GameId = id }).ToList());
 
             Mocker.GetMock<IAggregationService>()
-                  .Setup(s => s.Augment(It.IsAny<LocalEpisode>(), It.IsAny<DownloadClientItem>()))
-                  .Returns<LocalEpisode, DownloadClientItem>((localEpisode, _) => localEpisode);
+                  .Setup(s => s.Augment(It.IsAny<LocalContent>(), It.IsAny<DownloadClientItem>()))
+                  .Returns<LocalContent, DownloadClientItem>((localContent, _) => localContent);
 
             Mocker.GetMock<IImportApprovedEpisodes>()
                   .Setup(s => s.Import(It.IsAny<List<ImportDecision>>(), It.IsAny<bool>(), It.IsAny<DownloadClientItem>(), It.IsAny<ImportMode>()))
                   .Returns<List<ImportDecision>, bool, DownloadClientItem, ImportMode>((decisions, _, _, _) =>
-                      decisions.Select(d => new ImportResult(d, new EpisodeFile { SeriesId = d.LocalEpisode.Series.Id })).ToList());
+                      decisions.Select(d => new ImportResult(d, new EpisodeFile { SeriesId = d.LocalContent.Game.Id })).ToList());
 
             Mocker.GetMock<IDiskProvider>()
                   .Setup(s => s.FolderExists(It.IsAny<string>()))
@@ -79,7 +79,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Manual
             {
                 DownloadItem = downloadItem,
                 ImportItem = downloadItem,
-                RemoteContent = new RemoteEpisode { Episodes = new List<Content> { new Content() } }
+                RemoteContent = new RemoteContent { Contents = new List<Content> { new Content() } }
             };
 
             Mocker.GetMock<ITrackedDownloadService>()

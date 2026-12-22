@@ -6,16 +6,16 @@ using NzbDrone.Core.Test.Framework;
 namespace NzbDrone.Core.Test.ParserTests
 {
     [TestFixture]
-    public class NormalizeSeriesTitleFixture : CoreTest
+    public class NormalizeGameTitleFixture : CoreTest
     {
         [TestCase("Series", "series")]
         [TestCase("Series (2009)", "series2009")]
         [TestCase("Series.2010", "series2010")]
         [TestCase("Series_and_Title_Sonarr", "seriestitlesonarr")]
-        public void should_normalize_series_title(string parsedSeriesName, string seriesName)
+        public void should_normalize_game_title(string parsedGameName, string gameName)
         {
-            var result = parsedSeriesName.CleanSeriesTitle();
-            result.Should().Be(seriesName);
+            var result = parsedGameName.CleanGameTitle();
+            result.Should().Be(gameName);
         }
 
         [TestCase("CaPitAl", "capital")]
@@ -29,7 +29,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Ríkið", "rikid")]
         public void should_remove_special_characters_and_casing(string dirty, string clean)
         {
-            var result = dirty.CleanSeriesTitle();
+            var result = dirty.CleanGameTitle();
             result.Should().Be(clean);
         }
 
@@ -50,7 +50,7 @@ namespace NzbDrone.Core.Test.ParserTests
             foreach (var s in dirtyFormat)
             {
                 var dirty = string.Format(s, word);
-                dirty.CleanSeriesTitle().Should().Be("wordword");
+                dirty.CleanGameTitle().Should().Be("wordword");
             }
         }
 
@@ -71,7 +71,7 @@ namespace NzbDrone.Core.Test.ParserTests
             foreach (var s in dirtyFormat)
             {
                 var dirty = string.Format(s, word);
-                dirty.CleanSeriesTitle().Should().Be("wordword" + word.ToLower());
+                dirty.CleanGameTitle().Should().Be("wordword" + word.ToLower());
             }
         }
 
@@ -88,7 +88,7 @@ namespace NzbDrone.Core.Test.ParserTests
             foreach (var s in dirtyFormat)
             {
                 var dirty = string.Format(s, "a");
-                dirty.CleanSeriesTitle().Should().Be("wordword");
+                dirty.CleanGameTitle().Should().Be("wordword");
             }
         }
 
@@ -113,17 +113,17 @@ namespace NzbDrone.Core.Test.ParserTests
             foreach (var s in dirtyFormat)
             {
                 var dirty = string.Format(s, word);
-                dirty.CleanSeriesTitle().Should().Be("word" + word.ToLower() + "word");
+                dirty.CleanGameTitle().Should().Be("word" + word.ToLower() + "word");
             }
         }
 
         [TestCase("The Series", "theseries")]
         [TestCase("The Series Show With Sonarr Dev", "theseriesshowwithsonarrdev")]
         [TestCase("The.Series.Show", "theseriesshow")]
-        public void should_not_remove_from_the_beginning_of_the_title(string parsedSeriesName, string seriesName)
+        public void should_not_remove_from_the_beginning_of_the_title(string parsedGameName, string gameName)
         {
-            var result = parsedSeriesName.CleanSeriesTitle();
-            result.Should().Be(seriesName);
+            var result = parsedGameName.CleanGameTitle();
+            result.Should().Be(gameName);
         }
 
         [TestCase("the")]
@@ -144,14 +144,14 @@ namespace NzbDrone.Core.Test.ParserTests
             foreach (var s in dirtyFormat)
             {
                 var dirty = string.Format(s, word);
-                dirty.CleanSeriesTitle().Should().Be(word + "wordword");
+                dirty.CleanGameTitle().Should().Be(word + "wordword");
             }
         }
 
         [Test]
         public void should_not_clean_trailing_a()
         {
-            "Series Title A".CleanSeriesTitle().Should().Be("seriestitlea");
+            "Series Title A".CleanGameTitle().Should().Be("seriestitlea");
         }
 
         [TestCase("3%", "3percent")]
@@ -159,7 +159,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series Title What's Your F@%king Deal?!", "seriestitlewhatsyourfkingdeal")]
         public void should_replace_percent_sign_with_percent_following_numbers(string input, string expected)
         {
-            input.CleanSeriesTitle().Should().Be(expected);
+            input.CleanGameTitle().Should().Be(expected);
         }
     }
 }

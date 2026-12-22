@@ -23,61 +23,61 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators
         [Test]
         public void should_prefer_file()
         {
-            var fileEpisodeInfo = Parser.Parser.ParseTitle("[DHD] Series Title! - S01E08 (1280x720 10bit AAC) [ABCDEF01]");
-            var folderEpisodeInfo = Parser.Parser.ParseTitle("[DHD] Series Title! - S01E08 [12345678]");
-            var downloadClientEpisodeInfo = Parser.Parser.ParseTitle("[DHD] Series Title! - S01E08 (1280x720 10bit AAC) [ABCD1234]");
-            var localEpisode = new LocalEpisode
+            var fileContentInfo = Parser.Parser.ParseTitle("[DHD] Series Title! - S01E08 (1280x720 10bit AAC) [ABCDEF01]");
+            var folderContentInfo = Parser.Parser.ParseTitle("[DHD] Series Title! - S01E08 [12345678]");
+            var downloadClientContentInfo = Parser.Parser.ParseTitle("[DHD] Series Title! - S01E08 (1280x720 10bit AAC) [ABCD1234]");
+            var localContent = new LocalContent
             {
-                FileEpisodeInfo = fileEpisodeInfo,
-                FolderEpisodeInfo = folderEpisodeInfo,
-                DownloadClientEpisodeInfo = downloadClientEpisodeInfo,
+                FileContentInfo = fileContentInfo,
+                FolderContentInfo = folderContentInfo,
+                DownloadClientContentInfo = downloadClientContentInfo,
                 Path = @"C:\Test\Unsorted TV\Series.Title.S01\Series.Title.S01E01.mkv".AsOsAgnostic(),
-                Series = _series
+                Game = _series
             };
 
-            Subject.Aggregate(localEpisode, null);
+            Subject.Aggregate(localContent, null);
 
-            localEpisode.ReleaseHash.Should().Be("ABCDEF01");
+            localContent.ReleaseHash.Should().Be("ABCDEF01");
         }
 
         [Test]
         public void should_fallback_to_downloadclient()
         {
-            var fileEpisodeInfo = Parser.Parser.ParseTitle("[DHD] Series Title! - S01E08 (1280x720 10bit AAC)");
-            var downloadClientEpisodeInfo = Parser.Parser.ParseTitle("[DHD] Series Title! - S01E08 (1280x720 10bit AAC) [ABCD1234]");
-            var folderEpisodeInfo = Parser.Parser.ParseTitle("[DHD] Series Title! - S01E08 [12345678]");
-            var localEpisode = new LocalEpisode
+            var fileContentInfo = Parser.Parser.ParseTitle("[DHD] Series Title! - S01E08 (1280x720 10bit AAC)");
+            var downloadClientContentInfo = Parser.Parser.ParseTitle("[DHD] Series Title! - S01E08 (1280x720 10bit AAC) [ABCD1234]");
+            var folderContentInfo = Parser.Parser.ParseTitle("[DHD] Series Title! - S01E08 [12345678]");
+            var localContent = new LocalContent
             {
-                FileEpisodeInfo = fileEpisodeInfo,
-                FolderEpisodeInfo = folderEpisodeInfo,
-                DownloadClientEpisodeInfo = downloadClientEpisodeInfo,
+                FileContentInfo = fileContentInfo,
+                FolderContentInfo = folderContentInfo,
+                DownloadClientContentInfo = downloadClientContentInfo,
                 Path = @"C:\Test\Unsorted TV\Series.Title.S01\Series.Title.S01E01.WEB-DL.mkv".AsOsAgnostic(),
-                Series = _series
+                Game = _series
             };
 
-            Subject.Aggregate(localEpisode, null);
+            Subject.Aggregate(localContent, null);
 
-            localEpisode.ReleaseHash.Should().Be("ABCD1234");
+            localContent.ReleaseHash.Should().Be("ABCD1234");
         }
 
         [Test]
         public void should_fallback_to_folder()
         {
-            var fileEpisodeInfo = Parser.Parser.ParseTitle("[DHD] Series Title! - S01E08 (1280x720 10bit AAC)");
-            var downloadClientEpisodeInfo = Parser.Parser.ParseTitle("[DHD] Series Title! - S01E08 (1280x720 10bit AAC)");
-            var folderEpisodeInfo = Parser.Parser.ParseTitle("[DHD] Series Title! - S01E08 [12345678]");
-            var localEpisode = new LocalEpisode
+            var fileContentInfo = Parser.Parser.ParseTitle("[DHD] Series Title! - S01E08 (1280x720 10bit AAC)");
+            var downloadClientContentInfo = Parser.Parser.ParseTitle("[DHD] Series Title! - S01E08 (1280x720 10bit AAC)");
+            var folderContentInfo = Parser.Parser.ParseTitle("[DHD] Series Title! - S01E08 [12345678]");
+            var localContent = new LocalContent
             {
-                FileEpisodeInfo = fileEpisodeInfo,
-                FolderEpisodeInfo = folderEpisodeInfo,
-                DownloadClientEpisodeInfo = downloadClientEpisodeInfo,
+                FileContentInfo = fileContentInfo,
+                FolderContentInfo = folderContentInfo,
+                DownloadClientContentInfo = downloadClientContentInfo,
                 Path = @"C:\Test\Unsorted TV\Series.Title.S01\Series.Title.S01E01.WEB-DL.mkv".AsOsAgnostic(),
-                Series = _series
+                Game = _series
             };
 
-            Subject.Aggregate(localEpisode, null);
+            Subject.Aggregate(localContent, null);
 
-            localEpisode.ReleaseHash.Should().Be("12345678");
+            localContent.ReleaseHash.Should().Be("12345678");
         }
     }
 }

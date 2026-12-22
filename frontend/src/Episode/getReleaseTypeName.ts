@@ -5,13 +5,13 @@ export default function getReleaseTypeName(
   releaseType?: ReleaseType
 ): string | null {
   switch (releaseType) {
-    case 'singleEpisode':
+    case 'singleContent':
       return translate('SingleEpisode');
-    case 'multiEpisode':
+    case 'multiContent':
       return translate('MultiEpisode');
-    case 'seasonPack':
+    case 'fullPort':
       return translate('SeasonPack');
-    case 'multiSeasonPack':
+    case 'multiPort':
       return translate('MultiSeasonPack');
     default:
       return translate('Unknown');

@@ -27,10 +27,10 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series S02E09 HDTV x264-2HD [eztv]-[rarbg.com]", "series")]
         [TestCase("Series.911.S01.DVDRip.DD2.0.x264-DEEP", "series 911")]
         [TestCase("www.Torrenting.org - Series.S03E14.720p.HDTV.X264-DIMENSION", "series")]
-        public void should_parse_series_name(string postTitle, string title)
+        public void should_parse_game_name(string postTitle, string title)
         {
-            var result = Parser.Parser.ParseSeriesName(postTitle).CleanSeriesTitle();
-            result.Should().Be(title.CleanSeriesTitle());
+            var result = Parser.Parser.ParseGameName(postTitle).CleanGameTitle();
+            result.Should().Be(title.CleanGameTitle());
         }
 
         [TestCase("Series S03E14 720p HDTV X264-DIMENSION", "Series")]
@@ -56,11 +56,11 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series.2099.2026.S03E14.720p.HDTV.X264-DIMENSION", "Series 2099", 2026)]
         [TestCase("Series (2022) (US) S03E14 720p HDTV X264-DIMENSION", "Series", 2022)]
         [TestCase("Series 2099 (2026) {tvdb-12345} S03E14 720p HDTV X264-DIMENSION", "Series 2099", 2026)]
-        public void should_parse_series_title_info(string postTitle, string titleWithoutYear, int year = 0)
+        public void should_parse_game_title_info(string postTitle, string titleWithoutYear, int year = 0)
         {
-            var seriesTitleInfo = Parser.Parser.ParseTitle(postTitle).SeriesTitleInfo;
-            seriesTitleInfo.TitleWithoutYear.Should().Be(titleWithoutYear);
-            seriesTitleInfo.Year.Should().Be(year);
+            var gameTitleInfo = Parser.Parser.ParseTitle(postTitle).GameTitleInfo;
+            gameTitleInfo.TitleWithoutYear.Should().Be(titleWithoutYear);
+            gameTitleInfo.Year.Should().Be(year);
         }
 
         [Test]
@@ -68,7 +68,7 @@ namespace NzbDrone.Core.Test.ParserTests
         {
             const string title = "Seri\u00E0es";
 
-            title.CleanSeriesTitle().Should().Be("seriaes");
+            title.CleanGameTitle().Should().Be("seriaes");
         }
 
         [TestCase("Sonar TV - Series Title : 02 Road From Code [S04].mp4")]
@@ -80,7 +80,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("[scnzbefnet][509103] 2.Developers.Series.S03E18.720p.HDTV.X264-DIMENSION", "2 Developers Series")]
         public void should_remove_request_info_from_title(string postTitle, string title)
         {
-            Parser.Parser.ParseTitle(postTitle).SeriesTitle.Should().Be(title);
+            Parser.Parser.ParseTitle(postTitle).GameTitle.Should().Be(title);
         }
 
         [TestCase("Series.S01E02.Chained.Title.mkv")]
@@ -105,10 +105,10 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Босх.Спадок.AKA.Series.Legacy.S02.1080p.NF.WEB-DL.DUAL.DDP5.1.Atmos.H.264-APEX", "Босх Спадок", "Series Legacy")]
         [TestCase("[Judas] Series E (Series J) (Season 04) [1080p][HEVC x265 10bit][Dual-Audio][Multi-Subs] (Batch)", "Series E", "Series J")]
         [TestCase("Serie / Series [S01E02] [MULTI] [1080p] [HMAX] [WEB-DL] [H.264] [DDP5.1.Atmos-K83] [Lektor i Napisy PL]", "Serie", "Series")]
-        public void should_parse_multiple_series_titles(string postTitle, params string[] titles)
+        public void should_parse_multiple_games_titles(string postTitle, params string[] titles)
         {
-            var seriesTitleInfo = Parser.Parser.ParseTitle(postTitle).SeriesTitleInfo;
-            seriesTitleInfo.AllTitles.Should().BeEquivalentTo(titles);
+            var gameTitleInfo = Parser.Parser.ParseTitle(postTitle).GameTitleInfo;
+            gameTitleInfo.AllTitles.Should().BeEquivalentTo(titles);
         }
 
         [TestCase("[Reza] Series in Russian - S01E08 [WEBRip 1080p HEVC AAC] (Dual Audio) (Tokidoki Bosotto Russiago de Dereru Tonari no Alya-san)", "Unknown")]

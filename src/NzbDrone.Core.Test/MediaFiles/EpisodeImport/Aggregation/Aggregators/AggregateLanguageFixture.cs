@@ -17,7 +17,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators
     [TestFixture]
     public class AggregateLanguageFixture : CoreTest<AggregateLanguage>
     {
-        private LocalEpisode _localEpisode;
+        private LocalContent _localContent;
         private Game _series;
         private string _simpleReleaseTitle = "Series.Title.S01E01.xyz-RlsGroup";
 
@@ -31,12 +31,12 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators
                        .With(m => m.OriginalLanguage = Language.English)
                        .Build();
 
-            _localEpisode = Builder<LocalEpisode>.CreateNew()
-                                                 .With(l => l.DownloadClientEpisodeInfo = null)
-                                                 .With(l => l.FolderEpisodeInfo = null)
-                                                 .With(l => l.FileEpisodeInfo = null)
-                                                 .With(l => l.Episodes = episodes)
-                                                 .With(l => l.Series = _series)
+            _localContent = Builder<LocalContent>.CreateNew()
+                                                 .With(l => l.DownloadClientContentInfo = null)
+                                                 .With(l => l.FolderContentInfo = null)
+                                                 .With(l => l.FileContentInfo = null)
+                                                 .With(l => l.Contents = episodes)
+                                                 .With(l => l.Game = _series)
                                                  .Build();
         }
 
@@ -47,16 +47,16 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators
             var clientInfoAugmenter = new Mock<IAugmentLanguage>();
             var mediaInfoAugmenter = new Mock<IAugmentLanguage>();
 
-            fileNameAugmenter.Setup(s => s.AugmentLanguage(It.IsAny<LocalEpisode>(), It.IsAny<DownloadClientItem>()))
+            fileNameAugmenter.Setup(s => s.AugmentLanguage(It.IsAny<LocalContent>(), It.IsAny<DownloadClientItem>()))
                    .Returns(new AugmentLanguageResult(fileNameLanguages, Confidence.Filename));
 
-            folderNameAugmenter.Setup(s => s.AugmentLanguage(It.IsAny<LocalEpisode>(), It.IsAny<DownloadClientItem>()))
+            folderNameAugmenter.Setup(s => s.AugmentLanguage(It.IsAny<LocalContent>(), It.IsAny<DownloadClientItem>()))
                    .Returns(new AugmentLanguageResult(folderNameLanguages, Confidence.Foldername));
 
-            clientInfoAugmenter.Setup(s => s.AugmentLanguage(It.IsAny<LocalEpisode>(), It.IsAny<DownloadClientItem>()))
+            clientInfoAugmenter.Setup(s => s.AugmentLanguage(It.IsAny<LocalContent>(), It.IsAny<DownloadClientItem>()))
                    .Returns(new AugmentLanguageResult(clientLanguages, Confidence.DownloadClientItem));
 
-            mediaInfoAugmenter.Setup(s => s.AugmentLanguage(It.IsAny<LocalEpisode>(), It.IsAny<DownloadClientItem>()))
+            mediaInfoAugmenter.Setup(s => s.AugmentLanguage(It.IsAny<LocalContent>(), It.IsAny<DownloadClientItem>()))
                    .Returns(new AugmentLanguageResult(mediaInfoLanguages, Confidence.MediaInfo));
 
             var mocks = new List<Mock<IAugmentLanguage>> { fileNameAugmenter, folderNameAugmenter, clientInfoAugmenter, mediaInfoAugmenter };
@@ -64,9 +64,9 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators
             Mocker.SetConstant<IEnumerable<IAugmentLanguage>>(mocks.Select(c => c.Object));
         }
 
-        private ParsedEpisodeInfo GetParsedEpisodeInfo(List<Language> languages, string releaseTitle)
+        private ParsedContentInfo GetParsedContentInfo(List<Language> languages, string releaseTitle)
         {
-            return new ParsedEpisodeInfo
+            return new ParsedContentInfo
                    {
                        Languages = languages,
                        ReleaseTitle = releaseTitle
@@ -76,7 +76,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators
         [Test]
         public void should_return_default_if_no_info_is_known()
         {
-            var result = Subject.Aggregate(_localEpisode, null);
+            var result = Subject.Aggregate(_localContent, null);
 
             result.Languages.Should().Contain(_series.OriginalLanguage);
         }
@@ -84,58 +84,58 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators
         [Test]
         public void should_return_file_language_when_only_file_info_is_known()
         {
-            _localEpisode.FileEpisodeInfo = GetParsedEpisodeInfo(new List<Language> { Language.French }, _simpleReleaseTitle);
+            _localContent.FileContentInfo = GetParsedContentInfo(new List<Language> { Language.French }, _simpleReleaseTitle);
 
             GivenAugmenters(new List<Language> { Language.French },
                 null,
                 null,
                 null);
 
-            Subject.Aggregate(_localEpisode, null).Languages.Should().Equal(_localEpisode.FileEpisodeInfo.Languages);
+            Subject.Aggregate(_localContent, null).Languages.Should().Equal(_localContent.FileContentInfo.Languages);
         }
 
         [Test]
         public void should_return_folder_language_when_folder_info_is_known()
         {
-            _localEpisode.FolderEpisodeInfo = GetParsedEpisodeInfo(new List<Language> { Language.German }, _simpleReleaseTitle);
-            _localEpisode.FileEpisodeInfo = GetParsedEpisodeInfo(new List<Language> { Language.French }, _simpleReleaseTitle);
+            _localContent.FolderContentInfo = GetParsedContentInfo(new List<Language> { Language.German }, _simpleReleaseTitle);
+            _localContent.FileContentInfo = GetParsedContentInfo(new List<Language> { Language.French }, _simpleReleaseTitle);
 
             GivenAugmenters(new List<Language> { Language.French },
                 new List<Language> { Language.German },
                 null,
                 null);
 
-            Subject.Aggregate(_localEpisode, null).Languages.Should().Equal(_localEpisode.FolderEpisodeInfo.Languages);
+            Subject.Aggregate(_localContent, null).Languages.Should().Equal(_localContent.FolderContentInfo.Languages);
         }
 
         [Test]
         public void should_return_download_client_item_language_when_download_client_item_info_is_known()
         {
-            _localEpisode.DownloadClientEpisodeInfo = GetParsedEpisodeInfo(new List<Language> { Language.Spanish }, _simpleReleaseTitle);
-            _localEpisode.FolderEpisodeInfo = GetParsedEpisodeInfo(new List<Language> { Language.German }, _simpleReleaseTitle);
-            _localEpisode.FileEpisodeInfo = GetParsedEpisodeInfo(new List<Language> { Language.French }, _simpleReleaseTitle);
+            _localContent.DownloadClientContentInfo = GetParsedContentInfo(new List<Language> { Language.Spanish }, _simpleReleaseTitle);
+            _localContent.FolderContentInfo = GetParsedContentInfo(new List<Language> { Language.German }, _simpleReleaseTitle);
+            _localContent.FileContentInfo = GetParsedContentInfo(new List<Language> { Language.French }, _simpleReleaseTitle);
 
             GivenAugmenters(new List<Language> { Language.French },
                 new List<Language> { Language.German },
                 new List<Language> { Language.Spanish },
                 null);
 
-            Subject.Aggregate(_localEpisode, null).Languages.Should().Equal(_localEpisode.DownloadClientEpisodeInfo.Languages);
+            Subject.Aggregate(_localContent, null).Languages.Should().Equal(_localContent.DownloadClientContentInfo.Languages);
         }
 
         [Test]
         public void should_return_file_language_when_file_language_is_higher_than_others()
         {
-            _localEpisode.DownloadClientEpisodeInfo = GetParsedEpisodeInfo(new List<Language> { Language.Unknown }, _simpleReleaseTitle);
-            _localEpisode.FolderEpisodeInfo = GetParsedEpisodeInfo(new List<Language> { Language.Unknown }, _simpleReleaseTitle);
-            _localEpisode.FileEpisodeInfo = GetParsedEpisodeInfo(new List<Language> { Language.French }, _simpleReleaseTitle);
+            _localContent.DownloadClientContentInfo = GetParsedContentInfo(new List<Language> { Language.Unknown }, _simpleReleaseTitle);
+            _localContent.FolderContentInfo = GetParsedContentInfo(new List<Language> { Language.Unknown }, _simpleReleaseTitle);
+            _localContent.FileContentInfo = GetParsedContentInfo(new List<Language> { Language.French }, _simpleReleaseTitle);
 
             GivenAugmenters(new List<Language> { Language.French },
                 new List<Language> { Language.Unknown },
                 new List<Language> { Language.Unknown },
                 null);
 
-            Subject.Aggregate(_localEpisode, null).Languages.Should().Contain(_localEpisode.FileEpisodeInfo.Languages);
+            Subject.Aggregate(_localContent, null).Languages.Should().Contain(_localContent.FileContentInfo.Languages);
         }
 
         [Test]
@@ -146,7 +146,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators
                             new List<Language> { Language.Unknown },
                             null);
 
-            Subject.Aggregate(_localEpisode, null).Languages.Should().Equal(new List<Language> { Language.French, Language.German });
+            Subject.Aggregate(_localContent, null).Languages.Should().Equal(new List<Language> { Language.French, Language.German });
         }
 
         [Test]
@@ -157,35 +157,35 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators
                             new List<Language> { Language.Unknown },
                             new List<Language> { Language.Japanese, Language.English });
 
-            Subject.Aggregate(_localEpisode, null).Languages.Should().Equal(new List<Language> { Language.Japanese, Language.English });
+            Subject.Aggregate(_localContent, null).Languages.Should().Equal(new List<Language> { Language.Japanese, Language.English });
         }
 
         [Test]
         public void should_return_english_if_parsed_language_is_in_episode_title_and_release_title_contains_episode_title()
         {
-            _localEpisode.Episodes.First().Title = "The Swedish Job";
-            _localEpisode.FileEpisodeInfo = GetParsedEpisodeInfo(new List<Language> { Language.Swedish }, "Series.Title.S01E01.The.Swedish.Job.720p.WEB-DL-RlsGrp");
+            _localContent.Contents.First().Title = "The Swedish Job";
+            _localContent.FileContentInfo = GetParsedContentInfo(new List<Language> { Language.Swedish }, "Series.Title.S01E01.The.Swedish.Job.720p.WEB-DL-RlsGrp");
 
             GivenAugmenters(new List<Language> { },
                             null,
                             null,
                             null);
 
-            Subject.Aggregate(_localEpisode, null).Languages.Should().Contain(Language.English);
+            Subject.Aggregate(_localContent, null).Languages.Should().Contain(Language.English);
         }
 
         [Test]
         public void should_return_parsed_if_parsed_language_is_not_episode_title_and_release_title_contains_episode_title()
         {
-            _localEpisode.Episodes.First().Title = "The Swedish Job";
-            _localEpisode.FileEpisodeInfo = GetParsedEpisodeInfo(new List<Language> { Language.French }, "Series.Title.S01E01.The.Swedish.Job.720p.WEB-DL-RlsGrp");
+            _localContent.Contents.First().Title = "The Swedish Job";
+            _localContent.FileContentInfo = GetParsedContentInfo(new List<Language> { Language.French }, "Series.Title.S01E01.The.Swedish.Job.720p.WEB-DL-RlsGrp");
 
             GivenAugmenters(new List<Language> { Language.French },
                 null,
                 null,
                 null);
 
-            Subject.Aggregate(_localEpisode, null).Languages.Should().Contain(_localEpisode.FileEpisodeInfo.Languages);
+            Subject.Aggregate(_localContent, null).Languages.Should().Contain(_localContent.FileContentInfo.Languages);
         }
     }
 }

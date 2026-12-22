@@ -17,7 +17,7 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
     [TestFixture]
     public class AggregateLanguagesFixture : CoreTest<AggregateLanguages>
     {
-        private RemoteEpisode _remoteContent;
+        private RemoteContent _remoteContent;
         private Game _game;
         private string _simpleReleaseTitle = "Series.Title.S01E01.xyz-RlsGroup";
 
@@ -31,17 +31,17 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
                        .With(m => m.OriginalLanguage = Language.English)
                        .Build();
 
-            _remoteContent = Builder<RemoteEpisode>.CreateNew()
-                                                 .With(l => l.ParsedEpisodeInfo = null)
-                                                 .With(l => l.Episodes = contents)
-                                                 .With(l => l.Series = _game)
+            _remoteContent = Builder<RemoteContent>.CreateNew()
+                                                 .With(l => l.ParsedContentInfo = null)
+                                                 .With(l => l.Contents = contents)
+                                                 .With(l => l.Game = _game)
                                                  .With(l => l.Release = new ReleaseInfo())
                                                  .Build();
         }
 
-        private ParsedEpisodeInfo GetParsedContentInfo(List<Language> languages, string releaseTitle, string releaseTokens = "")
+        private ParsedContentInfo GetParsedContentInfo(List<Language> languages, string releaseTitle, string releaseTokens = "")
         {
-            return new ParsedEpisodeInfo
+            return new ParsedContentInfo
                    {
                        Languages = languages,
                        ReleaseTitle = releaseTitle,
@@ -52,7 +52,7 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
         [Test]
         public void should_return_existing_language_if_content_title_does_not_have_language()
         {
-            _remoteContent.ParsedEpisodeInfo = GetParsedContentInfo(new List<Language> { Language.Original }, _simpleReleaseTitle);
+            _remoteContent.ParsedContentInfo = GetParsedContentInfo(new List<Language> { Language.Original }, _simpleReleaseTitle);
 
             Subject.Aggregate(_remoteContent).Languages.Should().Contain(_game.OriginalLanguage);
         }
@@ -60,9 +60,9 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
         [Test]
         public void should_return_parsed_language()
         {
-            _remoteContent.ParsedEpisodeInfo = GetParsedContentInfo(new List<Language> { Language.French }, _simpleReleaseTitle);
+            _remoteContent.ParsedContentInfo = GetParsedContentInfo(new List<Language> { Language.French }, _simpleReleaseTitle);
 
-            Subject.Aggregate(_remoteContent).Languages.Should().Equal(_remoteContent.ParsedEpisodeInfo.Languages);
+            Subject.Aggregate(_remoteContent).Languages.Should().Equal(_remoteContent.ParsedContentInfo.Languages);
         }
 
         [TestCase("Series.Title.S01E01.MULTi.1080p.WEB.H265-RlsGroup")]
@@ -80,7 +80,7 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
                 .Setup(v => v.Find(1))
                 .Returns(indexerDefinition);
 
-            _remoteContent.ParsedEpisodeInfo = GetParsedContentInfo(new List<Language> { }, releaseTitle);
+            _remoteContent.ParsedContentInfo = GetParsedContentInfo(new List<Language> { }, releaseTitle);
             _remoteContent.Release.IndexerId = 1;
             _remoteContent.Release.Title = releaseTitle;
 
@@ -116,7 +116,7 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
                 .Setup(v => v.All())
                 .Returns(new List<IndexerDefinition>() { indexerDefinition1, indexerDefinition2 });
 
-            _remoteContent.ParsedEpisodeInfo = GetParsedContentInfo(new List<Language> { }, releaseTitle);
+            _remoteContent.ParsedContentInfo = GetParsedContentInfo(new List<Language> { }, releaseTitle);
             _remoteContent.Release.IndexerId = 1;
             _remoteContent.Release.Indexer = "MyIndexer2";
             _remoteContent.Release.Title = releaseTitle;
@@ -143,7 +143,7 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
                 .Setup(v => v.FindByName("MyIndexer (Prowlarr)"))
                 .Returns(indexerDefinition);
 
-            _remoteContent.ParsedEpisodeInfo = GetParsedContentInfo(new List<Language> { }, releaseTitle);
+            _remoteContent.ParsedContentInfo = GetParsedContentInfo(new List<Language> { }, releaseTitle);
             _remoteContent.Release.Indexer = "MyIndexer (Prowlarr)";
             _remoteContent.Release.Title = releaseTitle;
 
@@ -167,7 +167,7 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
                 .Setup(v => v.Find(1))
                 .Returns(indexerDefinition);
 
-            _remoteContent.ParsedEpisodeInfo = GetParsedContentInfo(new List<Language> { Language.Unknown }, releaseTitle);
+            _remoteContent.ParsedContentInfo = GetParsedContentInfo(new List<Language> { Language.Unknown }, releaseTitle);
             _remoteContent.Release.IndexerId = 1;
             _remoteContent.Release.Title = releaseTitle;
 
@@ -191,7 +191,7 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
                 .Setup(v => v.Find(1))
                 .Returns(indexerDefinition);
 
-            _remoteContent.ParsedEpisodeInfo = GetParsedContentInfo(new List<Language> { Language.French }, releaseTitle);
+            _remoteContent.ParsedContentInfo = GetParsedContentInfo(new List<Language> { Language.French }, releaseTitle);
             _remoteContent.Release.IndexerId = 1;
             _remoteContent.Release.Title = releaseTitle;
 
@@ -215,7 +215,7 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
                 .Setup(v => v.Find(1))
                 .Returns(indexerDefinition);
 
-            _remoteContent.ParsedEpisodeInfo = GetParsedContentInfo(new List<Language> { Language.German }, releaseTitle);
+            _remoteContent.ParsedContentInfo = GetParsedContentInfo(new List<Language> { Language.German }, releaseTitle);
             _remoteContent.Release.IndexerId = 1;
             _remoteContent.Release.Title = releaseTitle;
 
@@ -239,7 +239,7 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
                 .Setup(v => v.Find(1))
                 .Returns(indexerDefinition);
 
-            _remoteContent.ParsedEpisodeInfo = GetParsedContentInfo(new List<Language> { }, releaseTitle);
+            _remoteContent.ParsedContentInfo = GetParsedContentInfo(new List<Language> { }, releaseTitle);
             _remoteContent.Release.IndexerId = 1;
             _remoteContent.Release.Title = releaseTitle;
 
@@ -254,7 +254,7 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
         [TestCase("Series Title (2007) S01E01 [Multilang AC3 Sub Spa Eng Rus]")]
         public void should_return_original_when_no_indexer_value(string releaseTitle)
         {
-            _remoteContent.ParsedEpisodeInfo = GetParsedContentInfo(new List<Language> { }, releaseTitle);
+            _remoteContent.ParsedContentInfo = GetParsedContentInfo(new List<Language> { }, releaseTitle);
             _remoteContent.Release.Title = releaseTitle;
 
             Subject.Aggregate(_remoteContent).Languages.Should().BeEquivalentTo(new List<Language> { _game.OriginalLanguage });
@@ -267,8 +267,8 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
             var releaseTitle = "Series.Title.S01E01.Jimmy.The.Greek.xyz-RlsGroup";
             var releaseTokens = ".Jimmy.The.Greek.xyz-RlsGroup";
 
-            _remoteContent.Episodes.First().Title = "Jimmy The Greek";
-            _remoteContent.ParsedEpisodeInfo = GetParsedContentInfo(new List<Language> { Language.Greek }, releaseTitle, releaseTokens);
+            _remoteContent.Contents.First().Title = "Jimmy The Greek";
+            _remoteContent.ParsedContentInfo = GetParsedContentInfo(new List<Language> { Language.Greek }, releaseTitle, releaseTokens);
 
             Subject.Aggregate(_remoteContent).Languages.Should().Equal(_game.OriginalLanguage);
         }
@@ -279,8 +279,8 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
             var releaseTitle = "Series.Title.S01E01.Jimmy.The.Greek.French.xyz-RlsGroup";
             var releaseTokens = ".Jimmy.The.Greek.French.xyz-RlsGroup";
 
-            _remoteContent.Episodes.First().Title = "Jimmy The Greek";
-            _remoteContent.ParsedEpisodeInfo = GetParsedContentInfo(new List<Language> { Language.Greek, Language.French }, releaseTitle, releaseTokens);
+            _remoteContent.Contents.First().Title = "Jimmy The Greek";
+            _remoteContent.ParsedContentInfo = GetParsedContentInfo(new List<Language> { Language.Greek, Language.French }, releaseTitle, releaseTokens);
 
             Subject.Aggregate(_remoteContent).Languages.Should().Equal(Language.French);
         }
@@ -291,8 +291,8 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
             var releaseTitle = "Series.Title.S01E01.xyz-RlsGroup";
             var releaseTokens = ".xyz-RlsGroup";
 
-            _remoteContent.Episodes.First().Title = "Jimmy The Greek";
-            _remoteContent.ParsedEpisodeInfo = GetParsedContentInfo(new List<Language> { Language.Greek }, releaseTitle, releaseTokens);
+            _remoteContent.Contents.First().Title = "Jimmy The Greek";
+            _remoteContent.ParsedContentInfo = GetParsedContentInfo(new List<Language> { Language.Greek }, releaseTitle, releaseTokens);
 
             Subject.Aggregate(_remoteContent).Languages.Should().Equal(Language.Greek);
         }
@@ -303,8 +303,8 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
             var releaseTitle = "Series.Title.S01E01.Jimmy.The.Greek.Greek.xyz-RlsGroup";
             var releaseTokens = ".Jimmy.The.Greek.Greek.xyz-RlsGroup";
 
-            _remoteContent.Episodes.First().Title = "Jimmy The Greek";
-            _remoteContent.ParsedEpisodeInfo = GetParsedContentInfo(new List<Language> { Language.Greek }, releaseTitle, releaseTokens);
+            _remoteContent.Contents.First().Title = "Jimmy The Greek";
+            _remoteContent.ParsedContentInfo = GetParsedContentInfo(new List<Language> { Language.Greek }, releaseTitle, releaseTokens);
 
             Subject.Aggregate(_remoteContent).Languages.Should().Equal(Language.Greek);
         }
@@ -338,7 +338,7 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
                 .Setup(v => v.All())
                 .Returns(new List<IndexerDefinition>() { indexerDefinition1, indexerDefinition2 });
 
-            _remoteContent.ParsedEpisodeInfo = GetParsedContentInfo(new List<Language> { }, releaseTitle);
+            _remoteContent.ParsedContentInfo = GetParsedContentInfo(new List<Language> { }, releaseTitle);
             _remoteContent.Release.IndexerId = 10;
             _remoteContent.Release.Indexer = "MyIndexer1";
             _remoteContent.Release.Title = releaseTitle;
@@ -378,7 +378,7 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
                 .Setup(v => v.All())
                 .Returns(new List<IndexerDefinition>() { indexerDefinition1, indexerDefinition2 });
 
-            _remoteContent.ParsedEpisodeInfo = GetParsedContentInfo(new List<Language> { }, releaseTitle);
+            _remoteContent.ParsedContentInfo = GetParsedContentInfo(new List<Language> { }, releaseTitle);
             _remoteContent.Release.IndexerId = 0;
             _remoteContent.Release.Indexer = "MyIndexer1";
             _remoteContent.Release.Title = releaseTitle;

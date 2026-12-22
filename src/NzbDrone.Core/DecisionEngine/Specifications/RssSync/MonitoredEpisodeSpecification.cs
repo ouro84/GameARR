@@ -16,7 +16,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
         public SpecificationPriority Priority => SpecificationPriority.Default;
         public RejectionType Type => RejectionType.Permanent;
 
-        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, ReleaseDecisionInformation information)
+        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteContent subject, ReleaseDecisionInformation information)
         {
             if (information.SearchCriteria is { MonitoredEpisodesOnly: false })
             {
@@ -24,31 +24,31 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
                 return DownloadSpecDecision.Accept();
             }
 
-            if (!subject.Series.Monitored)
+            if (!subject.Game.Monitored)
             {
-                _logger.Debug("{0} is present in the DB but not tracked. Rejecting", subject.Series);
+                _logger.Debug("{0} is present in the DB but not tracked. Rejecting", subject.Game);
                 return DownloadSpecDecision.Reject(DownloadRejectionReason.SeriesNotMonitored, "Series is not monitored");
             }
 
-            var monitoredCount = subject.Episodes.Count(episode => episode.Monitored);
-            if (monitoredCount == subject.Episodes.Count)
+            var monitoredCount = subject.Contents.Count(episode => episode.Monitored);
+            if (monitoredCount == subject.Contents.Count)
             {
                 return DownloadSpecDecision.Accept();
             }
 
-            if (subject.Episodes.Count == 1)
+            if (subject.Contents.Count == 1)
             {
-                _logger.Debug("Episode is not monitored. Rejecting", monitoredCount, subject.Episodes.Count);
+                _logger.Debug("Episode is not monitored. Rejecting", monitoredCount, subject.Contents.Count);
                 return DownloadSpecDecision.Reject(DownloadRejectionReason.EpisodeNotMonitored, "Episode is not monitored");
             }
 
             if (monitoredCount == 0)
             {
-                _logger.Debug("No episodes in the release are monitored. Rejecting", monitoredCount, subject.Episodes.Count);
+                _logger.Debug("No episodes in the release are monitored. Rejecting", monitoredCount, subject.Contents.Count);
             }
             else
             {
-                _logger.Debug("Only {0}/{1} episodes in the release are monitored. Rejecting", monitoredCount, subject.Episodes.Count);
+                _logger.Debug("Only {0}/{1} episodes in the release are monitored. Rejecting", monitoredCount, subject.Contents.Count);
             }
 
             return DownloadSpecDecision.Reject(DownloadRejectionReason.EpisodeNotMonitored, "One or more episodes is not monitored");

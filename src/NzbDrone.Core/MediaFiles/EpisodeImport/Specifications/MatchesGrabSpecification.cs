@@ -17,21 +17,21 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Specifications
             _logger = logger;
         }
 
-        public ImportSpecDecision IsSatisfiedBy(LocalEpisode localEpisode, DownloadClientItem downloadClientItem)
+        public ImportSpecDecision IsSatisfiedBy(LocalContent localContent, DownloadClientItem downloadClientItem)
         {
-            if (localEpisode.ExistingFile)
+            if (localContent.ExistingFile)
             {
                 return ImportSpecDecision.Accept();
             }
 
-            var releaseInfo = localEpisode.Release;
+            var releaseInfo = localContent.Release;
 
-            if (releaseInfo == null || releaseInfo.EpisodeIds.Empty())
+            if (releaseInfo == null || releaseInfo.ContentIds.Empty())
             {
                 return ImportSpecDecision.Accept();
             }
 
-            var unexpected = localEpisode.Episodes.Where(e => releaseInfo.EpisodeIds.All(o => o != e.Id)).ToList();
+            var unexpected = localContent.Contents.Where(e => releaseInfo.ContentIds.All(o => o != e.Id)).ToList();
 
             if (unexpected.Any())
             {

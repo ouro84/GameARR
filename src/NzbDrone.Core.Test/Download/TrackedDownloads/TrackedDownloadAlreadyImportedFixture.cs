@@ -23,8 +23,8 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
         {
             _contents = new List<Content>();
 
-            var remoteContent = Builder<RemoteEpisode>.CreateNew()
-                                                      .With(r => r.Episodes = _contents)
+            var remoteContent = Builder<RemoteContent>.CreateNew()
+                                                      .With(r => r.Contents = _contents)
                                                       .Build();
 
             var downloadItem = Builder<DownloadClientItem>.CreateNew()

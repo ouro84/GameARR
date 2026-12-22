@@ -32,10 +32,10 @@ namespace NzbDrone.Core.Test.Download.FailedDownloadServiceTests
 
             _grabHistory = Builder<EpisodeHistory>.CreateListOfSize(2).BuildList();
 
-            var remoteContent = new RemoteEpisode
+            var remoteContent = new RemoteContent
             {
-                Series = new Game(),
-                Episodes = new List<Content> { new Content { Id = 1 } }
+                Game = new Game(),
+                Contents = new List<Content> { new Content { Id = 1 } }
             };
 
             _trackedDownload = Builder<TrackedDownload>.CreateNew()

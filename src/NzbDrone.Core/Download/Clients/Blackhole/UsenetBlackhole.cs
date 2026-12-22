@@ -35,7 +35,7 @@ namespace NzbDrone.Core.Download.Clients.Blackhole
             ScanGracePeriod = TimeSpan.FromSeconds(30);
         }
 
-        protected override string AddFromNzbFile(RemoteEpisode remoteContent, string filename, byte[] fileContent)
+        protected override string AddFromNzbFile(RemoteContent remoteContent, string filename, byte[] fileContent)
         {
             var title = remoteContent.Release.Title;
 

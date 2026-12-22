@@ -10,7 +10,7 @@ namespace NzbDrone.Core.Notifications
     {
         public string Message { get; set; }
         public Game Game { get; set; }
-        public RemoteEpisode RemoteContent { get; set; }
+        public RemoteContent RemoteContent { get; set; }
         public TrackedDownload TrackedDownload { get; set; }
         public QualityModel Quality { get; set; }
         public DownloadClientItemClientInfo DownloadClientInfo { get; set; }

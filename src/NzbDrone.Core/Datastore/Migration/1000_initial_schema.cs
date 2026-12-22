@@ -300,7 +300,7 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("GameId").AsInt32().NotNullable()
                 .WithColumn("Title").AsString().NotNullable()
                 .WithColumn("Added").AsDateTimeOffset().NotNullable()
-                .WithColumn("ParsedEpisodeInfo").AsString().NotNullable()
+                .WithColumn("ParsedContentInfo").AsString().NotNullable()
                 .WithColumn("Release").AsString().NotNullable()
                 .WithColumn("Reason").AsInt32().NotNullable()
                 .WithColumn("AdditionalInfo").AsString().Nullable();

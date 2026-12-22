@@ -16,9 +16,9 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
         public SpecificationPriority Priority => SpecificationPriority.Default;
         public RejectionType Type => RejectionType.Permanent;
 
-        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, ReleaseDecisionInformation information)
+        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteContent subject, ReleaseDecisionInformation information)
         {
-            var minScore = subject.Series.QualityProfile.Value.MinFormatScore;
+            var minScore = subject.Game.QualityProfile.Value.MinFormatScore;
             var score = subject.CustomFormatScore;
 
             if (score < minScore)

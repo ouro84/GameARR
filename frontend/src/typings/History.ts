@@ -28,7 +28,7 @@ export interface GrabbedHistoryData {
   tvRageId: string;
   protocol: string;
   customFormatScore?: string;
-  seriesMatchType: string;
+  gameMatchType: string;
   releaseSource: string;
   indexerFlags: string;
   releaseType: string;

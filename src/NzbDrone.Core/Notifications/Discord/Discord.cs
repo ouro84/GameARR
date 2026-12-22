@@ -35,7 +35,7 @@ namespace NzbDrone.Core.Notifications.Discord
         public override void OnGrab(GrabMessage message)
         {
             var game = message.Game;
-            var contents = message.RemoteContent.Episodes;
+            var contents = message.RemoteContent.Contents;
 
             var embed = new Embed
             {
@@ -94,7 +94,7 @@ namespace NzbDrone.Core.Notifications.Discord
                         break;
                     case DiscordGrabFieldType.Group:
                         discordField.Name = "Group";
-                        discordField.Value = message.RemoteContent.ParsedEpisodeInfo.ReleaseGroup;
+                        discordField.Value = message.RemoteContent.ParsedContentInfo.ReleaseGroup;
                         break;
                     case DiscordGrabFieldType.Size:
                         discordField.Name = "Size";
@@ -537,7 +537,7 @@ namespace NzbDrone.Core.Notifications.Discord
         public override void OnManualInteractionRequired(ManualInteractionRequiredMessage message)
         {
             var game = message.Game;
-            var contents = message.RemoteContent.Episodes;
+            var contents = message.RemoteContent.Contents;
 
             var embed = new Embed
             {
@@ -596,7 +596,7 @@ namespace NzbDrone.Core.Notifications.Discord
                         break;
                     case DiscordManualInteractionFieldType.Group:
                         discordField.Name = "Group";
-                        discordField.Value = message.RemoteContent?.ParsedEpisodeInfo?.ReleaseGroup;
+                        discordField.Value = message.RemoteContent?.ParsedContentInfo?.ReleaseGroup;
                         break;
                     case DiscordManualInteractionFieldType.Size:
                         discordField.Name = "Size";
@@ -725,7 +725,7 @@ namespace NzbDrone.Core.Notifications.Discord
 
             if (platformIds.Count > 1)
             {
-                return $"{game.Title} - {SeasonNumbersFormatter.Format(platformIds)}".Replace("`", "\\`");
+                return $"{game.Title} - {PlatformIdsFormatter.Format(platformIds)}".Replace("`", "\\`");
             }
 
             var contentNumbers = string.Concat(contents.Select(e => $"x{e.ContentNumber:00}"));

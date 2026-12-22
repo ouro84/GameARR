@@ -23,7 +23,7 @@ namespace NzbDrone.Core.Download
         private class CachedSeedConfiguration
         {
             public int IndexerId { get; set; }
-            public bool FullSeason { get; set; }
+            public bool FullPort { get; set; }
         }
 
         private readonly ICached<CachedSeedConfiguration> _cacheDownloads;
@@ -53,7 +53,7 @@ namespace NzbDrone.Core.Download
                 return null;
             }
 
-            var seedConfig = _indexerSeedConfigProvider.GetSeedConfiguration(cachedConfig.IndexerId, cachedConfig.FullSeason);
+            var seedConfig = _indexerSeedConfigProvider.GetSeedConfiguration(cachedConfig.IndexerId, cachedConfig.FullPort);
 
             return seedConfig;
         }
@@ -68,7 +68,7 @@ namespace NzbDrone.Core.Download
                 return null;
             }
 
-            ParsedEpisodeInfo parsedContentInfo = null;
+            ParsedContentInfo parsedContentInfo = null;
             if (historyItem.Release != null)
             {
                 parsedContentInfo = Parser.Parser.ParseTitle(historyItem.Release.Title);
@@ -83,7 +83,7 @@ namespace NzbDrone.Core.Download
             return new CachedSeedConfiguration
             {
                 IndexerId = historyItem.IndexerId,
-                FullSeason = parsedContentInfo.FullSeason
+                FullPort = parsedContentInfo.FullPort
             };
         }
     }

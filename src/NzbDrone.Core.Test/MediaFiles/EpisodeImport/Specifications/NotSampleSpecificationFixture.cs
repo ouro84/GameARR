@@ -14,7 +14,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
     public class NotSampleSpecificationFixture : CoreTest<NotSampleSpecification>
     {
         private Game _series;
-        private LocalEpisode _localEpisode;
+        private LocalContent _localContent;
 
         [SetUp]
         public void Setup()
@@ -28,11 +28,11 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
                                            .Build()
                                            .ToList();
 
-            _localEpisode = new LocalEpisode
+            _localContent = new LocalContent
                                 {
                                     Path = @"C:\Test\30 Rock\30.rock.s01e01.avi",
-                                    Episodes = episodes,
-                                    Series = _series,
+                                    Contents = episodes,
+                                    Game = _series,
                                     Quality = new QualityModel(Quality.HDTV720p)
                                 };
         }
@@ -40,8 +40,8 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
         [Test]
         public void should_return_true_for_existing_file()
         {
-            _localEpisode.ExistingFile = true;
-            Subject.IsSatisfiedBy(_localEpisode, null).Accepted.Should().BeTrue();
+            _localContent.ExistingFile = true;
+            Subject.IsSatisfiedBy(_localContent, null).Accepted.Should().BeTrue();
         }
     }
 }

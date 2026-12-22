@@ -102,8 +102,8 @@ namespace NzbDrone.Core.History
         {
             _logger.Debug("Trying to find downloadId for {0} from history", trackedDownload.ImportedEpisode.Path);
 
-            var episodeIds = trackedDownload.EpisodeInfo.Episodes.Select(c => c.Id).ToList();
-            var allHistory = _historyRepository.FindDownloadHistory(trackedDownload.EpisodeInfo.Series.Id, trackedDownload.ImportedEpisode.Quality);
+            var episodeIds = trackedDownload.ContentInfo.Contents.Select(c => c.Id).ToList();
+            var allHistory = _historyRepository.FindDownloadHistory(trackedDownload.ContentInfo.Game.Id, trackedDownload.ImportedEpisode.Quality);
 
             // Find download related items for these episodes
             var episodesHistory = allHistory.Where(h => episodeIds.Contains(h.EpisodeId)).ToList();
@@ -118,7 +118,7 @@ namespace NzbDrone.Core.History
 
             if (stillDownloading.Any())
             {
-                foreach (var matchingHistory in trackedDownload.EpisodeInfo.Episodes.Select(e => stillDownloading.Where(c => c.EpisodeId == e.Id).ToList()))
+                foreach (var matchingHistory in trackedDownload.ContentInfo.Contents.Select(e => stillDownloading.Where(c => c.EpisodeId == e.Id).ToList()))
                 {
                     if (matchingHistory.Count != 1)
                     {
@@ -143,13 +143,13 @@ namespace NzbDrone.Core.History
 
         public void Handle(ContentGrabbedEvent message)
         {
-            foreach (var episode in message.RemoteContent.Episodes)
+            foreach (var episode in message.RemoteContent.Contents)
             {
                 var history = new EpisodeHistory
                 {
                     EventType = EpisodeHistoryEventType.Grabbed,
                     Date = DateTime.UtcNow,
-                    Quality = message.RemoteContent.ParsedEpisodeInfo.Quality,
+                    Quality = message.RemoteContent.ParsedContentInfo.Quality,
                     SourceTitle = message.RemoteContent.Release.Title,
                     SeriesId = episode.GameId,
                     EpisodeId = episode.Id,
@@ -159,7 +159,7 @@ namespace NzbDrone.Core.History
 
                 history.Data.Add("Indexer", message.RemoteContent.Release.Indexer);
                 history.Data.Add("NzbInfoUrl", message.RemoteContent.Release.InfoUrl);
-                history.Data.Add("ReleaseGroup", message.RemoteContent.ParsedEpisodeInfo.ReleaseGroup);
+                history.Data.Add("ReleaseGroup", message.RemoteContent.ParsedContentInfo.ReleaseGroup);
                 history.Data.Add("Age", message.RemoteContent.Release.Age.ToString());
                 history.Data.Add("AgeHours", message.RemoteContent.Release.AgeHours.ToString());
                 history.Data.Add("AgeMinutes", message.RemoteContent.Release.AgeMinutes.ToString());
@@ -174,14 +174,14 @@ namespace NzbDrone.Core.History
                 history.Data.Add("ImdbId", message.RemoteContent.Release.ImdbId);
                 history.Data.Add("Protocol", ((int)message.RemoteContent.Release.DownloadProtocol).ToString());
                 history.Data.Add("CustomFormatScore", message.RemoteContent.CustomFormatScore.ToString());
-                history.Data.Add("SeriesMatchType", message.RemoteContent.SeriesMatchType.ToString());
+                history.Data.Add("GameMatchType", message.RemoteContent.GameMatchType.ToString());
                 history.Data.Add("ReleaseSource", message.RemoteContent.ReleaseSource.ToString());
                 history.Data.Add("IndexerFlags", message.RemoteContent.Release.IndexerFlags.ToString());
-                history.Data.Add("ReleaseType", message.RemoteContent.ParsedEpisodeInfo.ReleaseType.ToString());
+                history.Data.Add("ReleaseType", message.RemoteContent.ParsedContentInfo.ReleaseType.ToString());
 
-                if (!message.RemoteContent.ParsedEpisodeInfo.ReleaseHash.IsNullOrWhiteSpace())
+                if (!message.RemoteContent.ParsedContentInfo.ReleaseHash.IsNullOrWhiteSpace())
                 {
-                    history.Data.Add("ReleaseHash", message.RemoteContent.ParsedEpisodeInfo.ReleaseHash);
+                    history.Data.Add("ReleaseHash", message.RemoteContent.ParsedContentInfo.ReleaseHash);
                 }
 
                 if (message.RemoteContent.Release is TorrentInfo torrentRelease)
@@ -207,28 +207,28 @@ namespace NzbDrone.Core.History
                 downloadId = FindDownloadId(message);
             }
 
-            foreach (var episode in message.EpisodeInfo.Episodes)
+            foreach (var episode in message.ContentInfo.Contents)
             {
                 var history = new EpisodeHistory
                 {
                     EventType = EpisodeHistoryEventType.DownloadFolderImported,
                     Date = DateTime.UtcNow,
-                    Quality = message.EpisodeInfo.Quality,
-                    SourceTitle = message.ImportedEpisode.SceneName ?? Path.GetFileNameWithoutExtension(message.EpisodeInfo.Path),
+                    Quality = message.ContentInfo.Quality,
+                    SourceTitle = message.ImportedEpisode.SceneName ?? Path.GetFileNameWithoutExtension(message.ContentInfo.Path),
                     SeriesId = message.ImportedEpisode.SeriesId,
                     EpisodeId = episode.Id,
                     DownloadId = downloadId,
-                    Languages = message.EpisodeInfo.Languages
+                    Languages = message.ContentInfo.Languages
                 };
 
                 history.Data.Add("FileId", message.ImportedEpisode.Id.ToString());
-                history.Data.Add("DroppedPath", message.EpisodeInfo.Path);
-                history.Data.Add("ImportedPath", Path.Combine(message.EpisodeInfo.Series.Path, message.ImportedEpisode.RelativePath));
+                history.Data.Add("DroppedPath", message.ContentInfo.Path);
+                history.Data.Add("ImportedPath", Path.Combine(message.ContentInfo.Game.Path, message.ImportedEpisode.RelativePath));
                 history.Data.Add("DownloadClient", message.DownloadClientInfo?.Type);
                 history.Data.Add("DownloadClientName", message.DownloadClientInfo?.Name);
-                history.Data.Add("ReleaseGroup", message.EpisodeInfo.ReleaseGroup);
-                history.Data.Add("CustomFormatScore", message.EpisodeInfo.CustomFormatScore.ToString());
-                history.Data.Add("Size", message.EpisodeInfo.Size.ToString());
+                history.Data.Add("ReleaseGroup", message.ContentInfo.ReleaseGroup);
+                history.Data.Add("CustomFormatScore", message.ContentInfo.CustomFormatScore.ToString());
+                history.Data.Add("Size", message.ContentInfo.Size.ToString());
                 history.Data.Add("IndexerFlags", message.ImportedEpisode.IndexerFlags.ToString());
                 history.Data.Add("ReleaseType", message.ImportedEpisode.ReleaseType.ToString());
 
@@ -256,7 +256,7 @@ namespace NzbDrone.Core.History
                 history.Data.Add("DownloadClientName", message.TrackedDownload?.DownloadItem.DownloadClientInfo.Name);
                 history.Data.Add("Message", message.Message);
                 history.Data.Add("Source", message.Source);
-                history.Data.Add("ReleaseGroup", message.TrackedDownload?.RemoteContent?.ParsedEpisodeInfo?.ReleaseGroup ?? message.Data.GetValueOrDefault(EpisodeHistory.RELEASE_GROUP));
+                history.Data.Add("ReleaseGroup", message.TrackedDownload?.RemoteContent?.ParsedContentInfo?.ReleaseGroup ?? message.Data.GetValueOrDefault(EpisodeHistory.RELEASE_GROUP));
                 history.Data.Add("Size", message.TrackedDownload?.DownloadItem.TotalSize.ToString() ?? message.Data.GetValueOrDefault(EpisodeHistory.SIZE));
                 history.Data.Add("Indexer", message.TrackedDownload?.RemoteContent?.Release?.Indexer ?? message.Data.GetValueOrDefault(EpisodeHistory.INDEXER));
 
@@ -354,10 +354,10 @@ namespace NzbDrone.Core.History
                 history.Data.Add("DownloadClient", message.DownloadClientInfo.Type);
                 history.Data.Add("DownloadClientName", message.DownloadClientInfo.Name);
                 history.Data.Add("Message", message.Message);
-                history.Data.Add("ReleaseGroup", message.TrackedDownload?.RemoteContent?.ParsedEpisodeInfo?.ReleaseGroup);
+                history.Data.Add("ReleaseGroup", message.TrackedDownload?.RemoteContent?.ParsedContentInfo?.ReleaseGroup);
                 history.Data.Add("Size", message.TrackedDownload?.DownloadItem.TotalSize.ToString());
                 history.Data.Add("Indexer", message.TrackedDownload?.RemoteContent?.Release?.Indexer);
-                history.Data.Add("ReleaseType", message.TrackedDownload?.RemoteContent?.ParsedEpisodeInfo?.ReleaseType.ToString());
+                history.Data.Add("ReleaseType", message.TrackedDownload?.RemoteContent?.ParsedContentInfo?.ReleaseType.ToString());
 
                 historyToAdd.Add(history);
             }

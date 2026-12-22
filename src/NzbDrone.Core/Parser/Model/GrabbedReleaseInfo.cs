@@ -13,12 +13,12 @@ namespace NzbDrone.Core.Parser.Model
         public IndexerFlags IndexerFlags { get; set; }
         public ReleaseType ReleaseType { get; set; }
 
-        public List<int> EpisodeIds { get; set; }
+        public List<int> ContentIds { get; set; }
 
         public GrabbedReleaseInfo(List<EpisodeHistory> grabbedHistories)
         {
             var grabbedHistory = grabbedHistories.MaxBy(h => h.Date);
-            var episodeIds = grabbedHistories.Select(h => h.EpisodeId).Distinct().ToList();
+            var contentIds = grabbedHistories.Select(h => h.EpisodeId).Distinct().ToList();
 
             grabbedHistory.Data.TryGetValue("indexer", out var indexer);
             grabbedHistory.Data.TryGetValue("size", out var sizeString);
@@ -29,7 +29,7 @@ namespace NzbDrone.Core.Parser.Model
             Title = grabbedHistory.SourceTitle;
             Indexer = indexer;
             Size = size;
-            EpisodeIds = episodeIds;
+            ContentIds = contentIds;
             IndexerFlags = indexerFlags;
             ReleaseType = releaseType;
         }

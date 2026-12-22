@@ -22,7 +22,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Specifications
             _logger = logger;
         }
 
-        public ImportSpecDecision IsSatisfiedBy(LocalEpisode localEpisode, DownloadClientItem downloadClientItem)
+        public ImportSpecDecision IsSatisfiedBy(LocalContent localContent, DownloadClientItem downloadClientItem)
         {
             if (_configService.SkipFreeSpaceCheckWhenImporting)
             {
@@ -32,13 +32,13 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Specifications
 
             try
             {
-                if (localEpisode.ExistingFile)
+                if (localContent.ExistingFile)
                 {
                     _logger.Debug("Skipping free space check for existing episode");
                     return ImportSpecDecision.Accept();
                 }
 
-                var path = Directory.GetParent(localEpisode.Series.Path);
+                var path = Directory.GetParent(localContent.Game.Path);
                 var freeSpace = _diskProvider.GetAvailableSpace(path.FullName);
 
                 if (!freeSpace.HasValue)
@@ -47,9 +47,9 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Specifications
                     return ImportSpecDecision.Accept();
                 }
 
-                if (freeSpace < localEpisode.Size + _configService.MinimumFreeSpaceWhenImporting.Megabytes())
+                if (freeSpace < localContent.Size + _configService.MinimumFreeSpaceWhenImporting.Megabytes())
                 {
-                    _logger.Warn("Not enough free space ({0}) to import: {1} ({2})", freeSpace, localEpisode, localEpisode.Size);
+                    _logger.Warn("Not enough free space ({0}) to import: {1} ({2})", freeSpace, localContent, localContent.Size);
                     return ImportSpecDecision.Reject(ImportRejectionReason.MinimumFreeSpace, "Not enough free space");
                 }
             }
@@ -59,7 +59,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Specifications
             }
             catch (Exception ex)
             {
-                _logger.Error(ex, "Unable to check free disk space while importing. {0}", localEpisode.Path);
+                _logger.Error(ex, "Unable to check free disk space while importing. {0}", localContent.Path);
             }
 
             return ImportSpecDecision.Accept();

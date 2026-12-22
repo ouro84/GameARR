@@ -353,7 +353,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.DownloadStationTests
                   .Callback(PrepareClientToReturnQueuedItem);
         }
 
-        protected override RemoteEpisode CreateRemoteContent()
+        protected override RemoteContent CreateRemoteContent()
         {
             var content = base.CreateRemoteContent();
 

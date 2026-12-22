@@ -35,9 +35,9 @@ namespace NzbDrone.Core.Download
 
         public override DownloadProtocol Protocol => DownloadProtocol.Usenet;
 
-        protected abstract string AddFromNzbFile(RemoteEpisode remoteContent, string filename, byte[] fileContent);
+        protected abstract string AddFromNzbFile(RemoteContent remoteContent, string filename, byte[] fileContent);
 
-        public override async Task<string> Download(RemoteEpisode remoteContent, IIndexer indexer)
+        public override async Task<string> Download(RemoteContent remoteContent, IIndexer indexer)
         {
             var url = remoteContent.Release.DownloadUrl;
             var filename =  FileNameBuilder.CleanFileName(remoteContent.Release.Title) + ".nzb";

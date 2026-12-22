@@ -38,7 +38,7 @@ function HistoryDetails(props: HistoryDetailsProps) {
     const {
       indexer,
       releaseGroup,
-      seriesMatchType,
+      gameMatchType,
       releaseSource,
       customFormatScore,
       nzbInfoUrl,
@@ -105,11 +105,11 @@ function HistoryDetails(props: HistoryDetailsProps) {
           />
         ) : null}
 
-        {seriesMatchType ? (
+        {gameMatchType ? (
           <DescriptionListItem
             descriptionClassName={styles.description}
             title={translate('SeriesMatchType')}
-            data={seriesMatchType}
+            data={gameMatchType}
           />
         ) : null}
 

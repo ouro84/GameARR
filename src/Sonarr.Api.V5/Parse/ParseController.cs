@@ -40,9 +40,9 @@ public class ParseController : Controller
             });
         }
 
-        var parsedEpisodeInfo = path.IsNotNullOrWhiteSpace() ? Parser.ParsePath(path) : Parser.ParseTitle(title);
+        var parsedContentInfo = path.IsNotNullOrWhiteSpace() ? Parser.ParsePath(path) : Parser.ParseTitle(title);
 
-        if (parsedEpisodeInfo == null)
+        if (parsedContentInfo == null)
         {
             return TypedResults.Ok(new ParseResource
             {
@@ -50,24 +50,24 @@ public class ParseController : Controller
             });
         }
 
-        var remoteEpisode = _parsingService.Map(parsedEpisodeInfo, 0, 0, null, 0);
+        var remoteContent = _parsingService.Map(parsedContentInfo, 0, 0, null, 0);
 
-        if (remoteEpisode != null)
+        if (remoteContent != null)
         {
-            _aggregationService.Augment(remoteEpisode);
+            _aggregationService.Augment(remoteContent);
 
-            remoteEpisode.CustomFormats = _formatCalculator.ParseCustomFormat(remoteEpisode, 0);
-            remoteEpisode.CustomFormatScore = remoteEpisode.Series?.QualityProfile?.Value.CalculateCustomFormatScore(remoteEpisode.CustomFormats) ?? 0;
+            remoteContent.CustomFormats = _formatCalculator.ParseCustomFormat(remoteContent, 0);
+            remoteContent.CustomFormatScore = remoteContent.Game?.QualityProfile?.Value.CalculateCustomFormatScore(remoteContent.CustomFormats) ?? 0;
 
             return TypedResults.Ok(new ParseResource
             {
                 Title = title,
-                ParsedEpisodeInfo = remoteEpisode.ParsedEpisodeInfo,
-                Game = remoteEpisode.Series?.ToResource(),
-                Contents = remoteEpisode.Episodes.ToResource(),
-                Languages = remoteEpisode.Languages,
-                CustomFormats = remoteEpisode.CustomFormats?.ToResource(false),
-                CustomFormatScore = remoteEpisode.CustomFormatScore
+                ParsedContentInfo = remoteContent.ParsedContentInfo,
+                Game = remoteContent.Game?.ToResource(),
+                Contents = remoteContent.Contents.ToResource(),
+                Languages = remoteContent.Languages,
+                CustomFormats = remoteContent.CustomFormats?.ToResource(false),
+                CustomFormatScore = remoteContent.CustomFormatScore
             });
         }
         else
@@ -75,7 +75,7 @@ public class ParseController : Controller
             return TypedResults.Ok(new ParseResource
             {
                 Title = title,
-                ParsedEpisodeInfo = parsedEpisodeInfo
+                ParsedContentInfo = parsedContentInfo
             });
         }
     }

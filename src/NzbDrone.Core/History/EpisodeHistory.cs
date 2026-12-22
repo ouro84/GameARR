@@ -10,7 +10,7 @@ namespace NzbDrone.Core.History
     public class EpisodeHistory : ModelBase
     {
         public const string DOWNLOAD_CLIENT = "downloadClient";
-        public const string SERIES_MATCH_TYPE = "seriesMatchType";
+        public const string SERIES_MATCH_TYPE = "gameMatchType";
         public const string RELEASE_SOURCE = "releaseSource";
         public const string RELEASE_GROUP = "releaseGroup";
         public const string SIZE = "size";

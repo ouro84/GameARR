@@ -59,7 +59,7 @@ export interface ParsedInfo {
   quality: QualityModel;
   releaseGroup: string;
   releaseHash: string;
-  fullSeason: boolean;
+  fullPort: boolean;
   platformIds: number[];
   gameTitle: string;
   contentNumbers: number[];
@@ -111,7 +111,7 @@ export const FILTERS: Filter[] = [
     label: () => translate('SeasonPack'),
     filters: [
       {
-        key: 'fullSeason',
+        key: 'fullPort',
         value: [true],
         type: 'equal',
       },
@@ -122,7 +122,7 @@ export const FILTERS: Filter[] = [
     label: () => translate('NotSeasonPack'),
     filters: [
       {
-        key: 'fullSeason',
+        key: 'fullPort',
         value: [false],
         type: 'equal',
       },
@@ -218,13 +218,13 @@ export const FILTER_BUILDER: FilterBuilderProp<Release>[] = [
     },
   },
   {
-    name: 'fullSeason',
+    name: 'fullPort',
     label: () => translate('SeasonPack'),
     type: filterBuilderTypes.EXACT,
     valueType: filterBuilderValueTypes.BOOL,
   },
   {
-    name: 'multiSeason',
+    name: 'multiPort',
     label: () => translate('MultiSeasonPack'),
     type: filterBuilderTypes.EXACT,
     valueType: filterBuilderValueTypes.BOOL,
@@ -246,13 +246,13 @@ const FILTER_PREDICATES = {
     return applyFilterPredicate(item.contentRequested, value, type);
   },
 
-  fullSeason: (item: Release, value: boolean, type: FilterType) => {
-    return applyFilterPredicate(item.parsedInfo.fullSeason, value, type);
+  fullPort: (item: Release, value: boolean, type: FilterType) => {
+    return applyFilterPredicate(item.parsedInfo.fullPort, value, type);
   },
 
-  multiSeason: (item: Release, value: boolean, type: FilterType) => {
+  multiPort: (item: Release, value: boolean, type: FilterType) => {
     return applyFilterPredicate(
-      item.parsedInfo.fullSeason && item.parsedInfo.platformIds.length > 1,
+      item.parsedInfo.fullPort && item.parsedInfo.platformIds.length > 1,
       value,
       type
     );

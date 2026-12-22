@@ -10,7 +10,7 @@ namespace Sonarr.Api.V5.Parse;
 public class ParseResource : RestResource
 {
     public string? Title { get; set; }
-    public ParsedEpisodeInfo? ParsedEpisodeInfo { get; set; }
+    public ParsedContentInfo? ParsedContentInfo { get; set; }
     public GameResource? Game { get; set; }
     public List<ContentResource>? Contents { get; set; }
     public List<Language>? Languages { get; set; }

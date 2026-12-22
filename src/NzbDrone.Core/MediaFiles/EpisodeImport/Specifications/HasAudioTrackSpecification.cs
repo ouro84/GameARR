@@ -13,15 +13,15 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Specifications
             _logger = logger;
         }
 
-        public ImportSpecDecision IsSatisfiedBy(LocalEpisode localEpisode, DownloadClientItem downloadClientItem)
+        public ImportSpecDecision IsSatisfiedBy(LocalContent localContent, DownloadClientItem downloadClientItem)
         {
-            if (localEpisode.MediaInfo == null)
+            if (localContent.MediaInfo == null)
             {
                 _logger.Debug("Failed to get media info from the file, make sure ffprobe is available, skipping check");
                 return ImportSpecDecision.Accept();
             }
 
-            if (localEpisode.MediaInfo.AudioStreams == null || localEpisode.MediaInfo.AudioStreams.Count == 0)
+            if (localContent.MediaInfo.AudioStreams == null || localContent.MediaInfo.AudioStreams.Count == 0)
             {
                 _logger.Debug("No audio tracks found in file");
 

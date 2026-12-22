@@ -28,8 +28,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
     {
         private UpgradeDiskSpecification _upgradeDisk;
 
-        private RemoteEpisode _parseResultMulti;
-        private RemoteEpisode _parseResultSingle;
+        private RemoteContent _parseResultMulti;
+        private RemoteContent _parseResultSingle;
         private EpisodeFile _firstFile;
         private EpisodeFile _secondFile;
 
@@ -58,19 +58,19 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 })
                 .Build();
 
-            _parseResultMulti = new RemoteEpisode
+            _parseResultMulti = new RemoteContent
             {
-                Series = fakeSeries,
-                ParsedEpisodeInfo = new ParsedEpisodeInfo { Quality = new QualityModel(Quality.DVD, new Revision(version: 2)), Languages = new List<Language> { Language.English } },
-                Episodes = doubleEpisodeList,
+                Game = fakeSeries,
+                ParsedContentInfo = new ParsedContentInfo { Quality = new QualityModel(Quality.DVD, new Revision(version: 2)), Languages = new List<Language> { Language.English } },
+                Contents = doubleEpisodeList,
                 CustomFormats = new List<CustomFormat>()
             };
 
-            _parseResultSingle = new RemoteEpisode
+            _parseResultSingle = new RemoteContent
             {
-                Series = fakeSeries,
-                ParsedEpisodeInfo = new ParsedEpisodeInfo { Quality = new QualityModel(Quality.DVD, new Revision(version: 2)), Languages = new List<Language> { Language.English } },
-                Episodes = singleEpisodeList,
+                Game = fakeSeries,
+                ParsedContentInfo = new ParsedContentInfo { Quality = new QualityModel(Quality.DVD, new Revision(version: 2)), Languages = new List<Language> { Language.English } },
+                Contents = singleEpisodeList,
                 CustomFormats = new List<CustomFormat>()
             };
 
@@ -84,8 +84,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             CustomFormatsTestHelpers.GivenCustomFormats();
             profile.FormatItems = CustomFormatsTestHelpers.GetSampleFormatItems();
             profile.MinFormatScore = 0;
-            _parseResultMulti.Series.QualityProfile = profile;
-            _parseResultSingle.Series.QualityProfile = profile;
+            _parseResultMulti.Game.QualityProfile = profile;
+            _parseResultSingle.Game.QualityProfile = profile;
 
             Console.WriteLine(profile.ToJson());
         }
@@ -98,8 +98,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
         private void GivenNewQuality(QualityModel quality)
         {
-            _parseResultMulti.ParsedEpisodeInfo.Quality = quality;
-            _parseResultSingle.ParsedEpisodeInfo.Quality = quality;
+            _parseResultMulti.ParsedContentInfo.Quality = quality;
+            _parseResultSingle.ParsedContentInfo.Quality = quality;
         }
 
         private void GivenOldCustomFormats(List<CustomFormat> formats)
@@ -128,14 +128,14 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_return_true_if_episode_has_no_existing_file()
         {
-            _parseResultSingle.Episodes.ForEach(c => c.EpisodeFileId = 0);
+            _parseResultSingle.Contents.ForEach(c => c.EpisodeFileId = 0);
             _upgradeDisk.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_return_true_if_single_episode_doesnt_exist_on_disk()
         {
-            _parseResultSingle.Episodes = new List<Content>();
+            _parseResultSingle.Contents = new List<Content>();
 
             _upgradeDisk.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeTrue();
         }
@@ -179,7 +179,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_not_be_upgradable_if_qualities_are_the_same()
         {
             _firstFile.Quality = new QualityModel(Quality.WEBDL1080p);
-            _parseResultSingle.ParsedEpisodeInfo.Quality = new QualityModel(Quality.WEBDL1080p);
+            _parseResultSingle.ParsedContentInfo.Quality = new QualityModel(Quality.WEBDL1080p);
             _upgradeDisk.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeFalse();
         }
 
@@ -193,7 +193,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _parseResultSingle.CustomFormatScore = 10;
 
             _firstFile.Quality = new QualityModel(Quality.WEBDL1080p, new Revision(2));
-            _parseResultSingle.ParsedEpisodeInfo.Quality = new QualityModel(Quality.WEBDL1080p);
+            _parseResultSingle.ParsedContentInfo.Quality = new QualityModel(Quality.WEBDL1080p);
             _upgradeDisk.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeFalse();
         }
 
@@ -384,7 +384,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 UpgradeAllowed = false
             });
 
-            _parseResultSingle.Series.QualityProfile.Value.FormatItems = new List<ProfileFormatItem>
+            _parseResultSingle.Game.QualityProfile.Value.FormatItems = new List<ProfileFormatItem>
             {
                 new ProfileFormatItem
                 {
@@ -421,7 +421,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 UpgradeAllowed = false
             });
 
-            _parseResultSingle.Series.QualityProfile.Value.FormatItems = new List<ProfileFormatItem>
+            _parseResultSingle.Game.QualityProfile.Value.FormatItems = new List<ProfileFormatItem>
             {
                 new ProfileFormatItem
                 {
@@ -453,14 +453,14 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                   .SetupGet(s => s.SeasonPackUpgrade)
                   .Returns(SeasonPackUpgradeType.All);
 
-            _parseResultMulti.ParsedEpisodeInfo.FullSeason = true;
-            _parseResultMulti.Episodes = new List<Content>
+            _parseResultMulti.ParsedContentInfo.FullPort = true;
+            _parseResultMulti.Contents = new List<Content>
                                          {
                                              new Content { EpisodeFile = new EpisodeFile { Quality = new QualityModel(Quality.SDTV) }, EpisodeFileId = 1 },
                                              new Content { EpisodeFile = new EpisodeFile { Quality = new QualityModel(Quality.Bluray1080p) }, EpisodeFileId = 2 }
                                          };
 
-            _parseResultMulti.ParsedEpisodeInfo.Quality = new QualityModel(Quality.Bluray1080p);
+            _parseResultMulti.ParsedContentInfo.Quality = new QualityModel(Quality.Bluray1080p);
 
             var result = Subject.IsSatisfiedBy(_parseResultMulti, new());
 
@@ -485,8 +485,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 .SetupGet(s => s.SeasonPackUpgradeThreshold)
                 .Returns(90);
 
-            _parseResultMulti.ParsedEpisodeInfo.FullSeason = true;
-            _parseResultMulti.Episodes = new List<Content>
+            _parseResultMulti.ParsedContentInfo.FullPort = true;
+            _parseResultMulti.Contents = new List<Content>
                                          {
                                              new Content { EpisodeFile = new EpisodeFile { Quality = new QualityModel(Quality.SDTV) }, EpisodeFileId = 1 },
                                              new Content { EpisodeFile = new EpisodeFile { Quality = new QualityModel(Quality.SDTV) }, EpisodeFileId = 2 },
@@ -500,7 +500,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                              new Content { EpisodeFile = null, EpisodeFileId = 0 }
                                          };
 
-            _parseResultMulti.ParsedEpisodeInfo.Quality = new QualityModel(Quality.Bluray1080p);
+            _parseResultMulti.ParsedContentInfo.Quality = new QualityModel(Quality.Bluray1080p);
 
             var result = Subject.IsSatisfiedBy(_parseResultMulti, new());
 
@@ -522,14 +522,14 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                   .SetupGet(s => s.SeasonPackUpgrade)
                   .Returns(SeasonPackUpgradeType.Any);
 
-            _parseResultMulti.ParsedEpisodeInfo.FullSeason = true;
-            _parseResultMulti.Episodes = new List<Content>
+            _parseResultMulti.ParsedContentInfo.FullPort = true;
+            _parseResultMulti.Contents = new List<Content>
                                          {
                                              new Content { EpisodeFile = new EpisodeFile { Quality = new QualityModel(Quality.SDTV) }, EpisodeFileId = 1 },
                                              new Content { EpisodeFile = new EpisodeFile { Quality = new QualityModel(Quality.Bluray1080p) }, EpisodeFileId = 2 }
                                          };
 
-            _parseResultMulti.ParsedEpisodeInfo.Quality = new QualityModel(Quality.Bluray1080p);
+            _parseResultMulti.ParsedContentInfo.Quality = new QualityModel(Quality.Bluray1080p);
 
             var result = Subject.IsSatisfiedBy(_parseResultMulti, new());
 

@@ -12,429 +12,429 @@ namespace NzbDrone.Core.Parser
 {
     public interface IParsingService
     {
-        Game GetSeries(string title);
-        FindSeriesResult GetSeriesMatch(string title);
-        RemoteEpisode Map(ParsedEpisodeInfo parsedEpisodeInfo, int tvdbId, int tvRageId, string imdbId, int tmdbId, SearchCriteriaBase searchCriteria = null);
-        RemoteEpisode Map(ParsedEpisodeInfo parsedEpisodeInfo, Game series);
-        RemoteEpisode Map(ParsedEpisodeInfo parsedEpisodeInfo, int seriesId, IEnumerable<int> episodeIds);
-        List<Content> GetEpisodes(ParsedEpisodeInfo parsedEpisodeInfo, Game series, bool sceneSource, SearchCriteriaBase searchCriteria = null);
+        Game GetGame(string title);
+        FindGameResult GetGameMatch(string title);
+        RemoteContent Map(ParsedContentInfo parsedContentInfo, int tvdbId, int tvRageId, string imdbId, int tmdbId, SearchCriteriaBase searchCriteria = null);
+        RemoteContent Map(ParsedContentInfo parsedContentInfo, Game game);
+        RemoteContent Map(ParsedContentInfo parsedContentInfo, int gameId, IEnumerable<int> contentIds);
+        List<Content> GetContents(ParsedContentInfo parsedContentInfo, Game game, bool sceneSource, SearchCriteriaBase searchCriteria = null);
     }
 
     public class ParsingService : IParsingService
     {
-        private readonly IContentService _episodeService;
-        private readonly IGameService _seriesService;
+        private readonly IContentService _contentService;
+        private readonly IGameService _gameService;
         private readonly Logger _logger;
 
-        public ParsingService(IContentService episodeService,
-                              IGameService seriesService,
+        public ParsingService(IContentService contentService,
+                              IGameService gameService,
                               Logger logger)
         {
-            _episodeService = episodeService;
-            _seriesService = seriesService;
+            _contentService = contentService;
+            _gameService = gameService;
             _logger = logger;
         }
 
-        public Game GetSeries(string title)
+        public Game GetGame(string title)
         {
-            return GetSeriesMatch(title).Series;
+            return GetGameMatch(title).Game;
         }
 
-        public FindSeriesResult GetSeriesMatch(string title)
+        public FindGameResult GetGameMatch(string title)
         {
-            var ambiguousSeries = new List<Game>();
-            var result = FindSeriesByTitle(title, ambiguousSeries);
+            var ambiguousGames = new List<Game>();
+            var result = FindGameByTitle(title, ambiguousGames);
 
-            if (result.Series == null && ambiguousSeries.Any())
+            if (result.Game == null && ambiguousGames.Any())
             {
-                _logger.Debug("Title {0} matches multiple series: {1}", title, string.Join(", ", ambiguousSeries));
-                result.AmbiguousSeries = ambiguousSeries;
+                _logger.Debug("Title {0} matches multiple games: {1}", title, string.Join(", ", ambiguousGames));
+                result.AmbiguousGames = ambiguousGames;
             }
 
             return result;
         }
 
-        private FindSeriesResult FindSeriesByTitle(string title, List<Game> ambiguousSeries)
+        private FindGameResult FindGameByTitle(string title, List<Game> ambiguousGames)
         {
-            var parsedEpisodeInfo = Parser.ParseTitle(title);
+            var parsedContentInfo = Parser.ParseTitle(title);
 
-            if (parsedEpisodeInfo == null)
+            if (parsedContentInfo == null)
             {
-                return CreateResult(SelectTitleMatch(_seriesService.FindAllByTitle(title), ambiguousSeries), SeriesMatchType.Title);
+                return CreateResult(SelectTitleMatch(_gameService.FindAllByTitle(title), ambiguousGames), GameMatchType.Title);
             }
 
-            var series = SelectTitleMatch(_seriesService.FindAllByTitle(parsedEpisodeInfo.SeriesTitle), ambiguousSeries);
+            var game = SelectTitleMatch(_gameService.FindAllByTitle(parsedContentInfo.GameTitle), ambiguousGames);
 
-            if (series == null && parsedEpisodeInfo.SeriesTitleInfo.AllTitles != null)
+            if (game == null && parsedContentInfo.GameTitleInfo.AllTitles != null)
             {
-                series = GetSeriesByAllTitles(parsedEpisodeInfo, ambiguousSeries);
+                game = GetGameByAllTitles(parsedContentInfo, ambiguousGames);
             }
 
-            if (series == null)
+            if (game == null)
             {
-                series = SelectTitleMatch(_seriesService.FindAllByTitle(parsedEpisodeInfo.SeriesTitleInfo.TitleWithoutYear, parsedEpisodeInfo.SeriesTitleInfo.Year), ambiguousSeries);
+                game = SelectTitleMatch(_gameService.FindAllByTitle(parsedContentInfo.GameTitleInfo.TitleWithoutYear, parsedContentInfo.GameTitleInfo.Year), ambiguousGames);
             }
 
-            return CreateResult(series, SeriesMatchType.Title);
+            return CreateResult(game, GameMatchType.Title);
         }
 
-        private static FindSeriesResult CreateResult(Game series, SeriesMatchType matchType)
+        private static FindGameResult CreateResult(Game game, GameMatchType matchType)
         {
-            return new FindSeriesResult(series, series == null ? SeriesMatchType.Unknown : matchType);
+            return new FindGameResult(game, game == null ? GameMatchType.Unknown : matchType);
         }
 
-        private Game GetSeriesByAllTitles(ParsedEpisodeInfo parsedEpisodeInfo, List<Game> ambiguousSeries)
+        private Game GetGameByAllTitles(ParsedContentInfo parsedContentInfo, List<Game> ambiguousGames)
         {
-            var year = parsedEpisodeInfo.SeriesTitleInfo.Year;
-            Game foundSeries = null;
+            var year = parsedContentInfo.GameTitleInfo.Year;
+            Game foundGame = null;
 
             // Match each title individually, they must all resolve to the same tvdbid
-            foreach (var title in parsedEpisodeInfo.SeriesTitleInfo.AllTitles)
+            foreach (var title in parsedContentInfo.GameTitleInfo.AllTitles)
             {
-                Game series = null;
+                Game game = null;
 
                 if (year > 0)
                 {
-                    series = SelectTitleMatch(_seriesService.FindAllByTitle(title, year), ambiguousSeries);
+                    game = SelectTitleMatch(_gameService.FindAllByTitle(title, year), ambiguousGames);
 
                     // Fall back to title + year being part of the title, this will allow
-                    // matching series with the same name that include the year in the title.
-                    if (series == null)
+                    // matching games with the same name that include the year in the title.
+                    if (game == null)
                     {
-                        series = SelectTitleMatch(_seriesService.FindAllByTitle($"{title} {year}"), ambiguousSeries);
+                        game = SelectTitleMatch(_gameService.FindAllByTitle($"{title} {year}"), ambiguousGames);
                     }
                 }
                 else
                 {
-                    series = SelectTitleMatch(_seriesService.FindAllByTitle(title), ambiguousSeries);
+                    game = SelectTitleMatch(_gameService.FindAllByTitle(title), ambiguousGames);
                 }
 
-                if (series == null)
+                if (game == null)
                 {
-                    _logger.Trace("Title {0} not matching any series.", title);
+                    _logger.Trace("Title {0} not matching any game.", title);
                     continue;
                 }
 
-                if (foundSeries != null && series.TvdbId != foundSeries.TvdbId)
+                if (foundGame != null && game.TvdbId != foundGame.TvdbId)
                 {
-                    _logger.Trace("Title {0} both matches tvdbid {1} and {2}, no series selected.", parsedEpisodeInfo.SeriesTitle, foundSeries.TvdbId, series.TvdbId);
+                    _logger.Trace("Title {0} both matches tvdbid {1} and {2}, no game selected.", parsedContentInfo.GameTitle, foundGame.TvdbId, game.TvdbId);
                     return null;
                 }
 
-                foundSeries ??= series;
+                foundGame ??= game;
             }
 
-            return foundSeries;
+            return foundGame;
         }
 
-        public RemoteEpisode Map(ParsedEpisodeInfo parsedEpisodeInfo, int tvdbId, int tvRageId, string imdbId, int tmdbId, SearchCriteriaBase searchCriteria = null)
+        public RemoteContent Map(ParsedContentInfo parsedContentInfo, int tvdbId, int tvRageId, string imdbId, int tmdbId, SearchCriteriaBase searchCriteria = null)
         {
-            return Map(parsedEpisodeInfo, tvdbId, tvRageId, imdbId, tmdbId, null, searchCriteria);
+            return Map(parsedContentInfo, tvdbId, tvRageId, imdbId, tmdbId, null, searchCriteria);
         }
 
-        public RemoteEpisode Map(ParsedEpisodeInfo parsedEpisodeInfo, Game series)
+        public RemoteContent Map(ParsedContentInfo parsedContentInfo, Game game)
         {
-            return Map(parsedEpisodeInfo, 0, 0, null, 0, series, null);
+            return Map(parsedContentInfo, 0, 0, null, 0, game, null);
         }
 
-        public RemoteEpisode Map(ParsedEpisodeInfo parsedEpisodeInfo, int seriesId, IEnumerable<int> episodeIds)
+        public RemoteContent Map(ParsedContentInfo parsedContentInfo, int gameId, IEnumerable<int> contentIds)
         {
-            return new RemoteEpisode
+            return new RemoteContent
                    {
-                       ParsedEpisodeInfo = parsedEpisodeInfo,
-                       Series = _seriesService.GetGame(seriesId),
-                       Episodes = _episodeService.GetContents(episodeIds)
+                       ParsedContentInfo = parsedContentInfo,
+                       Game = _gameService.GetGame(gameId),
+                       Contents = _contentService.GetContents(contentIds)
                    };
         }
 
-        private RemoteEpisode Map(ParsedEpisodeInfo parsedEpisodeInfo, int tvdbId, int tvRageId, string imdbId, int tmdbId, Game series, SearchCriteriaBase searchCriteria)
+        private RemoteContent Map(ParsedContentInfo parsedContentInfo, int tvdbId, int tvRageId, string imdbId, int tmdbId, Game game, SearchCriteriaBase searchCriteria)
         {
-            var remoteEpisode = new RemoteEpisode
+            var remoteContent = new RemoteContent
             {
-                ParsedEpisodeInfo = parsedEpisodeInfo
+                ParsedContentInfo = parsedContentInfo
             };
 
-            if (series == null)
+            if (game == null)
             {
-                var seriesMatch = FindSeries(parsedEpisodeInfo, tvdbId, tvRageId, imdbId, tmdbId, searchCriteria);
+                var gameMatch = FindGame(parsedContentInfo, tvdbId, tvRageId, imdbId, tmdbId, searchCriteria);
 
-                if (seriesMatch != null)
+                if (gameMatch != null)
                 {
-                    series = seriesMatch.Series;
-                    remoteEpisode.SeriesMatchType = seriesMatch.MatchType;
-                    remoteEpisode.AmbiguousSeries = seriesMatch.AmbiguousSeries;
+                    game = gameMatch.Game;
+                    remoteContent.GameMatchType = gameMatch.MatchType;
+                    remoteContent.AmbiguousGames = gameMatch.AmbiguousGames;
                 }
             }
 
-            if (series != null)
+            if (game != null)
             {
-                remoteEpisode.Series = series;
+                remoteContent.Game = game;
 
-                if (parsedEpisodeInfo.SeasonNumbers.Any())
+                if (parsedContentInfo.PlatformIds.Any())
                 {
-                    remoteEpisode.Episodes = GetEpisodes(parsedEpisodeInfo, series, parsedEpisodeInfo.SeasonNumbers.First(), searchCriteria);
+                    remoteContent.Contents = GetContents(parsedContentInfo, game, parsedContentInfo.PlatformIds.First(), searchCriteria);
                 }
             }
 
-            remoteEpisode.Languages = parsedEpisodeInfo.Languages;
+            remoteContent.Languages = parsedContentInfo.Languages;
 
-            if (remoteEpisode.Episodes == null)
+            if (remoteContent.Contents == null)
             {
-                remoteEpisode.Episodes = new List<Content>();
+                remoteContent.Contents = new List<Content>();
             }
 
             if (searchCriteria != null)
             {
-                var requestedEpisodes = searchCriteria.Episodes.ToDictionaryIgnoreDuplicates(v => v.Id);
-                remoteEpisode.EpisodeRequested = remoteEpisode.Episodes.Any(v => requestedEpisodes.ContainsKey(v.Id));
+                var requestedContents = searchCriteria.Episodes.ToDictionaryIgnoreDuplicates(v => v.Id);
+                remoteContent.ContentRequested = remoteContent.Contents.Any(v => requestedContents.ContainsKey(v.Id));
             }
 
-            return remoteEpisode;
+            return remoteContent;
         }
 
-        public List<Content> GetEpisodes(ParsedEpisodeInfo parsedEpisodeInfo, Game series, bool sceneSource, SearchCriteriaBase searchCriteria = null)
+        public List<Content> GetContents(ParsedContentInfo parsedContentInfo, Game game, bool sceneSource, SearchCriteriaBase searchCriteria = null)
         {
             if (sceneSource)
             {
-                var remoteEpisode = Map(parsedEpisodeInfo, 0, 0, null, 0, series, searchCriteria);
+                var remoteContent = Map(parsedContentInfo, 0, 0, null, 0, game, searchCriteria);
 
-                return remoteEpisode.Episodes;
+                return remoteContent.Contents;
             }
 
-            if (parsedEpisodeInfo.SeasonNumbers.Empty())
+            if (parsedContentInfo.PlatformIds.Empty())
             {
                 return new List<Content>();
             }
 
-            return GetEpisodes(parsedEpisodeInfo, series, parsedEpisodeInfo.SeasonNumbers.First(), searchCriteria);
+            return GetContents(parsedContentInfo, game, parsedContentInfo.PlatformIds.First(), searchCriteria);
         }
 
-        private List<Content> GetEpisodes(ParsedEpisodeInfo parsedEpisodeInfo, Game series, int seasonNumber, SearchCriteriaBase searchCriteria)
+        private List<Content> GetContents(ParsedContentInfo parsedContentInfo, Game game, int platformId, SearchCriteriaBase searchCriteria)
         {
-            if (parsedEpisodeInfo.FullSeason)
+            if (parsedContentInfo.FullPort)
             {
-                if (parsedEpisodeInfo.IsMultiSeason)
+                if (parsedContentInfo.IsMultiPort)
                 {
-                    return GetMultiSeasonEpisodes(parsedEpisodeInfo, series);
+                    return GetMultiPortContents(parsedContentInfo, game);
                 }
 
-                return GetSeasonEpisodes(series, seasonNumber);
+                return GetPortContents(game, platformId);
             }
 
-            return GetStandardEpisodes(series, parsedEpisodeInfo, seasonNumber, searchCriteria);
+            return GetStandardContents(game, parsedContentInfo, platformId, searchCriteria);
         }
 
-        private List<Content> GetSeasonEpisodes(Game series, int seasonNumber)
+        private List<Content> GetPortContents(Game game, int platformId)
         {
-            return _episodeService.GetContentsByPort(series.Id, seasonNumber);
+            return _contentService.GetContentsByPort(game.Id, platformId);
         }
 
-        private List<Content> GetMultiSeasonEpisodes(ParsedEpisodeInfo parsedEpisodeInfo, Game series)
+        private List<Content> GetMultiPortContents(ParsedContentInfo parsedContentInfo, Game game)
         {
-            var seriesEpisodes = _episodeService.GetContentByGame(series.Id);
-            var episodes = new List<Content>();
+            var gameContents = _contentService.GetContentByGame(game.Id);
+            var contents = new List<Content>();
 
-            foreach (var seasonNumber in parsedEpisodeInfo.SeasonNumbers)
+            foreach (var platformId in parsedContentInfo.PlatformIds)
             {
-                episodes.AddRange(seriesEpisodes.Where(e => e.PlatformId == seasonNumber));
+                contents.AddRange(gameContents.Where(e => e.PlatformId == platformId));
             }
 
-            return episodes.DistinctBy(e => e.Id).ToList();
+            return contents.DistinctBy(e => e.Id).ToList();
         }
 
-        private FindSeriesResult FindSeries(ParsedEpisodeInfo parsedEpisodeInfo, int tvdbId, int tvRageId, string imdbId, int tmdbId, SearchCriteriaBase searchCriteria)
+        private FindGameResult FindGame(ParsedContentInfo parsedContentInfo, int tvdbId, int tvRageId, string imdbId, int tmdbId, SearchCriteriaBase searchCriteria)
         {
-            Game series = null;
+            Game game = null;
 
             if (searchCriteria != null)
             {
                 if (searchCriteria.Series.CleanOriginalTitle.IsNotNullOrWhiteSpace() &&
-                    searchCriteria.Series.CleanOriginalTitle == parsedEpisodeInfo.SeriesTitle.CleanSeriesTitle())
+                    searchCriteria.Series.CleanOriginalTitle == parsedContentInfo.GameTitle.CleanGameTitle())
                 {
-                    return new FindSeriesResult(searchCriteria.Series, SeriesMatchType.Title);
+                    return new FindGameResult(searchCriteria.Series, GameMatchType.Title);
                 }
 
-                if (searchCriteria.Series.CleanTitle == parsedEpisodeInfo.SeriesTitle.CleanSeriesTitle())
+                if (searchCriteria.Series.CleanTitle == parsedContentInfo.GameTitle.CleanGameTitle())
                 {
-                    return new FindSeriesResult(searchCriteria.Series, SeriesMatchType.Title);
+                    return new FindGameResult(searchCriteria.Series, GameMatchType.Title);
                 }
 
                 if (tvdbId > 0 && tvdbId == searchCriteria.Series.TvdbId)
                 {
                     _logger.ForDebugEvent()
-                           .Message("Found matching series by TVDB ID {0}, an alias may be needed for: {1}", tvdbId, parsedEpisodeInfo.SeriesTitle)
+                           .Message("Found matching game by TVDB ID {0}, an alias may be needed for: {1}", tvdbId, parsedContentInfo.GameTitle)
                            .Property("TvdbId", tvdbId)
-                           .Property("ParsedEpisodeInfo", parsedEpisodeInfo)
-                           .WriteSentryWarn("TvdbIdMatch", tvdbId.ToString(), parsedEpisodeInfo.SeriesTitle)
+                           .Property("ParsedContentInfo", parsedContentInfo)
+                           .WriteSentryWarn("TvdbIdMatch", tvdbId.ToString(), parsedContentInfo.GameTitle)
                            .Log();
 
-                    return new FindSeriesResult(searchCriteria.Series, SeriesMatchType.Id);
+                    return new FindGameResult(searchCriteria.Series, GameMatchType.Id);
                 }
 
                 if (tvRageId > 0 && tvRageId == searchCriteria.Series.TvRageId && tvdbId <= 0)
                 {
                     _logger.ForDebugEvent()
-                           .Message("Found matching series by TVRage ID {0}, an alias may be needed for: {1}", tvRageId, parsedEpisodeInfo.SeriesTitle)
+                           .Message("Found matching game by TVRage ID {0}, an alias may be needed for: {1}", tvRageId, parsedContentInfo.GameTitle)
                            .Property("TvRageId", tvRageId)
-                           .Property("ParsedEpisodeInfo", parsedEpisodeInfo)
-                           .WriteSentryWarn("TvRageIdMatch", tvRageId.ToString(), parsedEpisodeInfo.SeriesTitle)
+                           .Property("ParsedContentInfo", parsedContentInfo)
+                           .WriteSentryWarn("TvRageIdMatch", tvRageId.ToString(), parsedContentInfo.GameTitle)
                            .Log();
 
-                    return new FindSeriesResult(searchCriteria.Series, SeriesMatchType.Id);
+                    return new FindGameResult(searchCriteria.Series, GameMatchType.Id);
                 }
 
                 if (imdbId.IsNotNullOrWhiteSpace() && imdbId.Equals(searchCriteria.Series.ImdbId, StringComparison.Ordinal) && tvdbId <= 0)
                 {
                     _logger.ForDebugEvent()
-                           .Message("Found matching series by IMDb ID {0}, an alias may be needed for: {1}", imdbId, parsedEpisodeInfo.SeriesTitle)
+                           .Message("Found matching game by IMDb ID {0}, an alias may be needed for: {1}", imdbId, parsedContentInfo.GameTitle)
                            .Property("ImdbId", imdbId)
-                           .Property("ParsedEpisodeInfo", parsedEpisodeInfo)
-                           .WriteSentryWarn("ImdbIdMatch", imdbId, parsedEpisodeInfo.SeriesTitle)
+                           .Property("ParsedContentInfo", parsedContentInfo)
+                           .WriteSentryWarn("ImdbIdMatch", imdbId, parsedContentInfo.GameTitle)
                            .Log();
 
-                    return new FindSeriesResult(searchCriteria.Series, SeriesMatchType.Id);
+                    return new FindGameResult(searchCriteria.Series, GameMatchType.Id);
                 }
 
                 if (tmdbId > 0 && tmdbId == searchCriteria.Series.TmdbId && tvdbId <= 0)
                 {
                     _logger.ForDebugEvent()
-                           .Message("Found matching series by TMDb ID {0}, an alias may be needed for: {1}", tmdbId, parsedEpisodeInfo.SeriesTitle)
+                           .Message("Found matching game by TMDb ID {0}, an alias may be needed for: {1}", tmdbId, parsedContentInfo.GameTitle)
                            .Property("TmdbId", tmdbId)
-                           .Property("ParsedEpisodeInfo", parsedEpisodeInfo)
-                           .WriteSentryWarn("TmdbIdMatch", tmdbId.ToString(), parsedEpisodeInfo.SeriesTitle)
+                           .Property("ParsedContentInfo", parsedContentInfo)
+                           .WriteSentryWarn("TmdbIdMatch", tmdbId.ToString(), parsedContentInfo.GameTitle)
                            .Log();
 
-                    return new FindSeriesResult(searchCriteria.Series, SeriesMatchType.Id);
+                    return new FindGameResult(searchCriteria.Series, GameMatchType.Id);
                 }
             }
 
-            var ambiguousSeries = new List<Game>();
-            var matchType = SeriesMatchType.Unknown;
-            series = SelectTitleMatch(_seriesService.FindAllByTitle(parsedEpisodeInfo.SeriesTitle), ambiguousSeries);
+            var ambiguousGames = new List<Game>();
+            var matchType = GameMatchType.Unknown;
+            game = SelectTitleMatch(_gameService.FindAllByTitle(parsedContentInfo.GameTitle), ambiguousGames);
 
-            if (series != null)
+            if (game != null)
             {
-                matchType = SeriesMatchType.Title;
+                matchType = GameMatchType.Title;
             }
 
-            if (series == null && parsedEpisodeInfo.SeriesTitleInfo.AllTitles != null)
+            if (game == null && parsedContentInfo.GameTitleInfo.AllTitles != null)
             {
-                series = GetSeriesByAllTitles(parsedEpisodeInfo, ambiguousSeries);
-                matchType = SeriesMatchType.Title;
+                game = GetGameByAllTitles(parsedContentInfo, ambiguousGames);
+                matchType = GameMatchType.Title;
             }
 
-            if (series == null && parsedEpisodeInfo.SeriesTitleInfo.Year > 0)
+            if (game == null && parsedContentInfo.GameTitleInfo.Year > 0)
             {
-                series = SelectTitleMatch(_seriesService.FindAllByTitle(parsedEpisodeInfo.SeriesTitleInfo.TitleWithoutYear, parsedEpisodeInfo.SeriesTitleInfo.Year), ambiguousSeries);
-                matchType = SeriesMatchType.Title;
+                game = SelectTitleMatch(_gameService.FindAllByTitle(parsedContentInfo.GameTitleInfo.TitleWithoutYear, parsedContentInfo.GameTitleInfo.Year), ambiguousGames);
+                matchType = GameMatchType.Title;
             }
 
-            if (series == null && tvdbId > 0)
+            if (game == null && tvdbId > 0)
             {
-                series = _seriesService.FindByTvdbId(tvdbId);
+                game = _gameService.FindByTvdbId(tvdbId);
 
-                if (series != null)
+                if (game != null)
                 {
                     _logger.ForDebugEvent()
-                           .Message("Found matching series by TVDB ID {0}, an alias may be needed for: {1}", tvdbId, parsedEpisodeInfo.SeriesTitle)
+                           .Message("Found matching game by TVDB ID {0}, an alias may be needed for: {1}", tvdbId, parsedContentInfo.GameTitle)
                            .Property("TvdbId", tvdbId)
-                           .Property("ParsedEpisodeInfo", parsedEpisodeInfo)
-                           .WriteSentryWarn("TvdbIdMatch", tvdbId.ToString(), parsedEpisodeInfo.SeriesTitle)
+                           .Property("ParsedContentInfo", parsedContentInfo)
+                           .WriteSentryWarn("TvdbIdMatch", tvdbId.ToString(), parsedContentInfo.GameTitle)
                            .Log();
 
-                    matchType = SeriesMatchType.Id;
+                    matchType = GameMatchType.Id;
                 }
             }
 
-            if (series == null && tvRageId > 0 && tvdbId <= 0)
+            if (game == null && tvRageId > 0 && tvdbId <= 0)
             {
-                series = FindSeriesByTvRageId(tvRageId, parsedEpisodeInfo?.SeriesTitle, ambiguousSeries);
+                game = FindGameByTvRageId(tvRageId, parsedContentInfo?.GameTitle, ambiguousGames);
 
-                if (series != null)
+                if (game != null)
                 {
                     _logger.ForDebugEvent()
-                           .Message("Found matching series by TVRage ID {0}, an alias may be needed for: {1}", tvRageId, parsedEpisodeInfo.SeriesTitle)
+                           .Message("Found matching game by TVRage ID {0}, an alias may be needed for: {1}", tvRageId, parsedContentInfo.GameTitle)
                            .Property("TvRageId", tvRageId)
-                           .Property("ParsedEpisodeInfo", parsedEpisodeInfo)
-                           .WriteSentryWarn("TvRageIdMatch", tvRageId.ToString(), parsedEpisodeInfo.SeriesTitle)
+                           .Property("ParsedContentInfo", parsedContentInfo)
+                           .WriteSentryWarn("TvRageIdMatch", tvRageId.ToString(), parsedContentInfo.GameTitle)
                            .Log();
 
-                    matchType = SeriesMatchType.Id;
+                    matchType = GameMatchType.Id;
                 }
             }
 
-            if (series == null && imdbId.IsNotNullOrWhiteSpace() && tvdbId <= 0)
+            if (game == null && imdbId.IsNotNullOrWhiteSpace() && tvdbId <= 0)
             {
-                series = FindSeriesByImdbId(imdbId, parsedEpisodeInfo?.SeriesTitle, ambiguousSeries);
+                game = FindGameByImdbId(imdbId, parsedContentInfo?.GameTitle, ambiguousGames);
 
-                if (series != null)
+                if (game != null)
                 {
                     _logger.ForDebugEvent()
-                           .Message("Found matching series by IMDb ID {0}, an alias may be needed for: {1}", imdbId, parsedEpisodeInfo.SeriesTitle)
+                           .Message("Found matching game by IMDb ID {0}, an alias may be needed for: {1}", imdbId, parsedContentInfo.GameTitle)
                            .Property("ImdbId", imdbId)
-                           .Property("ParsedEpisodeInfo", parsedEpisodeInfo)
-                           .WriteSentryWarn("ImdbIdMatch", imdbId, parsedEpisodeInfo.SeriesTitle)
+                           .Property("ParsedContentInfo", parsedContentInfo)
+                           .WriteSentryWarn("ImdbIdMatch", imdbId, parsedContentInfo.GameTitle)
                            .Log();
 
-                    matchType = SeriesMatchType.Id;
+                    matchType = GameMatchType.Id;
                 }
             }
 
-            if (series == null && tmdbId > 0 && tvdbId <= 0)
+            if (game == null && tmdbId > 0 && tvdbId <= 0)
             {
-                series = FindSeriesByTmdbId(tmdbId, parsedEpisodeInfo?.SeriesTitle, ambiguousSeries);
+                game = FindGameByTmdbId(tmdbId, parsedContentInfo?.GameTitle, ambiguousGames);
 
-                if (series != null)
+                if (game != null)
                 {
                     _logger.ForDebugEvent()
-                           .Message("Found matching series by TMDb ID {0}, an alias may be needed for: {1}", tmdbId, parsedEpisodeInfo.SeriesTitle)
+                           .Message("Found matching game by TMDb ID {0}, an alias may be needed for: {1}", tmdbId, parsedContentInfo.GameTitle)
                            .Property("TmdbId", tmdbId)
-                           .Property("ParsedEpisodeInfo", parsedEpisodeInfo)
-                           .WriteSentryWarn("TmdbIdMatch", tmdbId.ToString(), parsedEpisodeInfo.SeriesTitle)
+                           .Property("ParsedContentInfo", parsedContentInfo)
+                           .WriteSentryWarn("TmdbIdMatch", tmdbId.ToString(), parsedContentInfo.GameTitle)
                            .Log();
 
-                    matchType = SeriesMatchType.Id;
+                    matchType = GameMatchType.Id;
                 }
             }
 
-            if (series == null && ambiguousSeries.Any())
+            if (game == null && ambiguousGames.Any())
             {
-                _logger.Debug("Unable to select a series for {0}, matches multiple series: {1}", parsedEpisodeInfo.SeriesTitle, string.Join(", ", ambiguousSeries));
-                return new FindSeriesResult(null, SeriesMatchType.Unknown) { AmbiguousSeries = ambiguousSeries };
+                _logger.Debug("Unable to select a game for {0}, matches multiple games: {1}", parsedContentInfo.GameTitle, string.Join(", ", ambiguousGames));
+                return new FindGameResult(null, GameMatchType.Unknown) { AmbiguousGames = ambiguousGames };
             }
 
-            if (series == null)
+            if (game == null)
             {
-                _logger.Debug("No matching series {0}", parsedEpisodeInfo.SeriesTitle);
+                _logger.Debug("No matching game {0}", parsedContentInfo.GameTitle);
                 return null;
             }
 
-            return new FindSeriesResult(series, matchType);
+            return new FindGameResult(game, matchType);
         }
 
-        private Game FindSeriesByTvRageId(int tvRageId, string seriesTitle, List<Game> ambiguousSeries = null)
+        private Game FindGameByTvRageId(int tvRageId, string gameTitle, List<Game> ambiguousGames = null)
         {
-            return SelectSeries(_seriesService.FindByTvRageId(tvRageId), seriesTitle, ambiguousSeries);
+            return SelectGame(_gameService.FindByTvRageId(tvRageId), gameTitle, ambiguousGames);
         }
 
-        private Game FindSeriesByImdbId(string imdbId, string seriesTitle, List<Game> ambiguousSeries = null)
+        private Game FindGameByImdbId(string imdbId, string gameTitle, List<Game> ambiguousGames = null)
         {
-            return SelectSeries(_seriesService.FindByImdbId(imdbId), seriesTitle, ambiguousSeries);
+            return SelectGame(_gameService.FindByImdbId(imdbId), gameTitle, ambiguousGames);
         }
 
-        private Game FindSeriesByTmdbId(int tmdbId, string seriesTitle, List<Game> ambiguousSeries = null)
+        private Game FindGameByTmdbId(int tmdbId, string gameTitle, List<Game> ambiguousGames = null)
         {
-            return SelectSeries(_seriesService.FindByTmdbId(tmdbId), seriesTitle, ambiguousSeries);
+            return SelectGame(_gameService.FindByTmdbId(tmdbId), gameTitle, ambiguousGames);
         }
 
-        private Game SelectSeries(List<Game> matches, string seriesTitle, List<Game> ambiguousSeries)
+        private Game SelectGame(List<Game> matches, string gameTitle, List<Game> ambiguousGames)
         {
             if (matches.Count <= 1)
             {
                 return matches.FirstOrDefault();
             }
 
-            var cleanTitle = seriesTitle?.CleanSeriesTitle();
+            var cleanTitle = gameTitle?.CleanGameTitle();
 
             if (cleanTitle.IsNotNullOrWhiteSpace())
             {
@@ -446,60 +446,60 @@ namespace NzbDrone.Core.Parser
                 }
             }
 
-            _logger.Debug("ID matches multiple series ({0}), unable to select one for '{1}'", string.Join(", ", matches), seriesTitle);
+            _logger.Debug("ID matches multiple games ({0}), unable to select one for '{1}'", string.Join(", ", matches), gameTitle);
 
-            AddAmbiguousSeries(matches, ambiguousSeries);
+            AddAmbiguousGames(matches, ambiguousGames);
 
             return null;
         }
 
-        private static Game SelectTitleMatch(List<Game> titleMatches, List<Game> ambiguousSeries)
+        private static Game SelectTitleMatch(List<Game> titleMatches, List<Game> ambiguousGames)
         {
             if (titleMatches.Count == 1)
             {
                 return titleMatches.First();
             }
 
-            AddAmbiguousSeries(titleMatches, ambiguousSeries);
+            AddAmbiguousGames(titleMatches, ambiguousGames);
 
             return null;
         }
 
-        private static void AddAmbiguousSeries(List<Game> matches, List<Game> ambiguousSeries)
+        private static void AddAmbiguousGames(List<Game> matches, List<Game> ambiguousGames)
         {
-            ambiguousSeries?.AddRange(matches.Where(s => ambiguousSeries.All(a => a.Id != s.Id)));
+            ambiguousGames?.AddRange(matches.Where(s => ambiguousGames.All(a => a.Id != s.Id)));
         }
 
-        private List<Content> GetStandardEpisodes(Game series, ParsedEpisodeInfo parsedEpisodeInfo, int seasonNumber, SearchCriteriaBase searchCriteria)
+        private List<Content> GetStandardContents(Game game, ParsedContentInfo parsedContentInfo, int platformId, SearchCriteriaBase searchCriteria)
         {
             var result = new List<Content>();
 
-            if (parsedEpisodeInfo.EpisodeNumbers == null)
+            if (parsedContentInfo.ContentNumbers == null)
             {
                 return new List<Content>();
             }
 
-            foreach (var episodeNumber in parsedEpisodeInfo.EpisodeNumbers)
+            foreach (var contentNumber in parsedContentInfo.ContentNumbers)
             {
-                Content episodeInfo = null;
+                Content contentInfo = null;
 
                 if (searchCriteria != null)
                 {
-                    episodeInfo = searchCriteria.Episodes.SingleOrDefault(e => e.PlatformId == seasonNumber && e.ContentNumber == episodeNumber);
+                    contentInfo = searchCriteria.Episodes.SingleOrDefault(e => e.PlatformId == platformId && e.ContentNumber == contentNumber);
                 }
 
-                if (episodeInfo == null)
+                if (contentInfo == null)
                 {
-                    episodeInfo = _episodeService.FindContent(series.Id, seasonNumber, episodeNumber);
+                    contentInfo = _contentService.FindContent(game.Id, platformId, contentNumber);
                 }
 
-                if (episodeInfo != null)
+                if (contentInfo != null)
                 {
-                    result.Add(episodeInfo);
+                    result.Add(contentInfo);
                 }
                 else
                 {
-                    _logger.Debug("Unable to find {0}", parsedEpisodeInfo);
+                    _logger.Debug("Unable to find {0}", parsedContentInfo);
                 }
             }
 

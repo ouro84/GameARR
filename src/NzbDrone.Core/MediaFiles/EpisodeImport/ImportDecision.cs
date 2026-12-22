@@ -7,14 +7,14 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
 {
     public class ImportDecision
     {
-        public LocalEpisode LocalEpisode { get; private set; }
+        public LocalContent LocalContent { get; private set; }
         public IEnumerable<ImportRejection> Rejections { get; private set; }
 
         public bool Approved => Rejections.Empty();
 
-        public ImportDecision(LocalEpisode localEpisode, params ImportRejection[] rejections)
+        public ImportDecision(LocalContent localContent, params ImportRejection[] rejections)
         {
-            LocalEpisode = localEpisode;
+            LocalContent = localContent;
             Rejections = rejections.ToList();
         }
     }

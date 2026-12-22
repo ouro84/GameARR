@@ -201,7 +201,7 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
             }
 
             var originalTitle = show.Translations.FirstOrDefault(t => t.Language == show.OriginalLanguage)?.Title;
-            var cleanOriginalTitle = originalTitle.IsNotNullOrWhiteSpace() ? originalTitle.CleanSeriesTitle() : null;
+            var cleanOriginalTitle = originalTitle.IsNotNullOrWhiteSpace() ? originalTitle.CleanGameTitle() : null;
 
             if (cleanOriginalTitle.IsNullOrWhiteSpace())
             {
@@ -212,7 +212,7 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
             series.MalIds = show.MalIds;
             series.AniListIds = show.AniListIds;
             series.Title = show.Title;
-            series.CleanTitle = show.Title.CleanSeriesTitle();
+            series.CleanTitle = show.Title.CleanGameTitle();
             series.OriginalTitle = originalTitle;
             series.CleanOriginalTitle = cleanOriginalTitle;
             series.SortTitle = GameTitleNormalizer.Normalize(show.Title, show.TvdbId);
@@ -389,7 +389,7 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
                     {
                         Language = language.Language,
                         Title = t.Title,
-                        CleanTitle = t.Title.CleanSeriesTitle(),
+                        CleanTitle = t.Title.CleanGameTitle(),
                         Overview = t.Overview
                     });
                 }

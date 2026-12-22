@@ -57,7 +57,7 @@ namespace NzbDrone.Core.Download.Clients.UTorrent
             }
         }
 
-        protected override string AddFromMagnetLink(RemoteEpisode remoteContent, string hash, string magnetLink)
+        protected override string AddFromMagnetLink(RemoteContent remoteContent, string hash, string magnetLink)
         {
             _proxy.AddTorrentFromUrl(magnetLink, Settings);
             _proxy.SetTorrentSeedingConfiguration(hash, remoteContent.SeedConfiguration, Settings);
@@ -67,7 +67,7 @@ namespace NzbDrone.Core.Download.Clients.UTorrent
                 _proxy.SetTorrentLabel(hash, Settings.Category, Settings);
             }
 
-            var isRecentContent = remoteContent.IsRecentEpisode();
+            var isRecentContent = remoteContent.IsRecentContent();
 
             if ((isRecentContent && Settings.RecentPriority == (int)UTorrentPriority.First) ||
                 (!isRecentContent && Settings.OlderPriority == (int)UTorrentPriority.First))
@@ -80,7 +80,7 @@ namespace NzbDrone.Core.Download.Clients.UTorrent
             return hash;
         }
 
-        protected override string AddFromTorrentFile(RemoteEpisode remoteContent, string hash, string filename, byte[] fileContent)
+        protected override string AddFromTorrentFile(RemoteContent remoteContent, string hash, string filename, byte[] fileContent)
         {
             _proxy.AddTorrentFromFile(filename, fileContent, Settings);
             _proxy.SetTorrentSeedingConfiguration(hash, remoteContent.SeedConfiguration, Settings);
@@ -90,7 +90,7 @@ namespace NzbDrone.Core.Download.Clients.UTorrent
                 _proxy.SetTorrentLabel(hash, Settings.Category, Settings);
             }
 
-            var isRecentContent = remoteContent.IsRecentEpisode();
+            var isRecentContent = remoteContent.IsRecentContent();
 
             if ((isRecentContent && Settings.RecentPriority == (int)UTorrentPriority.First) ||
                 (!isRecentContent && Settings.OlderPriority == (int)UTorrentPriority.First))

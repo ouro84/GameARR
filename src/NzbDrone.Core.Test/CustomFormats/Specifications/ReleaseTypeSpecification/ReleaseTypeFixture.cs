@@ -11,19 +11,19 @@ namespace NzbDrone.Core.Test.CustomFormats.Specifications.ReleaseTypeSpecificati
     {
         private static CustomFormatInput GivenRelease(string title)
         {
-            var parsedEpisodeInfo = Parser.Parser.ParseTitle(title);
+            var parsedContentInfo = Parser.Parser.ParseTitle(title);
 
             return new CustomFormatInput
             {
-                EpisodeInfo = parsedEpisodeInfo,
-                ReleaseType = parsedEpisodeInfo.ReleaseType
+                ContentInfo = parsedContentInfo,
+                ReleaseType = parsedContentInfo.ReleaseType
             };
         }
 
         [Test]
         public void should_match_multi_season_pack()
         {
-            Subject.Value = (int)ReleaseType.MultiSeasonPack;
+            Subject.Value = (int)ReleaseType.MultiPort;
 
             Subject.IsSatisfiedBy(GivenRelease("Series.Title.S01-S03.1080p.BluRay.x264-RlsGrp")).Should().BeTrue();
         }
@@ -31,7 +31,7 @@ namespace NzbDrone.Core.Test.CustomFormats.Specifications.ReleaseTypeSpecificati
         [Test]
         public void should_not_match_single_season_pack_as_multi_season_pack()
         {
-            Subject.Value = (int)ReleaseType.MultiSeasonPack;
+            Subject.Value = (int)ReleaseType.MultiPort;
 
             Subject.IsSatisfiedBy(GivenRelease("Series.Title.S01.1080p.BluRay.x264-RlsGrp")).Should().BeFalse();
         }
@@ -39,7 +39,7 @@ namespace NzbDrone.Core.Test.CustomFormats.Specifications.ReleaseTypeSpecificati
         [Test]
         public void should_not_match_multi_season_pack_as_season_pack()
         {
-            Subject.Value = (int)ReleaseType.SeasonPack;
+            Subject.Value = (int)ReleaseType.FullPort;
 
             Subject.IsSatisfiedBy(GivenRelease("Series.Title.S01-S03.1080p.BluRay.x264-RlsGrp")).Should().BeFalse();
         }
@@ -47,7 +47,7 @@ namespace NzbDrone.Core.Test.CustomFormats.Specifications.ReleaseTypeSpecificati
         [Test]
         public void should_match_single_season_pack_as_season_pack()
         {
-            Subject.Value = (int)ReleaseType.SeasonPack;
+            Subject.Value = (int)ReleaseType.FullPort;
 
             Subject.IsSatisfiedBy(GivenRelease("Series.Title.S01.1080p.BluRay.x264-RlsGrp")).Should().BeTrue();
         }
@@ -55,7 +55,7 @@ namespace NzbDrone.Core.Test.CustomFormats.Specifications.ReleaseTypeSpecificati
         [Test]
         public void should_be_valid_for_multi_season_pack()
         {
-            Subject.Value = (int)ReleaseType.MultiSeasonPack;
+            Subject.Value = (int)ReleaseType.MultiPort;
 
             Subject.Validate().IsValid.Should().BeTrue();
         }

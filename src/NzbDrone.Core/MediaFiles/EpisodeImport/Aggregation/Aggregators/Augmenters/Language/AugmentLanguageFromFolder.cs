@@ -10,16 +10,16 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Aggregation.Aggregators.Augment
         public int Order => 2;
         public string Name => "FolderName";
 
-        public AugmentLanguageResult AugmentLanguage(LocalEpisode localEpisode, DownloadClientItem downloadClientItem)
+        public AugmentLanguageResult AugmentLanguage(LocalContent localContent, DownloadClientItem downloadClientItem)
         {
-            var languages = localEpisode.FolderEpisodeInfo?.Languages;
+            var languages = localContent.FolderContentInfo?.Languages;
 
             if (languages == null)
             {
                 return null;
             }
 
-            foreach (var episode in localEpisode.Episodes)
+            foreach (var episode in localContent.Contents)
             {
                 var episodeTitleLanguage = LanguageParser.ParseLanguages(episode.Title);
 

@@ -49,10 +49,10 @@ namespace NzbDrone.Core.Download
 
         public virtual bool PreferTorrentFile => false;
 
-        protected abstract string AddFromMagnetLink(RemoteEpisode remoteContent, string hash, string magnetLink);
-        protected abstract string AddFromTorrentFile(RemoteEpisode remoteContent, string hash, string filename, byte[] fileContent);
+        protected abstract string AddFromMagnetLink(RemoteContent remoteContent, string hash, string magnetLink);
+        protected abstract string AddFromTorrentFile(RemoteContent remoteContent, string hash, string filename, byte[] fileContent);
 
-        public override async Task<string> Download(RemoteEpisode remoteContent, IIndexer indexer)
+        public override async Task<string> Download(RemoteContent remoteContent, IIndexer indexer)
         {
             var torrentInfo = remoteContent.Release as TorrentInfo;
 
@@ -136,7 +136,7 @@ namespace NzbDrone.Core.Download
             return null;
         }
 
-        private async Task<string> DownloadFromWebUrl(RemoteEpisode remoteContent, IIndexer indexer, string torrentUrl)
+        private async Task<string> DownloadFromWebUrl(RemoteContent remoteContent, IIndexer indexer, string torrentUrl)
         {
             byte[] torrentFile = null;
 
@@ -223,7 +223,7 @@ namespace NzbDrone.Core.Download
             return actualHash;
         }
 
-        private string DownloadFromMagnetUrl(RemoteEpisode remoteContent, IIndexer indexer, string magnetUrl)
+        private string DownloadFromMagnetUrl(RemoteContent remoteContent, IIndexer indexer, string magnetUrl)
         {
             string hash = null;
             string actualHash = null;
@@ -255,7 +255,7 @@ namespace NzbDrone.Core.Download
             return actualHash;
         }
 
-        private void EnsureTorrentDoesNotContainRejectedFiles(RemoteEpisode remoteContent, IIndexer indexer, byte[] torrentFile)
+        private void EnsureTorrentDoesNotContainRejectedFiles(RemoteContent remoteContent, IIndexer indexer, byte[] torrentFile)
         {
             var indexerSettings = indexer?.Definition?.Settings as ITorrentIndexerSettings;
 
@@ -288,7 +288,7 @@ namespace NzbDrone.Core.Download
             ValidateFileNames(remoteContent, fileNames, failDownloads);
         }
 
-        private void ValidateFileNames(RemoteEpisode remoteContent, List<string> fileNames, HashSet<FailDownloads> failDownloads)
+        private void ValidateFileNames(RemoteContent remoteContent, List<string> fileNames, HashSet<FailDownloads> failDownloads)
         {
             var userRejectedExtensions = failDownloads.Contains(FailDownloads.UserDefinedExtensions)
                 ? FileExtensions.ParseUserRejectedExtensions(_configService.UserRejectedExtensions)
@@ -353,7 +353,7 @@ namespace NzbDrone.Core.Download
             throw new ReleaseBlockedException(remoteContent.Release, rejection);
         }
 
-        private void EnsureReleaseIsNotBlocklisted(RemoteEpisode remoteContent, IIndexer indexer, string hash)
+        private void EnsureReleaseIsNotBlocklisted(RemoteContent remoteContent, IIndexer indexer, string hash)
         {
             var indexerSettings = indexer?.Definition?.Settings as ITorrentIndexerSettings;
             var torrentInfo = remoteContent.Release as TorrentInfo;
@@ -371,7 +371,7 @@ namespace NzbDrone.Core.Download
 
                 if (remoteContent.ReleaseSource != ReleaseSourceType.InteractiveSearch &&
                     indexerSettings?.RejectBlocklistedTorrentHashesWhileGrabbing == true &&
-                    _blocklistService.BlocklistedTorrentHash(remoteContent.Series.Id, hash))
+                    _blocklistService.BlocklistedTorrentHash(remoteContent.Game.Id, hash))
                 {
                     throw new ReleaseBlockedException(remoteContent.Release, "Release previously added to blocklist");
                 }

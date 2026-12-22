@@ -8,7 +8,7 @@ namespace NzbDrone.Core.Download.Aggregation
 {
     public interface IRemoteContentAggregationService
     {
-        RemoteEpisode Augment(RemoteEpisode remoteContent);
+        RemoteContent Augment(RemoteContent remoteContent);
     }
 
     public class RemoteContentAggregationService : IRemoteContentAggregationService
@@ -23,7 +23,7 @@ namespace NzbDrone.Core.Download.Aggregation
             _logger = logger;
         }
 
-        public RemoteEpisode Augment(RemoteEpisode remoteContent)
+        public RemoteContent Augment(RemoteContent remoteContent)
         {
             if (remoteContent == null)
             {

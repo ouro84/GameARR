@@ -28,7 +28,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators
                              };
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.GetEpisodes(It.IsAny<ParsedEpisodeInfo>(), _series, It.IsAny<bool>(), null))
+                  .Setup(s => s.GetContents(It.IsAny<ParsedContentInfo>(), _series, It.IsAny<bool>(), null))
                   .Returns(Builder<Content>.CreateListOfSize(1).BuildList());
 
             Mocker.SetConstant(augmenters.Select(c => c.Object));
@@ -37,98 +37,98 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators
         [Test]
         public void should_not_use_folder_for_full_season()
         {
-            var fileEpisodeInfo = Parser.Parser.ParseTitle("Series.Title.S01E01");
-            var folderEpisodeInfo = Parser.Parser.ParseTitle("Series.Title.S01");
-            var localEpisode = new LocalEpisode
+            var fileContentInfo = Parser.Parser.ParseTitle("Series.Title.S01E01");
+            var folderContentInfo = Parser.Parser.ParseTitle("Series.Title.S01");
+            var localContent = new LocalContent
                                {
-                                   FileEpisodeInfo = fileEpisodeInfo,
-                                   FolderEpisodeInfo = folderEpisodeInfo,
+                                   FileContentInfo = fileContentInfo,
+                                   FolderContentInfo = folderContentInfo,
                                    Path = @"C:\Test\Unsorted TV\Series.Title.S01\Series.Title.S01E01.mkv".AsOsAgnostic(),
-                                   Series = _series
+                                   Game = _series
                                };
 
-            Subject.Aggregate(localEpisode, null);
+            Subject.Aggregate(localContent, null);
 
             Mocker.GetMock<IParsingService>()
-                  .Verify(v => v.GetEpisodes(fileEpisodeInfo, _series, localEpisode.SceneSource, null), Times.Once());
+                  .Verify(v => v.GetContents(fileContentInfo, _series, localContent.SceneSource, null), Times.Once());
         }
 
         [Test]
         public void should_use_file_for_multi_season_folder_and_download_client_item()
         {
-            var fileEpisodeInfo = Parser.Parser.ParseTitle("Series.Title.S02E03");
-            var folderEpisodeInfo = Parser.Parser.ParseTitle("Series.Title.S01-S03");
-            var localEpisode = new LocalEpisode
+            var fileContentInfo = Parser.Parser.ParseTitle("Series.Title.S02E03");
+            var folderContentInfo = Parser.Parser.ParseTitle("Series.Title.S01-S03");
+            var localContent = new LocalContent
                                {
-                                   FileEpisodeInfo = fileEpisodeInfo,
-                                   FolderEpisodeInfo = folderEpisodeInfo,
-                                   DownloadClientEpisodeInfo = folderEpisodeInfo,
+                                   FileContentInfo = fileContentInfo,
+                                   FolderContentInfo = folderContentInfo,
+                                   DownloadClientContentInfo = folderContentInfo,
                                    Path = @"C:\Test\Unsorted TV\Series.Title.S01-S03\Series.Title.S02E03.mkv".AsOsAgnostic(),
-                                   Series = _series
+                                   Game = _series
                                };
 
-            Subject.Aggregate(localEpisode, null);
+            Subject.Aggregate(localContent, null);
 
             Mocker.GetMock<IParsingService>()
-                  .Verify(v => v.GetEpisodes(fileEpisodeInfo, _series, localEpisode.SceneSource, null), Times.Once());
+                  .Verify(v => v.GetContents(fileContentInfo, _series, localContent.SceneSource, null), Times.Once());
         }
 
         [Test]
         public void should_not_use_folder_when_it_contains_more_than_one_valid_video_file()
         {
-            var fileEpisodeInfo = Parser.Parser.ParseTitle("Series.Title.S01E01");
-            var folderEpisodeInfo = Parser.Parser.ParseTitle("Series.Title.S01");
-            var localEpisode = new LocalEpisode
+            var fileContentInfo = Parser.Parser.ParseTitle("Series.Title.S01E01");
+            var folderContentInfo = Parser.Parser.ParseTitle("Series.Title.S01");
+            var localContent = new LocalContent
             {
-                FileEpisodeInfo = fileEpisodeInfo,
-                FolderEpisodeInfo = folderEpisodeInfo,
+                FileContentInfo = fileContentInfo,
+                FolderContentInfo = folderContentInfo,
                 Path = @"C:\Test\Unsorted TV\Series.Title.S01\Series.Title.S01E01.mkv".AsOsAgnostic(),
-                Series = _series,
+                Game = _series,
                 OtherVideoFiles = true
             };
 
-            Subject.Aggregate(localEpisode, null);
+            Subject.Aggregate(localContent, null);
 
             Mocker.GetMock<IParsingService>()
-                  .Verify(v => v.GetEpisodes(fileEpisodeInfo, _series, localEpisode.SceneSource, null), Times.Once());
+                  .Verify(v => v.GetContents(fileContentInfo, _series, localContent.SceneSource, null), Times.Once());
         }
 
         [Test]
         public void should_not_use_folder_name_if_file_name_is_scene_name()
         {
-            var fileEpisodeInfo = Parser.Parser.ParseTitle("Series.Title.S01E01");
-            var folderEpisodeInfo = Parser.Parser.ParseTitle("Series.Title.S01E01");
-            var localEpisode = new LocalEpisode
+            var fileContentInfo = Parser.Parser.ParseTitle("Series.Title.S01E01");
+            var folderContentInfo = Parser.Parser.ParseTitle("Series.Title.S01E01");
+            var localContent = new LocalContent
             {
-                FileEpisodeInfo = fileEpisodeInfo,
-                FolderEpisodeInfo = folderEpisodeInfo,
+                FileContentInfo = fileContentInfo,
+                FolderContentInfo = folderContentInfo,
                 Path = @"C:\Test\Unsorted TV\Series.Title.S01E01\Series.Title.S01E01.720p.HDTV-Sonarr.mkv".AsOsAgnostic(),
-                Series = _series
+                Game = _series
             };
 
-            Subject.Aggregate(localEpisode, null);
+            Subject.Aggregate(localContent, null);
 
             Mocker.GetMock<IParsingService>()
-                  .Verify(v => v.GetEpisodes(fileEpisodeInfo, _series, localEpisode.SceneSource, null), Times.Once());
+                  .Verify(v => v.GetContents(fileContentInfo, _series, localContent.SceneSource, null), Times.Once());
         }
 
         [Test]
         public void should_use_folder_when_only_one_video_file()
         {
-            var fileEpisodeInfo = Parser.Parser.ParseTitle("Series.Title.S01E01");
-            var folderEpisodeInfo = Parser.Parser.ParseTitle("Series.Title.S01E01");
-            var localEpisode = new LocalEpisode
+            var fileContentInfo = Parser.Parser.ParseTitle("Series.Title.S01E01");
+            var folderContentInfo = Parser.Parser.ParseTitle("Series.Title.S01E01");
+            var localContent = new LocalContent
             {
-                FileEpisodeInfo = fileEpisodeInfo,
-                FolderEpisodeInfo = folderEpisodeInfo,
+                FileContentInfo = fileContentInfo,
+                FolderContentInfo = folderContentInfo,
                 Path = @"C:\Test\Unsorted TV\Series.Title.S01E01\Series.Title.S01E01.mkv".AsOsAgnostic(),
-                Series = _series
+                Game = _series
             };
 
-            Subject.Aggregate(localEpisode, null);
+            Subject.Aggregate(localContent, null);
 
             Mocker.GetMock<IParsingService>()
-                  .Verify(v => v.GetEpisodes(folderEpisodeInfo, _series, localEpisode.SceneSource, null), Times.Once());
+                  .Verify(v => v.GetContents(folderContentInfo, _series, localContent.SceneSource, null), Times.Once());
         }
     }
 }
