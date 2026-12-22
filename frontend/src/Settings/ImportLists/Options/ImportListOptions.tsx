@@ -134,7 +134,7 @@ function ImportListOptions({
 
               <FormInput
                 {...settings.listSyncTag}
-                type={inputTypes.SERIES_TAG}
+                type={inputTypes.GAME_TAG}
                 name="listSyncTag"
                 value={
                   settings.listSyncTag.value === 0

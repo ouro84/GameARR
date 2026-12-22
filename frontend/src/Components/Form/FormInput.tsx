@@ -78,7 +78,7 @@ const componentMap: Record<InputType, ElementType> = {
   qualityProfileSelect: QualityProfileSelectInput,
   rootFolderSelect: RootFolderSelectInput,
   select: EnhancedSelectInput,
-  seriesTag: SeriesTagInput,
+  gameTag: SeriesTagInput,
   tag: SeriesTagInput,
   tagSelect: TagSelectInput,
   text: TextInput,
@@ -132,7 +132,7 @@ type PickProps<V, C extends InputType> = C extends 'autoComplete'
   : C extends 'select'
   ? // eslint-disable-next-line @typescript-eslint/no-explicit-any
     EnhancedSelectInputProps<any, V>
-  : C extends 'seriesTag'
+  : C extends 'gameTag'
   ? SeriesTagInputProps<V>
   : C extends 'tag'
   ? SeriesTagInputProps<V>

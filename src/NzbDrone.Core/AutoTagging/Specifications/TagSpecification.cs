@@ -20,12 +20,12 @@ namespace NzbDrone.Core.AutoTagging.Specifications
         public override int Order => 1;
         public override string ImplementationName => "Tag";
 
-        [FieldDefinition(1, Label = "AutoTaggingSpecificationTag", Type = FieldType.SeriesTag)]
+        [FieldDefinition(1, Label = "AutoTaggingSpecificationTag", Type = FieldType.GameTag)]
         public int Value { get; set; }
 
-        protected override bool IsSatisfiedByWithoutNegate(Game series)
+        protected override bool IsSatisfiedByWithoutNegate(Game game)
         {
-            return series.Tags.Contains(Value);
+            return game.Tags.Contains(Value);
         }
 
         public override NzbDroneValidationResult Validate()
