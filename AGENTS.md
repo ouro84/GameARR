@@ -102,7 +102,11 @@ non vérifié s'écrit « À CONFIRMER ».
 - Rien ne réveille une session à la fin d'un run GitHub : après le
   passage en « prête », attends dans une boucle que
   `gh pr view <n> --json mergeStateStatus` rende `CLEAN`, puis merge
-  dans le même tour. Supprime la branche distante seulement une fois
+  dans le même tour. Juste après le passage en « prête », `CLEAN` peut
+  encore refléter le run sauté du brouillon : attends aussi que
+  `gh pr checks <n> --json name,state` donne `ci-ok` à `SUCCESS`, un
+  job sauté y vaut `SKIPPED` (mesuré le 2026-12-22 sur #72). Supprime
+  la branche distante seulement une fois
   la PR à l'état `MERGED` : supprimer la branche d'une PR ouverte la
   ferme (mesuré le 2026-12-20 sur #67).
 - Deux lots au plus en parallèle : l'un en direct, l'autre par un
@@ -188,6 +192,13 @@ produisent un autre encodage.
   `yarn.lock` sont identiques, mets
   `<dépôt principal>/node_modules/.bin` dans le `PATH` au lieu de
   réinstaller ; `corepack yarn lint` passe (mesuré le 2026-12-22).
+  Pour `scripts/check.sh frontend`, qui installe, copie d'abord ce
+  dossier avec `robocopy <source> <cible> /E /MT:8` : 28 s, contre
+  7 min 30 pour l'installation (mesuré le 2026-12-22).
+- `CleanseLogMessageFixture` peut échouer sur « cleansing the log
+  message timed out » quand le poste est chargé : chaque expression a
+  un délai de 1 s. Relance `Sonarr.Common.Test.dll` en entier, au
+  calme (mesuré le 2026-12-22).
 - `jq` n'est pas installé : filtre le JSON de `gh` avec son option
   `--jq`.
 - Builde toujours `src/Sonarr.sln`. Un `.csproj` seul produit environ
