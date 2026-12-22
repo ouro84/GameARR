@@ -79,7 +79,6 @@ public class SystemController : Controller
             Mode = _runtimeInfo.Mode,
             Branch = _configFileProvider.Branch,
             Authentication = _configFileProvider.AuthenticationMethod,
-            DatabaseType = _database.DatabaseType,
             DatabaseVersion = _database.Version,
             MigrationVersion = _database.Migration,
             UrlBase = _configFileProvider.UrlBase,

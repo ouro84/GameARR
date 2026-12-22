@@ -20,7 +20,6 @@ function About() {
     isContainerized,
     runtimeVersion,
     databaseVersion,
-    databaseType,
     migrationVersion,
     appData,
     startupPath,
@@ -68,7 +67,7 @@ function About() {
 
         <DescriptionListItem
           title={translate('Database')}
-          data={`${titleCase(databaseType)} ${databaseVersion}`}
+          data={`SQLite ${databaseVersion}`}
         />
 
         <DescriptionListItem
