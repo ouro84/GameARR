@@ -71,19 +71,16 @@ namespace NzbDrone.Core.SeriesStats
             var parameters = new DynamicParameters();
             parameters.Add("currentDate", currentDate, null);
 
-            var trueIndicator = _database.DatabaseType == DatabaseType.PostgreSQL ? "true" : "1";
-            var falseIndicator = _database.DatabaseType == DatabaseType.PostgreSQL ? "false" : "0";
-
-            return new SqlBuilder(_database.DatabaseType)
-            .Select($@"""Contents"".""GameId"" AS SeriesId,
+            return new SqlBuilder()
+            .Select(@"""Contents"".""GameId"" AS SeriesId,
                              ""Contents"".""PlatformId"" AS SeasonNumber,
                              COUNT(*) AS TotalEpisodeCount,
                              SUM(CASE WHEN ""ReleaseDate"" <= @currentDate OR ""EpisodeFileId"" > 0 THEN 1 ELSE 0 END) AS AvailableEpisodeCount,
-                             SUM(CASE WHEN (""Monitored"" = {trueIndicator} AND ""ReleaseDate"" <= @currentDate) OR ""EpisodeFileId"" > 0 THEN 1 ELSE 0 END) AS EpisodeCount,
+                             SUM(CASE WHEN (""Monitored"" = 1 AND ""ReleaseDate"" <= @currentDate) OR ""EpisodeFileId"" > 0 THEN 1 ELSE 0 END) AS EpisodeCount,
                              SUM(CASE WHEN ""EpisodeFileId"" > 0 THEN 1 ELSE 0 END) AS EpisodeFileCount,
-                             SUM(CASE WHEN ""Monitored"" = {trueIndicator} THEN 1 ELSE 0 END) AS MonitoredEpisodeCount,
-                             MIN(CASE WHEN ""ReleaseDate"" < @currentDate OR ""Monitored"" = {falseIndicator} THEN NULL ELSE ""ReleaseDate"" END) AS NextAiringString,
-                             MAX(CASE WHEN ""ReleaseDate"" >= @currentDate OR ""Monitored"" = {falseIndicator} THEN NULL ELSE ""ReleaseDate"" END) AS PreviousAiringString,
+                             SUM(CASE WHEN ""Monitored"" = 1 THEN 1 ELSE 0 END) AS MonitoredEpisodeCount,
+                             MIN(CASE WHEN ""ReleaseDate"" < @currentDate OR ""Monitored"" = 0 THEN NULL ELSE ""ReleaseDate"" END) AS NextAiringString,
+                             MAX(CASE WHEN ""ReleaseDate"" >= @currentDate OR ""Monitored"" = 0 THEN NULL ELSE ""ReleaseDate"" END) AS PreviousAiringString,
                              MAX(""ReleaseDate"") AS LastAiredString",
                 parameters)
             .GroupBy<Content>(x => x.GameId)
@@ -92,26 +89,13 @@ namespace NzbDrone.Core.SeriesStats
 
         private SqlBuilder EpisodeFilesBuilder()
         {
-            if (_database.DatabaseType == DatabaseType.SQLite)
-            {
-                return new SqlBuilder(_database.DatabaseType)
+            return new SqlBuilder()
                 .Select(@"""SeriesId"",
                             ""SeasonNumber"",
                             SUM(COALESCE(""Size"", 0)) AS SizeOnDisk,
                             GROUP_CONCAT(""ReleaseGroup"", '|') AS ReleaseGroupsString,
                             GROUP_CONCAT(""ReleaseType"", '|') AS ReleaseTypesString,
                             GROUP_CONCAT(JSON_EXTRACT(""Quality"", '$.quality'), '|') AS EpisodeFileQualitiesString")
-                .GroupBy<EpisodeFile>(x => x.SeriesId)
-                .GroupBy<EpisodeFile>(x => x.SeasonNumber);
-            }
-
-            return new SqlBuilder(_database.DatabaseType)
-                .Select(@"""SeriesId"",
-                            ""SeasonNumber"",
-                            SUM(COALESCE(""Size"", 0)) AS SizeOnDisk,
-                            string_agg(DISTINCT ""ReleaseGroup"", '|') AS ReleaseGroupsString,
-                            string_agg(DISTINCT ""ReleaseType""::text, '|') AS ReleaseTypesString,
-                            string_agg(DISTINCT ""Quality""::json->>'quality', '|') AS EpisodeFileQualitiesString")
                 .GroupBy<EpisodeFile>(x => x.SeriesId)
                 .GroupBy<EpisodeFile>(x => x.SeasonNumber);
         }

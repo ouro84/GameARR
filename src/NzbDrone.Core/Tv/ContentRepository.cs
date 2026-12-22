@@ -236,12 +236,6 @@ namespace NzbDrone.Core.Tv
 
         private string BuildAirDateUtcCutoffWhereClause(DateTime currentTime)
         {
-            if (_database.DatabaseType == DatabaseType.PostgreSQL)
-            {
-                return string.Format("\"Contents\".\"ReleaseDate\" + make_interval(mins => \"Games\".\"Runtime\") <= '{0}'",
-                                     currentTime.ToString("yyyy-MM-dd HH:mm:ss"));
-            }
-
             return string.Format("datetime(strftime('%s', \"Contents\".\"ReleaseDate\") + \"Games\".\"Runtime\" * 60,  'unixepoch') <= '{0}'",
                                  currentTime.ToString("yyyy-MM-dd HH:mm:ss"));
         }
@@ -272,14 +266,10 @@ namespace NzbDrone.Core.Tv
 
             if (joinQualityRanks)
             {
-                var qualityIdExpr = _database.DatabaseType == DatabaseType.PostgreSQL
-                    ? "(\"EpisodeFiles\".\"Quality\"::jsonb ->> 'quality')::int"
-                    : "json_extract(\"EpisodeFiles\".\"Quality\", '$.quality')";
-
                 builder.LeftJoin(
                     $"\"QualityProfileQualityRanks\" AS \"r\" " +
                     $"ON \"r\".\"ProfileId\" = \"Games\".\"QualityProfileId\" " +
-                    $"AND \"r\".\"QualityId\" = {qualityIdExpr}");
+                    $"AND \"r\".\"QualityId\" = json_extract(\"EpisodeFiles\".\"Quality\", '$.quality')");
             }
 
             return builder;
@@ -303,13 +293,6 @@ namespace NzbDrone.Core.Tv
         private string BuildGameTagsWhereClause(HashSet<int> tagIds)
         {
             var ids = string.Join(",", tagIds);
-
-            if (_database.DatabaseType == DatabaseType.PostgreSQL)
-            {
-                return string.Format(
-                    "EXISTS (SELECT 1 FROM jsonb_array_elements_text(\"Games\".\"Tags\"::jsonb) AS elem WHERE elem::int IN ({0}))",
-                    ids);
-            }
 
             return string.Format(
                 "EXISTS (SELECT 1 FROM json_each(\"Games\".\"Tags\") WHERE json_each.value IN ({0}))",

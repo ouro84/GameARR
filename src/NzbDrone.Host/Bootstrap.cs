@@ -27,8 +27,6 @@ using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Datastore.Extensions;
 using LogLevel = Microsoft.Extensions.Logging.LogLevel;
 
-using PostgresOptions = NzbDrone.Core.Datastore.PostgresOptions;
-
 namespace NzbDrone.Host
 {
     public static class Bootstrap
@@ -105,7 +103,6 @@ namespace NzbDrone.Host
                 })
                 .ConfigureServices(services =>
                 {
-                    services.Configure<PostgresOptions>(config.GetSection("Sonarr:Postgres"));
                     services.Configure<AppOptions>(config.GetSection("Sonarr:App"));
                     services.Configure<AuthOptions>(config.GetSection("Sonarr:Auth"));
                     services.Configure<ServerOptions>(config.GetSection("Sonarr:Server"));
@@ -182,7 +179,6 @@ namespace NzbDrone.Host
                 })
                 .ConfigureServices(services =>
                 {
-                    services.Configure<PostgresOptions>(config.GetSection("Sonarr:Postgres"));
                     services.Configure<AppOptions>(config.GetSection("Sonarr:App"));
                     services.Configure<AuthOptions>(config.GetSection("Sonarr:Auth"));
                     services.Configure<ServerOptions>(config.GetSection("Sonarr:Server"));

@@ -1,5 +1,4 @@
 using System.Data;
-using System.Text.RegularExpressions;
 using FluentMigrator;
 using NLog;
 using NzbDrone.Common.Instrumentation;
@@ -18,8 +17,7 @@ namespace NzbDrone.Core.Datastore.Migration
 
         public override void Up()
         {
-            IfDatabase(ProcessorIdConstants.SQLite).Execute.WithConnection(LogSqliteVersion);
-            IfDatabase(ProcessorIdConstants.PostgreSQL).Execute.WithConnection(LogPostgresVersion);
+            Execute.WithConnection(LogSqliteVersion);
         }
 
         private void LogSqliteVersion(IDbConnection conn, IDbTransaction tran)
@@ -36,26 +34,6 @@ namespace NzbDrone.Core.Datastore.Migration
                         var version = reader.GetString(0);
 
                         _logger.Info("SQLite {0}", version);
-                    }
-                }
-            }
-        }
-
-        private void LogPostgresVersion(IDbConnection conn, IDbTransaction tran)
-        {
-            using (var versionCmd = conn.CreateCommand())
-            {
-                versionCmd.Transaction = tran;
-                versionCmd.CommandText = "SHOW server_version";
-
-                using (var reader = versionCmd.ExecuteReader())
-                {
-                    while (reader.Read())
-                    {
-                        var version = reader.GetString(0);
-                        var cleanVersion = Regex.Replace(version, @"\(.*?\)", "");
-
-                        _logger.Info("Postgres {0}", cleanVersion);
                     }
                 }
             }

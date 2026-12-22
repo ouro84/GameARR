@@ -63,14 +63,10 @@ namespace NzbDrone.Core.Blocklisting
 
             if (joinQualityRanks)
             {
-                var qualityIdExpr = _database.DatabaseType == DatabaseType.PostgreSQL
-                    ? "(\"Blocklist\".\"Quality\"::jsonb ->> 'quality')::int"
-                    : "json_extract(\"Blocklist\".\"Quality\", '$.quality')";
-
                 builder.LeftJoin(
                     $"\"QualityProfileQualityRanks\" AS \"r\" " +
                     $"ON \"r\".\"ProfileId\" = \"Games\".\"QualityProfileId\" " +
-                    $"AND \"r\".\"QualityId\" = {qualityIdExpr}");
+                    $"AND \"r\".\"QualityId\" = json_extract(\"Blocklist\".\"Quality\", '$.quality')");
             }
 
             return builder;

@@ -1,6 +1,5 @@
 using System;
 using System.Data.Common;
-using System.Data.SQLite;
 using Dapper;
 using NLog;
 using NzbDrone.Common.Instrumentation;
@@ -12,7 +11,6 @@ namespace NzbDrone.Core.Datastore
         DbConnection OpenConnection();
         Version Version { get; }
         int Migration { get; }
-        DatabaseType DatabaseType { get; }
         void Vacuum();
     }
 
@@ -34,24 +32,13 @@ namespace NzbDrone.Core.Datastore
             return _datamapperFactory();
         }
 
-        public DatabaseType DatabaseType
-        {
-            get
-            {
-                using var db = _datamapperFactory();
-
-                return db is SQLiteConnection ? DatabaseType.SQLite : DatabaseType.PostgreSQL;
-            }
-        }
-
         public Version Version
         {
             get
             {
                 using var db = _datamapperFactory();
-                var dbConnection = db;
 
-                return DatabaseVersionParser.ParseServerVersion(dbConnection.ServerVersion);
+                return new Version(db.ServerVersion);
             }
         }
 
@@ -83,11 +70,5 @@ namespace NzbDrone.Core.Datastore
                 _logger.Error(e, "An Error occurred while vacuuming database.");
             }
         }
-    }
-
-    public enum DatabaseType
-    {
-        SQLite,
-        PostgreSQL
     }
 }
