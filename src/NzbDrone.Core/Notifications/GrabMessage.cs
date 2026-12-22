@@ -7,8 +7,8 @@ namespace NzbDrone.Core.Notifications
     public class GrabMessage
     {
         public string Message { get; set; }
-        public Game Series { get; set; }
-        public RemoteEpisode Episode { get; set; }
+        public Game Game { get; set; }
+        public RemoteEpisode RemoteContent { get; set; }
         public QualityModel Quality { get; set; }
         public string DownloadClientType { get; set; }
         public string DownloadClientName { get; set; }

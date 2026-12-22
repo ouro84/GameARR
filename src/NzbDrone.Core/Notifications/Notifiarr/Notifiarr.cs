@@ -40,24 +40,24 @@ namespace NzbDrone.Core.Notifications.Notifiarr
             _proxy.SendNotification(BuildOnImportCompletePayload(message), Settings);
         }
 
-        public override void OnRename(Game series, List<RenamedEpisodeFile> renamedFiles)
+        public override void OnRename(Game game, List<RenamedEpisodeFile> renamedFiles)
         {
-            _proxy.SendNotification(BuildOnRenamePayload(series, renamedFiles), Settings);
+            _proxy.SendNotification(BuildOnRenamePayload(game, renamedFiles), Settings);
         }
 
-        public override void OnEpisodeFileDelete(EpisodeDeleteMessage deleteMessage)
+        public override void OnContentFileDelete(ContentFileDeleteMessage deleteMessage)
         {
-            _proxy.SendNotification(BuildOnEpisodeFileDelete(deleteMessage), Settings);
+            _proxy.SendNotification(BuildOnContentFileDelete(deleteMessage), Settings);
         }
 
-        public override void OnSeriesAdd(SeriesAddMessage message)
+        public override void OnGameAdd(GameAddMessage message)
         {
-            _proxy.SendNotification(BuildOnSeriesAdd(message), Settings);
+            _proxy.SendNotification(BuildOnGameAdd(message), Settings);
         }
 
-        public override void OnSeriesDelete(SeriesDeleteMessage deleteMessage)
+        public override void OnGameDelete(GameDeleteMessage deleteMessage)
         {
-            _proxy.SendNotification(BuildOnSeriesDelete(deleteMessage), Settings);
+            _proxy.SendNotification(BuildOnGameDelete(deleteMessage), Settings);
         }
 
         public override void OnHealthIssue(HealthCheck.HealthCheck healthCheck)

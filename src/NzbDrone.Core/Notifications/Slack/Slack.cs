@@ -33,7 +33,7 @@ namespace NzbDrone.Core.Notifications.Slack
                 new()
                 {
                     Fallback = message.Message,
-                    Title = message.Series.Title,
+                    Title = message.Game.Title,
                     Text = message.Message,
                     Color = "warning"
                 }
@@ -50,7 +50,7 @@ namespace NzbDrone.Core.Notifications.Slack
                 new()
                 {
                     Fallback = message.Message,
-                    Title = message.Series.Title,
+                    Title = message.Game.Title,
                     Text = message.Message,
                     Color = "good"
                 }
@@ -67,23 +67,23 @@ namespace NzbDrone.Core.Notifications.Slack
                 new()
                 {
                     Fallback = message.Message,
-                    Title = message.Series.Title,
+                    Title = message.Game.Title,
                     Text = message.Message,
                     Color = "good"
                 }
             };
-            var payload = CreatePayload($"Imported all expected episodes: {message.Message}", attachments);
+            var payload = CreatePayload($"Imported all expected contents: {message.Message}", attachments);
 
             _proxy.SendPayload(payload, Settings);
         }
 
-        public override void OnRename(Game series, List<RenamedEpisodeFile> renamedFiles)
+        public override void OnRename(Game game, List<RenamedEpisodeFile> renamedFiles)
         {
             var attachments = new List<Attachment>
             {
                 new()
                 {
-                    Title = series.Title,
+                    Title = game.Title,
                 }
             };
 
@@ -92,48 +92,48 @@ namespace NzbDrone.Core.Notifications.Slack
             _proxy.SendPayload(payload, Settings);
         }
 
-        public override void OnEpisodeFileDelete(EpisodeDeleteMessage deleteMessage)
+        public override void OnContentFileDelete(ContentFileDeleteMessage deleteMessage)
         {
             var attachments = new List<Attachment>
             {
                 new()
                 {
-                    Title = GetTitle(deleteMessage.Series, deleteMessage.EpisodeFile.Episodes),
+                    Title = GetTitle(deleteMessage.Game, deleteMessage.ContentFile.Episodes),
                 }
             };
 
-            var payload = CreatePayload("Episode Deleted", attachments);
+            var payload = CreatePayload("Content Deleted", attachments);
 
             _proxy.SendPayload(payload, Settings);
         }
 
-        public override void OnSeriesAdd(SeriesAddMessage message)
+        public override void OnGameAdd(GameAddMessage message)
         {
             var attachments = new List<Attachment>
             {
                 new()
                 {
-                    Title = message.Series.Title,
+                    Title = message.Game.Title,
                 }
             };
 
-            var payload = CreatePayload("Series Added", attachments);
+            var payload = CreatePayload("Game Added", attachments);
 
             _proxy.SendPayload(payload, Settings);
         }
 
-        public override void OnSeriesDelete(SeriesDeleteMessage deleteMessage)
+        public override void OnGameDelete(GameDeleteMessage deleteMessage)
         {
             var attachments = new List<Attachment>
             {
                 new()
                 {
-                    Title = deleteMessage.Series.Title,
+                    Title = deleteMessage.Game.Title,
                     Text = deleteMessage.DeletedFilesMessage
                 }
             };
 
-            var payload = CreatePayload("Series Deleted", attachments);
+            var payload = CreatePayload("Game Deleted", attachments);
 
             _proxy.SendPayload(payload, Settings);
         }
@@ -265,30 +265,30 @@ namespace NzbDrone.Core.Notifications.Slack
             return payload;
         }
 
-        private string GetTitle(Game series, List<Content> episodes)
+        private string GetTitle(Game game, List<Content> contents)
         {
-            if (series == null)
+            if (game == null)
             {
                 return null;
             }
 
-            if (episodes.Empty())
+            if (contents.Empty())
             {
-                return series.Title;
+                return game.Title;
             }
 
-            var seasonNumbers = episodes.Select(e => e.PlatformId).Distinct().Order().ToList();
+            var platformIds = contents.Select(e => e.PlatformId).Distinct().Order().ToList();
 
-            if (seasonNumbers.Count > 1)
+            if (platformIds.Count > 1)
             {
-                return $"{series.Title} - {SeasonNumbersFormatter.Format(seasonNumbers)}";
+                return $"{game.Title} - {SeasonNumbersFormatter.Format(platformIds)}";
             }
 
-            var episodeNumbers = string.Concat(episodes.Select(e => $"x{e.ContentNumber:00}"));
+            var contentNumbers = string.Concat(contents.Select(e => $"x{e.ContentNumber:00}"));
 
-            var episodeTitles = string.Join(" + ", episodes.Select(e => e.Title));
+            var contentTitles = string.Join(" + ", contents.Select(e => e.Title));
 
-            return $"{series.Title} - {episodes.First().PlatformId}{episodeNumbers} - {episodeTitles}";
+            return $"{game.Title} - {contents.First().PlatformId}{contentNumbers} - {contentTitles}";
         }
     }
 }

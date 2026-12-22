@@ -11,11 +11,11 @@ namespace NzbDrone.Core.Notifications
 
         void OnGrab(GrabMessage grabMessage);
         void OnDownload(DownloadMessage message);
-        void OnRename(Game series, List<RenamedEpisodeFile> renamedFiles);
+        void OnRename(Game game, List<RenamedEpisodeFile> renamedFiles);
         void OnImportComplete(ImportCompleteMessage message);
-        void OnEpisodeFileDelete(EpisodeDeleteMessage deleteMessage);
-        void OnSeriesAdd(SeriesAddMessage message);
-        void OnSeriesDelete(SeriesDeleteMessage deleteMessage);
+        void OnContentFileDelete(ContentFileDeleteMessage deleteMessage);
+        void OnGameAdd(GameAddMessage message);
+        void OnGameDelete(GameDeleteMessage deleteMessage);
         void OnHealthIssue(HealthCheck.HealthCheck healthCheck);
         void OnHealthRestored(HealthCheck.HealthCheck previousCheck);
         void OnApplicationUpdate(ApplicationUpdateMessage updateMessage);
@@ -25,10 +25,10 @@ namespace NzbDrone.Core.Notifications
         bool SupportsOnUpgrade { get; }
         bool SupportsOnImportComplete { get; }
         bool SupportsOnRename { get; }
-        bool SupportsOnSeriesAdd { get; }
-        bool SupportsOnSeriesDelete { get; }
-        bool SupportsOnEpisodeFileDelete { get; }
-        bool SupportsOnEpisodeFileDeleteForUpgrade { get; }
+        bool SupportsOnGameAdd { get; }
+        bool SupportsOnGameDelete { get; }
+        bool SupportsOnContentFileDelete { get; }
+        bool SupportsOnContentFileDeleteForUpgrade { get; }
         bool SupportsOnHealthIssue { get; }
         bool SupportsOnHealthRestored { get; }
         bool SupportsOnApplicationUpdate { get; }

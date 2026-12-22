@@ -33,19 +33,19 @@ namespace NzbDrone.Core.Notifications.Twitter
             _twitterService.SendNotification($"Imported: {message.Message}", Settings);
         }
 
-        public override void OnEpisodeFileDelete(EpisodeDeleteMessage deleteMessage)
+        public override void OnContentFileDelete(ContentFileDeleteMessage deleteMessage)
         {
-            _twitterService.SendNotification($"Episode Deleted: {deleteMessage.Message}", Settings);
+            _twitterService.SendNotification($"Content Deleted: {deleteMessage.Message}", Settings);
         }
 
-        public override void OnSeriesAdd(SeriesAddMessage message)
+        public override void OnGameAdd(GameAddMessage message)
         {
-            _twitterService.SendNotification($"Series Added: {message.Message}", Settings);
+            _twitterService.SendNotification($"Game Added: {message.Message}", Settings);
         }
 
-        public override void OnSeriesDelete(SeriesDeleteMessage deleteMessage)
+        public override void OnGameDelete(GameDeleteMessage deleteMessage)
         {
-            _twitterService.SendNotification($"Series Deleted: {deleteMessage.Message}", Settings);
+            _twitterService.SendNotification($"Game Deleted: {deleteMessage.Message}", Settings);
         }
 
         public override void OnHealthIssue(HealthCheck.HealthCheck healthCheck)

@@ -2,10 +2,10 @@ using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.Notifications
 {
-    public class SeriesAddMessage
+    public class GameAddMessage
     {
         public string Message { get; set; }
-        public Game Series { get; set; }
+        public Game Game { get; set; }
 
         public override string ToString()
         {

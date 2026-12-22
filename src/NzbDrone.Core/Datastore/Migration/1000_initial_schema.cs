@@ -282,12 +282,12 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("OnRename").AsBoolean().NotNullable()
                 .WithColumn("OnHealthIssue").AsBoolean().NotNullable().WithDefaultValue(false)
                 .WithColumn("IncludeHealthWarnings").AsBoolean().NotNullable().WithDefaultValue(false)
-                .WithColumn("OnSeriesDelete").AsBoolean().NotNullable().WithDefaultValue(false)
-                .WithColumn("OnEpisodeFileDelete").AsBoolean().NotNullable().WithDefaultValue(false)
-                .WithColumn("OnEpisodeFileDeleteForUpgrade").AsBoolean().NotNullable().WithDefaultValue(true)
+                .WithColumn("OnGameDelete").AsBoolean().NotNullable().WithDefaultValue(false)
+                .WithColumn("OnContentFileDelete").AsBoolean().NotNullable().WithDefaultValue(false)
+                .WithColumn("OnContentFileDeleteForUpgrade").AsBoolean().NotNullable().WithDefaultValue(true)
                 .WithColumn("OnApplicationUpdate").AsBoolean().NotNullable().WithDefaultValue(false)
                 .WithColumn("OnManualInteractionRequired").AsBoolean().NotNullable().WithDefaultValue(false)
-                .WithColumn("OnSeriesAdd").AsBoolean().NotNullable().WithDefaultValue(false)
+                .WithColumn("OnGameAdd").AsBoolean().NotNullable().WithDefaultValue(false)
                 .WithColumn("OnHealthRestored").AsBoolean().NotNullable().WithDefaultValue(false)
                 .WithColumn("OnImportComplete").AsBoolean().NotNullable().WithDefaultValue(false);
 

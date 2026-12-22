@@ -29,13 +29,13 @@ namespace NzbDrone.Core.Notifications.Synology
             {
                 foreach (var oldFile in message.OldFiles)
                 {
-                    var fullPath = Path.Combine(message.Series.Path, oldFile.EpisodeFile.RelativePath);
+                    var fullPath = Path.Combine(message.Game.Path, oldFile.EpisodeFile.RelativePath);
 
                     _indexerProxy.DeleteFile(fullPath);
                 }
 
                 {
-                    var fullPath = Path.Combine(message.Series.Path, message.EpisodeFile.RelativePath);
+                    var fullPath = Path.Combine(message.Game.Path, message.ContentFile.RelativePath);
 
                     _indexerProxy.AddFile(fullPath);
                 }
@@ -46,42 +46,42 @@ namespace NzbDrone.Core.Notifications.Synology
         {
             if (Settings.UpdateLibrary)
             {
-                _indexerProxy.UpdateFolder(message.Series.Path);
+                _indexerProxy.UpdateFolder(message.Game.Path);
             }
         }
 
-        public override void OnRename(Game series, List<RenamedEpisodeFile> renamedFiles)
+        public override void OnRename(Game game, List<RenamedEpisodeFile> renamedFiles)
         {
             if (Settings.UpdateLibrary)
             {
-                _indexerProxy.UpdateFolder(series.Path);
+                _indexerProxy.UpdateFolder(game.Path);
             }
         }
 
-        public override void OnEpisodeFileDelete(EpisodeDeleteMessage deleteMessage)
+        public override void OnContentFileDelete(ContentFileDeleteMessage deleteMessage)
         {
             if (Settings.UpdateLibrary)
             {
-                var fullPath = Path.Combine(deleteMessage.Series.Path, deleteMessage.EpisodeFile.RelativePath);
+                var fullPath = Path.Combine(deleteMessage.Game.Path, deleteMessage.ContentFile.RelativePath);
                 _indexerProxy.DeleteFile(fullPath);
             }
         }
 
-        public override void OnSeriesAdd(SeriesAddMessage message)
+        public override void OnGameAdd(GameAddMessage message)
         {
             if (Settings.UpdateLibrary)
             {
-                _indexerProxy.UpdateFolder(message.Series.Path);
+                _indexerProxy.UpdateFolder(message.Game.Path);
             }
         }
 
-        public override void OnSeriesDelete(SeriesDeleteMessage deleteMessage)
+        public override void OnGameDelete(GameDeleteMessage deleteMessage)
         {
             if (deleteMessage.DeletedFiles)
             {
                 if (Settings.UpdateLibrary)
                 {
-                    _indexerProxy.DeleteFolder(deleteMessage.Series.Path);
+                    _indexerProxy.DeleteFolder(deleteMessage.Game.Path);
                 }
             }
         }
