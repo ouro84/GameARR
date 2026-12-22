@@ -181,7 +181,7 @@ function isSameEpisodeFile(
   file: InteractiveImport,
   originalFile?: InteractiveImport
 ) {
-  const { game, seasonNumber, episodes } = file;
+  const { game, platformId, episodes } = file;
 
   if (!originalFile) {
     return false;
@@ -191,7 +191,7 @@ function isSameEpisodeFile(
     return false;
   }
 
-  if (seasonNumber !== originalFile.seasonNumber) {
+  if (platformId !== originalFile.platformId) {
     return false;
   }
 
@@ -252,7 +252,7 @@ function InteractiveImportModalContentInner(
     {
       downloadIds,
       gameId: seriesId,
-      seasonNumber,
+      platformId: seasonNumber,
       folder,
       filterExistingFiles,
     },
@@ -337,9 +337,9 @@ function InteractiveImportModalContentInner(
 
         acc.seasonSelectDisabled ||= !item.game;
         acc.episodeSelectDisabled ||=
-          item.seasonNumber === undefined ||
-          (lastSelectedSeason >= 0 && item.seasonNumber !== lastSelectedSeason);
-        acc.lastSelectedSeason = item.seasonNumber ?? -1;
+          item.platformId === undefined ||
+          (lastSelectedSeason >= 0 && item.platformId !== lastSelectedSeason);
+        acc.lastSelectedSeason = item.platformId ?? -1;
 
         return acc;
       },
@@ -512,7 +512,7 @@ function InteractiveImportModalContentInner(
         const {
           downloadId,
           game,
-          seasonNumber,
+          platformId,
           episodes,
           releaseGroup,
           quality,
@@ -529,7 +529,7 @@ function InteractiveImportModalContentInner(
           return;
         }
 
-        if (isNaN(seasonNumber)) {
+        if (isNaN(platformId)) {
           setInteractiveImportErrorMessage(
             translate('InteractiveImportNoSeason')
           );
@@ -710,7 +710,7 @@ function InteractiveImportModalContentInner(
     (series: Series) => {
       const updates = {
         game: series,
-        seasonNumber: undefined,
+        platformId: undefined,
         episodes: [],
       };
 
@@ -730,7 +730,7 @@ function InteractiveImportModalContentInner(
   const handleSeasonSelect = useCallback(
     (seasonNumber: number) => {
       const updates = {
-        seasonNumber,
+        platformId: seasonNumber,
         episodes: [],
       };
 
@@ -1017,9 +1017,9 @@ function InteractiveImportModalContentInner(
         selectedIds={orderedSelectedIds}
         seriesId={selectedItem?.game?.id}
         seasonNumbers={
-          selectedItem?.seasonNumber == null
+          selectedItem?.platformId == null
             ? undefined
-            : [selectedItem.seasonNumber]
+            : [selectedItem.platformId]
         }
         modalTitle={modalTitle}
         onEpisodesSelect={handleEpisodesSelect}
@@ -1109,7 +1109,7 @@ function InteractiveImportModalContent(
     {
       downloadIds,
       gameId: seriesId,
-      seasonNumber,
+      platformId: seasonNumber,
       folder,
       filterExistingFiles,
     },

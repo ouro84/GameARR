@@ -176,7 +176,7 @@ function ParseResult(props: ParseResultProps) {
           title={translate('MatchedToSeason')}
           data={
             episodes.length
-              ? [...new Set(episodes.map((e) => e.seasonNumber))].join(', ')
+              ? [...new Set(episodes.map((e) => e.platformId))].join(', ')
               : '-'
           }
         />
@@ -189,7 +189,7 @@ function ParseResult(props: ParseResultProps) {
                 {episodes.map((e) => {
                   return (
                     <div key={e.id}>
-                      {e.seasonNumber}x{padNumber(e.episodeNumber, 2)}
+                      {e.platformId}x{padNumber(e.episodeNumber, 2)}
                       {` - ${e.title}`}
                     </div>
                   );

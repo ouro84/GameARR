@@ -7,7 +7,7 @@ import MediaInfo from 'typings/MediaInfo';
 
 export interface EpisodeFile extends ModelBase {
   gameId: number;
-  seasonNumber: number;
+  platformId: number;
   relativePath: string;
   path: string;
   size: number;

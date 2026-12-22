@@ -426,7 +426,7 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
     originalLanguage,
     overview,
     images,
-    seasons,
+    ports,
     genres,
     tags,
     year,
@@ -868,18 +868,18 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
               </Alert>
             ) : null}
 
-            {isPopulated && !!seasons.length ? (
+            {isPopulated && !!ports.length ? (
               <div>
-                {seasons
+                {ports
                   .slice(0)
                   .reverse()
                   .map((season) => {
                     return (
                       <SeriesDetailsSeason
-                        key={season.seasonNumber}
+                        key={season.platformId}
                         seriesId={seriesId}
                         {...season}
-                        isExpanded={expandedState.seasons[season.seasonNumber]}
+                        isExpanded={expandedState.seasons[season.platformId]}
                         onExpandPress={handleExpandPress}
                       />
                     );
@@ -887,7 +887,7 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
               </div>
             ) : null}
 
-            {isPopulated && !seasons.length ? (
+            {isPopulated && !ports.length ? (
               <Alert kind={kinds.WARNING}>
                 {translate('NoEpisodeInformation')}
               </Alert>

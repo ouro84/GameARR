@@ -31,7 +31,7 @@ interface InteractiveImport extends ModelBase {
   quality: QualityModel;
   languages: Language[];
   game?: Series;
-  seasonNumber: number;
+  platformId: number;
   episodes: Episode[];
   qualityWeight: number;
   customFormats: CustomFormat[];

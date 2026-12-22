@@ -136,7 +136,7 @@ function SeriesIndexOverview(props: SeriesIndexOverviewProps) {
   } = series;
 
   const {
-    seasonCount = 0,
+    portCount = 0,
     episodeCount = 0,
     episodeFileCount = 0,
     totalEpisodeCount = 0,
@@ -236,7 +236,7 @@ function SeriesIndexOverview(props: SeriesIndexOverviewProps) {
             nextAiring={nextAiring}
             previousAiring={previousAiring}
             added={added}
-            seasonCount={seasonCount}
+            seasonCount={portCount}
             qualityProfile={qualityProfile}
             sizeOnDisk={sizeOnDisk}
             path={path}

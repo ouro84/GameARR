@@ -61,7 +61,7 @@ interface QueueRowProps {
   protocol: DownloadProtocol;
   indexer?: string;
   isFullSeason: boolean;
-  seasons: QueueSeason[];
+  ports: QueueSeason[];
   outputPath?: string;
   downloadClient?: string;
   downloadClientHasPostImportCategory?: boolean;
@@ -98,7 +98,7 @@ function QueueRow(props: QueueRowProps) {
     downloadClientHasPostImportCategory,
     estimatedCompletionTime,
     isFullSeason,
-    seasons,
+    ports,
     added,
     timeLeft,
     size,
@@ -229,7 +229,7 @@ function QueueRow(props: QueueRowProps) {
               <EpisodeCellContent
                 episodes={episodes}
                 isFullSeason={isFullSeason}
-                seasonNumbers={seasons.map((s) => s.seasonNumber)}
+                seasonNumbers={ports.map((s) => s.platformId)}
               />
             </TableRowCell>
           );
@@ -240,7 +240,7 @@ function QueueRow(props: QueueRowProps) {
             <TableRowCell key={name}>
               <EpisodeTitleCellContent
                 episodes={episodes}
-                isMultiSeason={seasons.length > 1}
+                isMultiSeason={ports.length > 1}
                 series={series}
               />
             </TableRowCell>

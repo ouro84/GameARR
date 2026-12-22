@@ -61,7 +61,7 @@ function AddNewSeriesSearchResult({ series }: AddNewSeriesSearchResultProps) {
   const isSmallScreen = useAppDimension('isSmallScreen');
   const [isNewAddSeriesModalOpen, setIsNewAddSeriesModalOpen] = useState(false);
 
-  const seasonCount = statistics.seasonCount;
+  const seasonCount = statistics.portCount;
   const translation = translations.find((t) => t.language.id === language?.id);
   const title = translation?.title ?? originalTitle ?? lookupTitle;
   const overview = translation?.overview ?? lookupOverview;

@@ -76,7 +76,7 @@ function EpisodeDetailsModalContent({
 
   const episode = useEpisode(episodeId, episodeEntity) as Episode;
 
-  const { episodeFileId, seasonNumber, episodeNumber, monitored } = episode;
+  const { episodeFileId, platformId, episodeNumber, monitored } = episode;
 
   const { toggleEpisodesMonitored, isToggling } = useToggleEpisodesMonitored(
     getQueryKey(episodeEntity)!
@@ -136,7 +136,7 @@ function EpisodeDetailsModalContent({
 
           <span className={styles.scopeEpisode}>
             <SeasonEpisodeNumber
-              seasonNumber={seasonNumber}
+              seasonNumber={platformId}
               episodeNumber={episodeNumber}
             />
           </span>

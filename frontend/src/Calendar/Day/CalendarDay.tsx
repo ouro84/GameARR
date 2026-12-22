@@ -52,7 +52,7 @@ const useCalendarEvents = (date: string) => {
 
   const groupedObject = Object.groupBy(
     filtered,
-    (item: CalendarItem) => `${item.gameId}-${item.seasonNumber}`
+    (item: CalendarItem) => `${item.gameId}-${item.platformId}`
   );
 
   const grouped = Object.entries(groupedObject).reduce<
@@ -71,7 +71,7 @@ const useCalendarEvents = (date: string) => {
       acc.push({
         isGroup: true,
         gameId: events[0].gameId,
-        seasonNumber: events[0].seasonNumber,
+        platformId: events[0].platformId,
         episodeIds: events.map((event) => event.id),
         events: events.sort(
           (a, b) => moment(a.airDateUtc).unix() - moment(b.airDateUtc).unix()

@@ -21,7 +21,7 @@ interface CutoffUnmetRowProps {
   id: number;
   gameId: number;
   episodeFileId?: number;
-  seasonNumber: number;
+  platformId: number;
   episodeNumber: number;
   airDateUtc?: string;
   lastSearchTime?: string;
@@ -33,7 +33,7 @@ function CutoffUnmetRow({
   id,
   gameId,
   episodeFileId,
-  seasonNumber,
+  platformId,
   episodeNumber,
   airDateUtc,
   lastSearchTime,
@@ -90,7 +90,7 @@ function CutoffUnmetRow({
           return (
             <TableRowCell key={name} className={styles.episode}>
               <SeasonEpisodeNumber
-                seasonNumber={seasonNumber}
+                seasonNumber={platformId}
                 episodeNumber={episodeNumber}
               />
             </TableRowCell>
@@ -159,7 +159,7 @@ function CutoffUnmetRow({
               episodeId={id}
               seriesId={series.id}
               seriesTitle={series.title}
-              seasonNumber={seasonNumber}
+              seasonNumber={platformId}
               episodeNumber={episodeNumber}
               episodeTitle={title}
               episodeEntity="wanted.cutoffUnmet"

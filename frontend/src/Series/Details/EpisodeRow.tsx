@@ -30,7 +30,7 @@ interface EpisodeRowProps {
   gameId: number;
   episodeFileId?: number;
   monitored: boolean;
-  seasonNumber: number;
+  platformId: number;
   episodeNumber: number;
   airDateUtc?: string;
   runtime?: number;
@@ -57,7 +57,7 @@ function EpisodeRow({
   gameId,
   episodeFileId,
   monitored,
-  seasonNumber,
+  platformId,
   episodeNumber,
   airDateUtc,
   runtime,
@@ -113,7 +113,7 @@ function EpisodeRow({
           return (
             <TableRowCell key={name} className={styles.episodeNumber}>
               <EpisodeNumber
-                seasonNumber={seasonNumber}
+                seasonNumber={platformId}
                 episodeNumber={episodeNumber}
               />
             </TableRowCell>
@@ -278,7 +278,7 @@ function EpisodeRow({
               episodeEntity="episodes"
               seriesId={gameId}
               seriesTitle={seriesTitle}
-              seasonNumber={seasonNumber}
+              seasonNumber={platformId}
               episodeNumber={episodeNumber}
               episodeTitle={title}
             />

@@ -54,7 +54,7 @@ function CalendarEventGroup({
   const airDateUtc = firstEpisode.airDateUtc;
   const startTime = moment(airDateUtc);
   const endTime = moment(lastEpisode.airDateUtc).add(series.runtime, 'minutes');
-  const seasonNumber = firstEpisode.seasonNumber;
+  const seasonNumber = firstEpisode.platformId;
 
   const { allDownloaded, anyGrabbed, anyMonitored } = useMemo(() => {
     let files = 0;

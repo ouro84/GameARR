@@ -112,7 +112,7 @@ function SeriesHistoryRow({
 
       <TableRowCell>
         <EpisodeComponent
-          seasonNumber={episode.seasonNumber}
+          seasonNumber={episode.platformId}
           episodeNumber={episode.episodeNumber}
         />
       </TableRowCell>

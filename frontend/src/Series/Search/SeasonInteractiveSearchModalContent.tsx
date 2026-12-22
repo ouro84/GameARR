@@ -25,12 +25,12 @@ function SeasonInteractiveSearchModalContent({
   seasonNumber,
   onModalClose,
 }: SeasonInteractiveSearchModalContentProps) {
-  useClearReleasesOnUnmount({ gameId: seriesId, seasonNumber });
+  useClearReleasesOnUnmount({ gameId: seriesId, platformId: seasonNumber });
   const modalBodyRef = useRef<HTMLDivElement>(null);
   const [filter, setFilter] = useState('');
 
   const searchPayload = useMemo(
-    () => ({ gameId: seriesId, seasonNumber }),
+    () => ({ gameId: seriesId, platformId: seasonNumber }),
     [seriesId, seasonNumber]
   );
 

@@ -116,7 +116,7 @@ function HistoryRow(props: HistoryRowProps) {
           return (
             <TableRowCell key={name}>
               <SeasonEpisodeNumber
-                seasonNumber={episode.seasonNumber}
+                seasonNumber={episode.platformId}
                 episodeNumber={episode.episodeNumber}
               />
             </TableRowCell>

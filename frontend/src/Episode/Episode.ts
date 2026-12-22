@@ -5,7 +5,7 @@ interface Episode extends ModelBase {
   gameId: number;
   tvdbId: number;
   episodeFileId: number;
-  seasonNumber: number;
+  platformId: number;
   episodeNumber: number;
   airDateUtc?: string;
   lastSearchTime?: string;

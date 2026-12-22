@@ -134,12 +134,12 @@ function SeriesIndexRow(props: SeriesIndexRowProps) {
     language,
     genres = [],
     ratings,
-    seasons = [],
+    ports = [],
     tags = [],
   } = series;
 
   const {
-    seasonCount = 0,
+    portCount = 0,
     episodeCount = 0,
     episodeFileCount = 0,
     totalEpisodeCount = 0,
@@ -308,8 +308,8 @@ function SeriesIndexRow(props: SeriesIndexRowProps) {
               key={name}
               className={styles[name]}
               seriesId={seriesId}
-              seasonCount={seasonCount}
-              seasons={seasons}
+              seasonCount={portCount}
+              seasons={ports}
               isSelectMode={isSelectMode}
             />
           );

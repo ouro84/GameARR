@@ -157,7 +157,7 @@ const SORT_PREDICATES = {
   },
 
   seasonCount: (item: Series, _: SortDirection) => {
-    return item.statistics?.seasonCount ?? 0;
+    return item.statistics?.portCount ?? 0;
   },
 
   originalLanguage: (item: Series, _: SortDirection) => {
@@ -272,7 +272,7 @@ const FILTER_PREDICATES = {
 
   seasonCount: (item: Series, filterValue: number, type: FilterType) => {
     const predicate = getFilterTypePredicate(type);
-    const seasonCount = item.statistics?.seasonCount ?? 0;
+    const seasonCount = item.statistics?.portCount ?? 0;
     return predicate(seasonCount, filterValue);
   },
 
@@ -298,9 +298,9 @@ const FILTER_PREDICATES = {
 
   hasMissingSeason: (item: Series, filterValue: boolean, type: FilterType) => {
     const predicate = getFilterTypePredicate(type);
-    const { seasons = [] } = item;
+    const { ports = [] } = item;
 
-    const hasMissingSeason = seasons.some((season) => {
+    const hasMissingSeason = ports.some((season) => {
       const statistics = season.statistics;
       const episodeFileCount = statistics?.episodeFileCount ?? 0;
       const episodeCount = statistics?.episodeCount ?? 0;
@@ -322,9 +322,9 @@ const FILTER_PREDICATES = {
     type: FilterType
   ) => {
     const predicate = getFilterTypePredicate(type);
-    const { seasons = [] } = item;
+    const { ports = [] } = item;
 
-    const { monitoredCount, unmonitoredCount } = seasons.reduce(
+    const { monitoredCount, unmonitoredCount } = ports.reduce(
       (acc, { monitored }) => {
         if (monitored) {
           acc.monitoredCount++;
@@ -674,8 +674,8 @@ interface SaveSeriesPayload extends Partial<Series> {
   id: number;
 }
 
-interface SaveSeriesRequest extends Omit<SaveSeriesPayload, 'seasons'> {
-  seasons?: Omit<Season, 'statistics'>[];
+interface SaveSeriesRequest extends Omit<SaveSeriesPayload, 'ports'> {
+  ports?: Omit<Season, 'statistics'>[];
 }
 
 interface DeleteSeriesPayload {
@@ -688,7 +688,7 @@ interface ToggleSeriesMonitoredPayload {
 }
 
 interface ToggleSeasonMonitoredPayload {
-  seasonNumber: number;
+  platformId: number;
   monitored: boolean;
 }
 
@@ -696,8 +696,8 @@ interface UpdateSeriesMonitorPayload {
   games: {
     id: number;
     monitored?: boolean;
-    seasons?: {
-      seasonNumber: number;
+    ports?: {
+      platformId: number;
       monitored: boolean;
     }[];
   }[];
@@ -762,7 +762,7 @@ export const useSaveSeries = () => {
     (
       {
         images,
-        seasons,
+        ports,
         statistics,
         translations,
         ...payload
@@ -772,7 +772,7 @@ export const useSaveSeries = () => {
       mutate({
         data: {
           ...payload,
-          seasons: seasons?.map(({ statistics, ...season }) => season),
+          ports: ports?.map(({ statistics, ...season }) => season),
         },
         moveFiles,
       });
@@ -864,7 +864,7 @@ export const useToggleSeasonMonitored = (seriesId: number) => {
     Omit<Season, 'statistics'>,
     ToggleSeasonMonitoredPayload
   >({
-    path: `/game/${seriesId}/season`,
+    path: `/game/${seriesId}/port`,
     method: 'PUT',
     mutationOptions: {
       onSuccess: (updatedSeason) => {
@@ -880,8 +880,8 @@ export const useToggleSeasonMonitored = (seriesId: number) => {
 
             return {
               ...series,
-              seasons: series.seasons.map((season) =>
-                season.seasonNumber === updatedSeason.seasonNumber
+              ports: series.ports.map((season) =>
+                season.platformId === updatedSeason.platformId
                   ? { ...season, monitored: updatedSeason.monitored }
                   : season
               ),
@@ -908,7 +908,7 @@ export const useUpdateSeriesMonitor = (
     void,
     UpdateSeriesMonitorPayload
   >({
-    path: '/seasonPass',
+    path: '/port/monitor',
     method: 'POST',
     mutationOptions: {
       onSuccess: (_, variables) => {
@@ -939,9 +939,9 @@ export const useUpdateSeriesMonitor = (
             return {
               ...series,
               monitored: updatedSeries.monitored ?? series.monitored,
-              seasons: series.seasons.map((season) => {
-                const updatedSeason = updatedSeries.seasons?.find(
-                  (s) => s.seasonNumber === season.seasonNumber
+              ports: series.ports.map((season) => {
+                const updatedSeason = updatedSeries.ports?.find(
+                  (s) => s.platformId === season.platformId
                 );
 
                 if (updatedSeason) {
