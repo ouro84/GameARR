@@ -15,15 +15,15 @@ namespace NzbDrone.Core.Test.DiskSpace
     [TestFixture]
     public class DiskSpaceServiceFixture : CoreTest<DiskSpaceService>
     {
-        private string _seriesFolder;
-        private string _seriesFolder2;
+        private string _gameFolder;
+        private string _gameFolder2;
         private string _rootFolder;
 
         [SetUp]
         public void SetUp()
         {
-            _seriesFolder = @"G:\fasdlfsdf\series".AsOsAgnostic();
-            _seriesFolder2 = @"G:\fasdlfsdf\series2".AsOsAgnostic();
+            _gameFolder = @"G:\fasdlfsdf\games".AsOsAgnostic();
+            _gameFolder2 = @"G:\fasdlfsdf\games2".AsOsAgnostic();
             _rootFolder = @"G:\fasdlfsdf".AsOsAgnostic();
 
             Mocker.GetMock<IDiskProvider>()
@@ -42,20 +42,20 @@ namespace NzbDrone.Core.Test.DiskSpace
                   .Setup(v => v.GetTotalSize(It.IsAny<string>()))
                   .Returns(0);
 
-            GivenSeries();
+            GivenGames();
         }
 
-        private void GivenSeries(params string[] seriesPaths)
+        private void GivenGames(params string[] gamePaths)
         {
             Mocker.GetMock<IGameService>()
                 .Setup(v => v.GetAllGamePaths())
-                .Returns(new Dictionary<int, string>(seriesPaths.Select((value, i) => new KeyValuePair<int, string>(i, value))));
+                .Returns(new Dictionary<int, string>(gamePaths.Select((value, i) => new KeyValuePair<int, string>(i, value))));
         }
 
-        private void GivenRootFolder(string seriesPath, string rootFolderPath)
+        private void GivenRootFolder(string gamePath, string rootFolderPath)
         {
             Mocker.GetMock<IRootFolderService>()
-                .Setup(v => v.GetBestRootFolderPath(seriesPath))
+                .Setup(v => v.GetBestRootFolderPath(gamePath))
                 .Returns(rootFolderPath);
         }
 
@@ -67,10 +67,10 @@ namespace NzbDrone.Core.Test.DiskSpace
         }
 
         [Test]
-        public void should_check_diskspace_for_series_folders()
+        public void should_check_diskspace_for_game_folders()
         {
-            GivenSeries(_seriesFolder);
-            GivenRootFolder(_seriesFolder, _rootFolder);
+            GivenGames(_gameFolder);
+            GivenRootFolder(_gameFolder, _rootFolder);
             GivenExistingFolder(_rootFolder);
 
             var freeSpace = Subject.GetFreeSpace();
@@ -81,9 +81,9 @@ namespace NzbDrone.Core.Test.DiskSpace
         [Test]
         public void should_check_diskspace_for_same_root_folder_only_once()
         {
-            GivenSeries(_seriesFolder, _seriesFolder2);
-            GivenRootFolder(_seriesFolder, _rootFolder);
-            GivenRootFolder(_seriesFolder2, _rootFolder);
+            GivenGames(_gameFolder, _gameFolder2);
+            GivenRootFolder(_gameFolder, _rootFolder);
+            GivenRootFolder(_gameFolder2, _rootFolder);
             GivenExistingFolder(_rootFolder);
 
             var freeSpace = Subject.GetFreeSpace();
@@ -95,10 +95,10 @@ namespace NzbDrone.Core.Test.DiskSpace
         }
 
         [Test]
-        public void should_not_check_diskspace_for_missing_series_root_folders()
+        public void should_not_check_diskspace_for_missing_game_root_folders()
         {
-            GivenSeries(_seriesFolder);
-            GivenRootFolder(_seriesFolder, _rootFolder);
+            GivenGames(_gameFolder);
+            GivenRootFolder(_gameFolder, _rootFolder);
 
             var freeSpace = Subject.GetFreeSpace();
 

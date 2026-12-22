@@ -16,9 +16,9 @@ public interface IStatisticsRepository
 
 public class StatisticsRepository : IStatisticsRepository
 {
-    private const string _selectSeriesTemplate = "SELECT /**select**/ FROM \"Games\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
-    private const string _selectEpisodesTemplate = "SELECT /**select**/ FROM \"Contents\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
-    private const string _selectEpisodeFilesTemplate = "SELECT /**select**/ FROM \"EpisodeFiles\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
+    private const string _selectGamesTemplate = "SELECT /**select**/ FROM \"Games\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
+    private const string _selectContentsTemplate = "SELECT /**select**/ FROM \"Contents\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
+    private const string _selectContentFilesTemplate = "SELECT /**select**/ FROM \"EpisodeFiles\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
     private const string _selectQualityProfilesTemplate = "SELECT /**select**/ FROM \"QualityProfiles\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
     private const string _selectTagsTemplate = "SELECT /**select**/ FROM \"Tags\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
 
@@ -32,50 +32,50 @@ public class StatisticsRepository : IStatisticsRepository
     public LibraryStatistics GetLibraryStatistics(StatisticsFilter filter = null)
     {
         var currentDate = DateTime.UtcNow;
-        var seriesFilter = BuildSeriesFilter(filter);
+        var gameFilter = BuildGameFilter(filter);
 
-        var seriesCounts = QuerySingle<SeriesCounts>(SeriesBuilder(seriesFilter), _selectSeriesTemplate);
-        var completedSeriesCounts = QueryGrouped<CompletedSeriesCounts>(
-            CompletedSeriesBuilder(currentDate, seriesFilter),
-            _selectEpisodesTemplate,
-            @"COALESCE(SUM(CASE WHEN ""EpisodeCount"" > 0 AND ""EpisodeCount"" = ""EpisodeFileCount"" THEN 1 ELSE 0 END), 0) AS CompletedSeriesCount");
-        var seasonCounts = QueryGrouped<SeasonCounts>(
-            SeasonsBuilder(currentDate, seriesFilter),
-            _selectEpisodesTemplate,
-            @"COUNT(*) AS SeasonCount, COALESCE(SUM(CASE WHEN ""EpisodeCount"" > 0 AND ""EpisodeCount"" = ""EpisodeFileCount"" THEN 1 ELSE 0 END), 0) AS CompletedSeasonCount");
-        var episodeCounts = QuerySingle<EpisodeCounts>(EpisodesBuilder(currentDate, seriesFilter), _selectEpisodesTemplate);
-        var episodeFileCounts = QuerySingle<EpisodeFileCounts>(EpisodeFilesBuilder(seriesFilter), _selectEpisodeFilesTemplate);
-        var qualityProfileCounts = Query<QualityProfileCounts>(QualityProfilesBuilder(seriesFilter), _selectQualityProfilesTemplate);
-        var qualityProfileFileCounts = Query<QualityProfileFileCounts>(EpisodeFilesPerProfileBuilder(seriesFilter), _selectEpisodeFilesTemplate);
-        var qualityCounts = Query<QualityCounts>(EpisodeFilesPerQualityBuilder(seriesFilter), _selectEpisodeFilesTemplate);
-        var tagCounts = Query<TagCounts>(TagsBuilder(seriesFilter), _selectTagsTemplate);
-        var tagFileCounts = Query<TagFileCounts>(EpisodeFilesPerTagBuilder(seriesFilter), _selectEpisodeFilesTemplate);
+        var gameCounts = QuerySingle<GameCounts>(GamesBuilder(gameFilter), _selectGamesTemplate);
+        var completedGameCounts = QueryGrouped<CompletedGameCounts>(
+            CompletedGamesBuilder(currentDate, gameFilter),
+            _selectContentsTemplate,
+            @"COALESCE(SUM(CASE WHEN ""ContentCount"" > 0 AND ""ContentCount"" = ""ContentFileCount"" THEN 1 ELSE 0 END), 0) AS CompletedGameCount");
+        var portCounts = QueryGrouped<PortCounts>(
+            PortsBuilder(currentDate, gameFilter),
+            _selectContentsTemplate,
+            @"COUNT(*) AS PortCount, COALESCE(SUM(CASE WHEN ""ContentCount"" > 0 AND ""ContentCount"" = ""ContentFileCount"" THEN 1 ELSE 0 END), 0) AS CompletedPortCount");
+        var contentCounts = QuerySingle<ContentCounts>(ContentsBuilder(currentDate, gameFilter), _selectContentsTemplate);
+        var contentFileCounts = QuerySingle<ContentFileCounts>(ContentFilesBuilder(gameFilter), _selectContentFilesTemplate);
+        var qualityProfileCounts = Query<QualityProfileCounts>(QualityProfilesBuilder(gameFilter), _selectQualityProfilesTemplate);
+        var qualityProfileFileCounts = Query<QualityProfileFileCounts>(ContentFilesPerProfileBuilder(gameFilter), _selectContentFilesTemplate);
+        var qualityCounts = Query<QualityCounts>(ContentFilesPerQualityBuilder(gameFilter), _selectContentFilesTemplate);
+        var tagCounts = Query<TagCounts>(TagsBuilder(gameFilter), _selectTagsTemplate);
+        var tagFileCounts = Query<TagFileCounts>(ContentFilesPerTagBuilder(gameFilter), _selectContentFilesTemplate);
 
         return new LibraryStatistics
         {
-            SeriesCount = seriesCounts.SeriesCount,
-            MonitoredSeriesCount = seriesCounts.MonitoredSeriesCount,
-            CompletedSeriesCount = completedSeriesCounts.CompletedSeriesCount,
-            ContinuingSeriesCount = seriesCounts.ContinuingSeriesCount,
-            EndedSeriesCount = seriesCounts.EndedSeriesCount,
-            UpcomingSeriesCount = seriesCounts.UpcomingSeriesCount,
-            DeletedSeriesCount = seriesCounts.DeletedSeriesCount,
-            SeasonCount = seasonCounts.SeasonCount,
-            CompletedSeasonCount = seasonCounts.CompletedSeasonCount,
-            TotalEpisodeCount = episodeCounts.TotalEpisodeCount,
-            MonitoredEpisodeCount = episodeCounts.MonitoredEpisodeCount,
-            DownloadedEpisodeCount = episodeCounts.DownloadedEpisodeCount,
-            MissingEpisodeCount = episodeCounts.MissingEpisodeCount,
-            UnairedEpisodeCount = episodeCounts.UnairedEpisodeCount,
-            EpisodeFileCount = episodeFileCounts.EpisodeFileCount,
-            SizeOnDisk = episodeFileCounts.SizeOnDisk,
+            GameCount = gameCounts.GameCount,
+            MonitoredGameCount = gameCounts.MonitoredGameCount,
+            CompletedGameCount = completedGameCounts.CompletedGameCount,
+            ContinuingGameCount = gameCounts.ContinuingGameCount,
+            EndedGameCount = gameCounts.EndedGameCount,
+            UpcomingGameCount = gameCounts.UpcomingGameCount,
+            DeletedGameCount = gameCounts.DeletedGameCount,
+            PortCount = portCounts.PortCount,
+            CompletedPortCount = portCounts.CompletedPortCount,
+            TotalContentCount = contentCounts.TotalContentCount,
+            MonitoredContentCount = contentCounts.MonitoredContentCount,
+            DownloadedContentCount = contentCounts.DownloadedContentCount,
+            MissingContentCount = contentCounts.MissingContentCount,
+            UnreleasedContentCount = contentCounts.UnreleasedContentCount,
+            ContentFileCount = contentFileCounts.ContentFileCount,
+            SizeOnDisk = contentFileCounts.SizeOnDisk,
             QualityProfileStatistics = MapQualityProfileStatistics(qualityProfileCounts, qualityProfileFileCounts),
             QualityStatistics = MapQualityStatistics(qualityCounts),
             TagStatistics = MapTagStatistics(tagCounts, tagFileCounts)
         };
     }
 
-    private SeriesFilter BuildSeriesFilter(StatisticsFilter filter)
+    private GameFilter BuildGameFilter(StatisticsFilter filter)
     {
         if (filter == null)
         {
@@ -91,7 +91,7 @@ public class StatisticsRepository : IStatisticsRepository
 
             for (var i = 0; i < filter.RootFolderPaths.Count; i++)
             {
-                // Ensure a trailing separator so '/tv' doesn't match series under '/tv2'
+                // Ensure a trailing separator so '/tv' doesn't match game under '/tv2'
                 var path = filter.RootFolderPaths[i];
                 var separator = path.Contains('\\') ? '\\' : '/';
                 var pathPrefix = path.TrimEnd('/', '\\') + separator;
@@ -111,7 +111,7 @@ public class StatisticsRepository : IStatisticsRepository
 
             for (var i = 0; i < filter.TagIds.Count; i++)
             {
-                tagConditions.Add(SeriesHasTagExpression($"@tagIdFilter{i}"));
+                tagConditions.Add(GameHasTagExpression($"@tagIdFilter{i}"));
                 parameters.Add($"tagIdFilter{i}", filter.TagIds[i], null);
             }
 
@@ -142,7 +142,7 @@ public class StatisticsRepository : IStatisticsRepository
             return null;
         }
 
-        return new SeriesFilter
+        return new GameFilter
         {
             Condition = string.Join(" AND ", conditions),
             Parameters = parameters
@@ -168,8 +168,8 @@ public class StatisticsRepository : IStatisticsRepository
             {
                 QualityProfileId = p.QualityProfileId,
                 Name = p.Name,
-                SeriesCount = p.SeriesCount,
-                EpisodeFileCount = files?.EpisodeFileCount ?? 0,
+                GameCount = p.GameCount,
+                ContentFileCount = files?.ContentFileCount ?? 0,
                 SizeOnDisk = files?.SizeOnDisk ?? 0
             };
         }).ToList();
@@ -187,8 +187,8 @@ public class StatisticsRepository : IStatisticsRepository
             {
                 TagId = t.TagId,
                 Label = t.Label,
-                SeriesCount = t.SeriesCount,
-                EpisodeFileCount = files?.EpisodeFileCount ?? 0,
+                GameCount = t.GameCount,
+                ContentFileCount = files?.ContentFileCount ?? 0,
                 SizeOnDisk = files?.SizeOnDisk ?? 0
             };
         }).ToList();
@@ -200,7 +200,7 @@ public class StatisticsRepository : IStatisticsRepository
                             .Select(q => new QualityStatistics
                             {
                                 Quality = Quality.FindById(q.QualityId),
-                                EpisodeFileCount = q.EpisodeFileCount,
+                                ContentFileCount = q.ContentFileCount,
                                 SizeOnDisk = q.SizeOnDisk
                             })
                             .ToList();
@@ -230,47 +230,47 @@ public class StatisticsRepository : IStatisticsRepository
         return conn.Query<T>(wrappedSql, sql.Parameters).Single();
     }
 
-    // Per-group sums matching the series statistics EpisodeCount semantics
-    private SqlBuilder EpisodeProgressBuilder(DateTime currentDate)
+    // Per-group sums matching the game statistics ContentCount semantics
+    private SqlBuilder ContentProgressBuilder(DateTime currentDate)
     {
         var parameters = new DynamicParameters();
         parameters.Add("currentDate", currentDate, null);
 
         return new SqlBuilder()
-            .Select(@"SUM(CASE WHEN (""Contents"".""Monitored"" = 1 AND ""Contents"".""ReleaseDate"" <= @currentDate) OR ""Contents"".""EpisodeFileId"" > 0 THEN 1 ELSE 0 END) AS ""EpisodeCount"",
-                         SUM(CASE WHEN ""Contents"".""EpisodeFileId"" > 0 THEN 1 ELSE 0 END) AS ""EpisodeFileCount""",
+            .Select(@"SUM(CASE WHEN (""Contents"".""Monitored"" = 1 AND ""Contents"".""ReleaseDate"" <= @currentDate) OR ""Contents"".""EpisodeFileId"" > 0 THEN 1 ELSE 0 END) AS ""ContentCount"",
+                         SUM(CASE WHEN ""Contents"".""EpisodeFileId"" > 0 THEN 1 ELSE 0 END) AS ""ContentFileCount""",
                 parameters);
     }
 
-    private SqlBuilder CompletedSeriesBuilder(DateTime currentDate, SeriesFilter seriesFilter)
+    private SqlBuilder CompletedGamesBuilder(DateTime currentDate, GameFilter gameFilter)
     {
-        var builder = EpisodeProgressBuilder(currentDate)
+        var builder = ContentProgressBuilder(currentDate)
             .GroupBy(@"""Contents"".""GameId""");
 
-        if (seriesFilter != null)
+        if (gameFilter != null)
         {
             builder.Join<Content, Game>((e, s) => e.GameId == s.Id)
-                   .Where(seriesFilter.Condition, seriesFilter.Parameters);
+                   .Where(gameFilter.Condition, gameFilter.Parameters);
         }
 
         return builder;
     }
 
-    private SqlBuilder SeasonsBuilder(DateTime currentDate, SeriesFilter seriesFilter)
+    private SqlBuilder PortsBuilder(DateTime currentDate, GameFilter gameFilter)
     {
-        var builder = EpisodeProgressBuilder(currentDate)
+        var builder = ContentProgressBuilder(currentDate)
             .GroupBy(@"""Contents"".""GameId"", ""Contents"".""PlatformId""");
 
-        if (seriesFilter != null)
+        if (gameFilter != null)
         {
             builder.Join<Content, Game>((e, s) => e.GameId == s.Id)
-                   .Where(seriesFilter.Condition, seriesFilter.Parameters);
+                   .Where(gameFilter.Condition, gameFilter.Parameters);
         }
 
         return builder;
     }
 
-    private SqlBuilder SeriesBuilder(SeriesFilter seriesFilter)
+    private SqlBuilder GamesBuilder(GameFilter gameFilter)
     {
         var parameters = new DynamicParameters();
         parameters.Add("continuing", (int)GameStatusType.Continuing, null);
@@ -279,195 +279,195 @@ public class StatisticsRepository : IStatisticsRepository
         parameters.Add("deleted", (int)GameStatusType.Deleted, null);
 
         var builder = new SqlBuilder()
-            .Select(@"COUNT(*) AS SeriesCount,
-                         COALESCE(SUM(CASE WHEN ""Monitored"" = 1 THEN 1 ELSE 0 END), 0) AS MonitoredSeriesCount,
-                         COALESCE(SUM(CASE WHEN ""Status"" = @continuing THEN 1 ELSE 0 END), 0) AS ContinuingSeriesCount,
-                         COALESCE(SUM(CASE WHEN ""Status"" = @ended THEN 1 ELSE 0 END), 0) AS EndedSeriesCount,
-                         COALESCE(SUM(CASE WHEN ""Status"" = @upcoming THEN 1 ELSE 0 END), 0) AS UpcomingSeriesCount,
-                         COALESCE(SUM(CASE WHEN ""Status"" = @deleted THEN 1 ELSE 0 END), 0) AS DeletedSeriesCount",
+            .Select(@"COUNT(*) AS GameCount,
+                         COALESCE(SUM(CASE WHEN ""Monitored"" = 1 THEN 1 ELSE 0 END), 0) AS MonitoredGameCount,
+                         COALESCE(SUM(CASE WHEN ""Status"" = @continuing THEN 1 ELSE 0 END), 0) AS ContinuingGameCount,
+                         COALESCE(SUM(CASE WHEN ""Status"" = @ended THEN 1 ELSE 0 END), 0) AS EndedGameCount,
+                         COALESCE(SUM(CASE WHEN ""Status"" = @upcoming THEN 1 ELSE 0 END), 0) AS UpcomingGameCount,
+                         COALESCE(SUM(CASE WHEN ""Status"" = @deleted THEN 1 ELSE 0 END), 0) AS DeletedGameCount",
                 parameters);
 
-        if (seriesFilter != null)
+        if (gameFilter != null)
         {
-            builder.Where(seriesFilter.Condition, seriesFilter.Parameters);
+            builder.Where(gameFilter.Condition, gameFilter.Parameters);
         }
 
         return builder;
     }
 
-    private SqlBuilder EpisodesBuilder(DateTime currentDate, SeriesFilter seriesFilter)
+    private SqlBuilder ContentsBuilder(DateTime currentDate, GameFilter gameFilter)
     {
         var parameters = new DynamicParameters();
         parameters.Add("currentDate", currentDate, null);
 
         var builder = new SqlBuilder()
-            .Select(@"COUNT(*) AS TotalEpisodeCount,
-                         COALESCE(SUM(CASE WHEN ""Contents"".""Monitored"" = 1 THEN 1 ELSE 0 END), 0) AS MonitoredEpisodeCount,
-                         COALESCE(SUM(CASE WHEN ""Contents"".""EpisodeFileId"" > 0 THEN 1 ELSE 0 END), 0) AS DownloadedEpisodeCount,
-                         COALESCE(SUM(CASE WHEN ""Contents"".""EpisodeFileId"" = 0 AND ""Contents"".""Monitored"" = 1 AND ""Games"".""Monitored"" = 1 AND ""Contents"".""ReleaseDate"" <= @currentDate THEN 1 ELSE 0 END), 0) AS MissingEpisodeCount,
-                         COALESCE(SUM(CASE WHEN ""Contents"".""EpisodeFileId"" = 0 AND (""Contents"".""ReleaseDate"" IS NULL OR ""Contents"".""ReleaseDate"" > @currentDate) THEN 1 ELSE 0 END), 0) AS UnairedEpisodeCount",
+            .Select(@"COUNT(*) AS TotalContentCount,
+                         COALESCE(SUM(CASE WHEN ""Contents"".""Monitored"" = 1 THEN 1 ELSE 0 END), 0) AS MonitoredContentCount,
+                         COALESCE(SUM(CASE WHEN ""Contents"".""EpisodeFileId"" > 0 THEN 1 ELSE 0 END), 0) AS DownloadedContentCount,
+                         COALESCE(SUM(CASE WHEN ""Contents"".""EpisodeFileId"" = 0 AND ""Contents"".""Monitored"" = 1 AND ""Games"".""Monitored"" = 1 AND ""Contents"".""ReleaseDate"" <= @currentDate THEN 1 ELSE 0 END), 0) AS MissingContentCount,
+                         COALESCE(SUM(CASE WHEN ""Contents"".""EpisodeFileId"" = 0 AND (""Contents"".""ReleaseDate"" IS NULL OR ""Contents"".""ReleaseDate"" > @currentDate) THEN 1 ELSE 0 END), 0) AS UnreleasedContentCount",
                 parameters)
             .Join<Content, Game>((e, s) => e.GameId == s.Id);
 
-        if (seriesFilter != null)
+        if (gameFilter != null)
         {
-            builder.Where(seriesFilter.Condition, seriesFilter.Parameters);
+            builder.Where(gameFilter.Condition, gameFilter.Parameters);
         }
 
         return builder;
     }
 
-    private SqlBuilder EpisodeFilesBuilder(SeriesFilter seriesFilter)
+    private SqlBuilder ContentFilesBuilder(GameFilter gameFilter)
     {
         var builder = new SqlBuilder()
-            .Select(@"COUNT(*) AS EpisodeFileCount,
+            .Select(@"COUNT(*) AS ContentFileCount,
                         COALESCE(SUM(COALESCE(""EpisodeFiles"".""Size"", 0)), 0) AS SizeOnDisk");
 
-        if (seriesFilter != null)
+        if (gameFilter != null)
         {
             builder.Join<EpisodeFile, Game>((f, s) => f.SeriesId == s.Id)
-                   .Where(seriesFilter.Condition, seriesFilter.Parameters);
+                   .Where(gameFilter.Condition, gameFilter.Parameters);
         }
 
         return builder;
     }
 
-    private SqlBuilder QualityProfilesBuilder(SeriesFilter seriesFilter)
+    private SqlBuilder QualityProfilesBuilder(GameFilter gameFilter)
     {
-        // Filtering in the join keeps profiles without matching series in the results
-        var seriesJoin = @"""Games"" ON ""Games"".""QualityProfileId"" = ""QualityProfiles"".""Id""";
+        // Filtering in the join keeps profiles without matching game in the results
+        var gameJoin = @"""Games"" ON ""Games"".""QualityProfileId"" = ""QualityProfiles"".""Id""";
 
-        if (seriesFilter != null)
+        if (gameFilter != null)
         {
-            seriesJoin += $" AND {seriesFilter.Condition}";
+            gameJoin += $" AND {gameFilter.Condition}";
         }
 
         return new SqlBuilder()
             .Select(@"""QualityProfiles"".""Id"" AS QualityProfileId,
                         ""QualityProfiles"".""Name"" AS Name,
-                        COUNT(""Games"".""Id"") AS SeriesCount")
-            .LeftJoin(seriesJoin, seriesFilter?.Parameters)
+                        COUNT(""Games"".""Id"") AS GameCount")
+            .LeftJoin(gameJoin, gameFilter?.Parameters)
             .GroupBy(@"""QualityProfiles"".""Id"", ""QualityProfiles"".""Name""")
             .OrderBy(@"""QualityProfiles"".""Name""");
     }
 
-    private SqlBuilder EpisodeFilesPerProfileBuilder(SeriesFilter seriesFilter)
+    private SqlBuilder ContentFilesPerProfileBuilder(GameFilter gameFilter)
     {
         var builder = new SqlBuilder()
             .Select(@"""Games"".""QualityProfileId"" AS QualityProfileId,
-                        COUNT(*) AS EpisodeFileCount,
+                        COUNT(*) AS ContentFileCount,
                         COALESCE(SUM(COALESCE(""EpisodeFiles"".""Size"", 0)), 0) AS SizeOnDisk")
             .Join<EpisodeFile, Game>((f, s) => f.SeriesId == s.Id)
             .GroupBy(@"""Games"".""QualityProfileId""");
 
-        if (seriesFilter != null)
+        if (gameFilter != null)
         {
-            builder.Where(seriesFilter.Condition, seriesFilter.Parameters);
+            builder.Where(gameFilter.Condition, gameFilter.Parameters);
         }
 
         return builder;
     }
 
-    private string SeriesHasTagExpression(string tagId)
+    private string GameHasTagExpression(string tagId)
     {
-        return $@"EXISTS (SELECT 1 FROM json_each(COALESCE(""Games"".""Tags"", '[]')) AS ""seriesTag"" WHERE ""seriesTag"".""value"" = {tagId})";
+        return $@"EXISTS (SELECT 1 FROM json_each(COALESCE(""Games"".""Tags"", '[]')) AS ""gameTag"" WHERE ""gameTag"".""value"" = {tagId})";
     }
 
-    private SqlBuilder TagsBuilder(SeriesFilter seriesFilter)
+    private SqlBuilder TagsBuilder(GameFilter gameFilter)
     {
-        // Filtering in the join keeps tags without matching series in the results
-        var seriesJoin = $@"""Games"" ON {SeriesHasTagExpression(@"""Tags"".""Id""")}";
+        // Filtering in the join keeps tags without matching game in the results
+        var gameJoin = $@"""Games"" ON {GameHasTagExpression(@"""Tags"".""Id""")}";
 
-        if (seriesFilter != null)
+        if (gameFilter != null)
         {
-            seriesJoin += $" AND {seriesFilter.Condition}";
+            gameJoin += $" AND {gameFilter.Condition}";
         }
 
         return new SqlBuilder()
             .Select(@"""Tags"".""Id"" AS TagId,
                         ""Tags"".""Label"" AS Label,
-                        COUNT(""Games"".""Id"") AS SeriesCount")
-            .LeftJoin(seriesJoin, seriesFilter?.Parameters)
+                        COUNT(""Games"".""Id"") AS GameCount")
+            .LeftJoin(gameJoin, gameFilter?.Parameters)
             .GroupBy(@"""Tags"".""Id"", ""Tags"".""Label""")
             .OrderBy(@"""Tags"".""Label""");
     }
 
-    private SqlBuilder EpisodeFilesPerTagBuilder(SeriesFilter seriesFilter)
+    private SqlBuilder ContentFilesPerTagBuilder(GameFilter gameFilter)
     {
         var builder = new SqlBuilder()
             .Select(@"""Tags"".""Id"" AS TagId,
-                        COUNT(*) AS EpisodeFileCount,
+                        COUNT(*) AS ContentFileCount,
                         COALESCE(SUM(COALESCE(""EpisodeFiles"".""Size"", 0)), 0) AS SizeOnDisk")
             .Join<EpisodeFile, Game>((f, s) => f.SeriesId == s.Id)
-            .Join($@"""Tags"" ON {SeriesHasTagExpression(@"""Tags"".""Id""")}")
+            .Join($@"""Tags"" ON {GameHasTagExpression(@"""Tags"".""Id""")}")
             .GroupBy(@"""Tags"".""Id""");
 
-        if (seriesFilter != null)
+        if (gameFilter != null)
         {
-            builder.Where(seriesFilter.Condition, seriesFilter.Parameters);
+            builder.Where(gameFilter.Condition, gameFilter.Parameters);
         }
 
         return builder;
     }
 
-    private SqlBuilder EpisodeFilesPerQualityBuilder(SeriesFilter seriesFilter)
+    private SqlBuilder ContentFilesPerQualityBuilder(GameFilter gameFilter)
     {
         const string qualityExpression = @"CAST(JSON_EXTRACT(""EpisodeFiles"".""Quality"", '$.quality') AS INTEGER)";
 
         var builder = new SqlBuilder()
             .Select($@"{qualityExpression} AS QualityId,
-                        COUNT(*) AS EpisodeFileCount,
+                        COUNT(*) AS ContentFileCount,
                         COALESCE(SUM(COALESCE(""EpisodeFiles"".""Size"", 0)), 0) AS SizeOnDisk")
             .GroupBy(qualityExpression);
 
-        if (seriesFilter != null)
+        if (gameFilter != null)
         {
             builder.Join<EpisodeFile, Game>((f, s) => f.SeriesId == s.Id)
-                   .Where(seriesFilter.Condition, seriesFilter.Parameters);
+                   .Where(gameFilter.Condition, gameFilter.Parameters);
         }
 
         return builder;
     }
 
-    private class SeriesFilter
+    private class GameFilter
     {
         public string Condition { get; set; }
         public DynamicParameters Parameters { get; set; }
     }
 
-    private class SeriesCounts
+    private class GameCounts
     {
-        public int SeriesCount { get; set; }
-        public int MonitoredSeriesCount { get; set; }
-        public int ContinuingSeriesCount { get; set; }
-        public int EndedSeriesCount { get; set; }
-        public int UpcomingSeriesCount { get; set; }
-        public int DeletedSeriesCount { get; set; }
+        public int GameCount { get; set; }
+        public int MonitoredGameCount { get; set; }
+        public int ContinuingGameCount { get; set; }
+        public int EndedGameCount { get; set; }
+        public int UpcomingGameCount { get; set; }
+        public int DeletedGameCount { get; set; }
     }
 
-    private class CompletedSeriesCounts
+    private class CompletedGameCounts
     {
-        public int CompletedSeriesCount { get; set; }
+        public int CompletedGameCount { get; set; }
     }
 
-    private class SeasonCounts
+    private class PortCounts
     {
-        public int SeasonCount { get; set; }
-        public int CompletedSeasonCount { get; set; }
+        public int PortCount { get; set; }
+        public int CompletedPortCount { get; set; }
     }
 
-    private class EpisodeCounts
+    private class ContentCounts
     {
-        public int TotalEpisodeCount { get; set; }
-        public int MonitoredEpisodeCount { get; set; }
-        public int DownloadedEpisodeCount { get; set; }
-        public int MissingEpisodeCount { get; set; }
-        public int UnairedEpisodeCount { get; set; }
+        public int TotalContentCount { get; set; }
+        public int MonitoredContentCount { get; set; }
+        public int DownloadedContentCount { get; set; }
+        public int MissingContentCount { get; set; }
+        public int UnreleasedContentCount { get; set; }
     }
 
-    private class EpisodeFileCounts
+    private class ContentFileCounts
     {
-        public int EpisodeFileCount { get; set; }
+        public int ContentFileCount { get; set; }
         public long SizeOnDisk { get; set; }
     }
 
@@ -475,20 +475,20 @@ public class StatisticsRepository : IStatisticsRepository
     {
         public int QualityProfileId { get; set; }
         public string Name { get; set; }
-        public int SeriesCount { get; set; }
+        public int GameCount { get; set; }
     }
 
     private class QualityProfileFileCounts
     {
         public int QualityProfileId { get; set; }
-        public int EpisodeFileCount { get; set; }
+        public int ContentFileCount { get; set; }
         public long SizeOnDisk { get; set; }
     }
 
     private class QualityCounts
     {
         public int QualityId { get; set; }
-        public int EpisodeFileCount { get; set; }
+        public int ContentFileCount { get; set; }
         public long SizeOnDisk { get; set; }
     }
 
@@ -496,13 +496,13 @@ public class StatisticsRepository : IStatisticsRepository
     {
         public int TagId { get; set; }
         public string Label { get; set; }
-        public int SeriesCount { get; set; }
+        public int GameCount { get; set; }
     }
 
     private class TagFileCounts
     {
         public int TagId { get; set; }
-        public int EpisodeFileCount { get; set; }
+        public int ContentFileCount { get; set; }
         public long SizeOnDisk { get; set; }
     }
 }

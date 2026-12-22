@@ -26,13 +26,13 @@ namespace NzbDrone.Core.Test.HealthCheck.Checks
 
         private void GivenMissingRootFolder(string rootFolderPath)
         {
-            var series = Builder<Game>.CreateListOfSize(1)
+            var games = Builder<Game>.CreateListOfSize(1)
                                         .Build()
                                         .ToList();
 
             Mocker.GetMock<IGameService>()
                   .Setup(s => s.GetAllGamePaths())
-                  .Returns(series.ToDictionary(s => s.Id, s => s.Path));
+                  .Returns(games.ToDictionary(s => s.Id, s => s.Path));
 
             Mocker.GetMock<IRootFolderService>()
                   .Setup(s => s.GetBestRootFolderPath(It.IsAny<string>()))
@@ -44,7 +44,7 @@ namespace NzbDrone.Core.Test.HealthCheck.Checks
         }
 
         [Test]
-        public void should_not_return_error_when_no_series()
+        public void should_not_return_error_when_no_games()
         {
             Mocker.GetMock<IGameService>()
                   .Setup(s => s.GetAllGamePaths())
@@ -54,7 +54,7 @@ namespace NzbDrone.Core.Test.HealthCheck.Checks
         }
 
         [Test]
-        public void should_return_error_if_series_parent_is_missing()
+        public void should_return_error_if_game_parent_is_missing()
         {
             GivenMissingRootFolder(@"C:\TV".AsOsAgnostic());
 
@@ -62,7 +62,7 @@ namespace NzbDrone.Core.Test.HealthCheck.Checks
         }
 
         [Test]
-        public void should_return_error_if_series_path_is_for_posix_os()
+        public void should_return_error_if_game_path_is_for_posix_os()
         {
             WindowsOnly();
             GivenMissingRootFolder("/mnt/tv");
@@ -71,7 +71,7 @@ namespace NzbDrone.Core.Test.HealthCheck.Checks
         }
 
         [Test]
-        public void should_return_error_if_series_path_is_for_windows()
+        public void should_return_error_if_game_path_is_for_windows()
         {
             PosixOnly();
             GivenMissingRootFolder(@"C:\TV");

@@ -19,8 +19,8 @@ public static class TagStatisticsResourceMapper
         {
             TagId = model.TagId,
             Label = model.Label,
-            GameCount = model.SeriesCount,
-            ContentFileCount = model.EpisodeFileCount,
+            GameCount = model.GameCount,
+            ContentFileCount = model.ContentFileCount,
             SizeOnDisk = model.SizeOnDisk
         };
     }

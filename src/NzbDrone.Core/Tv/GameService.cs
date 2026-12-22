@@ -30,7 +30,7 @@ namespace NzbDrone.Core.Tv
         void DeleteGames(List<int> gameIds, bool deleteFiles, bool addImportListExclusion);
         List<Game> GetAllGames();
         List<Game> GetGamesByStatus(GameStatusType status);
-        Dictionary<int, int> AllSeriesTvdbIds();
+        Dictionary<int, int> AllGameTvdbIds();
         Dictionary<int, string> GetAllGamePaths();
         Dictionary<int, List<int>> GetAllGameTags();
         List<Game> AllForTag(int tagId);
@@ -154,9 +154,9 @@ namespace NzbDrone.Core.Tv
             return _gameRepository.FindByStatus(status);
         }
 
-        public Dictionary<int, int> AllSeriesTvdbIds()
+        public Dictionary<int, int> AllGameTvdbIds()
         {
-            return _gameRepository.AllSeriesTvdbIds();
+            return _gameRepository.AllGameTvdbIds();
         }
 
         public Dictionary<int, string> GetAllGamePaths()
@@ -180,7 +180,7 @@ namespace NzbDrone.Core.Tv
                                  .ToList();
         }
 
-        // updateContentsToMatchPort is an override for ContentMonitoredService to use so a change via Season pass doesn't get nuked by the ports loop.
+        // updateContentsToMatchPort is an override for ContentMonitoredService to use so a change via Port pass doesn't get nuked by the ports loop.
         // TODO: Remove when ports are split from game (or we come up with a better way to address this)
         public Game UpdateGame(Game game, bool updateContentsToMatchPort = true, bool publishUpdatedEvent = true)
         {

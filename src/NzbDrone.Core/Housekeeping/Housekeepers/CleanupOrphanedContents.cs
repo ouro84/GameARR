@@ -3,11 +3,11 @@ using NzbDrone.Core.Datastore;
 
 namespace NzbDrone.Core.Housekeeping.Housekeepers
 {
-    public class CleanupOrphanedEpisodes : IHousekeepingTask
+    public class CleanupOrphanedContents : IHousekeepingTask
     {
         private readonly IMainDatabase _database;
 
-        public CleanupOrphanedEpisodes(IMainDatabase database)
+        public CleanupOrphanedContents(IMainDatabase database)
         {
             _database = database;
         }

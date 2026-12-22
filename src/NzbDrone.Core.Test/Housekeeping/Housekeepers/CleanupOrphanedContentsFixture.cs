@@ -8,36 +8,36 @@ using NzbDrone.Core.Tv;
 namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
 {
     [TestFixture]
-    public class CleanupOrphanedEpisodesFixture : DbTest<CleanupOrphanedEpisodes, Content>
+    public class CleanupOrphanedContentsFixture : DbTest<CleanupOrphanedContents, Content>
     {
         [Test]
-        public void should_delete_orphaned_episodes()
+        public void should_delete_orphaned_contents()
         {
-            var episode = Builder<Content>.CreateNew()
+            var content = Builder<Content>.CreateNew()
                                           .BuildNew();
 
-            Db.Insert(episode);
+            Db.Insert(content);
             Subject.Clean();
             AllStoredModels.Should().BeEmpty();
         }
 
         [Test]
-        public void should_not_delete_unorphaned_episodes()
+        public void should_not_delete_unorphaned_contents()
         {
-            var series = Builder<Game>.CreateNew()
+            var game = Builder<Game>.CreateNew()
                                         .BuildNew();
 
-            Db.Insert(series);
+            Db.Insert(game);
 
-            var episodes = Builder<Content>.CreateListOfSize(2)
+            var contents = Builder<Content>.CreateListOfSize(2)
                                           .TheFirst(1)
-                                          .With(e => e.GameId = series.Id)
+                                          .With(e => e.GameId = game.Id)
                                           .BuildListOfNew();
 
-            Db.InsertMany(episodes);
+            Db.InsertMany(contents);
             Subject.Clean();
             AllStoredModels.Should().HaveCount(1);
-            AllStoredModels.Should().Contain(e => e.GameId == series.Id);
+            AllStoredModels.Should().Contain(e => e.GameId == game.Id);
         }
     }
 }

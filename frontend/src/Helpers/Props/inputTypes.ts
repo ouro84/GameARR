@@ -17,7 +17,7 @@ export const LANGUAGE_SELECT = 'languageSelect';
 export const DOWNLOAD_CLIENT_SELECT = 'downloadClientSelect';
 export const ROOT_FOLDER_SELECT = 'rootFolderSelect';
 export const SELECT = 'select';
-export const SERIES_TAG = 'seriesTag';
+export const GAME_TAG = 'gameTag';
 export const DYNAMIC_SELECT = 'dynamicSelect';
 export const TAG = 'tag';
 export const TEXT = 'text';
@@ -45,7 +45,7 @@ export const all = [
   ROOT_FOLDER_SELECT,
   LANGUAGE_SELECT,
   SELECT,
-  SERIES_TAG,
+  GAME_TAG,
   DYNAMIC_SELECT,
   TAG,
   TEXT,
@@ -77,7 +77,7 @@ export type InputType =
   | 'downloadClientSelect'
   | 'rootFolderSelect'
   | 'select'
-  | 'seriesTag'
+  | 'gameTag'
   | 'dynamicSelect'
   | 'tag'
   | 'text'

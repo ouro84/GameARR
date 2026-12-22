@@ -33,7 +33,7 @@ public static class TagDetailsResourceMapper
             IndexerIds = model.IndexerIds,
             DownloadClientIds = model.DownloadClientIds,
             AutoTagIds = model.AutoTagIds,
-            GameIds = model.SeriesIds
+            GameIds = model.GameIds
         };
     }
 

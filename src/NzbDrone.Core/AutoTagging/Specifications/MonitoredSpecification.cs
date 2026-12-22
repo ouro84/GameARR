@@ -15,9 +15,9 @@ namespace NzbDrone.Core.AutoTagging.Specifications
         public override int Order => 1;
         public override string ImplementationName => "Monitored";
 
-        protected override bool IsSatisfiedByWithoutNegate(Game series)
+        protected override bool IsSatisfiedByWithoutNegate(Game game)
         {
-            return series.Monitored;
+            return game.Monitored;
         }
 
         public override NzbDroneValidationResult Validate()

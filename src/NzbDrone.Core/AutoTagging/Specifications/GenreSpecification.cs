@@ -26,9 +26,9 @@ namespace NzbDrone.Core.AutoTagging.Specifications
         [FieldDefinition(1, Label = "AutoTaggingSpecificationGenre", Type = FieldType.Tag)]
         public IEnumerable<string> Value { get; set; }
 
-        protected override bool IsSatisfiedByWithoutNegate(Game series)
+        protected override bool IsSatisfiedByWithoutNegate(Game game)
         {
-            return series.Genres.Any(genre => Value.ContainsIgnoreCase(genre));
+            return game.Genres.Any(genre => Value.ContainsIgnoreCase(genre));
         }
 
         public override NzbDroneValidationResult Validate()

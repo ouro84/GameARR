@@ -4,26 +4,26 @@ using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.Housekeeping.Housekeepers
 {
-    public class UpdateCleanTitleForSeries : IHousekeepingTask
+    public class UpdateCleanTitleForGames : IHousekeepingTask
     {
-        private readonly IGameRepository _seriesRepository;
+        private readonly IGameRepository _gameRepository;
 
-        public UpdateCleanTitleForSeries(IGameRepository seriesRepository)
+        public UpdateCleanTitleForGames(IGameRepository gameRepository)
         {
-            _seriesRepository = seriesRepository;
+            _gameRepository = gameRepository;
         }
 
         public void Clean()
         {
-            var series = _seriesRepository.All().ToList();
+            var games = _gameRepository.All().ToList();
 
-            series.ForEach(s =>
+            games.ForEach(s =>
             {
                 var cleanTitle = s.Title.CleanSeriesTitle();
                 if (s.CleanTitle != cleanTitle)
                 {
                     s.CleanTitle = cleanTitle;
-                    _seriesRepository.Update(s);
+                    _gameRepository.Update(s);
                 }
             });
         }

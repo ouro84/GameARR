@@ -8,19 +8,19 @@ using NzbDrone.Core.Tv;
 namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
 {
     [TestFixture]
-    public class UpdateCleanTitleForSeriesFixture : CoreTest<UpdateCleanTitleForSeries>
+    public class UpdateCleanTitleForGamesFixture : CoreTest<UpdateCleanTitleForGames>
     {
         [Test]
         public void should_update_clean_title()
         {
-            var series = Builder<Game>.CreateNew()
+            var game = Builder<Game>.CreateNew()
                                         .With(s => s.Title = "Full Title")
                                         .With(s => s.CleanTitle = "unclean")
                                         .Build();
 
             Mocker.GetMock<IGameRepository>()
                  .Setup(s => s.All())
-                 .Returns(new[] { series });
+                 .Returns(new[] { game });
 
             Subject.Clean();
 
@@ -31,14 +31,14 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
         [Test]
         public void should_not_update_unchanged_title()
         {
-            var series = Builder<Game>.CreateNew()
+            var game = Builder<Game>.CreateNew()
                                         .With(s => s.Title = "Full Title")
                                         .With(s => s.CleanTitle = "fulltitle")
                                         .Build();
 
             Mocker.GetMock<IGameRepository>()
                  .Setup(s => s.All())
-                 .Returns(new[] { series });
+                 .Returns(new[] { game });
 
             Subject.Clean();
 

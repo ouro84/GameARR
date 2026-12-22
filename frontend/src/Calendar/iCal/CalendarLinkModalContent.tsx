@@ -105,7 +105,7 @@ function CalendarLinkModalContent({
             <FormLabel>{translate('Tags')}</FormLabel>
             <FormInputHelpText text={translate('ICalTagsSeriesHelpText')} />
             <FormInput
-              type={inputTypes.SERIES_TAG}
+              type={inputTypes.GAME_TAG}
               name="tags"
               value={tags}
               onChange={handleInputChange}

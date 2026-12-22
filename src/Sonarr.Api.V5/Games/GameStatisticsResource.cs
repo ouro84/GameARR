@@ -1,6 +1,6 @@
+using NzbDrone.Core.GameStats;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
-using NzbDrone.Core.SeriesStats;
 
 namespace Sonarr.Api.V5.Games;
 
@@ -32,19 +32,19 @@ public class GameStatisticsResource
 
 public static class GameStatisticsResourceMapper
 {
-    public static GameStatisticsResource ToResource(this SeriesStatistics model, List<PortResource>? ports)
+    public static GameStatisticsResource ToResource(this GameStatistics model, List<PortResource>? ports)
     {
         return new GameStatisticsResource
         {
             PortCount = ports?.Count ?? 0,
-            ContentFileCount = model.EpisodeFileCount,
-            ContentCount = model.EpisodeCount,
-            TotalContentCount = model.TotalEpisodeCount,
-            MonitoredContentCount = model.MonitoredEpisodeCount,
+            ContentFileCount = model.ContentFileCount,
+            ContentCount = model.ContentCount,
+            TotalContentCount = model.TotalContentCount,
+            MonitoredContentCount = model.MonitoredContentCount,
             SizeOnDisk = model.SizeOnDisk,
             ReleaseGroups = model.ReleaseGroups,
             ReleaseTypes = model.ReleaseTypes,
-            ContentFileQualities = model.EpisodeFileQualities
+            ContentFileQualities = model.ContentFileQualities
         };
     }
 }

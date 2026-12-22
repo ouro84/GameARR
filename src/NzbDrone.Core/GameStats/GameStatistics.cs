@@ -4,22 +4,22 @@ using NzbDrone.Core.Datastore;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
 
-namespace NzbDrone.Core.SeriesStats
+namespace NzbDrone.Core.GameStats
 {
-    public class SeriesStatistics : ResultSet
+    public class GameStatistics : ResultSet
     {
-        public int SeriesId { get; set; }
+        public int GameId { get; set; }
         public DateTime? NextAiring { get; set; }
         public DateTime? PreviousAiring { get; set; }
         public DateTime? LastAired { get; set; }
-        public int EpisodeFileCount { get; set; }
-        public int EpisodeCount { get; set; }
-        public int TotalEpisodeCount { get; set; }
-        public int MonitoredEpisodeCount { get; set; }
+        public int ContentFileCount { get; set; }
+        public int ContentCount { get; set; }
+        public int TotalContentCount { get; set; }
+        public int MonitoredContentCount { get; set; }
         public long SizeOnDisk { get; set; }
         public List<string> ReleaseGroups { get; set; }
         public List<ReleaseType> ReleaseTypes { get; set; }
-        public List<Quality> EpisodeFileQualities { get; set; }
-        public List<SeasonStatistics> SeasonStatistics { get; set; }
+        public List<Quality> ContentFileQualities { get; set; }
+        public List<PortStatistics> PortStatistics { get; set; }
     }
 }

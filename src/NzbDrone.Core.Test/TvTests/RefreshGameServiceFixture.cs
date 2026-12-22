@@ -45,7 +45,7 @@ namespace NzbDrone.Core.Test.TvTests
 
             Mocker.GetMock<IProvideSeriesInfo>()
                   .Setup(s => s.GetSeriesInfo(It.IsAny<int>(), It.IsAny<Language>()))
-                  .Callback<int, Language>((p, _) => { throw new SeriesNotFoundException(p); });
+                  .Callback<int, Language>((p, _) => { throw new GameNotFoundException(p); });
 
             Mocker.GetMock<IAutoTaggingService>()
                 .Setup(s => s.GetTagChanges(_game))
@@ -252,7 +252,7 @@ namespace NzbDrone.Core.Test.TvTests
         {
             Mocker.GetMock<IProvideSeriesInfo>()
                   .Setup(s => s.GetSeriesInfo(_game.Id, Language.English))
-                  .Throws(new SeriesNotFoundException(_game.Id));
+                  .Throws(new GameNotFoundException(_game.Id));
 
             Subject.Execute(new RefreshGameCommand(new List<int> { _game.Id }));
 

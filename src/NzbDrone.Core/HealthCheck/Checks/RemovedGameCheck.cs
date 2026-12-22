@@ -10,45 +10,45 @@ namespace NzbDrone.Core.HealthCheck.Checks
     [CheckOn(typeof(GameUpdatedEvent))]
     [CheckOn(typeof(GameDeletedEvent))]
     [CheckOn(typeof(GameRefreshCompleteEvent))]
-    public class RemovedSeriesCheck : HealthCheckBase, ICheckOnCondition<GameUpdatedEvent>, ICheckOnCondition<GameDeletedEvent>
+    public class RemovedGameCheck : HealthCheckBase, ICheckOnCondition<GameUpdatedEvent>, ICheckOnCondition<GameDeletedEvent>
     {
-        private readonly IGameService _seriesService;
+        private readonly IGameService _gameService;
 
-        public RemovedSeriesCheck(IGameService seriesService, ILocalizationService localizationService)
+        public RemovedGameCheck(IGameService gameService, ILocalizationService localizationService)
             : base(localizationService)
         {
-            _seriesService = seriesService;
+            _gameService = gameService;
         }
 
         public override HealthCheck Check()
         {
-            var deletedSeries = _seriesService.GetGamesByStatus(GameStatusType.Deleted);
+            var deletedGames = _gameService.GetGamesByStatus(GameStatusType.Deleted);
 
-            if (deletedSeries.Empty())
+            if (deletedGames.Empty())
             {
                 return new HealthCheck(GetType());
             }
 
-            var seriesText = deletedSeries.Select(s => $"{s.Title} (tvdbid {s.TvdbId})").Join(", ");
+            var gamesText = deletedGames.Select(s => $"{s.Title} (tvdbid {s.TvdbId})").Join(", ");
 
-            if (deletedSeries.Count == 1)
+            if (deletedGames.Count == 1)
             {
                 return new HealthCheck(GetType(),
                     HealthCheckResult.Error,
-                    HealthCheckReason.RemovedSeriesSingle,
-                    _localizationService.GetLocalizedString("RemovedSeriesSingleRemovedHealthCheckMessage", new Dictionary<string, object>
+                    HealthCheckReason.RemovedGameSingle,
+                    _localizationService.GetLocalizedString("RemovedGameSingleRemovedHealthCheckMessage", new Dictionary<string, object>
                     {
-                        { "series", seriesText }
+                        { "games", gamesText }
                     }),
                     "#series-removed-from-thetvdb");
             }
 
             return new HealthCheck(GetType(),
                 HealthCheckResult.Error,
-                HealthCheckReason.RemovedSeriesMultiple,
-                _localizationService.GetLocalizedString("RemovedSeriesMultipleRemovedHealthCheckMessage", new Dictionary<string, object>
+                HealthCheckReason.RemovedGameMultiple,
+                _localizationService.GetLocalizedString("RemovedGameMultipleRemovedHealthCheckMessage", new Dictionary<string, object>
                 {
-                    { "series", seriesText }
+                    { "games", gamesText }
                 }),
                 "#series-removed-from-thetvdb");
         }

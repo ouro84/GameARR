@@ -52,7 +52,7 @@ namespace NzbDrone.Core.Tv
 
             var directoryName = game.Path.GetDirectoryName();
 
-            _logger.Warn("Unable to get relative path for series path {0}, using series folder name {1}", game.Path, directoryName);
+            _logger.Warn("Unable to get relative path for game path {0}, using game folder name {1}", game.Path, directoryName);
 
             return directoryName;
         }

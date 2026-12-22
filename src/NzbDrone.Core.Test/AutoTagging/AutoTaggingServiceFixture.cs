@@ -13,13 +13,13 @@ namespace NzbDrone.Core.Test.AutoTagging
     [TestFixture]
     public class AutoTaggingServiceFixture : CoreTest<AutoTaggingService>
     {
-        private Game _series;
+        private Game _game;
         private AutoTag _tag;
 
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Game>.CreateNew()
+            _game = Builder<Game>.CreateNew()
                                      .With(s => s.Genres = new List<string> { "Comedy" })
                                      .Build();
 
@@ -54,18 +54,18 @@ namespace NzbDrone.Core.Test.AutoTagging
         {
             GivenAutoTags(new List<AutoTag>());
 
-            var result = Subject.GetTagChanges(_series);
+            var result = Subject.GetTagChanges(_game);
 
             result.TagsToAdd.Should().BeEmpty();
             result.TagsToRemove.Should().BeEmpty();
         }
 
         [Test]
-        public void should_have_tags_to_add_if_series_does_not_have_match_tag()
+        public void should_have_tags_to_add_if_game_does_not_have_match_tag()
         {
             GivenAutoTags(new List<AutoTag> { _tag });
 
-            var result = Subject.GetTagChanges(_series);
+            var result = Subject.GetTagChanges(_game);
 
             result.TagsToAdd.Should().HaveCount(1);
             result.TagsToAdd.Should().Contain(1);
@@ -73,30 +73,30 @@ namespace NzbDrone.Core.Test.AutoTagging
         }
 
         [Test]
-        public void should_not_have_tags_to_remove_if_series_has_matching_tag_but_remove_is_false()
+        public void should_not_have_tags_to_remove_if_game_has_matching_tag_but_remove_is_false()
         {
-            _series.Tags = new HashSet<int> { 1 };
-            _series.Genres = new List<string> { "NotComedy" };
+            _game.Tags = new HashSet<int> { 1 };
+            _game.Genres = new List<string> { "NotComedy" };
 
             GivenAutoTags(new List<AutoTag> { _tag });
 
-            var result = Subject.GetTagChanges(_series);
+            var result = Subject.GetTagChanges(_game);
 
             result.TagsToAdd.Should().BeEmpty();
             result.TagsToRemove.Should().BeEmpty();
         }
 
         [Test]
-        public void should_have_tags_to_remove_if_series_has_matching_tag_and_remove_is_true()
+        public void should_have_tags_to_remove_if_game_has_matching_tag_and_remove_is_true()
         {
-            _series.Tags = new HashSet<int> { 1 };
-            _series.Genres = new List<string> { "NotComedy" };
+            _game.Tags = new HashSet<int> { 1 };
+            _game.Genres = new List<string> { "NotComedy" };
 
             _tag.RemoveTagsAutomatically = true;
 
             GivenAutoTags(new List<AutoTag> { _tag });
 
-            var result = Subject.GetTagChanges(_series);
+            var result = Subject.GetTagChanges(_game);
 
             result.TagsToAdd.Should().BeEmpty();
             result.TagsToRemove.Should().HaveCount(1);
@@ -104,9 +104,9 @@ namespace NzbDrone.Core.Test.AutoTagging
         }
 
         [Test]
-        public void should_have_tags_to_add_if_series_does_not_have_match_tag_and_series_matches_all_rules()
+        public void should_have_tags_to_add_if_game_does_not_have_match_tag_and_game_matches_all_rules()
         {
-            _series.Monitored = true;
+            _game.Monitored = true;
 
             _tag.Specifications.Add(new MonitoredSpecification
                                     {
@@ -115,7 +115,7 @@ namespace NzbDrone.Core.Test.AutoTagging
 
             GivenAutoTags(new List<AutoTag> { _tag });
 
-            var result = Subject.GetTagChanges(_series);
+            var result = Subject.GetTagChanges(_game);
 
             result.TagsToAdd.Should().HaveCount(1);
             result.TagsToAdd.Should().Contain(1);
@@ -125,13 +125,13 @@ namespace NzbDrone.Core.Test.AutoTagging
         [Test]
         public void should_match_if_specification_is_negated()
         {
-            _series.Genres = new List<string> { "NotComedy" };
+            _game.Genres = new List<string> { "NotComedy" };
 
             _tag.Specifications.First().Negate = true;
 
             GivenAutoTags(new List<AutoTag> { _tag });
 
-            var result = Subject.GetTagChanges(_series);
+            var result = Subject.GetTagChanges(_game);
 
             result.TagsToAdd.Should().HaveCount(1);
             result.TagsToAdd.Should().Contain(1);

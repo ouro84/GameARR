@@ -119,7 +119,7 @@ namespace NzbDrone.Core.Test.TvTests
 
             Mocker.GetMock<IProvideSeriesInfo>()
                   .Setup(s => s.GetSeriesInfo(newGame.TvdbId, Language.English))
-                  .Throws(new SeriesNotFoundException(newGame.TvdbId));
+                  .Throws(new GameNotFoundException(newGame.TvdbId));
 
             Mocker.GetMock<IAddGameValidator>()
                   .Setup(s => s.Validate(It.IsAny<Game>()))

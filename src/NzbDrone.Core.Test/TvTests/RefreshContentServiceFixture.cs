@@ -29,7 +29,7 @@ namespace NzbDrone.Core.Test.TvTests
 
             _gameOfThrones = Mocker.Resolve<SkyHookProxy>().GetSeriesInfo(121361, Language.English); // Game of thrones
 
-            // Keep the numbered seasons of this TV fixture: the tests below build their ports from 1 up.
+            // Keep the numbered ports of this TV fixture: the tests below build their ports from 1 up.
             _gameOfThrones.Item2.RemoveAll(v => v.PlatformId == 0);
         }
 
@@ -232,7 +232,7 @@ namespace NzbDrone.Core.Test.TvTests
         }
 
         [Test]
-        public void should_update_air_date_when_multiple_episodes_air_on_the_same_day()
+        public void should_update_release_date_when_multiple_contents_are_released_on_the_same_day()
         {
             Mocker.GetMock<IContentService>().Setup(c => c.GetContentByGame(It.IsAny<int>()))
                 .Returns(new List<Content>());
@@ -254,7 +254,7 @@ namespace NzbDrone.Core.Test.TvTests
         }
 
         [Test]
-        public void should_not_update_air_date_when_more_than_three_episodes_air_on_the_same_day()
+        public void should_not_update_release_date_when_more_than_three_contents_are_released_on_the_same_day()
         {
             Mocker.GetMock<IContentService>().Setup(c => c.GetContentByGame(It.IsAny<int>()))
                 .Returns(new List<Content>());

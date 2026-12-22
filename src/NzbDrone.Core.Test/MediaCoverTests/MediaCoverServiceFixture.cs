@@ -21,14 +21,14 @@ namespace NzbDrone.Core.Test.MediaCoverTests
     [TestFixture]
     public class MediaCoverServiceFixture : CoreTest<MediaCoverService>
     {
-        private Game _series;
+        private Game _game;
 
         [SetUp]
         public void Setup()
         {
             Mocker.SetConstant<IAppFolderInfo>(new AppFolderInfo(Mocker.Resolve<IStartupContext>()));
 
-            _series = Builder<Game>.CreateNew()
+            _game = Builder<Game>.CreateNew()
                 .With(v => v.Id = 2)
                 .With(v => v.Added = DateTime.UtcNow)
                 .With(v => v.Images = new List<MediaCover.MediaCover> { new(MediaCoverTypes.Poster, "") })
@@ -100,18 +100,18 @@ namespace NzbDrone.Core.Test.MediaCoverTests
                   .Setup(v => v.FileExists(It.IsAny<string>()))
                   .Returns(false);
 
-            Subject.ConvertToLocalUrls(_series.Id, covers, _series.Added);
+            Subject.ConvertToLocalUrls(_game.Id, covers, _game.Added);
 
-            covers.Single().Url.Should().Be($"/MediaCover/{_series.Id}/poster.jpg");
+            covers.Single().Url.Should().Be($"/MediaCover/{_game.Id}/poster.jpg");
 
             Mocker.GetMock<ICoverExistsSpecification>()
                   .Setup(v => v.AlreadyExists(It.IsAny<string>(), It.IsAny<string>()))
                   .Returns(true);
 
-            Subject.HandleAsync(new GameUpdatedEvent(_series));
-            Subject.ConvertToLocalUrls(_series.Id, covers, _series.Added);
+            Subject.HandleAsync(new GameUpdatedEvent(_game));
+            Subject.ConvertToLocalUrls(_game.Id, covers, _game.Added);
 
-            covers.Single().Url.Should().Be($"/MediaCover/{_series.Id}/poster.jpg?h=2a57c239a7baaae159e7");
+            covers.Single().Url.Should().Be($"/MediaCover/{_game.Id}/poster.jpg?h=2a57c239a7baaae159e7");
         }
 
         [Test]
@@ -128,7 +128,7 @@ namespace NzbDrone.Core.Test.MediaCoverTests
         }
 
         [Test]
-        public void should_not_check_if_cover_exists_for_series_added_more_than_a_day_ago()
+        public void should_not_check_if_cover_exists_for_game_added_more_than_a_day_ago()
         {
             var covers = new List<MediaCover.MediaCover>
             {
@@ -154,7 +154,7 @@ namespace NzbDrone.Core.Test.MediaCoverTests
                   .Setup(v => v.AlreadyExists(It.IsAny<string>(), It.IsAny<string>()))
                   .Returns(false);
 
-            Subject.HandleAsync(new GameUpdatedEvent(_series));
+            Subject.HandleAsync(new GameUpdatedEvent(_game));
 
             Mocker.GetMock<IHttpClient>()
                   .Verify(v => v.DownloadFile(It.IsAny<string>(), It.IsAny<string>()), Times.Once());
@@ -170,7 +170,7 @@ namespace NzbDrone.Core.Test.MediaCoverTests
                   .Setup(v => v.AlreadyExists(It.IsAny<string>(), It.IsAny<string>()))
                   .Returns(true);
 
-            Subject.HandleAsync(new GameUpdatedEvent(_series));
+            Subject.HandleAsync(new GameUpdatedEvent(_game));
 
             Mocker.GetMock<IHttpClient>()
                   .Verify(v => v.DownloadFile(It.IsAny<string>(), It.IsAny<string>()), Times.Never());
@@ -190,7 +190,7 @@ namespace NzbDrone.Core.Test.MediaCoverTests
                   .Setup(v => v.DownloadFile(It.IsAny<string>(), It.IsAny<string>()))
                   .Throws(new WebException("boom"));
 
-            Subject.HandleAsync(new GameUpdatedEvent(_series));
+            Subject.HandleAsync(new GameUpdatedEvent(_game));
 
             ExceptionVerification.ExpectedWarns(1);
 

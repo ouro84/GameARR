@@ -18,7 +18,7 @@ namespace NzbDrone.Core.Tv
         Game FindByPath(string path);
         List<Game> FindByIds(List<int> ids);
         List<Game> FindByStatus(GameStatusType status);
-        Dictionary<int, int> AllSeriesTvdbIds();
+        Dictionary<int, int> AllGameTvdbIds();
         Dictionary<int, string> AllGamePaths();
         Dictionary<int, List<int>> AllGameTags();
         Dictionary<int, int> AllGameQualityProfiles();
@@ -91,7 +91,7 @@ namespace NzbDrone.Core.Tv
             return Query(s => s.Status == status);
         }
 
-        public Dictionary<int, int> AllSeriesTvdbIds()
+        public Dictionary<int, int> AllGameTvdbIds()
         {
             using (var conn = _database.OpenConnection())
             {
