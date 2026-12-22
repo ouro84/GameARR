@@ -44,7 +44,7 @@ export interface Release extends ModelBase {
   history?: ReleaseHistory;
   qualityWeight: number;
   languages: Language[];
-  mappedSeriesId?: number;
+  mappedGameId?: number;
   mappedSeasonNumber?: number;
   mappedEpisodeNumbers?: number[];
   mappedEpisodeInfo: ReleaseEpisode[];
@@ -61,7 +61,7 @@ export interface ParsedInfo {
   releaseHash: string;
   fullSeason: boolean;
   seasonNumbers: number[];
-  seriesTitle: string;
+  gameTitle: string;
   episodeNumbers: number[];
 }
 
@@ -511,7 +511,7 @@ export const useClearReleasesOnUnmount = (
 };
 
 interface OverrideRelease {
-  seriesId: number;
+  gameId: number;
   episodeIds: number[];
   downloadClientId: number | null;
   quality: QualityModel;

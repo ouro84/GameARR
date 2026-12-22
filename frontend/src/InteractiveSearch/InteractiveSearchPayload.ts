@@ -3,7 +3,7 @@ interface EpisodeSearchPayload {
 }
 
 interface SeasonSearchPayload {
-  seriesId: number;
+  gameId: number;
   seasonNumber: number;
 }
 

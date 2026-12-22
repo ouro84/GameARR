@@ -44,7 +44,7 @@ export const FILTER_BUILDER: FilterBuilderProp<Episode>[] = [
     valueType: filterBuilderValueTypes.BOOL,
   },
   {
-    name: 'seriesIds',
+    name: 'gameIds',
     label: () => translate('Series'),
     type: 'equal',
     valueType: filterBuilderValueTypes.SERIES,
@@ -56,7 +56,7 @@ export const FILTER_BUILDER: FilterBuilderProp<Episode>[] = [
     valueType: filterBuilderValueTypes.QUALITY_PROFILE,
   },
   {
-    name: 'seriesTags',
+    name: 'gameTags',
     label: () => translate('Tags'),
     type: 'array',
     valueType: filterBuilderValueTypes.TAG,

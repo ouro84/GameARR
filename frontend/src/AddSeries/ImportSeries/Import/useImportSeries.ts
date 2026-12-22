@@ -11,12 +11,12 @@ export const useImportSeries = () => {
   const queryClient = useQueryClient();
 
   const { isPending, error, mutate } = useApiMutation<Series[], Series[]>({
-    path: '/series/import',
+    path: '/game/import',
     method: 'POST',
     mutationOptions: {
       onSuccess: (data, newSeries) => {
         queryClient.invalidateQueries({ queryKey: ['/rootFolder'] });
-        queryClient.setQueryData<Series[]>(['/series'], (oldSeries) => {
+        queryClient.setQueryData<Series[]>(['/game'], (oldSeries) => {
           if (!oldSeries) {
             return data;
           }

@@ -33,7 +33,7 @@ export interface ParsedEpisodeInfo {
 export interface ParseModel extends ModelBase {
   title: string;
   parsedEpisodeInfo: ParsedEpisodeInfo;
-  series?: Series;
+  game?: Series;
   episodes: Episode[];
   languages?: Language[];
   customFormats?: CustomFormat[];

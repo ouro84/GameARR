@@ -7,10 +7,10 @@ function SeriesDetailsProvider({
   seriesId,
   children,
 }: PropsWithChildren<{ seriesId: number }>) {
-  const { data } = useEpisodeFiles({ seriesId });
+  const { data } = useEpisodeFiles({ gameId: seriesId });
 
   return (
-    <QueueDetailsProvider seriesId={seriesId}>
+    <QueueDetailsProvider gameId={seriesId}>
       <EpisodeFileContext.Provider value={data}>
         {children}
       </EpisodeFileContext.Provider>

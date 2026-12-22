@@ -23,7 +23,7 @@ import styles from './CalendarEvent.module.css';
 interface CalendarEventProps {
   id: number;
   episodeId: number;
-  seriesId: number;
+  gameId: number;
   episodeFileId?: number;
   title: string;
   seasonNumber: number;
@@ -38,7 +38,7 @@ interface CalendarEventProps {
 function CalendarEvent(props: CalendarEventProps) {
   const {
     id,
-    seriesId,
+    gameId,
     episodeFileId,
     title,
     seasonNumber,
@@ -50,7 +50,7 @@ function CalendarEvent(props: CalendarEventProps) {
     onEventModalOpenToggle,
   } = props;
 
-  const series = useSingleSeries(seriesId);
+  const series = useSingleSeries(gameId);
   const episodeFile = useEpisodeFile(episodeFileId);
   const queueItem = useQueueItemForEpisode(id);
 

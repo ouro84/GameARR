@@ -576,7 +576,7 @@ const DEFAULT_SERIES: Series[] = [];
 
 const useSeries = () => {
   const { data, ...result } = useApiQuery<Series[]>({
-    path: '/series',
+    path: '/game',
     queryOptions: {
       staleTime: 5 * 60 * 1000,
       gcTime: Infinity,
@@ -693,7 +693,7 @@ interface ToggleSeasonMonitoredPayload {
 }
 
 interface UpdateSeriesMonitorPayload {
-  series: {
+  games: {
     id: number;
     monitored?: boolean;
     seasons?: {
@@ -707,13 +707,13 @@ interface UpdateSeriesMonitorPayload {
 }
 
 interface BulkDeleteSeriesPayload {
-  seriesIds: number[];
+  gameIds: number[];
   deleteFiles?: boolean;
   addImportListExclusion?: boolean;
 }
 
 interface SaveSeriesEditorPayload {
-  seriesIds: number[];
+  gameIds: number[];
   monitored?: boolean;
   qualityProfileId?: number;
   seasonFolder?: boolean;
@@ -730,7 +730,7 @@ export const useSaveSeries = () => {
     SaveSeriesRequest,
     { data: SaveSeriesRequest; moveFiles: boolean }
   >({
-    path: '/series',
+    path: '/game',
     method: 'PUT',
     getRequest: ({ data, moveFiles }) => ({
       body: data,
@@ -738,7 +738,7 @@ export const useSaveSeries = () => {
     }),
     mutationOptions: {
       onSuccess: (updatedSeries) => {
-        queryClient.setQueryData<Series[]>(['/series'], (oldSeries) => {
+        queryClient.setQueryData<Series[]>(['/game'], (oldSeries) => {
           if (!oldSeries) {
             return oldSeries;
           }
@@ -794,14 +794,14 @@ export const useDeleteSeries = (
   const queryClient = useQueryClient();
 
   const { mutate, isPending, error } = useApiMutation<unknown, void>({
-    path: `/series/${seriesId}`,
+    path: `/game/${seriesId}`,
     queryParams: {
       ...options,
     },
     method: 'DELETE',
     mutationOptions: {
       onSuccess: () => {
-        queryClient.setQueryData<Series[]>(['/series'], (oldSeries) => {
+        queryClient.setQueryData<Series[]>(['/game'], (oldSeries) => {
           if (!oldSeries) {
             return oldSeries;
           }
@@ -827,11 +827,11 @@ export const useToggleSeriesMonitored = (seriesId: number) => {
     Series,
     ToggleSeriesMonitoredPayload
   >({
-    path: '/series',
+    path: '/game',
     method: 'PUT',
     mutationOptions: {
       onSuccess: (updatedSeries) => {
-        queryClient.setQueryData<Series[]>(['/series'], (oldSeries) => {
+        queryClient.setQueryData<Series[]>(['/game'], (oldSeries) => {
           if (!oldSeries) {
             return oldSeries;
           }
@@ -864,11 +864,11 @@ export const useToggleSeasonMonitored = (seriesId: number) => {
     Series,
     ToggleSeasonMonitoredPayload
   >({
-    path: `/series/${seriesId}/season`,
+    path: `/game/${seriesId}/season`,
     method: 'PUT',
     mutationOptions: {
       onSuccess: (updatedSeries) => {
-        queryClient.setQueryData<Series[]>(['/series'], (oldSeries) => {
+        queryClient.setQueryData<Series[]>(['/game'], (oldSeries) => {
           if (!oldSeries) {
             return oldSeries;
           }
@@ -922,20 +922,20 @@ export const useUpdateSeriesMonitor = (
     mutationOptions: {
       onSuccess: (_, variables) => {
         if (shouldFetchEpisodesAfterUpdate) {
-          variables.series.forEach((s) => {
+          variables.games.forEach((s) => {
             queryClient.invalidateQueries({
-              queryKey: ['/episode', { seriesId: s.id }],
+              queryKey: ['/episode', { gameId: s.id }],
             });
           });
         }
 
-        queryClient.setQueryData<Series[]>(['/series'], (oldSeries) => {
+        queryClient.setQueryData<Series[]>(['/game'], (oldSeries) => {
           if (!oldSeries) {
             return oldSeries;
           }
 
           const updatedSeriesById = new Map(
-            variables.series.map((s) => [s.id, s])
+            variables.games.map((s) => [s.id, s])
           );
 
           return oldSeries.map((series) => {
@@ -983,11 +983,11 @@ export const useSaveSeriesEditor = () => {
     Series[],
     SaveSeriesEditorPayload
   >({
-    path: '/series/editor',
+    path: '/game/editor',
     method: 'PUT',
     mutationOptions: {
       onSuccess: (updatedSeries) => {
-        queryClient.setQueryData<Series[]>(['/series'], (oldSeries) => {
+        queryClient.setQueryData<Series[]>(['/game'], (oldSeries) => {
           if (!oldSeries) {
             return oldSeries;
           }
@@ -1027,13 +1027,13 @@ export const useBulkDeleteSeries = () => {
     void,
     BulkDeleteSeriesPayload
   >({
-    path: '/series/editor',
+    path: '/game/editor',
     method: 'DELETE',
     mutationOptions: {
       onSuccess: (_, variables) => {
-        const seriesIds = new Set(variables.seriesIds);
+        const seriesIds = new Set(variables.gameIds);
 
-        queryClient.setQueryData<Series[]>(['/series'], (oldSeries) => {
+        queryClient.setQueryData<Series[]>(['/game'], (oldSeries) => {
           if (!oldSeries) {
             return oldSeries;
           }

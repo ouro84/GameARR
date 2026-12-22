@@ -37,6 +37,6 @@ export const getReleaseOption = getOption;
 export const setReleaseOption = setOption;
 
 export const getSelectedFilterKeyOption = (payload: InteractiveSearchPayload) =>
-  'seriesId' in payload
+  'gameId' in payload
     ? ('seasonSelectedFilterKey' as const)
     : ('episodeSelectedFilterKey' as const);

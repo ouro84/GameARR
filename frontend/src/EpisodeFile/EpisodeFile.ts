@@ -6,7 +6,7 @@ import { CustomFormat } from 'Settings/CustomFormats/CustomFormats/useCustomForm
 import MediaInfo from 'typings/MediaInfo';
 
 export interface EpisodeFile extends ModelBase {
-  seriesId: number;
+  gameId: number;
   seasonNumber: number;
   relativePath: string;
   path: string;

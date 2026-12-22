@@ -45,7 +45,7 @@ import styles from './QueueRow.module.css';
 
 interface QueueRowProps {
   id: number;
-  seriesId?: number;
+  gameId?: number;
   episodeIds: number[];
   downloadId: string;
   title: string;
@@ -78,7 +78,7 @@ interface QueueRowProps {
 function QueueRow(props: QueueRowProps) {
   const {
     id,
-    seriesId,
+    gameId,
     episodeIds,
     downloadId,
     title,
@@ -107,7 +107,7 @@ function QueueRow(props: QueueRowProps) {
     onQueueRowModalOpenOrClose,
   } = props;
 
-  const series = useSingleSeries(seriesId);
+  const series = useSingleSeries(gameId);
   const episodes = useEpisodesWithIds(episodeIds);
   const { showRelativeDates, shortDateFormat, longDateFormat, timeFormat } =
     useUiSettingsValues();
@@ -207,7 +207,7 @@ function QueueRow(props: QueueRowProps) {
           );
         }
 
-        if (name === 'series.sortTitle') {
+        if (name === 'games.sortTitle') {
           return (
             <TableRowCell key={name} className={styles.series}>
               {series ? (

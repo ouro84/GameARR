@@ -27,7 +27,7 @@ import styles from './EpisodeRow.module.css';
 
 interface EpisodeRowProps {
   id: number;
-  seriesId: number;
+  gameId: number;
   episodeFileId?: number;
   monitored: boolean;
   seasonNumber: number;
@@ -54,7 +54,7 @@ interface EpisodeRowProps {
 
 function EpisodeRow({
   id,
-  seriesId,
+  gameId,
   episodeFileId,
   monitored,
   seasonNumber,
@@ -74,7 +74,7 @@ function EpisodeRow({
   onMonitorEpisodePress,
 }: EpisodeRowProps) {
   const { title: seriesTitle, monitored: seriesMonitored } =
-    useSingleSeries(seriesId)!;
+    useSingleSeries(gameId)!;
   const episodeFile = useEpisodeFile(episodeFileId);
 
   const customFormats = episodeFile?.customFormats ?? [];
@@ -125,7 +125,7 @@ function EpisodeRow({
             <TableRowCell key={name} className={styles.title}>
               <EpisodeTitleLink
                 episodeId={id}
-                seriesId={seriesId}
+                seriesId={gameId}
                 episodeTitle={title}
                 episodeEntity="episodes"
               />
@@ -276,7 +276,7 @@ function EpisodeRow({
               key={name}
               episodeId={id}
               episodeEntity="episodes"
-              seriesId={seriesId}
+              seriesId={gameId}
               seriesTitle={seriesTitle}
               seasonNumber={seasonNumber}
               episodeNumber={episodeNumber}

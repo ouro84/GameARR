@@ -25,7 +25,7 @@ export const useLookupSeries = (
   isEnabled = true
 ) => {
   const result = useApiQuery<AddSeries[]>({
-    path: '/series/lookup',
+    path: '/game/lookup',
     queryParams: {
       term: query,
       language: language.id,
@@ -48,11 +48,11 @@ export const useAddSeries = () => {
 
   const { isPending, error, mutate } = useApiMutation<Series, AddSeriesPayload>(
     {
-      path: '/series',
+      path: '/game',
       method: 'POST',
       mutationOptions: {
         onSuccess: (newSeries) => {
-          queryClient.setQueryData<Series[]>(['/series'], (oldSeries = []) =>
+          queryClient.setQueryData<Series[]>(['/game'], (oldSeries = []) =>
             addOrUpdateQueryClientItem(oldSeries, newSeries, 'id')
           );
         },

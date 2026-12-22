@@ -66,7 +66,7 @@ function useSelectableEpisodes(
   const isMultiSeason = seasonNumbers.length > 1;
 
   const result = useEpisodes({
-    seriesId,
+    gameId: seriesId,
     seasonNumber: isMultiSeason ? undefined : seasonNumbers[0],
     isSelection: true,
   });

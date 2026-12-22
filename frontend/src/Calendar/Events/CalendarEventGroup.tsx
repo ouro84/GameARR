@@ -26,19 +26,19 @@ import styles from './CalendarEventGroup.module.css';
 
 interface CalendarEventGroupProps {
   episodeIds: number[];
-  seriesId: number;
+  gameId: number;
   events: CalendarItem[];
   onEventModalOpenToggle: (isOpen: boolean) => void;
 }
 
 function CalendarEventGroup({
   episodeIds,
-  seriesId,
+  gameId,
   events,
   onEventModalOpenToggle,
 }: CalendarEventGroupProps) {
   const isDownloading = useIsDownloadingEpisodes(episodeIds);
-  const series = useSingleSeries(seriesId)!;
+  const series = useSingleSeries(gameId)!;
 
   const { timeFormat } = useUiSettingsValues();
 

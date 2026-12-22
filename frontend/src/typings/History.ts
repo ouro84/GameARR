@@ -76,7 +76,7 @@ export type HistoryData =
 
 export default interface History {
   episodeId: number;
-  seriesId: number;
+  gameId: number;
   sourceTitle: string;
   languages: Language[];
   quality: QualityModel;

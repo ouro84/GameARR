@@ -74,7 +74,7 @@ function SeriesIndexSelectFooter() {
 
       saveSeriesEditor({
         ...payload,
-        seriesIds,
+        gameIds: seriesIds,
       });
     },
     [seriesIds, saveSeriesEditor]
@@ -102,7 +102,7 @@ function SeriesIndexSelectFooter() {
       setIsTagsModalOpen(false);
 
       saveSeriesEditor({
-        seriesIds,
+        gameIds: seriesIds,
         tags,
         applyTags,
       });
@@ -124,7 +124,7 @@ function SeriesIndexSelectFooter() {
       setIsMonitoringModalOpen(false);
 
       updateSeriesMonitor({
-        series: seriesIds.map((id) => ({ id })),
+        games: seriesIds.map((id) => ({ id })),
         monitoringOptions: { monitor },
       });
     },
@@ -145,7 +145,7 @@ function SeriesIndexSelectFooter() {
 
       bulkDeleteSeries({
         ...payload,
-        seriesIds,
+        gameIds: seriesIds,
       });
     },
     [seriesIds, bulkDeleteSeries]

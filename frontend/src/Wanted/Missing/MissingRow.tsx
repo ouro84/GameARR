@@ -17,7 +17,7 @@ import styles from './MissingRow.module.css';
 
 interface MissingRowProps {
   id: number;
-  seriesId: number;
+  gameId: number;
   episodeFileId?: number;
   seasonNumber: number;
   episodeNumber: number;
@@ -29,7 +29,7 @@ interface MissingRowProps {
 
 function MissingRow({
   id,
-  seriesId,
+  gameId,
   episodeFileId = 0,
   seasonNumber,
   episodeNumber,
@@ -38,7 +38,7 @@ function MissingRow({
   title,
   columns,
 }: MissingRowProps) {
-  const series = useSingleSeries(seriesId);
+  const series = useSingleSeries(gameId);
   const { toggleSelected, useIsSelected } = useSelect<Episode>();
   const isSelected = useIsSelected(id);
 

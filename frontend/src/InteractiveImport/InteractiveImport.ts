@@ -30,7 +30,7 @@ interface InteractiveImport extends ModelBase {
   releaseGroup: string;
   quality: QualityModel;
   languages: Language[];
-  series?: Series;
+  game?: Series;
   seasonNumber: number;
   episodes: Episode[];
   qualityWeight: number;
