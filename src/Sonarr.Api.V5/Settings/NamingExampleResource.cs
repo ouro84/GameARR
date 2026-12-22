@@ -4,10 +4,10 @@ namespace Sonarr.Api.V5.Settings;
 
 public class NamingExampleResource
 {
-    public string? SingleEpisodeExample { get; set; }
-    public string? MultiEpisodeExample { get; set; }
-    public string? SeriesFolderExample { get; set; }
-    public string? SeasonFolderExample { get; set; }
+    public string? SingleContentExample { get; set; }
+    public string? MultiContentExample { get; set; }
+    public string? GameFolderExample { get; set; }
+    public string? PortFolderExample { get; set; }
 }
 
 public static class NamingConfigResourceMapper
@@ -18,14 +18,14 @@ public static class NamingConfigResourceMapper
         {
             Id = model.Id,
 
-            RenameEpisodes = model.RenameEpisodes,
+            RenameContents = model.RenameEpisodes,
             ReplaceIllegalCharacters = model.ReplaceIllegalCharacters,
             ColonReplacementFormat = (int)model.ColonReplacementFormat,
             CustomColonReplacementFormat = model.CustomColonReplacementFormat,
-            MultiEpisodeStyle = (int)model.MultiEpisodeStyle,
-            StandardEpisodeFormat = model.StandardEpisodeFormat,
-            SeriesFolderFormat = model.SeriesFolderFormat,
-            SeasonFolderFormat = model.SeasonFolderFormat
+            MultiContentStyle = (int)model.MultiEpisodeStyle,
+            StandardContentFormat = model.StandardEpisodeFormat,
+            GameFolderFormat = model.SeriesFolderFormat,
+            PortFolderFormat = model.SeasonFolderFormat
         };
     }
 
@@ -35,14 +35,14 @@ public static class NamingConfigResourceMapper
         {
             Id = resource.Id,
 
-            RenameEpisodes = resource.RenameEpisodes,
+            RenameEpisodes = resource.RenameContents,
             ReplaceIllegalCharacters = resource.ReplaceIllegalCharacters,
-            MultiEpisodeStyle = (MultiEpisodeStyle)resource.MultiEpisodeStyle,
+            MultiEpisodeStyle = (MultiEpisodeStyle)resource.MultiContentStyle,
             ColonReplacementFormat = (ColonReplacementFormat)resource.ColonReplacementFormat,
             CustomColonReplacementFormat = resource.CustomColonReplacementFormat ?? "",
-            StandardEpisodeFormat = resource.StandardEpisodeFormat,
-            SeriesFolderFormat = resource.SeriesFolderFormat,
-            SeasonFolderFormat = resource.SeasonFolderFormat
+            StandardEpisodeFormat = resource.StandardContentFormat,
+            SeriesFolderFormat = resource.GameFolderFormat,
+            SeasonFolderFormat = resource.PortFolderFormat
         };
     }
 }

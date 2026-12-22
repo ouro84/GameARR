@@ -11,10 +11,10 @@ public class ConnectionResource : ProviderResource<ConnectionResource>
     public bool OnUpgrade { get; set; }
     public bool OnImportComplete { get; set; }
     public bool OnRename { get; set; }
-    public bool OnSeriesAdd { get; set; }
-    public bool OnSeriesDelete { get; set; }
-    public bool OnEpisodeFileDelete { get; set; }
-    public bool OnEpisodeFileDeleteForUpgrade { get; set; }
+    public bool OnGameAdd { get; set; }
+    public bool OnGameDelete { get; set; }
+    public bool OnContentFileDelete { get; set; }
+    public bool OnContentFileDeleteForUpgrade { get; set; }
     public bool OnHealthIssue { get; set; }
     public bool IncludeHealthWarnings { get; set; }
     public bool OnHealthRestored { get; set; }
@@ -25,10 +25,10 @@ public class ConnectionResource : ProviderResource<ConnectionResource>
     public bool SupportsOnUpgrade { get; set; }
     public bool SupportsOnImportComplete { get; set; }
     public bool SupportsOnRename { get; set; }
-    public bool SupportsOnSeriesAdd { get; set; }
-    public bool SupportsOnSeriesDelete { get; set; }
-    public bool SupportsOnEpisodeFileDelete { get; set; }
-    public bool SupportsOnEpisodeFileDeleteForUpgrade { get; set; }
+    public bool SupportsOnGameAdd { get; set; }
+    public bool SupportsOnGameDelete { get; set; }
+    public bool SupportsOnContentFileDelete { get; set; }
+    public bool SupportsOnContentFileDeleteForUpgrade { get; set; }
     public bool SupportsOnHealthIssue { get; set; }
     public bool SupportsOnHealthRestored { get; set; }
     public bool SupportsOnApplicationUpdate { get; set; }
@@ -47,10 +47,10 @@ public class ConnectionResourceMapper : ProviderResourceMapper<ConnectionResourc
         resource.OnUpgrade = definition.OnUpgrade;
         resource.OnImportComplete = definition.OnImportComplete;
         resource.OnRename = definition.OnRename;
-        resource.OnSeriesAdd = definition.OnGameAdd;
-        resource.OnSeriesDelete = definition.OnGameDelete;
-        resource.OnEpisodeFileDelete = definition.OnContentFileDelete;
-        resource.OnEpisodeFileDeleteForUpgrade = definition.OnContentFileDeleteForUpgrade;
+        resource.OnGameAdd = definition.OnGameAdd;
+        resource.OnGameDelete = definition.OnGameDelete;
+        resource.OnContentFileDelete = definition.OnContentFileDelete;
+        resource.OnContentFileDeleteForUpgrade = definition.OnContentFileDeleteForUpgrade;
         resource.OnHealthIssue = definition.OnHealthIssue;
         resource.IncludeHealthWarnings = definition.IncludeHealthWarnings;
         resource.OnHealthRestored = definition.OnHealthRestored;
@@ -61,10 +61,10 @@ public class ConnectionResourceMapper : ProviderResourceMapper<ConnectionResourc
         resource.SupportsOnUpgrade = definition.SupportsOnUpgrade;
         resource.SupportsOnImportComplete = definition.SupportsOnImportComplete;
         resource.SupportsOnRename = definition.SupportsOnRename;
-        resource.SupportsOnSeriesAdd = definition.SupportsOnGameAdd;
-        resource.SupportsOnSeriesDelete = definition.SupportsOnGameDelete;
-        resource.SupportsOnEpisodeFileDelete = definition.SupportsOnContentFileDelete;
-        resource.SupportsOnEpisodeFileDeleteForUpgrade = definition.SupportsOnContentFileDeleteForUpgrade;
+        resource.SupportsOnGameAdd = definition.SupportsOnGameAdd;
+        resource.SupportsOnGameDelete = definition.SupportsOnGameDelete;
+        resource.SupportsOnContentFileDelete = definition.SupportsOnContentFileDelete;
+        resource.SupportsOnContentFileDeleteForUpgrade = definition.SupportsOnContentFileDeleteForUpgrade;
         resource.SupportsOnHealthIssue = definition.SupportsOnHealthIssue;
         resource.SupportsOnHealthRestored = definition.SupportsOnHealthRestored;
         resource.SupportsOnApplicationUpdate = definition.SupportsOnApplicationUpdate;
@@ -82,10 +82,10 @@ public class ConnectionResourceMapper : ProviderResourceMapper<ConnectionResourc
         definition.OnUpgrade = resource.OnUpgrade;
         definition.OnImportComplete = resource.OnImportComplete;
         definition.OnRename = resource.OnRename;
-        definition.OnGameAdd = resource.OnSeriesAdd;
-        definition.OnGameDelete = resource.OnSeriesDelete;
-        definition.OnContentFileDelete = resource.OnEpisodeFileDelete;
-        definition.OnContentFileDeleteForUpgrade = resource.OnEpisodeFileDeleteForUpgrade;
+        definition.OnGameAdd = resource.OnGameAdd;
+        definition.OnGameDelete = resource.OnGameDelete;
+        definition.OnContentFileDelete = resource.OnContentFileDelete;
+        definition.OnContentFileDeleteForUpgrade = resource.OnContentFileDeleteForUpgrade;
         definition.OnHealthIssue = resource.OnHealthIssue;
         definition.IncludeHealthWarnings = resource.IncludeHealthWarnings;
         definition.OnHealthRestored = resource.OnHealthRestored;
@@ -96,10 +96,10 @@ public class ConnectionResourceMapper : ProviderResourceMapper<ConnectionResourc
         definition.SupportsOnUpgrade = resource.SupportsOnUpgrade;
         definition.SupportsOnImportComplete = resource.SupportsOnImportComplete;
         definition.SupportsOnRename = resource.SupportsOnRename;
-        definition.SupportsOnGameAdd = resource.SupportsOnSeriesAdd;
-        definition.SupportsOnGameDelete = resource.SupportsOnSeriesDelete;
-        definition.SupportsOnContentFileDelete = resource.SupportsOnEpisodeFileDelete;
-        definition.SupportsOnContentFileDeleteForUpgrade = resource.SupportsOnEpisodeFileDeleteForUpgrade;
+        definition.SupportsOnGameAdd = resource.SupportsOnGameAdd;
+        definition.SupportsOnGameDelete = resource.SupportsOnGameDelete;
+        definition.SupportsOnContentFileDelete = resource.SupportsOnContentFileDelete;
+        definition.SupportsOnContentFileDeleteForUpgrade = resource.SupportsOnContentFileDeleteForUpgrade;
         definition.SupportsOnHealthIssue = resource.SupportsOnHealthIssue;
         definition.SupportsOnHealthRestored = resource.SupportsOnHealthRestored;
         definition.SupportsOnApplicationUpdate = resource.SupportsOnApplicationUpdate;

@@ -24,11 +24,11 @@ namespace NzbDrone.Core.Configuration
         bool AutoRedownloadFailedFromInteractiveSearch { get; set; }
 
         // Media Management
-        bool AutoUnmonitorPreviouslyDownloadedEpisodes { get; set; }
+        bool AutoUnmonitorPreviouslyDownloadedContents { get; set; }
         string RecycleBin { get; set; }
         int RecycleBinCleanupDays { get; set; }
         ProperDownloadTypes DownloadPropersAndRepacks { get; set; }
-        bool CreateEmptySeriesFolders { get; set; }
+        bool CreateEmptyGameFolders { get; set; }
         bool DeleteEmptyFolders { get; set; }
         FileDateType FileDate { get; set; }
         bool SkipFreeSpaceCheckWhenGrabbing { get; set; }
@@ -39,7 +39,7 @@ namespace NzbDrone.Core.Configuration
         bool UseScriptImport { get; set; }
         string ScriptImportPath { get; set; }
         RescanAfterRefreshType RescanAfterRefresh { get; set; }
-        EpisodeTitleRequiredType EpisodeTitleRequired { get; set; }
+        EpisodeTitleRequiredType ContentTitleRequired { get; set; }
         string UserRejectedExtensions { get; set; }
 
         // Season Pack Upgrade (Media Management)

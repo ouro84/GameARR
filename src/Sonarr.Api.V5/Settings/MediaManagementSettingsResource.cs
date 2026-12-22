@@ -8,11 +8,11 @@ namespace Sonarr.Api.V5.Settings;
 
 public class MediaManagementSettingsResource : RestResource
 {
-    public bool AutoUnmonitorPreviouslyDownloadedEpisodes { get; set; }
+    public bool AutoUnmonitorPreviouslyDownloadedContents { get; set; }
     public string? RecycleBin { get; set; }
     public int? RecycleBinCleanupDays { get; set; }
     public ProperDownloadTypes DownloadPropersAndRepacks { get; set; }
-    public bool CreateEmptySeriesFolders { get; set; }
+    public bool CreateEmptyGameFolders { get; set; }
     public bool DeleteEmptyFolders { get; set; }
     public FileDateType FileDate { get; set; }
     public RescanAfterRefreshType RescanAfterRefresh { get; set; }
@@ -21,7 +21,7 @@ public class MediaManagementSettingsResource : RestResource
     public string? ChmodFolder { get; set; }
     public string? ChownGroup { get; set; }
 
-    public EpisodeTitleRequiredType EpisodeTitleRequired { get; set; }
+    public EpisodeTitleRequiredType ContentTitleRequired { get; set; }
     public bool SkipFreeSpaceCheckWhenGrabbing { get; set; }
     public bool SkipFreeSpaceCheckWhenImporting { get; set; }
     public int? MinimumFreeSpaceWhenImporting { get; set; }
@@ -40,11 +40,11 @@ public static class MediaManagementConfigResourceMapper
     {
         return new MediaManagementSettingsResource
         {
-            AutoUnmonitorPreviouslyDownloadedEpisodes = model.AutoUnmonitorPreviouslyDownloadedEpisodes,
+            AutoUnmonitorPreviouslyDownloadedContents = model.AutoUnmonitorPreviouslyDownloadedContents,
             RecycleBin = model.RecycleBin,
             RecycleBinCleanupDays = model.RecycleBinCleanupDays,
             DownloadPropersAndRepacks = model.DownloadPropersAndRepacks,
-            CreateEmptySeriesFolders = model.CreateEmptySeriesFolders,
+            CreateEmptyGameFolders = model.CreateEmptyGameFolders,
             DeleteEmptyFolders = model.DeleteEmptyFolders,
             FileDate = model.FileDate,
             RescanAfterRefresh = model.RescanAfterRefresh,
@@ -53,7 +53,7 @@ public static class MediaManagementConfigResourceMapper
             ChmodFolder = model.ChmodFolder,
             ChownGroup = model.ChownGroup,
 
-            EpisodeTitleRequired = model.EpisodeTitleRequired,
+            ContentTitleRequired = model.ContentTitleRequired,
             SkipFreeSpaceCheckWhenImporting = model.SkipFreeSpaceCheckWhenImporting,
             SkipFreeSpaceCheckWhenGrabbing = model.SkipFreeSpaceCheckWhenGrabbing,
             MinimumFreeSpaceWhenImporting = model.MinimumFreeSpaceWhenImporting,

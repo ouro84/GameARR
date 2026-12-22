@@ -100,7 +100,7 @@ namespace NzbDrone.Core.MediaFiles
 
             if (!seriesFolderExists)
             {
-                if (_configService.CreateEmptySeriesFolders)
+                if (_configService.CreateEmptyGameFolders)
                 {
                     if (_configService.DeleteEmptyFolders)
                     {

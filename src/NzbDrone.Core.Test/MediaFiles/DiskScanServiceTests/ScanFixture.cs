@@ -132,7 +132,7 @@ namespace NzbDrone.Core.Test.MediaFiles.DiskScanServiceTests
             GivenRootFolder(_otherSeriesFolder);
 
             Mocker.GetMock<IConfigService>()
-                  .Setup(s => s.CreateEmptySeriesFolders)
+                  .Setup(s => s.CreateEmptyGameFolders)
                   .Returns(true);
 
             Subject.Scan(_series);
@@ -147,7 +147,7 @@ namespace NzbDrone.Core.Test.MediaFiles.DiskScanServiceTests
             GivenRootFolder(_otherSeriesFolder);
 
             Mocker.GetMock<IConfigService>()
-                  .Setup(s => s.CreateEmptySeriesFolders)
+                  .Setup(s => s.CreateEmptyGameFolders)
                   .Returns(false);
 
             Subject.Scan(_series);
@@ -224,7 +224,7 @@ namespace NzbDrone.Core.Test.MediaFiles.DiskScanServiceTests
             GivenRootFolder(_otherSeriesFolder);
 
             Mocker.GetMock<IConfigService>()
-                  .Setup(s => s.CreateEmptySeriesFolders)
+                  .Setup(s => s.CreateEmptyGameFolders)
                   .Returns(true);
 
             Subject.Scan(_series);

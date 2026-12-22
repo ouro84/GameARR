@@ -85,10 +85,10 @@ namespace NzbDrone.Core.Configuration
             return _repository.Get(key.ToLower()) != null;
         }
 
-        public bool AutoUnmonitorPreviouslyDownloadedEpisodes
+        public bool AutoUnmonitorPreviouslyDownloadedContents
         {
-            get { return GetValueBoolean("AutoUnmonitorPreviouslyDownloadedEpisodes"); }
-            set { SetValue("AutoUnmonitorPreviouslyDownloadedEpisodes", value); }
+            get { return GetValueBoolean("AutoUnmonitorPreviouslyDownloadedContents"); }
+            set { SetValue("AutoUnmonitorPreviouslyDownloadedContents", value); }
         }
 
         public int Retention
@@ -157,11 +157,11 @@ namespace NzbDrone.Core.Configuration
             set { SetValue("AutoRedownloadFailedFromInteractiveSearch", value); }
         }
 
-        public bool CreateEmptySeriesFolders
+        public bool CreateEmptyGameFolders
         {
-            get { return GetValueBoolean("CreateEmptySeriesFolders", false); }
+            get { return GetValueBoolean("CreateEmptyGameFolders", false); }
 
-            set { SetValue("CreateEmptySeriesFolders", value); }
+            set { SetValue("CreateEmptyGameFolders", value); }
         }
 
         public bool DeleteEmptyFolders
@@ -247,11 +247,11 @@ namespace NzbDrone.Core.Configuration
             set { SetValue("RescanAfterRefresh", value); }
         }
 
-        public EpisodeTitleRequiredType EpisodeTitleRequired
+        public EpisodeTitleRequiredType ContentTitleRequired
         {
-            get { return GetValueEnum("EpisodeTitleRequired", EpisodeTitleRequiredType.Always); }
+            get { return GetValueEnum("ContentTitleRequired", EpisodeTitleRequiredType.Always); }
 
-            set { SetValue("EpisodeTitleRequired", value); }
+            set { SetValue("ContentTitleRequired", value); }
         }
 
         public string UserRejectedExtensions

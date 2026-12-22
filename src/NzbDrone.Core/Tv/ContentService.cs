@@ -170,7 +170,7 @@ namespace NzbDrone.Core.Tv
             {
                 _logger.Debug("Detaching content {0} from file.", content.Id);
 
-                var unmonitorContents = _configService.AutoUnmonitorPreviouslyDownloadedEpisodes;
+                var unmonitorContents = _configService.AutoUnmonitorPreviouslyDownloadedContents;
 
                 var unmonitorForReason = message.Reason != DeleteMediaFileReason.Upgrade &&
                                          message.Reason != DeleteMediaFileReason.ManualOverride &&
