@@ -31,32 +31,32 @@ namespace NzbDrone.Core.Notifications.Pushcut
 
         public override void OnGrab(GrabMessage grabMessage)
         {
-            _proxy.SendNotification(EPISODE_GRABBED_TITLE, grabMessage?.Message, GetPosterUrl(grabMessage.Series), GetLinks(grabMessage.Series), Settings);
+            _proxy.SendNotification(CONTENT_GRABBED_TITLE, grabMessage?.Message, GetPosterUrl(grabMessage.Game), GetLinks(grabMessage.Game), Settings);
         }
 
         public override void OnDownload(DownloadMessage downloadMessage)
         {
-            _proxy.SendNotification(EPISODE_DOWNLOADED_TITLE, downloadMessage.Message, GetPosterUrl(downloadMessage.Series), GetLinks(downloadMessage.Series), Settings);
+            _proxy.SendNotification(CONTENT_DOWNLOADED_TITLE, downloadMessage.Message, GetPosterUrl(downloadMessage.Game), GetLinks(downloadMessage.Game), Settings);
         }
 
         public override void OnImportComplete(ImportCompleteMessage message)
         {
-            _proxy.SendNotification(IMPORT_COMPLETE_TITLE, message.Message, GetPosterUrl(message.Series), GetLinks(message.Series), Settings);
+            _proxy.SendNotification(IMPORT_COMPLETE_TITLE, message.Message, GetPosterUrl(message.Game), GetLinks(message.Game), Settings);
         }
 
-        public override void OnEpisodeFileDelete(EpisodeDeleteMessage deleteMessage)
+        public override void OnContentFileDelete(ContentFileDeleteMessage deleteMessage)
         {
-            _proxy.SendNotification(EPISODE_DELETED_TITLE, deleteMessage.Message, GetPosterUrl(deleteMessage.Series), GetLinks(deleteMessage.Series), Settings);
+            _proxy.SendNotification(CONTENT_DELETED_TITLE, deleteMessage.Message, GetPosterUrl(deleteMessage.Game), GetLinks(deleteMessage.Game), Settings);
         }
 
-        public override void OnSeriesAdd(SeriesAddMessage seriesAddMessage)
+        public override void OnGameAdd(GameAddMessage gameAddMessage)
         {
-            _proxy.SendNotification(SERIES_ADDED_TITLE, $"{seriesAddMessage.Series.Title} added to library", GetPosterUrl(seriesAddMessage.Series), GetLinks(seriesAddMessage.Series), Settings);
+            _proxy.SendNotification(GAME_ADDED_TITLE, $"{gameAddMessage.Game.Title} added to library", GetPosterUrl(gameAddMessage.Game), GetLinks(gameAddMessage.Game), Settings);
         }
 
-        public override void OnSeriesDelete(SeriesDeleteMessage deleteMessage)
+        public override void OnGameDelete(GameDeleteMessage deleteMessage)
         {
-            _proxy.SendNotification(SERIES_DELETED_TITLE, deleteMessage.Message, GetPosterUrl(deleteMessage.Series), GetLinks(deleteMessage.Series), Settings);
+            _proxy.SendNotification(GAME_DELETED_TITLE, deleteMessage.Message, GetPosterUrl(deleteMessage.Game), GetLinks(deleteMessage.Game), Settings);
         }
 
         public override void OnHealthIssue(HealthCheck.HealthCheck healthCheck)
@@ -79,14 +79,14 @@ namespace NzbDrone.Core.Notifications.Pushcut
             _proxy.SendNotification(MANUAL_INTERACTION_REQUIRED_TITLE_BRANDED, manualInteractionRequiredMessage.Message, null, [], Settings);
         }
 
-        private string GetPosterUrl(Game series)
+        private string GetPosterUrl(Game game)
         {
-            return series.Images.FirstOrDefault(x => x.CoverType == MediaCoverTypes.Poster)?.RemoteUrl;
+            return game.Images.FirstOrDefault(x => x.CoverType == MediaCoverTypes.Poster)?.RemoteUrl;
         }
 
-        private List<NotificationMetadataLink> GetLinks(Game series)
+        private List<NotificationMetadataLink> GetLinks(Game game)
         {
-            return NotificationMetadataLinkGenerator.GenerateLinks(series, Settings.MetadataLinks);
+            return NotificationMetadataLinkGenerator.GenerateLinks(game, Settings.MetadataLinks);
         }
     }
 }

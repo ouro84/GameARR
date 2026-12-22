@@ -24,12 +24,12 @@ namespace NzbDrone.Core.Notifications.Mailgun
 
         public override void OnGrab(GrabMessage grabMessage)
         {
-            _proxy.SendNotification(EPISODE_GRABBED_TITLE, grabMessage.Message, Settings);
+            _proxy.SendNotification(CONTENT_GRABBED_TITLE, grabMessage.Message, Settings);
         }
 
         public override void OnDownload(DownloadMessage downloadMessage)
         {
-            _proxy.SendNotification(EPISODE_DOWNLOADED_TITLE, downloadMessage.Message, Settings);
+            _proxy.SendNotification(CONTENT_DOWNLOADED_TITLE, downloadMessage.Message, Settings);
         }
 
         public override void OnImportComplete(ImportCompleteMessage message)
@@ -37,25 +37,25 @@ namespace NzbDrone.Core.Notifications.Mailgun
             _proxy.SendNotification(IMPORT_COMPLETE_TITLE, message.Message, Settings);
         }
 
-        public override void OnEpisodeFileDelete(EpisodeDeleteMessage deleteMessage)
+        public override void OnContentFileDelete(ContentFileDeleteMessage deleteMessage)
         {
             var body = $"{deleteMessage.Message} deleted.";
 
-            _proxy.SendNotification(EPISODE_DELETED_TITLE, body, Settings);
+            _proxy.SendNotification(CONTENT_DELETED_TITLE, body, Settings);
         }
 
-        public override void OnSeriesAdd(SeriesAddMessage message)
+        public override void OnGameAdd(GameAddMessage message)
         {
             var body = $"{message.Message}";
 
-            _proxy.SendNotification(SERIES_ADDED_TITLE, body, Settings);
+            _proxy.SendNotification(GAME_ADDED_TITLE, body, Settings);
         }
 
-        public override void OnSeriesDelete(SeriesDeleteMessage deleteMessage)
+        public override void OnGameDelete(GameDeleteMessage deleteMessage)
         {
             var body = $"{deleteMessage.Message}";
 
-            _proxy.SendNotification(SERIES_DELETED_TITLE, body, Settings);
+            _proxy.SendNotification(GAME_DELETED_TITLE, body, Settings);
         }
 
         public override void OnHealthIssue(HealthCheck.HealthCheck healthCheckMessage)

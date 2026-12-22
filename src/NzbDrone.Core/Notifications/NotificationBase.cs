@@ -10,23 +10,23 @@ namespace NzbDrone.Core.Notifications
     public abstract class NotificationBase<TSettings> : INotification
         where TSettings : NotificationSettingsBase<TSettings>, new()
     {
-        protected const string EPISODE_GRABBED_TITLE = "Episode Grabbed";
-        protected const string EPISODE_DOWNLOADED_TITLE = "Episode Downloaded";
+        protected const string CONTENT_GRABBED_TITLE = "Content Grabbed";
+        protected const string CONTENT_DOWNLOADED_TITLE = "Content Downloaded";
         protected const string IMPORT_COMPLETE_TITLE = "Import Complete";
-        protected const string EPISODE_DELETED_TITLE = "Episode Deleted";
-        protected const string SERIES_ADDED_TITLE = "Series Added";
-        protected const string SERIES_DELETED_TITLE = "Series Deleted";
+        protected const string CONTENT_DELETED_TITLE = "Content Deleted";
+        protected const string GAME_ADDED_TITLE = "Game Added";
+        protected const string GAME_DELETED_TITLE = "Game Deleted";
         protected const string HEALTH_ISSUE_TITLE = "Health Check Failure";
         protected const string HEALTH_RESTORED_TITLE = "Health Check Restored";
         protected const string APPLICATION_UPDATE_TITLE = "Application Updated";
         protected const string MANUAL_INTERACTION_REQUIRED_TITLE = "Manual Interaction";
 
-        protected const string EPISODE_GRABBED_TITLE_BRANDED = "Sonarr - " + EPISODE_GRABBED_TITLE;
-        protected const string EPISODE_DOWNLOADED_TITLE_BRANDED = "Sonarr - " + EPISODE_DOWNLOADED_TITLE;
+        protected const string CONTENT_GRABBED_TITLE_BRANDED = "Sonarr - " + CONTENT_GRABBED_TITLE;
+        protected const string CONTENT_DOWNLOADED_TITLE_BRANDED = "Sonarr - " + CONTENT_DOWNLOADED_TITLE;
         protected const string IMPORT_COMPLETE_TITLE_BRANDED = "Sonarr - " + IMPORT_COMPLETE_TITLE;
-        protected const string EPISODE_DELETED_TITLE_BRANDED = "Sonarr - " + EPISODE_DELETED_TITLE;
-        protected const string SERIES_ADDED_TITLE_BRANDED = "Sonarr - " + SERIES_ADDED_TITLE;
-        protected const string SERIES_DELETED_TITLE_BRANDED = "Sonarr - " + SERIES_DELETED_TITLE;
+        protected const string CONTENT_DELETED_TITLE_BRANDED = "Sonarr - " + CONTENT_DELETED_TITLE;
+        protected const string GAME_ADDED_TITLE_BRANDED = "Sonarr - " + GAME_ADDED_TITLE;
+        protected const string GAME_DELETED_TITLE_BRANDED = "Sonarr - " + GAME_DELETED_TITLE;
         protected const string HEALTH_ISSUE_TITLE_BRANDED = "Sonarr - " + HEALTH_ISSUE_TITLE;
         protected const string HEALTH_RESTORED_TITLE_BRANDED = "Sonarr - " + HEALTH_RESTORED_TITLE;
         protected const string APPLICATION_UPDATE_TITLE_BRANDED = "Sonarr - " + APPLICATION_UPDATE_TITLE;
@@ -57,19 +57,19 @@ namespace NzbDrone.Core.Notifications
         {
         }
 
-        public virtual void OnRename(Game series, List<RenamedEpisodeFile> renamedFiles)
+        public virtual void OnRename(Game game, List<RenamedEpisodeFile> renamedFiles)
         {
         }
 
-        public virtual void OnEpisodeFileDelete(EpisodeDeleteMessage deleteMessage)
+        public virtual void OnContentFileDelete(ContentFileDeleteMessage deleteMessage)
         {
         }
 
-        public virtual void OnSeriesAdd(SeriesAddMessage message)
+        public virtual void OnGameAdd(GameAddMessage message)
         {
         }
 
-        public virtual void OnSeriesDelete(SeriesDeleteMessage deleteMessage)
+        public virtual void OnGameDelete(GameDeleteMessage deleteMessage)
         {
         }
 
@@ -89,19 +89,19 @@ namespace NzbDrone.Core.Notifications
         {
         }
 
-        public bool SupportsOnGrab => HasConcreteImplementation("OnGrab");
-        public bool SupportsOnRename => HasConcreteImplementation("OnRename");
-        public bool SupportsOnDownload => HasConcreteImplementation("OnDownload");
+        public bool SupportsOnGrab => HasConcreteImplementation(nameof(OnGrab));
+        public bool SupportsOnRename => HasConcreteImplementation(nameof(OnRename));
+        public bool SupportsOnDownload => HasConcreteImplementation(nameof(OnDownload));
         public bool SupportsOnUpgrade => SupportsOnDownload;
-        public bool SupportsOnImportComplete => HasConcreteImplementation("OnImportComplete");
-        public bool SupportsOnSeriesAdd => HasConcreteImplementation("OnSeriesAdd");
-        public bool SupportsOnSeriesDelete => HasConcreteImplementation("OnSeriesDelete");
-        public bool SupportsOnEpisodeFileDelete => HasConcreteImplementation("OnEpisodeFileDelete");
-        public bool SupportsOnEpisodeFileDeleteForUpgrade => SupportsOnEpisodeFileDelete;
-        public bool SupportsOnHealthIssue => HasConcreteImplementation("OnHealthIssue");
-        public bool SupportsOnHealthRestored => HasConcreteImplementation("OnHealthRestored");
-        public bool SupportsOnApplicationUpdate => HasConcreteImplementation("OnApplicationUpdate");
-        public bool SupportsOnManualInteractionRequired => HasConcreteImplementation("OnManualInteractionRequired");
+        public bool SupportsOnImportComplete => HasConcreteImplementation(nameof(OnImportComplete));
+        public bool SupportsOnGameAdd => HasConcreteImplementation(nameof(OnGameAdd));
+        public bool SupportsOnGameDelete => HasConcreteImplementation(nameof(OnGameDelete));
+        public bool SupportsOnContentFileDelete => HasConcreteImplementation(nameof(OnContentFileDelete));
+        public bool SupportsOnContentFileDeleteForUpgrade => SupportsOnContentFileDelete;
+        public bool SupportsOnHealthIssue => HasConcreteImplementation(nameof(OnHealthIssue));
+        public bool SupportsOnHealthRestored => HasConcreteImplementation(nameof(OnHealthRestored));
+        public bool SupportsOnApplicationUpdate => HasConcreteImplementation(nameof(OnApplicationUpdate));
+        public bool SupportsOnManualInteractionRequired => HasConcreteImplementation(nameof(OnManualInteractionRequired));
 
         protected TSettings Settings => (TSettings)Definition.Settings;
 

@@ -5,7 +5,7 @@ using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.Notifications.Webhook
 {
-    public class WebhookSeries
+    public class WebhookGame
     {
         public int Id { get; set; }
         public string Title { get; set; }
@@ -24,28 +24,28 @@ namespace NzbDrone.Core.Notifications.Webhook
         public Language OriginalLanguage { get; set; }
         public string OriginalCountry { get; set; }
 
-        public WebhookSeries()
+        public WebhookGame()
         {
         }
 
-        public WebhookSeries(Game series, List<string> tags)
+        public WebhookGame(Game game, List<string> tags)
         {
-            Id = series.Id;
-            Title = series.Title;
-            TitleSlug = series.TitleSlug;
-            Path = series.Path;
-            TvdbId = series.TvdbId;
-            TvMazeId = series.TvMazeId;
-            TmdbId = series.TmdbId;
-            ImdbId = series.ImdbId;
-            MalIds = series.MalIds;
-            AniListIds = series.AniListIds;
-            Year = series.Year;
-            Genres = series.Genres;
-            Images = series.Images.Select(i => new WebhookImage(i)).ToList();
+            Id = game.Id;
+            Title = game.Title;
+            TitleSlug = game.TitleSlug;
+            Path = game.Path;
+            TvdbId = game.TvdbId;
+            TvMazeId = game.TvMazeId;
+            TmdbId = game.TmdbId;
+            ImdbId = game.ImdbId;
+            MalIds = game.MalIds;
+            AniListIds = game.AniListIds;
+            Year = game.Year;
+            Genres = game.Genres;
+            Images = game.Images.Select(i => new WebhookImage(i)).ToList();
             Tags = tags;
-            OriginalLanguage = series.OriginalLanguage;
-            OriginalCountry = series.OriginalCountry;
+            OriginalLanguage = game.OriginalLanguage;
+            OriginalCountry = game.OriginalCountry;
         }
     }
 }

@@ -2,10 +2,10 @@ using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.Notifications
 {
-    public class SeriesDeleteMessage
+    public class GameDeleteMessage
     {
         public string Message { get; set; }
-        public Game Series { get; set; }
+        public Game Game { get; set; }
         public bool DeletedFiles { get; set; }
         public string DeletedFilesMessage { get; set; }
 
@@ -14,14 +14,14 @@ namespace NzbDrone.Core.Notifications
             return Message;
         }
 
-        public SeriesDeleteMessage(Game series, bool deleteFiles)
+        public GameDeleteMessage(Game game, bool deleteFiles)
         {
-            Series = series;
+            Game = game;
             DeletedFiles = deleteFiles;
             DeletedFilesMessage = DeletedFiles ?
-                "Series removed and all files were deleted" :
-                "Series removed, files were not deleted";
-            Message = series.Title + " - " + DeletedFilesMessage;
+                "Game removed and all files were deleted" :
+                "Game removed, files were not deleted";
+            Message = game.Title + " - " + DeletedFilesMessage;
         }
     }
 }

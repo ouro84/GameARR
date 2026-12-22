@@ -31,7 +31,7 @@ namespace NzbDrone.Core.Notifications.Webhook
 
         protected WebhookGrabPayload BuildOnGrabPayload(GrabMessage message)
         {
-            var remoteEpisode = message.Episode;
+            var remoteContent = message.RemoteContent;
             var quality = message.Quality;
 
             return new WebhookGrabPayload
@@ -39,44 +39,44 @@ namespace NzbDrone.Core.Notifications.Webhook
                 EventType = WebhookEventType.Grab,
                 InstanceName = _configFileProvider.InstanceName,
                 ApplicationUrl = _configService.ApplicationUrl,
-                Series = GetSeries(message.Series),
-                Episodes = remoteEpisode.Episodes.ConvertAll(x => new WebhookEpisode(x)),
-                Release = new WebhookRelease(quality, remoteEpisode),
+                Game = GetGame(message.Game),
+                Contents = remoteContent.Episodes.ConvertAll(x => new WebhookContent(x)),
+                Release = new WebhookRelease(quality, remoteContent),
                 DownloadClient = message.DownloadClientName,
                 DownloadClientType = message.DownloadClientType,
                 DownloadId = message.DownloadId,
-                CustomFormatInfo = new WebhookCustomFormatInfo(remoteEpisode.CustomFormats, remoteEpisode.CustomFormatScore),
+                CustomFormatInfo = new WebhookCustomFormatInfo(remoteContent.CustomFormats, remoteContent.CustomFormatScore),
             };
         }
 
         protected WebhookImportPayload BuildOnDownloadPayload(DownloadMessage message)
         {
-            var episodeFile = message.EpisodeFile;
+            var contentFile = message.ContentFile;
 
             var payload = new WebhookImportPayload
             {
                 EventType = WebhookEventType.Download,
                 InstanceName = _configFileProvider.InstanceName,
                 ApplicationUrl = _configService.ApplicationUrl,
-                Series = GetSeries(message.Series),
-                Episodes = episodeFile.Episodes.Value.ConvertAll(x => new WebhookEpisode(x)),
-                EpisodeFile = new WebhookEpisodeFile(episodeFile)
+                Game = GetGame(message.Game),
+                Contents = contentFile.Episodes.Value.ConvertAll(x => new WebhookContent(x)),
+                ContentFile = new WebhookContentFile(contentFile)
                 {
                     SourcePath = message.SourcePath
                 },
-                Release = new WebhookGrabbedRelease(message.Release, episodeFile.IndexerFlags, episodeFile.ReleaseType),
+                Release = new WebhookGrabbedRelease(message.Release, contentFile.IndexerFlags, contentFile.ReleaseType),
                 IsUpgrade = message.OldFiles.Any(),
                 DownloadClient = message.DownloadClientInfo?.Name,
                 DownloadClientType = message.DownloadClientInfo?.Type,
                 DownloadId = message.DownloadId,
-                CustomFormatInfo = new WebhookCustomFormatInfo(message.EpisodeInfo.CustomFormats, message.EpisodeInfo.CustomFormatScore)
+                CustomFormatInfo = new WebhookCustomFormatInfo(message.ContentInfo.CustomFormats, message.ContentInfo.CustomFormatScore)
             };
 
             if (message.OldFiles.Any())
             {
-                payload.DeletedFiles = message.OldFiles.ConvertAll(x => new WebhookEpisodeFile(x.EpisodeFile)
+                payload.DeletedFiles = message.OldFiles.ConvertAll(x => new WebhookContentFile(x.EpisodeFile)
                 {
-                    Path = Path.Combine(message.Series.Path, x.EpisodeFile.RelativePath),
+                    Path = Path.Combine(message.Game.Path, x.EpisodeFile.RelativePath),
                     RecycleBinPath = x.RecycleBinPath
                 });
             }
@@ -86,17 +86,17 @@ namespace NzbDrone.Core.Notifications.Webhook
 
         protected WebhookImportCompletePayload BuildOnImportCompletePayload(ImportCompleteMessage message)
         {
-            var episodeFiles = message.EpisodeFiles;
+            var contentFiles = message.ContentFiles;
 
             var payload = new WebhookImportCompletePayload
             {
                 EventType = WebhookEventType.Download,
                 InstanceName = _configFileProvider.InstanceName,
                 ApplicationUrl = _configService.ApplicationUrl,
-                Series = GetSeries(message.Series),
-                Episodes = message.Episodes.ConvertAll(x => new WebhookEpisode(x)),
-                EpisodeFiles = episodeFiles.ConvertAll(e => new WebhookEpisodeFile(e)),
-                Release = new WebhookGrabbedRelease(message.Release, episodeFiles.First().IndexerFlags, episodeFiles.First().ReleaseType),
+                Game = GetGame(message.Game),
+                Contents = message.Contents.ConvertAll(x => new WebhookContent(x)),
+                ContentFiles = contentFiles.ConvertAll(e => new WebhookContentFile(e)),
+                Release = new WebhookGrabbedRelease(message.Release, contentFiles.First().IndexerFlags, contentFiles.First().ReleaseType),
                 DownloadClient = message.DownloadClientInfo?.Name,
                 DownloadClientType = message.DownloadClientInfo?.Type,
                 DownloadId = message.DownloadId,
@@ -107,52 +107,52 @@ namespace NzbDrone.Core.Notifications.Webhook
             return payload;
         }
 
-        protected WebhookEpisodeDeletePayload BuildOnEpisodeFileDelete(EpisodeDeleteMessage deleteMessage)
+        protected WebhookContentFileDeletePayload BuildOnContentFileDelete(ContentFileDeleteMessage deleteMessage)
         {
-            return new WebhookEpisodeDeletePayload
+            return new WebhookContentFileDeletePayload
             {
-                EventType = WebhookEventType.EpisodeFileDelete,
+                EventType = WebhookEventType.ContentFileDelete,
                 InstanceName = _configFileProvider.InstanceName,
                 ApplicationUrl = _configService.ApplicationUrl,
-                Series = GetSeries(deleteMessage.Series),
-                Episodes = deleteMessage.EpisodeFile.Episodes.Value.ConvertAll(x => new WebhookEpisode(x)),
-                EpisodeFile = new WebhookEpisodeFile(deleteMessage.EpisodeFile),
+                Game = GetGame(deleteMessage.Game),
+                Contents = deleteMessage.ContentFile.Episodes.Value.ConvertAll(x => new WebhookContent(x)),
+                ContentFile = new WebhookContentFile(deleteMessage.ContentFile),
                 DeleteReason = deleteMessage.Reason
             };
         }
 
-        protected WebhookSeriesAddPayload BuildOnSeriesAdd(SeriesAddMessage addMessage)
+        protected WebhookGameAddPayload BuildOnGameAdd(GameAddMessage addMessage)
         {
-            return new WebhookSeriesAddPayload
+            return new WebhookGameAddPayload
             {
-                EventType = WebhookEventType.SeriesAdd,
+                EventType = WebhookEventType.GameAdd,
                 InstanceName = _configFileProvider.InstanceName,
                 ApplicationUrl = _configService.ApplicationUrl,
-                Series = GetSeries(addMessage.Series),
+                Game = GetGame(addMessage.Game),
             };
         }
 
-        protected WebhookSeriesDeletePayload BuildOnSeriesDelete(SeriesDeleteMessage deleteMessage)
+        protected WebhookGameDeletePayload BuildOnGameDelete(GameDeleteMessage deleteMessage)
         {
-            return new WebhookSeriesDeletePayload
+            return new WebhookGameDeletePayload
             {
-                EventType = WebhookEventType.SeriesDelete,
+                EventType = WebhookEventType.GameDelete,
                 InstanceName = _configFileProvider.InstanceName,
                 ApplicationUrl = _configService.ApplicationUrl,
-                Series = GetSeries(deleteMessage.Series),
+                Game = GetGame(deleteMessage.Game),
                 DeletedFiles = deleteMessage.DeletedFiles
             };
         }
 
-        protected WebhookRenamePayload BuildOnRenamePayload(Game series, List<RenamedEpisodeFile> renamedFiles)
+        protected WebhookRenamePayload BuildOnRenamePayload(Game game, List<RenamedEpisodeFile> renamedFiles)
         {
             return new WebhookRenamePayload
             {
                 EventType = WebhookEventType.Rename,
                 InstanceName = _configFileProvider.InstanceName,
                 ApplicationUrl = _configService.ApplicationUrl,
-                Series = GetSeries(series),
-                RenamedEpisodeFiles = renamedFiles.ConvertAll(x => new WebhookRenamedEpisodeFile(x))
+                Game = GetGame(game),
+                RenamedContentFiles = renamedFiles.ConvertAll(x => new WebhookRenamedContentFile(x))
             };
         }
 
@@ -196,7 +196,7 @@ namespace NzbDrone.Core.Notifications.Webhook
 
         protected WebhookManualInteractionPayload BuildManualInteractionRequiredPayload(ManualInteractionRequiredMessage message)
         {
-            var remoteEpisode = message.Episode;
+            var remoteContent = message.RemoteContent;
             var quality = message.Quality;
 
             return new WebhookManualInteractionPayload
@@ -204,15 +204,15 @@ namespace NzbDrone.Core.Notifications.Webhook
                 EventType = WebhookEventType.ManualInteractionRequired,
                 InstanceName = _configFileProvider.InstanceName,
                 ApplicationUrl = _configService.ApplicationUrl,
-                Series = GetSeries(message.Series),
-                Episodes = remoteEpisode.Episodes.ConvertAll(x => new WebhookEpisode(x)),
+                Game = GetGame(message.Game),
+                Contents = remoteContent.Episodes.ConvertAll(x => new WebhookContent(x)),
                 DownloadInfo = new WebhookDownloadClientItem(quality, message.TrackedDownload.DownloadItem),
                 DownloadClient = message.DownloadClientInfo?.Name,
                 DownloadClientType = message.DownloadClientInfo?.Type,
                 DownloadId = message.DownloadId,
                 DownloadStatus = message.TrackedDownload.Status.ToString(),
                 DownloadStatusMessages = message.TrackedDownload.StatusMessages.Select(x => new WebhookDownloadStatusMessage(x)).ToList(),
-                CustomFormatInfo = new WebhookCustomFormatInfo(remoteEpisode.CustomFormats, remoteEpisode.CustomFormatScore),
+                CustomFormatInfo = new WebhookCustomFormatInfo(remoteContent.CustomFormats, remoteContent.CustomFormatScore),
                 Release = new WebhookGrabbedRelease(message.Release)
             };
         }
@@ -224,7 +224,7 @@ namespace NzbDrone.Core.Notifications.Webhook
                 EventType = WebhookEventType.Test,
                 InstanceName = _configFileProvider.InstanceName,
                 ApplicationUrl = _configService.ApplicationUrl,
-                Series = new WebhookSeries
+                Game = new WebhookGame
                 {
                     Id = 1,
                     Title = "Test Title",
@@ -232,39 +232,39 @@ namespace NzbDrone.Core.Notifications.Webhook
                     TvdbId = 1234,
                     Tags = new List<string> { "test-tag" }
                 },
-                Episodes = new List<WebhookEpisode>
+                Contents = new List<WebhookContent>
                 {
                     new()
                     {
                         Id = 123,
-                        EpisodeNumber = 1,
-                        SeasonNumber = 1,
+                        ContentNumber = 1,
+                        PlatformId = 1,
                         Title = "Test title"
                     }
                 }
             };
         }
 
-        private WebhookSeries GetSeries(Game series)
+        private WebhookGame GetGame(Game game)
         {
-            if (series == null)
+            if (game == null)
             {
                 return null;
             }
 
-            _mediaCoverService.ConvertToLocalUrls(series.Id, series.Images, series.Added);
+            _mediaCoverService.ConvertToLocalUrls(game.Id, game.Images, game.Added);
 
-            return new WebhookSeries(series, GetTagLabels(series));
+            return new WebhookGame(game, GetTagLabels(game));
         }
 
-        private List<string> GetTagLabels(Game series)
+        private List<string> GetTagLabels(Game game)
         {
-            if (series == null)
+            if (game == null)
             {
                 return null;
             }
 
-            return _tagRepository.GetTags(series.Tags)
+            return _tagRepository.GetTags(game.Tags)
                 .Select(s => s.Label)
                 .Where(l => l.IsNotNullOrWhiteSpace())
                 .OrderBy(l => l)

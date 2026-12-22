@@ -6,11 +6,11 @@ namespace NzbDrone.Core.Notifications;
 
 public static class NotificationMetadataLinkGenerator
 {
-    public static List<NotificationMetadataLink> GenerateLinks(Game series, IEnumerable<int> metadataLinks)
+    public static List<NotificationMetadataLink> GenerateLinks(Game game, IEnumerable<int> metadataLinks)
     {
         var links = new List<NotificationMetadataLink>();
 
-        if (series == null)
+        if (game == null)
         {
             return links;
         }
@@ -19,24 +19,24 @@ public static class NotificationMetadataLinkGenerator
         {
             var linkType = (MetadataLinkType)link;
 
-            if (linkType == MetadataLinkType.Imdb && series.ImdbId.IsNotNullOrWhiteSpace())
+            if (linkType == MetadataLinkType.Imdb && game.ImdbId.IsNotNullOrWhiteSpace())
             {
-                links.Add(new NotificationMetadataLink(MetadataLinkType.Imdb, "IMDb", $"https://www.imdb.com/title/{series.ImdbId}"));
+                links.Add(new NotificationMetadataLink(MetadataLinkType.Imdb, "IMDb", $"https://www.imdb.com/title/{game.ImdbId}"));
             }
 
-            if (linkType == MetadataLinkType.Tvdb && series.TvdbId > 0)
+            if (linkType == MetadataLinkType.Tvdb && game.TvdbId > 0)
             {
-                links.Add(new NotificationMetadataLink(MetadataLinkType.Tvdb, "TVDb", $"http://www.thetvdb.com/?tab=series&id={series.TvdbId}"));
+                links.Add(new NotificationMetadataLink(MetadataLinkType.Tvdb, "TVDb", $"http://www.thetvdb.com/?tab=series&id={game.TvdbId}"));
             }
 
-            if (linkType == MetadataLinkType.Trakt && series.TvdbId > 0)
+            if (linkType == MetadataLinkType.Trakt && game.TvdbId > 0)
             {
-                links.Add(new NotificationMetadataLink(MetadataLinkType.Trakt, "Trakt", $"http://trakt.tv/search/tvdb/{series.TvdbId}?id_type=show"));
+                links.Add(new NotificationMetadataLink(MetadataLinkType.Trakt, "Trakt", $"http://trakt.tv/search/tvdb/{game.TvdbId}?id_type=show"));
             }
 
-            if (linkType == MetadataLinkType.Tvmaze && series.TvMazeId > 0)
+            if (linkType == MetadataLinkType.Tvmaze && game.TvMazeId > 0)
             {
-                links.Add(new NotificationMetadataLink(MetadataLinkType.Tvmaze, "TVMaze", $"http://www.tvmaze.com/shows/{series.TvMazeId}/_"));
+                links.Add(new NotificationMetadataLink(MetadataLinkType.Tvmaze, "TVMaze", $"http://www.tvmaze.com/shows/{game.TvMazeId}/_"));
             }
         }
 

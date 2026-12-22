@@ -3,11 +3,11 @@ using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.Notifications
 {
-    public class EpisodeDeleteMessage
+    public class ContentFileDeleteMessage
     {
         public string Message { get; set; }
-        public Game Series { get; set; }
-        public EpisodeFile EpisodeFile { get; set; }
+        public Game Game { get; set; }
+        public EpisodeFile ContentFile { get; set; }
 
         public DeleteMediaFileReason Reason { get; set; }
 
