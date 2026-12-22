@@ -18,7 +18,7 @@ namespace NzbDrone.Core.Organizer
 
         public ValidationFailure ValidateStandardFilename(SampleResult sampleResult)
         {
-            var validationFailure = new ValidationFailure("StandardEpisodeFormat", ERROR_MESSAGE);
+            var validationFailure = new ValidationFailure("StandardContentFormat", ERROR_MESSAGE);
             var parsedEpisodeInfo = sampleResult.FileName.Contains(Path.DirectorySeparatorChar)
                 ? Parser.Parser.ParsePath(sampleResult.FileName)
                 : Parser.Parser.ParseTitle(sampleResult.FileName);

@@ -14,41 +14,41 @@ import { useStatisticsOption } from './statisticsOptionsStore';
 export interface QualityProfileStatistics {
   qualityProfileId: number;
   name: string;
-  seriesCount: number;
-  episodeFileCount: number;
+  gameCount: number;
+  contentFileCount: number;
   sizeOnDisk: number;
 }
 
 export interface QualityStatistics {
   quality: Quality;
-  episodeFileCount: number;
+  contentFileCount: number;
   sizeOnDisk: number;
 }
 
 export interface TagStatistics {
   tagId: number;
   label: string;
-  seriesCount: number;
-  episodeFileCount: number;
+  gameCount: number;
+  contentFileCount: number;
   sizeOnDisk: number;
 }
 
 export interface Statistics {
-  seriesCount: number;
-  monitoredSeriesCount: number;
-  completedSeriesCount: number;
-  continuingSeriesCount: number;
-  endedSeriesCount: number;
-  upcomingSeriesCount: number;
-  deletedSeriesCount: number;
-  seasonCount: number;
-  completedSeasonCount: number;
-  totalEpisodeCount: number;
-  monitoredEpisodeCount: number;
-  downloadedEpisodeCount: number;
-  missingEpisodeCount: number;
-  unairedEpisodeCount: number;
-  episodeFileCount: number;
+  gameCount: number;
+  monitoredGameCount: number;
+  completedGameCount: number;
+  continuingGameCount: number;
+  endedGameCount: number;
+  upcomingGameCount: number;
+  deletedGameCount: number;
+  portCount: number;
+  completedPortCount: number;
+  totalContentCount: number;
+  monitoredContentCount: number;
+  downloadedContentCount: number;
+  missingContentCount: number;
+  unreleasedContentCount: number;
+  contentFileCount: number;
   sizeOnDisk: number;
   qualityProfileStatistics: QualityProfileStatistics[];
   qualityStatistics: QualityStatistics[];

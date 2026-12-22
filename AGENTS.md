@@ -163,6 +163,15 @@ non vérifié s'écrit « À CONFIRMER ».
   `timeleft`). Une ancienne route répond 404 en `GET` mais 405 en
   `PUT`, comme toute route inconnue : compare le `sortKey` renvoyé, pas
   le seul code HTTP (mesuré le 2026-12-22 sur #16).
+- `SettingsController` enregistre un réglage par le nom de la propriété
+  de sa ressource, et `ConfigService.SaveConfigDictionary` ignore sans
+  erreur un nom inconnu : renomme ensemble la propriété de la
+  ressource, celle de `ConfigService`, sa clé en chaîne et ses
+  appelants. `SettingsResourceConfigKeyFixture` le vérifie. Le
+  `PropertyName` d'une `ValidationFailure` écrite dans `Core`
+  (`FileNameValidationService`) suit le nom du champ de la ressource,
+  sinon l'erreur ne s'affiche sous aucun champ (mesuré le 2026-12-22
+  sur #16).
 - Le nom d'une classe `*Resource` diffusée par SignalR est un contrat :
   `RestResource.ResourceName` en tire le nom du message, que
   `SignalRListener.tsx` compare à une chaîne. Renommer la classe sans

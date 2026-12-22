@@ -19,10 +19,10 @@ function Notification({
   onUpgrade,
   onImportComplete,
   onRename,
-  onSeriesAdd,
-  onSeriesDelete,
-  onEpisodeFileDelete,
-  onEpisodeFileDeleteForUpgrade,
+  onGameAdd,
+  onGameDelete,
+  onContentFileDelete,
+  onContentFileDeleteForUpgrade,
   onHealthIssue,
   onHealthRestored,
   onApplicationUpdate,
@@ -32,10 +32,10 @@ function Notification({
   supportsOnUpgrade,
   supportsOnImportComplete,
   supportsOnRename,
-  supportsOnSeriesAdd,
-  supportsOnSeriesDelete,
-  supportsOnEpisodeFileDelete,
-  supportsOnEpisodeFileDeleteForUpgrade,
+  supportsOnGameAdd,
+  supportsOnGameDelete,
+  supportsOnContentFileDelete,
+  supportsOnContentFileDeleteForUpgrade,
   supportsOnHealthIssue,
   supportsOnHealthRestored,
   supportsOnApplicationUpdate,
@@ -79,9 +79,9 @@ function Notification({
     onHealthIssue ||
     onHealthRestored ||
     onApplicationUpdate ||
-    onSeriesAdd ||
-    onSeriesDelete ||
-    onEpisodeFileDelete ||
+    onGameAdd ||
+    onGameDelete ||
+    onContentFileDelete ||
     onManualInteractionRequired;
 
   return (
@@ -144,27 +144,27 @@ function Notification({
           </Label>
         ) : null}
 
-        {supportsOnSeriesAdd && onSeriesAdd ? (
+        {supportsOnGameAdd && onGameAdd ? (
           <Label dot={false} kind={kinds.DEFAULT} size={sizes.MEDIUM}>
             {translate('OnSeriesAdd')}
           </Label>
         ) : null}
 
-        {supportsOnSeriesDelete && onSeriesDelete ? (
+        {supportsOnGameDelete && onGameDelete ? (
           <Label dot={false} kind={kinds.DEFAULT} size={sizes.MEDIUM}>
             {translate('OnSeriesDelete')}
           </Label>
         ) : null}
 
-        {supportsOnEpisodeFileDelete && onEpisodeFileDelete ? (
+        {supportsOnContentFileDelete && onContentFileDelete ? (
           <Label dot={false} kind={kinds.DEFAULT} size={sizes.MEDIUM}>
             {translate('OnEpisodeFileDelete')}
           </Label>
         ) : null}
 
-        {supportsOnEpisodeFileDeleteForUpgrade &&
-        onEpisodeFileDelete &&
-        onEpisodeFileDeleteForUpgrade ? (
+        {supportsOnContentFileDeleteForUpgrade &&
+        onContentFileDelete &&
+        onContentFileDeleteForUpgrade ? (
           <Label dot={false} kind={kinds.DEFAULT} size={sizes.MEDIUM}>
             {translate('OnEpisodeFileDeleteForUpgrade')}
           </Label>

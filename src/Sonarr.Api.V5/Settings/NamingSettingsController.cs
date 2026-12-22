@@ -26,10 +26,10 @@ public class NamingSettingsController : RestController<NamingSettingsResource>
         _filenameSampleService = filenameSampleService;
         _filenameValidationService = filenameValidationService;
 
-        SharedValidator.RuleFor(c => c.MultiEpisodeStyle).InclusiveBetween(0, 5);
-        SharedValidator.RuleFor(c => c.StandardEpisodeFormat).ValidEpisodeFormat();
-        SharedValidator.RuleFor(c => c.SeriesFolderFormat).ValidSeriesFolderFormat();
-        SharedValidator.RuleFor(c => c.SeasonFolderFormat).ValidSeasonFolderFormat();
+        SharedValidator.RuleFor(c => c.MultiContentStyle).InclusiveBetween(0, 5);
+        SharedValidator.RuleFor(c => c.StandardContentFormat).ValidEpisodeFormat();
+        SharedValidator.RuleFor(c => c.GameFolderFormat).ValidSeriesFolderFormat();
+        SharedValidator.RuleFor(c => c.PortFolderFormat).ValidSeasonFolderFormat();
         SharedValidator.RuleFor(c => c.CustomColonReplacementFormat).ValidCustomColonReplacement().When(c => c.ColonReplacementFormat == (int)ColonReplacementFormat.Custom);
     }
 
@@ -69,22 +69,22 @@ public class NamingSettingsController : RestController<NamingSettingsResource>
         var nameSpec = settings.ToModel();
         var sampleResource = new NamingExampleResource();
 
-        var singleEpisodeSampleResult = _filenameSampleService.GetStandardSample(nameSpec);
-        var multiEpisodeSampleResult = _filenameSampleService.GetMultiEpisodeSample(nameSpec);
+        var singleContentSampleResult = _filenameSampleService.GetStandardSample(nameSpec);
+        var multiContentSampleResult = _filenameSampleService.GetMultiEpisodeSample(nameSpec);
 
-        sampleResource.SingleEpisodeExample = _filenameValidationService.ValidateStandardFilename(singleEpisodeSampleResult) != null
+        sampleResource.SingleContentExample = _filenameValidationService.ValidateStandardFilename(singleContentSampleResult) != null
                 ? null
-                : singleEpisodeSampleResult.FileName;
+                : singleContentSampleResult.FileName;
 
-        sampleResource.MultiEpisodeExample = _filenameValidationService.ValidateStandardFilename(multiEpisodeSampleResult) != null
+        sampleResource.MultiContentExample = _filenameValidationService.ValidateStandardFilename(multiContentSampleResult) != null
                 ? null
-                : multiEpisodeSampleResult.FileName;
+                : multiContentSampleResult.FileName;
 
-        sampleResource.SeriesFolderExample = nameSpec.SeriesFolderFormat.IsNullOrWhiteSpace()
+        sampleResource.GameFolderExample = nameSpec.SeriesFolderFormat.IsNullOrWhiteSpace()
             ? null
             : _filenameSampleService.GetSeriesFolderSample(nameSpec);
 
-        sampleResource.SeasonFolderExample = nameSpec.SeasonFolderFormat.IsNullOrWhiteSpace()
+        sampleResource.PortFolderExample = nameSpec.SeasonFolderFormat.IsNullOrWhiteSpace()
             ? null
             : _filenameSampleService.GetSeasonFolderSample(nameSpec);
 
@@ -93,16 +93,16 @@ public class NamingSettingsController : RestController<NamingSettingsResource>
 
     private void ValidateFormatResult(NamingConfig nameSpec)
     {
-        var singleEpisodeSampleResult = _filenameSampleService.GetStandardSample(nameSpec);
-        var multiEpisodeSampleResult = _filenameSampleService.GetMultiEpisodeSample(nameSpec);
+        var singleContentSampleResult = _filenameSampleService.GetStandardSample(nameSpec);
+        var multiContentSampleResult = _filenameSampleService.GetMultiEpisodeSample(nameSpec);
 
-        var singleEpisodeValidationResult = _filenameValidationService.ValidateStandardFilename(singleEpisodeSampleResult);
-        var multiEpisodeValidationResult = _filenameValidationService.ValidateStandardFilename(multiEpisodeSampleResult);
+        var singleContentValidationResult = _filenameValidationService.ValidateStandardFilename(singleContentSampleResult);
+        var multiContentValidationResult = _filenameValidationService.ValidateStandardFilename(multiContentSampleResult);
 
         var validationFailures = new List<ValidationFailure>();
 
-        validationFailures.AddIfNotNull(singleEpisodeValidationResult);
-        validationFailures.AddIfNotNull(multiEpisodeValidationResult);
+        validationFailures.AddIfNotNull(singleContentValidationResult);
+        validationFailures.AddIfNotNull(multiContentValidationResult);
 
         if (validationFailures.Any())
         {

@@ -257,9 +257,9 @@ function MediaManagement() {
                   />
                   <FormInput
                     type={inputTypes.CHECK}
-                    name="createEmptySeriesFolders"
+                    name="createEmptyGameFolders"
                     onChange={handleInputChange}
-                    {...settings.createEmptySeriesFolders}
+                    {...settings.createEmptyGameFolders}
                   />
                 </FormRow>
 
@@ -288,10 +288,10 @@ function MediaManagement() {
                   />
                   <FormInput
                     type={inputTypes.SELECT}
-                    name="episodeTitleRequired"
+                    name="contentTitleRequired"
                     values={episodeTitleRequiredOptions}
                     onChange={handleInputChange}
-                    {...settings.episodeTitleRequired}
+                    {...settings.contentTitleRequired}
                   />
                 </FormRow>
 
@@ -480,9 +480,9 @@ function MediaManagement() {
                   />
                   <FormInput
                     type={inputTypes.CHECK}
-                    name="autoUnmonitorPreviouslyDownloadedEpisodes"
+                    name="autoUnmonitorPreviouslyDownloadedContents"
                     onChange={handleInputChange}
-                    {...settings.autoUnmonitorPreviouslyDownloadedEpisodes}
+                    {...settings.autoUnmonitorPreviouslyDownloadedContents}
                   />
                 </FormRow>
 

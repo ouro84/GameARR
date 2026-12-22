@@ -64,7 +64,7 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
     setNamingModalOpen();
 
     setNamingModalOptions({
-      name: 'standardEpisodeFormat',
+      name: 'standardContentFormat',
       season: true,
       episode: true,
       additional: true,
@@ -75,7 +75,7 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
     setNamingModalOpen();
 
     setNamingModalOptions({
-      name: 'seriesFolderFormat',
+      name: 'gameFolderFormat',
     });
   }, [setNamingModalOpen, setNamingModalOptions]);
 
@@ -83,17 +83,17 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
     setNamingModalOpen();
 
     setNamingModalOptions({
-      name: 'seasonFolderFormat',
+      name: 'portFolderFormat',
       season: true,
       seasonTitle: true,
     });
   }, [setNamingModalOpen, setNamingModalOptions]);
 
-  const renameEpisodes = hasSettings && settings.renameEpisodes.value;
+  const renameContents = hasSettings && settings.renameContents.value;
   const replaceIllegalCharacters =
     hasSettings && settings.replaceIllegalCharacters.value;
 
-  const multiEpisodeStyleOptions: EnhancedSelectInputValue<number>[] = [
+  const multiContentStyleOptions: EnhancedSelectInputValue<number>[] = [
     { key: 0, value: translate('Extend'), hint: 'S01E01-02-03' },
     { key: 1, value: translate('Duplicate'), hint: 'S01E01.S01E02' },
     { key: 2, value: translate('Repeat'), hint: 'S01E01E02E03' },
@@ -119,48 +119,48 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
     },
   ];
 
-  const standardEpisodeFormatHelpTexts = [];
-  const standardEpisodeFormatErrors = [];
-  const seriesFolderFormatHelpTexts = [];
-  const seriesFolderFormatErrors = [];
-  const seasonFolderFormatHelpTexts = [];
-  const seasonFolderFormatErrors = [];
+  const standardContentFormatHelpTexts = [];
+  const standardContentFormatErrors = [];
+  const gameFolderFormatHelpTexts = [];
+  const gameFolderFormatErrors = [];
+  const portFolderFormatHelpTexts = [];
+  const portFolderFormatErrors = [];
 
   if (examplesPopulated) {
-    if (examples.singleEpisodeExample) {
-      standardEpisodeFormatHelpTexts.push(
-        `${translate('SingleEpisode')}: ${examples.singleEpisodeExample}`
+    if (examples.singleContentExample) {
+      standardContentFormatHelpTexts.push(
+        `${translate('SingleEpisode')}: ${examples.singleContentExample}`
       );
     } else {
-      standardEpisodeFormatErrors.push({
+      standardContentFormatErrors.push({
         message: translate('SingleEpisodeInvalidFormat'),
       });
     }
 
-    if (examples.multiEpisodeExample) {
-      standardEpisodeFormatHelpTexts.push(
-        `${translate('MultiEpisode')}: ${examples.multiEpisodeExample}`
+    if (examples.multiContentExample) {
+      standardContentFormatHelpTexts.push(
+        `${translate('MultiEpisode')}: ${examples.multiContentExample}`
       );
     } else {
-      standardEpisodeFormatErrors.push({
+      standardContentFormatErrors.push({
         message: translate('MultiEpisodeInvalidFormat'),
       });
     }
 
-    if (examples.seriesFolderExample) {
-      seriesFolderFormatHelpTexts.push(
-        `${translate('Example')}: ${examples.seriesFolderExample}`
+    if (examples.gameFolderExample) {
+      gameFolderFormatHelpTexts.push(
+        `${translate('Example')}: ${examples.gameFolderExample}`
       );
     } else {
-      seriesFolderFormatErrors.push({ message: translate('InvalidFormat') });
+      gameFolderFormatErrors.push({ message: translate('InvalidFormat') });
     }
 
-    if (examples.seasonFolderExample) {
-      seasonFolderFormatHelpTexts.push(
-        `${translate('Example')}: ${examples.seasonFolderExample}`
+    if (examples.portFolderExample) {
+      portFolderFormatHelpTexts.push(
+        `${translate('Example')}: ${examples.portFolderExample}`
       );
     } else {
-      seasonFolderFormatErrors.push({ message: translate('InvalidFormat') });
+      portFolderFormatErrors.push({ message: translate('InvalidFormat') });
     }
   }
 
@@ -193,9 +193,9 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
             <FormInputHelpText text={translate('RenameEpisodesHelpText')} />
             <FormInput
               type={inputTypes.CHECK}
-              name="renameEpisodes"
+              name="renameContents"
               onChange={handleInputChange}
-              {...settings.renameEpisodes}
+              {...settings.renameContents}
             />
           </FormRow>
 
@@ -244,28 +244,28 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
             </FormRow>
           ) : null}
 
-          {renameEpisodes ? (
+          {renameContents ? (
             <FormRow size={sizes.LARGE}>
               <FormLabel>{translate('StandardEpisodeFormat')}</FormLabel>
 
-              {standardEpisodeFormatHelpTexts.map((text, index) => (
+              {standardContentFormatHelpTexts.map((text, index) => (
                 <FormInputHelpText key={index} text={text} />
               ))}
 
               <FormInput
                 inputClassName={styles.namingInput}
                 type={inputTypes.TEXT}
-                name="standardEpisodeFormat"
+                name="standardContentFormat"
                 buttons={
                   <FormInputButton onPress={handleStandardNamingModalOpenClick}>
                     ?
                   </FormInputButton>
                 }
                 onChange={handleInputChange}
-                {...settings.standardEpisodeFormat}
+                {...settings.standardContentFormat}
                 errors={[
-                  ...standardEpisodeFormatErrors,
-                  ...settings.standardEpisodeFormat.errors,
+                  ...standardContentFormatErrors,
+                  ...settings.standardContentFormat.errors,
                 ]}
               />
             </FormRow>
@@ -276,14 +276,14 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
 
             <FormInputHelpText text={translate('SeriesFolderFormatHelpText')} />
 
-            {seriesFolderFormatHelpTexts.map((text, index) => (
+            {gameFolderFormatHelpTexts.map((text, index) => (
               <FormInputHelpText key={index} text={text} />
             ))}
 
             <FormInput
               inputClassName={styles.namingInput}
               type={inputTypes.TEXT}
-              name="seriesFolderFormat"
+              name="gameFolderFormat"
               buttons={
                 <FormInputButton
                   onPress={handleSeriesFolderNamingModalOpenClick}
@@ -292,10 +292,10 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
                 </FormInputButton>
               }
               onChange={handleInputChange}
-              {...settings.seriesFolderFormat}
+              {...settings.gameFolderFormat}
               errors={[
-                ...seriesFolderFormatErrors,
-                ...settings.seriesFolderFormat.errors,
+                ...gameFolderFormatErrors,
+                ...settings.gameFolderFormat.errors,
               ]}
             />
           </FormRow>
@@ -303,14 +303,14 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
           <FormRow size={sizes.MEDIUM}>
             <FormLabel>{translate('SeasonFolderFormat')}</FormLabel>
 
-            {seasonFolderFormatHelpTexts.map((text, index) => (
+            {portFolderFormatHelpTexts.map((text, index) => (
               <FormInputHelpText key={index} text={text} />
             ))}
 
             <FormInput
               inputClassName={styles.namingInput}
               type={inputTypes.TEXT}
-              name="seasonFolderFormat"
+              name="portFolderFormat"
               buttons={
                 <FormInputButton
                   onPress={handleSeasonFolderNamingModalOpenClick}
@@ -319,10 +319,10 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
                 </FormInputButton>
               }
               onChange={handleInputChange}
-              {...settings.seasonFolderFormat}
+              {...settings.portFolderFormat}
               errors={[
-                ...seasonFolderFormatErrors,
-                ...settings.seasonFolderFormat.errors,
+                ...portFolderFormatErrors,
+                ...settings.portFolderFormat.errors,
               ]}
             />
           </FormRow>
@@ -332,10 +332,10 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
 
             <FormInput
               type={inputTypes.SELECT}
-              name="multiEpisodeStyle"
-              values={multiEpisodeStyleOptions}
+              name="multiContentStyle"
+              values={multiContentStyleOptions}
               onChange={handleInputChange}
-              {...settings.multiEpisodeStyle}
+              {...settings.multiContentStyle}
             />
           </FormRow>
 
