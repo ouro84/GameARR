@@ -32,7 +32,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.QBittorrentTests
                 Port = 2222,
                 Username = "admin",
                 Password = "pass",
-                TvCategory = "tv"
+                Category = "tv"
             };
 
             Mocker.GetMock<ITorrentFileInfoReader>()
@@ -106,8 +106,8 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.QBittorrentTests
 
         protected void GivenHighPriority()
         {
-            Subject.Definition.Settings.As<QBittorrentSettings>().OlderTvPriority = (int)QBittorrentPriority.First;
-            Subject.Definition.Settings.As<QBittorrentSettings>().RecentTvPriority = (int)QBittorrentPriority.First;
+            Subject.Definition.Settings.As<QBittorrentSettings>().OlderPriority = (int)QBittorrentPriority.First;
+            Subject.Definition.Settings.As<QBittorrentSettings>().RecentPriority = (int)QBittorrentPriority.First;
         }
 
         protected void GivenGlobalSeedLimits(float maxRatio, int maxSeedingTime = -1, int maxInactiveSeedingTime = -1, QBittorrentMaxRatioAction maxRatioAction = QBittorrentMaxRatioAction.Pause)
@@ -1360,7 +1360,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.QBittorrentTests
         {
             GivenSeedTimeType(QBittorrentSeedTimeType.Inactive);
 
-            Subject.Definition.Settings.As<QBittorrentSettings>().TvCategory = null;
+            Subject.Definition.Settings.As<QBittorrentSettings>().Category = null;
 
             Mocker.GetMock<IQBittorrentProxy>()
                   .Setup(v => v.GetApiVersion(It.IsAny<QBittorrentSettings>()))
@@ -1384,7 +1384,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.QBittorrentTests
         [Test]
         public void Test_should_not_warn_about_seed_time_type_when_seed_time_type_is_total()
         {
-            Subject.Definition.Settings.As<QBittorrentSettings>().TvCategory = null;
+            Subject.Definition.Settings.As<QBittorrentSettings>().Category = null;
 
             Mocker.GetMock<IQBittorrentProxy>()
                   .Setup(v => v.GetApiVersion(It.IsAny<QBittorrentSettings>()))

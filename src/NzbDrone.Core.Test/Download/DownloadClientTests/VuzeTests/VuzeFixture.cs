@@ -79,9 +79,9 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.VuzeTests
         }
 
         [Test]
-        public async Task Download_with_TvDirectory_should_force_directory()
+        public async Task Download_with_Directory_should_force_directory()
         {
-            GivenTvDirectory();
+            GivenDirectory();
             GivenSuccessfulDownload();
 
             var remoteContent = CreateRemoteContent();
@@ -97,7 +97,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.VuzeTests
         [Test]
         public async Task Download_with_category_should_force_directory()
         {
-            GivenTvCategory();
+            GivenCategory();
             GivenSuccessfulDownload();
 
             var remoteContent = CreateRemoteContent();
@@ -113,7 +113,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.VuzeTests
         [Test]
         public async Task Download_with_category_should_not_have_double_slashes()
         {
-            GivenTvCategory();
+            GivenCategory();
             GivenSuccessfulDownload();
 
             _transmissionConfigItems["download-dir"] += "/";
@@ -129,7 +129,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.VuzeTests
         }
 
         [Test]
-        public async Task Download_without_TvDirectory_and_Category_should_use_default()
+        public async Task Download_without_Directory_and_Category_should_use_default()
         {
             GivenSuccessfulDownload();
 
@@ -220,7 +220,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.VuzeTests
         [Test]
         public void should_exclude_items_not_in_category()
         {
-            GivenTvCategory();
+            GivenCategory();
 
             _downloading.DownloadDir = @"C:/Downloads/Finished/transmission/sonarr";
 
@@ -237,9 +237,9 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.VuzeTests
         }
 
         [Test]
-        public void should_exclude_items_not_in_TvDirectory()
+        public void should_exclude_items_not_in_Directory()
         {
-            GivenTvDirectory();
+            GivenDirectory();
 
             _downloading.DownloadDir = @"C:/Downloads/Finished/sonarr/subdir";
 
@@ -311,8 +311,8 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.VuzeTests
         [Test]
         public void should_not_allow_category_and_directory()
         {
-            GivenTvCategory();
-            GivenTvDirectory();
+            GivenCategory();
+            GivenDirectory();
 
             Subject.Test().IsValid.Should().BeFalse();
         }

@@ -79,9 +79,9 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.TransmissionTests
         }
 
         [Test]
-        public async Task Download_with_TvDirectory_should_force_directory()
+        public async Task Download_with_Directory_should_force_directory()
         {
-            GivenTvDirectory();
+            GivenDirectory();
             GivenSuccessfulDownload();
 
             var remoteContent = CreateRemoteContent();
@@ -101,7 +101,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.TransmissionTests
                 .Setup(v => v.GetClientVersion(It.IsAny<TransmissionSettings>(), It.IsAny<bool>()))
                 .Returns("3.0.6");
 
-            GivenTvCategory();
+            GivenCategory();
             GivenSuccessfulDownload();
 
             var remoteContent = CreateRemoteContent();
@@ -121,8 +121,8 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.TransmissionTests
                 .Setup(v => v.GetClientVersion(It.IsAny<TransmissionSettings>(), It.IsAny<bool>()))
                 .Returns("3.0.6");
 
-            GivenTvCategory();
-            GivenTvDirectory();
+            GivenCategory();
+            GivenDirectory();
 
             Subject.Test().IsValid.Should().BeFalse();
         }
@@ -130,8 +130,8 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.TransmissionTests
         [Test]
         public void should_allow_category_and_directory_on_v4()
         {
-            GivenTvCategory();
-            GivenTvDirectory();
+            GivenCategory();
+            GivenDirectory();
 
             Subject.Test().IsValid.Should().BeTrue();
         }
@@ -139,7 +139,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.TransmissionTests
         [Test]
         public async Task Download_with_category_on_v4_should_not_force_directory()
         {
-            GivenTvCategory();
+            GivenCategory();
             GivenSuccessfulDownload();
 
             var remoteContent = CreateRemoteContent();
@@ -155,8 +155,8 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.TransmissionTests
         [Test]
         public async Task Download_with_directory_and_category_on_v4_should_use_directory()
         {
-            GivenTvDirectory();
-            GivenTvCategory();
+            GivenDirectory();
+            GivenCategory();
             GivenSuccessfulDownload();
 
             var remoteContent = CreateRemoteContent();
@@ -175,7 +175,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.TransmissionTests
             Mocker.GetMock<ITransmissionProxy>()
                 .Setup(v => v.GetClientVersion(It.IsAny<TransmissionSettings>(), It.IsAny<bool>()))
                 .Returns("3.0.6");
-            GivenTvCategory();
+            GivenCategory();
             GivenSuccessfulDownload();
 
             _transmissionConfigItems["download-dir"] += "/";
@@ -191,7 +191,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.TransmissionTests
         }
 
         [Test]
-        public async Task Download_without_TvDirectory_and_Category_should_use_default()
+        public async Task Download_without_Directory_and_Category_should_use_default()
         {
             GivenSuccessfulDownload();
 
@@ -282,7 +282,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.TransmissionTests
         [Test]
         public void should_exclude_items_not_in_category()
         {
-            GivenTvCategory();
+            GivenCategory();
 
             _downloading.DownloadDir = @"C:/Downloads/Finished/transmission/sonarr";
 
@@ -299,9 +299,9 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.TransmissionTests
         }
 
         [Test]
-        public void should_exclude_items_not_in_TvDirectory()
+        public void should_exclude_items_not_in_Directory()
         {
-            GivenTvDirectory();
+            GivenDirectory();
 
             _downloading.DownloadDir = @"C:/Downloads/Finished/sonarr/subdir";
 

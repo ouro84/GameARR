@@ -39,17 +39,17 @@ namespace NzbDrone.Core.Download.Clients.Deluge
         public override void MarkItemAsImported(DownloadClientItem downloadClientItem)
         {
             // set post-import category
-            if (Settings.TvImportedCategory.IsNotNullOrWhiteSpace() &&
-                Settings.TvImportedCategory != Settings.TvCategory)
+            if (Settings.ImportedCategory.IsNotNullOrWhiteSpace() &&
+                Settings.ImportedCategory != Settings.Category)
             {
                 try
                 {
-                    _proxy.SetTorrentLabel(downloadClientItem.DownloadId.ToLower(), Settings.TvImportedCategory, Settings);
+                    _proxy.SetTorrentLabel(downloadClientItem.DownloadId.ToLower(), Settings.ImportedCategory, Settings);
                 }
                 catch (DownloadClientUnavailableException)
                 {
                     _logger.Warn("Failed to set torrent post-import label \"{0}\" for {1} in Deluge. Does the label exist?",
-                        Settings.TvImportedCategory,
+                        Settings.ImportedCategory,
                         downloadClientItem.Title);
                 }
             }
@@ -66,15 +66,15 @@ namespace NzbDrone.Core.Download.Clients.Deluge
 
             _proxy.SetTorrentSeedingConfiguration(actualHash, remoteContent.SeedConfiguration, Settings);
 
-            if (Settings.TvCategory.IsNotNullOrWhiteSpace())
+            if (Settings.Category.IsNotNullOrWhiteSpace())
             {
-                _proxy.SetTorrentLabel(actualHash, Settings.TvCategory, Settings);
+                _proxy.SetTorrentLabel(actualHash, Settings.Category, Settings);
             }
 
             var isRecentContent = remoteContent.IsRecentEpisode();
 
-            if ((isRecentContent && Settings.RecentTvPriority == (int)DelugePriority.First) ||
-                (!isRecentContent && Settings.OlderTvPriority == (int)DelugePriority.First))
+            if ((isRecentContent && Settings.RecentPriority == (int)DelugePriority.First) ||
+                (!isRecentContent && Settings.OlderPriority == (int)DelugePriority.First))
             {
                 _proxy.MoveTorrentToTopInQueue(actualHash, Settings);
             }
@@ -93,15 +93,15 @@ namespace NzbDrone.Core.Download.Clients.Deluge
 
             _proxy.SetTorrentSeedingConfiguration(actualHash, remoteContent.SeedConfiguration, Settings);
 
-            if (Settings.TvCategory.IsNotNullOrWhiteSpace())
+            if (Settings.Category.IsNotNullOrWhiteSpace())
             {
-                _proxy.SetTorrentLabel(actualHash, Settings.TvCategory, Settings);
+                _proxy.SetTorrentLabel(actualHash, Settings.Category, Settings);
             }
 
             var isRecentContent = remoteContent.IsRecentEpisode();
 
-            if ((isRecentContent && Settings.RecentTvPriority == (int)DelugePriority.First) ||
-                (!isRecentContent && Settings.OlderTvPriority == (int)DelugePriority.First))
+            if ((isRecentContent && Settings.RecentPriority == (int)DelugePriority.First) ||
+                (!isRecentContent && Settings.OlderPriority == (int)DelugePriority.First))
             {
                 _proxy.MoveTorrentToTopInQueue(actualHash, Settings);
             }
@@ -115,9 +115,9 @@ namespace NzbDrone.Core.Download.Clients.Deluge
         {
             IEnumerable<DelugeTorrent> torrents;
 
-            if (Settings.TvCategory.IsNotNullOrWhiteSpace())
+            if (Settings.Category.IsNotNullOrWhiteSpace())
             {
-                torrents = _proxy.GetTorrentsByLabel(Settings.TvCategory, Settings);
+                torrents = _proxy.GetTorrentsByLabel(Settings.Category, Settings);
             }
             else
             {
@@ -140,9 +140,9 @@ namespace NzbDrone.Core.Download.Clients.Deluge
                 var item = new DownloadClientItem();
                 item.DownloadId = torrent.Hash.ToUpper();
                 item.Title = torrent.Name;
-                item.Category = Settings.TvCategory;
+                item.Category = Settings.Category;
 
-                item.DownloadClientInfo = DownloadClientItemClientInfo.FromDownloadClient(this, Settings.TvImportedCategory.IsNotNullOrWhiteSpace());
+                item.DownloadClientInfo = DownloadClientItemClientInfo.FromDownloadClient(this, Settings.ImportedCategory.IsNotNullOrWhiteSpace());
 
                 var outputPath = _remotePathMappingService.RemapRemoteToLocal(Settings.Host, new OsPath(torrent.DownloadPath));
                 item.OutputPath = outputPath + torrent.Name;
@@ -325,7 +325,7 @@ namespace NzbDrone.Core.Download.Clients.Deluge
 
         private ValidationFailure TestCategory()
         {
-            if (Settings.TvCategory.IsNullOrWhiteSpace() && Settings.TvImportedCategory.IsNullOrWhiteSpace())
+            if (Settings.Category.IsNullOrWhiteSpace() && Settings.ImportedCategory.IsNullOrWhiteSpace())
             {
                 return null;
             }
@@ -334,7 +334,7 @@ namespace NzbDrone.Core.Download.Clients.Deluge
 
             if (!methods.Any(m => m.StartsWith("label.")))
             {
-                return new NzbDroneValidationFailure("TvCategory", _localizationService.GetLocalizedString("DownloadClientDelugeValidationLabelPluginInactive"))
+                return new NzbDroneValidationFailure("Category", _localizationService.GetLocalizedString("DownloadClientDelugeValidationLabelPluginInactive"))
                 {
                     DetailedDescription = _localizationService.GetLocalizedString("DownloadClientDelugeValidationLabelPluginInactiveDetail", new Dictionary<string, object> { { "clientName", Name } })
                 };
@@ -342,28 +342,28 @@ namespace NzbDrone.Core.Download.Clients.Deluge
 
             var labels = _proxy.GetAvailableLabels(Settings);
 
-            if (Settings.TvCategory.IsNotNullOrWhiteSpace() && !labels.Contains(Settings.TvCategory))
+            if (Settings.Category.IsNotNullOrWhiteSpace() && !labels.Contains(Settings.Category))
             {
-                _proxy.AddLabel(Settings.TvCategory, Settings);
+                _proxy.AddLabel(Settings.Category, Settings);
                 labels = _proxy.GetAvailableLabels(Settings);
 
-                if (!labels.Contains(Settings.TvCategory))
+                if (!labels.Contains(Settings.Category))
                 {
-                    return new NzbDroneValidationFailure("TvCategory", _localizationService.GetLocalizedString("DownloadClientDelugeValidationLabelPluginFailure"))
+                    return new NzbDroneValidationFailure("Category", _localizationService.GetLocalizedString("DownloadClientDelugeValidationLabelPluginFailure"))
                     {
                         DetailedDescription = _localizationService.GetLocalizedString("DownloadClientDelugeValidationLabelPluginFailureDetail", new Dictionary<string, object> { { "clientName", Name } })
                     };
                 }
             }
 
-            if (Settings.TvImportedCategory.IsNotNullOrWhiteSpace() && !labels.Contains(Settings.TvImportedCategory))
+            if (Settings.ImportedCategory.IsNotNullOrWhiteSpace() && !labels.Contains(Settings.ImportedCategory))
             {
-                _proxy.AddLabel(Settings.TvImportedCategory, Settings);
+                _proxy.AddLabel(Settings.ImportedCategory, Settings);
                 labels = _proxy.GetAvailableLabels(Settings);
 
-                if (!labels.Contains(Settings.TvImportedCategory))
+                if (!labels.Contains(Settings.ImportedCategory))
                 {
-                    return new NzbDroneValidationFailure("TvImportedCategory", _localizationService.GetLocalizedString("DownloadClientDelugeValidationLabelPluginFailure"))
+                    return new NzbDroneValidationFailure("ImportedCategory", _localizationService.GetLocalizedString("DownloadClientDelugeValidationLabelPluginFailure"))
                     {
                         DetailedDescription = _localizationService.GetLocalizedString("DownloadClientDelugeValidationLabelPluginFailureDetail", new Dictionary<string, object> { { "clientName", Name } })
                     };

@@ -15,9 +15,9 @@ namespace NzbDrone.Core.Download.Clients.Tribler
             RuleFor(c => c.Port).InclusiveBetween(1, 65535);
             RuleFor(c => c.UrlBase).ValidUrlBase();
             RuleFor(c => c.ApiKey).NotEmpty();
-            RuleFor(c => c.TvCategory).Matches(@"^\.?[-a-z]*$", RegexOptions.IgnoreCase).WithMessage("Allowed characters a-z and -");
-            RuleFor(c => c.TvCategory).Empty()
-                .When(c => c.TvDirectory.IsNotNullOrWhiteSpace())
+            RuleFor(c => c.Category).Matches(@"^\.?[-a-z]*$", RegexOptions.IgnoreCase).WithMessage("Allowed characters a-z and -");
+            RuleFor(c => c.Category).Empty()
+                .When(c => c.Directory.IsNotNullOrWhiteSpace())
                 .WithMessage("Cannot use Category and Directory");
             RuleFor(c => c.AnonymityLevel).GreaterThanOrEqualTo(0);
         }
@@ -54,10 +54,10 @@ namespace NzbDrone.Core.Download.Clients.Tribler
         public string ApiKey { get; set; }
 
         [FieldDefinition(6, Label = "Category", Type = FieldType.Textbox, HelpText = "DownloadClientSettingsCategoryHelpText")]
-        public string TvCategory { get; set; }
+        public string Category { get; set; }
 
         [FieldDefinition(7, Label = "Directory", Type = FieldType.Textbox, HelpText = "DownloadClientTriblerSettingsDirectoryHelpText")]
-        public string TvDirectory { get; set; }
+        public string Directory { get; set; }
 
         [FieldDefinition(8, Label = "DownloadClientTriblerSettingsAnonymityLevel", Type = FieldType.Number, HelpText = "DownloadClientTriblerSettingsAnonymityLevelHelpText")]
         [FieldToken(TokenField.HelpText, "DownloadClientTriblerSettingsAnonymityLevel", "url", "https://www.tribler.org/anonymity.html")]
