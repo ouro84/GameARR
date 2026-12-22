@@ -861,40 +861,31 @@ export const useToggleSeasonMonitored = (seriesId: number) => {
   const queryClient = useQueryClient();
 
   const { mutate, isPending, error } = useApiMutation<
-    Series,
+    Omit<Season, 'statistics'>,
     ToggleSeasonMonitoredPayload
   >({
     path: `/game/${seriesId}/season`,
     method: 'PUT',
     mutationOptions: {
-      onSuccess: (updatedSeries) => {
+      onSuccess: (updatedSeason) => {
         queryClient.setQueryData<Series[]>(['/game'], (oldSeries) => {
           if (!oldSeries) {
             return oldSeries;
           }
 
           return oldSeries.map((series) => {
-            if (series.id === updatedSeries.id) {
-              return {
-                ...series,
-                seasons: series.seasons.map((season) => {
-                  const updatedSeason = updatedSeries.seasons.find(
-                    (s) => s.seasonNumber === season.seasonNumber
-                  );
-
-                  if (updatedSeason) {
-                    return {
-                      ...season,
-                      ...updatedSeason,
-                    };
-                  }
-
-                  return season;
-                }),
-              };
+            if (series.id !== seriesId) {
+              return series;
             }
 
-            return series;
+            return {
+              ...series,
+              seasons: series.seasons.map((season) =>
+                season.seasonNumber === updatedSeason.seasonNumber
+                  ? { ...season, monitored: updatedSeason.monitored }
+                  : season
+              ),
+            };
           });
         });
       },
