@@ -26,7 +26,7 @@ interface AgendaEventProps {
   gameId: number;
   episodeFileId: number;
   title: string;
-  seasonNumber: number;
+  platformId: number;
   episodeNumber: number;
   airDateUtc: string;
   monitored: boolean;
@@ -40,7 +40,7 @@ function AgendaEvent(props: AgendaEventProps) {
     gameId,
     episodeFileId,
     title,
-    seasonNumber,
+    platformId,
     episodeNumber,
     airDateUtc,
     monitored,
@@ -71,7 +71,7 @@ function AgendaEvent(props: AgendaEventProps) {
   );
   const eventLabel = translate('CalendarOpenEpisodeDetails', {
     series: series.title,
-    episode: `${seasonNumber}x${padNumber(episodeNumber, 2)}`,
+    episode: `${platformId}x${padNumber(episodeNumber, 2)}`,
     title,
     airDate: formatDateTime(airDateUtc, longDateFormat, timeFormat),
     status: getCalendarStatusLabel(statusStyle),
@@ -116,7 +116,7 @@ function AgendaEvent(props: AgendaEventProps) {
 
           {showEpisodeInformation ? (
             <div className={styles.seasonEpisodeNumber}>
-              {seasonNumber}x{padNumber(episodeNumber, 2)}
+              {platformId}x{padNumber(episodeNumber, 2)}
               <div className={styles.episodeSeparator}> - </div>
             </div>
           ) : null}

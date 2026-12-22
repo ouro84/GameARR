@@ -24,7 +24,7 @@ export interface Image {
 }
 
 export interface Statistics {
-  seasonCount: number;
+  portCount: number;
   episodeCount: number;
   episodeFileCount: number;
   percentOfEpisodes: number;
@@ -39,7 +39,7 @@ export interface Statistics {
 
 export interface Season {
   monitored: boolean;
-  seasonNumber: number;
+  platformId: number;
   statistics: Statistics;
   title?: string;
 }
@@ -87,7 +87,7 @@ interface Series extends ModelBase {
   rootFolderPath: string;
   runtime: number;
   seasonFolder: boolean;
-  seasons: Season[];
+  ports: Season[];
   sortTitle: string;
   statistics?: Statistics;
   status: SeriesStatus;

@@ -4,7 +4,7 @@ interface EpisodeSearchPayload {
 
 interface SeasonSearchPayload {
   gameId: number;
-  seasonNumber: number;
+  platformId: number;
 }
 
 type InteractiveSearchPayload = EpisodeSearchPayload | SeasonSearchPayload;

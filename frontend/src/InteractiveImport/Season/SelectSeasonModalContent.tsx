@@ -31,7 +31,7 @@ function SelectSeasonModalContent(props: SelectSeasonModalContentProps) {
   const series = useSingleSeries(seriesId);
   const [selected, setSelected] = useState(selectedSeasonNumbers);
   const seasons = useMemo<Season[]>(() => {
-    return series?.seasons.slice(0).reverse() || [];
+    return series?.ports.slice(0).reverse() || [];
   }, [series]);
 
   const handleSeasonPress = useCallback(
@@ -69,12 +69,10 @@ function SelectSeasonModalContent(props: SelectSeasonModalContentProps) {
         {seasons.map((item) => {
           return (
             <SelectSeasonRow
-              key={item.seasonNumber}
-              seasonNumber={item.seasonNumber}
+              key={item.platformId}
+              seasonNumber={item.platformId}
               isSelected={
-                onSeasonsSelect
-                  ? selected.includes(item.seasonNumber)
-                  : undefined
+                onSeasonsSelect ? selected.includes(item.platformId) : undefined
               }
               onSeasonSelect={handleSeasonPress}
             />

@@ -4,7 +4,7 @@ using NzbDrone.Core.SeriesStats;
 
 namespace Sonarr.Api.V5.Games;
 
-public class SeasonStatisticsResource
+public class PortStatisticsResource
 {
     public DateTime? NextAiring { get; set; }
     public DateTime? PreviousAiring { get; set; }
@@ -31,11 +31,11 @@ public class SeasonStatisticsResource
     }
 }
 
-public static class SeasonStatisticsResourceMapper
+public static class PortStatisticsResourceMapper
 {
-    public static SeasonStatisticsResource ToResource(this SeasonStatistics model)
+    public static PortStatisticsResource ToResource(this SeasonStatistics model)
     {
-        return new SeasonStatisticsResource
+        return new PortStatisticsResource
         {
             NextAiring = model.NextAiring,
             PreviousAiring = model.PreviousAiring,

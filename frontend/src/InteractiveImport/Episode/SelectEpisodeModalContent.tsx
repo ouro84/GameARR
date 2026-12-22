@@ -67,13 +67,13 @@ function useSelectableEpisodes(
 
   const result = useEpisodes({
     gameId: seriesId,
-    seasonNumber: isMultiSeason ? undefined : seasonNumbers[0],
+    platformId: isMultiSeason ? undefined : seasonNumbers[0],
     isSelection: true,
   });
 
   const data = useMemo(() => {
     return isMultiSeason
-      ? result.data.filter((e) => seasonNumbers.includes(e.seasonNumber))
+      ? result.data.filter((e) => seasonNumbers.includes(e.platformId))
       : result.data;
   }, [result.data, isMultiSeason, seasonNumbers]);
 
@@ -157,7 +157,7 @@ function SelectEpisodeModalContentInner(props: SelectEpisodeModalContentProps) {
 
     const episodesPerFile = selectedEpisodes.length / selectedIds.length;
     const sortedEpisodes = selectedEpisodes.sort((a, b) => {
-      return a.seasonNumber - b.seasonNumber;
+      return a.platformId - b.platformId;
     });
 
     const mappedEpisodes = selectedIds.map((id, index): SelectedEpisode => {
@@ -192,7 +192,7 @@ function SelectEpisodeModalContentInner(props: SelectEpisodeModalContentProps) {
     });
 
     return isMultiSeason
-      ? [...sorted].sort((a, b) => a.seasonNumber - b.seasonNumber)
+      ? [...sorted].sort((a, b) => a.platformId - b.platformId)
       : sorted;
   }, [data, sortKey, sortDirection, isMultiSeason]);
 
@@ -238,9 +238,7 @@ function SelectEpisodeModalContentInner(props: SelectEpisodeModalContentProps) {
                     <SelectEpisodeRow
                       key={item.id}
                       id={item.id}
-                      seasonNumber={
-                        isMultiSeason ? item.seasonNumber : undefined
-                      }
+                      seasonNumber={isMultiSeason ? item.platformId : undefined}
                       episodeNumber={item.episodeNumber}
                       title={item.title}
                       airDateUtc={item.airDateUtc}

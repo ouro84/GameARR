@@ -2390,7 +2390,7 @@
             }
           },
           {
-            "name": "seasonNumber",
+            "name": "platformId",
             "in": "query",
             "schema": {
               "type": "integer",
@@ -3056,7 +3056,7 @@
         }
       }
     },
-    "/api/v5/game/{id}/season": {
+    "/api/v5/game/{id}/port": {
       "put": {
         "tags": [
           "Game"
@@ -3076,7 +3076,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SeasonResource"
+                "$ref": "#/components/schemas/PortResource"
               }
             }
           }
@@ -3087,7 +3087,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SeasonResource"
+                  "$ref": "#/components/schemas/PortResource"
                 }
               }
             }
@@ -3595,7 +3595,7 @@
         }
       }
     },
-    "/api/v5/history/season": {
+    "/api/v5/history/port": {
       "get": {
         "tags": [
           "History"
@@ -3610,7 +3610,7 @@
             }
           },
           {
-            "name": "seasonNumber",
+            "name": "platformId",
             "in": "query",
             "schema": {
               "type": "integer",
@@ -5083,7 +5083,7 @@
             }
           },
           {
-            "name": "seasonNumber",
+            "name": "platformId",
             "in": "query",
             "schema": {
               "type": "integer",
@@ -5789,6 +5789,27 @@
         }
       }
     },
+    "/api/v5/port/monitor": {
+      "post": {
+        "tags": [
+          "PortMonitor"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PortMonitorResource"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
     "/api/v5/qualitydefinition/{id}": {
       "put": {
         "tags": [
@@ -6464,7 +6485,7 @@
             }
           },
           {
-            "name": "seasonNumber",
+            "name": "platformId",
             "in": "query",
             "schema": {
               "type": "integer",
@@ -6859,7 +6880,7 @@
             }
           },
           {
-            "name": "seasonNumber",
+            "name": "platformId",
             "in": "query",
             "schema": {
               "type": "integer",
@@ -7023,27 +7044,6 @@
           },
           "404": {
             "description": "Not Found"
-          }
-        }
-      }
-    },
-    "/api/v5/seasonpass": {
-      "post": {
-        "tags": [
-          "SeasonPass"
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SeasonPassResource"
-              }
-            }
-          }
-        },
-        "responses": {
-          "204": {
-            "description": "No Content"
           }
         }
       }
@@ -8941,7 +8941,7 @@
             "type": "integer",
             "format": "int32"
           },
-          "seasonNumber": {
+          "platformId": {
             "type": "integer",
             "format": "int32"
           },
@@ -9039,7 +9039,7 @@
             "type": "integer",
             "format": "int32"
           },
-          "seasonNumber": {
+          "platformId": {
             "type": "integer",
             "format": "int32"
           },
@@ -9477,10 +9477,10 @@
             "type": "string",
             "nullable": true
           },
-          "seasons": {
+          "ports": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/SeasonResource"
+              "$ref": "#/components/schemas/PortResource"
             },
             "nullable": true
           },
@@ -9646,7 +9646,7 @@
       "GameStatisticsResource": {
         "type": "object",
         "properties": {
-          "seasonCount": {
+          "portCount": {
             "type": "integer",
             "format": "int32"
           },
@@ -9710,7 +9710,7 @@
       },
       "GameSubresource": {
         "enum": [
-          "seasonImages"
+          "portImages"
         ],
         "type": "string"
       },
@@ -10787,7 +10787,7 @@
             "type": "integer",
             "format": "int32"
           },
-          "seasonNumber": {
+          "platformId": {
             "type": "integer",
             "format": "int32",
             "nullable": true
@@ -10883,7 +10883,7 @@
           "game": {
             "$ref": "#/components/schemas/GameResource"
           },
-          "seasonNumber": {
+          "platformId": {
             "type": "integer",
             "format": "int32",
             "nullable": true
@@ -11475,7 +11475,7 @@
           "fullSeason": {
             "type": "boolean"
           },
-          "seasonNumbers": {
+          "platformIds": {
             "type": "array",
             "items": {
               "type": "integer",
@@ -11504,6 +11504,132 @@
           "status": {
             "type": "string",
             "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "PortMonitorGameResource": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "monitored": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "ports": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PortResource"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "PortMonitorResource": {
+        "type": "object",
+        "properties": {
+          "games": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PortMonitorGameResource"
+            },
+            "nullable": true
+          },
+          "monitoringOptions": {
+            "$ref": "#/components/schemas/MonitoringOptionsResource"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PortResource": {
+        "type": "object",
+        "properties": {
+          "platformId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "monitored": {
+            "type": "boolean"
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "statistics": {
+            "$ref": "#/components/schemas/PortStatisticsResource"
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MediaCover"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "PortStatisticsResource": {
+        "type": "object",
+        "properties": {
+          "nextAiring": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "previousAiring": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "episodeFileCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "episodeCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalEpisodeCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "monitoredEpisodeCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "sizeOnDisk": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "releaseGroups": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "releaseTypes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReleaseType"
+            },
+            "nullable": true
+          },
+          "episodeFileQualities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Quality"
+            },
+            "nullable": true
+          },
+          "percentOfEpisodes": {
+            "type": "number",
+            "format": "double",
+            "readOnly": true
           }
         },
         "additionalProperties": false
@@ -11854,6 +11980,24 @@
         },
         "additionalProperties": false
       },
+      "QueuePortResource": {
+        "type": "object",
+        "properties": {
+          "platformId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "episodeCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "episodesWithFilesCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
       "QueueRemovalMethod": {
         "enum": [
           "removeFromClient",
@@ -11882,10 +12026,10 @@
             },
             "nullable": true
           },
-          "seasons": {
+          "ports": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/QueueSeasonResource"
+              "$ref": "#/components/schemas/QueuePortResource"
             },
             "nullable": true
           },
@@ -12031,24 +12175,6 @@
         },
         "additionalProperties": false
       },
-      "QueueSeasonResource": {
-        "type": "object",
-        "properties": {
-          "seasonNumber": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "episodeCount": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "episodesWithFilesCount": {
-            "type": "integer",
-            "format": "int32"
-          }
-        },
-        "additionalProperties": false
-      },
       "QueueStatus": {
         "enum": [
           "unknown",
@@ -12155,7 +12281,7 @@
             "type": "integer",
             "format": "int32"
           },
-          "seasonNumber": {
+          "platformId": {
             "type": "integer",
             "format": "int32"
           },
@@ -12506,7 +12632,7 @@
             },
             "nullable": true
           },
-          "mappedSeasonNumber": {
+          "mappedPlatformId": {
             "type": "integer",
             "format": "int32",
             "nullable": true
@@ -12598,7 +12724,7 @@
             "type": "integer",
             "format": "int32"
           },
-          "seasonNumber": {
+          "platformId": {
             "type": "integer",
             "format": "int32"
           },
@@ -12703,7 +12829,7 @@
             "format": "int32",
             "nullable": true
           },
-          "seasonNumber": {
+          "platformId": {
             "type": "integer",
             "format": "int32",
             "nullable": true
@@ -12723,132 +12849,6 @@
           "any"
         ],
         "type": "string"
-      },
-      "SeasonPassGameResource": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "monitored": {
-            "type": "boolean",
-            "nullable": true
-          },
-          "seasons": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/SeasonResource"
-            },
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "SeasonPassResource": {
-        "type": "object",
-        "properties": {
-          "games": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/SeasonPassGameResource"
-            },
-            "nullable": true
-          },
-          "monitoringOptions": {
-            "$ref": "#/components/schemas/MonitoringOptionsResource"
-          }
-        },
-        "additionalProperties": false
-      },
-      "SeasonResource": {
-        "type": "object",
-        "properties": {
-          "seasonNumber": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "monitored": {
-            "type": "boolean"
-          },
-          "title": {
-            "type": "string",
-            "nullable": true
-          },
-          "statistics": {
-            "$ref": "#/components/schemas/SeasonStatisticsResource"
-          },
-          "images": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/MediaCover"
-            },
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "SeasonStatisticsResource": {
-        "type": "object",
-        "properties": {
-          "nextAiring": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "previousAiring": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "episodeFileCount": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "episodeCount": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "totalEpisodeCount": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "monitoredEpisodeCount": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "sizeOnDisk": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "releaseGroups": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "nullable": true
-          },
-          "releaseTypes": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ReleaseType"
-            },
-            "nullable": true
-          },
-          "episodeFileQualities": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Quality"
-            },
-            "nullable": true
-          },
-          "percentOfEpisodes": {
-            "type": "number",
-            "format": "double",
-            "readOnly": true
-          }
-        },
-        "additionalProperties": false
       },
       "SelectOption": {
         "type": "object",
@@ -13764,6 +13764,9 @@
       "name": "Ping"
     },
     {
+      "name": "PortMonitor"
+    },
+    {
       "name": "QualityDefinition"
     },
     {
@@ -13801,9 +13804,6 @@
     },
     {
       "name": "RootFolder"
-    },
-    {
-      "name": "SeasonPass"
     },
     {
       "name": "Statistics"

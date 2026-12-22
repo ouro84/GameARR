@@ -3,7 +3,7 @@ import useApiQuery from 'Helpers/Hooks/useApiQuery';
 
 export interface OrganizePreviewModel extends ModelBase {
   gameId: number;
-  seasonNumber: number;
+  platformId: number;
   episodeNumbers: number[];
   episodeFileId: number;
   existingPath: string;
@@ -13,12 +13,12 @@ export interface OrganizePreviewModel extends ModelBase {
 const DEFAULT_ORGANIZE_PREVIEW: OrganizePreviewModel[] = [];
 
 const useOrganizePreview = (seriesId: number, seasonNumber?: number) => {
-  const queryParams: { gameId: number; seasonNumber?: number } = {
+  const queryParams: { gameId: number; platformId?: number } = {
     gameId: seriesId,
   };
 
   if (seasonNumber != null) {
-    queryParams.seasonNumber = seasonNumber;
+    queryParams.platformId = seasonNumber;
   }
 
   const { data, ...result } = useApiQuery<OrganizePreviewModel[]>({

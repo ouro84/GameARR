@@ -187,21 +187,21 @@ public class ReleaseController : RestController<ReleaseResource>
 
     [HttpGet]
     [Produces("application/json")]
-    public async Task<Results<Ok<List<ReleaseResource>>, BadRequest>> GetReleases(int? gameId, int? episodeId, int? seasonNumber)
+    public async Task<Results<Ok<List<ReleaseResource>>, BadRequest>> GetReleases(int? gameId, int? episodeId, int? platformId)
     {
         if (episodeId.HasValue)
         {
             return TypedResults.Ok(await GetEpisodeReleases(episodeId.Value));
         }
 
-        if (gameId.HasValue && seasonNumber.HasValue)
+        if (gameId.HasValue && platformId.HasValue)
         {
-            return TypedResults.Ok(await GetSeasonReleases(gameId.Value, seasonNumber.Value));
+            return TypedResults.Ok(await GetPortReleases(gameId.Value, platformId.Value));
         }
 
-        if (gameId.HasValue || seasonNumber.HasValue)
+        if (gameId.HasValue || platformId.HasValue)
         {
-            throw new NzbDroneClientException(HttpStatusCode.BadRequest, "gameId and seasonNumber must be provided together");
+            throw new NzbDroneClientException(HttpStatusCode.BadRequest, "gameId and platformId must be provided together");
         }
 
         return TypedResults.Ok(await GetRss());
@@ -224,19 +224,19 @@ public class ReleaseController : RestController<ReleaseResource>
         }
     }
 
-    private async Task<List<ReleaseResource>> GetSeasonReleases(int gameId, int seasonNumber)
+    private async Task<List<ReleaseResource>> GetPortReleases(int gameId, int platformId)
     {
         try
         {
-            var decisions = await _releaseSearchService.SeasonSearch(gameId, seasonNumber, false, false, true, true);
+            var decisions = await _releaseSearchService.SeasonSearch(gameId, platformId, false, false, true, true);
             var prioritizedDecisions = _prioritizeDownloadDecision.PrioritizeDecisions(decisions);
-            var history = _historyService.GetBySeason(gameId, seasonNumber, null);
+            var history = _historyService.GetBySeason(gameId, platformId, null);
 
             return MapDecisions(prioritizedDecisions, history);
         }
         catch (Exception ex)
         {
-            _logger.Error(ex, "Season search failed: " + ex.Message);
+            _logger.Error(ex, "Port search failed: " + ex.Message);
             throw new NzbDroneClientException(HttpStatusCode.InternalServerError, ex.Message);
         }
     }

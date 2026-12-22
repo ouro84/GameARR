@@ -66,7 +66,7 @@ public class GameLookupController : Controller
 
             resource.Folder = _fileNameBuilder.GetSeriesFolder(game);
             resource.Folders = [];
-            resource.Statistics = new SeriesStatistics().ToResource(resource.Seasons);
+            resource.Statistics = new SeriesStatistics().ToResource(resource.Ports);
             resource.IsExcluded = _importListExclusionService.FindByTvdbId(game.TvdbId) is not null;
 
             foreach (var translation in game.Translations)

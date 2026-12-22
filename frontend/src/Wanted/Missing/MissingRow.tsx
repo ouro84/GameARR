@@ -19,7 +19,7 @@ interface MissingRowProps {
   id: number;
   gameId: number;
   episodeFileId?: number;
-  seasonNumber: number;
+  platformId: number;
   episodeNumber: number;
   airDateUtc?: string;
   lastSearchTime?: string;
@@ -31,7 +31,7 @@ function MissingRow({
   id,
   gameId,
   episodeFileId = 0,
-  seasonNumber,
+  platformId,
   episodeNumber,
   airDateUtc,
   lastSearchTime,
@@ -88,7 +88,7 @@ function MissingRow({
           return (
             <TableRowCell key={name} className={styles.episode}>
               <SeasonEpisodeNumber
-                seasonNumber={seasonNumber}
+                seasonNumber={platformId}
                 episodeNumber={episodeNumber}
               />
             </TableRowCell>
@@ -141,7 +141,7 @@ function MissingRow({
               episodeId={id}
               seriesId={series.id}
               seriesTitle={series.title}
-              seasonNumber={seasonNumber}
+              seasonNumber={platformId}
               episodeNumber={episodeNumber}
               episodeTitle={title}
               episodeEntity="wanted.missing"

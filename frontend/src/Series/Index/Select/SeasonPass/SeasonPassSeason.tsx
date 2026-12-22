@@ -31,7 +31,7 @@ function SeasonPassSeason(props: SeasonPassSeasonProps) {
   const { toggleSeasonMonitored, isTogglingSeasonMonitored } =
     useToggleSeasonMonitored(seriesId);
   const onSeasonMonitoredPress = useCallback(() => {
-    toggleSeasonMonitored({ seasonNumber, monitored: !monitored });
+    toggleSeasonMonitored({ platformId: seasonNumber, monitored: !monitored });
   }, [seasonNumber, monitored, toggleSeasonMonitored]);
 
   return (

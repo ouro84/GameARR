@@ -6,7 +6,7 @@ namespace Sonarr.Api.V5.Games;
 
 public class GameStatisticsResource
 {
-    public int SeasonCount { get; set; }
+    public int PortCount { get; set; }
     public int EpisodeFileCount { get; set; }
     public int EpisodeCount { get; set; }
     public int TotalEpisodeCount { get; set; }
@@ -32,11 +32,11 @@ public class GameStatisticsResource
 
 public static class GameStatisticsResourceMapper
 {
-    public static GameStatisticsResource ToResource(this SeriesStatistics model, List<SeasonResource>? seasons)
+    public static GameStatisticsResource ToResource(this SeriesStatistics model, List<PortResource>? ports)
     {
         return new GameStatisticsResource
         {
-            SeasonCount = seasons?.Count ?? 0,
+            PortCount = ports?.Count ?? 0,
             EpisodeFileCount = model.EpisodeFileCount,
             EpisodeCount = model.EpisodeCount,
             TotalEpisodeCount = model.TotalEpisodeCount,

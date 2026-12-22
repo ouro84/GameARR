@@ -138,7 +138,7 @@ function SeriesIndexPoster(props: SeriesIndexPosterProps) {
   } = series;
 
   const {
-    seasonCount = 0,
+    portCount = 0,
     episodeCount = 0,
     episodeFileCount = 0,
     totalEpisodeCount = 0,
@@ -268,7 +268,7 @@ function SeriesIndexPoster(props: SeriesIndexPosterProps) {
         network={network}
         previousAiring={previousAiring}
         added={added}
-        seasonCount={seasonCount}
+        seasonCount={portCount}
         sizeOnDisk={sizeOnDisk}
         path={path}
         qualityProfile={qualityProfile}

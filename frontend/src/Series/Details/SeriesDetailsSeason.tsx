@@ -98,7 +98,7 @@ function useIsSearching(seriesId: number, seasonNumber: number) {
 interface SeriesDetailsSeasonProps {
   seriesId: number;
   monitored: boolean;
-  seasonNumber: number;
+  platformId: number;
   statistics?: Statistics;
   title?: string;
   isExpanded?: boolean;
@@ -108,7 +108,7 @@ interface SeriesDetailsSeasonProps {
 function SeriesDetailsSeason({
   seriesId,
   monitored,
-  seasonNumber,
+  platformId,
   statistics = {} as Statistics,
   title,
   isExpanded,
@@ -116,12 +116,12 @@ function SeriesDetailsSeason({
 }: SeriesDetailsSeasonProps) {
   const executeCommand = useExecuteCommand();
   const { monitored: seriesMonitored, path } = useSingleSeries(seriesId)!;
-  const { data: items } = useSeasonEpisodes(seriesId, seasonNumber);
+  const { data: items } = useSeasonEpisodes(seriesId, platformId);
 
   const { columns, sortKey, sortDirection } = useEpisodeOptions();
 
   const isSmallScreen = useAppDimension('isSmallScreen');
-  const isSearching = useIsSearching(seriesId, seasonNumber);
+  const isSearching = useIsSearching(seriesId, platformId);
 
   const { sizeOnDisk = 0 } = statistics;
 
@@ -150,7 +150,9 @@ function SeriesDetailsSeason({
   const lastToggledEpisode = useRef<number | null>(null);
   const hasSetInitalExpand = useRef(false);
 
-  const seasonNumberTitle = translate('SeasonNumberToken', { seasonNumber });
+  const seasonNumberTitle = translate('SeasonNumberToken', {
+    seasonNumber: platformId,
+  });
   const seasonActionsLabel = translate('SeasonActions', {
     season: seasonNumberTitle,
   });
@@ -186,16 +188,16 @@ function SeriesDetailsSeason({
   const handleMonitorSeasonPress = useCallback(
     (value: boolean) => {
       toggleSeasonMonitored({
-        seasonNumber,
+        platformId,
         monitored: value,
       });
     },
-    [seasonNumber, toggleSeasonMonitored]
+    [platformId, toggleSeasonMonitored]
   );
 
   const handleExpandPress = useCallback(() => {
-    onExpandPress(seasonNumber, !isExpanded);
-  }, [seasonNumber, isExpanded, onExpandPress]);
+    onExpandPress(platformId, !isExpanded);
+  }, [platformId, isExpanded, onExpandPress]);
 
   const handleMonitorEpisodePress = useCallback(
     (
@@ -228,9 +230,9 @@ function SeriesDetailsSeason({
     executeCommand({
       name: CommandNames.SeasonSearch,
       seriesId,
-      seasonNumber,
+      seasonNumber: platformId,
     });
-  }, [seriesId, seasonNumber, executeCommand]);
+  }, [seriesId, platformId, executeCommand]);
 
   const handleOrganizePress = useCallback(() => {
     setIsOrganizeModalOpen(true);
@@ -294,8 +296,8 @@ function SeriesDetailsSeason({
           isAfter(item.airDateUtc) || isAfter(item.airDateUtc, { days: -30 })
       ) || items.every((item) => !item.airDateUtc);
 
-    onExpandPress(seasonNumber, expand);
-  }, [items, seriesId, seasonNumber, onExpandPress]);
+    onExpandPress(platformId, expand);
+  }, [items, seriesId, platformId, onExpandPress]);
 
   useEffect(() => {
     if ((previousEpisodeFileCount ?? 0) > 0 && episodeFileCount === 0) {
@@ -334,7 +336,7 @@ function SeriesDetailsSeason({
                 <SeasonProgressLabel
                   className={styles.seasonStatsLabel}
                   seriesId={seriesId}
-                  seasonNumber={seasonNumber}
+                  seasonNumber={platformId}
                   monitored={monitored}
                   episodeCount={episodeCount}
                   episodeFileCount={episodeFileCount}
@@ -577,14 +579,14 @@ function SeriesDetailsSeason({
       <OrganizePreviewModal
         isOpen={isOrganizeModalOpen}
         seriesId={seriesId}
-        seasonNumber={seasonNumber}
+        seasonNumber={platformId}
         onModalClose={handleOrganizeModalClose}
       />
 
       <InteractiveImportModal
         isOpen={isManageEpisodesOpen}
         seriesId={seriesId}
-        seasonNumber={seasonNumber}
+        seasonNumber={platformId}
         title={seasonNumberTitle}
         folder={path}
         optionsStore={manageEpisodesOptionsStore}
@@ -599,7 +601,7 @@ function SeriesDetailsSeason({
       <SeriesHistoryModal
         isOpen={isHistoryModalOpen}
         seriesId={seriesId}
-        seasonNumber={seasonNumber}
+        seasonNumber={platformId}
         onModalClose={handleHistoryModalClose}
       />
 
@@ -607,7 +609,7 @@ function SeriesDetailsSeason({
         isOpen={isInteractiveSearchModalOpen}
         episodeCount={totalEpisodeCount}
         seriesId={seriesId}
-        seasonNumber={seasonNumber}
+        seasonNumber={platformId}
         onModalClose={handleInteractiveSearchModalClose}
       />
     </div>

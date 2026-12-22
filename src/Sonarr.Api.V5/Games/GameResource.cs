@@ -23,7 +23,7 @@ public class GameResource : RestResource
     public Language? Language { get; set; }
     public Language? OriginalLanguage { get; set; }
     public string? RemotePoster { get; set; }
-    public List<SeasonResource> Seasons { get; set; } = [];
+    public List<PortResource> Ports { get; set; } = [];
     public List<GameTranslationResource> Translations { get; set; } = [];
     public int Year { get; set; }
     public string? Path { get; set; }
@@ -65,7 +65,7 @@ public class GameResource : RestResource
 
 public static class GameResourceMapper
 {
-    public static GameResource ToResource(this Game model, bool includeSeasonImages = false)
+    public static GameResource ToResource(this Game model, bool includePortImages = false)
     {
         return new GameResource
         {
@@ -78,7 +78,7 @@ public static class GameResourceMapper
             AirTime = model.AirTime,
             Images = model.Images?.Select(i => new MediaCover(i.CoverType, i.RemoteUrl) { Url = i.Url }).ToList(),
             Language = model.Language ?? Language.English,
-            Seasons = model.Ports.ToResource(includeSeasonImages),
+            Ports = model.Ports.ToResource(includePortImages),
             Translations = model.Translations.ToResource(),
             Year = model.Year,
             OriginalCountry = model.OriginalCountry,
@@ -125,7 +125,7 @@ public static class GameResourceMapper
             AirTime = resource.AirTime,
             Images = resource.Images,
             Language = resource.Language,
-            Ports = resource.Seasons?.ToModel() ?? [],
+            Ports = resource.Ports?.ToModel() ?? [],
             Year = resource.Year,
             OriginalLanguage = resource.OriginalLanguage,
             Path = resource.Path,
@@ -166,9 +166,9 @@ public static class GameResourceMapper
     }
 
     public static List<GameResource> ToResource(this IEnumerable<Game> games,
-        bool includeSeasonImages = false)
+        bool includePortImages = false)
     {
-        return games.Select(s => ToResource(s, includeSeasonImages)).ToList();
+        return games.Select(s => ToResource(s, includePortImages)).ToList();
     }
 
     public static List<Game> ToModel(this IEnumerable<GameResource> resources)

@@ -25,7 +25,7 @@ public class EpisodeController : EpisodeControllerWithSignalR
 
     [HttpGet]
     [Produces("application/json")]
-    public Results<Ok<List<EpisodeResource>>, BadRequest> GetEpisodes(int? gameId, int? seasonNumber, [FromQuery]List<int> episodeIds, int? episodeFileId, [FromQuery] EpisodeSubresource[]? includeSubresources = null)
+    public Results<Ok<List<EpisodeResource>>, BadRequest> GetEpisodes(int? gameId, int? platformId, [FromQuery]List<int> episodeIds, int? episodeFileId, [FromQuery] EpisodeSubresource[]? includeSubresources = null)
     {
         var includeGame = includeSubresources.Contains(EpisodeSubresource.Game);
         var includeEpisodeFile = includeSubresources.Contains(EpisodeSubresource.EpisodeFile);
@@ -33,9 +33,9 @@ public class EpisodeController : EpisodeControllerWithSignalR
 
         if (gameId.HasValue)
         {
-            if (seasonNumber.HasValue)
+            if (platformId.HasValue)
             {
-                return TypedResults.Ok(MapToResource(_episodeService.GetContentsByPort(gameId.Value, seasonNumber.Value), includeGame, includeEpisodeFile, includeImages));
+                return TypedResults.Ok(MapToResource(_episodeService.GetContentsByPort(gameId.Value, platformId.Value), includeGame, includeEpisodeFile, includeImages));
             }
 
             return TypedResults.Ok(MapToResource(_episodeService.GetContentByGame(gameId.Value), includeGame, includeEpisodeFile, includeImages));

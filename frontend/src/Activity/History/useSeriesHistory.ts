@@ -8,10 +8,10 @@ const useSeriesHistory = (
   seasonNumber: number | undefined
 ) => {
   const { data, ...result } = useApiQuery<History[]>({
-    path: seasonNumber === undefined ? '/history/game' : '/history/season',
+    path: seasonNumber === undefined ? '/history/game' : '/history/port',
     queryParams: {
       gameId: seriesId,
-      seasonNumber,
+      platformId: seasonNumber,
     },
   });
 

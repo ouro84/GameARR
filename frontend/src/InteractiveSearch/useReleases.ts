@@ -32,7 +32,7 @@ import {
 export interface ReleaseEpisode {
   id: number;
   episodeFileId: number;
-  seasonNumber: number;
+  platformId: number;
   episodeNumber: number;
   title: string;
 }
@@ -45,7 +45,7 @@ export interface Release extends ModelBase {
   qualityWeight: number;
   languages: Language[];
   mappedGameId?: number;
-  mappedSeasonNumber?: number;
+  mappedPlatformId?: number;
   mappedEpisodeNumbers?: number[];
   mappedEpisodeInfo: ReleaseEpisode[];
   episodeRequested: boolean;
@@ -60,7 +60,7 @@ export interface ParsedInfo {
   releaseGroup: string;
   releaseHash: string;
   fullSeason: boolean;
-  seasonNumbers: number[];
+  platformIds: number[];
   gameTitle: string;
   episodeNumbers: number[];
 }
@@ -252,7 +252,7 @@ const FILTER_PREDICATES = {
 
   multiSeason: (item: Release, value: boolean, type: FilterType) => {
     return applyFilterPredicate(
-      item.parsedInfo.fullSeason && item.parsedInfo.seasonNumbers.length > 1,
+      item.parsedInfo.fullSeason && item.parsedInfo.platformIds.length > 1,
       value,
       type
     );

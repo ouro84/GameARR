@@ -10,7 +10,7 @@ namespace NzbDrone.Api.Test.v5.Queue
     public class QueueResourceFixture
     {
         [Test]
-        public void should_group_episodes_by_season()
+        public void should_group_episodes_by_port()
         {
             var queue = new NzbDrone.Core.Queue.Queue
             {
@@ -24,15 +24,15 @@ namespace NzbDrone.Api.Test.v5.Queue
 
             var resource = queue.ToResource(false, false);
 
-            resource.Seasons.Should().BeEquivalentTo(new List<QueueSeasonResource>
+            resource.Ports.Should().BeEquivalentTo(new List<QueuePortResource>
             {
-                new() { SeasonNumber = 1, EpisodeCount = 2, EpisodesWithFilesCount = 1 },
-                new() { SeasonNumber = 2, EpisodeCount = 1, EpisodesWithFilesCount = 0 }
+                new() { PlatformId = 1, EpisodeCount = 2, EpisodesWithFilesCount = 1 },
+                new() { PlatformId = 2, EpisodeCount = 1, EpisodesWithFilesCount = 0 }
             });
         }
 
         [Test]
-        public void should_return_empty_seasons_when_queue_item_has_no_episodes()
+        public void should_return_empty_ports_when_queue_item_has_no_episodes()
         {
             var queue = new NzbDrone.Core.Queue.Queue
             {
@@ -41,7 +41,7 @@ namespace NzbDrone.Api.Test.v5.Queue
 
             var resource = queue.ToResource(false, false);
 
-            resource.Seasons.Should().BeEmpty();
+            resource.Ports.Should().BeEmpty();
         }
     }
 }

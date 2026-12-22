@@ -69,9 +69,7 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
 
   const [seriesId, setSeriesId] = useState(props.seriesId);
   const [seasonNumbers, setSeasonNumbers] = useState(() =>
-    [...new Set(props.episodes.map((e) => e.seasonNumber))].sort(
-      (a, b) => a - b
-    )
+    [...new Set(props.episodes.map((e) => e.platformId))].sort((a, b) => a - b)
   );
   const [episodes, setEpisodes] = useState(props.episodes);
   const [languages, setLanguages] = useState(props.languages);
@@ -90,7 +88,7 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
     return episodes.map((episode) => {
       return (
         <div key={episode.id}>
-          {episode.seasonNumber}x{padNumber(episode.episodeNumber, 2)}
+          {episode.platformId}x{padNumber(episode.episodeNumber, 2)}
           {` - ${episode.title}`}
         </div>
       );

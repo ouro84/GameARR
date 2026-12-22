@@ -1,10 +1,10 @@
 ﻿using NzbDrone.Core.Tv;
 
-namespace Sonarr.Api.V5.SeasonPass;
+namespace Sonarr.Api.V5.Ports;
 
-public class SeasonPassResource
+public class PortMonitorResource
 {
-    public List<SeasonPassGameResource> Games { get; set; } = [];
+    public List<PortMonitorGameResource> Games { get; set; } = [];
     public MonitoringOptionsResource? MonitoringOptions { get; set; }
 }
 

@@ -13,7 +13,7 @@ namespace Sonarr.Api.V5.EpisodeFiles
     public class EpisodeFileResource : RestResource
     {
         public int GameId { get; set; }
-        public int SeasonNumber { get; set; }
+        public int PlatformId { get; set; }
         public string? RelativePath { get; set; }
         public string? Path { get; set; }
         public long Size { get; set; }
@@ -44,7 +44,7 @@ namespace Sonarr.Api.V5.EpisodeFiles
                 Id = model.Id,
 
                 GameId = model.SeriesId,
-                SeasonNumber = model.SeasonNumber,
+                PlatformId = model.SeasonNumber,
                 RelativePath = model.RelativePath,
                 Path = Path.Combine(game.Path, model.RelativePath),
                 Size = model.Size,

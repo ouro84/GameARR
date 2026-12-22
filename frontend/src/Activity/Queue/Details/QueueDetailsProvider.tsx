@@ -117,9 +117,7 @@ export function useQueueDetailsForSeries(
         }
 
         if (seasonNumber != null) {
-          const season = item.seasons?.find(
-            (s) => s.seasonNumber === seasonNumber
-          );
+          const season = item.ports?.find((s) => s.platformId === seasonNumber);
 
           acc.count += season?.episodeCount ?? 0;
           acc.episodesWithFiles += season?.episodesWithFilesCount ?? 0;

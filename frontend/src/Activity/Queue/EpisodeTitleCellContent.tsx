@@ -48,7 +48,7 @@ export default function EpisodeTitleCellContent({
               <div key={episode.id} className={styles.row}>
                 <div className={styles.episodeNumber}>
                   {isMultiSeason
-                    ? `${episode.seasonNumber}x${padNumber(
+                    ? `${episode.platformId}x${padNumber(
                         episode.episodeNumber,
                         2
                       )}`

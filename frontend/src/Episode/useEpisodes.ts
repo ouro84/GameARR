@@ -14,7 +14,7 @@ interface SeriesEpisodes {
 
 interface SeasonEpisodes {
   gameId: number | undefined;
-  seasonNumber: number | undefined;
+  platformId: number | undefined;
   isSelection: boolean;
 }
 
@@ -48,7 +48,7 @@ const useEpisodes = (
       'isSelection' in params
         ? {
             gameId: params.gameId,
-            seasonNumber: params.seasonNumber,
+            platformId: params.platformId,
           }
         : { ...params },
     queryOptions: {
@@ -82,7 +82,7 @@ export const useSeasonEpisodes = (seriesId: number, seasonNumber: number) => {
 
   const seasonEpisodes = useMemo(() => {
     const { data: seasonEpisodes } = clientSideFilterAndSort(
-      data.filter((episode) => episode.seasonNumber === seasonNumber),
+      data.filter((episode) => episode.platformId === seasonNumber),
       {
         sortKey,
         sortDirection,

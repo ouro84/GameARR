@@ -15,7 +15,7 @@ public class ReleaseResource : RestResource
     public ReleaseHistoryResource? History { get; set; }
     public int QualityWeight { get; set; }
     public List<Language> Languages { get; set; } = [];
-    public int? MappedSeasonNumber { get; set; }
+    public int? MappedPlatformId { get; set; }
     public int[] MappedEpisodeNumbers { get; set; } = [];
     public int? MappedGameId { get; set; }
     public IEnumerable<ReleaseEpisodeResource> MappedEpisodeInfo { get; set; } = [];
@@ -42,7 +42,7 @@ public static class ReleaseResourceMapper
 
             Languages = remoteEpisode.Languages,
             MappedGameId = remoteEpisode.Series?.Id,
-            MappedSeasonNumber = remoteEpisode.Episodes.FirstOrDefault()?.PlatformId,
+            MappedPlatformId = remoteEpisode.Episodes.FirstOrDefault()?.PlatformId,
             MappedEpisodeNumbers = remoteEpisode.Episodes.Select(v => v.ContentNumber).ToArray(),
             MappedEpisodeInfo = remoteEpisode.Episodes.Select(v => new ReleaseEpisodeResource(v)),
             EpisodeRequested = remoteEpisode.EpisodeRequested,
@@ -76,7 +76,7 @@ public static class ReleaseResourceMapper
 public class ReleaseEpisodeResource
 {
     public int Id { get; set; }
-    public int SeasonNumber { get; set; }
+    public int PlatformId { get; set; }
     public int EpisodeNumber { get; set; }
     public string? Title { get; set; }
 
@@ -87,7 +87,7 @@ public class ReleaseEpisodeResource
     public ReleaseEpisodeResource(Content episode)
     {
         Id = episode.Id;
-        SeasonNumber = episode.PlatformId;
+        PlatformId = episode.PlatformId;
         EpisodeNumber = episode.ContentNumber;
         Title = episode.Title;
     }

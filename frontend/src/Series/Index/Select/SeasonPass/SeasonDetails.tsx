@@ -14,13 +14,13 @@ function SeasonDetails(props: SeasonDetailsProps) {
   return (
     <div className={styles.seasons}>
       {seasons.map((season) => {
-        const { seasonNumber, monitored, statistics } = season;
+        const { platformId, monitored, statistics } = season;
 
         return (
           <SeasonPassSeason
-            key={seasonNumber}
+            key={platformId}
             seriesId={seriesId}
-            seasonNumber={seasonNumber}
+            seasonNumber={platformId}
             monitored={monitored}
             statistics={statistics}
           />
