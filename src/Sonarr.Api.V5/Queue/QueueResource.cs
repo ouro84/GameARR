@@ -14,7 +14,7 @@ namespace Sonarr.Api.V5.Queue
     {
         public int? GameId { get; set; }
         public IEnumerable<int> EpisodeIds { get; set; } = [];
-        public List<QueueSeasonResource> Seasons { get; set; } = [];
+        public List<QueuePortResource> Ports { get; set; } = [];
         public GameResource? Game { get; set; }
         public List<EpisodeResource>? Episodes { get; set; }
         public List<Language> Languages { get; set; } = [];
@@ -54,12 +54,12 @@ namespace Sonarr.Api.V5.Queue
                 Id = model.Id,
                 GameId = model.Series?.Id,
                 EpisodeIds = model.Episodes?.Select(e => e.Id).ToList() ?? [],
-                Seasons = model.Episodes?
+                Ports = model.Episodes?
                     .GroupBy(e => e.PlatformId)
                     .OrderBy(g => g.Key)
-                    .Select(g => new QueueSeasonResource
+                    .Select(g => new QueuePortResource
                     {
-                        SeasonNumber = g.Key,
+                        PlatformId = g.Key,
                         EpisodeCount = g.Count(),
                         EpisodesWithFilesCount = g.Count(e => e.HasFile)
                     })

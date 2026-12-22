@@ -13,7 +13,7 @@ namespace Sonarr.Api.V5.Episodes
         public int GameId { get; set; }
         public int TvdbId { get; set; }
         public int EpisodeFileId { get; set; }
-        public int SeasonNumber { get; set; }
+        public int PlatformId { get; set; }
         public int EpisodeNumber { get; set; }
         public string? Title { get; set; }
         public DateTime? AirDateUtc { get; set; }
@@ -45,7 +45,7 @@ namespace Sonarr.Api.V5.Episodes
                 GameId = model.GameId,
                 TvdbId = model.TvdbId,
                 EpisodeFileId = model.EpisodeFileId,
-                SeasonNumber = model.PlatformId,
+                PlatformId = model.PlatformId,
                 EpisodeNumber = model.ContentNumber,
                 Title = model.Title,
                 AirDateUtc = model.ReleaseDate,

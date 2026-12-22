@@ -114,15 +114,15 @@ public class GameController : RestControllerWithSignalR<GameResource, Game>,
     {
         var gameStats = _gameStatisticsService.SeriesStatistics();
         var gameResources = new List<GameResource>();
-        var includeSeasonImages = includeSubresources.Contains(GameSubresource.SeasonImages);
+        var includePortImages = includeSubresources.Contains(GameSubresource.PortImages);
 
         if (tvdbId.HasValue)
         {
-            gameResources.AddIfNotNull(_gameService.FindByTvdbId(tvdbId.Value)?.ToResource(includeSeasonImages));
+            gameResources.AddIfNotNull(_gameService.FindByTvdbId(tvdbId.Value)?.ToResource(includePortImages));
         }
         else
         {
-            gameResources.AddRange(_gameService.GetAllGames().Select(s => s.ToResource(includeSeasonImages)));
+            gameResources.AddRange(_gameService.GetAllGames().Select(s => s.ToResource(includePortImages)));
         }
 
         MapCoversToLocal(gameResources.ToArray());
@@ -143,11 +143,11 @@ public class GameController : RestControllerWithSignalR<GameResource, Game>,
     [Produces("application/json")]
     public Results<Ok<GameResource>, NotFound> GetResourceByIdWithErrorHandler(int id, [FromQuery] GameSubresource[]? includeSubresources = null)
     {
-        var includeSeasonImages = includeSubresources.Contains(GameSubresource.SeasonImages);
+        var includePortImages = includeSubresources.Contains(GameSubresource.PortImages);
 
         try
         {
-            var game = GetGameResourceById(id, includeSeasonImages);
+            var game = GetGameResourceById(id, includePortImages);
 
             return game == null ? TypedResults.NotFound() : TypedResults.Ok(game);
         }
@@ -169,16 +169,16 @@ public class GameController : RestControllerWithSignalR<GameResource, Game>,
             throw new BadRequestException($"The value '{v}' is not valid.");
         }) ?? [];
 
-        var includeSeasonImages = includeSubresources.Contains(GameSubresource.SeasonImages);
+        var includePortImages = includeSubresources.Contains(GameSubresource.PortImages);
 
-        return GetGameResourceById(id, includeSeasonImages);
+        return GetGameResourceById(id, includePortImages);
     }
 
-    private GameResource? GetGameResourceById(int id, bool includeSeasonImages)
+    private GameResource? GetGameResourceById(int id, bool includePortImages)
     {
         var game = _gameService.GetGame(id);
 
-        return GetGameResource(game, includeSeasonImages);
+        return GetGameResource(game, includePortImages);
     }
 
     [RestPostById]
@@ -207,28 +207,28 @@ public class GameController : RestControllerWithSignalR<GameResource, Game>,
         return TypedAccepted(gameResource.Id);
     }
 
-    [HttpPut("{id:int}/season")]
+    [HttpPut("{id:int}/port")]
     [Consumes("application/json")]
     [Produces("application/json")]
-    public Results<Ok<SeasonResource>, NotFound> UpdateSeasonMonitored([FromRoute] int id, [FromBody] SeasonResource seasonResource)
+    public Results<Ok<PortResource>, NotFound> UpdatePortMonitored([FromRoute] int id, [FromBody] PortResource portResource)
     {
         lock (_gameLockPool.GetLock(id))
         {
             var game = _gameService.GetGame(id);
-            var season = game.Ports.FirstOrDefault(s => s.PlatformId == seasonResource.SeasonNumber);
+            var port = game.Ports.FirstOrDefault(s => s.PlatformId == portResource.PlatformId);
 
-            if (season == null)
+            if (port == null)
             {
                 return TypedResults.NotFound();
             }
 
-            season.Monitored = seasonResource.Monitored;
+            port.Monitored = portResource.Monitored;
 
             _gameService.UpdateGame(game);
 
             BroadcastResourceChange(ModelAction.Updated, GetGameResource(game, false)!);
 
-            return TypedResults.Ok(season.ToResource());
+            return TypedResults.Ok(port.ToResource());
         }
     }
 
@@ -240,14 +240,14 @@ public class GameController : RestControllerWithSignalR<GameResource, Game>,
         return TypedResults.NoContent();
     }
 
-    private GameResource? GetGameResource(Game? game, bool includeSeasonImages)
+    private GameResource? GetGameResource(Game? game, bool includePortImages)
     {
         if (game == null)
         {
             return null;
         }
 
-        var resource = game.ToResource(includeSeasonImages);
+        var resource = game.ToResource(includePortImages);
         MapCoversToLocal(resource);
         FetchAndLinkGameStatistics(resource);
         PopulateTranslations(resource);
@@ -287,13 +287,13 @@ public class GameController : RestControllerWithSignalR<GameResource, Game>,
 
         resource.PreviousAiring = gameStatistics.PreviousAiring;
         resource.NextAiring = gameStatistics.NextAiring;
-        resource.Statistics = gameStatistics.ToResource(resource.Seasons);
+        resource.Statistics = gameStatistics.ToResource(resource.Ports);
 
         if (gameStatistics.SeasonStatistics != null)
         {
-            foreach (var season in resource.Seasons)
+            foreach (var port in resource.Ports)
             {
-                season.Statistics = gameStatistics.SeasonStatistics?.SingleOrDefault(s => s.SeasonNumber == season.SeasonNumber)?.ToResource();
+                port.Statistics = gameStatistics.SeasonStatistics?.SingleOrDefault(s => s.SeasonNumber == port.PlatformId)?.ToResource();
             }
         }
     }

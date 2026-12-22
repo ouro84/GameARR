@@ -3,44 +3,44 @@ using NzbDrone.Core.Tv;
 
 namespace Sonarr.Api.V5.Games;
 
-public class SeasonResource
+public class PortResource
 {
-    public int SeasonNumber { get; set; }
+    public int PlatformId { get; set; }
     public bool Monitored { get; set; }
     public string? Title { get; set; }
-    public SeasonStatisticsResource? Statistics { get; set; }
+    public PortStatisticsResource? Statistics { get; set; }
     public List<MediaCover>? Images { get; set; }
 }
 
-public static class SeasonResourceMapper
+public static class PortResourceMapper
 {
-    public static SeasonResource ToResource(this Port model, bool includeImages = false)
+    public static PortResource ToResource(this Port model, bool includeImages = false)
     {
-        return new SeasonResource
+        return new PortResource
         {
-            SeasonNumber = model.PlatformId,
+            PlatformId = model.PlatformId,
             Monitored = model.Monitored,
             Title = model.Title,
             Images = includeImages ? model.Images : null
         };
     }
 
-    public static Port ToModel(this SeasonResource resource)
+    public static Port ToModel(this PortResource resource)
     {
         return new Port
         {
-            PlatformId = resource.SeasonNumber,
+            PlatformId = resource.PlatformId,
             Monitored = resource.Monitored,
             Title = resource.Title
         };
     }
 
-    public static List<SeasonResource> ToResource(this IEnumerable<Port> models, bool includeImages = false)
+    public static List<PortResource> ToResource(this IEnumerable<Port> models, bool includeImages = false)
     {
         return models.Select(s => ToResource(s, includeImages)).ToList();
     }
 
-    public static List<Port> ToModel(this IEnumerable<SeasonResource> resources)
+    public static List<Port> ToModel(this IEnumerable<PortResource> resources)
     {
         return resources.Select(ToModel).ToList();
     }

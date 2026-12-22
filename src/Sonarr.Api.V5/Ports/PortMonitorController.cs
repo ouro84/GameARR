@@ -4,15 +4,15 @@ using Microsoft.AspNetCore.Mvc;
 using NzbDrone.Core.Tv;
 using Sonarr.Http;
 
-namespace Sonarr.Api.V5.SeasonPass;
+namespace Sonarr.Api.V5.Ports;
 
-[V5ApiController]
-public class SeasonPassController : Controller
+[V5ApiController("port/monitor")]
+public class PortMonitorController : Controller
 {
     private readonly IGameService _gameService;
     private readonly IContentMonitoredService _episodeMonitoredService;
 
-    public SeasonPassController(IGameService gameService, IContentMonitoredService episodeMonitoredService)
+    public PortMonitorController(IGameService gameService, IContentMonitoredService episodeMonitoredService)
     {
         _gameService = gameService;
         _episodeMonitoredService = episodeMonitoredService;
@@ -20,7 +20,7 @@ public class SeasonPassController : Controller
 
     [HttpPost]
     [Consumes("application/json")]
-    public NoContent UpdateAll([FromBody] SeasonPassResource resource)
+    public NoContent UpdateAll([FromBody] PortMonitorResource resource)
     {
         var gamesToUpdate = _gameService.GetGames(resource.Games.Select(s => s.Id));
 
@@ -33,15 +33,15 @@ public class SeasonPassController : Controller
                 game.Monitored = s.Monitored.Value;
             }
 
-            if (s.Seasons.Any())
+            if (s.Ports.Any())
             {
                 foreach (var gamePort in game.Ports)
                 {
-                    var season = s.Seasons.FirstOrDefault(c => c.SeasonNumber == gamePort.PlatformId);
+                    var port = s.Ports.FirstOrDefault(c => c.PlatformId == gamePort.PlatformId);
 
-                    if (season != null)
+                    if (port != null)
                     {
-                        gamePort.Monitored = season.Monitored;
+                        gamePort.Monitored = port.Monitored;
                     }
                 }
             }
