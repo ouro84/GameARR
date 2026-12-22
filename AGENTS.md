@@ -158,6 +158,11 @@ non vérifié s'écrit « À CONFIRMER ».
   (`useEpisodes.ts`, `useSeriesHistory.ts`) et l'objet rangé dans une
   constante sans type avant d'être passé à un `Partial<…>` (`updates`
   dans `InteractiveImportModalContent.tsx`).
+- Une clé de tri inconnue ne produit pas d'erreur : l'API répond 200 et
+  trie par la clé par défaut (`/queue?sortKey=episodes.title` trie par
+  `timeleft`). Une ancienne route répond 404 en `GET` mais 405 en
+  `PUT`, comme toute route inconnue : compare le `sortKey` renvoyé, pas
+  le seul code HTTP (mesuré le 2026-12-22 sur #16).
 - Le nom d'une classe `*Resource` diffusée par SignalR est un contrat :
   `RestResource.ResourceName` en tire le nom du message, que
   `SignalRListener.tsx` compare à une chaîne. Renommer la classe sans
@@ -274,6 +279,10 @@ produisent un autre encodage.
   `ProcessProviderFixture` affiche « Failed to start process within
   2 sec », sans rapport avec la charge du poste. Supprime `_output` et
   `_tests` avant `check.sh` (mesuré le 2026-12-22 sur #75).
+- Une file d'attente de test s'obtient sans client de téléchargement :
+  insère des lignes dans `PendingReleases` par SQL, app arrêtée :
+  l'app les garde en mémoire et les lit au démarrage (mesuré le
+  2026-12-22 sur #16).
 - `openapi.json` ne dépend pas de la configuration de build : sous
   Windows, le build Release de `check.sh` et le build Debug de
   `docs.sh` donnent le même fichier octet pour octet, comme deux
