@@ -47,7 +47,7 @@ namespace NzbDrone.Integration.Test
         [Test]
         public void should_have_version_header_on_error_response()
         {
-            var request = new RestRequest("episodefile?gameId=99999");
+            var request = new RestRequest("contentfile?gameId=99999");
 
             var response = RestClient.Execute(request);
 

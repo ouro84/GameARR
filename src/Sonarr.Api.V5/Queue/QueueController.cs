@@ -148,11 +148,9 @@ namespace Sonarr.Api.V5.Queue
                 {
                     "added",
                     "downloadClient",
-                    "episode",
-                    "episode.airDateUtc",
-                    "episode.title",
-                    "episodes.airDateUtc",
-                    "episodes.title",
+                    "contents.contentNumber",
+                    "contents.releaseDate",
+                    "contents.title",
                     "estimatedCompletionTime",
                     "indexer",
                     "language",
@@ -170,9 +168,9 @@ namespace Sonarr.Api.V5.Queue
                 SortDirection.Ascending);
 
             var includeGame = includeSubresources.Contains(QueueSubresource.Game);
-            var includeEpisodes = includeSubresources.Contains(QueueSubresource.Episodes);
+            var includeContents = includeSubresources.Contains(QueueSubresource.Contents);
 
-            return TypedResults.Ok(pagingSpec.ApplyToPage((spec) => GetQueue(spec, gameIds?.ToHashSet() ?? [], protocol, languages?.ToHashSet() ?? [], quality?.ToHashSet() ?? [], status?.ToHashSet() ?? [], includeUnknownGameItems), (q) => MapToResource(q, includeGame, includeEpisodes)));
+            return TypedResults.Ok(pagingSpec.ApplyToPage((spec) => GetQueue(spec, gameIds?.ToHashSet() ?? [], protocol, languages?.ToHashSet() ?? [], quality?.ToHashSet() ?? [], status?.ToHashSet() ?? [], includeUnknownGameItems), (q) => MapToResource(q, includeGame, includeContents)));
         }
 
         private PagingSpec<NzbDrone.Core.Queue.Queue> GetQueue(PagingSpec<NzbDrone.Core.Queue.Queue> pagingSpec, HashSet<int> gameIds, DownloadProtocol? protocol, HashSet<int> languages, HashSet<int> quality, HashSet<QueueStatus> status, bool includeUnknownGameItems)
@@ -302,13 +300,11 @@ namespace Sonarr.Api.V5.Queue
                     return q => q.Series?.SortTitle ?? q.Title;
                 case "title":
                     return q => q.Title;
-                case "episode":
+                case "contents.contentNumber":
                     return q => q.Episodes.FirstOrDefault();
-                case "episode.airDateUtc":
-                case "episodes.airDateUtc":
+                case "contents.releaseDate":
                     return q => q.Episodes.FirstOrDefault()?.ReleaseDate ?? DateTime.MinValue;
-                case "episode.title":
-                case "episodes.title":
+                case "contents.title":
                     return q => q.Episodes.FirstOrDefault()?.Title ?? string.Empty;
                 case "language":
                 case "languages":
@@ -415,9 +411,9 @@ namespace Sonarr.Api.V5.Queue
             return trackedDownload;
         }
 
-        private QueueResource MapToResource(NzbDrone.Core.Queue.Queue queueItem, bool includeGame, bool includeEpisodes)
+        private QueueResource MapToResource(NzbDrone.Core.Queue.Queue queueItem, bool includeGame, bool includeContents)
         {
-            return queueItem.ToResource(includeGame, includeEpisodes);
+            return queueItem.ToResource(includeGame, includeContents);
         }
 
         [NonAction]

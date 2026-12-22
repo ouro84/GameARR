@@ -8,9 +8,9 @@ using NzbDrone.Core.Tv;
 using Sonarr.Api.V5.CustomFormats;
 using Sonarr.Http.REST;
 
-namespace Sonarr.Api.V5.EpisodeFiles
+namespace Sonarr.Api.V5.ContentFiles
 {
-    public class EpisodeFileResource : RestResource
+    public class ContentFileResource : RestResource
     {
         public int GameId { get; set; }
         public int PlatformId { get; set; }
@@ -31,15 +31,15 @@ namespace Sonarr.Api.V5.EpisodeFiles
         public bool QualityCutoffNotMet { get; set; }
     }
 
-    public static class EpisodeFileResourceMapper
+    public static class ContentFileResourceMapper
     {
-        public static EpisodeFileResource ToResource(this EpisodeFile model, Game game, IUpgradableSpecification upgradableSpecification, ICustomFormatCalculationService formatCalculationService)
+        public static ContentFileResource ToResource(this EpisodeFile model, Game game, IUpgradableSpecification upgradableSpecification, ICustomFormatCalculationService formatCalculationService)
         {
             model.Series = game;
             var customFormats = formatCalculationService?.ParseCustomFormat(model, model.Series) ?? [];
             var customFormatScore = game.QualityProfile?.Value?.CalculateCustomFormatScore(customFormats) ?? 0;
 
-            return new EpisodeFileResource
+            return new ContentFileResource
             {
                 Id = model.Id,
 

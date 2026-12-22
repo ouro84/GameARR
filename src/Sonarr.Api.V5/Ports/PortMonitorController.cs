@@ -10,12 +10,12 @@ namespace Sonarr.Api.V5.Ports;
 public class PortMonitorController : Controller
 {
     private readonly IGameService _gameService;
-    private readonly IContentMonitoredService _episodeMonitoredService;
+    private readonly IContentMonitoredService _contentMonitoredService;
 
-    public PortMonitorController(IGameService gameService, IContentMonitoredService episodeMonitoredService)
+    public PortMonitorController(IGameService gameService, IContentMonitoredService contentMonitoredService)
     {
         _gameService = gameService;
-        _episodeMonitoredService = episodeMonitoredService;
+        _contentMonitoredService = contentMonitoredService;
     }
 
     [HttpPost]
@@ -51,7 +51,7 @@ public class PortMonitorController : Controller
                 game.Monitored = false;
             }
 
-            _episodeMonitoredService.SetContentMonitoredStatus(game, resource.MonitoringOptions.ToModel());
+            _contentMonitoredService.SetContentMonitoredStatus(game, resource.MonitoringOptions.ToModel());
         }
 
         return TypedResults.NoContent();

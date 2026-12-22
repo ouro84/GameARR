@@ -7,36 +7,36 @@ using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Tv;
 using NzbDrone.SignalR;
-using Sonarr.Api.V5.EpisodeFiles;
+using Sonarr.Api.V5.ContentFiles;
 using Sonarr.Api.V5.Games;
 using Sonarr.Http.REST;
 
-namespace Sonarr.Api.V5.Episodes;
+namespace Sonarr.Api.V5.Contents;
 
-public abstract class EpisodeControllerWithSignalR : RestControllerWithSignalR<EpisodeResource, Content>,
+public abstract class ContentControllerWithSignalR : RestControllerWithSignalR<ContentResource, Content>,
                                                      IHandle<EpisodeGrabbedEvent>,
                                                      IHandle<EpisodeImportedEvent>,
                                                      IHandle<EpisodeFileDeletedEvent>
 {
-    protected readonly IContentService _episodeService;
+    protected readonly IContentService _contentService;
     protected readonly IGameService _gameService;
     protected readonly IUpgradableSpecification _upgradableSpecification;
     protected readonly ICustomFormatCalculationService _formatCalculator;
 
-    protected EpisodeControllerWithSignalR(IContentService episodeService,
+    protected ContentControllerWithSignalR(IContentService contentService,
                                        IGameService gameService,
                                        IUpgradableSpecification upgradableSpecification,
                                        ICustomFormatCalculationService formatCalculator,
                                        IBroadcastSignalRMessage signalRBroadcaster)
         : base(signalRBroadcaster)
     {
-        _episodeService = episodeService;
+        _contentService = contentService;
         _gameService = gameService;
         _upgradableSpecification = upgradableSpecification;
         _formatCalculator = formatCalculator;
     }
 
-    protected EpisodeControllerWithSignalR(IContentService episodeService,
+    protected ContentControllerWithSignalR(IContentService contentService,
                                        IGameService gameService,
                                        IUpgradableSpecification upgradableSpecification,
                                        ICustomFormatCalculationService formatCalculator,
@@ -44,59 +44,59 @@ public abstract class EpisodeControllerWithSignalR : RestControllerWithSignalR<E
                                        string resource)
         : base(signalRBroadcaster)
     {
-        _episodeService = episodeService;
+        _contentService = contentService;
         _gameService = gameService;
         _upgradableSpecification = upgradableSpecification;
         _formatCalculator = formatCalculator;
     }
 
-    protected override EpisodeResource GetResourceById(int id)
+    protected override ContentResource GetResourceById(int id)
     {
-        var episode = _episodeService.GetContent(id);
-        var resource = MapToResource(episode, true, true, true);
+        var content = _contentService.GetContent(id);
+        var resource = MapToResource(content, true, true, true);
         return resource;
     }
 
-    protected EpisodeResource MapToResource(Content episode, bool includeGame, bool includeEpisodeFile, bool includeImages)
+    protected ContentResource MapToResource(Content content, bool includeGame, bool includeContentFile, bool includeImages)
     {
-        var resource = episode.ToResource();
+        var resource = content.ToResource();
 
-        if (includeGame || includeEpisodeFile || includeImages)
+        if (includeGame || includeContentFile || includeImages)
         {
-            var game = episode.Game ?? _gameService.GetGame(episode.GameId);
+            var game = content.Game ?? _gameService.GetGame(content.GameId);
 
             if (includeGame)
             {
                 resource.Game = game.ToResource();
             }
 
-            if (includeEpisodeFile && episode.EpisodeFileId != 0)
+            if (includeContentFile && content.EpisodeFileId != 0)
             {
-                resource.EpisodeFile = episode.EpisodeFile.Value?.ToResource(game, _upgradableSpecification, _formatCalculator);
+                resource.ContentFile = content.EpisodeFile.Value?.ToResource(game, _upgradableSpecification, _formatCalculator);
             }
 
             if (includeImages)
             {
-                resource.Images = episode.Images;
+                resource.Images = content.Images;
             }
         }
 
         return resource;
     }
 
-    protected List<EpisodeResource> MapToResource(List<Content> episodes, bool includeGame, bool includeEpisodeFile, bool includeImages)
+    protected List<ContentResource> MapToResource(List<Content> contents, bool includeGame, bool includeContentFile, bool includeImages)
     {
-        var result = episodes.ToResource();
+        var result = contents.ToResource();
 
-        if (includeGame || includeEpisodeFile || includeImages)
+        if (includeGame || includeContentFile || includeImages)
         {
             var gamesById = new Dictionary<int, Game>();
-            for (var i = 0; i < episodes.Count; i++)
+            for (var i = 0; i < contents.Count; i++)
             {
-                var episode = episodes[i];
+                var content = contents[i];
                 var resource = result[i];
 
-                var game = episode.Game ?? gamesById.GetValueOrDefault(episodes[i].GameId) ?? _gameService.GetGame(episodes[i].GameId);
+                var game = content.Game ?? gamesById.GetValueOrDefault(contents[i].GameId) ?? _gameService.GetGame(contents[i].GameId);
                 gamesById[game.Id] = game;
 
                 if (includeGame)
@@ -104,14 +104,14 @@ public abstract class EpisodeControllerWithSignalR : RestControllerWithSignalR<E
                     resource.Game = game.ToResource();
                 }
 
-                if (includeEpisodeFile && episode.EpisodeFileId != 0)
+                if (includeContentFile && content.EpisodeFileId != 0)
                 {
-                    resource.EpisodeFile = episode.EpisodeFile.Value?.ToResource(game, _upgradableSpecification, _formatCalculator);
+                    resource.ContentFile = content.EpisodeFile.Value?.ToResource(game, _upgradableSpecification, _formatCalculator);
                 }
 
                 if (includeImages)
                 {
-                    resource.Images = episode.Images;
+                    resource.Images = content.Images;
                 }
             }
         }
@@ -122,9 +122,9 @@ public abstract class EpisodeControllerWithSignalR : RestControllerWithSignalR<E
     [NonAction]
     public void Handle(EpisodeGrabbedEvent message)
     {
-        foreach (var episode in message.Episode.Episodes)
+        foreach (var content in message.Episode.Episodes)
         {
-            var resource = episode.ToResource();
+            var resource = content.ToResource();
             resource.Grabbed = true;
 
             BroadcastResourceChange(ModelAction.Updated, resource);
@@ -134,18 +134,18 @@ public abstract class EpisodeControllerWithSignalR : RestControllerWithSignalR<E
     [NonAction]
     public void Handle(EpisodeImportedEvent message)
     {
-        foreach (var episode in message.EpisodeInfo.Episodes)
+        foreach (var content in message.EpisodeInfo.Episodes)
         {
-            BroadcastResourceChange(ModelAction.Updated, episode.Id);
+            BroadcastResourceChange(ModelAction.Updated, content.Id);
         }
     }
 
     [NonAction]
     public void Handle(EpisodeFileDeletedEvent message)
     {
-        foreach (var episode in message.EpisodeFile.Episodes.Value)
+        foreach (var content in message.EpisodeFile.Episodes.Value)
         {
-            BroadcastResourceChange(ModelAction.Updated, episode.Id);
+            BroadcastResourceChange(ModelAction.Updated, content.Id);
         }
     }
 }

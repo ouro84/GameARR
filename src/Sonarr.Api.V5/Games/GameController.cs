@@ -362,7 +362,7 @@ public class GameController : RestControllerWithSignalR<GameResource, Game>,
             return;
         }
 
-        resource.EpisodesChanged = message.ContentsChanged;
+        resource.ContentsChanged = message.ContentsChanged;
         BroadcastResourceChange(ModelAction.Updated, resource);
     }
 

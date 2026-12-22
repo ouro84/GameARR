@@ -7,25 +7,25 @@ namespace Sonarr.Api.V5.Games;
 public class GameStatisticsResource
 {
     public int PortCount { get; set; }
-    public int EpisodeFileCount { get; set; }
-    public int EpisodeCount { get; set; }
-    public int TotalEpisodeCount { get; set; }
-    public int MonitoredEpisodeCount { get; set; }
+    public int ContentFileCount { get; set; }
+    public int ContentCount { get; set; }
+    public int TotalContentCount { get; set; }
+    public int MonitoredContentCount { get; set; }
     public long SizeOnDisk { get; set; }
     public List<string>? ReleaseGroups { get; set; }
     public List<ReleaseType>? ReleaseTypes { get; set; }
-    public List<Quality>? EpisodeFileQualities { get; set; }
+    public List<Quality>? ContentFileQualities { get; set; }
 
-    public decimal PercentOfEpisodes
+    public decimal PercentOfContents
     {
         get
         {
-            if (EpisodeCount == 0)
+            if (ContentCount == 0)
             {
                 return 0;
             }
 
-            return (decimal)EpisodeFileCount / (decimal)EpisodeCount * 100;
+            return (decimal)ContentFileCount / (decimal)ContentCount * 100;
         }
     }
 }
@@ -37,14 +37,14 @@ public static class GameStatisticsResourceMapper
         return new GameStatisticsResource
         {
             PortCount = ports?.Count ?? 0,
-            EpisodeFileCount = model.EpisodeFileCount,
-            EpisodeCount = model.EpisodeCount,
-            TotalEpisodeCount = model.TotalEpisodeCount,
-            MonitoredEpisodeCount = model.MonitoredEpisodeCount,
+            ContentFileCount = model.EpisodeFileCount,
+            ContentCount = model.EpisodeCount,
+            TotalContentCount = model.TotalEpisodeCount,
+            MonitoredContentCount = model.MonitoredEpisodeCount,
             SizeOnDisk = model.SizeOnDisk,
             ReleaseGroups = model.ReleaseGroups,
             ReleaseTypes = model.ReleaseTypes,
-            EpisodeFileQualities = model.EpisodeFileQualities
+            ContentFileQualities = model.EpisodeFileQualities
         };
     }
 }

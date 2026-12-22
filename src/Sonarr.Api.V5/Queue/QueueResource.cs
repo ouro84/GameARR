@@ -3,8 +3,8 @@ using NzbDrone.Core.Indexers;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Queue;
+using Sonarr.Api.V5.Contents;
 using Sonarr.Api.V5.CustomFormats;
-using Sonarr.Api.V5.Episodes;
 using Sonarr.Api.V5.Games;
 using Sonarr.Http.REST;
 
@@ -13,10 +13,10 @@ namespace Sonarr.Api.V5.Queue
     public class QueueResource : RestResource
     {
         public int? GameId { get; set; }
-        public IEnumerable<int> EpisodeIds { get; set; } = [];
+        public IEnumerable<int> ContentIds { get; set; } = [];
         public List<QueuePortResource> Ports { get; set; } = [];
         public GameResource? Game { get; set; }
-        public List<EpisodeResource>? Episodes { get; set; }
+        public List<ContentResource>? Contents { get; set; }
         public List<Language> Languages { get; set; } = [];
         public QualityModel Quality { get; set; } = new(NzbDrone.Core.Qualities.Quality.Unknown);
         public List<CustomFormatResource> CustomFormats { get; set; } = [];
@@ -38,13 +38,13 @@ namespace Sonarr.Api.V5.Queue
         public bool DownloadClientHasPostImportCategory { get; set; }
         public string? Indexer { get; set; }
         public string? OutputPath { get; set; }
-        public int EpisodesWithFilesCount { get; set; }
+        public int ContentsWithFilesCount { get; set; }
         public bool IsFullSeason { get; set; }
     }
 
     public static class QueueResourceMapper
     {
-        public static QueueResource ToResource(this NzbDrone.Core.Queue.Queue model, bool includeGame, bool includeEpisodes)
+        public static QueueResource ToResource(this NzbDrone.Core.Queue.Queue model, bool includeGame, bool includeContents)
         {
             var customFormats = model.RemoteEpisode?.CustomFormats;
             var customFormatScore = model.Series?.QualityProfile?.Value?.CalculateCustomFormatScore(customFormats) ?? 0;
@@ -53,19 +53,19 @@ namespace Sonarr.Api.V5.Queue
             {
                 Id = model.Id,
                 GameId = model.Series?.Id,
-                EpisodeIds = model.Episodes?.Select(e => e.Id).ToList() ?? [],
+                ContentIds = model.Episodes?.Select(e => e.Id).ToList() ?? [],
                 Ports = model.Episodes?
                     .GroupBy(e => e.PlatformId)
                     .OrderBy(g => g.Key)
                     .Select(g => new QueuePortResource
                     {
                         PlatformId = g.Key,
-                        EpisodeCount = g.Count(),
-                        EpisodesWithFilesCount = g.Count(e => e.HasFile)
+                        ContentCount = g.Count(),
+                        ContentsWithFilesCount = g.Count(e => e.HasFile)
                     })
                     .ToList() ?? [],
                 Game = includeGame && model.Series != null ? model.Series.ToResource() : null,
-                Episodes = includeEpisodes ? model.Episodes?.ToResource() : null,
+                Contents = includeContents ? model.Episodes?.ToResource() : null,
                 Languages = model.Languages,
                 Quality = model.Quality,
                 CustomFormats = customFormats?.ToResource(false) ?? [],
@@ -87,14 +87,14 @@ namespace Sonarr.Api.V5.Queue
                 DownloadClientHasPostImportCategory = model.DownloadClientHasPostImportCategory,
                 Indexer = model.Indexer,
                 OutputPath = model.OutputPath,
-                EpisodesWithFilesCount = model.Episodes?.Count(e => e.HasFile) ?? 0,
+                ContentsWithFilesCount = model.Episodes?.Count(e => e.HasFile) ?? 0,
                 IsFullSeason = model.RemoteEpisode?.ParsedEpisodeInfo?.FullSeason ?? false
             };
         }
 
-        public static List<QueueResource> ToResource(this IEnumerable<NzbDrone.Core.Queue.Queue> models, bool includeGame, bool includeEpisode)
+        public static List<QueueResource> ToResource(this IEnumerable<NzbDrone.Core.Queue.Queue> models, bool includeGame, bool includeContent)
         {
-            return models.Select((m) => ToResource(m, includeGame, includeEpisode)).ToList();
+            return models.Select((m) => ToResource(m, includeGame, includeContent)).ToList();
         }
     }
 }

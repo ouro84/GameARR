@@ -5,8 +5,8 @@ using NzbDrone.Common.Extensions;
 using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.Download.Aggregation;
 using NzbDrone.Core.Parser;
+using Sonarr.Api.V5.Contents;
 using Sonarr.Api.V5.CustomFormats;
-using Sonarr.Api.V5.Episodes;
 using Sonarr.Api.V5.Games;
 using Sonarr.Http;
 
@@ -64,7 +64,7 @@ public class ParseController : Controller
                 Title = title,
                 ParsedEpisodeInfo = remoteEpisode.ParsedEpisodeInfo,
                 Game = remoteEpisode.Series?.ToResource(),
-                Episodes = remoteEpisode.Episodes.ToResource(),
+                Contents = remoteEpisode.Episodes.ToResource(),
                 Languages = remoteEpisode.Languages,
                 CustomFormats = remoteEpisode.CustomFormats?.ToResource(false),
                 CustomFormatScore = remoteEpisode.CustomFormatScore

@@ -1,6 +1,6 @@
 using NzbDrone.Core.MediaFiles.MediaInfo;
 
-namespace Sonarr.Api.V5.EpisodeFiles;
+namespace Sonarr.Api.V5.ContentFiles;
 
 public abstract class MediaInfoStreamResource
 {

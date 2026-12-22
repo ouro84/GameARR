@@ -10,7 +10,7 @@ namespace NzbDrone.Api.Test.v5.Queue
     public class QueueResourceFixture
     {
         [Test]
-        public void should_group_episodes_by_port()
+        public void should_group_contents_by_port()
         {
             var queue = new NzbDrone.Core.Queue.Queue
             {
@@ -26,13 +26,13 @@ namespace NzbDrone.Api.Test.v5.Queue
 
             resource.Ports.Should().BeEquivalentTo(new List<QueuePortResource>
             {
-                new() { PlatformId = 1, EpisodeCount = 2, EpisodesWithFilesCount = 1 },
-                new() { PlatformId = 2, EpisodeCount = 1, EpisodesWithFilesCount = 0 }
+                new() { PlatformId = 1, ContentCount = 2, ContentsWithFilesCount = 1 },
+                new() { PlatformId = 2, ContentCount = 1, ContentsWithFilesCount = 0 }
             });
         }
 
         [Test]
-        public void should_return_empty_ports_when_queue_item_has_no_episodes()
+        public void should_return_empty_ports_when_queue_item_has_no_contents()
         {
             var queue = new NzbDrone.Core.Queue.Queue
             {

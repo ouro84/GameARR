@@ -57,7 +57,7 @@ public class GameResource : RestResource
     public AddGameOptions? AddOptions { get; set; }
     public Ratings? Ratings { get; set; }
     public GameStatisticsResource? Statistics { get; set; }
-    public bool? EpisodesChanged { get; set; }
+    public bool? ContentsChanged { get; set; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     [SwaggerIgnore]
     public bool? IsExcluded { get; set; }
