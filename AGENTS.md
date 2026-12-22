@@ -153,8 +153,11 @@ non vérifié s'écrit « À CONFIRMER ».
   remplie par `{...item}` (`gameId?: number` dans `QueueRow`), le nom
   d'un filtre (`name: 'gameIds'`, qui devient un paramètre d'URL et que
   `toWantedSearchCommandBody.ts` relit), la clé de tri, la clé de
-  requête (`['/game']`), le test `'gameId' in params` et
-  `Diag/ConsoleApi.js`.
+  requête (`['/game']`), le test `'gameId' in params`,
+  `Diag/ConsoleApi.js`, l'objet `queryParams` d'un `useApiQuery`
+  (`useEpisodes.ts`, `useSeriesHistory.ts`) et l'objet rangé dans une
+  constante sans type avant d'être passé à un `Partial<…>` (`updates`
+  dans `InteractiveImportModalContent.tsx`).
 - Le nom d'une classe `*Resource` diffusée par SignalR est un contrat :
   `RestResource.ResourceName` en tire le nom du message, que
   `SignalRListener.tsx` compare à une chaîne. Renommer la classe sans
