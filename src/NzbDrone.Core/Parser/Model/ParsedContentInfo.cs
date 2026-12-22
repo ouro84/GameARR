@@ -23,7 +23,6 @@ namespace NzbDrone.Core.Parser.Model
         public bool HasDefaultPlatform { get; set; }
         public string ReleaseGroup { get; set; }
         public string ReleaseHash { get; set; }
-        public int PortPart { get; set; }
         public string ReleaseTokens { get; set; }
 
         public ParsedContentInfo()

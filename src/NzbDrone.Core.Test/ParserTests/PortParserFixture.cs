@@ -94,13 +94,13 @@ namespace NzbDrone.Core.Test.ParserTests
             result.IsPortExtra.Should().BeTrue();
         }
 
-        [TestCase("The.Series.2016.S02.Part.1.1080p.NF.WEBRip.DD5.1.x264-NTb", "The Series 2016", 2, 1)]
-        [TestCase("The.Series.S07.Vol.1.1080p.NF.WEBRip.DD5.1.x264-NTb", "The Series", 7, 1)]
-        [TestCase("The.Series.S06.P1.1080p.Blu-Ray.10-Bit.Dual-Audio.TrueHD.x265-iAHD", "The Series", 6, 1)]
-        [TestCase("[Group] Series Title S03 - Vol.02 [BD 1080p FLAC]", "Series Title", 3, 2)]
-        [TestCase("[Group] Series Title S03 Vol.02 [BD 1080p FLAC]", "Series Title", 3, 2)]
-        [TestCase("[Group] Series Title S03 Part 2 [1080p]", "Series Title", 3, 2)]
-        public void should_parse_partial_port_release(string postTitle, string title, int platformId, int portPart)
+        [TestCase("The.Series.2016.S02.Part.1.1080p.NF.WEBRip.DD5.1.x264-NTb", "The Series 2016", 2)]
+        [TestCase("The.Series.S07.Vol.1.1080p.NF.WEBRip.DD5.1.x264-NTb", "The Series", 7)]
+        [TestCase("The.Series.S06.P1.1080p.Blu-Ray.10-Bit.Dual-Audio.TrueHD.x265-iAHD", "The Series", 6)]
+        [TestCase("[Group] Series Title S03 - Vol.02 [BD 1080p FLAC]", "Series Title", 3)]
+        [TestCase("[Group] Series Title S03 Vol.02 [BD 1080p FLAC]", "Series Title", 3)]
+        [TestCase("[Group] Series Title S03 Part 2 [1080p]", "Series Title", 3)]
+        public void should_parse_partial_port_release(string postTitle, string title, int platformId)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
             result.PlatformIds.Should().Equal(platformId);
@@ -108,7 +108,6 @@ namespace NzbDrone.Core.Test.ParserTests
             result.ContentNumbers.Should().BeEmpty();
             result.FullPort.Should().BeFalse();
             result.IsPartialPort.Should().BeTrue();
-            result.PortPart.Should().Be(portPart);
         }
 
         [TestCase("The Series S01-05 WS BDRip X264-REWARD-No Rars", "The Series", new[] { 1, 2, 3, 4, 5 })]

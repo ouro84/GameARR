@@ -747,11 +747,8 @@ namespace NzbDrone.Core.Parser
 
                     // Partial port packs will have a seasonpart group so they can be differentiated
                     // from a full port/single content release
-                    var portPart = matchCollection[0].Groups["seasonpart"].Value;
-
-                    if (portPart.IsNotNullOrWhiteSpace())
+                    if (matchCollection[0].Groups["seasonpart"].Success)
                     {
-                        result.PortPart = Convert.ToInt32(portPart);
                         result.IsPartialPort = true;
                     }
                     else
