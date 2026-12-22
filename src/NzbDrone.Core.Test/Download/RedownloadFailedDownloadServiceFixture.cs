@@ -14,12 +14,12 @@ namespace NzbDrone.Core.Test.Download
     [TestFixture]
     public class RedownloadFailedDownloadServiceFixture : CoreTest<RedownloadFailedDownloadService>
     {
-        private List<Content> _episodes;
+        private List<Content> _contents;
 
         [SetUp]
         public void Setup()
         {
-            _episodes = Enumerable.Range(1, 3)
+            _contents = Enumerable.Range(1, 3)
                 .SelectMany(s => Enumerable.Range(1, 2).Select(e => new Content { Id = (s * 10) + e, GameId = 1, PlatformId = s, ContentNumber = e }))
                 .ToList();
 
@@ -29,34 +29,34 @@ namespace NzbDrone.Core.Test.Download
 
             Mocker.GetMock<IContentService>()
                   .Setup(s => s.GetContents(It.IsAny<IEnumerable<int>>()))
-                  .Returns<IEnumerable<int>>(ids => _episodes.Where(e => ids.Contains(e.Id)).ToList());
+                  .Returns<IEnumerable<int>>(ids => _contents.Where(e => ids.Contains(e.Id)).ToList());
 
             Mocker.GetMock<IContentService>()
                   .Setup(s => s.GetContentsByPort(1, It.IsAny<int>()))
-                  .Returns<int, int>((_, seasonNumber) => _episodes.Where(e => e.PlatformId == seasonNumber).ToList());
+                  .Returns<int, int>((_, platformId) => _contents.Where(e => e.PlatformId == platformId).ToList());
         }
 
-        private void GivenFailedDownload(IEnumerable<Content> episodes)
+        private void GivenFailedDownload(IEnumerable<Content> contents)
         {
             Subject.Handle(new DownloadFailedEvent
             {
-                SeriesId = 1,
-                EpisodeIds = episodes.Select(e => e.Id).ToList()
+                GameId = 1,
+                ContentIds = contents.Select(e => e.Id).ToList()
             });
         }
 
-        private void VerifySeasonSearch(int seasonNumber)
+        private void VerifySeasonSearch(int platformId)
         {
             Mocker.GetMock<IManageCommandQueue>()
-                  .Verify(v => v.Push(It.Is<SeasonSearchCommand>(c => c.SeriesId == 1 && c.SeasonNumber == seasonNumber), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Once());
+                  .Verify(v => v.Push(It.Is<SeasonSearchCommand>(c => c.SeriesId == 1 && c.SeasonNumber == platformId), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Once());
         }
 
-        private void VerifyEpisodeSearch(IEnumerable<Content> episodes)
+        private void VerifyEpisodeSearch(IEnumerable<Content> contents)
         {
-            var episodeIds = episodes.Select(e => e.Id).ToList();
+            var contentIds = contents.Select(e => e.Id).ToList();
 
             Mocker.GetMock<IManageCommandQueue>()
-                  .Verify(v => v.Push(It.Is<EpisodeSearchCommand>(c => c.EpisodeIds.SequenceEqual(episodeIds)), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Once());
+                  .Verify(v => v.Push(It.Is<EpisodeSearchCommand>(c => c.EpisodeIds.SequenceEqual(contentIds)), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Once());
         }
 
         private void VerifyNoSeasonSearch()
@@ -78,49 +78,49 @@ namespace NzbDrone.Core.Test.Download
                   .SetupGet(s => s.AutoRedownloadFailed)
                   .Returns(false);
 
-            GivenFailedDownload(_episodes);
+            GivenFailedDownload(_contents);
 
             VerifyNoSeasonSearch();
             VerifyNoEpisodeSearch();
         }
 
         [Test]
-        public void should_search_for_episode_if_download_contained_one_episode()
+        public void should_search_for_content_if_download_contained_one_content()
         {
-            var episodes = _episodes.Take(1).ToList();
+            var contents = _contents.Take(1).ToList();
 
-            GivenFailedDownload(episodes);
+            GivenFailedDownload(contents);
 
-            VerifyEpisodeSearch(episodes);
+            VerifyEpisodeSearch(contents);
             VerifyNoSeasonSearch();
         }
 
         [Test]
-        public void should_search_for_season_if_download_contained_entire_season()
+        public void should_search_for_port_if_download_contained_entire_port()
         {
-            GivenFailedDownload(_episodes.Where(e => e.PlatformId == 2));
+            GivenFailedDownload(_contents.Where(e => e.PlatformId == 2));
 
             VerifySeasonSearch(2);
             VerifyNoEpisodeSearch();
         }
 
         [Test]
-        public void should_search_for_episodes_if_download_contained_part_of_a_season()
+        public void should_search_for_contents_if_download_contained_part_of_a_port()
         {
-            _episodes.Add(new Content { Id = 13, GameId = 1, PlatformId = 1, ContentNumber = 3 });
+            _contents.Add(new Content { Id = 13, GameId = 1, PlatformId = 1, ContentNumber = 3 });
 
-            var episodes = _episodes.Where(e => e.PlatformId == 1).Take(2).ToList();
+            var contents = _contents.Where(e => e.PlatformId == 1).Take(2).ToList();
 
-            GivenFailedDownload(episodes);
+            GivenFailedDownload(contents);
 
-            VerifyEpisodeSearch(episodes);
+            VerifyEpisodeSearch(contents);
             VerifyNoSeasonSearch();
         }
 
         [Test]
-        public void should_search_for_each_season_if_download_contained_multiple_entire_seasons()
+        public void should_search_for_each_port_if_download_contained_multiple_entire_ports()
         {
-            GivenFailedDownload(_episodes);
+            GivenFailedDownload(_contents);
 
             VerifySeasonSearch(1);
             VerifySeasonSearch(2);
@@ -129,16 +129,16 @@ namespace NzbDrone.Core.Test.Download
         }
 
         [Test]
-        public void should_search_for_episodes_of_partial_seasons_in_multi_season_download()
+        public void should_search_for_contents_of_partial_ports_in_multi_port_download()
         {
-            var partialSeasonEpisode = _episodes.Single(e => e.PlatformId == 3 && e.ContentNumber == 1);
-            var episodes = _episodes.Where(e => e.PlatformId < 3).Append(partialSeasonEpisode).ToList();
+            var partialPortContent = _contents.Single(e => e.PlatformId == 3 && e.ContentNumber == 1);
+            var contents = _contents.Where(e => e.PlatformId < 3).Append(partialPortContent).ToList();
 
-            GivenFailedDownload(episodes);
+            GivenFailedDownload(contents);
 
             VerifySeasonSearch(1);
             VerifySeasonSearch(2);
-            VerifyEpisodeSearch([partialSeasonEpisode]);
+            VerifyEpisodeSearch([partialPortContent]);
         }
     }
 }

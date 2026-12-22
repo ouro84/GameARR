@@ -48,7 +48,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             _trackedDownload = new TrackedDownload
                     {
                         DownloadItem = downloadItem,
-                        RemoteEpisode = remoteEpisode,
+                        RemoteContent = remoteEpisode,
                         State = TrackedDownloadState.Downloading
                     };
         }
@@ -108,7 +108,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             Subject.Execute(new DownloadedEpisodesScanCommand() { Path = _downloadFolder, DownloadClientId = "sab1" });
 
-            Mocker.GetMock<IDownloadedEpisodesImportService>().Verify(c => c.ProcessPath(_downloadFolder, ImportMode.Auto, _trackedDownload.RemoteEpisode.Series, _trackedDownload.DownloadItem), Times.Once());
+            Mocker.GetMock<IDownloadedEpisodesImportService>().Verify(c => c.ProcessPath(_downloadFolder, ImportMode.Auto, _trackedDownload.RemoteContent.Series, _trackedDownload.DownloadItem), Times.Once());
         }
 
         [Test]

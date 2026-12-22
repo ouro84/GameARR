@@ -37,9 +37,9 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
 
             var pending = _pendingReleaseService.GetPendingQueue();
 
-            var matchingEpisode = pending.Where(q => q.RemoteEpisode?.Series != null &&
-                                                     q.RemoteEpisode.Series.Id == subject.Series.Id &&
-                                                     q.RemoteEpisode.Episodes.Select(e => e.Id).Intersect(subject.Episodes.Select(e => e.Id)).Any())
+            var matchingEpisode = pending.Where(q => q.RemoteContent?.Series != null &&
+                                                     q.RemoteContent.Series.Id == subject.Series.Id &&
+                                                     q.RemoteContent.Episodes.Select(e => e.Id).Intersect(subject.Episodes.Select(e => e.Id)).Any())
                                        .ToList();
 
             if (matchingEpisode.Any())

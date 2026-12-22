@@ -97,7 +97,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             var queue = remoteEpisodes.Select(remoteEpisode => new Queue.Queue
             {
-                RemoteEpisode = remoteEpisode,
+                RemoteContent = remoteEpisode,
                 TrackedDownloadState = trackedDownloadState
             });
 

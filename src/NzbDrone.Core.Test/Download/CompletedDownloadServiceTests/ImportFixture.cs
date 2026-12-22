@@ -23,16 +23,16 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
     public class ImportFixture : CoreTest<CompletedDownloadService>
     {
         private TrackedDownload _trackedDownload;
-        private Content _episode1;
-        private Content _episode2;
-        private Content _episode3;
+        private Content _content1;
+        private Content _content2;
+        private Content _content3;
 
         [SetUp]
         public void Setup()
         {
-            _episode1 = new Content { Id = 1, PlatformId = 1, ContentNumber = 1 };
-            _episode2 = new Content { Id = 2, PlatformId = 1, ContentNumber = 2 };
-            _episode3 = new Content { Id = 2, PlatformId = 1, ContentNumber = 3 };
+            _content1 = new Content { Id = 1, PlatformId = 1, ContentNumber = 1 };
+            _content2 = new Content { Id = 2, PlatformId = 1, ContentNumber = 2 };
+            _content3 = new Content { Id = 2, PlatformId = 1, ContentNumber = 3 };
 
             var completed = Builder<DownloadClientItem>.CreateNew()
                                                     .With(h => h.Status = DownloadItemStatus.Completed)
@@ -40,12 +40,12 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
                                                     .With(h => h.Title = "Drone.S01E01.HDTV")
                                                     .Build();
 
-            var remoteEpisode = BuildRemoteEpisode();
+            var remoteContent = BuildRemoteContent();
 
             _trackedDownload = Builder<TrackedDownload>.CreateNew()
                     .With(c => c.State = TrackedDownloadState.Downloading)
                     .With(c => c.DownloadItem = completed)
-                    .With(c => c.RemoteEpisode = remoteEpisode)
+                    .With(c => c.RemoteContent = remoteContent)
                     .Build();
 
             Mocker.GetMock<IDownloadClient>()
@@ -62,7 +62,7 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
 
             Mocker.GetMock<IParsingService>()
                   .Setup(s => s.GetSeriesMatch("Drone.S01E01.HDTV"))
-                  .Returns(new FindSeriesResult(remoteEpisode.Series, SeriesMatchType.Title));
+                  .Returns(new FindSeriesResult(remoteContent.Series, SeriesMatchType.Title));
 
             Mocker.GetMock<IHistoryService>()
                   .Setup(s => s.FindByDownloadId(It.IsAny<string>()))
@@ -77,14 +77,14 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
                 .Returns(new List<Content>());
         }
 
-        private RemoteEpisode BuildRemoteEpisode()
+        private RemoteEpisode BuildRemoteContent()
         {
             return new RemoteEpisode
             {
                 Series = new Game(),
                 Episodes = new List<Content>
                 {
-                    _episode1
+                    _content1
                 }
             };
         }
@@ -103,28 +103,28 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
 
             Mocker.GetMock<IParsingService>()
                 .Setup(s => s.GetSeriesMatch("Droned S01E01"))
-                .Returns(new FindSeriesResult(BuildRemoteEpisode().Series, SeriesMatchType.Title));
+                .Returns(new FindSeriesResult(BuildRemoteContent().Series, SeriesMatchType.Title));
         }
 
-        private List<Content> GivenMultiSeasonDownload()
+        private List<Content> GivenMultiPortDownload()
         {
             _trackedDownload.DownloadItem.Title = "Drone.S01-S03.1080p.BluRay";
 
-            var episodes = Enumerable.Range(1, 3)
+            var contents = Enumerable.Range(1, 3)
                 .SelectMany(s => Enumerable.Range(1, 2).Select(e => new Content { Id = (s * 10) + e, PlatformId = s, ContentNumber = e }))
                 .ToList();
 
-            _trackedDownload.RemoteEpisode.ParsedEpisodeInfo = Parser.Parser.ParseTitle(_trackedDownload.DownloadItem.Title);
-            _trackedDownload.RemoteEpisode.Episodes = episodes;
+            _trackedDownload.RemoteContent.ParsedEpisodeInfo = Parser.Parser.ParseTitle(_trackedDownload.DownloadItem.Title);
+            _trackedDownload.RemoteContent.Episodes = contents;
 
-            return episodes;
+            return contents;
         }
 
-        private void GivenImportedEpisodes(IEnumerable<Content> episodes)
+        private void GivenImportedContents(IEnumerable<Content> contents)
         {
             Mocker.GetMock<IDownloadedEpisodesImportService>()
                   .Setup(v => v.ProcessPath(It.IsAny<string>(), It.IsAny<ImportMode>(), It.IsAny<Game>(), It.IsAny<DownloadClientItem>()))
-                  .Returns(episodes.Select(e => new ImportResult(
+                  .Returns(contents.Select(e => new ImportResult(
                           new ImportDecision(
                               new LocalEpisode { Path = $@"C:\TestPath\Droned.S{e.PlatformId:00}E{e.ContentNumber:00}.mkv", Episodes = new List<Content> { e } })))
                       .ToList());
@@ -134,7 +134,7 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
         {
             Mocker.GetMock<IParsingService>()
                   .Setup(s => s.GetSeriesMatch(It.IsAny<string>()))
-                  .Returns(new FindSeriesResult(_trackedDownload.RemoteEpisode.Series, SeriesMatchType.Title));
+                  .Returns(new FindSeriesResult(_trackedDownload.RemoteContent.Series, SeriesMatchType.Title));
         }
 
         [Test]
@@ -146,13 +146,13 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
                 {
                     new ImportResult(
                         new ImportDecision(
-                            new LocalEpisode { Path = @"C:\TestPath\Droned.S01E01.mkv", Episodes = { _episode1 } },
+                            new LocalEpisode { Path = @"C:\TestPath\Droned.S01E01.mkv", Episodes = { _content1 } },
                             new ImportRejection(ImportRejectionReason.Unknown, "Rejected!")),
                         "Test Failure"),
 
                     new ImportResult(
                         new ImportDecision(
-                            new LocalEpisode { Path = @"C:\TestPath\Droned.S01E02.mkv", Episodes = { _episode2 } },
+                            new LocalEpisode { Path = @"C:\TestPath\Droned.S01E02.mkv", Episodes = { _content2 } },
                             new ImportRejection(ImportRejectionReason.Unknown, "Rejected!")),
                         "Test Failure")
                 });
@@ -166,7 +166,7 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
         }
 
         [Test]
-        public void should_not_mark_as_imported_if_no_episodes_were_parsed()
+        public void should_not_mark_as_imported_if_no_contents_were_parsed()
         {
             Mocker.GetMock<IDownloadedEpisodesImportService>()
                   .Setup(v => v.ProcessPath(It.IsAny<string>(), It.IsAny<ImportMode>(), It.IsAny<Game>(), It.IsAny<DownloadClientItem>()))
@@ -174,16 +174,16 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
                            {
                                new ImportResult(
                                    new ImportDecision(
-                                       new LocalEpisode { Path = @"C:\TestPath\Droned.S01E01.mkv", Episodes = { _episode1 } }, new ImportRejection(ImportRejectionReason.Unknown, "Rejected!")),
+                                       new LocalEpisode { Path = @"C:\TestPath\Droned.S01E01.mkv", Episodes = { _content1 } }, new ImportRejection(ImportRejectionReason.Unknown, "Rejected!")),
                                    "Test Failure"),
 
                                new ImportResult(
                                    new ImportDecision(
-                                       new LocalEpisode { Path = @"C:\TestPath\Droned.S01E02.mkv", Episodes = { _episode2 } }, new ImportRejection(ImportRejectionReason.Unknown, "Rejected!")),
+                                       new LocalEpisode { Path = @"C:\TestPath\Droned.S01E02.mkv", Episodes = { _content2 } }, new ImportRejection(ImportRejectionReason.Unknown, "Rejected!")),
                                    "Test Failure")
                            });
 
-            _trackedDownload.RemoteEpisode.Episodes.Clear();
+            _trackedDownload.RemoteContent.Episodes.Clear();
 
             Subject.Import(_trackedDownload);
 
@@ -197,8 +197,8 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
                   .Setup(v => v.ProcessPath(It.IsAny<string>(), It.IsAny<ImportMode>(), It.IsAny<Game>(), It.IsAny<DownloadClientItem>()))
                   .Returns(new List<ImportResult>
                            {
-                               new ImportResult(new ImportDecision(new LocalEpisode { Path = @"C:\TestPath\Droned.S01E01.mkv", Episodes = { _episode1 } }), "Test Failure"),
-                               new ImportResult(new ImportDecision(new LocalEpisode { Path = @"C:\TestPath\Droned.S01E02.mkv", Episodes = { _episode2 } }), "Test Failure")
+                               new ImportResult(new ImportDecision(new LocalEpisode { Path = @"C:\TestPath\Droned.S01E01.mkv", Episodes = { _content1 } }), "Test Failure"),
+                               new ImportResult(new ImportDecision(new LocalEpisode { Path = @"C:\TestPath\Droned.S01E02.mkv", Episodes = { _content2 } }), "Test Failure")
                            });
 
             Subject.Import(_trackedDownload);
@@ -207,9 +207,9 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
         }
 
         [Test]
-        public void should_not_mark_as_imported_if_some_of_episodes_were_not_imported()
+        public void should_not_mark_as_imported_if_some_of_contents_were_not_imported()
         {
-            _trackedDownload.RemoteEpisode.Episodes = new List<Content>
+            _trackedDownload.RemoteContent.Episodes = new List<Content>
             {
                 new Content(),
                 new Content(),
@@ -235,9 +235,9 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
         }
 
         [Test]
-        public void should_not_mark_as_imported_if_some_of_episodes_were_not_imported_including_history()
+        public void should_not_mark_as_imported_if_some_of_contents_were_not_imported_including_history()
         {
-            _trackedDownload.RemoteEpisode.Episodes = new List<Content>
+            _trackedDownload.RemoteContent.Episodes = new List<Content>
                                                       {
                                                           new Content(),
                                                           new Content(),
@@ -270,11 +270,11 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
         }
 
         [Test]
-        public void should_mark_as_imported_if_all_episodes_were_imported()
+        public void should_mark_as_imported_if_all_contents_were_imported()
         {
-            var episode1 = new Content { Id = 1 };
-            var episode2 = new Content { Id = 2 };
-            _trackedDownload.RemoteEpisode.Episodes = new List<Content> { episode1, episode2 };
+            var content1 = new Content { Id = 1 };
+            var content2 = new Content { Id = 2 };
+            _trackedDownload.RemoteContent.Episodes = new List<Content> { content1, content2 };
 
             Mocker.GetMock<IDownloadedEpisodesImportService>()
                   .Setup(v => v.ProcessPath(It.IsAny<string>(), It.IsAny<ImportMode>(), It.IsAny<Game>(), It.IsAny<DownloadClientItem>()))
@@ -282,11 +282,11 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
                            {
                                new ImportResult(
                                    new ImportDecision(
-                                       new LocalEpisode { Path = @"C:\TestPath\Droned.S01E01.mkv", Episodes = new List<Content> { episode1 } })),
+                                       new LocalEpisode { Path = @"C:\TestPath\Droned.S01E01.mkv", Episodes = new List<Content> { content1 } })),
 
                                new ImportResult(
                                    new ImportDecision(
-                                       new LocalEpisode { Path = @"C:\TestPath\Droned.S01E02.mkv", Episodes = new List<Content> { episode2 } }))
+                                       new LocalEpisode { Path = @"C:\TestPath\Droned.S01E02.mkv", Episodes = new List<Content> { content2 } }))
                            });
 
             Subject.Import(_trackedDownload);
@@ -295,11 +295,11 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
         }
 
         [Test]
-        public void should_mark_as_imported_if_all_episodes_were_imported_including_history()
+        public void should_mark_as_imported_if_all_contents_were_imported_including_history()
         {
-            var episode1 = new Content { Id = 1 };
-            var episode2 = new Content { Id = 2 };
-            _trackedDownload.RemoteEpisode.Episodes = new List<Content> { episode1, episode2 };
+            var content1 = new Content { Id = 1 };
+            var content2 = new Content { Id = 2 };
+            _trackedDownload.RemoteContent.Episodes = new List<Content> { content1, content2 };
 
             Mocker.GetMock<IDownloadedEpisodesImportService>()
                 .Setup(v => v.ProcessPath(It.IsAny<string>(), It.IsAny<ImportMode>(), It.IsAny<Game>(), It.IsAny<DownloadClientItem>()))
@@ -310,14 +310,14 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
                             new ImportDecision(
                                 new LocalEpisode
                                 {
-                                    Path = @"C:\TestPath\Droned.S01E01.mkv", Episodes = new List<Content> { episode1 }
+                                    Path = @"C:\TestPath\Droned.S01E01.mkv", Episodes = new List<Content> { content1 }
                                 })),
 
                         new ImportResult(
                             new ImportDecision(
                                 new LocalEpisode
                                 {
-                                    Path = @"C:\TestPath\Droned.S01E02.mkv", Episodes = new List<Content> { episode2 }
+                                    Path = @"C:\TestPath\Droned.S01E02.mkv", Episodes = new List<Content> { content2 }
                                 }),
                             "Test Failure")
                     });
@@ -339,11 +339,11 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
         }
 
         [Test]
-        public void should_not_mark_multi_season_download_as_imported_if_only_first_season_was_imported()
+        public void should_not_mark_multi_port_download_as_imported_if_only_first_port_was_imported()
         {
-            var episodes = GivenMultiSeasonDownload();
+            var contents = GivenMultiPortDownload();
 
-            GivenImportedEpisodes(episodes.Where(e => e.PlatformId == 1));
+            GivenImportedContents(contents.Where(e => e.PlatformId == 1));
 
             Subject.Import(_trackedDownload);
 
@@ -353,11 +353,11 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
         }
 
         [Test]
-        public void should_mark_multi_season_download_as_imported_if_all_seasons_were_imported()
+        public void should_mark_multi_port_download_as_imported_if_all_ports_were_imported()
         {
-            var episodes = GivenMultiSeasonDownload();
+            var contents = GivenMultiPortDownload();
 
-            GivenImportedEpisodes(episodes);
+            GivenImportedContents(contents);
 
             Subject.Import(_trackedDownload);
 
@@ -365,11 +365,11 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
         }
 
         [Test]
-        public void should_mark_as_imported_if_double_episode_file_is_imported()
+        public void should_mark_as_imported_if_double_content_file_is_imported()
         {
-            var episode1 = new Content { Id = 1 };
-            var episode2 = new Content { Id = 2 };
-            _trackedDownload.RemoteEpisode.Episodes = new List<Content> { episode1, episode2 };
+            var content1 = new Content { Id = 1 };
+            var content2 = new Content { Id = 2 };
+            _trackedDownload.RemoteContent.Episodes = new List<Content> { content1, content2 };
 
             Mocker.GetMock<IDownloadedEpisodesImportService>()
                   .Setup(v => v.ProcessPath(It.IsAny<string>(), It.IsAny<ImportMode>(), It.IsAny<Game>(), It.IsAny<DownloadClientItem>()))
@@ -377,7 +377,7 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
                            {
                                new ImportResult(
                                    new ImportDecision(
-                                       new LocalEpisode { Path = @"C:\TestPath\Droned.S01E01-E02.mkv", Episodes = new List<Content> { episode1, episode2 } }))
+                                       new LocalEpisode { Path = @"C:\TestPath\Droned.S01E01-E02.mkv", Episodes = new List<Content> { content1, content2 } }))
                            });
 
             Subject.Import(_trackedDownload);
@@ -386,11 +386,11 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
         }
 
         [Test]
-        public void should_mark_as_imported_if_all_episodes_were_imported_but_extra_files_were_not()
+        public void should_mark_as_imported_if_all_contents_were_imported_but_extra_files_were_not()
         {
             GivenSeriesMatch();
 
-            _trackedDownload.RemoteEpisode.Episodes = new List<Content>
+            _trackedDownload.RemoteContent.Episodes = new List<Content>
                                                       {
                                                           new Content()
                                                       };
@@ -399,7 +399,7 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
                   .Setup(v => v.ProcessPath(It.IsAny<string>(), It.IsAny<ImportMode>(), It.IsAny<Game>(), It.IsAny<DownloadClientItem>()))
                   .Returns(new List<ImportResult>
                            {
-                               new ImportResult(new ImportDecision(new LocalEpisode { Path = @"C:\TestPath\Droned.S01E01.mkv", Episodes = _trackedDownload.RemoteEpisode.Episodes })),
+                               new ImportResult(new ImportDecision(new LocalEpisode { Path = @"C:\TestPath\Droned.S01E01.mkv", Episodes = _trackedDownload.RemoteContent.Episodes })),
                                new ImportResult(new ImportDecision(new LocalEpisode { Path = @"C:\TestPath\Droned.S01E01.mkv" }), "Test Failure")
                            });
 
@@ -409,7 +409,7 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
         }
 
         [Test]
-        public void should_mark_as_imported_if_the_download_can_be_tracked_using_the_source_seriesid()
+        public void should_mark_as_imported_if_the_download_can_be_tracked_using_the_source_gameid()
         {
             GivenABadlyNamedDownload();
 
@@ -417,12 +417,12 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
                   .Setup(v => v.ProcessPath(It.IsAny<string>(), It.IsAny<ImportMode>(), It.IsAny<Game>(), It.IsAny<DownloadClientItem>()))
                   .Returns(new List<ImportResult>
                            {
-                               new ImportResult(new ImportDecision(new LocalEpisode { Path = @"C:\TestPath\Droned.S01E01.mkv", Episodes = _trackedDownload.RemoteEpisode.Episodes }))
+                               new ImportResult(new ImportDecision(new LocalEpisode { Path = @"C:\TestPath\Droned.S01E01.mkv", Episodes = _trackedDownload.RemoteContent.Episodes }))
                            });
 
             Mocker.GetMock<IGameService>()
                   .Setup(v => v.GetGame(It.IsAny<int>()))
-                  .Returns(BuildRemoteEpisode().Series);
+                  .Returns(BuildRemoteContent().Series);
 
             Subject.Import(_trackedDownload);
 
@@ -438,7 +438,7 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
                            {
                                new ImportResult(
                                    new ImportDecision(
-                                       new LocalEpisode { Path = @"C:\TestPath\Droned.exe", Episodes = { _episode1 } },
+                                       new LocalEpisode { Path = @"C:\TestPath\Droned.exe", Episodes = { _content1 } },
                                        new ImportRejection(ImportRejectionReason.DangerousFile, "Caution: Found potentially dangerous file with extension: .exe")),
                                    "Caution: Found potentially dangerous file with extension: .exe")
                            });
@@ -521,7 +521,7 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
             GivenNoFilesToImport();
             GivenDownloadClientFiles("Drone.S01E01.HDTV/Drone.S01E01.HDTV.bat");
 
-            _trackedDownload.RemoteEpisode.Release = null;
+            _trackedDownload.RemoteContent.Release = null;
 
             Mocker.GetMock<IRejectedFileExtensionService>()
                   .Setup(s => s.GetRejection(It.IsAny<IEnumerable<string>>()))
@@ -544,7 +544,7 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
                   .Setup(v => v.ProcessPath(It.IsAny<string>(), It.IsAny<ImportMode>(), It.IsAny<Game>(), It.IsAny<DownloadClientItem>()))
                   .Returns(new List<ImportResult>
                            {
-                               new ImportResult(new ImportDecision(new LocalEpisode { Path = @"C:\TestPath\Droned.S01E01.mkv", Episodes = new List<Content> { _episode1 } }))
+                               new ImportResult(new ImportDecision(new LocalEpisode { Path = @"C:\TestPath\Droned.S01E01.mkv", Episodes = new List<Content> { _content1 } }))
                            });
 
             Subject.Import(_trackedDownload);
@@ -578,7 +578,7 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
         private void AssertImported()
         {
             Mocker.GetMock<IDownloadedEpisodesImportService>()
-                .Verify(v => v.ProcessPath(_trackedDownload.DownloadItem.OutputPath.FullPath, ImportMode.Auto, _trackedDownload.RemoteEpisode.Series, _trackedDownload.DownloadItem), Times.Once());
+                .Verify(v => v.ProcessPath(_trackedDownload.DownloadItem.OutputPath.FullPath, ImportMode.Auto, _trackedDownload.RemoteContent.Series, _trackedDownload.DownloadItem), Times.Once());
 
             Mocker.GetMock<IEventAggregator>()
                   .Verify(v => v.PublishEvent(It.IsAny<DownloadCompletedEvent>()), Times.Once());

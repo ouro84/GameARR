@@ -139,7 +139,7 @@ namespace NzbDrone.Core.Datastore
             Mapper.Entity<Blocklist>("Blocklist").RegisterModel();
 
             Mapper.Entity<PendingRelease>("PendingReleases").RegisterModel()
-                  .Ignore(e => e.RemoteEpisode);
+                  .Ignore(e => e.RemoteContent);
 
             Mapper.Entity<RemotePathMapping>("RemotePathMappings").RegisterModel();
             Mapper.Entity<Tag>("Tags").RegisterModel();

@@ -35,7 +35,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests
 
             Mocker.GetMock<IParsingService>()
                 .Setup(s => s.Map(It.IsAny<ParsedEpisodeInfo>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), null))
-                .Returns(() => CreateRemoteEpisode());
+                .Returns(() => CreateRemoteContent());
 
             Mocker.GetMock<IHttpClient>()
                   .Setup(s => s.GetAsync(It.IsAny<HttpRequest>()))
@@ -46,22 +46,22 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests
                 .Returns<string, OsPath>((h, r) => r);
         }
 
-        protected virtual RemoteEpisode CreateRemoteEpisode()
+        protected virtual RemoteEpisode CreateRemoteContent()
         {
-            var remoteEpisode = new RemoteEpisode();
-            remoteEpisode.Release = new ReleaseInfo();
-            remoteEpisode.Release.Title = _title;
-            remoteEpisode.Release.DownloadUrl = _downloadUrl;
-            remoteEpisode.Release.DownloadProtocol = Subject.Protocol;
+            var remoteContent = new RemoteEpisode();
+            remoteContent.Release = new ReleaseInfo();
+            remoteContent.Release.Title = _title;
+            remoteContent.Release.DownloadUrl = _downloadUrl;
+            remoteContent.Release.DownloadProtocol = Subject.Protocol;
 
-            remoteEpisode.ParsedEpisodeInfo = new ParsedEpisodeInfo();
-            remoteEpisode.ParsedEpisodeInfo.FullSeason = false;
+            remoteContent.ParsedEpisodeInfo = new ParsedEpisodeInfo();
+            remoteContent.ParsedEpisodeInfo.FullSeason = false;
 
-            remoteEpisode.Episodes = new List<Content>();
+            remoteContent.Episodes = new List<Content>();
 
-            remoteEpisode.Series = new Game();
+            remoteContent.Series = new Game();
 
-            return remoteEpisode;
+            return remoteContent;
         }
 
         protected virtual IIndexer CreateIndexer()

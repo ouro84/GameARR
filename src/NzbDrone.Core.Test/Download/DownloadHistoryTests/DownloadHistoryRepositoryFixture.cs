@@ -12,39 +12,39 @@ namespace NzbDrone.Core.Test.Download.DownloadHistoryTests
     [TestFixture]
     public class DownloadHistoryRepositoryFixture : DbTest<DownloadHistoryRepository, DownloadHistory>
     {
-        private Game _series1;
-        private Game _series2;
+        private Game _game1;
+        private Game _game2;
 
         [SetUp]
         public void Setup()
         {
-            _series1 = Builder<Game>.CreateNew()
+            _game1 = Builder<Game>.CreateNew()
                                       .With(s => s.Id = 7)
                                       .Build();
 
-            _series2 = Builder<Game>.CreateNew()
+            _game2 = Builder<Game>.CreateNew()
                                       .With(s => s.Id = 8)
                                       .Build();
         }
 
         [Test]
-        public void should_delete_history_items_by_seriesId()
+        public void should_delete_history_items_by_gameId()
         {
             var items = Builder<DownloadHistory>.CreateListOfSize(5)
                 .TheFirst(1)
                 .With(c => c.Id = 0)
-                .With(c => c.SeriesId = _series2.Id)
+                .With(c => c.GameId = _game2.Id)
                 .TheRest()
                 .With(c => c.Id = 0)
-                .With(c => c.SeriesId = _series1.Id)
+                .With(c => c.GameId = _game1.Id)
                 .BuildListOfNew();
 
             Db.InsertMany(items);
 
-            Subject.DeleteBySeriesIds(new List<int> { _series1.Id });
+            Subject.DeleteByGameIds(new List<int> { _game1.Id });
 
-            var removedItems = Subject.All().Where(h => h.SeriesId == _series1.Id);
-            var nonRemovedItems = Subject.All().Where(h => h.SeriesId == _series2.Id);
+            var removedItems = Subject.All().Where(h => h.GameId == _game1.Id);
+            var nonRemovedItems = Subject.All().Where(h => h.GameId == _game2.Id);
 
             removedItems.Should().HaveCount(0);
             nonRemovedItems.Should().HaveCount(1);

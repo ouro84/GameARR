@@ -31,12 +31,12 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
                                                     .With(h => h.Title = "Drone.S01E01.HDTV")
                                                     .Build();
 
-            var remoteEpisode = BuildRemoteEpisode();
+            var remoteContent = BuildRemoteContent();
 
             _trackedDownload = Builder<TrackedDownload>.CreateNew()
                     .With(c => c.State = TrackedDownloadState.Downloading)
                     .With(c => c.DownloadItem = completed)
-                    .With(c => c.RemoteEpisode = remoteEpisode)
+                    .With(c => c.RemoteContent = remoteContent)
                     .Build();
 
             Mocker.GetMock<IDownloadClient>()
@@ -57,10 +57,10 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
 
             Mocker.GetMock<IParsingService>()
                   .Setup(s => s.GetSeriesMatch("Drone.S01E01.HDTV"))
-                  .Returns(new FindSeriesResult(remoteEpisode.Series, SeriesMatchType.Title));
+                  .Returns(new FindSeriesResult(remoteContent.Series, SeriesMatchType.Title));
         }
 
-        private RemoteEpisode BuildRemoteEpisode()
+        private RemoteEpisode BuildRemoteContent()
         {
             return new RemoteEpisode
             {
@@ -80,7 +80,7 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
         {
             Mocker.GetMock<IParsingService>()
                   .Setup(s => s.GetSeriesMatch(It.IsAny<string>()))
-                  .Returns(new FindSeriesResult(_trackedDownload.RemoteEpisode.Series, SeriesMatchType.Title));
+                  .Returns(new FindSeriesResult(_trackedDownload.RemoteContent.Series, SeriesMatchType.Title));
         }
 
         private void GivenABadlyNamedDownload()
@@ -100,7 +100,7 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
 
             Mocker.GetMock<IParsingService>()
                   .Setup(s => s.GetSeriesMatch("Droned S01E01"))
-                  .Returns(new FindSeriesResult(BuildRemoteEpisode().Series, SeriesMatchType.Title));
+                  .Returns(new FindSeriesResult(BuildRemoteContent().Series, SeriesMatchType.Title));
         }
 
         [TestCase(DownloadItemStatus.Downloading)]

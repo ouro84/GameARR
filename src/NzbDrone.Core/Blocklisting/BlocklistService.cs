@@ -127,8 +127,8 @@ namespace NzbDrone.Core.Blocklisting
         {
             var blocklist = new Blocklist
             {
-                SeriesId = message.SeriesId,
-                EpisodeIds = message.EpisodeIds,
+                SeriesId = message.GameId,
+                EpisodeIds = message.ContentIds,
                 SourceTitle = message.SourceTitle,
                 Quality = message.Quality,
                 Date = DateTime.UtcNow,

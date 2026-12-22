@@ -144,9 +144,9 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
                     {
                         var trackedDownload = _trackedDownloadService.Find(downloadClientItem.DownloadId);
 
-                        if (trackedDownload?.RemoteEpisode?.Release?.IndexerFlags != null)
+                        if (trackedDownload?.RemoteContent?.Release?.IndexerFlags != null)
                         {
-                            localEpisode.IndexerFlags = trackedDownload.RemoteEpisode.Release.IndexerFlags;
+                            localEpisode.IndexerFlags = trackedDownload.RemoteContent.Release.IndexerFlags;
                         }
                     }
 

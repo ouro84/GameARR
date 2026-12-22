@@ -259,7 +259,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Manual
 
                 if (series == null)
                 {
-                    series = trackedDownload.RemoteEpisode?.Series;
+                    series = trackedDownload.RemoteContent?.Series;
                 }
             }
 
@@ -319,7 +319,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Manual
 
                 if (trackedDownload != null && series == null)
                 {
-                    series = trackedDownload?.RemoteEpisode?.Series;
+                    series = trackedDownload?.RemoteContent?.Series;
                 }
 
                 if (series == null)
@@ -339,7 +339,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Manual
                     }
                 }
 
-                candidateMatches.Add(trackedDownload?.RemoteEpisode?.AmbiguousSeries);
+                candidateMatches.Add(trackedDownload?.RemoteContent?.AmbiguousSeries);
 
                 if (series == null)
                 {
@@ -540,7 +540,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Manual
                 if (file.DownloadId.IsNotNullOrWhiteSpace())
                 {
                     trackedDownload = _trackedDownloadService.Find(file.DownloadId);
-                    localEpisode.DownloadClientEpisodeInfo = trackedDownload?.RemoteEpisode?.ParsedEpisodeInfo;
+                    localEpisode.DownloadClientEpisodeInfo = trackedDownload?.RemoteContent?.ParsedEpisodeInfo;
                     localEpisode.DownloadItem = trackedDownload?.DownloadItem;
                 }
 
@@ -638,7 +638,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Manual
 
                 var allEpisodesImported = importedResults
                                                                 .SelectMany(c => c.ImportDecision.LocalEpisode.Episodes).Count() >=
-                                                                    Math.Max(1, trackedDownload.RemoteEpisode?.Episodes?.Count ?? 1);
+                                                                    Math.Max(1, trackedDownload.RemoteContent?.Episodes?.Count ?? 1);
 
                 if (allEpisodesImported)
                 {

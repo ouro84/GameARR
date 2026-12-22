@@ -49,18 +49,18 @@ namespace NzbDrone.Core.Download.Clients.Transmission
             {
                 var outputPath = new OsPath(torrent.DownloadDir);
 
-                if (Settings.TvCategory.IsNotNullOrWhiteSpace() && SupportsLabels)
+                if (Settings.Category.IsNotNullOrWhiteSpace() && SupportsLabels)
                 {
                     // For people who are moving from Transmission 3 -> 4, torrents predating
                     // labels are still matched by their category subfolder.
                     if (torrent.Labels is { Count: > 0 })
                     {
-                        if (!torrent.Labels.Contains(Settings.TvCategory, StringComparer.InvariantCultureIgnoreCase))
+                        if (!torrent.Labels.Contains(Settings.Category, StringComparer.InvariantCultureIgnoreCase))
                         {
                             continue;
                         }
                     }
-                    else if (!outputPath.FullPath.Split('\\', '/').Contains(Settings.TvCategory))
+                    else if (!outputPath.FullPath.Split('\\', '/').Contains(Settings.Category))
                     {
                         continue;
                     }
@@ -76,9 +76,9 @@ namespace NzbDrone.Core.Download.Clients.Transmission
                 var item = new DownloadClientItem
                 {
                     DownloadId = torrent.HashString.ToUpper(),
-                    Category = Settings.TvCategory,
+                    Category = Settings.Category,
                     Title = torrent.Name,
-                    DownloadClientInfo = DownloadClientItemClientInfo.FromDownloadClient(this, Settings.TvImportedCategory.IsNotNullOrWhiteSpace() && SupportsLabels),
+                    DownloadClientInfo = DownloadClientItemClientInfo.FromDownloadClient(this, Settings.ImportedCategory.IsNotNullOrWhiteSpace() && SupportsLabels),
                     OutputPath = GetOutputPath(outputPath, torrent),
                     TotalSize = torrent.TotalSize,
                     RemainingSize = torrent.LeftUntilDone,
@@ -195,15 +195,15 @@ namespace NzbDrone.Core.Download.Clients.Transmission
             };
         }
 
-        protected override string AddFromMagnetLink(RemoteEpisode remoteEpisode, string hash, string magnetLink)
+        protected override string AddFromMagnetLink(RemoteEpisode remoteContent, string hash, string magnetLink)
         {
             _proxy.AddTorrentFromUrl(magnetLink, GetDownloadDirectory(), Settings);
-            _proxy.SetTorrentSeedingConfiguration(hash, remoteEpisode.SeedConfiguration, Settings);
+            _proxy.SetTorrentSeedingConfiguration(hash, remoteContent.SeedConfiguration, Settings);
 
-            var isRecentEpisode = remoteEpisode.IsRecentEpisode();
+            var isRecentContent = remoteContent.IsRecentEpisode();
 
-            if ((isRecentEpisode && Settings.RecentTvPriority == (int)TransmissionPriority.First) ||
-                (!isRecentEpisode && Settings.OlderTvPriority == (int)TransmissionPriority.First))
+            if ((isRecentContent && Settings.RecentPriority == (int)TransmissionPriority.First) ||
+                (!isRecentContent && Settings.OlderPriority == (int)TransmissionPriority.First))
             {
                 _proxy.MoveTorrentToTopInQueue(hash, Settings);
             }
@@ -211,15 +211,15 @@ namespace NzbDrone.Core.Download.Clients.Transmission
             return hash;
         }
 
-        protected override string AddFromTorrentFile(RemoteEpisode remoteEpisode, string hash, string filename, byte[] fileContent)
+        protected override string AddFromTorrentFile(RemoteEpisode remoteContent, string hash, string filename, byte[] fileContent)
         {
             _proxy.AddTorrentFromData(fileContent, GetDownloadDirectory(), Settings);
-            _proxy.SetTorrentSeedingConfiguration(hash, remoteEpisode.SeedConfiguration, Settings);
+            _proxy.SetTorrentSeedingConfiguration(hash, remoteContent.SeedConfiguration, Settings);
 
-            var isRecentEpisode = remoteEpisode.IsRecentEpisode();
+            var isRecentContent = remoteContent.IsRecentEpisode();
 
-            if ((isRecentEpisode && Settings.RecentTvPriority == (int)TransmissionPriority.First) ||
-                (!isRecentEpisode && Settings.OlderTvPriority == (int)TransmissionPriority.First))
+            if ((isRecentContent && Settings.RecentPriority == (int)TransmissionPriority.First) ||
+                (!isRecentContent && Settings.OlderPriority == (int)TransmissionPriority.First))
             {
                 _proxy.MoveTorrentToTopInQueue(hash, Settings);
             }
@@ -235,9 +235,9 @@ namespace NzbDrone.Core.Download.Clients.Transmission
                 return;
             }
 
-            if (!SupportsLabels && Settings.TvCategory.IsNotNullOrWhiteSpace() && Settings.TvDirectory.IsNotNullOrWhiteSpace())
+            if (!SupportsLabels && Settings.Category.IsNotNullOrWhiteSpace() && Settings.Directory.IsNotNullOrWhiteSpace())
             {
-                failures.Add(new NzbDroneValidationFailure("TvCategory", "Cannot use Category and Directory"));
+                failures.Add(new NzbDroneValidationFailure("Category", "Cannot use Category and Directory"));
             }
 
             failures.AddIfNotNull(TestGetTorrents());
@@ -250,17 +250,17 @@ namespace NzbDrone.Core.Download.Clients.Transmission
 
         protected string GetDownloadDirectory()
         {
-            if (Settings.TvDirectory.IsNotNullOrWhiteSpace())
+            if (Settings.Directory.IsNotNullOrWhiteSpace())
             {
-                return Settings.TvDirectory;
+                return Settings.Directory;
             }
 
-            if (SupportsLabels || Settings.TvCategory.IsNullOrWhiteSpace())
+            if (SupportsLabels || Settings.Category.IsNullOrWhiteSpace())
             {
                 return null;
             }
 
-            return $"{_proxy.GetConfig(Settings).DownloadDir.TrimEnd('/')}/{Settings.TvCategory}";
+            return $"{_proxy.GetConfig(Settings).DownloadDir.TrimEnd('/')}/{Settings.Category}";
         }
 
         protected ValidationFailure TestConnection()

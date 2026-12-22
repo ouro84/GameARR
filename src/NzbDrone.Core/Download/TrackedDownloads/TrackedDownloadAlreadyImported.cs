@@ -22,7 +22,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
 
         public bool IsImported(TrackedDownload trackedDownload, List<EpisodeHistory> historyItems)
         {
-            _logger.Trace("Checking if all episodes for '{0}' have been imported", trackedDownload.DownloadItem.Title);
+            _logger.Trace("Checking if all contents for '{0}' have been imported", trackedDownload.DownloadItem.Title);
 
             if (historyItems.Empty())
             {
@@ -30,24 +30,24 @@ namespace NzbDrone.Core.Download.TrackedDownloads
                 return false;
             }
 
-            var allEpisodesImportedInHistory = trackedDownload.RemoteEpisode.Episodes.All(e =>
+            var allContentsImportedInHistory = trackedDownload.RemoteContent.Episodes.All(e =>
             {
                 var lastHistoryItem = historyItems.FirstOrDefault(h => h.EpisodeId == e.Id);
 
                 if (lastHistoryItem == null)
                 {
-                    _logger.Trace("No history for episode: S{0:00}E{1:00} [{2}]", e.PlatformId, e.ContentNumber, e.Id);
+                    _logger.Trace("No history for content: S{0:00}E{1:00} [{2}]", e.PlatformId, e.ContentNumber, e.Id);
                     return false;
                 }
 
-                _logger.Trace("Last event for episode: S{0:00}E{1:00} [{2}] is: {3}", e.PlatformId, e.ContentNumber, e.Id, lastHistoryItem.EventType);
+                _logger.Trace("Last event for content: S{0:00}E{1:00} [{2}] is: {3}", e.PlatformId, e.ContentNumber, e.Id, lastHistoryItem.EventType);
 
                 return lastHistoryItem.EventType == EpisodeHistoryEventType.DownloadFolderImported;
             });
 
-            _logger.Trace("All episodes for '{0}' have been imported: {1}", trackedDownload.DownloadItem.Title, allEpisodesImportedInHistory);
+            _logger.Trace("All contents for '{0}' have been imported: {1}", trackedDownload.DownloadItem.Title, allContentsImportedInHistory);
 
-            return allEpisodesImportedInHistory;
+            return allContentsImportedInHistory;
         }
     }
 }

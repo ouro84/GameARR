@@ -36,7 +36,7 @@ namespace NzbDrone.Core.Test.Download
                 .Setup(v => v.GetDownloadClient(It.IsAny<DownloadProtocol>(), It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<HashSet<int>>()))
                 .Returns<DownloadProtocol, int, bool, HashSet<int>>((v, i, f, t) => _downloadClients.FirstOrDefault(d => d.Protocol == v));
 
-            var episodes = Builder<Content>.CreateListOfSize(2)
+            var contents = Builder<Content>.CreateListOfSize(2)
                 .TheFirst(1).With(s => s.Id = 12)
                 .TheNext(1).With(s => s.Id = 99)
                 .All().With(s => s.GameId = 5)
@@ -50,7 +50,7 @@ namespace NzbDrone.Core.Test.Download
             _parseResult = Builder<RemoteEpisode>.CreateNew()
                    .With(c => c.Series = Builder<Game>.CreateNew().Build())
                    .With(c => c.Release = releaseInfo)
-                   .With(c => c.Episodes = episodes)
+                   .With(c => c.Episodes = contents)
                    .Build();
         }
 
@@ -86,7 +86,7 @@ namespace NzbDrone.Core.Test.Download
 
             await Subject.DownloadReport(_parseResult, null);
 
-            VerifyEventPublished<EpisodeGrabbedEvent>();
+            VerifyEventPublished<ContentGrabbedEvent>();
         }
 
         [Test]
@@ -109,7 +109,7 @@ namespace NzbDrone.Core.Test.Download
 
             Assert.ThrowsAsync<DownloadClientUnavailableException>(async () => await Subject.DownloadReport(_parseResult, null));
 
-            VerifyEventNotPublished<EpisodeGrabbedEvent>();
+            VerifyEventNotPublished<ContentGrabbedEvent>();
         }
 
         [Test]
@@ -276,7 +276,7 @@ namespace NzbDrone.Core.Test.Download
             Assert.DoesNotThrowAsync(async () => await Subject.DownloadReport(_parseResult, null));
 
             mock2.Verify(s => s.Download(It.IsAny<RemoteEpisode>(), It.IsAny<IIndexer>()), Times.Once());
-            VerifyEventPublished<EpisodeGrabbedEvent>();
+            VerifyEventPublished<ContentGrabbedEvent>();
         }
 
         [Test]
@@ -319,7 +319,7 @@ namespace NzbDrone.Core.Test.Download
             Assert.ThrowsAsync<DownloadClientUnavailableException>(async () => await Subject.DownloadReport(_parseResult, null));
 
             Mocker.GetMock<IDownloadClient>().Verify(c => c.Download(It.IsAny<RemoteEpisode>(), It.IsAny<IIndexer>()), Times.Never());
-            VerifyEventNotPublished<EpisodeGrabbedEvent>();
+            VerifyEventNotPublished<ContentGrabbedEvent>();
         }
 
         [Test]
@@ -342,7 +342,7 @@ namespace NzbDrone.Core.Test.Download
 
             Mocker.GetMock<IDownloadClientStatusService>().Verify(c => c.GetBlockedProviders(), Times.Never());
             mockUsenet.Verify(c => c.Download(It.IsAny<RemoteEpisode>(), It.IsAny<IIndexer>()), Times.Once());
-            VerifyEventPublished<EpisodeGrabbedEvent>();
+            VerifyEventPublished<ContentGrabbedEvent>();
         }
 
         [Test]

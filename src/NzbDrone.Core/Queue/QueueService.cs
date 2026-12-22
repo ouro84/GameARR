@@ -45,9 +45,9 @@ namespace NzbDrone.Core.Queue
 
         private IEnumerable<Queue> MapQueue(TrackedDownload trackedDownload)
         {
-            if (trackedDownload.RemoteEpisode?.Episodes != null && trackedDownload.RemoteEpisode.Episodes.Any())
+            if (trackedDownload.RemoteContent?.Episodes != null && trackedDownload.RemoteContent.Episodes.Any())
             {
-                yield return MapQueueItem(trackedDownload, trackedDownload.RemoteEpisode.Episodes);
+                yield return MapQueueItem(trackedDownload, trackedDownload.RemoteContent.Episodes);
             }
             else
             {
@@ -55,14 +55,14 @@ namespace NzbDrone.Core.Queue
             }
         }
 
-        private Queue MapQueueItem(TrackedDownload trackedDownload, List<Content> episodes)
+        private Queue MapQueueItem(TrackedDownload trackedDownload, List<Content> contents)
         {
             var queue = new Queue
             {
-                Series = trackedDownload.RemoteEpisode?.Series,
-                Episodes = episodes,
-                Languages = trackedDownload.RemoteEpisode?.Languages ?? new List<Language> { Language.Unknown },
-                Quality = trackedDownload.RemoteEpisode?.ParsedEpisodeInfo.Quality ?? new QualityModel(Quality.Unknown),
+                Game = trackedDownload.RemoteContent?.Series,
+                Contents = contents,
+                Languages = trackedDownload.RemoteContent?.Languages ?? new List<Language> { Language.Unknown },
+                Quality = trackedDownload.RemoteContent?.ParsedEpisodeInfo.Quality ?? new QualityModel(Quality.Unknown),
                 Title = FileExtensions.RemoveFileExtension(trackedDownload.DownloadItem.Title),
                 Size = trackedDownload.DownloadItem.TotalSize,
                 SizeLeft = trackedDownload.DownloadItem.RemainingSize,
@@ -72,7 +72,7 @@ namespace NzbDrone.Core.Queue
                 TrackedDownloadState = trackedDownload.State,
                 StatusMessages = trackedDownload.StatusMessages.ToList(),
                 ErrorMessage = trackedDownload.DownloadItem.Message,
-                RemoteEpisode = trackedDownload.RemoteEpisode,
+                RemoteContent = trackedDownload.RemoteContent,
                 DownloadId = trackedDownload.DownloadItem.DownloadId,
                 Protocol = trackedDownload.Protocol,
                 DownloadClient = trackedDownload.DownloadItem.DownloadClientInfo.Name,

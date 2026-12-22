@@ -14,17 +14,17 @@ namespace NzbDrone.Core.Download
     public class RedownloadFailedDownloadService : IHandle<DownloadFailedEvent>
     {
         private readonly IConfigService _configService;
-        private readonly IContentService _episodeService;
+        private readonly IContentService _contentService;
         private readonly IManageCommandQueue _commandQueueManager;
         private readonly Logger _logger;
 
         public RedownloadFailedDownloadService(IConfigService configService,
-                                               IContentService episodeService,
+                                               IContentService contentService,
                                                IManageCommandQueue commandQueueManager,
                                                Logger logger)
         {
             _configService = configService;
-            _episodeService = episodeService;
+            _contentService = contentService;
             _commandQueueManager = commandQueueManager;
             _logger = logger;
         }
@@ -40,52 +40,52 @@ namespace NzbDrone.Core.Download
 
             if (!_configService.AutoRedownloadFailed)
             {
-                _logger.Debug("Auto redownloading failed episodes is disabled");
+                _logger.Debug("Auto redownloading failed contents is disabled");
                 return;
             }
 
             if (message.ReleaseSource == ReleaseSourceType.InteractiveSearch && !_configService.AutoRedownloadFailedFromInteractiveSearch)
             {
-                _logger.Debug("Auto redownloading failed episodes from interactive search is disabled");
+                _logger.Debug("Auto redownloading failed contents from interactive search is disabled");
                 return;
             }
 
-            if (message.EpisodeIds.Count == 1)
+            if (message.ContentIds.Count == 1)
             {
-                _logger.Debug("Failed download only contains one episode, searching again");
+                _logger.Debug("Failed download only contains one content, searching again");
 
-                _commandQueueManager.Push(new EpisodeSearchCommand(message.EpisodeIds));
+                _commandQueueManager.Push(new EpisodeSearchCommand(message.ContentIds));
 
                 return;
             }
 
-            var remainingEpisodeIds = new List<int>();
+            var remainingContentIds = new List<int>();
 
-            foreach (var season in _episodeService.GetContents(message.EpisodeIds).GroupBy(e => e.PlatformId))
+            foreach (var port in _contentService.GetContents(message.ContentIds).GroupBy(e => e.PlatformId))
             {
-                var episodesInSeason = _episodeService.GetContentsByPort(message.SeriesId, season.Key);
+                var contentsInPort = _contentService.GetContentsByPort(message.GameId, port.Key);
 
-                if (season.Count() == episodesInSeason.Count)
+                if (port.Count() == contentsInPort.Count)
                 {
-                    _logger.Debug("Failed download contains entire season {0}, searching again", season.Key);
+                    _logger.Debug("Failed download contains entire port {0}, searching again", port.Key);
 
                     _commandQueueManager.Push(new SeasonSearchCommand
                     {
-                        SeriesId = message.SeriesId,
-                        SeasonNumber = season.Key
+                        SeriesId = message.GameId,
+                        SeasonNumber = port.Key
                     });
 
                     continue;
                 }
 
-                remainingEpisodeIds.AddRange(season.Select(e => e.Id));
+                remainingContentIds.AddRange(port.Select(e => e.Id));
             }
 
-            if (remainingEpisodeIds.Any())
+            if (remainingContentIds.Any())
             {
-                _logger.Debug("Failed download contains multiple episodes, probably a double episode, searching again");
+                _logger.Debug("Failed download contains multiple contents, probably a double content, searching again");
 
-                _commandQueueManager.Push(new EpisodeSearchCommand(remainingEpisodeIds));
+                _commandQueueManager.Push(new EpisodeSearchCommand(remainingContentIds));
             }
         }
     }

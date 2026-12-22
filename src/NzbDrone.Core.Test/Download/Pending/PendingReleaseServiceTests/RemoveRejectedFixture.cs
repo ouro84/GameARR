@@ -24,20 +24,20 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
     public class RemoveRejectedFixture : CoreTest<PendingReleaseService>
     {
         private DownloadDecision _temporarilyRejected;
-        private Game _series;
-        private Content _episode;
+        private Game _game;
+        private Content _content;
         private QualityProfile _profile;
         private ReleaseInfo _release;
-        private ParsedEpisodeInfo _parsedEpisodeInfo;
-        private RemoteEpisode _remoteEpisode;
+        private ParsedEpisodeInfo _parsedContentInfo;
+        private RemoteEpisode _remoteContent;
 
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Game>.CreateNew()
+            _game = Builder<Game>.CreateNew()
                                      .Build();
 
-            _episode = Builder<Content>.CreateNew()
+            _content = Builder<Content>.CreateNew()
                                        .Build();
 
             _profile = new QualityProfile
@@ -52,20 +52,20 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
                                    },
                        };
 
-            _series.QualityProfile = new LazyLoaded<QualityProfile>(_profile);
+            _game.QualityProfile = new LazyLoaded<QualityProfile>(_profile);
 
             _release = Builder<ReleaseInfo>.CreateNew().Build();
 
-            _parsedEpisodeInfo = Builder<ParsedEpisodeInfo>.CreateNew().Build();
-            _parsedEpisodeInfo.Quality = new QualityModel(Quality.HDTV720p);
+            _parsedContentInfo = Builder<ParsedEpisodeInfo>.CreateNew().Build();
+            _parsedContentInfo.Quality = new QualityModel(Quality.HDTV720p);
 
-            _remoteEpisode = new RemoteEpisode();
-            _remoteEpisode.Episodes = new List<Content> { _episode };
-            _remoteEpisode.Series = _series;
-            _remoteEpisode.ParsedEpisodeInfo = _parsedEpisodeInfo;
-            _remoteEpisode.Release = _release;
+            _remoteContent = new RemoteEpisode();
+            _remoteContent.Episodes = new List<Content> { _content };
+            _remoteContent.Series = _game;
+            _remoteContent.ParsedEpisodeInfo = _parsedContentInfo;
+            _remoteContent.Release = _release;
 
-            _temporarilyRejected = new DownloadDecision(_remoteEpisode, new DownloadRejection(DownloadRejectionReason.MinimumAgeDelay, "Temp Rejected", RejectionType.Temporary));
+            _temporarilyRejected = new DownloadDecision(_remoteContent, new DownloadRejection(DownloadRejectionReason.MinimumAgeDelay, "Temp Rejected", RejectionType.Temporary));
 
             Mocker.GetMock<IPendingReleaseRepository>()
                   .Setup(s => s.All())
@@ -73,19 +73,19 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
 
             Mocker.GetMock<IGameService>()
                   .Setup(s => s.GetGame(It.IsAny<int>()))
-                  .Returns(_series);
+                  .Returns(_game);
 
             Mocker.GetMock<IGameService>()
                   .Setup(s => s.GetGames(It.IsAny<IEnumerable<int>>()))
-                  .Returns(new List<Game> { _series });
+                  .Returns(new List<Game> { _game });
 
             Mocker.GetMock<IParsingService>()
                   .Setup(s => s.Map(It.IsAny<ParsedEpisodeInfo>(), It.IsAny<Game>()))
-                  .Returns(new RemoteEpisode { Episodes = new List<Content> { _episode } });
+                  .Returns(new RemoteEpisode { Episodes = new List<Content> { _content } });
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.GetEpisodes(It.IsAny<ParsedEpisodeInfo>(), _series, true, null))
-                  .Returns(new List<Content> { _episode });
+                  .Setup(s => s.GetEpisodes(It.IsAny<ParsedEpisodeInfo>(), _game, true, null))
+                  .Returns(new List<Content> { _content });
 
             Mocker.GetMock<IPrioritizeDownloadDecision>()
                   .Setup(s => s.PrioritizeDecisions(It.IsAny<List<DownloadDecision>>()))
@@ -100,7 +100,7 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
 
             var heldReleases = Builder<PendingRelease>.CreateListOfSize(1)
                                                    .All()
-                                                   .With(h => h.SeriesId = _series.Id)
+                                                   .With(h => h.GameId = _game.Id)
                                                    .With(h => h.Title = title)
                                                    .With(h => h.Release = release)
                                                    .With(h => h.ParsedEpisodeInfo = new ParsedEpisodeInfo())

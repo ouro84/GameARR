@@ -66,7 +66,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             _trackedDownload = new TrackedDownload
             {
                 DownloadItem = downloadItem,
-                RemoteEpisode = remoteEpisode,
+                RemoteContent = remoteEpisode,
                 State = TrackedDownloadState.Downloading
             };
         }
@@ -414,7 +414,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             _trackedDownload.DownloadItem.CanMoveFiles = false;
 
-            Subject.ProcessPath(_droneFactory, ImportMode.Auto, _trackedDownload.RemoteEpisode.Series, _trackedDownload.DownloadItem);
+            Subject.ProcessPath(_droneFactory, ImportMode.Auto, _trackedDownload.RemoteContent.Series, _trackedDownload.DownloadItem);
 
             Mocker.GetMock<IDiskProvider>()
                   .Verify(v => v.DeleteFolder(It.IsAny<string>(), true), Times.Never());
@@ -429,7 +429,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             _trackedDownload.DownloadItem.CanMoveFiles = false;
 
-            Subject.ProcessPath(_droneFactory, ImportMode.Move, _trackedDownload.RemoteEpisode.Series, _trackedDownload.DownloadItem);
+            Subject.ProcessPath(_droneFactory, ImportMode.Move, _trackedDownload.RemoteContent.Series, _trackedDownload.DownloadItem);
 
             Mocker.GetMock<IDiskProvider>()
                   .Verify(v => v.DeleteFolder(It.IsAny<string>(), true), Times.Once());
@@ -444,7 +444,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             _trackedDownload.DownloadItem.CanMoveFiles = true;
 
-            Subject.ProcessPath(_droneFactory, ImportMode.Copy, _trackedDownload.RemoteEpisode.Series, _trackedDownload.DownloadItem);
+            Subject.ProcessPath(_droneFactory, ImportMode.Copy, _trackedDownload.RemoteContent.Series, _trackedDownload.DownloadItem);
 
             Mocker.GetMock<IDiskProvider>()
                   .Verify(v => v.DeleteFolder(It.IsAny<string>(), true), Times.Never());
@@ -525,12 +525,12 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             var folderName = @"C:\media\Series.Title.S01-S03".AsOsAgnostic();
 
-            Subject.ProcessPath(folderName, ImportMode.Auto, _trackedDownload.RemoteEpisode.Series, _trackedDownload.DownloadItem);
+            Subject.ProcessPath(folderName, ImportMode.Auto, _trackedDownload.RemoteContent.Series, _trackedDownload.DownloadItem);
 
             Mocker.GetMock<IMakeImportDecision>()
                 .Verify(c => c.GetImportDecisions(
                         It.Is<List<string>>(l => l.SequenceEqual(videoFiles)),
-                        _trackedDownload.RemoteEpisode.Series,
+                        _trackedDownload.RemoteContent.Series,
                         _trackedDownload.DownloadItem,
                         It.Is<ParsedEpisodeInfo>(p => p.IsMultiSeason && p.SeasonNumbers.SequenceEqual(new[] { 1, 2, 3 })),
                         It.IsAny<ParsedEpisodeInfo>(),

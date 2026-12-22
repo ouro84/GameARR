@@ -165,9 +165,9 @@ namespace NzbDrone.Core.Download.Clients.Tribler
             var config = _proxy.GetConfig(Settings);
             var destDir = config.Settings.LibTorrent.DownloadDefaults.SaveAS;
 
-            if (Settings.TvCategory.IsNotNullOrWhiteSpace())
+            if (Settings.Category.IsNotNullOrWhiteSpace())
             {
-                destDir = string.Format("{0}/.{1}", destDir, Settings.TvCategory);
+                destDir = string.Format("{0}/.{1}", destDir, Settings.Category);
             }
 
             return new DownloadClientInfo
@@ -218,7 +218,7 @@ namespace NzbDrone.Core.Download.Clients.Tribler
             }
         }
 
-        protected override string AddFromMagnetLink(RemoteEpisode remoteEpisode, string hash, string magnetLink)
+        protected override string AddFromMagnetLink(RemoteEpisode remoteContent, string hash, string magnetLink)
         {
             var addDownloadRequestObject = new AddDownloadRequest
             {
@@ -231,7 +231,7 @@ namespace NzbDrone.Core.Download.Clients.Tribler
             return _proxy.AddFromMagnetLink(Settings, addDownloadRequestObject);
         }
 
-        protected override string AddFromTorrentFile(RemoteEpisode remoteEpisode, string hash, string filename, byte[] fileContent)
+        protected override string AddFromTorrentFile(RemoteEpisode remoteContent, string hash, string filename, byte[] fileContent)
         {
             // TODO: Tribler 8.x does support adding from a torrent file, but it's not a simple put command.
             throw new NotSupportedException("Tribler does not support torrent files, only magnet links");
@@ -249,12 +249,12 @@ namespace NzbDrone.Core.Download.Clients.Tribler
 
         protected string GetDownloadDirectory()
         {
-            if (Settings.TvDirectory.IsNotNullOrWhiteSpace())
+            if (Settings.Directory.IsNotNullOrWhiteSpace())
             {
-                return Settings.TvDirectory;
+                return Settings.Directory;
             }
 
-            if (!Settings.TvCategory.IsNotNullOrWhiteSpace())
+            if (!Settings.Category.IsNotNullOrWhiteSpace())
             {
                 return null;
             }
@@ -262,7 +262,7 @@ namespace NzbDrone.Core.Download.Clients.Tribler
             var config = _proxy.GetConfig(Settings);
             var destDir = config.Settings.LibTorrent.DownloadDefaults.SaveAS;
 
-            return $"{destDir.TrimEnd('/')}/{Settings.TvCategory}";
+            return $"{destDir.TrimEnd('/')}/{Settings.Category}";
         }
 
         protected ValidationFailure TestConnection()

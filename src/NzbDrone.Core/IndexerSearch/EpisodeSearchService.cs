@@ -217,8 +217,8 @@ namespace NzbDrone.Core.IndexerSearch
         private List<int> GetQueuedEpisodeIds()
         {
             return _queueService.GetQueue()
-                .Where(q => q.Episodes.Any())
-                .SelectMany(q => q.Episodes.Select(e => e.Id))
+                .Where(q => q.Contents.Any())
+                .SelectMany(q => q.Contents.Select(e => e.Id))
                 .ToList();
         }
     }

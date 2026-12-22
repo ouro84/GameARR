@@ -56,7 +56,7 @@ namespace NzbDrone.Core.Test.NotificationTests
 
             var trackedDownload = new TrackedDownload
             {
-                RemoteEpisode = remoteContent,
+                RemoteContent = remoteContent,
                 DownloadItem = new DownloadClientItem
                 {
                     DownloadClientInfo = new DownloadClientItemClientInfo(),
@@ -75,7 +75,7 @@ namespace NzbDrone.Core.Test.NotificationTests
             GrabMessage sent = null;
             _notification.Setup(n => n.OnGrab(It.IsAny<GrabMessage>())).Callback<GrabMessage>(m => sent = m);
 
-            Subject.Handle(new EpisodeGrabbedEvent(GivenRemoteContent("Game.Title.S01-S03.1080p.BluRay.x264-RlsGrp", 1, 2, 3)));
+            Subject.Handle(new ContentGrabbedEvent(GivenRemoteContent("Game.Title.S01-S03.1080p.BluRay.x264-RlsGrp", 1, 2, 3)));
 
             sent.Message.Should().Be("Game Title - Seasons 1-3 [Bluray-1080p]");
         }
@@ -86,7 +86,7 @@ namespace NzbDrone.Core.Test.NotificationTests
             GrabMessage sent = null;
             _notification.Setup(n => n.OnGrab(It.IsAny<GrabMessage>())).Callback<GrabMessage>(m => sent = m);
 
-            Subject.Handle(new EpisodeGrabbedEvent(GivenRemoteContent("Game.Title.S02E01E02.1080p.BluRay.x264-RlsGrp", 2)));
+            Subject.Handle(new ContentGrabbedEvent(GivenRemoteContent("Game.Title.S02E01E02.1080p.BluRay.x264-RlsGrp", 2)));
 
             sent.Message.Should().Be("Game Title - 2x01x02 - Content 1 + Content 2 [Bluray-1080p]");
         }

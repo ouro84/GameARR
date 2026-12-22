@@ -178,7 +178,7 @@ namespace Sonarr.Api.V5.Queue
             var ascending = pagingSpec.SortDirection == SortDirection.Ascending;
             var orderByFunc = GetOrderByFunc(pagingSpec);
             var queue = _queueService.GetQueue();
-            var filteredQueue = includeUnknownGameItems ? queue : queue.Where(q => q.Series != null);
+            var filteredQueue = includeUnknownGameItems ? queue : queue.Where(q => q.Game != null);
             var pending = _pendingReleaseService.GetPendingQueue();
             var hasGameIdFilter = gameIds is { Count: > 0 };
             var hasLanguageFilter = languages is { Count: > 0 };
@@ -191,7 +191,7 @@ namespace Sonarr.Api.V5.Queue
 
                 if (hasGameIdFilter)
                 {
-                    include &= q.Series != null && gameIds.Contains(q.Series.Id);
+                    include &= q.Game != null && gameIds.Contains(q.Game.Id);
                 }
 
                 if (include && protocol.HasValue)
@@ -260,7 +260,7 @@ namespace Sonarr.Api.V5.Queue
             else if (pagingSpec.SortKey == "quality")
             {
                 double rankOf(NzbDrone.Core.Queue.Queue q) =>
-                    _rankService.GetRank(q.Series?.QualityProfileId, q.Quality?.Quality?.Id);
+                    _rankService.GetRank(q.Game?.QualityProfileId, q.Quality?.Quality?.Id);
 
                 ordered = ascending
                     ? fullQueue.OrderBy(rankOf)
@@ -297,15 +297,15 @@ namespace Sonarr.Api.V5.Queue
                 case "status":
                     return q => q.Status.ToString();
                 case "games.sortTitle":
-                    return q => q.Series?.SortTitle ?? q.Title;
+                    return q => q.Game?.SortTitle ?? q.Title;
                 case "title":
                     return q => q.Title;
                 case "contents.contentNumber":
-                    return q => q.Episodes.FirstOrDefault();
+                    return q => q.Contents.FirstOrDefault();
                 case "contents.releaseDate":
-                    return q => q.Episodes.FirstOrDefault()?.ReleaseDate ?? DateTime.MinValue;
+                    return q => q.Contents.FirstOrDefault()?.ReleaseDate ?? DateTime.MinValue;
                 case "contents.title":
-                    return q => q.Episodes.FirstOrDefault()?.Title ?? string.Empty;
+                    return q => q.Contents.FirstOrDefault()?.Title ?? string.Empty;
                 case "language":
                 case "languages":
                     return q => q.Languages;
@@ -338,7 +338,7 @@ namespace Sonarr.Api.V5.Queue
         {
             if (blocklistMethod != QueueBlocklistMethod.DoNotBlocklist)
             {
-                _blocklistService.Block(pendingRelease.RemoteEpisode, message ?? "Pending release manually blocklisted", Request.GetSource());
+                _blocklistService.Block(pendingRelease.RemoteContent, message ?? "Pending release manually blocklisted", Request.GetSource());
             }
 
             _pendingReleaseService.RemovePendingQueueItems(pendingRelease.Id);

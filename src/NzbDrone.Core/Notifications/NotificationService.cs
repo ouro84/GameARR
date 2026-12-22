@@ -18,7 +18,7 @@ using NzbDrone.Core.Update.History.Events;
 namespace NzbDrone.Core.Notifications
 {
     public class NotificationService
-        : IHandle<EpisodeGrabbedEvent>,
+        : IHandle<ContentGrabbedEvent>,
           IHandle<EpisodeImportedEvent>,
           IHandle<DownloadCompletedEvent>,
           IHandle<UntrackedDownloadCompletedEvent>,
@@ -121,14 +121,14 @@ namespace NzbDrone.Core.Notifications
             return false;
         }
 
-        public void Handle(EpisodeGrabbedEvent message)
+        public void Handle(ContentGrabbedEvent message)
         {
             var grabMessage = new GrabMessage
             {
-                Message = GetMessage(message.Episode.Series, message.Episode.Episodes, message.Episode.ParsedEpisodeInfo.Quality),
-                Game = message.Episode.Series,
-                Quality = message.Episode.ParsedEpisodeInfo.Quality,
-                RemoteContent = message.Episode,
+                Message = GetMessage(message.RemoteContent.Series, message.RemoteContent.Episodes, message.RemoteContent.ParsedEpisodeInfo.Quality),
+                Game = message.RemoteContent.Series,
+                Quality = message.RemoteContent.ParsedEpisodeInfo.Quality,
+                RemoteContent = message.RemoteContent,
                 DownloadClientType = message.DownloadClient,
                 DownloadClientName = message.DownloadClientName,
                 DownloadId = message.DownloadId
@@ -138,7 +138,7 @@ namespace NzbDrone.Core.Notifications
             {
                 try
                 {
-                    if (!ShouldHandleGame(notification.Definition, message.Episode.Series))
+                    if (!ShouldHandleGame(notification.Definition, message.RemoteContent.Series))
                     {
                         continue;
                     }
@@ -197,9 +197,9 @@ namespace NzbDrone.Core.Notifications
 
         public void Handle(DownloadCompletedEvent message)
         {
-            var game = message.Series;
-            var contents = message.Episodes;
-            var parsedContentInfo = message.TrackedDownload.RemoteEpisode.ParsedEpisodeInfo;
+            var game = message.Game;
+            var contents = message.Contents;
+            var parsedContentInfo = message.TrackedDownload.RemoteContent.ParsedEpisodeInfo;
 
             var downloadMessage = new ImportCompleteMessage
             {
@@ -241,8 +241,8 @@ namespace NzbDrone.Core.Notifications
 
         public void Handle(UntrackedDownloadCompletedEvent message)
         {
-            var game = message.Series;
-            var contents = message.Episodes;
+            var game = message.Game;
+            var contents = message.Contents;
             var parsedContentInfo = message.ParsedEpisodeInfo;
 
             var downloadMessage = new ImportCompleteMessage
@@ -325,12 +325,12 @@ namespace NzbDrone.Core.Notifications
 
         public void Handle(ManualInteractionRequiredEvent message)
         {
-            var game = message.Episode?.Series;
+            var game = message.RemoteContent?.Series;
             var mess = "";
 
             if (game != null)
             {
-                mess = GetMessage(game, message.Episode.Episodes, message.Episode.ParsedEpisodeInfo.Quality);
+                mess = GetMessage(game, message.RemoteContent.Episodes, message.RemoteContent.ParsedEpisodeInfo.Quality);
             }
 
             if (mess.IsNullOrWhiteSpace() && message.TrackedDownload.DownloadItem != null)
@@ -347,8 +347,8 @@ namespace NzbDrone.Core.Notifications
             {
                 Message = mess,
                 Game = game,
-                Quality = message.Episode?.ParsedEpisodeInfo?.Quality,
-                RemoteContent = message.Episode,
+                Quality = message.RemoteContent?.ParsedEpisodeInfo?.Quality,
+                RemoteContent = message.RemoteContent,
                 TrackedDownload = message.TrackedDownload,
                 DownloadClientInfo = message.TrackedDownload.DownloadItem?.DownloadClientInfo,
                 DownloadId = message.TrackedDownload.DownloadItem?.DownloadId,
@@ -359,7 +359,7 @@ namespace NzbDrone.Core.Notifications
             {
                 try
                 {
-                    if (!ShouldHandleGame(notification.Definition, message.Episode?.Series))
+                    if (!ShouldHandleGame(notification.Definition, message.RemoteContent?.Series))
                     {
                         continue;
                     }

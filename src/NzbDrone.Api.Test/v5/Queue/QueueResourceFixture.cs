@@ -14,7 +14,7 @@ namespace NzbDrone.Api.Test.v5.Queue
         {
             var queue = new NzbDrone.Core.Queue.Queue
             {
-                Episodes =
+                Contents =
                 [
                     new Content { Id = 1, PlatformId = 1, EpisodeFileId = 1 },
                     new Content { Id = 2, PlatformId = 1 },
@@ -36,7 +36,7 @@ namespace NzbDrone.Api.Test.v5.Queue
         {
             var queue = new NzbDrone.Core.Queue.Queue
             {
-                Episodes = []
+                Contents = []
             };
 
             var resource = queue.ToResource(false, false);

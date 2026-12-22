@@ -96,7 +96,7 @@ namespace NzbDrone.Core.Datastore.Migration
 
             Create.TableForModel("DownloadHistory")
                 .WithColumn("EventType").AsInt32().NotNullable()
-                .WithColumn("SeriesId").AsInt32().NotNullable()
+                .WithColumn("GameId").AsInt32().NotNullable()
                 .WithColumn("DownloadId").AsString().NotNullable()
                 .WithColumn("SourceTitle").AsString().NotNullable()
                 .WithColumn("Date").AsDateTimeOffset().NotNullable()
@@ -112,8 +112,8 @@ namespace NzbDrone.Core.Datastore.Migration
             Create.Index("IX_DownloadHistory_EventType").OnTable("DownloadHistory")
                 .OnColumn("EventType").Ascending();
 
-            Create.Index("IX_DownloadHistory_SeriesId").OnTable("DownloadHistory")
-                .OnColumn("SeriesId").Ascending();
+            Create.Index("IX_DownloadHistory_GameId").OnTable("DownloadHistory")
+                .OnColumn("GameId").Ascending();
 
             Create.TableForModel("EpisodeFiles")
                 .WithColumn("SeriesId").AsInt32().NotNullable()
@@ -297,7 +297,7 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("Timestamp").AsDateTimeOffset().NotNullable();
 
             Create.TableForModel("PendingReleases")
-                .WithColumn("SeriesId").AsInt32().NotNullable()
+                .WithColumn("GameId").AsInt32().NotNullable()
                 .WithColumn("Title").AsString().NotNullable()
                 .WithColumn("Added").AsDateTimeOffset().NotNullable()
                 .WithColumn("ParsedEpisodeInfo").AsString().NotNullable()

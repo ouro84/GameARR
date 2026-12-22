@@ -8,18 +8,18 @@ namespace NzbDrone.Core.Download
 {
     public class UntrackedDownloadCompletedEvent : IEvent
     {
-        public Game Series { get; private set; }
-        public List<Content> Episodes { get; private set; }
+        public Game Game { get; private set; }
+        public List<Content> Contents { get; private set; }
         public List<EpisodeFile> EpisodeFiles { get; private set; }
         public ParsedEpisodeInfo ParsedEpisodeInfo { get; private set; }
         public string SourcePath { get; private set; }
 
-        public UntrackedDownloadCompletedEvent(Game series, List<Content> episodes, List<EpisodeFile> episodeFiles, ParsedEpisodeInfo parsedEpisodeInfo, string sourcePath)
+        public UntrackedDownloadCompletedEvent(Game game, List<Content> contents, List<EpisodeFile> episodeFiles, ParsedEpisodeInfo parsedContentInfo, string sourcePath)
         {
-            Series = series;
-            Episodes = episodes;
+            Game = game;
+            Contents = contents;
             EpisodeFiles = episodeFiles;
-            ParsedEpisodeInfo = parsedEpisodeInfo;
+            ParsedEpisodeInfo = parsedContentInfo;
             SourcePath = sourcePath;
         }
     }

@@ -6,26 +6,26 @@ using NzbDrone.Core.Parser.Model;
 
 namespace NzbDrone.Core.Download.Aggregation
 {
-    public interface IRemoteEpisodeAggregationService
+    public interface IRemoteContentAggregationService
     {
-        RemoteEpisode Augment(RemoteEpisode remoteEpisode);
+        RemoteEpisode Augment(RemoteEpisode remoteContent);
     }
 
-    public class RemoteEpisodeAggregationService : IRemoteEpisodeAggregationService
+    public class RemoteContentAggregationService : IRemoteContentAggregationService
     {
-        private readonly IEnumerable<IAggregateRemoteEpisode> _augmenters;
+        private readonly IEnumerable<IAggregateRemoteContent> _augmenters;
         private readonly Logger _logger;
 
-        public RemoteEpisodeAggregationService(IEnumerable<IAggregateRemoteEpisode> augmenters,
+        public RemoteContentAggregationService(IEnumerable<IAggregateRemoteContent> augmenters,
                                   Logger logger)
         {
             _augmenters = augmenters;
             _logger = logger;
         }
 
-        public RemoteEpisode Augment(RemoteEpisode remoteEpisode)
+        public RemoteEpisode Augment(RemoteEpisode remoteContent)
         {
-            if (remoteEpisode == null)
+            if (remoteContent == null)
             {
                 return null;
             }
@@ -34,7 +34,7 @@ namespace NzbDrone.Core.Download.Aggregation
             {
                 try
                 {
-                    augmenter.Aggregate(remoteEpisode);
+                    augmenter.Aggregate(remoteContent);
                 }
                 catch (Exception ex)
                 {
@@ -42,7 +42,7 @@ namespace NzbDrone.Core.Download.Aggregation
                 }
             }
 
-            return remoteEpisode;
+            return remoteContent;
         }
     }
 }

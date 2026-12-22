@@ -87,7 +87,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         {
             var queue = remoteEpisodes.Select(remoteEpisode => new Queue.Queue
             {
-                RemoteEpisode = remoteEpisode
+                RemoteContent = remoteEpisode
             });
 
             Mocker.GetMock<IPendingReleaseService>()
@@ -130,7 +130,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
                 {
                     new()
                     {
-                        RemoteEpisode = new RemoteEpisode
+                        RemoteContent = new RemoteEpisode
                         {
                             Series = _otherSeries,
                             Episodes = new List<Content> { _otherEpisode }
@@ -157,7 +157,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
                 {
                     new()
                     {
-                        RemoteEpisode = new RemoteEpisode
+                        RemoteContent = new RemoteEpisode
                         {
                             Series = _series,
                             Episodes = new List<Content> { _otherEpisode }
@@ -182,7 +182,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
                 {
                     new()
                     {
-                        RemoteEpisode = new RemoteEpisode
+                        RemoteContent = new RemoteEpisode
                         {
                             Series = _series,
                             Episodes = new List<Content> { _episode }

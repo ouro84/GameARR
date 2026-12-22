@@ -68,7 +68,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
                   .Returns(_delayProfile);
 
             Mocker.GetMock<IPendingReleaseService>()
-                  .Setup(s => s.GetPendingRemoteEpisodes(It.IsAny<int>()))
+                  .Setup(s => s.GetPendingRemoteContents(It.IsAny<int>()))
                   .Returns(new List<RemoteEpisode>());
         }
 

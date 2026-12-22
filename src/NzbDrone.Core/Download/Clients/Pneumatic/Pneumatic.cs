@@ -35,12 +35,12 @@ namespace NzbDrone.Core.Download.Clients.Pneumatic
 
         public override DownloadProtocol Protocol => DownloadProtocol.Usenet;
 
-        public override async Task<string> Download(RemoteEpisode remoteEpisode, IIndexer indexer)
+        public override async Task<string> Download(RemoteEpisode remoteContent, IIndexer indexer)
         {
-            var url = remoteEpisode.Release.DownloadUrl;
-            var title = remoteEpisode.Release.Title;
+            var url = remoteContent.Release.DownloadUrl;
+            var title = remoteContent.Release.Title;
 
-            if (remoteEpisode.ParsedEpisodeInfo.FullSeason)
+            if (remoteContent.ParsedEpisodeInfo.FullSeason)
             {
                 throw new NotSupportedException("Full season releases are not supported with Pneumatic.");
             }

@@ -10,7 +10,7 @@ using NzbDrone.Core.Parser.Model;
 
 namespace NzbDrone.Core.Download.Aggregation.Aggregators
 {
-    public class AggregateLanguages : IAggregateRemoteEpisode
+    public class AggregateLanguages : IAggregateRemoteContent
     {
         private readonly IIndexerFactory _indexerFactory;
         private readonly Logger _logger;
@@ -22,23 +22,23 @@ namespace NzbDrone.Core.Download.Aggregation.Aggregators
             _logger = logger;
         }
 
-        public RemoteEpisode Aggregate(RemoteEpisode remoteEpisode)
+        public RemoteEpisode Aggregate(RemoteEpisode remoteContent)
         {
-            var parsedEpisodeInfo = remoteEpisode.ParsedEpisodeInfo;
-            var releaseInfo = remoteEpisode.Release;
-            var languages = parsedEpisodeInfo.Languages;
-            var series = remoteEpisode.Series;
-            var releaseTokens = parsedEpisodeInfo.ReleaseTokens ?? parsedEpisodeInfo.ReleaseTitle;
+            var parsedContentInfo = remoteContent.ParsedEpisodeInfo;
+            var releaseInfo = remoteContent.Release;
+            var languages = parsedContentInfo.Languages;
+            var game = remoteContent.Series;
+            var releaseTokens = parsedContentInfo.ReleaseTokens ?? parsedContentInfo.ReleaseTitle;
             var normalizedReleaseTokens = Parser.Parser.NormalizeEpisodeTitle(releaseTokens);
             var languagesToRemove = new List<Language>();
 
-            if (series == null)
+            if (game == null)
             {
                 _logger.Debug("Unable to aggregate languages, using parsed values: {0}", string.Join(", ", languages.ToList()));
 
-                remoteEpisode.Languages = releaseInfo != null && releaseInfo.Languages.Any() ? releaseInfo.Languages : languages;
+                remoteContent.Languages = releaseInfo != null && releaseInfo.Languages.Any() ? releaseInfo.Languages : languages;
 
-                return remoteEpisode;
+                return remoteContent;
             }
 
             if (releaseInfo != null && releaseInfo.Languages.Any())
@@ -50,21 +50,21 @@ namespace NzbDrone.Core.Download.Aggregation.Aggregators
             }
             else
             {
-                // Exclude any languages that are part of the episode title, if the episode title is in the release tokens (falls back to release title)
-                foreach (var episode in remoteEpisode.Episodes)
+                // Exclude any languages that are part of the content title, if the content title is in the release tokens (falls back to release title)
+                foreach (var content in remoteContent.Episodes)
                 {
-                    var episodeTitleLanguage = LanguageParser.ParseLanguages(episode.Title);
+                    var contentTitleLanguage = LanguageParser.ParseLanguages(content.Title);
 
-                    if (!episodeTitleLanguage.Contains(Language.Unknown))
+                    if (!contentTitleLanguage.Contains(Language.Unknown))
                     {
-                        var normalizedEpisodeTitle = Parser.Parser.NormalizeEpisodeTitle(episode.Title);
-                        var episodeTitleIndex = normalizedReleaseTokens.IndexOf(normalizedEpisodeTitle,
+                        var normalizedContentTitle = Parser.Parser.NormalizeEpisodeTitle(content.Title);
+                        var contentTitleIndex = normalizedReleaseTokens.IndexOf(normalizedContentTitle,
                             StringComparison.CurrentCultureIgnoreCase);
 
-                        if (episodeTitleIndex >= 0)
+                        if (contentTitleIndex >= 0)
                         {
-                            releaseTokens = releaseTokens.Remove(episodeTitleIndex, normalizedEpisodeTitle.Length);
-                            languagesToRemove.AddRange(episodeTitleLanguage);
+                            releaseTokens = releaseTokens.Remove(contentTitleIndex, normalizedContentTitle.Length);
+                            languagesToRemove.AddRange(contentTitleLanguage);
                         }
                     }
                 }
@@ -104,20 +104,20 @@ namespace NzbDrone.Core.Download.Aggregation.Aggregators
                 }
             }
 
-            // Use series language as fallback if we couldn't parse a language
+            // Use game language as fallback if we couldn't parse a language
             if (languages.Count == 0 || (languages.Count == 1 && languages.First() == Language.Unknown))
             {
-                languages = new List<Language> { series.OriginalLanguage };
-                _logger.Debug("Language couldn't be parsed from release, fallback to series original language: {0}", series.OriginalLanguage.Name);
+                languages = new List<Language> { game.OriginalLanguage };
+                _logger.Debug("Language couldn't be parsed from release, fallback to game original language: {0}", game.OriginalLanguage.Name);
             }
 
             if (languages.Contains(Language.Original))
             {
                 languages.Remove(Language.Original);
 
-                if (!languages.Contains(series.OriginalLanguage))
+                if (!languages.Contains(game.OriginalLanguage))
                 {
-                    languages.Add(series.OriginalLanguage);
+                    languages.Add(game.OriginalLanguage);
                 }
                 else
                 {
@@ -127,9 +127,9 @@ namespace NzbDrone.Core.Download.Aggregation.Aggregators
 
             _logger.Debug("Selected languages: {0}", string.Join(", ", languages.ToList()));
 
-            remoteEpisode.Languages = languages;
+            remoteContent.Languages = languages;
 
-            return remoteEpisode;
+            return remoteContent;
         }
     }
 }

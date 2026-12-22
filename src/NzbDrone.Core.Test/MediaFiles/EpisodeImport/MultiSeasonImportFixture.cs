@@ -66,7 +66,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
                     OutputPath = new OsPath(_root),
                     DownloadClientInfo = new DownloadClientItemClientInfo()
                 },
-                RemoteEpisode = new RemoteEpisode
+                RemoteContent = new RemoteEpisode
                 {
                     Series = _series,
                     Episodes = _episodes,
@@ -206,7 +206,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
         public void should_import_available_seasons_when_download_lists_more_seasons_than_series_has()
         {
             _trackedDownload.DownloadItem.Title = "Friends.S01-S05.1080p.BluRay.x264-GRP";
-            _trackedDownload.RemoteEpisode.ParsedEpisodeInfo = Parser.Parser.ParseTitle(_trackedDownload.DownloadItem.Title);
+            _trackedDownload.RemoteContent.ParsedEpisodeInfo = Parser.Parser.ParseTitle(_trackedDownload.DownloadItem.Title);
 
             Subject.Import(_trackedDownload);
 

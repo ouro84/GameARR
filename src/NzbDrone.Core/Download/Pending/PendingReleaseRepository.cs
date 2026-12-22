@@ -7,8 +7,8 @@ namespace NzbDrone.Core.Download.Pending
 {
     public interface IPendingReleaseRepository : IBasicRepository<PendingRelease>
     {
-        void DeleteBySeriesIds(List<int> seriesIds);
-        List<PendingRelease> AllBySeriesId(int seriesId);
+        void DeleteByGameIds(List<int> gameIds);
+        List<PendingRelease> AllByGameId(int gameId);
         List<PendingRelease> WithoutFallback();
     }
 
@@ -19,20 +19,20 @@ namespace NzbDrone.Core.Download.Pending
         {
         }
 
-        public void DeleteBySeriesIds(List<int> seriesIds)
+        public void DeleteByGameIds(List<int> gameIds)
         {
-            Delete(r => seriesIds.Contains(r.SeriesId));
+            Delete(r => gameIds.Contains(r.GameId));
         }
 
-        public List<PendingRelease> AllBySeriesId(int seriesId)
+        public List<PendingRelease> AllByGameId(int gameId)
         {
-            return Query(p => p.SeriesId == seriesId);
+            return Query(p => p.GameId == gameId);
         }
 
         public List<PendingRelease> WithoutFallback()
         {
             var builder = new SqlBuilder()
-                .InnerJoin<PendingRelease, Game>((p, s) => p.SeriesId == s.Id)
+                .InnerJoin<PendingRelease, Game>((p, s) => p.GameId == s.Id)
                 .Where<PendingRelease>(p => p.Reason != PendingReleaseReason.Fallback);
 
             return Query(builder);
