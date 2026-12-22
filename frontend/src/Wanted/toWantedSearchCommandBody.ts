@@ -18,11 +18,11 @@ const toWantedSearchCommandBody = (
   for (const f of filters) {
     const value = Array.isArray(f.value) ? f.value : [f.value];
 
-    if (f.key === 'seriesIds') {
+    if (f.key === 'gameIds') {
       body.seriesIds = value as number[];
     } else if (f.key === 'qualityProfileIds') {
       body.qualityProfileIds = value as number[];
-    } else if (f.key === 'seriesTags') {
+    } else if (f.key === 'gameTags') {
       body.seriesTags = value as number[];
     } else if (f.key === 'quality') {
       body.quality = value as number[];

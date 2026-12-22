@@ -30,7 +30,7 @@ function InteractiveSearchResult({
     release,
     parsedInfo,
     languages,
-    mappedSeriesId,
+    mappedGameId,
     mappedEpisodeInfo,
     downloadAllowed,
   } = item;
@@ -132,7 +132,7 @@ function InteractiveSearchResult({
         title={title}
         indexerId={indexerId}
         guid={guid}
-        seriesId={mappedSeriesId}
+        seriesId={mappedGameId}
         episodes={mappedEpisodeInfo}
         languages={languages}
         quality={parsedInfo.quality}

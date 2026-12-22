@@ -49,7 +49,7 @@ interface Queue extends ModelBase {
   downloadClient: string;
   outputPath: string;
   episodesWithFilesCount: number;
-  seriesId?: number;
+  gameId?: number;
   episodeIds: number[];
   seasons: QueueSeason[];
   downloadClientHasPostImportCategory: boolean;

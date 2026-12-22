@@ -7,7 +7,7 @@ import { EpisodeFile } from './EpisodeFile';
 const DEFAULT_EPISODE_FILES: EpisodeFile[] = [];
 
 interface SeriesEpisodeFiles {
-  seriesId: number;
+  gameId: number;
 }
 
 interface EpisodeFileIds {
@@ -22,7 +22,7 @@ const useEpisodeFiles = (params: EpisodeFileFilter) => {
     queryParams: { ...params },
     queryOptions: {
       enabled:
-        ('seriesId' in params && params.seriesId !== undefined) ||
+        ('gameId' in params && params.gameId !== undefined) ||
         ('episodeFileIds' in params && params.episodeFileIds?.length > 0),
     },
   });

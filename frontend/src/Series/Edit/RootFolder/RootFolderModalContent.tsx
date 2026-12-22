@@ -38,7 +38,7 @@ function RootFolderModalContent(props: RootFolderModalContentProps) {
   const [rootFolderPath, setRootFolderPath] = useState(props.rootFolderPath);
 
   const { isLoading, data } = useApiQuery<SeriesFolder>({
-    path: `/series/${seriesId}/folder`,
+    path: `/game/${seriesId}/folder`,
     queryParams: {
       language: languageId,
     },

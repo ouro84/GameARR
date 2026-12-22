@@ -27,7 +27,7 @@ export const FILTERS: Filter[] = [
     label: () => translate('ExcludeUnknownSeriesItems'),
     filters: [
       {
-        key: 'includeUnknownSeriesItems',
+        key: 'includeUnknownGameItems',
         value: [false],
         type: 'equal',
       },
@@ -37,7 +37,7 @@ export const FILTERS: Filter[] = [
 
 export const FILTER_BUILDER: FilterBuilderProp<Queue>[] = [
   {
-    name: 'seriesIds',
+    name: 'gameIds',
     label: () => translate('Series'),
     type: 'equal',
     valueType: filterBuilderValueTypes.SERIES,
@@ -67,7 +67,7 @@ export const FILTER_BUILDER: FilterBuilderProp<Queue>[] = [
     valueType: filterBuilderValueTypes.QUEUE_STATUS,
   },
   {
-    name: 'includeUnknownSeriesItems',
+    name: 'includeUnknownGameItems',
     label: () => translate('UnknownSeriesItems'),
     type: 'equal',
     valueType: filterBuilderValueTypes.BOOL,

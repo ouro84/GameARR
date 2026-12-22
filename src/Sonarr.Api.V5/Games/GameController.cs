@@ -22,10 +22,10 @@ using Sonarr.Http;
 using Sonarr.Http.REST;
 using Sonarr.Http.REST.Attributes;
 
-namespace Sonarr.Api.V5.Series;
+namespace Sonarr.Api.V5.Games;
 
 [V5ApiController]
-public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDrone.Core.Tv.Game>,
+public class GameController : RestControllerWithSignalR<GameResource, Game>,
                             IHandle<EpisodeImportedEvent>,
                             IHandle<EpisodeFileDeletedEvent>,
                             IHandle<GameUpdatedEvent>,
@@ -36,37 +36,37 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
                             IHandle<MediaCoversUpdatedEvent>,
                             IHandle<GameContentsMonitoredChangedEvent>
 {
-    private readonly IGameService _seriesService;
-    private readonly IAddGameService _addSeriesService;
-    private readonly ISeriesStatisticsService _seriesStatisticsService;
-    private readonly IGameTranslationService _seriesTranslationService;
+    private readonly IGameService _gameService;
+    private readonly IAddGameService _addGameService;
+    private readonly ISeriesStatisticsService _gameStatisticsService;
+    private readonly IGameTranslationService _gameTranslationService;
     private readonly IMapCoversToLocal _coverMapper;
     private readonly IRootFolderService _rootFolderService;
 
-    private readonly LockByIdPool _seriesLockPool = new();
+    private readonly LockByIdPool _gameLockPool = new();
 
-    public SeriesController(IBroadcastSignalRMessage signalRBroadcaster,
-                        IGameService seriesService,
-                        IAddGameService addSeriesService,
-                        ISeriesStatisticsService seriesStatisticsService,
-                        IGameTranslationService seriesTranslationService,
+    public GameController(IBroadcastSignalRMessage signalRBroadcaster,
+                        IGameService gameService,
+                        IAddGameService addGameService,
+                        ISeriesStatisticsService gameStatisticsService,
+                        IGameTranslationService gameTranslationService,
                         IMapCoversToLocal coverMapper,
                         IRootFolderService rootFolderService,
                         RootFolderValidator rootFolderValidator,
                         MappedNetworkDriveValidator mappedNetworkDriveValidator,
-                        SeriesPathValidator seriesPathValidator,
-                        SeriesExistsValidator seriesExistsValidator,
-                        SeriesAncestorValidator seriesAncestorValidator,
+                        SeriesPathValidator gamePathValidator,
+                        SeriesExistsValidator gameExistsValidator,
+                        SeriesAncestorValidator gameAncestorValidator,
                         SystemFolderValidator systemFolderValidator,
                         QualityProfileExistsValidator qualityProfileExistsValidator,
                         RootFolderExistsValidator rootFolderExistsValidator,
-                        SeriesFolderAsRootFolderValidator seriesFolderAsRootFolderValidator)
+                        GameFolderAsRootFolderValidator gameFolderAsRootFolderValidator)
         : base(signalRBroadcaster)
     {
-        _seriesService = seriesService;
-        _addSeriesService = addSeriesService;
-        _seriesStatisticsService = seriesStatisticsService;
-        _seriesTranslationService = seriesTranslationService;
+        _gameService = gameService;
+        _addGameService = addGameService;
+        _gameStatisticsService = gameStatisticsService;
+        _gameTranslationService = gameTranslationService;
 
         _coverMapper = coverMapper;
         _rootFolderService = rootFolderService;
@@ -75,8 +75,8 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
             .IsValidPath()
             .SetValidator(rootFolderValidator)
             .SetValidator(mappedNetworkDriveValidator)
-            .SetValidator(seriesPathValidator)
-            .SetValidator(seriesAncestorValidator)
+            .SetValidator(gamePathValidator)
+            .SetValidator(gameAncestorValidator)
             .SetValidator(systemFolderValidator)
             .When(s => s.Path.IsNotNullOrWhiteSpace());
 
@@ -88,7 +88,7 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
             .NotEmpty()
             .IsValidPath()
             .SetValidator(rootFolderExistsValidator)
-            .SetValidator(seriesFolderAsRootFolderValidator)
+            .SetValidator(gameFolderAsRootFolderValidator)
             .When(s => s.Path.IsNullOrWhiteSpace());
 
         PutValidator.RuleFor(s => s.Path).Cascade(CascadeMode.Stop)
@@ -105,51 +105,51 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
             .WithMessage("Invalid Language value");
 
         PostValidator.RuleFor(s => s.Title).NotEmpty();
-        PostValidator.RuleFor(s => s.TvdbId).GreaterThan(0).SetValidator(seriesExistsValidator);
+        PostValidator.RuleFor(s => s.TvdbId).GreaterThan(0).SetValidator(gameExistsValidator);
     }
 
     [HttpGet]
     [Produces("application/json")]
-    public Ok<List<SeriesResource>> AllSeries(int? tvdbId, [FromQuery] SeriesSubresource[]? includeSubresources = null)
+    public Ok<List<GameResource>> AllGames(int? tvdbId, [FromQuery] GameSubresource[]? includeSubresources = null)
     {
-        var seriesStats = _seriesStatisticsService.SeriesStatistics();
-        var seriesResources = new List<SeriesResource>();
-        var includeSeasonImages = includeSubresources.Contains(SeriesSubresource.SeasonImages);
+        var gameStats = _gameStatisticsService.SeriesStatistics();
+        var gameResources = new List<GameResource>();
+        var includeSeasonImages = includeSubresources.Contains(GameSubresource.SeasonImages);
 
         if (tvdbId.HasValue)
         {
-            seriesResources.AddIfNotNull(_seriesService.FindByTvdbId(tvdbId.Value)?.ToResource(includeSeasonImages));
+            gameResources.AddIfNotNull(_gameService.FindByTvdbId(tvdbId.Value)?.ToResource(includeSeasonImages));
         }
         else
         {
-            seriesResources.AddRange(_seriesService.GetAllGames().Select(s => s.ToResource(includeSeasonImages)));
+            gameResources.AddRange(_gameService.GetAllGames().Select(s => s.ToResource(includeSeasonImages)));
         }
 
-        MapCoversToLocal(seriesResources.ToArray());
-        LinkSeriesStatistics(seriesResources, seriesStats.ToDictionary(x => x.SeriesId));
-        PopulateTranslations(seriesResources);
-        seriesResources.ForEach(LinkRootFolderPath);
+        MapCoversToLocal(gameResources.ToArray());
+        LinkGameStatistics(gameResources, gameStats.ToDictionary(x => x.SeriesId));
+        PopulateTranslations(gameResources);
+        gameResources.ForEach(LinkRootFolderPath);
 
-        return TypedResults.Ok(seriesResources);
+        return TypedResults.Ok(gameResources);
     }
 
     [NonAction]
-    public override Results<Ok<SeriesResource>, NotFound> GetResourceByIdWithErrorHandler(int id)
+    public override Results<Ok<GameResource>, NotFound> GetResourceByIdWithErrorHandler(int id)
     {
         return base.GetResourceByIdWithErrorHandler(id);
     }
 
     [RestGetById]
     [Produces("application/json")]
-    public Results<Ok<SeriesResource>, NotFound> GetResourceByIdWithErrorHandler(int id, [FromQuery] SeriesSubresource[]? includeSubresources = null)
+    public Results<Ok<GameResource>, NotFound> GetResourceByIdWithErrorHandler(int id, [FromQuery] GameSubresource[]? includeSubresources = null)
     {
-        var includeSeasonImages = includeSubresources.Contains(SeriesSubresource.SeasonImages);
+        var includeSeasonImages = includeSubresources.Contains(GameSubresource.SeasonImages);
 
         try
         {
-            var series = GetSeriesResourceById(id, includeSeasonImages);
+            var game = GetGameResourceById(id, includeSeasonImages);
 
-            return series == null ? TypedResults.NotFound() : TypedResults.Ok(series);
+            return game == null ? TypedResults.NotFound() : TypedResults.Ok(game);
         }
         catch (ModelNotFoundException)
         {
@@ -157,11 +157,11 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
         }
     }
 
-    protected override SeriesResource? GetResourceById(int id)
+    protected override GameResource? GetResourceById(int id)
     {
         var includeSubresources = Request?.Query["includeSubresources"].Select(v =>
         {
-            if (Enum.TryParse<SeriesSubresource>(v, true, out var enumValue))
+            if (Enum.TryParse<GameSubresource>(v, true, out var enumValue))
             {
                 return enumValue;
             }
@@ -169,42 +169,42 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
             throw new BadRequestException($"The value '{v}' is not valid.");
         }) ?? [];
 
-        var includeSeasonImages = includeSubresources.Contains(SeriesSubresource.SeasonImages);
+        var includeSeasonImages = includeSubresources.Contains(GameSubresource.SeasonImages);
 
-        return GetSeriesResourceById(id, includeSeasonImages);
+        return GetGameResourceById(id, includeSeasonImages);
     }
 
-    private SeriesResource? GetSeriesResourceById(int id, bool includeSeasonImages)
+    private GameResource? GetGameResourceById(int id, bool includeSeasonImages)
     {
-        var series = _seriesService.GetGame(id);
+        var game = _gameService.GetGame(id);
 
-        return GetSeriesResource(series, includeSeasonImages);
+        return GetGameResource(game, includeSeasonImages);
     }
 
     [RestPostById]
     [Consumes("application/json")]
     [Produces("application/json")]
-    public Results<Created<SeriesResource>, NotFound> AddSeries([FromBody] SeriesResource seriesResource)
+    public Results<Created<GameResource>, NotFound> AddGame([FromBody] GameResource gameResource)
     {
-        var series = _addSeriesService.AddGame(seriesResource.ToModel());
+        var game = _addGameService.AddGame(gameResource.ToModel());
 
-        return TypedCreated(series.Id);
+        return TypedCreated(game.Id);
     }
 
     [RestPutById]
     [Consumes("application/json")]
     [Produces("application/json")]
-    public Results<Accepted<SeriesResource>, NotFound> UpdateSeries([FromBody] SeriesResource seriesResource, [FromQuery] bool moveFiles = false)
+    public Results<Accepted<GameResource>, NotFound> UpdateGame([FromBody] GameResource gameResource, [FromQuery] bool moveFiles = false)
     {
-        var series = _seriesService.GetGame(seriesResource.Id);
-        var sourcePath = series.Path;
-        var destinationPath = seriesResource.Path;
+        var game = _gameService.GetGame(gameResource.Id);
+        var sourcePath = game.Path;
+        var destinationPath = gameResource.Path;
 
-        var model = seriesResource.ToModel(series);
+        var model = gameResource.ToModel(game);
 
-        _seriesService.UpdateGame(model, sourcePath, destinationPath, moveFiles);
+        _gameService.UpdateGame(model, sourcePath, destinationPath, moveFiles);
 
-        return TypedAccepted(seriesResource.Id);
+        return TypedAccepted(gameResource.Id);
     }
 
     [HttpPut("{id:int}/season")]
@@ -212,10 +212,10 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
     [Produces("application/json")]
     public Results<Ok<SeasonResource>, NotFound> UpdateSeasonMonitored([FromRoute] int id, [FromBody] SeasonResource seasonResource)
     {
-        lock (_seriesLockPool.GetLock(id))
+        lock (_gameLockPool.GetLock(id))
         {
-            var series = _seriesService.GetGame(id);
-            var season = series.Ports.FirstOrDefault(s => s.PlatformId == seasonResource.SeasonNumber);
+            var game = _gameService.GetGame(id);
+            var season = game.Ports.FirstOrDefault(s => s.PlatformId == seasonResource.SeasonNumber);
 
             if (season == null)
             {
@@ -224,92 +224,92 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
 
             season.Monitored = seasonResource.Monitored;
 
-            _seriesService.UpdateGame(series);
+            _gameService.UpdateGame(game);
 
-            BroadcastResourceChange(ModelAction.Updated, GetSeriesResource(series, false)!);
+            BroadcastResourceChange(ModelAction.Updated, GetGameResource(game, false)!);
 
             return TypedResults.Ok(season.ToResource());
         }
     }
 
     [RestDeleteById]
-    public NoContent DeleteSeries(int id, bool deleteFiles = false, bool addImportListExclusion = false)
+    public NoContent DeleteGame(int id, bool deleteFiles = false, bool addImportListExclusion = false)
     {
-        _seriesService.DeleteGames(new List<int> { id }, deleteFiles, addImportListExclusion);
+        _gameService.DeleteGames(new List<int> { id }, deleteFiles, addImportListExclusion);
 
         return TypedResults.NoContent();
     }
 
-    private SeriesResource? GetSeriesResource(NzbDrone.Core.Tv.Game? series, bool includeSeasonImages)
+    private GameResource? GetGameResource(Game? game, bool includeSeasonImages)
     {
-        if (series == null)
+        if (game == null)
         {
             return null;
         }
 
-        var resource = series.ToResource(includeSeasonImages);
+        var resource = game.ToResource(includeSeasonImages);
         MapCoversToLocal(resource);
-        FetchAndLinkSeriesStatistics(resource);
+        FetchAndLinkGameStatistics(resource);
         PopulateTranslations(resource);
         LinkRootFolderPath(resource);
 
         return resource;
     }
 
-    private void MapCoversToLocal(params SeriesResource[] series)
+    private void MapCoversToLocal(params GameResource[] gameResources)
     {
-        foreach (var seriesResource in series)
+        foreach (var gameResource in gameResources)
         {
-            _coverMapper.ConvertToLocalUrls(seriesResource.Id, seriesResource.Images, seriesResource.Added);
+            _coverMapper.ConvertToLocalUrls(gameResource.Id, gameResource.Images, gameResource.Added);
         }
     }
 
-    private void FetchAndLinkSeriesStatistics(SeriesResource resource)
+    private void FetchAndLinkGameStatistics(GameResource resource)
     {
-        LinkSeriesStatistics(resource, _seriesStatisticsService.SeriesStatistics(resource.Id, resource.QualityProfileId));
+        LinkGameStatistics(resource, _gameStatisticsService.SeriesStatistics(resource.Id, resource.QualityProfileId));
     }
 
-    private void LinkSeriesStatistics(List<SeriesResource> resources, Dictionary<int, SeriesStatistics> seriesStatistics)
+    private void LinkGameStatistics(List<GameResource> resources, Dictionary<int, SeriesStatistics> gameStatistics)
     {
-        foreach (var series in resources)
+        foreach (var game in resources)
         {
-            if (seriesStatistics.TryGetValue(series.Id, out var stats))
+            if (gameStatistics.TryGetValue(game.Id, out var stats))
             {
-                LinkSeriesStatistics(series, stats);
+                LinkGameStatistics(game, stats);
             }
         }
     }
 
-    private void LinkSeriesStatistics(SeriesResource resource, SeriesStatistics seriesStatistics)
+    private void LinkGameStatistics(GameResource resource, SeriesStatistics gameStatistics)
     {
-        // Only set last aired from statistics if it's missing from the series itself
-        resource.LastAired ??= seriesStatistics.LastAired;
+        // Only set last aired from statistics if it's missing from the game itself
+        resource.LastAired ??= gameStatistics.LastAired;
 
-        resource.PreviousAiring = seriesStatistics.PreviousAiring;
-        resource.NextAiring = seriesStatistics.NextAiring;
-        resource.Statistics = seriesStatistics.ToResource(resource.Seasons);
+        resource.PreviousAiring = gameStatistics.PreviousAiring;
+        resource.NextAiring = gameStatistics.NextAiring;
+        resource.Statistics = gameStatistics.ToResource(resource.Seasons);
 
-        if (seriesStatistics.SeasonStatistics != null)
+        if (gameStatistics.SeasonStatistics != null)
         {
             foreach (var season in resource.Seasons)
             {
-                season.Statistics = seriesStatistics.SeasonStatistics?.SingleOrDefault(s => s.SeasonNumber == season.SeasonNumber)?.ToResource();
+                season.Statistics = gameStatistics.SeasonStatistics?.SingleOrDefault(s => s.SeasonNumber == season.SeasonNumber)?.ToResource();
             }
         }
     }
 
-    private void PopulateTranslations(List<SeriesResource> resources)
+    private void PopulateTranslations(List<GameResource> resources)
     {
-        var translations = _seriesTranslationService.GetTranslations()
+        var translations = _gameTranslationService.GetTranslations()
             .GroupBy(t => t.GameId)
             .ToDictionary(g => g.Key, g => g.ToList());
 
         foreach (var resource in resources)
         {
-            if (translations.TryGetValue(resource.Id, out var seriesTranslations))
+            if (translations.TryGetValue(resource.Id, out var gameTranslations))
             {
-                resource.Translations = seriesTranslations
-                    .Select(t => new SeriesTranslationResource
+                resource.Translations = gameTranslations
+                    .Select(t => new GameTranslationResource
                     {
                         Language = t.Language,
                         Title = t.Title
@@ -319,12 +319,12 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
         }
     }
 
-    private void PopulateTranslations(SeriesResource resource)
+    private void PopulateTranslations(GameResource resource)
     {
-        resource.Translations = _seriesTranslationService.GetTranslations(resource.Id).ToResource();
+        resource.Translations = _gameTranslationService.GetTranslations(resource.Id).ToResource();
     }
 
-    private void LinkRootFolderPath(SeriesResource resource)
+    private void LinkRootFolderPath(GameResource resource)
     {
         resource.RootFolderPath = _rootFolderService.GetBestRootFolderPath(resource.Path);
     }
@@ -355,7 +355,7 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
     [NonAction]
     public void Handle(GameEditedEvent message)
     {
-        var resource = GetSeriesResource(message.Game, false);
+        var resource = GetGameResource(message.Game, false);
 
         if (resource == null)
         {
@@ -369,9 +369,9 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
     [NonAction]
     public void Handle(GameDeletedEvent message)
     {
-        foreach (var series in message.Games)
+        foreach (var game in message.Games)
         {
-            var resource = GetSeriesResource(series, false);
+            var resource = GetGameResource(game, false);
 
             if (resource == null)
             {
@@ -391,9 +391,9 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
     [NonAction]
     public void Handle(GameBulkEditedEvent message)
     {
-        foreach (var series in message.Games)
+        foreach (var game in message.Games)
         {
-            var resource = GetSeriesResource(series, false);
+            var resource = GetGameResource(game, false);
 
             if (resource == null)
             {
@@ -416,9 +416,9 @@ public class SeriesController : RestControllerWithSignalR<SeriesResource, NzbDro
     [NonAction]
     public void Handle(GameContentsMonitoredChangedEvent message)
     {
-        foreach (var seriesId in message.GameIds)
+        foreach (var gameId in message.GameIds)
         {
-            BroadcastResourceChange(ModelAction.Updated, seriesId);
+            BroadcastResourceChange(ModelAction.Updated, gameId);
         }
     }
 }

@@ -20,7 +20,7 @@ function ParseResult(props: ParseResultProps) {
     episodes,
     languages,
     parsedEpisodeInfo,
-    series,
+    game,
   } = item;
 
   const {
@@ -160,11 +160,11 @@ function ParseResult(props: ParseResultProps) {
         <ParseResultItem
           title={translate('MatchedToSeries')}
           data={
-            series ? (
+            game ? (
               <SeriesTitleLink
-                seriesId={series.id}
-                titleSlug={series.titleSlug}
-                title={series.title}
+                seriesId={game.id}
+                titleSlug={game.titleSlug}
+                title={game.title}
               />
             ) : (
               '-'

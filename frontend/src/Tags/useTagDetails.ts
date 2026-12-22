@@ -13,7 +13,7 @@ export interface TagDetail extends ModelBase {
   notificationIds: number[];
   restrictionIds: number[];
   excludedReleaseProfileIds: number[];
-  seriesIds: number[];
+  gameIds: number[];
 }
 
 const useTagDetails = () => {
@@ -42,7 +42,7 @@ export const useTagDetail = (id: number) => {
       indexerIds: [],
       downloadClientIds: [],
       autoTagIds: [],
-      seriesIds: [],
+      gameIds: [],
     }
   );
 };

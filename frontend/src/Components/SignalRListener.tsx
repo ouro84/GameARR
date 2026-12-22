@@ -75,7 +75,7 @@ function SignalRListener() {
 
     // Repopulate the page (if a repopulator is set) to ensure things
     // are in sync after reconnecting.
-    queryClient.invalidateQueries({ queryKey: ['/series'] });
+    queryClient.invalidateQueries({ queryKey: ['/game'] });
     queryClient.invalidateQueries({ queryKey: ['/command'] });
 
     repopulatePage();
@@ -254,15 +254,15 @@ function SignalRListener() {
       return;
     }
 
-    if (name === 'series') {
+    if (name === 'game') {
       if (body.action === 'updated') {
         const updatedItem = body.resource as Series;
 
-        updateQueryClientItem(queryClient, ['/series'], updatedItem, true);
+        updateQueryClientItem(queryClient, ['/game'], updatedItem, true);
 
         repopulatePage('seriesUpdated');
       } else if (body.action === 'deleted') {
-        removeQueryClientItem(queryClient, ['/series'], body.resource.id);
+        removeQueryClientItem(queryClient, ['/game'], body.resource.id);
       }
 
       return;

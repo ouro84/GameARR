@@ -19,11 +19,11 @@ public class CutoffController : EpisodeControllerWithSignalR
 
     public CutoffController(IContentCutoffService episodeCutoffService,
                         IContentService episodeService,
-                        IGameService seriesService,
+                        IGameService gameService,
                         IUpgradableSpecification upgradableSpecification,
                         ICustomFormatCalculationService formatCalculator,
                         IBroadcastSignalRMessage signalRBroadcaster)
-        : base(episodeService, seriesService, upgradableSpecification, formatCalculator, signalRBroadcaster)
+        : base(episodeService, gameService, upgradableSpecification, formatCalculator, signalRBroadcaster)
     {
         _episodeCutoffService = episodeCutoffService;
     }
@@ -33,9 +33,9 @@ public class CutoffController : EpisodeControllerWithSignalR
     public Ok<PagingResource<EpisodeResource>> GetCutoffUnmetEpisodes(
         [FromQuery] PagingRequestResource paging,
         [FromQuery] bool monitored = true,
-        [FromQuery] List<int>? seriesIds = null,
+        [FromQuery] List<int>? gameIds = null,
         [FromQuery] List<int>? qualityProfileIds = null,
-        [FromQuery] HashSet<int>? seriesTags = null,
+        [FromQuery] HashSet<int>? gameTags = null,
         [FromQuery] List<int>? quality = null,
         [FromQuery] CutoffSubresource[]? includeSubresources = null)
     {
@@ -60,9 +60,9 @@ public class CutoffController : EpisodeControllerWithSignalR
             pagingSpec.FilterExpressions.Add(v => v.Monitored == false || v.Game.Monitored == false);
         }
 
-        if (seriesIds?.Any() == true)
+        if (gameIds?.Any() == true)
         {
-            pagingSpec.FilterExpressions.Add(e => seriesIds.Contains(e.GameId));
+            pagingSpec.FilterExpressions.Add(e => gameIds.Contains(e.GameId));
         }
 
         if (qualityProfileIds?.Any() == true)
@@ -70,11 +70,11 @@ public class CutoffController : EpisodeControllerWithSignalR
             pagingSpec.FilterExpressions.Add(e => qualityProfileIds.Contains(e.Game.QualityProfileId));
         }
 
-        var includeSeries = includeSubresources.Contains(CutoffSubresource.Series);
+        var includeGame = includeSubresources.Contains(CutoffSubresource.Game);
         var includeEpisodeFile = includeSubresources.Contains(CutoffSubresource.EpisodeFile);
         var includeImages = includeSubresources.Contains(CutoffSubresource.Images);
 
-        var resource = pagingSpec.ApplyToPage(spec => _episodeCutoffService.ContentsWhereCutoffUnmet(spec, seriesTags, quality), v => MapToResource(v, includeSeries, includeEpisodeFile, includeImages));
+        var resource = pagingSpec.ApplyToPage(spec => _episodeCutoffService.ContentsWhereCutoffUnmet(spec, gameTags, quality), v => MapToResource(v, includeGame, includeEpisodeFile, includeImages));
 
         return TypedResults.Ok(resource);
     }

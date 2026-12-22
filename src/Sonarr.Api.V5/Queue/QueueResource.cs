@@ -5,17 +5,17 @@ using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Queue;
 using Sonarr.Api.V5.CustomFormats;
 using Sonarr.Api.V5.Episodes;
-using Sonarr.Api.V5.Series;
+using Sonarr.Api.V5.Games;
 using Sonarr.Http.REST;
 
 namespace Sonarr.Api.V5.Queue
 {
     public class QueueResource : RestResource
     {
-        public int? SeriesId { get; set; }
+        public int? GameId { get; set; }
         public IEnumerable<int> EpisodeIds { get; set; } = [];
         public List<QueueSeasonResource> Seasons { get; set; } = [];
-        public SeriesResource? Series { get; set; }
+        public GameResource? Game { get; set; }
         public List<EpisodeResource>? Episodes { get; set; }
         public List<Language> Languages { get; set; } = [];
         public QualityModel Quality { get; set; } = new(NzbDrone.Core.Qualities.Quality.Unknown);
@@ -44,7 +44,7 @@ namespace Sonarr.Api.V5.Queue
 
     public static class QueueResourceMapper
     {
-        public static QueueResource ToResource(this NzbDrone.Core.Queue.Queue model, bool includeSeries, bool includeEpisodes)
+        public static QueueResource ToResource(this NzbDrone.Core.Queue.Queue model, bool includeGame, bool includeEpisodes)
         {
             var customFormats = model.RemoteEpisode?.CustomFormats;
             var customFormatScore = model.Series?.QualityProfile?.Value?.CalculateCustomFormatScore(customFormats) ?? 0;
@@ -52,7 +52,7 @@ namespace Sonarr.Api.V5.Queue
             return new QueueResource
             {
                 Id = model.Id,
-                SeriesId = model.Series?.Id,
+                GameId = model.Series?.Id,
                 EpisodeIds = model.Episodes?.Select(e => e.Id).ToList() ?? [],
                 Seasons = model.Episodes?
                     .GroupBy(e => e.PlatformId)
@@ -64,7 +64,7 @@ namespace Sonarr.Api.V5.Queue
                         EpisodesWithFilesCount = g.Count(e => e.HasFile)
                     })
                     .ToList() ?? [],
-                Series = includeSeries && model.Series != null ? model.Series.ToResource() : null,
+                Game = includeGame && model.Series != null ? model.Series.ToResource() : null,
                 Episodes = includeEpisodes ? model.Episodes?.ToResource() : null,
                 Languages = model.Languages,
                 Quality = model.Quality,
@@ -92,9 +92,9 @@ namespace Sonarr.Api.V5.Queue
             };
         }
 
-        public static List<QueueResource> ToResource(this IEnumerable<NzbDrone.Core.Queue.Queue> models, bool includeSeries, bool includeEpisode)
+        public static List<QueueResource> ToResource(this IEnumerable<NzbDrone.Core.Queue.Queue> models, bool includeGame, bool includeEpisode)
         {
-            return models.Select((m) => ToResource(m, includeSeries, includeEpisode)).ToList();
+            return models.Select((m) => ToResource(m, includeGame, includeEpisode)).ToList();
         }
     }
 }

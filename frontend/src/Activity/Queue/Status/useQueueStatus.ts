@@ -23,7 +23,7 @@ export default function useQueueStatus() {
   const selectedFilterKey = useQueueOption('selectedFilterKey');
   const customFilters = useCustomFiltersList('queue');
 
-  const { includeUnknownSeriesItems } = useMemo(() => {
+  const { includeUnknownGameItems } = useMemo(() => {
     const selectedFilters = findSelectedFilters(
       selectedFilterKey,
       FILTERS,
@@ -31,14 +31,14 @@ export default function useQueueStatus() {
     );
 
     return selectedFilters.reduce<{
-      includeUnknownSeriesItems: boolean;
+      includeUnknownGameItems: boolean;
     }>(
       (acc, filter) => {
         if (
-          filter.key === 'includeUnknownSeriesItems' &&
+          filter.key === 'includeUnknownGameItems' &&
           Array.isArray(filter.value)
         ) {
-          acc.includeUnknownSeriesItems = (filter.value as boolean[]).includes(
+          acc.includeUnknownGameItems = (filter.value as boolean[]).includes(
             true
           );
         }
@@ -46,7 +46,7 @@ export default function useQueueStatus() {
         return acc;
       },
       {
-        includeUnknownSeriesItems: true,
+        includeUnknownGameItems: true,
       }
     );
   }, [customFilters, selectedFilterKey]);
@@ -68,7 +68,7 @@ export default function useQueueStatus() {
     totalCount,
   } = data;
 
-  if (includeUnknownSeriesItems) {
+  if (includeUnknownGameItems) {
     return {
       count: totalCount,
       errors: errors || unknownErrors,

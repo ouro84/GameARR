@@ -112,7 +112,7 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
     error: episodesError,
     data,
     refetch: refetchEpisodes,
-  } = useEpisodes({ seriesId });
+  } = useEpisodes({ gameId: seriesId });
 
   const { hasEpisodes, hasMonitoredEpisodes } = useMemo(() => {
     return {
@@ -127,7 +127,7 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
     error: episodeFilesError,
     hasEpisodeFiles,
     refetch: refetchEpisodeFiles,
-  } = useEpisodeFiles({ seriesId });
+  } = useEpisodeFiles({ gameId: seriesId });
 
   const { data: commands } = useCommands();
 

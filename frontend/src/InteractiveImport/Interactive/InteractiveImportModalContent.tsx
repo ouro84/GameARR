@@ -181,13 +181,13 @@ function isSameEpisodeFile(
   file: InteractiveImport,
   originalFile?: InteractiveImport
 ) {
-  const { series, seasonNumber, episodes } = file;
+  const { game, seasonNumber, episodes } = file;
 
   if (!originalFile) {
     return false;
   }
 
-  if (!originalFile.series || series?.id !== originalFile.series.id) {
+  if (!originalFile.game || game?.id !== originalFile.game.id) {
     return false;
   }
 
@@ -251,7 +251,7 @@ function InteractiveImportModalContentInner(
   } = useInteractiveImport(
     {
       downloadIds,
-      seriesId,
+      gameId: seriesId,
       seasonNumber,
       folder,
       filterExistingFiles,
@@ -335,7 +335,7 @@ function InteractiveImportModalContentInner(
 
         const lastSelectedSeason = acc.lastSelectedSeason;
 
-        acc.seasonSelectDisabled ||= !item.series;
+        acc.seasonSelectDisabled ||= !item.game;
         acc.episodeSelectDisabled ||=
           item.seasonNumber === undefined ||
           (lastSelectedSeason >= 0 && item.seasonNumber !== lastSelectedSeason);
@@ -511,7 +511,7 @@ function InteractiveImportModalContentInner(
       if (isSelected) {
         const {
           downloadId,
-          series,
+          game,
           seasonNumber,
           episodes,
           releaseGroup,
@@ -522,7 +522,7 @@ function InteractiveImportModalContentInner(
           releaseType,
         } = item;
 
-        if (!series) {
+        if (!game) {
           setInteractiveImportErrorMessage(
             translate('InteractiveImportNoSeries')
           );
@@ -592,7 +592,7 @@ function InteractiveImportModalContentInner(
         files.push({
           path: item.path,
           folderName: item.folderName,
-          seriesId: series.id,
+          seriesId: game.id,
           episodeIds: episodes.map((e) => e.id),
           releaseGroup,
           quality,
@@ -709,7 +709,7 @@ function InteractiveImportModalContentInner(
   const handleSeriesSelect = useCallback(
     (series: Series) => {
       const updates = {
-        series,
+        game: series,
         seasonNumber: undefined,
         episodes: [],
       };
@@ -1006,7 +1006,7 @@ function InteractiveImportModalContentInner(
 
       <SelectSeasonModal
         isOpen={selectModalOpen === 'season'}
-        seriesId={selectedItem?.series?.id}
+        seriesId={selectedItem?.game?.id}
         modalTitle={modalTitle}
         onSeasonSelect={handleSeasonSelect}
         onModalClose={handleSelectModalClose}
@@ -1015,7 +1015,7 @@ function InteractiveImportModalContentInner(
       <SelectEpisodeModal
         isOpen={selectModalOpen === 'episode'}
         selectedIds={orderedSelectedIds}
-        seriesId={selectedItem?.series?.id}
+        seriesId={selectedItem?.game?.id}
         seasonNumbers={
           selectedItem?.seasonNumber == null
             ? undefined
@@ -1108,7 +1108,7 @@ function InteractiveImportModalContent(
   const { data } = useInteractiveImport(
     {
       downloadIds,
-      seriesId,
+      gameId: seriesId,
       seasonNumber,
       folder,
       filterExistingFiles,

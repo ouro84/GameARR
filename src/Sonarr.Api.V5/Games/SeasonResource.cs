@@ -1,7 +1,7 @@
 using NzbDrone.Core.MediaCover;
 using NzbDrone.Core.Tv;
 
-namespace Sonarr.Api.V5.Series;
+namespace Sonarr.Api.V5.Games;
 
 public class SeasonResource
 {

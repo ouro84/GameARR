@@ -195,7 +195,7 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
       indexerId,
       guid,
       override: {
-        seriesId,
+        gameId: seriesId,
         episodeIds: episodes.map((e) => e.id),
         quality,
         languages,

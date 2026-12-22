@@ -23,7 +23,7 @@ import styles from './AgendaEvent.module.css';
 
 interface AgendaEventProps {
   id: number;
-  seriesId: number;
+  gameId: number;
   episodeFileId: number;
   title: string;
   seasonNumber: number;
@@ -37,7 +37,7 @@ interface AgendaEventProps {
 function AgendaEvent(props: AgendaEventProps) {
   const {
     id,
-    seriesId,
+    gameId,
     episodeFileId,
     title,
     seasonNumber,
@@ -48,7 +48,7 @@ function AgendaEvent(props: AgendaEventProps) {
     grabbed,
   } = props;
 
-  const series = useSingleSeries(seriesId)!;
+  const series = useSingleSeries(gameId)!;
   const episodeFile = useEpisodeFile(episodeFileId);
   const queueItem = useQueueItemForEpisode(id);
   const { longDateFormat, timeFormat } = useUiSettingsValues();

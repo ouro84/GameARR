@@ -5,9 +5,9 @@ using NzbDrone.Core.Tv;
 using Sonarr.Http.REST;
 using Swashbuckle.AspNetCore.Annotations;
 
-namespace Sonarr.Api.V5.Series;
+namespace Sonarr.Api.V5.Games;
 
-public class SeriesResource : RestResource
+public class GameResource : RestResource
 {
     public string? Title { get; set; }
     public string? SortTitle { get; set; }
@@ -24,7 +24,7 @@ public class SeriesResource : RestResource
     public Language? OriginalLanguage { get; set; }
     public string? RemotePoster { get; set; }
     public List<SeasonResource> Seasons { get; set; } = [];
-    public List<SeriesTranslationResource> Translations { get; set; } = [];
+    public List<GameTranslationResource> Translations { get; set; } = [];
     public int Year { get; set; }
     public string? Path { get; set; }
     public string? PendingPath { get; set; }
@@ -48,7 +48,7 @@ public class SeriesResource : RestResource
     public string? TitleSlug { get; set; }
     public string? RootFolderPath { get; set; }
     public string? Folder { get; set; }
-    public List<SeriesFolderResource> Folders { get; set; } = [];
+    public List<GameFolderResource> Folders { get; set; } = [];
     public string? Certification { get; set; }
     public List<string>? Genres { get; set; }
     public string? OriginalCountry { get; set; }
@@ -56,18 +56,18 @@ public class SeriesResource : RestResource
     public DateTime Added { get; set; }
     public AddGameOptions? AddOptions { get; set; }
     public Ratings? Ratings { get; set; }
-    public SeriesStatisticsResource? Statistics { get; set; }
+    public GameStatisticsResource? Statistics { get; set; }
     public bool? EpisodesChanged { get; set; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     [SwaggerIgnore]
     public bool? IsExcluded { get; set; }
 }
 
-public static class SeriesResourceMapper
+public static class GameResourceMapper
 {
-    public static SeriesResource ToResource(this NzbDrone.Core.Tv.Game model, bool includeSeasonImages = false)
+    public static GameResource ToResource(this Game model, bool includeSeasonImages = false)
     {
-        return new SeriesResource
+        return new GameResource
         {
             Id = model.Id,
             Title = model.Title,
@@ -112,9 +112,9 @@ public static class SeriesResourceMapper
         };
     }
 
-    public static NzbDrone.Core.Tv.Game ToModel(this SeriesResource resource)
+    public static Game ToModel(this GameResource resource)
     {
-        return new NzbDrone.Core.Tv.Game
+        return new Game
         {
             Id = resource.Id,
             Title = resource.Title,
@@ -156,22 +156,22 @@ public static class SeriesResourceMapper
         };
     }
 
-    public static NzbDrone.Core.Tv.Game ToModel(this SeriesResource resource, NzbDrone.Core.Tv.Game series)
+    public static Game ToModel(this GameResource resource, Game game)
     {
-        var updatedSeries = resource.ToModel();
+        var updatedGame = resource.ToModel();
 
-        series.ApplyChanges(updatedSeries);
+        game.ApplyChanges(updatedGame);
 
-        return series;
+        return game;
     }
 
-    public static List<SeriesResource> ToResource(this IEnumerable<NzbDrone.Core.Tv.Game> series,
+    public static List<GameResource> ToResource(this IEnumerable<Game> games,
         bool includeSeasonImages = false)
     {
-        return series.Select(s => ToResource(s, includeSeasonImages)).ToList();
+        return games.Select(s => ToResource(s, includeSeasonImages)).ToList();
     }
 
-    public static List<NzbDrone.Core.Tv.Game> ToModel(this IEnumerable<SeriesResource> resources)
+    public static List<Game> ToModel(this IEnumerable<GameResource> resources)
     {
         return resources.Select(ToModel).ToList();
     }

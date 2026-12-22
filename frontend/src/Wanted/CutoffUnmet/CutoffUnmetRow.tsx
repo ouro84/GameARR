@@ -19,7 +19,7 @@ import styles from './CutoffUnmetRow.module.css';
 
 interface CutoffUnmetRowProps {
   id: number;
-  seriesId: number;
+  gameId: number;
   episodeFileId?: number;
   seasonNumber: number;
   episodeNumber: number;
@@ -31,7 +31,7 @@ interface CutoffUnmetRowProps {
 
 function CutoffUnmetRow({
   id,
-  seriesId,
+  gameId,
   episodeFileId,
   seasonNumber,
   episodeNumber,
@@ -40,7 +40,7 @@ function CutoffUnmetRow({
   title,
   columns,
 }: CutoffUnmetRowProps) {
-  const series = useSingleSeries(seriesId);
+  const series = useSingleSeries(gameId);
   const { toggleSelected, useIsSelected } = useSelect<Episode>();
   const isSelected = useIsSelected(id);
 

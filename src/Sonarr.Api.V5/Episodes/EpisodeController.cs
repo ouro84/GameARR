@@ -14,42 +14,42 @@ namespace Sonarr.Api.V5.Episodes;
 [V5ApiController]
 public class EpisodeController : EpisodeControllerWithSignalR
 {
-    public EpisodeController(IGameService seriesService,
+    public EpisodeController(IGameService gameService,
                          IContentService episodeService,
                          IUpgradableSpecification upgradableSpecification,
                          ICustomFormatCalculationService formatCalculator,
                          IBroadcastSignalRMessage signalRBroadcaster)
-        : base(episodeService, seriesService, upgradableSpecification, formatCalculator, signalRBroadcaster)
+        : base(episodeService, gameService, upgradableSpecification, formatCalculator, signalRBroadcaster)
     {
     }
 
     [HttpGet]
     [Produces("application/json")]
-    public Results<Ok<List<EpisodeResource>>, BadRequest> GetEpisodes(int? seriesId, int? seasonNumber, [FromQuery]List<int> episodeIds, int? episodeFileId, [FromQuery] EpisodeSubresource[]? includeSubresources = null)
+    public Results<Ok<List<EpisodeResource>>, BadRequest> GetEpisodes(int? gameId, int? seasonNumber, [FromQuery]List<int> episodeIds, int? episodeFileId, [FromQuery] EpisodeSubresource[]? includeSubresources = null)
     {
-        var includeSeries = includeSubresources.Contains(EpisodeSubresource.Series);
+        var includeGame = includeSubresources.Contains(EpisodeSubresource.Game);
         var includeEpisodeFile = includeSubresources.Contains(EpisodeSubresource.EpisodeFile);
         var includeImages = includeSubresources.Contains(EpisodeSubresource.Images);
 
-        if (seriesId.HasValue)
+        if (gameId.HasValue)
         {
             if (seasonNumber.HasValue)
             {
-                return TypedResults.Ok(MapToResource(_episodeService.GetContentsByPort(seriesId.Value, seasonNumber.Value), includeSeries, includeEpisodeFile, includeImages));
+                return TypedResults.Ok(MapToResource(_episodeService.GetContentsByPort(gameId.Value, seasonNumber.Value), includeGame, includeEpisodeFile, includeImages));
             }
 
-            return TypedResults.Ok(MapToResource(_episodeService.GetContentByGame(seriesId.Value), includeSeries, includeEpisodeFile, includeImages));
+            return TypedResults.Ok(MapToResource(_episodeService.GetContentByGame(gameId.Value), includeGame, includeEpisodeFile, includeImages));
         }
         else if (episodeIds.Any())
         {
-            return TypedResults.Ok(MapToResource(_episodeService.GetContents(episodeIds), includeSeries, includeEpisodeFile, includeImages));
+            return TypedResults.Ok(MapToResource(_episodeService.GetContents(episodeIds), includeGame, includeEpisodeFile, includeImages));
         }
         else if (episodeFileId.HasValue)
         {
-            return TypedResults.Ok(MapToResource(_episodeService.GetContentsByFileId(episodeFileId.Value), includeSeries, includeEpisodeFile, includeImages));
+            return TypedResults.Ok(MapToResource(_episodeService.GetContentsByFileId(episodeFileId.Value), includeGame, includeEpisodeFile, includeImages));
         }
 
-        throw new BadRequestException("seriesId or episodeIds must be provided");
+        throw new BadRequestException("gameId or episodeIds must be provided");
     }
 
     [RestPutById]

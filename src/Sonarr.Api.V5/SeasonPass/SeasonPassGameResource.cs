@@ -1,8 +1,8 @@
-﻿using Sonarr.Api.V5.Series;
+﻿using Sonarr.Api.V5.Games;
 
 namespace Sonarr.Api.V5.SeasonPass;
 
-public class SeasonPassSeriesResource
+public class SeasonPassGameResource
 {
     public int Id { get; set; }
     public bool? Monitored { get; set; }

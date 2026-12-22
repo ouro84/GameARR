@@ -1,8 +1,8 @@
 using NzbDrone.Core.Languages;
 
-namespace Sonarr.Api.V5.Series;
+namespace Sonarr.Api.V5.Games;
 
-public class SeriesFolderResource
+public class GameFolderResource
 {
     public required Language Language { get; set; }
     public required string Folder { get; set; }

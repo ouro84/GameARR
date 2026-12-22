@@ -93,7 +93,7 @@ export const FILTER_BUILDER: FilterBuilderProp<History>[] = [
     valueType: filterBuilderValueTypes.HISTORY_EVENT_TYPE,
   },
   {
-    name: 'seriesIds',
+    name: 'gameIds',
     label: () => translate('Series'),
     type: 'equal',
     valueType: filterBuilderValueTypes.SERIES,
@@ -112,11 +112,11 @@ export const FILTER_BUILDER: FilterBuilderProp<History>[] = [
   },
 ];
 
-type HistoryType = 'episode' | 'series';
+type HistoryType = 'episode' | 'game';
 
 const MARK_AS_FAILED_QUERY_KEYS: Record<HistoryType, string> = {
   episode: '/history/episode',
-  series: '/history/series',
+  game: '/history/game',
 } as const;
 
 const useHistory = () => {

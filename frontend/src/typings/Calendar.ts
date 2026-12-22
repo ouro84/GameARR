@@ -10,7 +10,7 @@ export interface CalendarEvent extends CalendarItem {
 
 export interface CalendarEventGroup {
   isGroup: true;
-  seriesId: number;
+  gameId: number;
   seasonNumber: number;
   episodeIds: number[];
   events: CalendarItem[];

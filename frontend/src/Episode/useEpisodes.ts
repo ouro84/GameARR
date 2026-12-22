@@ -9,11 +9,11 @@ import { setEpisodeQueryKey } from './useEpisode';
 const DEFAULT_EPISODES: Episode[] = [];
 
 interface SeriesEpisodes {
-  seriesId: number;
+  gameId: number;
 }
 
 interface SeasonEpisodes {
-  seriesId: number | undefined;
+  gameId: number | undefined;
   seasonNumber: number | undefined;
   isSelection: boolean;
 }
@@ -47,13 +47,13 @@ const useEpisodes = (
     queryParams:
       'isSelection' in params
         ? {
-            seriesId: params.seriesId,
+            gameId: params.gameId,
             seasonNumber: params.seasonNumber,
           }
         : { ...params },
     queryOptions: {
       enabled:
-        ('seriesId' in params && params.seriesId !== undefined) ||
+        ('gameId' in params && params.gameId !== undefined) ||
         ('episodeIds' in params && params.episodeIds?.length > 0) ||
         ('episodeFileId' in params && params.episodeFileId !== undefined),
       placeholderData: options.keepPreviousData ? keepPreviousData : undefined,
@@ -77,7 +77,7 @@ const useEpisodes = (
 export default useEpisodes;
 
 export const useSeasonEpisodes = (seriesId: number, seasonNumber: number) => {
-  const { data, ...result } = useEpisodes({ seriesId });
+  const { data, ...result } = useEpisodes({ gameId: seriesId });
   const { sortKey, sortDirection } = useEpisodeOptions();
 
   const seasonEpisodes = useMemo(() => {

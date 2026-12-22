@@ -140,7 +140,7 @@ namespace Sonarr.Api.V5.Queue
 
         [HttpGet]
         [Produces("application/json")]
-        public Ok<PagingResource<QueueResource>> GetQueue([FromQuery] PagingRequestResource paging, bool includeUnknownSeriesItems = true, [FromQuery] int[]? seriesIds = null, DownloadProtocol? protocol = null, [FromQuery] int[]? languages = null, [FromQuery] int[]? quality = null, [FromQuery] QueueStatus[]? status = null, [FromQuery] QueueSubresource[]? includeSubresources = null)
+        public Ok<PagingResource<QueueResource>> GetQueue([FromQuery] PagingRequestResource paging, bool includeUnknownGameItems = true, [FromQuery] int[]? gameIds = null, DownloadProtocol? protocol = null, [FromQuery] int[]? languages = null, [FromQuery] int[]? quality = null, [FromQuery] QueueStatus[]? status = null, [FromQuery] QueueSubresource[]? includeSubresources = null)
         {
             var pagingResource = new PagingResource<QueueResource>(paging);
             var pagingSpec = pagingResource.MapToPagingSpec<QueueResource, NzbDrone.Core.Queue.Queue>(
@@ -160,7 +160,7 @@ namespace Sonarr.Api.V5.Queue
                     "progress",
                     "protocol",
                     "quality",
-                    "series.sortTitle",
+                    "games.sortTitle",
                     "size",
                     "status",
                     "timeleft",
@@ -169,20 +169,20 @@ namespace Sonarr.Api.V5.Queue
                 "timeleft",
                 SortDirection.Ascending);
 
-            var includeSeries = includeSubresources.Contains(QueueSubresource.Series);
+            var includeGame = includeSubresources.Contains(QueueSubresource.Game);
             var includeEpisodes = includeSubresources.Contains(QueueSubresource.Episodes);
 
-            return TypedResults.Ok(pagingSpec.ApplyToPage((spec) => GetQueue(spec, seriesIds?.ToHashSet() ?? [], protocol, languages?.ToHashSet() ?? [], quality?.ToHashSet() ?? [], status?.ToHashSet() ?? [], includeUnknownSeriesItems), (q) => MapToResource(q, includeSeries, includeEpisodes)));
+            return TypedResults.Ok(pagingSpec.ApplyToPage((spec) => GetQueue(spec, gameIds?.ToHashSet() ?? [], protocol, languages?.ToHashSet() ?? [], quality?.ToHashSet() ?? [], status?.ToHashSet() ?? [], includeUnknownGameItems), (q) => MapToResource(q, includeGame, includeEpisodes)));
         }
 
-        private PagingSpec<NzbDrone.Core.Queue.Queue> GetQueue(PagingSpec<NzbDrone.Core.Queue.Queue> pagingSpec, HashSet<int> seriesIds, DownloadProtocol? protocol, HashSet<int> languages, HashSet<int> quality, HashSet<QueueStatus> status, bool includeUnknownSeriesItems)
+        private PagingSpec<NzbDrone.Core.Queue.Queue> GetQueue(PagingSpec<NzbDrone.Core.Queue.Queue> pagingSpec, HashSet<int> gameIds, DownloadProtocol? protocol, HashSet<int> languages, HashSet<int> quality, HashSet<QueueStatus> status, bool includeUnknownGameItems)
         {
             var ascending = pagingSpec.SortDirection == SortDirection.Ascending;
             var orderByFunc = GetOrderByFunc(pagingSpec);
             var queue = _queueService.GetQueue();
-            var filteredQueue = includeUnknownSeriesItems ? queue : queue.Where(q => q.Series != null);
+            var filteredQueue = includeUnknownGameItems ? queue : queue.Where(q => q.Series != null);
             var pending = _pendingReleaseService.GetPendingQueue();
-            var hasSeriesIdFilter = seriesIds is { Count: > 0 };
+            var hasGameIdFilter = gameIds is { Count: > 0 };
             var hasLanguageFilter = languages is { Count: > 0 };
             var hasQualityFilter = quality is { Count: > 0 };
             var hasStatusFilter = status is { Count: > 0 };
@@ -191,9 +191,9 @@ namespace Sonarr.Api.V5.Queue
             {
                 var include = true;
 
-                if (hasSeriesIdFilter)
+                if (hasGameIdFilter)
                 {
-                    include &= q.Series != null && seriesIds.Contains(q.Series.Id);
+                    include &= q.Series != null && gameIds.Contains(q.Series.Id);
                 }
 
                 if (include && protocol.HasValue)
@@ -298,7 +298,7 @@ namespace Sonarr.Api.V5.Queue
             {
                 case "status":
                     return q => q.Status.ToString();
-                case "series.sortTitle":
+                case "games.sortTitle":
                     return q => q.Series?.SortTitle ?? q.Title;
                 case "title":
                     return q => q.Title;
@@ -415,9 +415,9 @@ namespace Sonarr.Api.V5.Queue
             return trackedDownload;
         }
 
-        private QueueResource MapToResource(NzbDrone.Core.Queue.Queue queueItem, bool includeSeries, bool includeEpisodes)
+        private QueueResource MapToResource(NzbDrone.Core.Queue.Queue queueItem, bool includeGame, bool includeEpisodes)
         {
-            return queueItem.ToResource(includeSeries, includeEpisodes);
+            return queueItem.ToResource(includeGame, includeEpisodes);
         }
 
         [NonAction]

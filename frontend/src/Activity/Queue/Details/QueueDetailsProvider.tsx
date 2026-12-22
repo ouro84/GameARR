@@ -12,7 +12,7 @@ interface EpisodeDetails {
 }
 
 interface SeriesDetails {
-  seriesId: number;
+  gameId: number;
 }
 
 interface AllDetails {
@@ -111,7 +111,7 @@ export function useQueueDetailsForSeries(
       (acc: SeriesQueueDetails, item) => {
         if (
           item.trackedDownloadState === 'imported' ||
-          item.seriesId !== seriesId
+          item.gameId !== seriesId
         ) {
           return acc;
         }

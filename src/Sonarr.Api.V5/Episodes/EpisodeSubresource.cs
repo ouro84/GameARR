@@ -2,7 +2,7 @@ namespace Sonarr.Api.V5.Episodes;
 
 public enum EpisodeSubresource
 {
-    Series,
+    Game,
     EpisodeFile,
     Images
 }

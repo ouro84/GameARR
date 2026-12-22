@@ -28,7 +28,7 @@ import styles from './HistoryRow.module.css';
 interface HistoryRowProps {
   id: number;
   episodeId: number;
-  seriesId: number;
+  gameId: number;
   languages: Language[];
   quality: QualityModel;
   customFormats?: CustomFormat[];
@@ -48,7 +48,7 @@ function HistoryRow(props: HistoryRowProps) {
   const {
     id,
     episodeId,
-    seriesId,
+    gameId,
     languages,
     quality,
     customFormats = [],
@@ -62,7 +62,7 @@ function HistoryRow(props: HistoryRowProps) {
     columns,
   } = props;
 
-  const series = useSingleSeries(seriesId);
+  const series = useSingleSeries(gameId);
   const episode = useEpisode(episodeId, 'episodes');
 
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);

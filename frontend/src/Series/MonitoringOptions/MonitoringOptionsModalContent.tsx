@@ -50,7 +50,7 @@ function MonitoringOptionsModalContent({
     }
 
     updateSeriesMonitor({
-      series: [
+      games: [
         {
           id: seriesId,
         },

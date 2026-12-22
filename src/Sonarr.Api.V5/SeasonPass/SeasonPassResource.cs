@@ -4,7 +4,7 @@ namespace Sonarr.Api.V5.SeasonPass;
 
 public class SeasonPassResource
 {
-    public List<SeasonPassSeriesResource> Series { get; set; } = [];
+    public List<SeasonPassGameResource> Games { get; set; } = [];
     public MonitoringOptionsResource? MonitoringOptions { get; set; }
 }
 

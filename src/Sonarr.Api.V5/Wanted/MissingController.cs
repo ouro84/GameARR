@@ -16,11 +16,11 @@ namespace Sonarr.Api.V5.Wanted;
 public class MissingController : EpisodeControllerWithSignalR
 {
     public MissingController(IContentService episodeService,
-                         IGameService seriesService,
+                         IGameService gameService,
                          IUpgradableSpecification upgradableSpecification,
                          ICustomFormatCalculationService formatCalculator,
                          IBroadcastSignalRMessage signalRBroadcaster)
-        : base(episodeService, seriesService, upgradableSpecification, formatCalculator, signalRBroadcaster)
+        : base(episodeService, gameService, upgradableSpecification, formatCalculator, signalRBroadcaster)
     {
     }
 
@@ -29,9 +29,9 @@ public class MissingController : EpisodeControllerWithSignalR
     public Ok<PagingResource<EpisodeResource>> GetMissingEpisodes(
         [FromQuery] PagingRequestResource paging,
         [FromQuery] bool monitored = true,
-        [FromQuery] List<int>? seriesIds = null,
+        [FromQuery] List<int>? gameIds = null,
         [FromQuery] List<int>? qualityProfileIds = null,
-        [FromQuery] HashSet<int>? seriesTags = null,
+        [FromQuery] HashSet<int>? gameTags = null,
         [FromQuery] MissingSubresource[]? includeSubresources = null)
     {
         var pagingResource = new PagingResource<EpisodeResource>(paging);
@@ -54,9 +54,9 @@ public class MissingController : EpisodeControllerWithSignalR
             pagingSpec.FilterExpressions.Add(v => v.Monitored == false || v.Game.Monitored == false);
         }
 
-        if (seriesIds?.Any() == true)
+        if (gameIds?.Any() == true)
         {
-            pagingSpec.FilterExpressions.Add(e => seriesIds.Contains(e.GameId));
+            pagingSpec.FilterExpressions.Add(e => gameIds.Contains(e.GameId));
         }
 
         if (qualityProfileIds?.Any() == true)
@@ -64,10 +64,10 @@ public class MissingController : EpisodeControllerWithSignalR
             pagingSpec.FilterExpressions.Add(e => qualityProfileIds.Contains(e.Game.QualityProfileId));
         }
 
-        var includeSeries = includeSubresources.Contains(MissingSubresource.Series);
+        var includeGame = includeSubresources.Contains(MissingSubresource.Game);
         var includeImages = includeSubresources.Contains(MissingSubresource.Images);
 
-        var resource = pagingSpec.ApplyToPage(spec => _episodeService.ContentsWithoutFiles(spec, seriesTags), v => MapToResource(v, includeSeries, false, includeImages));
+        var resource = pagingSpec.ApplyToPage(spec => _episodeService.ContentsWithoutFiles(spec, gameTags), v => MapToResource(v, includeGame, false, includeImages));
 
         return TypedResults.Ok(resource);
     }

@@ -147,6 +147,19 @@ non vérifié s'écrit « À CONFIRMER ».
   l'API, même si le JSON échangé reste le même. `SeriesStatusType` et
   `AddSeriesOptions` (`Core/Tv`) sont dans ce cas (mesuré le
   2026-12-15).
+- Renommer un champ de l'API v5 casse le frontend à des endroits que
+  `yarn typecheck` laisse passer (mesuré le 2026-12-22 sur #16). À
+  chercher par `git grep` : la prop facultative d'une ligne de tableau
+  remplie par `{...item}` (`gameId?: number` dans `QueueRow`), le nom
+  d'un filtre (`name: 'gameIds'`, qui devient un paramètre d'URL et que
+  `toWantedSearchCommandBody.ts` relit), la clé de tri, la clé de
+  requête (`['/game']`), le test `'gameId' in params` et
+  `Diag/ConsoleApi.js`.
+- Le nom d'une classe `*Resource` diffusée par SignalR est un contrat :
+  `RestResource.ResourceName` en tire le nom du message, que
+  `SignalRListener.tsx` compare à une chaîne. Renommer la classe sans
+  cette chaîne coupe la mise à jour en direct sans aucune erreur
+  (mesuré le 2026-12-22 sur `GameResource`).
 - Le schéma de la base vit dans une seule migration,
   `Datastore/Migration/1000_initial_schema.cs` (ADR 0004).
   `.Unique()` sur une colonne FluentMigrator crée déjà, sous SQLite,
@@ -251,6 +264,13 @@ produisent un autre encodage.
   retombe sur `C:\ProgramData\Sonarr` ; passe un chemin de
   `cygpath -w`, car l'app refuse `C:/…` au démarrage (mesuré le
   2026-12-15).
+- `scripts/docs.sh` sans `--no-build` laisse un build Debug dans
+  `_output` et `_tests`. Le build Release de `check.sh` ne régénère
+  pas tous les `*.runtimeconfig.json` : `Sonarr.Test.Dummy.exe` échoue
+  alors sur « You must install or update .NET », et
+  `ProcessProviderFixture` affiche « Failed to start process within
+  2 sec », sans rapport avec la charge du poste. Supprime `_output` et
+  `_tests` avant `check.sh` (mesuré le 2026-12-22 sur #75).
 - `openapi.json` ne dépend pas de la configuration de build : sous
   Windows, le build Release de `check.sh` et le build Debug de
   `docs.sh` donnent le même fichier octet pour octet, comme deux

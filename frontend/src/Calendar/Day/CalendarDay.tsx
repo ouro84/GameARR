@@ -52,7 +52,7 @@ const useCalendarEvents = (date: string) => {
 
   const groupedObject = Object.groupBy(
     filtered,
-    (item: CalendarItem) => `${item.seriesId}-${item.seasonNumber}`
+    (item: CalendarItem) => `${item.gameId}-${item.seasonNumber}`
   );
 
   const grouped = Object.entries(groupedObject).reduce<
@@ -70,7 +70,7 @@ const useCalendarEvents = (date: string) => {
     } else {
       acc.push({
         isGroup: true,
-        seriesId: events[0].seriesId,
+        gameId: events[0].gameId,
         seasonNumber: events[0].seasonNumber,
         episodeIds: events.map((event) => event.id),
         events: events.sort(
@@ -147,7 +147,7 @@ function CalendarDay({
           if (event.isGroup) {
             return (
               <CalendarEventGroup
-                key={event.seriesId}
+                key={event.gameId}
                 {...event}
                 onEventModalOpenToggle={onEventModalOpenToggle}
               />
@@ -159,7 +159,7 @@ function CalendarDay({
               key={event.id}
               {...event}
               episodeId={event.id}
-              seriesId={event.seriesId}
+              gameId={event.gameId}
               airDateUtc={event.airDateUtc as string}
               onEventModalOpenToggle={onEventModalOpenToggle}
             />

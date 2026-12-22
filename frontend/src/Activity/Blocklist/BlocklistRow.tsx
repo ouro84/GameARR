@@ -25,7 +25,7 @@ interface BlocklistRowProps extends Blocklist {
 
 function BlocklistRow({
   id,
-  seriesId,
+  gameId,
   sourceTitle,
   languages,
   quality,
@@ -37,7 +37,7 @@ function BlocklistRow({
   source,
   columns,
 }: BlocklistRowProps) {
-  const series = useSingleSeries(seriesId);
+  const series = useSingleSeries(gameId);
   const { isRemoving, removeBlocklistItem } = useRemoveBlocklistItem(id);
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
   const { toggleSelected, useIsSelected } = useSelect<Blocklist>();

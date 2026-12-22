@@ -39,27 +39,27 @@ namespace Sonarr.Api.V5.Queue
 
         [HttpGet]
         [Produces("application/json")]
-        public Ok<List<QueueResource>> GetQueue(int? seriesId, [FromQuery]List<int> episodeIds, [FromQuery] QueueSubresource[]? includeSubresources = null)
+        public Ok<List<QueueResource>> GetQueue(int? gameId, [FromQuery]List<int> episodeIds, [FromQuery] QueueSubresource[]? includeSubresources = null)
         {
             var queue = _queueService.GetQueue();
             var pending = _pendingReleaseService.GetPendingQueue();
             var fullQueue = queue.Concat(pending);
-            var includeSeries = includeSubresources.Contains(QueueSubresource.Series);
+            var includeGame = includeSubresources.Contains(QueueSubresource.Game);
             var includeEpisodes = includeSubresources.Contains(QueueSubresource.Episodes);
 
-            if (seriesId.HasValue)
+            if (gameId.HasValue)
             {
-                return TypedResults.Ok(fullQueue.Where(q => q.Series?.Id == seriesId).ToResource(includeSeries, includeEpisodes));
+                return TypedResults.Ok(fullQueue.Where(q => q.Series?.Id == gameId).ToResource(includeGame, includeEpisodes));
             }
 
             if (episodeIds.Any())
             {
                 return TypedResults.Ok(fullQueue.Where(q => q.Episodes.Any() &&
                                             episodeIds.IntersectBy(e => e, q.Episodes, e => e.Id, null).Any())
-                    .ToResource(includeSeries, includeEpisodes));
+                    .ToResource(includeGame, includeEpisodes));
             }
 
-            return TypedResults.Ok(fullQueue.ToResource(includeSeries, includeEpisodes));
+            return TypedResults.Ok(fullQueue.ToResource(includeGame, includeEpisodes));
         }
 
         [NonAction]

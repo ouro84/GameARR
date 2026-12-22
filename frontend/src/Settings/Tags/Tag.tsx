@@ -25,7 +25,7 @@ function Tag({ id, label }: TagProps) {
     indexerIds,
     downloadClientIds,
     autoTagIds,
-    seriesIds,
+    gameIds,
   } = useTagDetail(id);
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
   const [isDeleteTagModalOpen, setIsDeleteTagModalOpen] = useState(false);
@@ -39,7 +39,7 @@ function Tag({ id, label }: TagProps) {
     indexerIds.length ||
     downloadClientIds.length ||
     autoTagIds.length ||
-    seriesIds.length
+    gameIds.length
   );
 
   const mergedReleaseProfileIds = Array.from(
@@ -75,7 +75,7 @@ function Tag({ id, label }: TagProps) {
     >
       {isTagUsed ? (
         <div className={settingsCardStyles.labels}>
-          <TagInUse label={translate('Series')} count={seriesIds.length} />
+          <TagInUse label={translate('Series')} count={gameIds.length} />
 
           <TagInUse
             label={translate('DelayProfile')}
@@ -125,7 +125,7 @@ function Tag({ id, label }: TagProps) {
       <TagDetailsModal
         label={label}
         isTagUsed={isTagUsed}
-        seriesIds={seriesIds}
+        seriesIds={gameIds}
         delayProfileIds={delayProfileIds}
         importListIds={importListIds}
         notificationIds={notificationIds}

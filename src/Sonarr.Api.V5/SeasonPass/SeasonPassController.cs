@@ -9,12 +9,12 @@ namespace Sonarr.Api.V5.SeasonPass;
 [V5ApiController]
 public class SeasonPassController : Controller
 {
-    private readonly IGameService _seriesService;
+    private readonly IGameService _gameService;
     private readonly IContentMonitoredService _episodeMonitoredService;
 
-    public SeasonPassController(IGameService seriesService, IContentMonitoredService episodeMonitoredService)
+    public SeasonPassController(IGameService gameService, IContentMonitoredService episodeMonitoredService)
     {
-        _seriesService = seriesService;
+        _gameService = gameService;
         _episodeMonitoredService = episodeMonitoredService;
     }
 
@@ -22,36 +22,36 @@ public class SeasonPassController : Controller
     [Consumes("application/json")]
     public NoContent UpdateAll([FromBody] SeasonPassResource resource)
     {
-        var seriesToUpdate = _seriesService.GetGames(resource.Series.Select(s => s.Id));
+        var gamesToUpdate = _gameService.GetGames(resource.Games.Select(s => s.Id));
 
-        foreach (var s in resource.Series)
+        foreach (var s in resource.Games)
         {
-            var series = seriesToUpdate.Single(c => c.Id == s.Id);
+            var game = gamesToUpdate.Single(c => c.Id == s.Id);
 
             if (s.Monitored.HasValue)
             {
-                series.Monitored = s.Monitored.Value;
+                game.Monitored = s.Monitored.Value;
             }
 
             if (s.Seasons.Any())
             {
-                foreach (var seriesSeason in series.Ports)
+                foreach (var gamePort in game.Ports)
                 {
-                    var season = s.Seasons.FirstOrDefault(c => c.SeasonNumber == seriesSeason.PlatformId);
+                    var season = s.Seasons.FirstOrDefault(c => c.SeasonNumber == gamePort.PlatformId);
 
                     if (season != null)
                     {
-                        seriesSeason.Monitored = season.Monitored;
+                        gamePort.Monitored = season.Monitored;
                     }
                 }
             }
 
             if (resource.MonitoringOptions != null && resource.MonitoringOptions.Monitor == MonitorTypes.None)
             {
-                series.Monitored = false;
+                game.Monitored = false;
             }
 
-            _episodeMonitoredService.SetContentMonitoredStatus(series, resource.MonitoringOptions.ToModel());
+            _episodeMonitoredService.SetContentMonitoredStatus(game, resource.MonitoringOptions.ToModel());
         }
 
         return TypedResults.NoContent();

@@ -2,18 +2,18 @@ using FluentValidation.Validators;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Organizer;
 
-namespace Sonarr.Api.V5.Series;
+namespace Sonarr.Api.V5.Games;
 
-public class SeriesFolderAsRootFolderValidator : PropertyValidator
+public class GameFolderAsRootFolderValidator : PropertyValidator
 {
     private readonly IBuildFileNames _fileNameBuilder;
 
-    public SeriesFolderAsRootFolderValidator(IBuildFileNames fileNameBuilder)
+    public GameFolderAsRootFolderValidator(IBuildFileNames fileNameBuilder)
     {
         _fileNameBuilder = fileNameBuilder;
     }
 
-    protected override string GetDefaultMessageTemplate() => "Root folder path '{rootFolderPath}' contains series folder '{seriesFolder}'";
+    protected override string GetDefaultMessageTemplate() => "Root folder path '{rootFolderPath}' contains game folder '{gameFolder}'";
 
     protected override bool IsValid(PropertyValidatorContext context)
     {
@@ -22,7 +22,7 @@ public class SeriesFolderAsRootFolderValidator : PropertyValidator
             return true;
         }
 
-        if (context.InstanceToValidate is not SeriesResource seriesResource)
+        if (context.InstanceToValidate is not GameResource gameResource)
         {
             return true;
         }
@@ -35,19 +35,19 @@ public class SeriesFolderAsRootFolderValidator : PropertyValidator
         }
 
         var rootFolder = new DirectoryInfo(rootFolderPath).Name;
-        var series = seriesResource.ToModel();
-        var seriesFolder = _fileNameBuilder.GetSeriesFolder(series);
+        var game = gameResource.ToModel();
+        var gameFolder = _fileNameBuilder.GetSeriesFolder(game);
 
         context.MessageFormatter.AppendArgument("rootFolderPath", rootFolderPath);
-        context.MessageFormatter.AppendArgument("seriesFolder", seriesFolder);
+        context.MessageFormatter.AppendArgument("gameFolder", gameFolder);
 
-        if (seriesFolder == rootFolder)
+        if (gameFolder == rootFolder)
         {
             return false;
         }
 
-        var distance = seriesFolder.LevenshteinDistance(rootFolder);
+        var distance = gameFolder.LevenshteinDistance(rootFolder);
 
-        return distance >= Math.Max(1, seriesFolder.Length * 0.2);
+        return distance >= Math.Max(1, gameFolder.Length * 0.2);
     }
 }
