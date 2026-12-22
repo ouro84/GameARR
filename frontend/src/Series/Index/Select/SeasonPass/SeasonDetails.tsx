@@ -1,6 +1,5 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import { Season } from 'Series/Series';
-import translate from 'Utilities/String/translate';
 import SeasonPassSeason from './SeasonPassSeason';
 import styles from './SeasonDetails.module.css';
 
@@ -12,13 +11,9 @@ interface SeasonDetailsProps {
 function SeasonDetails(props: SeasonDetailsProps) {
   const { seriesId, seasons } = props;
 
-  const latestSeasons = useMemo(() => {
-    return seasons.slice(Math.max(seasons.length - 25, 0));
-  }, [seasons]);
-
   return (
     <div className={styles.seasons}>
-      {latestSeasons.map((season) => {
+      {seasons.map((season) => {
         const { seasonNumber, monitored, statistics } = season;
 
         return (
@@ -31,12 +26,6 @@ function SeasonDetails(props: SeasonDetailsProps) {
           />
         );
       })}
-
-      {latestSeasons.length < seasons.length ? (
-        <div className={styles.truncated}>
-          {translate('SeasonPassTruncated')}
-        </div>
-      ) : null}
     </div>
   );
 }

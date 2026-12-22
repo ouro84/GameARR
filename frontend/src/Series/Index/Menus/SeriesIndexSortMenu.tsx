@@ -128,15 +128,6 @@ function SeriesIndexSortMenu(props: SeriesIndexSortMenuProps) {
         </SortMenuItem>
 
         <SortMenuItem
-          name="latestSeason"
-          sortKey={sortKey}
-          sortDirection={sortDirection}
-          onPress={onSortSelect}
-        >
-          {translate('LatestSeason')}
-        </SortMenuItem>
-
-        <SortMenuItem
           name="path"
           sortKey={sortKey}
           sortDirection={sortDirection}

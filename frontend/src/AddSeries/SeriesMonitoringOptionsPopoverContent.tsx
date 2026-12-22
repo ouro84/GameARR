@@ -32,21 +32,6 @@ function SeriesMonitoringOptionsPopoverContent() {
       />
 
       <DescriptionListItem
-        title={translate('MonitorPilotEpisode')}
-        data={translate('MonitorPilotEpisodeDescription')}
-      />
-
-      <DescriptionListItem
-        title={translate('MonitorFirstSeason')}
-        data={translate('MonitorFirstSeasonDescription')}
-      />
-
-      <DescriptionListItem
-        title={translate('MonitorLastSeason')}
-        data={translate('MonitorLastSeasonDescription')}
-      />
-
-      <DescriptionListItem
         title={translate('MonitorNoEpisodes')}
         data={translate('MonitorNoEpisodesDescription')}
       />

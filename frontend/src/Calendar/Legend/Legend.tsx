@@ -8,20 +8,6 @@ import styles from './Legend.module.css';
 function Legend() {
   const { showCutoffUnmetIcon, fullColorEvents } = useCalendarOptions();
 
-  const iconsToShow = [];
-
-  if (showCutoffUnmetIcon) {
-    iconsToShow.push(
-      <LegendItem
-        name={translate('CutoffNotMet')}
-        icon={icons.CUTOFF_NOT_MET}
-        kind={kinds.WARNING}
-        fullColorEvents={fullColorEvents}
-        tooltip={translate('QualityCutoffNotMet')}
-      />
-    );
-  }
-
   return (
     <div className={styles.legend}>
       <div>
@@ -67,25 +53,17 @@ function Legend() {
         />
       </div>
 
-      <div>
-        <LegendItem
-          name={translate('Premiere')}
-          icon={icons.PREMIERE}
-          kind={kinds.INFO}
-          fullColorEvents={fullColorEvents}
-          tooltip={translate('CalendarLegendSeriesPremiereTooltip')}
-        />
-
-        {iconsToShow[0]}
-      </div>
-
-      {iconsToShow.length > 1 ? (
+      {showCutoffUnmetIcon ? (
         <div>
-          {iconsToShow[1]}
-          {iconsToShow[2]}
+          <LegendItem
+            name={translate('CutoffNotMet')}
+            icon={icons.CUTOFF_NOT_MET}
+            kind={kinds.WARNING}
+            fullColorEvents={fullColorEvents}
+            tooltip={translate('QualityCutoffNotMet')}
+          />
         </div>
       ) : null}
-      {iconsToShow.length > 3 ? <div>{iconsToShow[3]}</div> : null}
     </div>
   );
 }

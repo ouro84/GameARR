@@ -142,19 +142,6 @@ function CalendarEvent(props: CalendarEventProps) {
                 title={translate('QualityCutoffNotMet')}
               />
             ) : null}
-
-            {episodeNumber === 1 ? (
-              <Icon
-                className={styles.statusIcon}
-                name={icons.PREMIERE}
-                kind={kinds.INFO}
-                title={
-                  seasonNumber === 1
-                    ? translate('SeriesPremiere')
-                    : translate('SeasonPremiere')
-                }
-              />
-            ) : null}
           </div>
         </div>
 

@@ -9,7 +9,6 @@ import styles from './SeriesIndexProgressBar.module.css';
 
 interface SeriesIndexProgressBarProps {
   seriesId: number;
-  seasonNumber?: number;
   monitored: boolean;
   status: SeriesStatus;
   episodeCount: number;
@@ -23,7 +22,6 @@ interface SeriesIndexProgressBarProps {
 function SeriesIndexProgressBar(props: SeriesIndexProgressBarProps) {
   const {
     seriesId,
-    seasonNumber,
     monitored,
     status,
     episodeCount,
@@ -34,7 +32,7 @@ function SeriesIndexProgressBar(props: SeriesIndexProgressBarProps) {
     isStandalone,
   } = props;
 
-  const queueDetails = useQueueDetailsForSeries(seriesId, seasonNumber);
+  const queueDetails = useQueueDetailsForSeries(seriesId);
 
   const containerClassName = useMemo(() => {
     if (isStandalone) {

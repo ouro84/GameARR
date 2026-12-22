@@ -101,7 +101,7 @@ import {
   Wrench,
   X,
 } from 'lucide-react';
-import { CalendarCutoffNotMet, CalendarPremiere } from './customIcons';
+import { CalendarCutoffNotMet } from './customIcons';
 
 export const ACTIONS = EllipsisVertical;
 export const ACTIVITY = Clock;
@@ -182,7 +182,6 @@ export const PARENT = CornerLeftUp;
 export const PARSE = Calculator;
 export const PAUSED = Pause;
 export const PENDING = Clock;
-export const PREMIERE = CalendarPremiere;
 export const PROFILE = User;
 export const POSTER = LayoutGrid;
 export const QUEUED = Cloud;

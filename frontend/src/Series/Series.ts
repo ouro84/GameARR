@@ -9,9 +9,6 @@ export type SeriesMonitor =
   | 'missing'
   | 'existing'
   | 'recent'
-  | 'pilot'
-  | 'firstSeason'
-  | 'lastSeason'
   | 'none';
 
 export type SeriesStatus = 'continuing' | 'ended' | 'upcoming' | 'deleted';

@@ -166,12 +166,6 @@ const { useOptions, useOption, setOptions, setOption, setSort, getOptions } =
           isVisible: false,
         },
         {
-          name: 'latestSeason',
-          label: () => translate('LatestSeason'),
-          isSortable: true,
-          isVisible: false,
-        },
-        {
           name: 'year',
           label: () => translate('Year'),
           isSortable: true,

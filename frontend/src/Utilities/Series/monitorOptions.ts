@@ -38,24 +38,6 @@ const monitorOptions: MonitorOption[] = [
     },
   },
   {
-    key: 'pilot',
-    get value() {
-      return translate('MonitorPilotEpisode');
-    },
-  },
-  {
-    key: 'firstSeason',
-    get value() {
-      return translate('MonitorFirstSeason');
-    },
-  },
-  {
-    key: 'lastSeason',
-    get value() {
-      return translate('MonitorLastSeason');
-    },
-  },
-  {
     key: 'none',
     get value() {
       return translate('MonitorNoEpisodes');

@@ -42,13 +42,8 @@ interface SeriesIndexRowProps {
 function SeriesIndexRow(props: SeriesIndexRowProps) {
   const { seriesId, columns, isSelectMode } = props;
 
-  const {
-    series,
-    qualityProfile,
-    latestSeason,
-    isRefreshingSeries,
-    isSearchingSeries,
-  } = useSeriesIndexItem(seriesId);
+  const { series, qualityProfile, isRefreshingSeries, isSearchingSeries } =
+    useSeriesIndexItem(seriesId);
 
   const { showBanners, showSearchAction } = useSeriesTableOptions();
 
@@ -343,31 +338,6 @@ function SeriesIndexRow(props: SeriesIndexRowProps) {
                 episodeCount={episodeCount}
                 episodeFileCount={episodeFileCount}
                 totalEpisodeCount={totalEpisodeCount}
-                width={125}
-                detailedProgressBar={true}
-                isStandalone={true}
-              />
-            </VirtualTableRowCell>
-          );
-        }
-
-        if (name === 'latestSeason') {
-          if (!latestSeason) {
-            return <VirtualTableRowCell key={name} className={styles[name]} />;
-          }
-
-          const seasonStatistics = latestSeason.statistics || {};
-
-          return (
-            <VirtualTableRowCell key={name} className={styles[name]}>
-              <SeriesIndexProgressBar
-                seriesId={seriesId}
-                seasonNumber={latestSeason.seasonNumber}
-                monitored={monitored}
-                status={status}
-                episodeCount={seasonStatistics.episodeCount}
-                episodeFileCount={seasonStatistics.episodeFileCount}
-                totalEpisodeCount={seasonStatistics.totalEpisodeCount}
                 width={125}
                 detailedProgressBar={true}
                 isStandalone={true}

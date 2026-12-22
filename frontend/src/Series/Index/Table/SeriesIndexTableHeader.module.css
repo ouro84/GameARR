@@ -72,8 +72,7 @@
   flex: 0 0 150px;
 }
 
-.episodeProgress,
-.latestSeason {
+.episodeProgress {
   composes: headerCell from 'Components/Table/VirtualTableHeaderCell.module.css';
 
   flex: 0 0 150px;
