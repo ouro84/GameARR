@@ -27,7 +27,7 @@ public class CalendarFeedController : Controller
     }
 
     [HttpGet("Sonarr.ics")]
-    public Results<ContentHttpResult, NoContent> GetCalendarFeed(int pastDays = 7, int futureDays = 28, string tags = "", bool unmonitored = false, bool premieresOnly = false, bool asAllDay = false)
+    public Results<ContentHttpResult, NoContent> GetCalendarFeed(int pastDays = 7, int futureDays = 28, string tags = "", bool unmonitored = false, bool asAllDay = false)
     {
         var start = DateTime.Today.AddDays(-pastDays);
         var end = DateTime.Today.AddDays(futureDays);
@@ -52,11 +52,6 @@ public class CalendarFeedController : Controller
         foreach (var episode in episodes.OrderBy(v => v.ReleaseDate!.Value))
         {
             if (!seriesById.TryGetValue(episode.GameId, out var series))
-            {
-                continue;
-            }
-
-            if (premieresOnly && episode.ContentNumber != 1)
             {
                 continue;
             }

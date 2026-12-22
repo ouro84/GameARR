@@ -805,14 +805,6 @@
             }
           },
           {
-            "name": "premieresOnly",
-            "in": "query",
-            "schema": {
-              "type": "boolean",
-              "default": false
-            }
-          },
-          {
             "name": "asAllDay",
             "in": "query",
             "schema": {
@@ -7837,12 +7829,6 @@
       "AddGameOptions": {
         "type": "object",
         "properties": {
-          "ignoreContentsWithFiles": {
-            "type": "boolean"
-          },
-          "ignoreContentsWithoutFiles": {
-            "type": "boolean"
-          },
           "monitor": {
             "$ref": "#/components/schemas/MonitorTypes"
           },
@@ -10851,10 +10837,6 @@
           "future",
           "missing",
           "existing",
-          "firstSeason",
-          "lastSeason",
-          "latestSeason",
-          "pilot",
           "recent",
           "none",
           "skip"

@@ -85,37 +85,6 @@ namespace NzbDrone.Core.Test
         }
 
         [Test]
-        public void MaxOrDefault_should_return_zero_when_collection_is_empty()
-        {
-            var result = new List<int>().MaxOrDefault();
-
-            // Resolve
-            result.Should().Be(0);
-        }
-
-        [Test]
-        public void MaxOrDefault_should_return_max_when_collection_is_not_empty()
-        {
-            var list = new List<int> { 6, 4, 5, 3, 8, 10 };
-
-            var result = list.MaxOrDefault();
-
-            // Resolve
-            result.Should().Be(10);
-        }
-
-        [Test]
-        public void MaxOrDefault_should_return_zero_when_collection_is_null()
-        {
-            List<int> list = null;
-
-            var result = list.MaxOrDefault();
-
-            // Resolve
-            result.Should().Be(0);
-        }
-
-        [Test]
         public void Truncate_should_truncate_strings_to_max_specified_number_of_bytes()
         {
             var str = ReadAllText("Files/LongOverview.txt");

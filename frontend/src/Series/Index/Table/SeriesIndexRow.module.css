@@ -122,8 +122,7 @@
   flex: 0 0 150px;
 }
 
-.episodeProgress,
-.latestSeason {
+.episodeProgress {
   composes: cell;
 
   display: flex;

@@ -25,17 +25,15 @@ function CalendarLinkModalContent({
 }: CalendarLinkModalContentProps) {
   const [state, setState] = useState<{
     unmonitored: boolean;
-    premieresOnly: boolean;
     asAllDay: boolean;
     tags: number[];
   }>({
     unmonitored: false,
-    premieresOnly: false,
     asAllDay: false,
     tags: [],
   });
 
-  const { unmonitored, premieresOnly, asAllDay, tags } = state;
+  const { unmonitored, asAllDay, tags } = state;
 
   const handleInputChange = useCallback(({ name, value }: InputChanged) => {
     setState((prevState) => ({ ...prevState, [name]: value }));
@@ -55,10 +53,6 @@ function CalendarLinkModalContent({
       icalUrl += 'unmonitored=true&';
     }
 
-    if (premieresOnly) {
-      icalUrl += 'premieresOnly=true&';
-    }
-
     if (asAllDay) {
       icalUrl += 'asAllDay=true&';
     }
@@ -73,7 +67,7 @@ function CalendarLinkModalContent({
       iCalHttpUrl: `${window.location.protocol}//${icalUrl}`,
       iCalWebCalUrl: `webcal://${icalUrl}`,
     };
-  }, [unmonitored, premieresOnly, asAllDay, tags]);
+  }, [unmonitored, asAllDay, tags]);
 
   return (
     <ModalContent onModalClose={onModalClose}>
@@ -90,19 +84,6 @@ function CalendarLinkModalContent({
               type={inputTypes.CHECK}
               name="unmonitored"
               value={unmonitored}
-              onChange={handleInputChange}
-            />
-          </FormRow>
-
-          <FormRow>
-            <FormLabel>{translate('SeasonPremieresOnly')}</FormLabel>
-            <FormInputHelpText
-              text={translate('ICalSeasonPremieresOnlyHelpText')}
-            />
-            <FormInput
-              type={inputTypes.CHECK}
-              name="premieresOnly"
-              value={premieresOnly}
               onChange={handleInputChange}
             />
           </FormRow>

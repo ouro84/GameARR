@@ -17,6 +17,7 @@ La colonne « Nature » est une proposition. Certains modules ne se renomment pa
 | B4 Parser | `Core/Parser` | 866 + 2 300 | Réécrire : noms de releases de jeux (plateforme, région, format) |
 | B5 Scene/XEM | `Core/DataAugmentation` (Scene, Xem, DailySeries) | 170 + 165 | Supprimer : propre à la TV |
 | B5b Numérotation TV | `SeriesTypes`, numérotation absolue, date quotidienne, `SeasonType`, épisodes spéciaux (transverse) | — | Supprimer (#55), après B1 et avant B4, B6, B7, B10 |
+| B5c Rang de saison | Pilote, première et dernière saisons, premières du calendrier, repli « pilote » du contrôle de taille (transverse) | — | Supprimer (#71), après B5b et avant B16, F1, F4 |
 | B6 Fichiers | `Core/MediaFiles` | 1 441 + 1 915 | Renommer et adapter (fichiers multiples PC) |
 | B7 Nommage | `Core/Organizer` | 434 + 1 161 | Réécrire les tokens : convention ES-DE (ADR 0002) ; dossier racine porté par la Plateforme (ADR 0005) |
 | B8 Décision | `Core/DecisionEngine`, `Core/CustomFormats`, `Core/Profiles` | 525 + 1 572 | Adapter : Profil de préférences, porté par la Plateforme (ADR 0005) |

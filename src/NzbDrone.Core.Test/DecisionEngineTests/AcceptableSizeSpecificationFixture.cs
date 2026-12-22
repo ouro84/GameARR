@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using FizzWare.NBuilder;
@@ -6,6 +7,7 @@ using Moq;
 using NUnit.Framework;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Datastore;
+using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.DecisionEngine.Specifications;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Profiles.Qualities;
@@ -23,13 +25,11 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         private RemoteEpisode _parseResultMulti;
         private RemoteEpisode _parseResultSingle;
         private Game _series;
-        private List<Content> _episodes;
 
         [SetUp]
         public void Setup()
         {
             _series = Builder<Game>.CreateNew()
-                                    .With(s => s.Ports = Builder<Port>.CreateListOfSize(2).Build().ToList())
                                     .With(c => c.QualityProfile = (LazyLoaded<QualityProfile>)new QualityProfile
                                     {
                                         Cutoff = Quality.SDTV.Id, Items = new List<QualityProfileQualityItem>
@@ -68,12 +68,6 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                         }
                                     })
                                     .Build();
-
-            _episodes = Builder<Content>.CreateListOfSize(10)
-                .All()
-                .With(s => s.PlatformId = 1)
-                .With(s => s.Runtime = 30)
-                .BuildList();
 
             _parseResultMultiSet = new RemoteEpisode
                                     {
@@ -117,16 +111,24 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             Mocker.GetMock<IQualityDefinitionService>()
                 .Setup(v => v.Get(It.IsAny<Quality>()))
                 .Returns<Quality>(v => Quality.DefaultQualityDefinitions.First(c => c.Quality == v));
-
-            Mocker.GetMock<IContentService>().Setup(
-                s => s.GetContentsByPort(It.IsAny<int>(), It.IsAny<int>()))
-                .Returns(_episodes);
         }
 
         private void WithSize(int? minSize, int? maxSize)
         {
             _series.QualityProfile.Value.Items[0].MinSize = minSize;
             _series.QualityProfile.Value.Items[0].MaxSize = maxSize;
+        }
+
+        private void GivenNoRuntime(RemoteEpisode remoteEpisode, int platformId)
+        {
+            _series.Runtime = 0;
+            remoteEpisode.Release.Size = 200.Megabytes();
+            remoteEpisode.Episodes.ForEach(e =>
+            {
+                e.PlatformId = platformId;
+                e.ReleaseDate = DateTime.UtcNow;
+                e.Runtime = 0;
+            });
         }
 
         [TestCase(30, 50, false)]
@@ -146,32 +148,13 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().Be(expectedResult);
         }
 
-        [TestCase(30, 250, true)]
-        [TestCase(30, 1000, false)]
-        [TestCase(60, 250, true)]
-        [TestCase(60, 2000, false)]
-        public void should_return_expected_result_for_first_episode_of_season(int runtime, int sizeInMegaBytes, bool expectedResult)
+        [TestCase(250, true)]
+        [TestCase(500, false)]
+        public void should_use_content_runtime_over_game_runtime(int sizeInMegaBytes, bool expectedResult)
         {
-            _series.Runtime = runtime;
-            _parseResultSingle.Series = _series;
+            _series.Runtime = 60;
             _parseResultSingle.Release.Size = sizeInMegaBytes.Megabytes();
-            _parseResultSingle.Episodes.First().Id = _episodes.First().Id;
-            _parseResultSingle.Episodes.First().Runtime = _episodes.First().Runtime;
-
-            Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().Be(expectedResult);
-        }
-
-        [TestCase(30, 250, true)]
-        [TestCase(30, 1000, false)]
-        [TestCase(60, 250, true)]
-        [TestCase(60, 2000, false)]
-        public void should_return_expected_result_for_last_episode_of_season(int runtime, int sizeInMegaBytes, bool expectedResult)
-        {
-            _series.Runtime = runtime;
-            _parseResultSingle.Series = _series;
-            _parseResultSingle.Release.Size = sizeInMegaBytes.Megabytes();
-            _parseResultSingle.Episodes.First().Id = _episodes.Last().Id;
-            _parseResultSingle.Episodes.First().Runtime = _episodes.First().Runtime;
+            _parseResultSingle.Episodes.First().Runtime = 30;
 
             Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().Be(expectedResult);
         }
@@ -273,119 +256,32 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeTrue();
         }
 
-        [Test]
-        public void should_return_false_if_series_runtime_is_zero_and_single_episode_is_not_from_first_season()
+        [TestCase(1)]
+        [TestCase(2)]
+        public void should_reject_single_content_when_every_runtime_is_zero(int platformId)
         {
-            _series.Runtime = 0;
-            _parseResultSingle.Series = _series;
-            _parseResultSingle.Episodes.First().Id = 5;
-            _parseResultSingle.Release.Size = 200.Megabytes();
-            _parseResultSingle.Episodes.First().PlatformId = 2;
-            _parseResultSingle.Episodes.First().Runtime = 0;
+            GivenNoRuntime(_parseResultSingle, platformId);
 
-            Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().Be(false);
+            Subject.IsSatisfiedBy(_parseResultSingle, new()).Reason.Should().Be(DownloadRejectionReason.UnknownRuntime);
         }
 
-        [Test]
-        public void should_return_false_if_series_runtime_is_zero_and_single_episode_aired_more_than_24_hours_after_first_aired_episode()
+        [TestCase(1)]
+        [TestCase(2)]
+        public void should_reject_multiple_contents_when_every_runtime_is_zero(int platformId)
         {
-            _series.Runtime = 0;
+            GivenNoRuntime(_parseResultMulti, platformId);
 
-            _parseResultSingle.Series = _series;
-            _parseResultSingle.Release.Size = 200.Megabytes();
-            _parseResultSingle.Episodes.First().Id = 5;
-            _parseResultSingle.Episodes.First().PlatformId = 1;
-            _parseResultSingle.Episodes.First().ContentNumber = 2;
-            _parseResultSingle.Episodes.First().ReleaseDate = _episodes.First().ReleaseDate.Value.AddDays(7);
-            _parseResultSingle.Episodes.First().Runtime = 0;
-
-            Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().Be(false);
-        }
-
-        [Test]
-        public void should_return_true_if_series_runtime_is_zero_and_single_episode_aired_less_than_24_hours_after_first_aired_episode()
-        {
-            _series.Runtime = 0;
-
-            _parseResultSingle.Series = _series;
-            _parseResultSingle.Release.Size = 200.Megabytes();
-            _parseResultSingle.Episodes.First().Id = 5;
-            _parseResultSingle.Episodes.First().PlatformId = 1;
-            _parseResultSingle.Episodes.First().ContentNumber = 2;
-            _parseResultSingle.Episodes.First().ReleaseDate = _episodes.First().ReleaseDate.Value.AddHours(1);
-            _parseResultSingle.Episodes.First().Runtime = 0;
-
-            Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().Be(true);
-        }
-
-        [Test]
-        public void should_return_false_if_series_runtime_is_zero_and_multi_episode_is_not_from_first_season()
-        {
-            _series.Runtime = 0;
-            _parseResultMulti.Series = _series;
-            _parseResultMulti.Release.Size = 200.Megabytes();
-            _parseResultMulti.Episodes.ForEach(e =>
-            {
-                e.PlatformId = 2;
-                e.Runtime = 0;
-            });
-
-            Subject.IsSatisfiedBy(_parseResultMulti, new()).Accepted.Should().Be(false);
-        }
-
-        [Test]
-        public void should_return_false_if_series_runtime_is_zero_and_multi_episode_aired_more_than_24_hours_after_first_aired_episode()
-        {
-            var airDateUtc = _episodes.First().ReleaseDate.Value.AddDays(7);
-
-            _series.Runtime = 0;
-
-            _parseResultMulti.Series = _series;
-            _parseResultMulti.Release.Size = 200.Megabytes();
-            _parseResultMulti.Episodes.ForEach(e =>
-            {
-                e.PlatformId = 1;
-                e.ReleaseDate = airDateUtc;
-                e.Runtime = 0;
-            });
-
-            Subject.IsSatisfiedBy(_parseResultMulti, new()).Accepted.Should().Be(false);
-        }
-
-        [Test]
-        public void should_return_true_if_series_runtime_is_zero_and_multi_episode_aired_less_than_24_hours_after_first_aired_episode()
-        {
-            var airDateUtc = _episodes.First().ReleaseDate.Value.AddHours(1);
-
-            _series.Runtime = 0;
-
-            _parseResultMulti.Series = _series;
-            _parseResultMulti.Release.Size = 200.Megabytes();
-            _parseResultMulti.Episodes.ForEach(e =>
-            {
-                e.PlatformId = 1;
-                e.ReleaseDate = airDateUtc;
-                e.Runtime = 0;
-            });
-
-            Subject.IsSatisfiedBy(_parseResultMulti, new()).Accepted.Should().Be(true);
+            Subject.IsSatisfiedBy(_parseResultMulti, new()).Reason.Should().Be(DownloadRejectionReason.UnknownRuntime);
         }
 
         [Test]
         public void should_use_series_runtime_if_episode_runtime_is_not_set()
         {
-            var airDateUtc = _episodes.First().ReleaseDate.Value.AddHours(1);
-
             _series.Runtime = 30;
 
             _parseResultSingle.Series = _series;
             _parseResultSingle.Release.Size = 200.Megabytes();
-            _parseResultSingle.Episodes.ForEach(e =>
-            {
-                e.PlatformId = 1;
-                e.ReleaseDate = airDateUtc;
-                e.Runtime = 0;
-            });
+            _parseResultSingle.Episodes.First().Runtime = 0;
 
             Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().Be(true);
         }

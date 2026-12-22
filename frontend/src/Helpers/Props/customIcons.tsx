@@ -24,11 +24,6 @@ function customIcon(displayName: string, children: ReactNode): LucideIcon {
   return Component as unknown as LucideIcon;
 }
 
-export const CalendarPremiere = customIcon(
-  'CalendarPremiere',
-  <path d="M8 5.5a1 1 0 0 1 1.5-.87l9 6.5a1 1 0 0 1 0 1.74l-9 6.5A1 1 0 0 1 8 18.5z" />
-);
-
 export const CalendarCutoffNotMet = customIcon(
   'CalendarCutoffNotMet',
   <path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 4.2l4.2 5.2h-2.7v3.9h-3v-3.9H7.8z" />

@@ -53,7 +53,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
             var aired = GivenContent(1, 1, false, DateTime.UtcNow.AddDays(-1));
             var withFile = GivenContent(2, 1, true, DateTime.UtcNow.AddDays(-1));
 
-            var monitoredPorts = Subject.SetMonitored(_game.Id, MonitorTypes.All, 0, 2);
+            var monitoredPorts = Subject.SetMonitored(_game.Id, MonitorTypes.All);
 
             monitoredPorts.Should().BeEquivalentTo(new[] { 0, 1, 2 });
 
@@ -69,7 +69,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
             var platformZero = GivenContent(0, 1, false, DateTime.UtcNow.AddDays(-1), monitored: true);
             var regular = GivenContent(1, 1, true, DateTime.UtcNow.AddDays(-1), monitored: true);
 
-            Subject.SetMonitored(_game.Id, MonitorTypes.None, 0, 1);
+            Subject.SetMonitored(_game.Id, MonitorTypes.None);
 
             var monitored = MonitoredByContentId();
             monitored[platformZero.Id].Should().BeFalse();
@@ -82,7 +82,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
             var missing = GivenContent(1, 1, false, DateTime.UtcNow.AddDays(-1));
             var existing = GivenContent(1, 2, true, DateTime.UtcNow.AddDays(-1), monitored: true);
 
-            Subject.SetMonitored(_game.Id, MonitorTypes.Missing, 1, 1);
+            Subject.SetMonitored(_game.Id, MonitorTypes.Missing);
 
             var monitored = MonitoredByContentId();
             monitored[missing.Id].Should().BeTrue();
@@ -95,7 +95,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
             var missing = GivenContent(1, 1, false, DateTime.UtcNow.AddDays(-1), monitored: true);
             var existing = GivenContent(1, 2, true, DateTime.UtcNow.AddDays(-1));
 
-            Subject.SetMonitored(_game.Id, MonitorTypes.Existing, 1, 1);
+            Subject.SetMonitored(_game.Id, MonitorTypes.Existing);
 
             var monitored = MonitoredByContentId();
             monitored[missing.Id].Should().BeFalse();
@@ -109,7 +109,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
             var future = GivenContent(1, 2, false, DateTime.UtcNow.AddDays(7));
             var tba = GivenContent(1, 3, false, null);
 
-            Subject.SetMonitored(_game.Id, MonitorTypes.Future, 1, 1);
+            Subject.SetMonitored(_game.Id, MonitorTypes.Future);
 
             var monitored = MonitoredByContentId();
             monitored[aired.Id].Should().BeFalse();
@@ -125,7 +125,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
             var future = GivenContent(1, 3, false, DateTime.UtcNow.AddDays(30));
             var tba = GivenContent(1, 4, false, null);
 
-            Subject.SetMonitored(_game.Id, MonitorTypes.Recent, 1, 1);
+            Subject.SetMonitored(_game.Id, MonitorTypes.Recent);
 
             var monitored = MonitoredByContentId();
             monitored[old.Id].Should().BeFalse();
@@ -134,45 +134,20 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
             monitored[tba.Id].Should().BeTrue();
         }
 
-        [Test]
-        public void should_monitor_only_pilot_for_pilot()
+        [TestCase(MonitorTypes.Unknown)]
+        [TestCase(MonitorTypes.Skip)]
+        public void should_not_change_contents_when_there_is_nothing_to_apply(MonitorTypes monitor)
         {
-            var pilot = GivenContent(1, 1, false, DateTime.UtcNow.AddDays(-1));
-            var other = GivenContent(1, 2, false, DateTime.UtcNow.AddDays(-1), monitored: true);
-            var laterPort = GivenContent(2, 1, false, DateTime.UtcNow.AddDays(-1), monitored: true);
+            var unmonitored = GivenContent(1, 1, false, DateTime.UtcNow.AddDays(-1));
+            var monitoredContent = GivenContent(2, 1, true, DateTime.UtcNow.AddDays(-1), monitored: true);
 
-            Subject.SetMonitored(_game.Id, MonitorTypes.Pilot, 1, 2);
+            var monitoredPorts = Subject.SetMonitored(_game.Id, monitor);
+
+            monitoredPorts.Should().BeEquivalentTo(new[] { 2 });
 
             var monitored = MonitoredByContentId();
-            monitored[pilot.Id].Should().BeTrue();
-            monitored[other.Id].Should().BeFalse();
-            monitored[laterPort.Id].Should().BeFalse();
-        }
-
-        [Test]
-        public void should_monitor_only_first_season_for_first_season()
-        {
-            var firstSeason = GivenContent(1, 1, false, DateTime.UtcNow.AddDays(-1));
-            var secondPort = GivenContent(2, 1, false, DateTime.UtcNow.AddDays(-1), monitored: true);
-
-            Subject.SetMonitored(_game.Id, MonitorTypes.FirstSeason, 1, 2);
-
-            var monitored = MonitoredByContentId();
-            monitored[firstSeason.Id].Should().BeTrue();
-            monitored[secondPort.Id].Should().BeFalse();
-        }
-
-        [Test]
-        public void should_monitor_only_last_season_for_last_season()
-        {
-            var firstSeason = GivenContent(1, 1, false, DateTime.UtcNow.AddDays(-1), monitored: true);
-            var lastSeason = GivenContent(2, 1, false, DateTime.UtcNow.AddDays(-1));
-
-            Subject.SetMonitored(_game.Id, MonitorTypes.LastSeason, 1, 2);
-
-            var monitored = MonitoredByContentId();
-            monitored[firstSeason.Id].Should().BeFalse();
-            monitored[lastSeason.Id].Should().BeTrue();
+            monitored[unmonitored.Id].Should().BeFalse();
+            monitored[monitoredContent.Id].Should().BeTrue();
         }
 
         [Test]
@@ -183,7 +158,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
             GivenContent(2, 1, false, DateTime.UtcNow.AddDays(-1));
             GivenContent(3, 1, true, DateTime.UtcNow.AddDays(-1));
 
-            var monitoredPorts = Subject.SetMonitored(_game.Id, MonitorTypes.Missing, 1, 3);
+            var monitoredPorts = Subject.SetMonitored(_game.Id, MonitorTypes.Missing);
 
             monitoredPorts.Should().BeEquivalentTo(new[] { 1, 2 });
         }

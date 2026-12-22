@@ -34,20 +34,34 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
         private void GivenMonitoredPorts(params int[] platformIds)
         {
             Mocker.GetMock<IContentService>()
-                  .Setup(s => s.SetContentMonitoredByGame(It.IsAny<int>(), It.IsAny<MonitorTypes>(), It.IsAny<int>(), It.IsAny<int>()))
+                  .Setup(s => s.SetContentMonitoredByGame(It.IsAny<int>(), It.IsAny<MonitorTypes>()))
                   .Returns(platformIds.ToList());
         }
 
+        private void GivenUnmonitoredGamePorts()
+        {
+            _game.Ports.ForEach(p => p.Monitored = false);
+        }
+
         [Test]
-        public void should_update_game_without_changing_contents_when_options_are_null()
+        public void should_update_game_without_applying_an_option_when_options_are_null()
         {
             Subject.SetContentMonitoredStatus(_game, null);
 
-            Mocker.GetMock<IGameService>()
-                  .Verify(v => v.UpdateGame(It.IsAny<Game>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Once());
+            VerifyNoOptionApplied();
+        }
 
-            Mocker.GetMock<IContentService>()
-                  .Verify(v => v.SetContentMonitoredByGame(It.IsAny<int>(), It.IsAny<MonitorTypes>(), It.IsAny<int>(), It.IsAny<int>()), Times.Never());
+        [Test]
+        public void should_update_game_without_applying_an_option_when_monitor_is_not_provided()
+        {
+            _game.Ports[1].Monitored = false;
+
+            Subject.SetContentMonitoredStatus(_game, new MonitoringOptions());
+
+            VerifyNoOptionApplied();
+            VerifyPortMonitored(0);
+            VerifyPortNotMonitored(1);
+            VerifyPortMonitored(2);
         }
 
         [Test]
@@ -56,69 +70,68 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
             Subject.SetContentMonitoredStatus(_game, new MonitoringOptions { Monitor = MonitorTypes.Skip });
 
             Mocker.GetMock<IContentService>()
-                  .Verify(v => v.SetContentMonitoredByGame(It.IsAny<int>(), It.IsAny<MonitorTypes>(), It.IsAny<int>(), It.IsAny<int>()), Times.Never());
+                  .Verify(v => v.SetContentMonitoredByGame(It.IsAny<int>(), It.IsAny<MonitorTypes>()), Times.Never());
 
             Mocker.GetMock<IGameService>()
                   .Verify(v => v.UpdateGame(It.IsAny<Game>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Never());
         }
 
         [Test]
-        public void should_apply_monitored_status_with_first_and_last_season()
+        public void should_apply_the_option_to_the_contents_of_the_game()
         {
             Subject.SetContentMonitoredStatus(_game, new MonitoringOptions { Monitor = MonitorTypes.Missing });
 
             Mocker.GetMock<IContentService>()
-                  .Verify(v => v.SetContentMonitoredByGame(_game.Id, MonitorTypes.Missing, 0, 2), Times.Once());
+                  .Verify(v => v.SetContentMonitoredByGame(_game.Id, MonitorTypes.Missing), Times.Once());
         }
 
-        [Test]
-        public void should_monitor_last_season_when_monitoring_all()
+        [TestCase(GameStatusType.Continuing)]
+        [TestCase(GameStatusType.Upcoming)]
+        [TestCase(GameStatusType.Ended)]
+        [TestCase(GameStatusType.Deleted)]
+        public void should_monitor_every_port_when_monitoring_all(GameStatusType status)
         {
+            _game.Status = status;
+
+            GivenUnmonitoredGamePorts();
+            GivenMonitoredPorts(1);
+
             Subject.SetContentMonitoredStatus(_game, new MonitoringOptions { Monitor = MonitorTypes.All });
 
+            VerifyPortMonitored(0);
+            VerifyPortMonitored(1);
             VerifyPortMonitored(2);
         }
 
-        [Test]
-        public void should_monitor_last_season_when_monitoring_future_and_series_continuing()
+        [TestCase(GameStatusType.Continuing)]
+        [TestCase(GameStatusType.Upcoming)]
+        public void should_monitor_every_port_when_monitoring_future_and_game_can_get_new_contents(GameStatusType status)
         {
-            _game.Status = GameStatusType.Continuing;
+            _game.Status = status;
+
+            GivenUnmonitoredGamePorts();
+            GivenMonitoredPorts(1);
 
             Subject.SetContentMonitoredStatus(_game, new MonitoringOptions { Monitor = MonitorTypes.Future });
 
+            VerifyPortMonitored(0);
+            VerifyPortMonitored(1);
             VerifyPortMonitored(2);
         }
 
-        [Test]
-        public void should_monitor_last_season_when_monitoring_future_and_series_upcoming()
+        [TestCase(GameStatusType.Ended)]
+        [TestCase(GameStatusType.Deleted)]
+        public void should_only_monitor_ports_with_monitored_contents_when_monitoring_future_and_game_is_over(GameStatusType status)
         {
-            _game.Status = GameStatusType.Upcoming;
+            _game.Status = status;
+
+            GivenMonitoredPorts(1);
 
             Subject.SetContentMonitoredStatus(_game, new MonitoringOptions { Monitor = MonitorTypes.Future });
-
-            VerifyPortMonitored(2);
-        }
-
-        [Test]
-        public void should_not_monitor_last_season_when_monitoring_future_and_series_ended()
-        {
-            _game.Status = GameStatusType.Ended;
-
-            GivenMonitoredPorts();
-
-            Subject.SetContentMonitoredStatus(_game, new MonitoringOptions { Monitor = MonitorTypes.Future });
-
-            VerifyPortNotMonitored(2);
-        }
-
-        [Test]
-        public void should_not_monitor_first_season_when_monitoring_pilot()
-        {
-            GivenMonitoredPorts(0);
-
-            Subject.SetContentMonitoredStatus(_game, new MonitoringOptions { Monitor = MonitorTypes.Pilot });
 
             VerifyPortNotMonitored(0);
+            VerifyPortMonitored(1);
+            VerifyPortNotMonitored(2);
         }
 
         [Test]
@@ -128,6 +141,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
 
             Subject.SetContentMonitoredStatus(_game, new MonitoringOptions { Monitor = MonitorTypes.Missing });
 
+            VerifyPortNotMonitored(0);
             VerifyPortMonitored(1);
             VerifyPortNotMonitored(2);
         }
@@ -142,6 +156,16 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
             VerifyPortNotMonitored(0);
             VerifyPortNotMonitored(1);
             VerifyPortNotMonitored(2);
+        }
+
+        private void VerifyNoOptionApplied()
+        {
+            // The contents follow the ports toggled by the caller
+            Mocker.GetMock<IGameService>()
+                  .Verify(v => v.UpdateGame(_game, true, true), Times.Once());
+
+            Mocker.GetMock<IContentService>()
+                  .Verify(v => v.SetContentMonitoredByGame(It.IsAny<int>(), It.IsAny<MonitorTypes>()), Times.Never());
         }
 
         private void VerifyPortMonitored(int platformId)

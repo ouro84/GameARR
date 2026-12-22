@@ -13,7 +13,7 @@ import { useCalendarOptions } from 'Calendar/calendarOptionsStore';
 import getStatusStyle from 'Calendar/getStatusStyle';
 import Icon from 'Components/Icon';
 import Link from 'Components/Link/Link';
-import { icons, kinds } from 'Helpers/Props';
+import { icons } from 'Helpers/Props';
 import { useSingleSeries } from 'Series/useSeries';
 import { useUiSettingsValues } from 'Settings/UI/useUiSettings';
 import { CalendarItem } from 'typings/Calendar';
@@ -171,19 +171,6 @@ function CalendarEventGroup({
               titleWrapperClassName={styles.statusIcon}
               name={icons.DOWNLOADING}
               title={translate('AnEpisodeIsDownloading')}
-            />
-          ) : null}
-
-          {firstEpisode.episodeNumber === 1 ? (
-            <Icon
-              titleWrapperClassName={styles.statusIcon}
-              name={icons.PREMIERE}
-              kind={kinds.INFO}
-              title={
-                seasonNumber === 1
-                  ? translate('SeriesPremiere')
-                  : translate('SeasonPremiere')
-              }
             />
           ) : null}
         </div>

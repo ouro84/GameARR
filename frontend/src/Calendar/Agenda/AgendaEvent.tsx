@@ -149,19 +149,6 @@ function AgendaEvent(props: AgendaEventProps) {
               title={translate('QualityCutoffNotMet')}
             />
           ) : null}
-
-          {episodeNumber === 1 && (
-            <Icon
-              className={styles.statusIcon}
-              name={icons.PREMIERE}
-              kind={kinds.INFO}
-              title={
-                seasonNumber === 1
-                  ? translate('SeriesPremiere')
-                  : translate('SeasonPremiere')
-              }
-            />
-          )}
         </div>
       </div>
 
