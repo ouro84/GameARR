@@ -66,11 +66,11 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
                     OutputPath = new OsPath(_root),
                     DownloadClientInfo = new DownloadClientItemClientInfo()
                 },
-                RemoteContent = new RemoteEpisode
+                RemoteContent = new RemoteContent
                 {
-                    Series = _series,
-                    Episodes = _episodes,
-                    ParsedEpisodeInfo = Parser.Parser.ParseTitle(Title)
+                    Game = _series,
+                    Contents = _episodes,
+                    ParsedContentInfo = Parser.Parser.ParseTitle(Title)
                 }
             };
 
@@ -107,7 +107,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
                   .Returns<EpisodeFile>(f => f);
 
             Mocker.GetMock<IUpgradeMediaFiles>()
-                  .Setup(s => s.UpgradeEpisodeFile(It.IsAny<EpisodeFile>(), It.IsAny<LocalEpisode>(), It.IsAny<bool>()))
+                  .Setup(s => s.UpgradeEpisodeFile(It.IsAny<EpisodeFile>(), It.IsAny<LocalContent>(), It.IsAny<bool>()))
                   .Returns(new EpisodeFileMoveResult());
 
             Mocker.GetMock<IDetectSample>()
@@ -166,7 +166,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
             Subject.Import(_trackedDownload);
 
             Mocker.GetMock<IUpgradeMediaFiles>()
-                  .Verify(s => s.UpgradeEpisodeFile(It.IsAny<EpisodeFile>(), It.IsAny<LocalEpisode>(), It.IsAny<bool>()), Times.Exactly(6));
+                  .Verify(s => s.UpgradeEpisodeFile(It.IsAny<EpisodeFile>(), It.IsAny<LocalContent>(), It.IsAny<bool>()), Times.Exactly(6));
 
             _trackedDownload.State.Should().Be(TrackedDownloadState.Imported);
         }
@@ -180,10 +180,10 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
             Subject.Import(_trackedDownload);
 
             Mocker.GetMock<IUpgradeMediaFiles>()
-                  .Verify(s => s.UpgradeEpisodeFile(It.IsAny<EpisodeFile>(), It.Is<LocalEpisode>(l => l.Path == badFile), It.IsAny<bool>()), Times.Never());
+                  .Verify(s => s.UpgradeEpisodeFile(It.IsAny<EpisodeFile>(), It.Is<LocalContent>(l => l.Path == badFile), It.IsAny<bool>()), Times.Never());
 
             Mocker.GetMock<IUpgradeMediaFiles>()
-                  .Verify(s => s.UpgradeEpisodeFile(It.IsAny<EpisodeFile>(), It.IsAny<LocalEpisode>(), It.IsAny<bool>()), Times.Exactly(6));
+                  .Verify(s => s.UpgradeEpisodeFile(It.IsAny<EpisodeFile>(), It.IsAny<LocalContent>(), It.IsAny<bool>()), Times.Exactly(6));
         }
 
         [Test]
@@ -206,12 +206,12 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
         public void should_import_available_seasons_when_download_lists_more_seasons_than_series_has()
         {
             _trackedDownload.DownloadItem.Title = "Friends.S01-S05.1080p.BluRay.x264-GRP";
-            _trackedDownload.RemoteContent.ParsedEpisodeInfo = Parser.Parser.ParseTitle(_trackedDownload.DownloadItem.Title);
+            _trackedDownload.RemoteContent.ParsedContentInfo = Parser.Parser.ParseTitle(_trackedDownload.DownloadItem.Title);
 
             Subject.Import(_trackedDownload);
 
             Mocker.GetMock<IUpgradeMediaFiles>()
-                  .Verify(s => s.UpgradeEpisodeFile(It.IsAny<EpisodeFile>(), It.IsAny<LocalEpisode>(), It.IsAny<bool>()), Times.Exactly(6));
+                  .Verify(s => s.UpgradeEpisodeFile(It.IsAny<EpisodeFile>(), It.IsAny<LocalContent>(), It.IsAny<bool>()), Times.Exactly(6));
 
             _trackedDownload.State.Should().Be(TrackedDownloadState.Imported);
         }
@@ -228,10 +228,10 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
             Subject.Import(_trackedDownload);
 
             Mocker.GetMock<IUpgradeMediaFiles>()
-                  .Verify(s => s.UpgradeEpisodeFile(It.IsAny<EpisodeFile>(), It.Is<LocalEpisode>(l => l.Episodes.Any(e => e.PlatformId == 1)), It.IsAny<bool>()), Times.Never());
+                  .Verify(s => s.UpgradeEpisodeFile(It.IsAny<EpisodeFile>(), It.Is<LocalContent>(l => l.Contents.Any(e => e.PlatformId == 1)), It.IsAny<bool>()), Times.Never());
 
             Mocker.GetMock<IUpgradeMediaFiles>()
-                  .Verify(s => s.UpgradeEpisodeFile(It.IsAny<EpisodeFile>(), It.IsAny<LocalEpisode>(), It.IsAny<bool>()), Times.Exactly(4));
+                  .Verify(s => s.UpgradeEpisodeFile(It.IsAny<EpisodeFile>(), It.IsAny<LocalContent>(), It.IsAny<bool>()), Times.Exactly(4));
 
             _trackedDownload.State.Should().Be(TrackedDownloadState.ImportBlocked);
 

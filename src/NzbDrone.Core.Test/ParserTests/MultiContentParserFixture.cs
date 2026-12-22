@@ -5,7 +5,7 @@ using NzbDrone.Core.Test.Framework;
 namespace NzbDrone.Core.Test.ParserTests
 {
     [TestFixture]
-    public class MultiEpisodeParserFixture : CoreTest
+    public class MultiContentParserFixture : CoreTest
     {
         [TestCase("Series.S03E01-06.DUAL.BDRip.XviD.AC3.-HELLYWOOD", "Series", 3, new[] { 1, 2, 3, 4, 5, 6 })]
         [TestCase("Series.Title.103.104.720p.HDTV.X264-DIMENSION", "Series Title", 1, new[] { 3, 4 })]
@@ -92,13 +92,13 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series Title (2010) - S01E01-02 (001-002) - Episode Title (1) HDTV-720p v2 [RlsGrp]", "Series Title (2010)", 1, new[] { 1, 2 })]
 
         // [TestCase("", "", , new [] {  })]
-        public void should_parse_multiple_episodes(string postTitle, string title, int season, int[] episodes)
+        public void should_parse_multiple_contents(string postTitle, string title, int platformId, int[] contentNumbers)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
-            result.SeasonNumbers.Should().Equal(season);
-            result.EpisodeNumbers.Should().BeEquivalentTo(episodes);
-            result.SeriesTitle.Should().Be(title);
-            result.FullSeason.Should().BeFalse();
+            result.PlatformIds.Should().Equal(platformId);
+            result.ContentNumbers.Should().BeEquivalentTo(contentNumbers);
+            result.GameTitle.Should().Be(title);
+            result.FullPort.Should().BeFalse();
         }
     }
 }

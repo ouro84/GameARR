@@ -6,7 +6,7 @@ namespace NzbDrone.Core.Indexers
 {
     public interface ISeedConfigProvider
     {
-        TorrentSeedConfiguration GetSeedConfiguration(RemoteEpisode release);
+        TorrentSeedConfiguration GetSeedConfiguration(RemoteContent release);
         TorrentSeedConfiguration GetSeedConfiguration(int indexerId, bool fullSeason);
     }
 
@@ -19,19 +19,19 @@ namespace NzbDrone.Core.Indexers
             _cachedIndexerSettingsProvider = cachedIndexerSettingsProvider;
         }
 
-        public TorrentSeedConfiguration GetSeedConfiguration(RemoteEpisode remoteEpisode)
+        public TorrentSeedConfiguration GetSeedConfiguration(RemoteContent remoteContent)
         {
-            if (remoteEpisode.Release.DownloadProtocol != DownloadProtocol.Torrent)
+            if (remoteContent.Release.DownloadProtocol != DownloadProtocol.Torrent)
             {
                 return null;
             }
 
-            if (remoteEpisode.Release.IndexerId == 0)
+            if (remoteContent.Release.IndexerId == 0)
             {
                 return null;
             }
 
-            return GetSeedConfiguration(remoteEpisode.Release.IndexerId, remoteEpisode.ParsedEpisodeInfo.FullSeason);
+            return GetSeedConfiguration(remoteContent.Release.IndexerId, remoteContent.ParsedContentInfo.FullPort);
         }
 
         public TorrentSeedConfiguration GetSeedConfiguration(int indexerId, bool fullSeason)

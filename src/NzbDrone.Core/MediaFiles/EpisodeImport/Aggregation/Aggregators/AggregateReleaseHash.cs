@@ -8,34 +8,34 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Aggregation.Aggregators
     {
         public int Order => 1;
 
-        public LocalEpisode Aggregate(LocalEpisode localEpisode, DownloadClientItem downloadClientItem)
+        public LocalContent Aggregate(LocalContent localContent, DownloadClientItem downloadClientItem)
         {
-            var releaseHash = GetReleaseHash(localEpisode.FileEpisodeInfo);
+            var releaseHash = GetReleaseHash(localContent.FileContentInfo);
 
             if (releaseHash.IsNullOrWhiteSpace())
             {
-                releaseHash = GetReleaseHash(localEpisode.DownloadClientEpisodeInfo);
+                releaseHash = GetReleaseHash(localContent.DownloadClientContentInfo);
             }
 
             if (releaseHash.IsNullOrWhiteSpace())
             {
-                releaseHash = GetReleaseHash(localEpisode.FolderEpisodeInfo);
+                releaseHash = GetReleaseHash(localContent.FolderContentInfo);
             }
 
-            localEpisode.ReleaseHash = releaseHash;
+            localContent.ReleaseHash = releaseHash;
 
-            return localEpisode;
+            return localContent;
         }
 
-        private string GetReleaseHash(ParsedEpisodeInfo episodeInfo)
+        private string GetReleaseHash(ParsedContentInfo contentInfo)
         {
-            // ReleaseHash doesn't make sense for a FullSeason, since hashes should be specific to a file
-            if (episodeInfo == null || episodeInfo.FullSeason)
+            // ReleaseHash doesn't make sense for a FullPort, since hashes should be specific to a file
+            if (contentInfo == null || contentInfo.FullPort)
             {
                 return null;
             }
 
-            return episodeInfo.ReleaseHash;
+            return contentInfo.ReleaseHash;
         }
     }
 }

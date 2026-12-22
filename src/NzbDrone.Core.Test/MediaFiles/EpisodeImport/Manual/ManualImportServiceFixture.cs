@@ -42,20 +42,20 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Manual
                   .Returns(new List<Content> { new Content { Id = 1, PlatformId = 2, ContentNumber = 5 } });
 
             Mocker.GetMock<IAggregationService>()
-                  .Setup(s => s.Augment(It.IsAny<LocalEpisode>(), It.IsAny<DownloadClientItem>()))
-                  .Returns<LocalEpisode, DownloadClientItem>((l, d) => l);
+                  .Setup(s => s.Augment(It.IsAny<LocalContent>(), It.IsAny<DownloadClientItem>()))
+                  .Returns<LocalContent, DownloadClientItem>((l, d) => l);
         }
 
         private void GivenRejections(params ImportRejection[] rejections)
         {
             Mocker.GetMock<IMakeImportDecision>()
-                  .Setup(s => s.GetDecision(It.IsAny<LocalEpisode>(), It.IsAny<DownloadClientItem>()))
-                  .Returns<LocalEpisode, DownloadClientItem>((l, d) => new ImportDecision(l, rejections));
+                  .Setup(s => s.GetDecision(It.IsAny<LocalContent>(), It.IsAny<DownloadClientItem>()))
+                  .Returns<LocalContent, DownloadClientItem>((l, d) => new ImportDecision(l, rejections));
         }
 
         private ManualImportItem Reprocess()
         {
-            return Subject.ReprocessItem(_path, null, _series.Id, 2, new List<int> { 1 }, null, new QualityModel(), null, 0, ReleaseType.MultiSeasonPack);
+            return Subject.ReprocessItem(_path, null, _series.Id, 2, new List<int> { 1 }, null, new QualityModel(), null, 0, ReleaseType.MultiPort);
         }
 
         [Test]

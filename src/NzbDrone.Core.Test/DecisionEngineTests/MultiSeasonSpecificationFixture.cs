@@ -15,24 +15,24 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
     [TestFixture]
     public class MultiSeasonSpecificationFixture : CoreTest<MultiSeasonSpecification>
     {
-        private RemoteEpisode _remoteEpisode;
+        private RemoteContent _remoteContent;
 
         [SetUp]
         public void Setup()
         {
             var series = Builder<Game>.CreateNew().With(s => s.Id = 1234).Build();
-            _remoteEpisode = new RemoteEpisode
+            _remoteContent = new RemoteContent
             {
-                ParsedEpisodeInfo = new ParsedEpisodeInfo
+                ParsedContentInfo = new ParsedContentInfo
                 {
-                    FullSeason = true,
-                    SeasonNumbers = [1, 2, 3, 4, 5]
+                    FullPort = true,
+                    PlatformIds = [1, 2, 3, 4, 5]
                 },
-                Episodes = Builder<Content>.CreateListOfSize(3)
+                Contents = Builder<Content>.CreateListOfSize(3)
                                            .All()
                                            .With(s => s.GameId = series.Id)
                                            .BuildList(),
-                Series = series,
+                Game = series,
                 Release = new ReleaseInfo
                 {
                     Title = "Series.Title.S01-05.720p.BluRay.X264-RlsGrp"
@@ -43,15 +43,15 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_return_true_if_is_not_a_multi_season_release()
         {
-            _remoteEpisode.ParsedEpisodeInfo.SeasonNumbers = [1];
-            _remoteEpisode.Episodes.Last().ReleaseDate = DateTime.UtcNow.AddDays(+2);
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeTrue();
+            _remoteContent.ParsedContentInfo.PlatformIds = [1];
+            _remoteContent.Contents.Last().ReleaseDate = DateTime.UtcNow.AddDays(+2);
+            Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_return_false_if_is_a_multi_season_release()
         {
-            var decision = Subject.IsSatisfiedBy(_remoteEpisode, new());
+            var decision = Subject.IsSatisfiedBy(_remoteContent, new());
 
             decision.Accepted.Should().BeFalse();
             decision.Reason.Should().Be(DownloadRejectionReason.MultiSeason);
@@ -62,7 +62,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             var information = new ReleaseDecisionInformation(false, new SeasonSearchCriteria { SeasonNumber = 3, InteractiveSearch = true });
 
-            Subject.IsSatisfiedBy(_remoteEpisode, information).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteContent, information).Accepted.Should().BeFalse();
         }
     }
 }

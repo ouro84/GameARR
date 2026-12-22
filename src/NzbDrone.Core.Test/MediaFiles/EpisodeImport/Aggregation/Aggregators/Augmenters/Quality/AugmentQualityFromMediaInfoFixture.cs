@@ -15,11 +15,11 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators.Au
         [Test]
         public void should_return_null_if_media_info_is_null()
         {
-            var localEpisode = Builder<LocalEpisode>.CreateNew()
+            var localContent = Builder<LocalContent>.CreateNew()
                                                     .With(l => l.MediaInfo = null)
                                                     .Build();
 
-            Subject.AugmentQuality(localEpisode, null).Should().Be(null);
+            Subject.AugmentQuality(localContent, null).Should().Be(null);
         }
 
         [Test]
@@ -29,11 +29,11 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators.Au
                                                    .With(m => m.Width = 0)
                                                    .Build();
 
-            var localEpisode = Builder<LocalEpisode>.CreateNew()
+            var localContent = Builder<LocalContent>.CreateNew()
                                                     .With(l => l.MediaInfo = mediaInfo)
                                                     .Build();
 
-            Subject.AugmentQuality(localEpisode, null).Should().Be(null);
+            Subject.AugmentQuality(localContent, null).Should().Be(null);
         }
 
         [TestCase(4096, 1, 2160)] // True 4K
@@ -60,11 +60,11 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators.Au
                                                    .With(m => m.Height = mediaInfoHeight)
                                                    .Build();
 
-            var localEpisode = Builder<LocalEpisode>.CreateNew()
+            var localContent = Builder<LocalContent>.CreateNew()
                                                     .With(l => l.MediaInfo = mediaInfo)
                                                     .Build();
 
-            var result = Subject.AugmentQuality(localEpisode, null);
+            var result = Subject.AugmentQuality(localContent, null);
 
             result.Should().NotBe(null);
             result.Resolution.Should().Be(expectedResolution);
@@ -80,11 +80,11 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators.Au
                 .With(m => m.Title = "Series.Title.S01E05.WEB.x264-Sonarr")
                 .Build();
 
-            var localEpisode = Builder<LocalEpisode>.CreateNew()
+            var localContent = Builder<LocalContent>.CreateNew()
                 .With(l => l.MediaInfo = mediaInfo)
                 .Build();
 
-            var result = Subject.AugmentQuality(localEpisode, null);
+            var result = Subject.AugmentQuality(localContent, null);
 
             result.Should().NotBe(null);
             result.Resolution.Should().Be(1080);
@@ -100,11 +100,11 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators.Au
                 .With(m => m.Title = "Series.Title.S01E05.x264-Sonarr")
                 .Build();
 
-            var localEpisode = Builder<LocalEpisode>.CreateNew()
+            var localContent = Builder<LocalContent>.CreateNew()
                 .With(l => l.MediaInfo = mediaInfo)
                 .Build();
 
-            var result = Subject.AugmentQuality(localEpisode, null);
+            var result = Subject.AugmentQuality(localContent, null);
 
             result.Should().NotBe(null);
             result.Resolution.Should().Be(1080);
@@ -120,11 +120,11 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators.Au
                 .With(m => m.Title = "Series.Title.S01E05.Bluray.x264-Sonarr")
                 .Build();
 
-            var localEpisode = Builder<LocalEpisode>.CreateNew()
+            var localContent = Builder<LocalContent>.CreateNew()
                 .With(l => l.MediaInfo = mediaInfo)
                 .Build();
 
-            var result = Subject.AugmentQuality(localEpisode, null);
+            var result = Subject.AugmentQuality(localContent, null);
 
             result.Should().NotBe(null);
             result.Resolution.Should().Be(576);

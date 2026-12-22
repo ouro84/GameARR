@@ -18,7 +18,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
     public class CustomFormatAllowedByProfileSpecificationFixture : CoreTest<CustomFormatAllowedbyProfileSpecification>
     {
-        private RemoteEpisode _remoteEpisode;
+        private RemoteContent _remoteContent;
 
         private CustomFormat _format1;
         private CustomFormat _format2;
@@ -40,10 +40,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 })
                 .Build();
 
-            _remoteEpisode = new RemoteEpisode
+            _remoteContent = new RemoteContent
             {
-                Series = fakeSeries,
-                ParsedEpisodeInfo = new ParsedEpisodeInfo { Quality = new QualityModel(Quality.DVD, new Revision(version: 2)) },
+                Game = fakeSeries,
+                ParsedContentInfo = new ParsedContentInfo { Quality = new QualityModel(Quality.DVD, new Revision(version: 2)) },
             };
 
             CustomFormatsTestHelpers.GivenCustomFormats(_format1, _format2);
@@ -52,65 +52,65 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_allow_if_format_score_greater_than_min()
         {
-            _remoteEpisode.CustomFormats = new List<CustomFormat> { _format1 };
-            _remoteEpisode.Series.QualityProfile.Value.FormatItems = CustomFormatsTestHelpers.GetSampleFormatItems(_format1.Name);
-            _remoteEpisode.CustomFormatScore = _remoteEpisode.Series.QualityProfile.Value.CalculateCustomFormatScore(_remoteEpisode.CustomFormats);
+            _remoteContent.CustomFormats = new List<CustomFormat> { _format1 };
+            _remoteContent.Game.QualityProfile.Value.FormatItems = CustomFormatsTestHelpers.GetSampleFormatItems(_format1.Name);
+            _remoteContent.CustomFormatScore = _remoteContent.Game.QualityProfile.Value.CalculateCustomFormatScore(_remoteContent.CustomFormats);
 
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_deny_if_format_score_not_greater_than_min()
         {
-            _remoteEpisode.CustomFormats = new List<CustomFormat> { _format2 };
-            _remoteEpisode.Series.QualityProfile.Value.FormatItems = CustomFormatsTestHelpers.GetSampleFormatItems(_format1.Name);
-            _remoteEpisode.CustomFormatScore = _remoteEpisode.Series.QualityProfile.Value.CalculateCustomFormatScore(_remoteEpisode.CustomFormats);
+            _remoteContent.CustomFormats = new List<CustomFormat> { _format2 };
+            _remoteContent.Game.QualityProfile.Value.FormatItems = CustomFormatsTestHelpers.GetSampleFormatItems(_format1.Name);
+            _remoteContent.CustomFormatScore = _remoteContent.Game.QualityProfile.Value.CalculateCustomFormatScore(_remoteContent.CustomFormats);
 
-            Console.WriteLine(_remoteEpisode.CustomFormatScore);
-            Console.WriteLine(_remoteEpisode.Series.QualityProfile.Value.MinFormatScore);
+            Console.WriteLine(_remoteContent.CustomFormatScore);
+            Console.WriteLine(_remoteContent.Game.QualityProfile.Value.MinFormatScore);
 
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void should_deny_if_format_score_not_greater_than_min_2()
         {
-            _remoteEpisode.CustomFormats = new List<CustomFormat> { _format2, _format1 };
-            _remoteEpisode.Series.QualityProfile.Value.FormatItems = CustomFormatsTestHelpers.GetSampleFormatItems(_format1.Name);
-            _remoteEpisode.CustomFormatScore = _remoteEpisode.Series.QualityProfile.Value.CalculateCustomFormatScore(_remoteEpisode.CustomFormats);
+            _remoteContent.CustomFormats = new List<CustomFormat> { _format2, _format1 };
+            _remoteContent.Game.QualityProfile.Value.FormatItems = CustomFormatsTestHelpers.GetSampleFormatItems(_format1.Name);
+            _remoteContent.CustomFormatScore = _remoteContent.Game.QualityProfile.Value.CalculateCustomFormatScore(_remoteContent.CustomFormats);
 
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void should_allow_if_all_format_is_defined_in_profile()
         {
-            _remoteEpisode.CustomFormats = new List<CustomFormat> { _format2, _format1 };
-            _remoteEpisode.Series.QualityProfile.Value.FormatItems = CustomFormatsTestHelpers.GetSampleFormatItems(_format1.Name, _format2.Name);
-            _remoteEpisode.CustomFormatScore = _remoteEpisode.Series.QualityProfile.Value.CalculateCustomFormatScore(_remoteEpisode.CustomFormats);
+            _remoteContent.CustomFormats = new List<CustomFormat> { _format2, _format1 };
+            _remoteContent.Game.QualityProfile.Value.FormatItems = CustomFormatsTestHelpers.GetSampleFormatItems(_format1.Name, _format2.Name);
+            _remoteContent.CustomFormatScore = _remoteContent.Game.QualityProfile.Value.CalculateCustomFormatScore(_remoteContent.CustomFormats);
 
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_deny_if_no_format_was_parsed_and_min_score_positive()
         {
-            _remoteEpisode.CustomFormats = new List<CustomFormat> { };
-            _remoteEpisode.Series.QualityProfile.Value.FormatItems = CustomFormatsTestHelpers.GetSampleFormatItems(_format1.Name, _format2.Name);
-            _remoteEpisode.CustomFormatScore = _remoteEpisode.Series.QualityProfile.Value.CalculateCustomFormatScore(_remoteEpisode.CustomFormats);
+            _remoteContent.CustomFormats = new List<CustomFormat> { };
+            _remoteContent.Game.QualityProfile.Value.FormatItems = CustomFormatsTestHelpers.GetSampleFormatItems(_format1.Name, _format2.Name);
+            _remoteContent.CustomFormatScore = _remoteContent.Game.QualityProfile.Value.CalculateCustomFormatScore(_remoteContent.CustomFormats);
 
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void should_allow_if_no_format_was_parsed_min_score_is_zero()
         {
-            _remoteEpisode.CustomFormats = new List<CustomFormat> { };
-            _remoteEpisode.Series.QualityProfile.Value.FormatItems = CustomFormatsTestHelpers.GetSampleFormatItems(_format1.Name, _format2.Name);
-            _remoteEpisode.Series.QualityProfile.Value.MinFormatScore = 0;
-            _remoteEpisode.CustomFormatScore = _remoteEpisode.Series.QualityProfile.Value.CalculateCustomFormatScore(_remoteEpisode.CustomFormats);
+            _remoteContent.CustomFormats = new List<CustomFormat> { };
+            _remoteContent.Game.QualityProfile.Value.FormatItems = CustomFormatsTestHelpers.GetSampleFormatItems(_format1.Name, _format2.Name);
+            _remoteContent.Game.QualityProfile.Value.MinFormatScore = 0;
+            _remoteContent.CustomFormatScore = _remoteContent.Game.QualityProfile.Value.CalculateCustomFormatScore(_remoteContent.CustomFormats);
 
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeTrue();
         }
     }
 }

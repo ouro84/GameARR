@@ -6,7 +6,7 @@ using NzbDrone.Core.Test.Framework;
 namespace NzbDrone.Core.Test.ParserTests
 {
     [TestFixture]
-    public class MiniSeriesEpisodeParserFixture : CoreTest
+    public class DefaultPlatformParserFixture : CoreTest
     {
         [TestCase("The.Big.Series.Leader.Part.2.DSR.XviD-SYS", "The Big Series Leader", 2)]
         [TestCase("kill-roy-was-here-e07-720p", "kill-roy-was-here", 7)]
@@ -15,15 +15,15 @@ namespace NzbDrone.Core.Test.ParserTests
 
         // [TestCase("Killroy.Jumped.And.Was.Here.EP02.Episode.Title.DVDRiP.XviD-DEiTY", "Killroy.Jumped.And.Was.Here", 2)]
         // [TestCase("", "", 0)]
-        public void should_parse_mini_series_episode(string postTitle, string title, int episodeNumber)
+        public void should_parse_content_without_platform(string postTitle, string title, int contentNumber)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
             result.Should().NotBeNull();
-            result.EpisodeNumbers.Should().HaveCount(1);
-            result.SeasonNumbers.Should().Equal(1);
-            result.EpisodeNumbers.First().Should().Be(episodeNumber);
-            result.SeriesTitle.Should().Be(title);
-            result.FullSeason.Should().BeFalse();
+            result.ContentNumbers.Should().HaveCount(1);
+            result.PlatformIds.Should().Equal(1);
+            result.ContentNumbers.First().Should().Be(contentNumber);
+            result.GameTitle.Should().Be(title);
+            result.FullPort.Should().BeFalse();
         }
 
         [TestCase("It's a Series Title.E56.190121.720p-NEXT.mp4", "It's a Series Title", 56)]
@@ -35,15 +35,15 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("나는 SOLO 그 후, 사랑은 계속된다(나솔사계).E135.251016.1080p-F1RST", "나는 SOLO 그 후, 사랑은 계속된다(나솔사계)", 135)]
 
         // [TestCase("", "", 0)]
-        public void should_parse_korean_series_episode(string postTitle, string title, int episodeNumber)
+        public void should_parse_korean_content_without_platform(string postTitle, string title, int contentNumber)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
             result.Should().NotBeNull();
-            result.EpisodeNumbers.Should().HaveCount(1);
-            result.SeasonNumbers.Should().Equal(1);
-            result.EpisodeNumbers.First().Should().Be(episodeNumber);
-            result.SeriesTitle.Should().Be(title);
-            result.FullSeason.Should().BeFalse();
+            result.ContentNumbers.Should().HaveCount(1);
+            result.PlatformIds.Should().Equal(1);
+            result.ContentNumbers.First().Should().Be(contentNumber);
+            result.GameTitle.Should().Be(title);
+            result.FullPort.Should().BeFalse();
         }
     }
 }

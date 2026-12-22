@@ -22,11 +22,11 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
         public SpecificationPriority Priority => SpecificationPriority.Database;
         public RejectionType Type => RejectionType.Permanent;
 
-        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, ReleaseDecisionInformation information)
+        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteContent subject, ReleaseDecisionInformation information)
         {
             _logger.Debug("Checking if release meets air date restrictions: {0}", subject);
 
-            var releaseProfiles = _releaseProfileService.EnabledForTags(subject.Series.Tags, subject.Release.IndexerId);
+            var releaseProfiles = _releaseProfileService.EnabledForTags(subject.Game.Tags, subject.Release.IndexerId);
 
             if (releaseProfiles.Empty())
             {
@@ -48,7 +48,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
             var releaseDate = subject.Release.PublishDate;
             var gracePeriod = bestProfile.AirDateGracePeriod;
 
-            foreach (var episode in subject.Episodes)
+            foreach (var episode in subject.Contents)
             {
                 var airDate = episode.ReleaseDate;
 

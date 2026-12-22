@@ -10,7 +10,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
     public interface IDetectSample
     {
         DetectSampleResult IsSample(Game series, string path);
-        DetectSampleResult IsSample(LocalEpisode localEpisode);
+        DetectSampleResult IsSample(LocalContent localContent);
     }
 
     public class DetectSample : IDetectSample
@@ -44,9 +44,9 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
             return IsSample(path, fileRuntime.Value, series.Runtime);
         }
 
-        public DetectSampleResult IsSample(LocalEpisode localEpisode)
+        public DetectSampleResult IsSample(LocalContent localContent)
         {
-            var extensionResult = IsSample(localEpisode.Path);
+            var extensionResult = IsSample(localContent.Path);
 
             if (extensionResult != DetectSampleResult.Indeterminate)
             {
@@ -55,12 +55,12 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
 
             var runtime = 0;
 
-            foreach (var episode in localEpisode.Episodes)
+            foreach (var episode in localContent.Contents)
             {
-                runtime += episode.Runtime > 0 ? episode.Runtime : localEpisode.Series.Runtime;
+                runtime += episode.Runtime > 0 ? episode.Runtime : localContent.Game.Runtime;
             }
 
-            if (localEpisode.MediaInfo == null)
+            if (localContent.MediaInfo == null)
             {
                 _logger.Error("Failed to get runtime from the file, make sure ffprobe is available");
                 return DetectSampleResult.Indeterminate;
@@ -72,7 +72,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
                 runtime = 45;
             }
 
-            return IsSample(localEpisode.Path, localEpisode.MediaInfo.RunTime, runtime);
+            return IsSample(localContent.Path, localContent.MediaInfo.RunTime, runtime);
         }
 
         private DetectSampleResult IsSample(string path)

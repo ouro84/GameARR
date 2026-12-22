@@ -22,7 +22,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Specifications
 
         public SpecificationPriority Priority => SpecificationPriority.Database;
 
-        public ImportSpecDecision IsSatisfiedBy(LocalEpisode localEpisode, DownloadClientItem downloadClientItem)
+        public ImportSpecDecision IsSatisfiedBy(LocalContent localContent, DownloadClientItem downloadClientItem)
         {
             if (downloadClientItem == null)
             {
@@ -30,7 +30,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Specifications
                 return ImportSpecDecision.Accept();
             }
 
-            foreach (var episode in localEpisode.Episodes)
+            foreach (var episode in localContent.Contents)
             {
                 if (!episode.HasFile)
                 {

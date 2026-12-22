@@ -14,12 +14,12 @@ namespace NzbDrone.Core.CustomFormats
 {
     public interface ICustomFormatCalculationService
     {
-        List<CustomFormat> ParseCustomFormat(RemoteEpisode remoteEpisode, long size);
+        List<CustomFormat> ParseCustomFormat(RemoteContent remoteContent, long size);
         List<CustomFormat> ParseCustomFormat(EpisodeFile episodeFile, Game series);
         List<CustomFormat> ParseCustomFormat(EpisodeFile episodeFile);
         List<CustomFormat> ParseCustomFormat(Blocklist blocklist, Game series);
         List<CustomFormat> ParseCustomFormat(EpisodeHistory history, Game series);
-        List<CustomFormat> ParseCustomFormat(LocalEpisode localEpisode, string fileName);
+        List<CustomFormat> ParseCustomFormat(LocalContent localContent, string fileName);
     }
 
     public class CustomFormatCalculationService : ICustomFormatCalculationService
@@ -33,16 +33,16 @@ namespace NzbDrone.Core.CustomFormats
             _logger = logger;
         }
 
-        public List<CustomFormat> ParseCustomFormat(RemoteEpisode remoteEpisode, long size)
+        public List<CustomFormat> ParseCustomFormat(RemoteContent remoteContent, long size)
         {
             var input = new CustomFormatInput
             {
-                EpisodeInfo = remoteEpisode.ParsedEpisodeInfo,
-                Series = remoteEpisode.Series,
+                ContentInfo = remoteContent.ParsedContentInfo,
+                Series = remoteContent.Game,
                 Size = size,
-                Languages = remoteEpisode.Languages,
-                IndexerFlags = remoteEpisode.Release?.IndexerFlags ?? 0,
-                ReleaseType = remoteEpisode.ParsedEpisodeInfo.ReleaseType
+                Languages = remoteContent.Languages,
+                IndexerFlags = remoteContent.Release?.IndexerFlags ?? 0,
+                ReleaseType = remoteContent.ParsedContentInfo.ReleaseType
             };
 
             return ParseCustomFormat(input);
@@ -62,9 +62,9 @@ namespace NzbDrone.Core.CustomFormats
         {
             var parsed = Parser.Parser.ParseTitle(blocklist.SourceTitle);
 
-            var episodeInfo = new ParsedEpisodeInfo
+            var contentInfo = new ParsedContentInfo
             {
-                SeriesTitle = series.Title,
+                GameTitle = series.Title,
                 ReleaseTitle = parsed?.ReleaseTitle ?? blocklist.SourceTitle,
                 Quality = blocklist.Quality,
                 Languages = blocklist.Languages,
@@ -73,7 +73,7 @@ namespace NzbDrone.Core.CustomFormats
 
             var input = new CustomFormatInput
             {
-                EpisodeInfo = episodeInfo,
+                ContentInfo = contentInfo,
                 Series = series,
                 Size = blocklist.Size ?? 0,
                 Languages = blocklist.Languages,
@@ -92,9 +92,9 @@ namespace NzbDrone.Core.CustomFormats
             Enum.TryParse(history.Data.GetValueOrDefault("indexerFlags"), true, out IndexerFlags indexerFlags);
             Enum.TryParse(history.Data.GetValueOrDefault("releaseType"), out ReleaseType releaseType);
 
-            var episodeInfo = new ParsedEpisodeInfo
+            var contentInfo = new ParsedContentInfo
             {
-                SeriesTitle = series.Title,
+                GameTitle = series.Title,
                 ReleaseTitle = parsed?.ReleaseTitle ?? history.SourceTitle,
                 Quality = history.Quality,
                 Languages = history.Languages,
@@ -103,7 +103,7 @@ namespace NzbDrone.Core.CustomFormats
 
             var input = new CustomFormatInput
             {
-                EpisodeInfo = episodeInfo,
+                ContentInfo = contentInfo,
                 Series = series,
                 Size = size,
                 Languages = history.Languages,
@@ -114,25 +114,25 @@ namespace NzbDrone.Core.CustomFormats
             return ParseCustomFormat(input);
         }
 
-        public List<CustomFormat> ParseCustomFormat(LocalEpisode localEpisode, string fileName)
+        public List<CustomFormat> ParseCustomFormat(LocalContent localContent, string fileName)
         {
-            var episodeInfo = new ParsedEpisodeInfo
+            var contentInfo = new ParsedContentInfo
             {
-                SeriesTitle = localEpisode.Series.Title,
-                ReleaseTitle = localEpisode.SceneName.IsNotNullOrWhiteSpace() ? localEpisode.SceneName : Path.GetFileName(localEpisode.Path),
-                Quality = localEpisode.Quality,
-                Languages = localEpisode.Languages,
-                ReleaseGroup = localEpisode.ReleaseGroup
+                GameTitle = localContent.Game.Title,
+                ReleaseTitle = localContent.SceneName.IsNotNullOrWhiteSpace() ? localContent.SceneName : Path.GetFileName(localContent.Path),
+                Quality = localContent.Quality,
+                Languages = localContent.Languages,
+                ReleaseGroup = localContent.ReleaseGroup
             };
 
             var input = new CustomFormatInput
             {
-                EpisodeInfo = episodeInfo,
-                Series = localEpisode.Series,
-                Size = localEpisode.Size,
-                Languages = localEpisode.Languages,
-                IndexerFlags = localEpisode.IndexerFlags,
-                ReleaseType = localEpisode.ReleaseType,
+                ContentInfo = contentInfo,
+                Series = localContent.Game,
+                Size = localContent.Size,
+                Languages = localContent.Languages,
+                IndexerFlags = localContent.IndexerFlags,
+                ReleaseType = localContent.ReleaseType,
                 Filename = fileName
             };
 
@@ -187,9 +187,9 @@ namespace NzbDrone.Core.CustomFormats
                 releaseTitle = Path.GetFileName(episodeFile.RelativePath);
             }
 
-            var episodeInfo = new ParsedEpisodeInfo
+            var contentInfo = new ParsedContentInfo
             {
-                SeriesTitle = series.Title,
+                GameTitle = series.Title,
                 ReleaseTitle = releaseTitle,
                 Quality = episodeFile.Quality,
                 Languages = episodeFile.Languages,
@@ -198,7 +198,7 @@ namespace NzbDrone.Core.CustomFormats
 
             var input = new CustomFormatInput
             {
-                EpisodeInfo = episodeInfo,
+                ContentInfo = contentInfo,
                 Series = series,
                 Size = episodeFile.Size,
                 Languages = episodeFile.Languages,

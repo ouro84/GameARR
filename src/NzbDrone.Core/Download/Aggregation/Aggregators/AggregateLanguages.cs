@@ -22,14 +22,14 @@ namespace NzbDrone.Core.Download.Aggregation.Aggregators
             _logger = logger;
         }
 
-        public RemoteEpisode Aggregate(RemoteEpisode remoteContent)
+        public RemoteContent Aggregate(RemoteContent remoteContent)
         {
-            var parsedContentInfo = remoteContent.ParsedEpisodeInfo;
+            var parsedContentInfo = remoteContent.ParsedContentInfo;
             var releaseInfo = remoteContent.Release;
             var languages = parsedContentInfo.Languages;
-            var game = remoteContent.Series;
+            var game = remoteContent.Game;
             var releaseTokens = parsedContentInfo.ReleaseTokens ?? parsedContentInfo.ReleaseTitle;
-            var normalizedReleaseTokens = Parser.Parser.NormalizeEpisodeTitle(releaseTokens);
+            var normalizedReleaseTokens = Parser.Parser.NormalizeContentTitle(releaseTokens);
             var languagesToRemove = new List<Language>();
 
             if (game == null)
@@ -51,13 +51,13 @@ namespace NzbDrone.Core.Download.Aggregation.Aggregators
             else
             {
                 // Exclude any languages that are part of the content title, if the content title is in the release tokens (falls back to release title)
-                foreach (var content in remoteContent.Episodes)
+                foreach (var content in remoteContent.Contents)
                 {
                     var contentTitleLanguage = LanguageParser.ParseLanguages(content.Title);
 
                     if (!contentTitleLanguage.Contains(Language.Unknown))
                     {
-                        var normalizedContentTitle = Parser.Parser.NormalizeEpisodeTitle(content.Title);
+                        var normalizedContentTitle = Parser.Parser.NormalizeContentTitle(content.Title);
                         var contentTitleIndex = normalizedReleaseTokens.IndexOf(normalizedContentTitle,
                             StringComparison.CurrentCultureIgnoreCase);
 

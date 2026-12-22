@@ -13,14 +13,14 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Specifications
             _logger = logger;
         }
 
-        public ImportSpecDecision IsSatisfiedBy(LocalEpisode localEpisode, DownloadClientItem downloadClientItem)
+        public ImportSpecDecision IsSatisfiedBy(LocalContent localContent, DownloadClientItem downloadClientItem)
         {
-            if (localEpisode.FileEpisodeInfo == null)
+            if (localContent.FileContentInfo == null)
             {
                 return ImportSpecDecision.Accept();
             }
 
-            if (localEpisode.FileEpisodeInfo.FullSeason)
+            if (localContent.FileContentInfo.FullPort)
             {
                 _logger.Debug("Single episode file detected as containing all episodes in the season due to no episode parsed from the file name.");
                 return ImportSpecDecision.Reject(ImportRejectionReason.FullSeason, "Single episode file contains all episodes in seasons. Review file name or manually import");

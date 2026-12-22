@@ -16,9 +16,9 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
     {
         List<ImportDecision> GetImportDecisions(List<string> videoFiles, Game series);
         List<ImportDecision> GetImportDecisions(List<string> videoFiles, Game series, bool filterExistingFiles);
-        List<ImportDecision> GetImportDecisions(List<string> videoFiles, Game series, DownloadClientItem downloadClientItem, ParsedEpisodeInfo downloadClientItemInfo, ParsedEpisodeInfo folderInfo, bool sceneSource);
-        List<ImportDecision> GetImportDecisions(List<string> videoFiles, Game series, DownloadClientItem downloadClientItem, ParsedEpisodeInfo downloadClientItemInfo, ParsedEpisodeInfo folderInfo, bool sceneSource, bool filterExistingFiles);
-        ImportDecision GetDecision(LocalEpisode localEpisode, DownloadClientItem downloadClientItem);
+        List<ImportDecision> GetImportDecisions(List<string> videoFiles, Game series, DownloadClientItem downloadClientItem, ParsedContentInfo downloadClientItemInfo, ParsedContentInfo folderInfo, bool sceneSource);
+        List<ImportDecision> GetImportDecisions(List<string> videoFiles, Game series, DownloadClientItem downloadClientItem, ParsedContentInfo downloadClientItemInfo, ParsedContentInfo folderInfo, bool sceneSource, bool filterExistingFiles);
+        ImportDecision GetDecision(LocalContent localContent, DownloadClientItem downloadClientItem);
     }
 
     public class ImportDecisionMaker : IMakeImportDecision
@@ -61,12 +61,12 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
             return GetImportDecisions(videoFiles, series, null, null, null, false, filterExistingFiles);
         }
 
-        public List<ImportDecision> GetImportDecisions(List<string> videoFiles, Game series, DownloadClientItem downloadClientItem, ParsedEpisodeInfo downloadClientItemInfo, ParsedEpisodeInfo folderInfo, bool sceneSource)
+        public List<ImportDecision> GetImportDecisions(List<string> videoFiles, Game series, DownloadClientItem downloadClientItem, ParsedContentInfo downloadClientItemInfo, ParsedContentInfo folderInfo, bool sceneSource)
         {
             return GetImportDecisions(videoFiles, series, downloadClientItem, downloadClientItemInfo, folderInfo, sceneSource, true);
         }
 
-        public List<ImportDecision> GetImportDecisions(List<string> videoFiles, Game series, DownloadClientItem downloadClientItem, ParsedEpisodeInfo downloadClientItemInfo, ParsedEpisodeInfo folderInfo, bool sceneSource, bool filterExistingFiles)
+        public List<ImportDecision> GetImportDecisions(List<string> videoFiles, Game series, DownloadClientItem downloadClientItem, ParsedContentInfo downloadClientItemInfo, ParsedContentInfo folderInfo, bool sceneSource, bool filterExistingFiles)
         {
             var newFiles = filterExistingFiles ? _mediaFileService.FilterExistingFiles(videoFiles.ToList(), series) : videoFiles.ToList();
 
@@ -80,62 +80,62 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
 
             foreach (var file in newFiles)
             {
-                var localEpisode = new LocalEpisode
+                var localContent = new LocalContent
                 {
-                    Series = series,
-                    DownloadClientEpisodeInfo = downloadClientItemInfo,
+                    Game = series,
+                    DownloadClientContentInfo = downloadClientItemInfo,
                     DownloadItem = downloadClientItem,
-                    FolderEpisodeInfo = folderInfo,
+                    FolderContentInfo = folderInfo,
                     Path = file,
                     SceneSource = sceneSource,
                     ExistingFile = series.Path.IsParentPath(file),
                     OtherVideoFiles = nonSampleVideoFileCount > 1
                 };
 
-                decisions.AddIfNotNull(GetDecision(localEpisode, downloadClientItem, nonSampleVideoFileCount > 1));
+                decisions.AddIfNotNull(GetDecision(localContent, downloadClientItem, nonSampleVideoFileCount > 1));
             }
 
             return decisions;
         }
 
-        public ImportDecision GetDecision(LocalEpisode localEpisode, DownloadClientItem downloadClientItem)
+        public ImportDecision GetDecision(LocalContent localContent, DownloadClientItem downloadClientItem)
         {
-            var reasons = _specifications.Select(c => EvaluateSpec(c, localEpisode, downloadClientItem))
+            var reasons = _specifications.Select(c => EvaluateSpec(c, localContent, downloadClientItem))
                                          .Where(c => c != null);
 
-            return new ImportDecision(localEpisode, reasons.ToArray());
+            return new ImportDecision(localContent, reasons.ToArray());
         }
 
-        private ImportDecision GetDecision(LocalEpisode localEpisode, DownloadClientItem downloadClientItem, bool otherFiles)
+        private ImportDecision GetDecision(LocalContent localContent, DownloadClientItem downloadClientItem, bool otherFiles)
         {
             ImportDecision decision = null;
 
             try
             {
-                var fileEpisodeInfo = Parser.Parser.ParsePath(localEpisode.Path);
+                var fileContentInfo = Parser.Parser.ParsePath(localContent.Path);
 
-                localEpisode.FileEpisodeInfo = fileEpisodeInfo;
-                localEpisode.Size = _diskProvider.GetFileSize(localEpisode.Path);
-                localEpisode.ReleaseType = localEpisode.DownloadClientEpisodeInfo?.ReleaseType ??
-                                           localEpisode.FolderEpisodeInfo?.ReleaseType ??
-                                           localEpisode.FileEpisodeInfo?.ReleaseType ??
+                localContent.FileContentInfo = fileContentInfo;
+                localContent.Size = _diskProvider.GetFileSize(localContent.Path);
+                localContent.ReleaseType = localContent.DownloadClientContentInfo?.ReleaseType ??
+                                           localContent.FolderContentInfo?.ReleaseType ??
+                                           localContent.FileContentInfo?.ReleaseType ??
                                            ReleaseType.Unknown;
 
-                _aggregationService.Augment(localEpisode, downloadClientItem);
+                _aggregationService.Augment(localContent, downloadClientItem);
 
-                if (localEpisode.Episodes.Empty())
+                if (localContent.Contents.Empty())
                 {
-                    if (IsPartialSeason(localEpisode))
+                    if (IsPartialSeason(localContent))
                     {
-                        decision = new ImportDecision(localEpisode, new ImportRejection(ImportRejectionReason.PartialSeason, "Partial season packs are not supported"));
+                        decision = new ImportDecision(localContent, new ImportRejection(ImportRejectionReason.PartialSeason, "Partial season packs are not supported"));
                     }
-                    else if (IsSeasonExtra(localEpisode))
+                    else if (IsSeasonExtra(localContent))
                     {
-                        decision = new ImportDecision(localEpisode, new ImportRejection(ImportRejectionReason.SeasonExtra, "Extras are not supported"));
+                        decision = new ImportDecision(localContent, new ImportRejection(ImportRejectionReason.SeasonExtra, "Extras are not supported"));
                     }
                     else
                     {
-                        decision = new ImportDecision(localEpisode, new ImportRejection(ImportRejectionReason.InvalidSeasonOrEpisode, "Invalid season or episode"));
+                        decision = new ImportDecision(localContent, new ImportRejection(ImportRejectionReason.InvalidSeasonOrEpisode, "Invalid season or episode"));
                     }
                 }
                 else
@@ -146,29 +146,29 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
 
                         if (trackedDownload?.RemoteContent?.Release?.IndexerFlags != null)
                         {
-                            localEpisode.IndexerFlags = trackedDownload.RemoteContent.Release.IndexerFlags;
+                            localContent.IndexerFlags = trackedDownload.RemoteContent.Release.IndexerFlags;
                         }
                     }
 
-                    _formatCalculator.UpdateEpisodeCustomFormats(localEpisode);
+                    _formatCalculator.UpdateEpisodeCustomFormats(localContent);
 
-                    decision = GetDecision(localEpisode, downloadClientItem);
+                    decision = GetDecision(localContent, downloadClientItem);
                 }
             }
             catch (AugmentingFailedException)
             {
-                decision = new ImportDecision(localEpisode, new ImportRejection(ImportRejectionReason.UnableToParse, "Unable to parse file"));
+                decision = new ImportDecision(localContent, new ImportRejection(ImportRejectionReason.UnableToParse, "Unable to parse file"));
             }
             catch (Exception ex)
             {
-                _logger.Error(ex, "Couldn't import file. {0}", localEpisode.Path);
+                _logger.Error(ex, "Couldn't import file. {0}", localContent.Path);
 
-                decision = new ImportDecision(localEpisode, new ImportRejection(ImportRejectionReason.Error, "Unexpected error processing file"));
+                decision = new ImportDecision(localContent, new ImportRejection(ImportRejectionReason.Error, "Unexpected error processing file"));
             }
 
             if (decision == null)
             {
-                _logger.Error("Unable to make a decision on {0}", localEpisode.Path);
+                _logger.Error("Unable to make a decision on {0}", localContent.Path);
             }
             else if (decision.Rejections.Any())
             {
@@ -182,11 +182,11 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
             return decision;
         }
 
-        private ImportRejection EvaluateSpec(IImportDecisionEngineSpecification spec, LocalEpisode localEpisode, DownloadClientItem downloadClientItem)
+        private ImportRejection EvaluateSpec(IImportDecisionEngineSpecification spec, LocalContent localContent, DownloadClientItem downloadClientItem)
         {
             try
             {
-                var result = spec.IsSatisfiedBy(localEpisode, downloadClientItem);
+                var result = spec.IsSatisfiedBy(localContent, downloadClientItem);
 
                 if (!result.Accepted)
                 {
@@ -195,9 +195,9 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
             }
             catch (Exception e)
             {
-                // e.Data.Add("report", remoteEpisode.Report.ToJson());
-                // e.Data.Add("parsed", remoteEpisode.ParsedEpisodeInfo.ToJson());
-                _logger.Error(e, "Couldn't evaluate decision on {0}", localEpisode.Path);
+                // e.Data.Add("report", remoteContent.Report.ToJson());
+                // e.Data.Add("parsed", remoteContent.ParsedContentInfo.ToJson());
+                _logger.Error(e, "Couldn't evaluate decision on {0}", localContent.Path);
                 return new ImportRejection(ImportRejectionReason.DecisionError, $"{spec.GetType().Name}: {e.Message}");
             }
 
@@ -219,23 +219,23 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
             });
         }
 
-        private bool IsPartialSeason(LocalEpisode localEpisode)
+        private bool IsPartialSeason(LocalContent localContent)
         {
-            var downloadClientEpisodeInfo = localEpisode.DownloadClientEpisodeInfo;
-            var folderEpisodeInfo = localEpisode.FolderEpisodeInfo;
-            var fileEpisodeInfo = localEpisode.FileEpisodeInfo;
+            var downloadClientContentInfo = localContent.DownloadClientContentInfo;
+            var folderContentInfo = localContent.FolderContentInfo;
+            var fileContentInfo = localContent.FileContentInfo;
 
-            if (downloadClientEpisodeInfo != null && downloadClientEpisodeInfo.IsPartialSeason)
+            if (downloadClientContentInfo != null && downloadClientContentInfo.IsPartialPort)
             {
                 return true;
             }
 
-            if (folderEpisodeInfo != null && folderEpisodeInfo.IsPartialSeason)
+            if (folderContentInfo != null && folderContentInfo.IsPartialPort)
             {
                 return true;
             }
 
-            if (fileEpisodeInfo != null && fileEpisodeInfo.IsPartialSeason)
+            if (fileContentInfo != null && fileContentInfo.IsPartialPort)
             {
                 return true;
             }
@@ -243,23 +243,23 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
             return false;
         }
 
-        private bool IsSeasonExtra(LocalEpisode localEpisode)
+        private bool IsSeasonExtra(LocalContent localContent)
         {
-            var downloadClientEpisodeInfo = localEpisode.DownloadClientEpisodeInfo;
-            var folderEpisodeInfo = localEpisode.FolderEpisodeInfo;
-            var fileEpisodeInfo = localEpisode.FileEpisodeInfo;
+            var downloadClientContentInfo = localContent.DownloadClientContentInfo;
+            var folderContentInfo = localContent.FolderContentInfo;
+            var fileContentInfo = localContent.FileContentInfo;
 
-            if (downloadClientEpisodeInfo != null && downloadClientEpisodeInfo.IsSeasonExtra)
+            if (downloadClientContentInfo != null && downloadClientContentInfo.IsPortExtra)
             {
                 return true;
             }
 
-            if (folderEpisodeInfo != null && folderEpisodeInfo.IsSeasonExtra)
+            if (folderContentInfo != null && folderContentInfo.IsPortExtra)
             {
                 return true;
             }
 
-            if (fileEpisodeInfo != null && fileEpisodeInfo.IsSeasonExtra)
+            if (fileContentInfo != null && fileContentInfo.IsPortExtra)
             {
                 return true;
             }

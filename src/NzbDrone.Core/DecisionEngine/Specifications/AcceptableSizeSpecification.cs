@@ -16,11 +16,11 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
         public SpecificationPriority Priority => SpecificationPriority.Default;
         public RejectionType Type => RejectionType.Permanent;
 
-        public DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, ReleaseDecisionInformation information)
+        public DownloadSpecDecision IsSatisfiedBy(RemoteContent subject, ReleaseDecisionInformation information)
         {
             _logger.Debug("Beginning size check for: {0}", subject);
 
-            var quality = subject.ParsedEpisodeInfo.Quality.Quality;
+            var quality = subject.ParsedContentInfo.Quality.Quality;
 
             if (subject.Release.Size == 0)
             {
@@ -31,9 +31,9 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
             var runtime = 0;
 
             // For each episode use the runtime of the episode or fallback to the series runtime
-            foreach (var episode in subject.Episodes)
+            foreach (var episode in subject.Contents)
             {
-                runtime += episode.Runtime > 0 ? episode.Runtime : subject.Series.Runtime;
+                runtime += episode.Runtime > 0 ? episode.Runtime : subject.Game.Runtime;
             }
 
             // Reject if the run time is 0
@@ -43,7 +43,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                 return DownloadSpecDecision.Reject(DownloadRejectionReason.UnknownRuntime, "Runtime of all episodes is 0, unable to validate size until it is available");
             }
 
-            var qualityProfile = subject.Series.QualityProfile.Value;
+            var qualityProfile = subject.Game.QualityProfile.Value;
             var qualityIndex = qualityProfile.GetIndex(quality, true);
             var qualityOrGroup = qualityProfile.Items[qualityIndex.Index];
             var item = qualityOrGroup.Quality == null ? qualityOrGroup.Items[qualityIndex.GroupIndex] : qualityOrGroup;
@@ -58,7 +58,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                 // If the parsed size is smaller than minSize we don't want it
                 if (subject.Release.Size < minSize)
                 {
-                    var runtimeMessage = subject.Episodes.Count == 1 ? $"{runtime}min" : $"{subject.Episodes.Count} episodes totalling {runtime}min";
+                    var runtimeMessage = subject.Contents.Count == 1 ? $"{runtime}min" : $"{subject.Contents.Count} episodes totalling {runtime}min";
 
                     _logger.Debug("Item: {0}, Size: {1} is smaller than minimum allowed size ({2} bytes for {3}), rejecting.", subject, subject.Release.Size, minSize, runtimeMessage);
                     return DownloadSpecDecision.Reject(DownloadRejectionReason.BelowMinimumSize, "{0} is smaller than minimum allowed {1} (for {2})", subject.Release.Size.SizeSuffix(), minSize.SizeSuffix(), runtimeMessage);
@@ -79,7 +79,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                 // If the parsed size is greater than maxSize we don't want it
                 if (subject.Release.Size > maxSize)
                 {
-                    var runtimeMessage = subject.Episodes.Count == 1 ? $"{runtime}min" : $"{subject.Episodes.Count} episodes totalling {runtime}min";
+                    var runtimeMessage = subject.Contents.Count == 1 ? $"{runtime}min" : $"{subject.Contents.Count} episodes totalling {runtime}min";
 
                     _logger.Debug("Item: {0}, Size: {1} is greater than maximum allowed size ({2} for {3}), rejecting", subject, subject.Release.Size, maxSize, runtimeMessage);
                     return DownloadSpecDecision.Reject(DownloadRejectionReason.AboveMaximumSize, "{0} is larger than maximum allowed {1} (for {2})", subject.Release.Size.SizeSuffix(), maxSize.SizeSuffix(), runtimeMessage);

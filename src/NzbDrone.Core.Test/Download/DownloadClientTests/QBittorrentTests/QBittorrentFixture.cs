@@ -1180,7 +1180,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.QBittorrentTests
             Subject.Definition.Settings.As<QBittorrentSettings>().SeedTimeType = (int)seedTimeType;
         }
 
-        protected RemoteEpisode CreateRemoteContentWithSeedConfiguration(TimeSpan seedTime)
+        protected RemoteContent CreateRemoteContentWithSeedConfiguration(TimeSpan seedTime)
         {
             var remoteContent = CreateRemoteContent();
             remoteContent.SeedConfiguration = new TorrentSeedConfiguration

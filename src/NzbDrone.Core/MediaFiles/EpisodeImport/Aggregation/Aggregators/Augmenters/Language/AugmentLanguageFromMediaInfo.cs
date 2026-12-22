@@ -21,14 +21,14 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Aggregation.Aggregators.Augment
             _logger = logger;
         }
 
-        public AugmentLanguageResult AugmentLanguage(LocalEpisode localEpisode, DownloadClientItem downloadClientItem)
+        public AugmentLanguageResult AugmentLanguage(LocalContent localContent, DownloadClientItem downloadClientItem)
         {
-            if (localEpisode.MediaInfo == null)
+            if (localContent.MediaInfo == null)
             {
                 return null;
             }
 
-            var audioLanguages = localEpisode.MediaInfo.AudioStreams?
+            var audioLanguages = localContent.MediaInfo.AudioStreams?
                 .Where(s =>
                 {
                     if (s.Title.IsNotNullOrWhiteSpace() && s.Title.Contains("commentary", StringComparison.OrdinalIgnoreCase))

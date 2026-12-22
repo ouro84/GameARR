@@ -14,22 +14,22 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Specifications
             _logger = logger;
         }
 
-        public ImportSpecDecision IsSatisfiedBy(LocalEpisode localEpisode, DownloadClientItem downloadClientItem)
+        public ImportSpecDecision IsSatisfiedBy(LocalContent localContent, DownloadClientItem downloadClientItem)
         {
-            if (localEpisode.ExistingFile)
+            if (localContent.ExistingFile)
             {
                 return ImportSpecDecision.Accept();
             }
 
-            var isMultiSeasonPack = (localEpisode.DownloadClientEpisodeInfo?.IsMultiSeason ?? false) ||
-                                    (localEpisode.FolderEpisodeInfo?.IsMultiSeason ?? false);
+            var isMultiSeasonPack = (localContent.DownloadClientContentInfo?.IsMultiPort ?? false) ||
+                                    (localContent.FolderContentInfo?.IsMultiPort ?? false);
 
             if (!isMultiSeasonPack)
             {
                 return ImportSpecDecision.Accept();
             }
 
-            if (!HasOwnSeason(localEpisode.FileEpisodeInfo))
+            if (!HasOwnSeason(localContent.FileContentInfo))
             {
                 _logger.Debug("File in multi-season pack has no season number of its own, unable to tell which season it belongs to");
 
@@ -39,9 +39,9 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Specifications
             return ImportSpecDecision.Accept();
         }
 
-        private static bool HasOwnSeason(ParsedEpisodeInfo fileEpisodeInfo)
+        private static bool HasOwnSeason(ParsedContentInfo fileContentInfo)
         {
-            return fileEpisodeInfo != null && fileEpisodeInfo.SeasonNumbers.Any() && !fileEpisodeInfo.IsMiniSeries;
+            return fileContentInfo != null && fileContentInfo.PlatformIds.Any() && !fileContentInfo.HasDefaultPlatform;
         }
     }
 }

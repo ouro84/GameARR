@@ -150,8 +150,8 @@ namespace NzbDrone.Core.Download.TrackedDownloads
                     trackedDownload.Added = grabbedEvent?.Date;
 
                     if (parsedContentInfo == null ||
-                        trackedDownload.RemoteContent?.Series == null ||
-                        trackedDownload.RemoteContent.Episodes.Empty())
+                        trackedDownload.RemoteContent?.Game == null ||
+                        trackedDownload.RemoteContent.Contents.Empty())
                     {
                         // Try parsing the original source title
                         parsedContentInfo = Parser.Parser.ParseTitle(firstHistoryItem.SourceTitle);
@@ -169,7 +169,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
                     {
                         trackedDownload.RemoteContent.Release ??= new ReleaseInfo();
                         trackedDownload.RemoteContent.Release.Indexer = trackedDownload.Indexer;
-                        trackedDownload.RemoteContent.Release.Title = trackedDownload.RemoteContent.ParsedEpisodeInfo?.ReleaseTitle;
+                        trackedDownload.RemoteContent.Release.Title = trackedDownload.RemoteContent.ParsedContentInfo?.ReleaseTitle;
 
                         if (Enum.TryParse(grabbedEvent?.Data?.GetValueOrDefault("indexerFlags"), true, out IndexerFlags flags))
                         {
@@ -251,7 +251,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
                     downloadItem.Status,
                     downloadItem.CanBeRemoved ? "" : downloadItem.CanMoveFiles ? " (busy)" : " (readonly)",
                     trackedDownload.State,
-                    trackedDownload.RemoteContent?.ParsedEpisodeInfo,
+                    trackedDownload.RemoteContent?.ParsedContentInfo,
                     downloadItem.OutputPath);
             }
         }
@@ -269,9 +269,9 @@ namespace NzbDrone.Core.Download.TrackedDownloads
 
         private static void WarnIfAmbiguous(TrackedDownload trackedDownload)
         {
-            if (trackedDownload.RemoteContent is { Series: null } && trackedDownload.RemoteContent.AmbiguousSeries.IsAmbiguous())
+            if (trackedDownload.RemoteContent is { Game: null } && trackedDownload.RemoteContent.AmbiguousGames.IsAmbiguous())
             {
-                trackedDownload.Warn("Unable to import automatically. {0}", trackedDownload.RemoteContent.AmbiguousSeries.ToAmbiguousSeriesMessage());
+                trackedDownload.Warn("Unable to import automatically. {0}", trackedDownload.RemoteContent.AmbiguousGames.ToAmbiguousGamesMessage());
             }
         }
 
@@ -312,8 +312,8 @@ namespace NzbDrone.Core.Download.TrackedDownloads
             var removedContentIds = message.Removed.Select(e => e.Id).ToHashSet();
 
             var cachedItems = _cache.Values.Where(t =>
-                                        t.RemoteContent?.Episodes != null &&
-                                        t.RemoteContent.Episodes.Any(e => removedContentIds.Contains(e.Id)))
+                                        t.RemoteContent?.Contents != null &&
+                                        t.RemoteContent.Contents.Any(e => removedContentIds.Contains(e.Id)))
                                     .ToList();
 
             if (cachedItems.Any())
@@ -328,8 +328,8 @@ namespace NzbDrone.Core.Download.TrackedDownloads
         {
             var cachedItems = _cache.Values
                 .Where(t =>
-                    t.RemoteContent?.Series == null ||
-                    message.Game?.TvdbId == t.RemoteContent.Series.TvdbId ||
+                    t.RemoteContent?.Game == null ||
+                    message.Game?.TvdbId == t.RemoteContent.Game.TvdbId ||
                     SharesTitle(t.RemoteContent, message.Game))
                 .ToList();
 
@@ -345,8 +345,8 @@ namespace NzbDrone.Core.Download.TrackedDownloads
         {
             var cachedItems = _cache.Values
                 .Where(t =>
-                    t.RemoteContent?.Series != null &&
-                    t.RemoteContent.Series.Id == message.Game?.Id)
+                    t.RemoteContent?.Game != null &&
+                    t.RemoteContent.Game.Id == message.Game?.Id)
                 .ToList();
 
             if (cachedItems.Any())
@@ -363,8 +363,8 @@ namespace NzbDrone.Core.Download.TrackedDownloads
 
             var cachedItems = _cache.Values
                 .Where(t =>
-                    t.RemoteContent?.Series != null &&
-                    gameIds.Contains(t.RemoteContent.Series.Id))
+                    t.RemoteContent?.Game != null &&
+                    gameIds.Contains(t.RemoteContent.Game.Id))
                 .ToList();
 
             if (cachedItems.Any())
@@ -382,8 +382,8 @@ namespace NzbDrone.Core.Download.TrackedDownloads
             var cachedItems = _cache.Values
                 .Where(t =>
                     t.RemoteContent != null &&
-                    ((t.RemoteContent.Series != null && gameIds.Contains(t.RemoteContent.Series.Id)) ||
-                     (t.RemoteContent.AmbiguousSeries?.Any(a => gameIds.Contains(a.Id)) ?? false)))
+                    ((t.RemoteContent.Game != null && gameIds.Contains(t.RemoteContent.Game.Id)) ||
+                     (t.RemoteContent.AmbiguousGames?.Any(a => gameIds.Contains(a.Id)) ?? false)))
                 .ToList();
 
             if (cachedItems.Any())
@@ -394,9 +394,9 @@ namespace NzbDrone.Core.Download.TrackedDownloads
             }
         }
 
-        private static bool SharesTitle(RemoteEpisode remoteContent, Game game)
+        private static bool SharesTitle(RemoteContent remoteContent, Game game)
         {
-            var cleanTitle = remoteContent.ParsedEpisodeInfo?.SeriesTitle?.CleanSeriesTitle();
+            var cleanTitle = remoteContent.ParsedContentInfo?.GameTitle?.CleanSeriesTitle();
 
             if (cleanTitle.IsNullOrWhiteSpace() || game == null)
             {

@@ -5,7 +5,7 @@ using NzbDrone.Core.Test.Framework;
 namespace NzbDrone.Core.Test.ParserTests
 {
     [TestFixture]
-    public class SeasonParserFixture : CoreTest
+    public class PortParserFixture : CoreTest
     {
         [TestCase("30.Series.Season.04.HDTV.XviD-DIMENSION", "30 Series", 4)]
         [TestCase("Sonarr.and.Series.S02.720p.x264-DIMENSION", "Sonarr and Series", 2)]
@@ -57,13 +57,13 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("[Group] Title S1 05 [1080p]", "Title", 1)]
         [TestCase("Anime, Title? | Japanse Anime, Title? [Season 1 + EXTRA] [BD 1080p x265 HEVC OPUS] [Dual-Audio]", "Anime, Title | Japanse Anime, Title", 1)]
         [TestCase("[Judas] Japanse Anime, Title (Anime, Title?) (Season 1) [1080p][HEVC x265 10bit][Multi-Subs] (Batch)", "Japanse Anime, Title (Anime, Title)", 1)]
-        public void should_parse_full_season_release(string postTitle, string title, int season)
+        public void should_parse_full_port_release(string postTitle, string title, int platformId)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
-            result.SeasonNumbers.Should().Equal(season);
-            result.SeriesTitle.Should().Be(title);
-            result.EpisodeNumbers.Should().BeEmpty();
-            result.FullSeason.Should().BeTrue();
+            result.PlatformIds.Should().Equal(platformId);
+            result.GameTitle.Should().Be(title);
+            result.ContentNumbers.Should().BeEmpty();
+            result.FullPort.Should().BeTrue();
         }
 
         [TestCase("Acropolis Series S05 EXTRAS DVDRip XviD RUNNER", "Acropolis Series", 5)]
@@ -71,27 +71,27 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Instant Series S03 EXTRAS DVDRip XviD OSiTV", "Instant Series", 3)]
         [TestCase("The.Series.S03.Extras.01.Deleted.Scenes.720p", "The Series", 3)]
         [TestCase("The.Series.S03.Extras.02.720p", "The Series", 3)]
-        public void should_parse_season_extras(string postTitle, string title, int season)
+        public void should_parse_port_extras(string postTitle, string title, int platformId)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
-            result.SeasonNumbers.Should().Equal(season);
-            result.SeriesTitle.Should().Be(title);
-            result.EpisodeNumbers.Should().BeEmpty();
-            result.FullSeason.Should().BeTrue();
-            result.IsSeasonExtra.Should().BeTrue();
+            result.PlatformIds.Should().Equal(platformId);
+            result.GameTitle.Should().Be(title);
+            result.ContentNumbers.Should().BeEmpty();
+            result.FullPort.Should().BeTrue();
+            result.IsPortExtra.Should().BeTrue();
         }
 
         [TestCase("Series.to.Me.S03.SUBPACK.DVDRip.XviD-REWARD", "Series to Me", 3)]
         [TestCase("The.Series.S02.SUBPACK.DVDRip.XviD-REWARD", "The Series", 2)]
         [TestCase("Series.S11.SUBPACK.DVDRip.XviD-REWARD", "Series", 11)]
-        public void should_parse_season_subpack(string postTitle, string title, int season)
+        public void should_parse_port_subpack(string postTitle, string title, int platformId)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
-            result.SeasonNumbers.Should().Equal(season);
-            result.SeriesTitle.Should().Be(title);
-            result.EpisodeNumbers.Should().BeEmpty();
-            result.FullSeason.Should().BeTrue();
-            result.IsSeasonExtra.Should().BeTrue();
+            result.PlatformIds.Should().Equal(platformId);
+            result.GameTitle.Should().Be(title);
+            result.ContentNumbers.Should().BeEmpty();
+            result.FullPort.Should().BeTrue();
+            result.IsPortExtra.Should().BeTrue();
         }
 
         [TestCase("The.Series.2016.S02.Part.1.1080p.NF.WEBRip.DD5.1.x264-NTb", "The Series 2016", 2, 1)]
@@ -100,15 +100,15 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("[Group] Series Title S03 - Vol.02 [BD 1080p FLAC]", "Series Title", 3, 2)]
         [TestCase("[Group] Series Title S03 Vol.02 [BD 1080p FLAC]", "Series Title", 3, 2)]
         [TestCase("[Group] Series Title S03 Part 2 [1080p]", "Series Title", 3, 2)]
-        public void should_parse_partial_season_release(string postTitle, string title, int season, int seasonPart)
+        public void should_parse_partial_port_release(string postTitle, string title, int platformId, int portPart)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
-            result.SeasonNumbers.Should().Equal(season);
-            result.SeriesTitle.Should().Be(title);
-            result.EpisodeNumbers.Should().BeEmpty();
-            result.FullSeason.Should().BeFalse();
-            result.IsPartialSeason.Should().BeTrue();
-            result.SeasonPart.Should().Be(seasonPart);
+            result.PlatformIds.Should().Equal(platformId);
+            result.GameTitle.Should().Be(title);
+            result.ContentNumbers.Should().BeEmpty();
+            result.FullPort.Should().BeFalse();
+            result.IsPartialPort.Should().BeTrue();
+            result.PortPart.Should().Be(portPart);
         }
 
         [TestCase("The Series S01-05 WS BDRip X264-REWARD-No Rars", "The Series", new[] { 1, 2, 3, 4, 5 })]
@@ -125,30 +125,30 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("[Group] Series Title S01-04 (BD 1080p) [Dual Audio]", "Series Title", new[] { 1, 2, 3, 4 })]
         [TestCase("[Group] Series Title S01-S04 (BD 1080p)", "Series Title", new[] { 1, 2, 3, 4 })]
         [TestCase("Series Title S01-S03 4K 2160p WEB-DL x265-GRP", "Series Title", new[] { 1, 2, 3 })]
-        public void should_parse_multi_season_release(string postTitle, string title, int[] expectedSeasons)
+        public void should_parse_multi_port_release(string postTitle, string title, int[] expectedPlatformIds)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
-            result.SeriesTitle.Should().Be(title);
-            result.EpisodeNumbers.Should().BeEmpty();
-            result.FullSeason.Should().BeTrue();
-            result.IsPartialSeason.Should().BeFalse();
-            result.IsMultiSeason.Should().BeTrue();
-            result.SeasonNumbers.Should().Equal(expectedSeasons);
+            result.GameTitle.Should().Be(title);
+            result.ContentNumbers.Should().BeEmpty();
+            result.FullPort.Should().BeTrue();
+            result.IsPartialPort.Should().BeFalse();
+            result.IsMultiPort.Should().BeTrue();
+            result.PlatformIds.Should().Equal(expectedPlatformIds);
         }
 
         [TestCase("30.Series.Season.04.HDTV.XviD-DIMENSION", 4)]
         [TestCase("Sonarr.and.Series.S02.720p.x264-DIMENSION", 2)]
         [TestCase("[Group] Series Title S02 [1080p]", 2)]
         [TestCase("[Group] Series Title 2 S01 [BD 1080p]", 1)]
-        public void should_not_be_multi_season_for_a_single_season_release(string postTitle, int season)
+        public void should_not_be_multi_port_for_a_single_port_release(string postTitle, int platformId)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
-            result.IsMultiSeason.Should().BeFalse();
-            result.SeasonNumbers.Should().Equal(season);
+            result.IsMultiPort.Should().BeFalse();
+            result.PlatformIds.Should().Equal(platformId);
         }
 
         [Test]
-        public void should_not_parse_season_folders()
+        public void should_not_parse_port_folders()
         {
             var result = Parser.Parser.ParseTitle("Season 3");
             result.Should().BeNull();

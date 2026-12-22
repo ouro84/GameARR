@@ -9,9 +9,9 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Aggregation.Aggregators.Augment
         public int Order => 2;
         public string Name => "FolderName";
 
-        public AugmentQualityResult AugmentQuality(LocalEpisode localEpisode, DownloadClientItem downloadClientItem)
+        public AugmentQualityResult AugmentQuality(LocalContent localContent, DownloadClientItem downloadClientItem)
         {
-            var quality = localEpisode.FolderEpisodeInfo?.Quality;
+            var quality = localContent.FolderContentInfo?.Quality;
 
             if (quality == null)
             {

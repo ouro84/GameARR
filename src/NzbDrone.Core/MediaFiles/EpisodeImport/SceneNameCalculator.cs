@@ -7,27 +7,27 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
 {
     public static class SceneNameCalculator
     {
-        public static string GetSceneName(LocalEpisode localEpisode)
+        public static string GetSceneName(LocalContent localContent)
         {
-            var otherVideoFiles = localEpisode.OtherVideoFiles;
-            var downloadClientInfo = localEpisode.DownloadClientEpisodeInfo;
+            var otherVideoFiles = localContent.OtherVideoFiles;
+            var downloadClientInfo = localContent.DownloadClientContentInfo;
 
-            if (!otherVideoFiles && downloadClientInfo != null && !downloadClientInfo.FullSeason)
+            if (!otherVideoFiles && downloadClientInfo != null && !downloadClientInfo.FullPort)
             {
                 return FileExtensions.RemoveFileExtension(downloadClientInfo.ReleaseTitle);
             }
 
-            var fileName = Path.GetFileNameWithoutExtension(localEpisode.Path.CleanFilePath());
+            var fileName = Path.GetFileNameWithoutExtension(localContent.Path.CleanFilePath());
 
             if (SceneChecker.IsSceneTitle(fileName))
             {
                 return fileName;
             }
 
-            var folderTitle = localEpisode.FolderEpisodeInfo?.ReleaseTitle;
+            var folderTitle = localContent.FolderContentInfo?.ReleaseTitle;
 
             if (!otherVideoFiles &&
-                localEpisode.FolderEpisodeInfo?.FullSeason == false &&
+                localContent.FolderContentInfo?.FullPort == false &&
                 folderTitle.IsNotNullOrWhiteSpace() &&
                 SceneChecker.IsSceneTitle(folderTitle))
             {

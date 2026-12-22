@@ -16,7 +16,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
     [TestFixture]
     public class FullSeasonSpecificationFixture : CoreTest<FullSeasonSpecification>
     {
-        private RemoteEpisode _remoteEpisode;
+        private RemoteContent _remoteContent;
 
         [SetUp]
         public void Setup()
@@ -26,18 +26,18 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                   .Returns(new List<ReleaseProfile>());
 
             var show = Builder<Game>.CreateNew().With(s => s.Id = 1234).Build();
-            _remoteEpisode = new RemoteEpisode
+            _remoteContent = new RemoteContent
             {
-                ParsedEpisodeInfo = new ParsedEpisodeInfo
+                ParsedContentInfo = new ParsedContentInfo
                 {
-                    FullSeason = true
+                    FullPort = true
                 },
-                Episodes = Builder<Content>.CreateListOfSize(3)
+                Contents = Builder<Content>.CreateListOfSize(3)
                                            .All()
                                            .With(e => e.ReleaseDate = DateTime.UtcNow.AddDays(-8))
                                            .With(s => s.GameId = show.Id)
                                            .BuildList(),
-                Series = show,
+                Game = show,
                 Release = new ReleaseInfo
                 {
                     Title = "Series.Title.S01.720p.BluRay.X264-RlsGrp"
@@ -48,37 +48,37 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_return_true_if_is_not_a_full_season()
         {
-            _remoteEpisode.ParsedEpisodeInfo.FullSeason = false;
-            _remoteEpisode.Episodes.Last().ReleaseDate = DateTime.UtcNow.AddDays(+2);
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeTrue();
+            _remoteContent.ParsedContentInfo.FullPort = false;
+            _remoteContent.Contents.Last().ReleaseDate = DateTime.UtcNow.AddDays(+2);
+            Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_return_true_if_all_episodes_have_aired()
         {
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_return_true_if_all_episodes_will_have_aired_in_the_next_24_hours()
         {
-            _remoteEpisode.Episodes.Last().ReleaseDate = DateTime.UtcNow.AddHours(23);
+            _remoteContent.Contents.Last().ReleaseDate = DateTime.UtcNow.AddHours(23);
 
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_return_false_if_one_episode_has_not_aired()
         {
-            _remoteEpisode.Episodes.Last().ReleaseDate = DateTime.UtcNow.AddDays(+2);
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeFalse();
+            _remoteContent.Contents.Last().ReleaseDate = DateTime.UtcNow.AddDays(+2);
+            Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void should_return_false_if_an_episode_does_not_have_an_air_date()
         {
-            _remoteEpisode.Episodes.Last().ReleaseDate = null;
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeFalse();
+            _remoteContent.Contents.Last().ReleaseDate = null;
+            Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
@@ -94,8 +94,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                       }
                   });
 
-            _remoteEpisode.Episodes.Last().ReleaseDate = DateTime.UtcNow.AddDays(+2);
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeTrue();
+            _remoteContent.Contents.Last().ReleaseDate = DateTime.UtcNow.AddDays(+2);
+            Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
@@ -115,8 +115,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                       }
                   });
 
-            _remoteEpisode.Episodes.Last().ReleaseDate = DateTime.UtcNow.AddDays(+2);
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeFalse();
+            _remoteContent.Contents.Last().ReleaseDate = DateTime.UtcNow.AddDays(+2);
+            Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeFalse();
         }
     }
 }

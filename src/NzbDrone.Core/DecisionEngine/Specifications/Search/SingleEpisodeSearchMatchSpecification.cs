@@ -17,7 +17,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.Search
         public SpecificationPriority Priority => SpecificationPriority.Default;
         public RejectionType Type => RejectionType.Permanent;
 
-        public DownloadSpecDecision IsSatisfiedBy(RemoteEpisode remoteEpisode, ReleaseDecisionInformation information)
+        public DownloadSpecDecision IsSatisfiedBy(RemoteContent remoteContent, ReleaseDecisionInformation information)
         {
             var searchCriteria = information.SearchCriteria;
 
@@ -28,27 +28,27 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.Search
 
             if (searchCriteria is SingleEpisodeSearchCriteria singleEpisodeSpec)
             {
-                return IsSatisfiedBy(remoteEpisode, singleEpisodeSpec);
+                return IsSatisfiedBy(remoteContent, singleEpisodeSpec);
             }
 
             return DownloadSpecDecision.Accept();
         }
 
-        private DownloadSpecDecision IsSatisfiedBy(RemoteEpisode remoteEpisode, SingleEpisodeSearchCriteria singleEpisodeSpec)
+        private DownloadSpecDecision IsSatisfiedBy(RemoteContent remoteContent, SingleEpisodeSearchCriteria singleEpisodeSpec)
         {
-            if (!remoteEpisode.ParsedEpisodeInfo.SeasonNumbers.Contains(singleEpisodeSpec.SeasonNumber))
+            if (!remoteContent.ParsedContentInfo.PlatformIds.Contains(singleEpisodeSpec.SeasonNumber))
             {
                 _logger.Debug("Season number does not match searched season number, skipping.");
                 return DownloadSpecDecision.Reject(DownloadRejectionReason.WrongSeason, "Wrong season");
             }
 
-            if (!remoteEpisode.ParsedEpisodeInfo.EpisodeNumbers.Any())
+            if (!remoteContent.ParsedContentInfo.ContentNumbers.Any())
             {
                 _logger.Debug("Full season result during single episode search, skipping.");
                 return DownloadSpecDecision.Reject(DownloadRejectionReason.FullSeason, "Full season pack");
             }
 
-            if (!remoteEpisode.ParsedEpisodeInfo.EpisodeNumbers.Contains(singleEpisodeSpec.EpisodeNumber))
+            if (!remoteContent.ParsedContentInfo.ContentNumbers.Contains(singleEpisodeSpec.EpisodeNumber))
             {
                 _logger.Debug("Episode number does not match searched episode number, skipping.");
                 return DownloadSpecDecision.Reject(DownloadRejectionReason.WrongEpisode, "Wrong episode");

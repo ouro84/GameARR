@@ -17,8 +17,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
     {
         private MonitoredEpisodeSpecification _monitoredEpisodeSpecification;
 
-        private RemoteEpisode _parseResultMulti;
-        private RemoteEpisode _parseResultSingle;
+        private RemoteContent _parseResultMulti;
+        private RemoteContent _parseResultSingle;
         private Game _fakeSeries;
         private Content _firstEpisode;
         private Content _secondEpisode;
@@ -38,16 +38,16 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             var singleEpisodeList = new List<Content> { _firstEpisode };
             var doubleEpisodeList = new List<Content> { _firstEpisode, _secondEpisode };
 
-            _parseResultMulti = new RemoteEpisode
+            _parseResultMulti = new RemoteContent
             {
-                Series = _fakeSeries,
-                Episodes = doubleEpisodeList
+                Game = _fakeSeries,
+                Contents = doubleEpisodeList
             };
 
-            _parseResultSingle = new RemoteEpisode
+            _parseResultSingle = new RemoteContent
             {
-                Series = _fakeSeries,
-                Episodes = singleEpisodeList
+                Game = _fakeSeries,
+                Contents = singleEpisodeList
             };
         }
 
@@ -142,9 +142,9 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_return_false_if_all_episodes_are_not_monitored_for_season_pack_release()
         {
             WithSecondEpisodeUnmonitored();
-            _parseResultMulti.ParsedEpisodeInfo = new ParsedEpisodeInfo
+            _parseResultMulti.ParsedContentInfo = new ParsedContentInfo
                                                   {
-                                                    FullSeason = true
+                                                    FullPort = true
                                                   };
 
             _monitoredEpisodeSpecification.IsSatisfiedBy(_parseResultMulti, new()).Accepted.Should().BeFalse();

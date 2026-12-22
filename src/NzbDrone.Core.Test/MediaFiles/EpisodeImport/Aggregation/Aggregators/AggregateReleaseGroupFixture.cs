@@ -23,97 +23,97 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators
         [Test]
         public void should_not_use_downloadclient_for_full_season()
         {
-            var fileEpisodeInfo = Parser.Parser.ParseTitle("Series.Title.S01E01.WEB-DL-Wizzy");
-            var downloadClientEpisodeInfo = Parser.Parser.ParseTitle("Series.Title.S01.WEB-DL-Viva");
-            var localEpisode = new LocalEpisode
+            var fileContentInfo = Parser.Parser.ParseTitle("Series.Title.S01E01.WEB-DL-Wizzy");
+            var downloadClientContentInfo = Parser.Parser.ParseTitle("Series.Title.S01.WEB-DL-Viva");
+            var localContent = new LocalContent
             {
-                FileEpisodeInfo = fileEpisodeInfo,
-                DownloadClientEpisodeInfo = downloadClientEpisodeInfo,
+                FileContentInfo = fileContentInfo,
+                DownloadClientContentInfo = downloadClientContentInfo,
                 Path = @"C:\Test\Unsorted TV\Series.Title.S01\Series.Title.S01E01.WEB-DL.mkv".AsOsAgnostic(),
-                Series = _series
+                Game = _series
             };
 
-            Subject.Aggregate(localEpisode, null);
+            Subject.Aggregate(localContent, null);
 
-            localEpisode.ReleaseGroup.Should().Be("Wizzy");
+            localContent.ReleaseGroup.Should().Be("Wizzy");
         }
 
         [Test]
         public void should_not_use_folder_for_full_season()
         {
-            var fileEpisodeInfo = Parser.Parser.ParseTitle("Series.Title.S01E01.WEB-DL-Wizzy");
-            var folderEpisodeInfo = Parser.Parser.ParseTitle("Series.Title.S01.WEB-DL-Drone");
-            var localEpisode = new LocalEpisode
+            var fileContentInfo = Parser.Parser.ParseTitle("Series.Title.S01E01.WEB-DL-Wizzy");
+            var folderContentInfo = Parser.Parser.ParseTitle("Series.Title.S01.WEB-DL-Drone");
+            var localContent = new LocalContent
             {
-                FileEpisodeInfo = fileEpisodeInfo,
-                FolderEpisodeInfo = folderEpisodeInfo,
+                FileContentInfo = fileContentInfo,
+                FolderContentInfo = folderContentInfo,
                 Path = @"C:\Test\Unsorted TV\Series.Title.S01\Series.Title.S01E01.WEB-DL.mkv".AsOsAgnostic(),
-                Series = _series
+                Game = _series
             };
 
-            Subject.Aggregate(localEpisode, null);
+            Subject.Aggregate(localContent, null);
 
-            localEpisode.ReleaseGroup.Should().Be("Wizzy");
+            localContent.ReleaseGroup.Should().Be("Wizzy");
         }
 
         [Test]
         public void should_prefer_downloadclient()
         {
-            var fileEpisodeInfo = Parser.Parser.ParseTitle("Series.Title.S01E01.WEB-DL-Wizzy");
-            var folderEpisodeInfo = Parser.Parser.ParseTitle("Series.Title.S01E01.WEB-DL-Drone");
-            var downloadClientEpisodeInfo = Parser.Parser.ParseTitle("Series.Title.S01E01.WEB-DL-Viva");
-            var localEpisode = new LocalEpisode
+            var fileContentInfo = Parser.Parser.ParseTitle("Series.Title.S01E01.WEB-DL-Wizzy");
+            var folderContentInfo = Parser.Parser.ParseTitle("Series.Title.S01E01.WEB-DL-Drone");
+            var downloadClientContentInfo = Parser.Parser.ParseTitle("Series.Title.S01E01.WEB-DL-Viva");
+            var localContent = new LocalContent
             {
-                FileEpisodeInfo = fileEpisodeInfo,
-                FolderEpisodeInfo = folderEpisodeInfo,
-                DownloadClientEpisodeInfo = downloadClientEpisodeInfo,
+                FileContentInfo = fileContentInfo,
+                FolderContentInfo = folderContentInfo,
+                DownloadClientContentInfo = downloadClientContentInfo,
                 Path = @"C:\Test\Unsorted TV\Series.Title.S01\Series.Title.S01E01.WEB-DL.mkv".AsOsAgnostic(),
-                Series = _series
+                Game = _series
             };
 
-            Subject.Aggregate(localEpisode, null);
+            Subject.Aggregate(localContent, null);
 
-            localEpisode.ReleaseGroup.Should().Be("Viva");
+            localContent.ReleaseGroup.Should().Be("Viva");
         }
 
         [Test]
         public void should_prefer_folder()
         {
-            var fileEpisodeInfo = Parser.Parser.ParseTitle("Series.Title.S01E01.WEB-DL-Wizzy");
-            var folderEpisodeInfo = Parser.Parser.ParseTitle("Series.Title.S01E01.WEB-DL-Drone");
-            var downloadClientEpisodeInfo = Parser.Parser.ParseTitle("Series.Title.S01E01.WEB-DL");
-            var localEpisode = new LocalEpisode
+            var fileContentInfo = Parser.Parser.ParseTitle("Series.Title.S01E01.WEB-DL-Wizzy");
+            var folderContentInfo = Parser.Parser.ParseTitle("Series.Title.S01E01.WEB-DL-Drone");
+            var downloadClientContentInfo = Parser.Parser.ParseTitle("Series.Title.S01E01.WEB-DL");
+            var localContent = new LocalContent
             {
-                FileEpisodeInfo = fileEpisodeInfo,
-                FolderEpisodeInfo = folderEpisodeInfo,
-                DownloadClientEpisodeInfo = downloadClientEpisodeInfo,
+                FileContentInfo = fileContentInfo,
+                FolderContentInfo = folderContentInfo,
+                DownloadClientContentInfo = downloadClientContentInfo,
                 Path = @"C:\Test\Unsorted TV\Series.Title.S01\Series.Title.S01E01.WEB-DL.mkv".AsOsAgnostic(),
-                Series = _series
+                Game = _series
             };
 
-            Subject.Aggregate(localEpisode, null);
+            Subject.Aggregate(localContent, null);
 
-            localEpisode.ReleaseGroup.Should().Be("Drone");
+            localContent.ReleaseGroup.Should().Be("Drone");
         }
 
         [Test]
         public void should_fallback_to_file()
         {
-            var fileEpisodeInfo = Parser.Parser.ParseTitle("Series.Title.S01E01.WEB-DL-Wizzy");
-            var folderEpisodeInfo = Parser.Parser.ParseTitle("Series.Title.S01E01.WEB-DL");
-            var downloadClientEpisodeInfo = Parser.Parser.ParseTitle("Series.Title.S01E01.WEB-DL");
-            var localEpisode = new LocalEpisode
+            var fileContentInfo = Parser.Parser.ParseTitle("Series.Title.S01E01.WEB-DL-Wizzy");
+            var folderContentInfo = Parser.Parser.ParseTitle("Series.Title.S01E01.WEB-DL");
+            var downloadClientContentInfo = Parser.Parser.ParseTitle("Series.Title.S01E01.WEB-DL");
+            var localContent = new LocalContent
             {
-                FileEpisodeInfo = fileEpisodeInfo,
-                FolderEpisodeInfo = folderEpisodeInfo,
-                DownloadClientEpisodeInfo = downloadClientEpisodeInfo,
+                FileContentInfo = fileContentInfo,
+                FolderContentInfo = folderContentInfo,
+                DownloadClientContentInfo = downloadClientContentInfo,
                 Path = @"C:\Test\Unsorted TV\Series.Title.S01\Series.Title.S01E01.mkv".AsOsAgnostic(),
-                Series = _series
+                Game = _series
             };
 
-            Subject.Aggregate(localEpisode, null);
+            Subject.Aggregate(localContent, null);
 
-            localEpisode.ReleaseGroup.Should().Be("Wizzy");
+            localContent.ReleaseGroup.Should().Be("Wizzy");
         }
     }
 }

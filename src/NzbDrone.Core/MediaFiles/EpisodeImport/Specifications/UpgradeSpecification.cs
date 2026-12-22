@@ -24,13 +24,13 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Specifications
             _logger = logger;
         }
 
-        public ImportSpecDecision IsSatisfiedBy(LocalEpisode localEpisode, DownloadClientItem downloadClientItem)
+        public ImportSpecDecision IsSatisfiedBy(LocalContent localContent, DownloadClientItem downloadClientItem)
         {
             var downloadPropersAndRepacks = _configService.DownloadPropersAndRepacks;
-            var qualityProfile = localEpisode.Series.QualityProfile.Value;
+            var qualityProfile = localContent.Game.QualityProfile.Value;
             var qualityComparer = new QualityModelComparer(qualityProfile);
 
-            foreach (var episode in localEpisode.Episodes.Where(e => e.EpisodeFileId > 0))
+            foreach (var episode in localContent.Contents.Where(e => e.EpisodeFileId > 0))
             {
                 var episodeFile = episode.EpisodeFile.Value;
 
@@ -40,30 +40,30 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Specifications
                     continue;
                 }
 
-                var qualityCompare = qualityComparer.Compare(localEpisode.Quality.Quality, episodeFile.Quality.Quality);
+                var qualityCompare = qualityComparer.Compare(localContent.Quality.Quality, episodeFile.Quality.Quality);
 
                 if (qualityCompare < 0)
                 {
-                    _logger.Debug("This file isn't a quality upgrade for all episodes. Existing quality: {0}. New Quality {1}. Skipping {2}", episodeFile.Quality.Quality, localEpisode.Quality.Quality, localEpisode.Path);
-                    return ImportSpecDecision.Reject(ImportRejectionReason.NotQualityUpgrade, "Not an upgrade for existing episode file(s). Existing quality: {0}. New Quality {1}.", episodeFile.Quality.Quality, localEpisode.Quality.Quality);
+                    _logger.Debug("This file isn't a quality upgrade for all episodes. Existing quality: {0}. New Quality {1}. Skipping {2}", episodeFile.Quality.Quality, localContent.Quality.Quality, localContent.Path);
+                    return ImportSpecDecision.Reject(ImportRejectionReason.NotQualityUpgrade, "Not an upgrade for existing episode file(s). Existing quality: {0}. New Quality {1}.", episodeFile.Quality.Quality, localContent.Quality.Quality);
                 }
 
                 // Same quality, propers/repacks are preferred and it is not a revision update. Reject revision downgrade.
 
                 if (qualityCompare == 0 &&
                     downloadPropersAndRepacks != ProperDownloadTypes.DoNotPrefer &&
-                    localEpisode.Quality.Revision.CompareTo(episodeFile.Quality.Revision) < 0)
+                    localContent.Quality.Revision.CompareTo(episodeFile.Quality.Revision) < 0)
                 {
-                    _logger.Debug("This file isn't a quality revision upgrade for all episodes. Skipping {0}", localEpisode.Path);
+                    _logger.Debug("This file isn't a quality revision upgrade for all episodes. Skipping {0}", localContent.Path);
                     return ImportSpecDecision.Reject(ImportRejectionReason.NotRevisionUpgrade, "Not a quality revision upgrade for existing episode file(s)");
                 }
 
                 var currentFormats = _formatService.ParseCustomFormat(episodeFile);
                 var currentFormatScore = qualityProfile.CalculateCustomFormatScore(currentFormats);
-                var newFormats = localEpisode.CustomFormats;
-                var newFormatScore = localEpisode.CustomFormatScore;
-                var newFormatsBeforeRename = localEpisode.OriginalFileNameCustomFormats;
-                var newFormatScoreBeforeRename = localEpisode.OriginalFileNameCustomFormatScore;
+                var newFormats = localContent.CustomFormats;
+                var newFormatScore = localContent.CustomFormatScore;
+                var newFormatsBeforeRename = localContent.OriginalFileNameCustomFormats;
+                var newFormatScoreBeforeRename = localContent.OriginalFileNameCustomFormatScore;
 
                 if (qualityCompare == 0 && newFormatScore < currentFormatScore)
                 {

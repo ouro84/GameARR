@@ -79,9 +79,9 @@ namespace NzbDrone.Core.Download.Clients.RTorrent
             }
         }
 
-        protected override string AddFromMagnetLink(RemoteEpisode remoteContent, string hash, string magnetLink)
+        protected override string AddFromMagnetLink(RemoteContent remoteContent, string hash, string magnetLink)
         {
-            var priority = (RTorrentPriority)(remoteContent.IsRecentEpisode() ? Settings.RecentPriority : Settings.OlderPriority);
+            var priority = (RTorrentPriority)(remoteContent.IsRecentContent() ? Settings.RecentPriority : Settings.OlderPriority);
 
             _proxy.AddTorrentFromUrl(magnetLink, Settings.Category, priority, Settings.Directory, Settings);
 
@@ -99,9 +99,9 @@ namespace NzbDrone.Core.Download.Clients.RTorrent
             return hash;
         }
 
-        protected override string AddFromTorrentFile(RemoteEpisode remoteContent, string hash, string filename, byte[] fileContent)
+        protected override string AddFromTorrentFile(RemoteContent remoteContent, string hash, string filename, byte[] fileContent)
         {
-            var priority = (RTorrentPriority)(remoteContent.IsRecentEpisode() ? Settings.RecentPriority : Settings.OlderPriority);
+            var priority = (RTorrentPriority)(remoteContent.IsRecentContent() ? Settings.RecentPriority : Settings.OlderPriority);
 
             _proxy.AddTorrentFromFile(filename, fileContent, Settings.Category, priority, Settings.Directory, Settings);
 

@@ -17,9 +17,9 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Specifications
             _logger = logger;
         }
 
-        public ImportSpecDecision IsSatisfiedBy(LocalEpisode localEpisode, DownloadClientItem downloadClientItem)
+        public ImportSpecDecision IsSatisfiedBy(LocalContent localContent, DownloadClientItem downloadClientItem)
         {
-            if (localEpisode.ExistingFile)
+            if (localContent.ExistingFile)
             {
                 _logger.Debug("Existing file, skipping sample check");
                 return ImportSpecDecision.Accept();
@@ -27,7 +27,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Specifications
 
             try
             {
-                var sample = _detectSample.IsSample(localEpisode);
+                var sample = _detectSample.IsSample(localContent);
 
                 if (sample == DetectSampleResult.Sample)
                 {
@@ -38,7 +38,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Specifications
                     return ImportSpecDecision.Reject(ImportRejectionReason.SampleIndeterminate, "Unable to determine if file is a sample");
                 }
             }
-            catch (InvalidSeasonException e)
+            catch (InvalidPortException e)
             {
                 _logger.Warn(e, "Invalid season detected during sample check");
             }

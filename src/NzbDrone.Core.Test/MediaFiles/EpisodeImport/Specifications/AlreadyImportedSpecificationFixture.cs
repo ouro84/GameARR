@@ -20,7 +20,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
     {
         private Game _series;
         private Content _episode;
-        private LocalEpisode _localEpisode;
+        private LocalContent _localContent;
         private DownloadClientItem _downloadClientItem;
 
         [SetUp]
@@ -35,11 +35,11 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
                 .With(e => e.ReleaseDate = DateTime.UtcNow)
                 .Build();
 
-            _localEpisode = new LocalEpisode
+            _localContent = new LocalContent
                                 {
                                     Path = @"C:\Test\Unsorted\30 Rock\30.rock.s01e01.avi".AsOsAgnostic(),
-                                    Episodes = new List<Content> { _episode },
-                                    Series = _series
+                                    Contents = new List<Content> { _episode },
+                                    Game = _series
                                 };
 
             _downloadClientItem = Builder<DownloadClientItem>.CreateNew()
@@ -56,7 +56,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
         [Test]
         public void should_accepted_if_download_client_item_is_null()
         {
-            Subject.IsSatisfiedBy(_localEpisode, null).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_localContent, null).Accepted.Should().BeTrue();
         }
 
         [Test]
@@ -64,7 +64,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
         {
             _episode.EpisodeFileId = 0;
 
-            Subject.IsSatisfiedBy(_localEpisode, _downloadClientItem).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_localContent, _downloadClientItem).Accepted.Should().BeTrue();
         }
 
         [Test]
@@ -79,7 +79,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
 
             GivenHistory(history);
 
-            Subject.IsSatisfiedBy(_localEpisode, _downloadClientItem).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_localContent, _downloadClientItem).Accepted.Should().BeTrue();
         }
 
         [Test]
@@ -102,7 +102,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
 
             GivenHistory(history);
 
-            Subject.IsSatisfiedBy(_localEpisode, _downloadClientItem).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_localContent, _downloadClientItem).Accepted.Should().BeTrue();
         }
 
         [Test]
@@ -122,7 +122,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
 
             GivenHistory(history);
 
-            Subject.IsSatisfiedBy(_localEpisode, _downloadClientItem).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_localContent, _downloadClientItem).Accepted.Should().BeFalse();
         }
     }
 }

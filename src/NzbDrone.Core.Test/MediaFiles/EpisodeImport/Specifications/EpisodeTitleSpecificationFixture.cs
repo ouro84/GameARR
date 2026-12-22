@@ -19,7 +19,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
     public class EpisodeTitleSpecificationFixture : CoreTest<EpisodeTitleSpecification>
     {
         private Game _series;
-        private LocalEpisode _localEpisode;
+        private LocalContent _localContent;
 
         [SetUp]
         public void Setup()
@@ -35,11 +35,11 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
                                            .Build()
                                            .ToList();
 
-            _localEpisode = new LocalEpisode
+            _localContent = new LocalContent
                                 {
                                     Path = @"C:\Test\Unsorted\30 Rock\30.rock.s01e01.avi".AsOsAgnostic(),
-                                    Episodes = episodes,
-                                    Series = _series
+                                    Contents = episodes,
+                                    Game = _series
                                 };
 
             Mocker.GetMock<IBuildFileNames>()
@@ -50,47 +50,47 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
         [Test]
         public void should_reject_when_title_is_null()
         {
-            _localEpisode.Episodes.First().Title = null;
+            _localContent.Contents.First().Title = null;
 
-            Subject.IsSatisfiedBy(_localEpisode, null).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_localContent, null).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void should_reject_when_title_is_TBA()
         {
-            _localEpisode.Episodes.First().Title = "TBA";
+            _localContent.Contents.First().Title = "TBA";
 
-            Subject.IsSatisfiedBy(_localEpisode, null).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_localContent, null).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void should_accept_when_file_is_in_series_folder()
         {
-            _localEpisode.ExistingFile = true;
-            _localEpisode.Episodes.First().Title = "TBA";
+            _localContent.ExistingFile = true;
+            _localContent.Contents.First().Title = "TBA";
 
-            Subject.IsSatisfiedBy(_localEpisode, null).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_localContent, null).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_accept_when_did_not_air_recently_but_title_is_TBA()
         {
-            _localEpisode.Episodes.First().ReleaseDate = DateTime.UtcNow.AddDays(-7);
-            _localEpisode.Episodes.First().Title = "TBA";
+            _localContent.Contents.First().ReleaseDate = DateTime.UtcNow.AddDays(-7);
+            _localContent.Contents.First().Title = "TBA";
 
-            Subject.IsSatisfiedBy(_localEpisode, null).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_localContent, null).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_accept_when_episode_title_is_not_required()
         {
-            _localEpisode.Episodes.First().Title = "TBA";
+            _localContent.Contents.First().Title = "TBA";
 
             Mocker.GetMock<IBuildFileNames>()
-                  .Setup(s => s.RequiresEpisodeTitle(_series, _localEpisode.Episodes))
+                  .Setup(s => s.RequiresEpisodeTitle(_series, _localContent.Contents))
                   .Returns(false);
 
-            Subject.IsSatisfiedBy(_localEpisode, null).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_localContent, null).Accepted.Should().BeTrue();
         }
 
         [Test]
@@ -100,7 +100,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
                   .Setup(s => s.ContentTitleRequired)
                   .Returns(EpisodeTitleRequiredType.Never);
 
-            Subject.IsSatisfiedBy(_localEpisode, null).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_localContent, null).Accepted.Should().BeTrue();
         }
 
         [Test]
@@ -114,7 +114,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
                   .Setup(s => s.GetContentsByPort(It.IsAny<int>(), It.IsAny<int>()))
                   .Returns(Builder<Content>.CreateListOfSize(5).BuildList());
 
-            Subject.IsSatisfiedBy(_localEpisode, null).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_localContent, null).Accepted.Should().BeTrue();
         }
 
         [Test]
@@ -128,16 +128,16 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
                   .Setup(s => s.GetContentsByPort(It.IsAny<int>(), It.IsAny<int>()))
                   .Returns(Builder<Content>.CreateListOfSize(5)
                                            .All()
-                                           .With(e => e.ReleaseDate == _localEpisode.Episodes.First().ReleaseDate)
+                                           .With(e => e.ReleaseDate == _localContent.Contents.First().ReleaseDate)
                                            .BuildList());
 
-            Subject.IsSatisfiedBy(_localEpisode, null).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_localContent, null).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_reject_if_episode_title_is_required_for_bulk_season_releases_and_it_is_missing()
         {
-            _localEpisode.Episodes.First().Title = "TBA";
+            _localContent.Contents.First().Title = "TBA";
 
             Mocker.GetMock<IConfigService>()
                   .Setup(s => s.ContentTitleRequired)
@@ -147,16 +147,16 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
                   .Setup(s => s.GetContentsByPort(It.IsAny<int>(), It.IsAny<int>()))
                   .Returns(Builder<Content>.CreateListOfSize(5)
                                            .All()
-                                           .With(e => e.ReleaseDate = _localEpisode.Episodes.First().ReleaseDate)
+                                           .With(e => e.ReleaseDate = _localContent.Contents.First().ReleaseDate)
                                            .BuildList());
 
-            Subject.IsSatisfiedBy(_localEpisode, null).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_localContent, null).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void should_reject_if_episode_title_is_required_for_bulk_season_releases_and_some_episodes_do_not_have_air_date()
         {
-            _localEpisode.Episodes.First().Title = "TBA";
+            _localContent.Contents.First().Title = "TBA";
 
             Mocker.GetMock<IConfigService>()
                   .Setup(s => s.ContentTitleRequired)
@@ -169,10 +169,10 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
                                            .With(e => e.Title  = "TBA")
                                            .With(e => e.ReleaseDate = null)
                                            .TheFirst(1)
-                                           .With(e => e.ReleaseDate = _localEpisode.Episodes.First().ReleaseDate)
+                                           .With(e => e.ReleaseDate = _localContent.Contents.First().ReleaseDate)
                                            .BuildList());
 
-            Subject.IsSatisfiedBy(_localEpisode, null).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_localContent, null).Accepted.Should().BeFalse();
         }
     }
 }

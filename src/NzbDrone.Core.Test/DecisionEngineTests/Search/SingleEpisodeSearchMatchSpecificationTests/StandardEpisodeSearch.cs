@@ -12,17 +12,17 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.Search.SingleEpisodeSearchMatch
     [TestFixture]
     public class StandardEpisodeSearch : TestBase<SingleEpisodeSearchMatchSpecification>
     {
-        private readonly RemoteEpisode _remoteEpisode = new();
+        private readonly RemoteContent _remoteContent = new();
         private readonly SingleEpisodeSearchCriteria _searchCriteria = new();
         private ReleaseDecisionInformation _information;
 
         [SetUp]
         public void Setup()
         {
-            _remoteEpisode.ParsedEpisodeInfo = new ParsedEpisodeInfo
+            _remoteContent.ParsedContentInfo = new ParsedContentInfo
             {
-                SeasonNumbers = [5],
-                EpisodeNumbers = [1]
+                PlatformIds = [5],
+                ContentNumbers = [1]
             };
 
             _searchCriteria.SeasonNumber = 5;
@@ -33,42 +33,42 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.Search.SingleEpisodeSearchMatch
         [Test]
         public void should_return_false_if_season_does_not_match()
         {
-            _remoteEpisode.ParsedEpisodeInfo.SeasonNumbers = [10];
+            _remoteContent.ParsedContentInfo.PlatformIds = [10];
 
-            Subject.IsSatisfiedBy(_remoteEpisode, _information).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteContent, _information).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void should_return_false_if_full_season_result_for_single_episode_search()
         {
-            _remoteEpisode.ParsedEpisodeInfo.EpisodeNumbers = Array.Empty<int>();
+            _remoteContent.ParsedContentInfo.ContentNumbers = Array.Empty<int>();
 
-            Subject.IsSatisfiedBy(_remoteEpisode, _information).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteContent, _information).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void should_return_false_if_episode_number_does_not_match_search_criteria()
         {
-            _remoteEpisode.ParsedEpisodeInfo.EpisodeNumbers = [2];
+            _remoteContent.ParsedContentInfo.ContentNumbers = [2];
 
-            Subject.IsSatisfiedBy(_remoteEpisode, _information).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteContent, _information).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void should_return_true_if_full_season_result_for_full_season_search()
         {
-            Subject.IsSatisfiedBy(_remoteEpisode, _information).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteContent, _information).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_reject_as_full_season_if_searched_season_is_within_multi_season_pack_range()
         {
-            _remoteEpisode.ParsedEpisodeInfo.SeasonNumbers = [1, 2, 3, 4, 5];
-            _remoteEpisode.ParsedEpisodeInfo.EpisodeNumbers = [];
-            _remoteEpisode.ParsedEpisodeInfo.FullSeason = true;
+            _remoteContent.ParsedContentInfo.PlatformIds = [1, 2, 3, 4, 5];
+            _remoteContent.ParsedContentInfo.ContentNumbers = [];
+            _remoteContent.ParsedContentInfo.FullPort = true;
             _searchCriteria.SeasonNumber = 3;
 
-            var decision = Subject.IsSatisfiedBy(_remoteEpisode, _information);
+            var decision = Subject.IsSatisfiedBy(_remoteContent, _information);
 
             decision.Accepted.Should().BeFalse();
             decision.Reason.Should().Be(DownloadRejectionReason.FullSeason);
@@ -77,12 +77,12 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.Search.SingleEpisodeSearchMatch
         [Test]
         public void should_reject_as_wrong_season_if_searched_season_is_outside_multi_season_pack_range()
         {
-            _remoteEpisode.ParsedEpisodeInfo.SeasonNumbers = [1, 2, 3, 4, 5];
-            _remoteEpisode.ParsedEpisodeInfo.EpisodeNumbers = [];
-            _remoteEpisode.ParsedEpisodeInfo.FullSeason = true;
+            _remoteContent.ParsedContentInfo.PlatformIds = [1, 2, 3, 4, 5];
+            _remoteContent.ParsedContentInfo.ContentNumbers = [];
+            _remoteContent.ParsedContentInfo.FullPort = true;
             _searchCriteria.SeasonNumber = 7;
 
-            var decision = Subject.IsSatisfiedBy(_remoteEpisode, _information);
+            var decision = Subject.IsSatisfiedBy(_remoteContent, _information);
 
             decision.Accepted.Should().BeFalse();
             decision.Reason.Should().Be(DownloadRejectionReason.WrongSeason);

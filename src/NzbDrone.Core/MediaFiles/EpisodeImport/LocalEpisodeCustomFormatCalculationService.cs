@@ -8,8 +8,8 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport;
 
 public interface ILocalEpisodeCustomFormatCalculationService
 {
-    public List<CustomFormat> ParseEpisodeCustomFormats(LocalEpisode localEpisode);
-    public void UpdateEpisodeCustomFormats(LocalEpisode localEpisode);
+    public List<CustomFormat> ParseEpisodeCustomFormats(LocalContent localContent);
+    public void UpdateEpisodeCustomFormats(LocalContent localContent);
 }
 
 public class LocalEpisodeCustomFormatCalculationService : ILocalEpisodeCustomFormatCalculationService
@@ -23,20 +23,20 @@ public class LocalEpisodeCustomFormatCalculationService : ILocalEpisodeCustomFor
         _formatCalculator = formatCalculator;
     }
 
-    public List<CustomFormat> ParseEpisodeCustomFormats(LocalEpisode localEpisode)
+    public List<CustomFormat> ParseEpisodeCustomFormats(LocalContent localContent)
     {
-        var fileNameUsedForCustomFormatCalculation = _fileNameBuilder.BuildFileName(localEpisode.Episodes, localEpisode.Series, localEpisode.ToEpisodeFile());
-        return _formatCalculator.ParseCustomFormat(localEpisode, fileNameUsedForCustomFormatCalculation);
+        var fileNameUsedForCustomFormatCalculation = _fileNameBuilder.BuildFileName(localContent.Contents, localContent.Game, localContent.ToEpisodeFile());
+        return _formatCalculator.ParseCustomFormat(localContent, fileNameUsedForCustomFormatCalculation);
     }
 
-    public void UpdateEpisodeCustomFormats(LocalEpisode localEpisode)
+    public void UpdateEpisodeCustomFormats(LocalContent localContent)
     {
-        var fileNameUsedForCustomFormatCalculation = _fileNameBuilder.BuildFileName(localEpisode.Episodes, localEpisode.Series, localEpisode.ToEpisodeFile());
-        localEpisode.CustomFormats = _formatCalculator.ParseCustomFormat(localEpisode, fileNameUsedForCustomFormatCalculation);
-        localEpisode.FileNameUsedForCustomFormatCalculation = fileNameUsedForCustomFormatCalculation;
-        localEpisode.CustomFormatScore = localEpisode.Series.QualityProfile?.Value.CalculateCustomFormatScore(localEpisode.CustomFormats) ?? 0;
+        var fileNameUsedForCustomFormatCalculation = _fileNameBuilder.BuildFileName(localContent.Contents, localContent.Game, localContent.ToEpisodeFile());
+        localContent.CustomFormats = _formatCalculator.ParseCustomFormat(localContent, fileNameUsedForCustomFormatCalculation);
+        localContent.FileNameUsedForCustomFormatCalculation = fileNameUsedForCustomFormatCalculation;
+        localContent.CustomFormatScore = localContent.Game.QualityProfile?.Value.CalculateCustomFormatScore(localContent.CustomFormats) ?? 0;
 
-        localEpisode.OriginalFileNameCustomFormats = _formatCalculator.ParseCustomFormat(localEpisode, Path.GetFileName(localEpisode.Path));
-        localEpisode.OriginalFileNameCustomFormatScore = localEpisode.Series.QualityProfile?.Value.CalculateCustomFormatScore(localEpisode.OriginalFileNameCustomFormats) ?? 0;
+        localContent.OriginalFileNameCustomFormats = _formatCalculator.ParseCustomFormat(localContent, Path.GetFileName(localContent.Path));
+        localContent.OriginalFileNameCustomFormatScore = localContent.Game.QualityProfile?.Value.CalculateCustomFormatScore(localContent.OriginalFileNameCustomFormats) ?? 0;
     }
 }

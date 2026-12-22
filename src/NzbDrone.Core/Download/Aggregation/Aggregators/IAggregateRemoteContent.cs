@@ -4,6 +4,6 @@ namespace NzbDrone.Core.Download.Aggregation.Aggregators
 {
     public interface IAggregateRemoteContent
     {
-        RemoteEpisode Aggregate(RemoteEpisode remoteContent);
+        RemoteContent Aggregate(RemoteContent remoteContent);
     }
 }

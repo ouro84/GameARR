@@ -15,7 +15,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.Search
     {
         private Game _series1;
         private Game _series2;
-        private RemoteEpisode _remoteEpisode = new();
+        private RemoteContent _remoteContent = new();
         private SearchCriteriaBase _searchCriteria = new SingleEpisodeSearchCriteria();
         private ReleaseDecisionInformation _information;
 
@@ -25,7 +25,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.Search
             _series1 = Builder<Game>.CreateNew().With(s => s.Id = 1).Build();
             _series2 = Builder<Game>.CreateNew().With(s => s.Id = 2).Build();
 
-            _remoteEpisode.Series = _series1;
+            _remoteContent.Game = _series1;
             _information = new ReleaseDecisionInformation(false, _searchCriteria);
         }
 
@@ -34,7 +34,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.Search
         {
             _searchCriteria.Series = _series2;
 
-            Subject.IsSatisfiedBy(_remoteEpisode, _information).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteContent, _information).Accepted.Should().BeFalse();
         }
 
         [Test]
@@ -42,7 +42,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.Search
         {
             _searchCriteria.Series = _series1;
 
-            Subject.IsSatisfiedBy(_remoteEpisode, _information).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteContent, _information).Accepted.Should().BeTrue();
         }
     }
 }

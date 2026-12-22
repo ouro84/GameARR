@@ -16,18 +16,18 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
     [TestFixture]
     public class AirDateSpecificationFixture : CoreTest<AirDateSpecification>
     {
-        private RemoteEpisode _remoteEpisode;
+        private RemoteContent _remoteContent;
 
         [SetUp]
         public void Setup()
         {
-            _remoteEpisode = new RemoteEpisode
+            _remoteContent = new RemoteContent
                            {
-                               Series = new Game
+                               Game = new Game
                                         {
                                             Tags = new HashSet<int>()
                                         },
-                               Episodes = Builder<Content>.CreateListOfSize(1)
+                               Contents = Builder<Content>.CreateListOfSize(1)
                                    .All()
                                    .With(e => e.ReleaseDate = DateTime.UtcNow)
                                    .Build()
@@ -58,102 +58,102 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             GivenSettings(false, 0);
 
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_be_true_if_release_date_is_after_air_date()
         {
-            _remoteEpisode.Episodes.First().ReleaseDate = DateTime.UtcNow;
-            _remoteEpisode.Release.PublishDate = DateTime.UtcNow.AddDays(1);
+            _remoteContent.Contents.First().ReleaseDate = DateTime.UtcNow;
+            _remoteContent.Release.PublishDate = DateTime.UtcNow.AddDays(1);
 
             GivenSettings(true, 0);
 
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_be_true_if_release_date_with_grace_period_is_after_air_date()
         {
-            _remoteEpisode.Episodes.First().ReleaseDate = DateTime.UtcNow;
-            _remoteEpisode.Release.PublishDate = DateTime.UtcNow.AddDays(1);
+            _remoteContent.Contents.First().ReleaseDate = DateTime.UtcNow;
+            _remoteContent.Release.PublishDate = DateTime.UtcNow.AddDays(1);
 
             GivenSettings(true, -2);
 
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_be_true_if_release_date_is_the_same_as_air_date()
         {
             var airDate = DateTime.UtcNow;
-            _remoteEpisode.Episodes.First().ReleaseDate = airDate;
-            _remoteEpisode.Release.PublishDate = airDate;
+            _remoteContent.Contents.First().ReleaseDate = airDate;
+            _remoteContent.Release.PublishDate = airDate;
 
             GivenSettings(true, 0);
 
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_be_false_if_air_date_is_null()
         {
-            _remoteEpisode.Episodes.First().ReleaseDate = null;
+            _remoteContent.Contents.First().ReleaseDate = null;
 
             GivenSettings(true, -2);
 
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void should_be_false_if_release_date_is_before_air_date()
         {
-            _remoteEpisode.Episodes.First().ReleaseDate = DateTime.UtcNow;
-            _remoteEpisode.Release.PublishDate = DateTime.UtcNow.AddDays(-1);
+            _remoteContent.Contents.First().ReleaseDate = DateTime.UtcNow;
+            _remoteContent.Release.PublishDate = DateTime.UtcNow.AddDays(-1);
 
             GivenSettings(true, 0);
 
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void should_be_true_if_release_date_is_within_grace_period()
         {
-            _remoteEpisode.Episodes.First().ReleaseDate = DateTime.UtcNow;
-            _remoteEpisode.Release.PublishDate = DateTime.UtcNow.AddHours(-1);
+            _remoteContent.Contents.First().ReleaseDate = DateTime.UtcNow;
+            _remoteContent.Release.PublishDate = DateTime.UtcNow.AddHours(-1);
 
             GivenSettings(true, -2);
 
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_be_false_if_release_date_with_grace_period_is_before_air_date()
         {
-            _remoteEpisode.Episodes.First().ReleaseDate = DateTime.UtcNow;
-            _remoteEpisode.Release.PublishDate = DateTime.UtcNow.AddHours(-3);
+            _remoteContent.Contents.First().ReleaseDate = DateTime.UtcNow;
+            _remoteContent.Release.PublishDate = DateTime.UtcNow.AddHours(-3);
 
             GivenSettings(true, -2);
 
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void should_be_false_if_release_date_is_after_air_date_and_grace_period_is_positive()
         {
-            _remoteEpisode.Episodes.First().ReleaseDate = DateTime.UtcNow;
-            _remoteEpisode.Release.PublishDate = DateTime.UtcNow.AddHours(1);
+            _remoteContent.Contents.First().ReleaseDate = DateTime.UtcNow;
+            _remoteContent.Release.PublishDate = DateTime.UtcNow.AddHours(1);
 
             GivenSettings(true, 2);
 
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void should_be_false_if_release_date_with_highest_grace_period_is_before_air_date()
         {
-            _remoteEpisode.Episodes.First().ReleaseDate = DateTime.UtcNow;
-            _remoteEpisode.Release.PublishDate = DateTime.UtcNow.AddDays(-1);
+            _remoteContent.Contents.First().ReleaseDate = DateTime.UtcNow;
+            _remoteContent.Release.PublishDate = DateTime.UtcNow.AddDays(-1);
 
             Mocker.GetMock<IReleaseProfileService>()
                 .Setup(s => s.EnabledForTags(It.IsAny<HashSet<int>>(), It.IsAny<int>()))
@@ -171,14 +171,14 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                     }
                 });
 
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void should_be_false_if_one_release_profile_does_not_allow_grabbing_before_air_date()
         {
-            _remoteEpisode.Episodes.First().ReleaseDate = DateTime.UtcNow;
-            _remoteEpisode.Release.PublishDate = DateTime.UtcNow.AddDays(-1);
+            _remoteContent.Contents.First().ReleaseDate = DateTime.UtcNow;
+            _remoteContent.Release.PublishDate = DateTime.UtcNow.AddDays(-1);
 
             Mocker.GetMock<IReleaseProfileService>()
                 .Setup(s => s.EnabledForTags(It.IsAny<HashSet<int>>(), It.IsAny<int>()))
@@ -196,7 +196,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                     }
                 });
 
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeFalse();
         }
     }
 }

@@ -337,7 +337,7 @@ namespace NzbDrone.Core.Parser
                 new Regex(@"^[0-9a-zA-Z]{24}", RegexOptions.Compiled),
             };
 
-        private static readonly Regex[] SeasonFolderRegexes = new Regex[]
+        private static readonly Regex[] PortFolderRegexes = new Regex[]
             {
                 new Regex(@"^Season[ ._-]*\d+$", RegexOptions.Compiled)
             };
@@ -370,8 +370,8 @@ namespace NzbDrone.Core.Parser
         private static readonly Regex PunctuationRegex = new Regex(@"[^\w\s]", RegexOptions.Compiled);
         private static readonly Regex ArticleWordRegex = new Regex(@"^(a|an|the)\s", RegexOptions.IgnoreCase | RegexOptions.Compiled);
         private static readonly Regex DuplicateSpacesRegex = new Regex(@"\s{2,}", RegexOptions.Compiled);
-        private static readonly Regex SeasonFolderRegex = new Regex(@"^(?:S|Season|Saison|Series|Stagione|Sezon)[-_. ]*(?<season>(?<!\d+)\d{1,4}(?!\d+))(?:[_. ]+(?!\d+)|$)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
-        private static readonly Regex SimpleEpisodeNumberRegex = new Regex(@"^[ex]?(?<episode>(?<!\d+)\d{1,3}(?!\d+))(?:[ex-](?<episode>(?<!\d+)\d{1,3}(?!\d+)))?(?:[_. ](?!\d+)(?<remaining>.+)|$)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        private static readonly Regex PortFolderRegex = new Regex(@"^(?:S|Season|Saison|Series|Stagione|Sezon)[-_. ]*(?<season>(?<!\d+)\d{1,4}(?!\d+))(?:[_. ]+(?!\d+)|$)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        private static readonly Regex SimpleContentNumberRegex = new Regex(@"^[ex]?(?<episode>(?<!\d+)\d{1,3}(?!\d+))(?:[ex-](?<episode>(?<!\d+)\d{1,3}(?!\d+)))?(?:[_. ](?!\d+)(?<remaining>.+)|$)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
         private static readonly Regex RequestInfoRegex = new Regex(@"^(?:\[.+?\])+", RegexOptions.Compiled);
 
@@ -379,7 +379,7 @@ namespace NzbDrone.Core.Parser
 
         private static readonly Regex MultiRegex = new(@"[-_. \[](?<multi>multi|multilang|multilanguage)[-_. \]]", RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
-        public static ParsedEpisodeInfo ParsePath(string path)
+        public static ParsedContentInfo ParsePath(string path)
         {
             var fileInfo = new FileInfo(path);
             var fileName = fileInfo.Name;
@@ -396,32 +396,32 @@ namespace NzbDrone.Core.Parser
             var result = ParseTitle(fileName);
 
             // Parse using the folder and file separately, but combine if they both parse correctly.
-            var episodeNumberMatch = SimpleEpisodeNumberRegex.Match(fileName);
+            var contentNumberMatch = SimpleContentNumberRegex.Match(fileName);
 
-            if (episodeNumberMatch.Success && fileInfo.Directory?.Name != null && (result == null || result.IsMiniSeries))
+            if (contentNumberMatch.Success && fileInfo.Directory?.Name != null && (result == null || result.HasDefaultPlatform))
             {
-                var seasonMatch = SeasonFolderRegex.Match(fileInfo.Directory.Name);
+                var portMatch = PortFolderRegex.Match(fileInfo.Directory.Name);
 
-                if (seasonMatch.Success && seasonMatch.Groups["season"].Success)
+                if (portMatch.Success && portMatch.Groups["season"].Success)
                 {
-                    var episodeCaptures = episodeNumberMatch.Groups["episode"].Captures.Cast<Capture>().ToList();
-                    var first = ParseNumber(episodeCaptures.First().Value);
-                    var last = ParseNumber(episodeCaptures.Last().Value);
-                    var pathTitle = $"S{seasonMatch.Groups["season"].Value}E{first:00}";
+                    var contentCaptures = contentNumberMatch.Groups["episode"].Captures.Cast<Capture>().ToList();
+                    var first = ParseNumber(contentCaptures.First().Value);
+                    var last = ParseNumber(contentCaptures.Last().Value);
+                    var pathTitle = $"S{portMatch.Groups["season"].Value}E{first:00}";
 
                     if (first != last)
                     {
                         pathTitle += $"-E{last:00}";
                     }
 
-                    if (episodeNumberMatch.Groups["remaining"].Success)
+                    if (contentNumberMatch.Groups["remaining"].Success)
                     {
-                        pathTitle += $" {episodeNumberMatch.Groups["remaining"].Value}";
+                        pathTitle += $" {contentNumberMatch.Groups["remaining"].Value}";
                     }
 
                     var parsedFileInfo = ParseTitle(pathTitle);
 
-                    Logger.Debug("Episode parsed from file and folder names. {0}", parsedFileInfo);
+                    Logger.Debug("Content parsed from file and folder names. {0}", parsedFileInfo);
 
                     return parsedFileInfo;
                 }
@@ -429,12 +429,12 @@ namespace NzbDrone.Core.Parser
 
             if (result == null && int.TryParse(Path.GetFileNameWithoutExtension(fileName), out var number))
             {
-                Logger.Debug("Attempting to parse episode info using directory and file names. {0}", fileInfo.Directory.Name);
+                Logger.Debug("Attempting to parse content info using directory and file names. {0}", fileInfo.Directory.Name);
                 result = ParseTitle(fileInfo.Directory.Name);
 
-                if (result != null && result.EpisodeNumbers.Contains(number))
+                if (result != null && result.ContentNumbers.Contains(number))
                 {
-                    result.EpisodeNumbers = new[] { number };
+                    result.ContentNumbers = new[] { number };
                 }
                 else
                 {
@@ -444,13 +444,13 @@ namespace NzbDrone.Core.Parser
 
             if (result == null)
             {
-                Logger.Debug("Attempting to parse episode info using combined directory and file names. {0}", fileInfo.Directory.Name);
+                Logger.Debug("Attempting to parse content info using combined directory and file names. {0}", fileInfo.Directory.Name);
                 result = ParseTitle(fileInfo.Directory.Name + " " + fileName);
             }
 
             if (result == null)
             {
-                Logger.Debug("Attempting to parse episode info using directory name. {0}", fileInfo.Directory.Name);
+                Logger.Debug("Attempting to parse content info using directory name. {0}", fileInfo.Directory.Name);
                 result = ParseTitle(fileInfo.Directory.Name + fileInfo.Extension);
             }
 
@@ -485,7 +485,7 @@ namespace NzbDrone.Core.Parser
             return simpleTitle;
         }
 
-        public static ParsedEpisodeInfo ParseTitle(string title)
+        public static ParsedContentInfo ParseTitle(string title)
         {
             try
             {
@@ -586,7 +586,7 @@ namespace NzbDrone.Core.Parser
             return null;
         }
 
-        public static string ParseSeriesName(string title)
+        public static string ParseGameName(string title)
         {
             Logger.Debug("Parsing string '{0}'", title);
 
@@ -597,7 +597,7 @@ namespace NzbDrone.Core.Parser
                 return CleanSeriesTitle(title);
             }
 
-            return parseResult.SeriesTitle;
+            return parseResult.GameTitle;
         }
 
         public static string CleanSeriesTitle(this string title)
@@ -619,7 +619,7 @@ namespace NzbDrone.Core.Parser
             return NormalizeRegex.Replace(title).ToLowerInvariant().RemoveDiacritics();
         }
 
-        public static string NormalizeEpisodeTitle(string title)
+        public static string NormalizeContentTitle(string title)
         {
             title = PartRegex.Replace(title, "");
             title = PunctuationRegex.Replace(title, " ");
@@ -665,60 +665,60 @@ namespace NzbDrone.Core.Parser
             return MultiRegex.IsMatch(title);
         }
 
-        private static SeriesTitleInfo GetSeriesTitleInfo(string title, MatchCollection matchCollection)
+        private static GameTitleInfo GetGameTitleInfo(string title, MatchCollection matchCollection)
         {
-            var seriesTitleInfo = new SeriesTitleInfo();
-            seriesTitleInfo.Title = title;
+            var gameTitleInfo = new GameTitleInfo();
+            gameTitleInfo.Title = title;
 
             var match = YearInTitleRegex.Match(title);
 
             if (!match.Success)
             {
-                seriesTitleInfo.TitleWithoutYear = title;
+                gameTitleInfo.TitleWithoutYear = title;
             }
             else
             {
-                seriesTitleInfo.TitleWithoutYear = match.Groups["title"].Value;
-                seriesTitleInfo.Year = Convert.ToInt32(match.Groups["year"].Value);
+                gameTitleInfo.TitleWithoutYear = match.Groups["title"].Value;
+                gameTitleInfo.Year = Convert.ToInt32(match.Groups["year"].Value);
             }
 
-            var matchComponents = TitleComponentsRegex.Match(seriesTitleInfo.TitleWithoutYear);
+            var matchComponents = TitleComponentsRegex.Match(gameTitleInfo.TitleWithoutYear);
 
             if (matchComponents.Success)
             {
-                seriesTitleInfo.AllTitles = matchComponents.Groups["title"].Captures.OfType<Capture>().Select(v => v.Value).ToArray();
+                gameTitleInfo.AllTitles = matchComponents.Groups["title"].Captures.OfType<Capture>().Select(v => v.Value).ToArray();
             }
             else if (matchCollection[0].Groups["title"].Captures.Count > 1)
             {
-                seriesTitleInfo.AllTitles = matchCollection[0].Groups["title"].Captures.Select(c => c.Value.Replace('.', ' ').Replace('_', ' ')).ToArray();
+                gameTitleInfo.AllTitles = matchCollection[0].Groups["title"].Captures.Select(c => c.Value.Replace('.', ' ').Replace('_', ' ')).ToArray();
             }
 
-            return seriesTitleInfo;
+            return gameTitleInfo;
         }
 
-        private static ParsedEpisodeInfo ParseMatchCollection(MatchCollection matchCollection, string releaseTitle)
+        private static ParsedContentInfo ParseMatchCollection(MatchCollection matchCollection, string releaseTitle)
         {
-            var seriesName = matchCollection[0].Groups["title"].Value.Replace('.', ' ').Replace('_', ' ');
-            seriesName = RequestInfoRegex.Replace(seriesName, "").Trim(' ');
+            var gameName = matchCollection[0].Groups["title"].Value.Replace('.', ' ').Replace('_', ' ');
+            gameName = RequestInfoRegex.Replace(gameName, "").Trim(' ');
 
-            var lastSeasonEpisodeStringIndex = matchCollection[0].Groups["title"].EndIndex();
+            var lastPortContentStringIndex = matchCollection[0].Groups["title"].EndIndex();
 
-            var result = new ParsedEpisodeInfo
+            var result = new ParsedContentInfo
             {
                 ReleaseTitle = releaseTitle,
-                SeasonNumbers = [0],
-                EpisodeNumbers = Array.Empty<int>()
+                PlatformIds = [0],
+                ContentNumbers = Array.Empty<int>()
             };
 
             foreach (Match matchGroup in matchCollection)
             {
-                var episodeCaptures = matchGroup.Groups["episode"].Captures.Cast<Capture>().ToList();
+                var contentCaptures = matchGroup.Groups["episode"].Captures.Cast<Capture>().ToList();
 
-                // Allows use to return a list of 0 episodes (We can handle that as a full season release)
-                if (episodeCaptures.Any())
+                // Allows use to return a list of 0 contents (We can handle that as a full port release)
+                if (contentCaptures.Any())
                 {
-                    var first = ParseNumber(episodeCaptures.First().Value);
-                    var last = ParseNumber(episodeCaptures.Last().Value);
+                    var first = ParseNumber(contentCaptures.First().Value);
+                    var last = ParseNumber(contentCaptures.Last().Value);
 
                     if (first > last)
                     {
@@ -726,89 +726,89 @@ namespace NzbDrone.Core.Parser
                     }
 
                     var count = last - first + 1;
-                    result.EpisodeNumbers = Enumerable.Range(first, count).ToArray();
+                    result.ContentNumbers = Enumerable.Range(first, count).ToArray();
 
-                    lastSeasonEpisodeStringIndex = Math.Max(lastSeasonEpisodeStringIndex, episodeCaptures.Last().EndIndex());
+                    lastPortContentStringIndex = Math.Max(lastPortContentStringIndex, contentCaptures.Last().EndIndex());
 
                     if (matchGroup.Groups["splitepisode"].Success)
                     {
-                        result.IsSplitEpisode = true;
+                        result.IsSplitContent = true;
                     }
                 }
 
-                if (!episodeCaptures.Any())
+                if (!contentCaptures.Any())
                 {
                     // Check to see if this is an "Extras" or "SUBPACK" release, if it is, set
-                    // IsSeasonExtra so they can be filtered out
+                    // IsPortExtra so they can be filtered out
                     if (!matchCollection[0].Groups["extras"].Value.IsNullOrWhiteSpace())
                     {
-                        result.IsSeasonExtra = true;
+                        result.IsPortExtra = true;
                     }
 
-                    // Partial season packs will have a seasonpart group so they can be differentiated
-                    // from a full season/single episode release
-                    var seasonPart = matchCollection[0].Groups["seasonpart"].Value;
+                    // Partial port packs will have a seasonpart group so they can be differentiated
+                    // from a full port/single content release
+                    var portPart = matchCollection[0].Groups["seasonpart"].Value;
 
-                    if (seasonPart.IsNotNullOrWhiteSpace())
+                    if (portPart.IsNotNullOrWhiteSpace())
                     {
-                        result.SeasonPart = Convert.ToInt32(seasonPart);
-                        result.IsPartialSeason = true;
+                        result.PortPart = Convert.ToInt32(portPart);
+                        result.IsPartialPort = true;
                     }
                     else
                     {
-                        result.FullSeason = true;
+                        result.FullPort = true;
                     }
                 }
 
-                if (episodeCaptures.Count == 2 && matchCollection[0].Groups["episodecount"].Success && episodeCaptures.Last().Value == matchCollection[0].Groups["episodecount"].Value)
+                if (contentCaptures.Count == 2 && matchCollection[0].Groups["episodecount"].Success && contentCaptures.Last().Value == matchCollection[0].Groups["episodecount"].Value)
                 {
-                    result.EpisodeNumbers = Array.Empty<int>();
-                    result.FullSeason = true;
+                    result.ContentNumbers = Array.Empty<int>();
+                    result.FullPort = true;
                 }
             }
 
-            var seasons = new List<int>();
+            var platformIds = new List<int>();
 
-            foreach (Capture seasonCapture in matchCollection[0].Groups["season"].Captures)
+            foreach (Capture platformCapture in matchCollection[0].Groups["season"].Captures)
             {
-                if (int.TryParse(seasonCapture.Value, out var parsedSeason))
+                if (int.TryParse(platformCapture.Value, out var parsedPlatformId))
                 {
-                    seasons.Add(parsedSeason);
+                    platformIds.Add(parsedPlatformId);
 
-                    lastSeasonEpisodeStringIndex = Math.Max(lastSeasonEpisodeStringIndex, seasonCapture.EndIndex());
+                    lastPortContentStringIndex = Math.Max(lastPortContentStringIndex, platformCapture.EndIndex());
                 }
             }
 
-            var distinctSeasons = seasons.Distinct().OrderBy(s => s).ToList();
+            var distinctPlatformIds = platformIds.Distinct().OrderBy(s => s).ToList();
 
-            if (distinctSeasons.Count is 1 or > 2)
+            if (distinctPlatformIds.Count is 1 or > 2)
             {
-                result.SeasonNumbers = distinctSeasons;
+                result.PlatformIds = distinctPlatformIds;
             }
-            else if (distinctSeasons.Count == 2)
+            else if (distinctPlatformIds.Count == 2)
             {
-                result.SeasonNumbers = Enumerable.Range(distinctSeasons.First(), distinctSeasons.Last() - distinctSeasons.First() + 1).ToList();
+                result.PlatformIds = Enumerable.Range(distinctPlatformIds.First(), distinctPlatformIds.Last() - distinctPlatformIds.First() + 1).ToList();
             }
-            else if (result.EpisodeNumbers.Any())
+            else if (result.ContentNumbers.Any())
             {
-                // If no season was found it should be treated as a mini series and season 1
-                result.SeasonNumbers = [1];
-                result.IsMiniSeries = true;
+                // If no platform was found, default to platform 1
+                result.PlatformIds = [1];
+                result.HasDefaultPlatform = true;
             }
 
-            if (lastSeasonEpisodeStringIndex < releaseTitle.Length)
+            if (lastPortContentStringIndex < releaseTitle.Length)
             {
-                result.ReleaseTokens = releaseTitle.Substring(lastSeasonEpisodeStringIndex);
+                result.ReleaseTokens = releaseTitle.Substring(lastPortContentStringIndex);
             }
             else
             {
                 result.ReleaseTokens = releaseTitle;
             }
 
-            result.SeriesTitle = seriesName;
-            result.SeriesTitleInfo = GetSeriesTitleInfo(result.SeriesTitle, matchCollection);
+            result.GameTitle = gameName;
+            result.GameTitleInfo = GetGameTitleInfo(result.GameTitle, matchCollection);
 
-            Logger.Debug("Episode Parsed. {0}", result);
+            Logger.Debug("Content parsed. {0}", result);
 
             return result;
         }
@@ -834,9 +834,9 @@ namespace NzbDrone.Core.Parser
                 return false;
             }
 
-            if (SeasonFolderRegexes.Any(v => v.IsMatch(titleWithoutExtension)))
+            if (PortFolderRegexes.Any(v => v.IsMatch(titleWithoutExtension)))
             {
-                Logger.Debug("Rejected Season Folder Release Title: " + title);
+                Logger.Debug("Rejected Port Folder Release Title: " + title);
                 return false;
             }
 

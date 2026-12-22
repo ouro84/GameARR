@@ -16,7 +16,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.Search
         public SpecificationPriority Priority => SpecificationPriority.Default;
         public RejectionType Type => RejectionType.Permanent;
 
-        public DownloadSpecDecision IsSatisfiedBy(RemoteEpisode remoteEpisode, ReleaseDecisionInformation information)
+        public DownloadSpecDecision IsSatisfiedBy(RemoteContent remoteContent, ReleaseDecisionInformation information)
         {
             if (information.SearchCriteria == null)
             {
@@ -24,15 +24,15 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.Search
             }
 
             var criteriaEpisodes = information.SearchCriteria.Episodes.Select(v => v.Id).ToList();
-            var remoteEpisodes = remoteEpisode.Episodes.Select(v => v.Id).ToList();
+            var remoteContents = remoteContent.Contents.Select(v => v.Id).ToList();
 
-            if (!criteriaEpisodes.Intersect(remoteEpisodes).Any())
+            if (!criteriaEpisodes.Intersect(remoteContents).Any())
             {
-                _logger.Debug("Release rejected since the episode wasn't requested: {0}", remoteEpisode.ParsedEpisodeInfo);
+                _logger.Debug("Release rejected since the episode wasn't requested: {0}", remoteContent.ParsedContentInfo);
 
-                if (remoteEpisodes.Any())
+                if (remoteContents.Any())
                 {
-                    var episodes = remoteEpisode.Episodes.OrderBy(v => v.PlatformId).ThenBy(v => v.ContentNumber).ToList();
+                    var episodes = remoteContent.Contents.OrderBy(v => v.PlatformId).ThenBy(v => v.ContentNumber).ToList();
 
                     if (episodes.Count > 1)
                     {

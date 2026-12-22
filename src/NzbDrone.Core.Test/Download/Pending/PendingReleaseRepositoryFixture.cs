@@ -18,7 +18,7 @@ namespace NzbDrone.Core.Test.Download.Pending
                 .All()
                 .With(r => r.Id = 0)
                 .With(r => r.GameId = 7)
-                .With(r => r.ParsedEpisodeInfo = new ParsedEpisodeInfo())
+                .With(r => r.ParsedContentInfo = new ParsedContentInfo())
                 .With(r => r.Release = new ReleaseInfo())
                 .TheLast(1)
                 .With(r => r.GameId = 8)

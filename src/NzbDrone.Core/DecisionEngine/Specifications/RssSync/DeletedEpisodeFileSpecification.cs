@@ -25,7 +25,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
         public SpecificationPriority Priority => SpecificationPriority.Disk;
         public RejectionType Type => RejectionType.Temporary;
 
-        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, ReleaseDecisionInformation information)
+        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteContent subject, ReleaseDecisionInformation information)
         {
             if (!_configService.AutoUnmonitorPreviouslyDownloadedContents)
             {
@@ -38,11 +38,11 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
                 return DownloadSpecDecision.Accept();
             }
 
-            var missingEpisodeFiles = subject.Episodes
+            var missingEpisodeFiles = subject.Contents
                                              .Where(v => v.EpisodeFileId != 0)
                                              .Select(v => v.EpisodeFile.Value)
                                              .DistinctBy(v => v.Id)
-                                             .Where(v => IsEpisodeFileMissing(subject.Series, v))
+                                             .Where(v => IsEpisodeFileMissing(subject.Game, v))
                                              .ToArray();
 
             if (missingEpisodeFiles.Any())

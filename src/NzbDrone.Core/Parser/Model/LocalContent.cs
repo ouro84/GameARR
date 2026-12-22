@@ -12,16 +12,16 @@ using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.Parser.Model
 {
-    public class LocalEpisode
+    public class LocalContent
     {
         public string Path { get; set; }
         public long Size { get; set; }
-        public ParsedEpisodeInfo FileEpisodeInfo { get; set; }
-        public ParsedEpisodeInfo DownloadClientEpisodeInfo { get; set; }
+        public ParsedContentInfo FileContentInfo { get; set; }
+        public ParsedContentInfo DownloadClientContentInfo { get; set; }
         public DownloadClientItem DownloadItem { get; set; }
-        public ParsedEpisodeInfo FolderEpisodeInfo { get; set; }
-        public Game Series { get; set; }
-        public List<Content> Episodes { get; set; } = [];
+        public ParsedContentInfo FolderContentInfo { get; set; }
+        public Game Game { get; set; }
+        public List<Content> Contents { get; set; } = [];
         public List<DeletedEpisodeFile> OldFiles { get; set; }
         public QualityModel Quality { get; set; }
         public List<Language> Languages { get; set; } = [];
@@ -43,23 +43,23 @@ namespace NzbDrone.Core.Parser.Model
         public string FileNameBeforeRename { get; set; }
         public string FileNameUsedForCustomFormatCalculation { get; set; }
 
-        public int SeasonNumber
+        public int PlatformId
         {
             get
             {
-                var seasons = Episodes.Select(c => c.PlatformId).Distinct().ToList();
+                var platformIds = Contents.Select(c => c.PlatformId).Distinct().ToList();
 
-                if (seasons.Empty())
+                if (platformIds.Empty())
                 {
-                    throw new InvalidSeasonException("Expected one season, but found none");
+                    throw new InvalidPortException("Expected one port, but found none");
                 }
 
-                if (seasons.Count > 1)
+                if (platformIds.Count > 1)
                 {
-                    throw new InvalidSeasonException("Expected one season, but found {0} ({1})", seasons.Count, string.Join(", ", seasons));
+                    throw new InvalidPortException("Expected one port, but found {0} ({1})", platformIds.Count, string.Join(", ", platformIds));
                 }
 
-                return seasons.Single();
+                return platformIds.Single();
             }
         }
 
@@ -88,13 +88,13 @@ namespace NzbDrone.Core.Parser.Model
             var episodeFile = new EpisodeFile
             {
                 DateAdded = DateTime.UtcNow,
-                SeriesId = Series.Id,
+                SeriesId = Game.Id,
                 Path = Path.CleanFilePath(),
                 Quality = Quality,
                 MediaInfo = MediaInfo,
-                Series = Series,
-                SeasonNumber = SeasonNumber,
-                Episodes = Episodes,
+                Series = Game,
+                SeasonNumber = PlatformId,
+                Episodes = Contents,
                 ReleaseGroup = ReleaseGroup,
                 ReleaseHash = ReleaseHash,
                 Languages = Languages,
@@ -104,16 +104,16 @@ namespace NzbDrone.Core.Parser.Model
                 OriginalFilePath = GetOriginalFilePath()
             };
 
-            if (Series.Path.IsParentPath(episodeFile.Path))
+            if (Game.Path.IsParentPath(episodeFile.Path))
             {
-                episodeFile.RelativePath = Series.Path.GetRelativePath(Path.CleanFilePath());
+                episodeFile.RelativePath = Game.Path.GetRelativePath(Path.CleanFilePath());
             }
 
             if (episodeFile.ReleaseType == ReleaseType.Unknown)
             {
-                episodeFile.ReleaseType = DownloadClientEpisodeInfo?.ReleaseType ??
-                                          FolderEpisodeInfo?.ReleaseType ??
-                                          FileEpisodeInfo?.ReleaseType ??
+                episodeFile.ReleaseType = DownloadClientContentInfo?.ReleaseType ??
+                                          FolderContentInfo?.ReleaseType ??
+                                          FileContentInfo?.ReleaseType ??
                                           ReleaseType.Unknown;
             }
 
@@ -122,9 +122,9 @@ namespace NzbDrone.Core.Parser.Model
 
         private string GetOriginalFilePath()
         {
-            if (FolderEpisodeInfo != null)
+            if (FolderContentInfo != null)
             {
-                var folderPath = Path.GetAncestorPath(FolderEpisodeInfo.ReleaseTitle);
+                var folderPath = Path.GetAncestorPath(FolderContentInfo.ReleaseTitle);
 
                 if (folderPath != null)
                 {

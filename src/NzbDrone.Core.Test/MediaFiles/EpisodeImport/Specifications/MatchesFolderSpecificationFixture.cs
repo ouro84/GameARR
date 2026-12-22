@@ -16,31 +16,31 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
     [TestFixture]
     public class MatchesFolderSpecificationFixture : CoreTest<MatchesFolderSpecification>
     {
-        private LocalEpisode _localEpisode;
+        private LocalContent _localContent;
 
         [SetUp]
         public void Setup()
         {
-            _localEpisode = Builder<LocalEpisode>.CreateNew()
+            _localContent = Builder<LocalContent>.CreateNew()
                                                  .With(l => l.Path = @"C:\Test\Unsorted\Series.Title.S01E01.720p.HDTV-Sonarr\S01E05.mkv".AsOsAgnostic())
-                                                 .With(l => l.FileEpisodeInfo =
-                                                     Builder<ParsedEpisodeInfo>.CreateNew()
-                                                                               .With(p => p.EpisodeNumbers = [5])
-                                                                               .With(p => p.SeasonNumbers = [1])
-                                                                               .With(p => p.FullSeason = false)
+                                                 .With(l => l.FileContentInfo =
+                                                     Builder<ParsedContentInfo>.CreateNew()
+                                                                               .With(p => p.ContentNumbers = [5])
+                                                                               .With(p => p.PlatformIds = [1])
+                                                                               .With(p => p.FullPort = false)
                                                                                .Build())
-                                                 .With(l => l.FolderEpisodeInfo =
-                                                     Builder<ParsedEpisodeInfo>.CreateNew()
-                                                                               .With(p => p.EpisodeNumbers = [1])
-                                                                               .With(p => p.SeasonNumbers = [1])
-                                                                               .With(p => p.FullSeason = false)
+                                                 .With(l => l.FolderContentInfo =
+                                                     Builder<ParsedContentInfo>.CreateNew()
+                                                                               .With(p => p.ContentNumbers = [1])
+                                                                               .With(p => p.PlatformIds = [1])
+                                                                               .With(p => p.FullPort = false)
                                                                                .Build())
                                                  .Build();
         }
 
-        private void GivenEpisodes(ParsedEpisodeInfo parsedEpisodeInfo, int[] episodeNumbers)
+        private void GivenEpisodes(ParsedContentInfo parsedContentInfo, int[] episodeNumbers)
         {
-            var seasonNumber = parsedEpisodeInfo.SeasonNumbers.First();
+            var seasonNumber = parsedContentInfo.PlatformIds.First();
 
             var episodes = episodeNumbers.Select(n =>
                 Builder<Content>.CreateNew()
@@ -51,163 +51,163 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
             .ToList();
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.GetEpisodes(parsedEpisodeInfo, It.IsAny<Game>(), true, null))
+                  .Setup(s => s.GetContents(parsedContentInfo, It.IsAny<Game>(), true, null))
                   .Returns(episodes);
         }
 
         [Test]
         public void should_be_accepted_for_existing_file()
         {
-            _localEpisode.ExistingFile = true;
+            _localContent.ExistingFile = true;
 
-            Subject.IsSatisfiedBy(_localEpisode, null).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_localContent, null).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_be_accepted_if_folder_name_is_not_parseable()
         {
-            _localEpisode.Path = @"C:\Test\Unsorted\Series.Title\S01E01.mkv".AsOsAgnostic();
-            _localEpisode.FolderEpisodeInfo = null;
+            _localContent.Path = @"C:\Test\Unsorted\Series.Title\S01E01.mkv".AsOsAgnostic();
+            _localContent.FolderContentInfo = null;
 
-            Subject.IsSatisfiedBy(_localEpisode, null).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_localContent, null).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_be_accepted_if_file_name_is_not_parseable()
         {
-            _localEpisode.Path = @"C:\Test\Unsorted\Series.Title.S01E01\AFDAFD.mkv".AsOsAgnostic();
-            _localEpisode.FileEpisodeInfo = null;
+            _localContent.Path = @"C:\Test\Unsorted\Series.Title.S01E01\AFDAFD.mkv".AsOsAgnostic();
+            _localContent.FileContentInfo = null;
 
-            Subject.IsSatisfiedBy(_localEpisode, null).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_localContent, null).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_should_be_accepted_for_full_season()
         {
-            _localEpisode.Path = @"C:\Test\Unsorted\Series.Title.S01\S01E01.mkv".AsOsAgnostic();
-            _localEpisode.FolderEpisodeInfo.EpisodeNumbers = Array.Empty<int>();
-            _localEpisode.FolderEpisodeInfo.FullSeason = true;
+            _localContent.Path = @"C:\Test\Unsorted\Series.Title.S01\S01E01.mkv".AsOsAgnostic();
+            _localContent.FolderContentInfo.ContentNumbers = Array.Empty<int>();
+            _localContent.FolderContentInfo.FullPort = true;
 
-            GivenEpisodes(_localEpisode.FileEpisodeInfo, _localEpisode.FileEpisodeInfo.EpisodeNumbers);
-            GivenEpisodes(_localEpisode.FolderEpisodeInfo, [1, 2, 3, 4, 5]);
+            GivenEpisodes(_localContent.FileContentInfo, _localContent.FileContentInfo.ContentNumbers);
+            GivenEpisodes(_localContent.FolderContentInfo, [1, 2, 3, 4, 5]);
 
-            Subject.IsSatisfiedBy(_localEpisode, null).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_localContent, null).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_be_accepted_if_file_and_folder_have_the_same_episode()
         {
-            _localEpisode.FileEpisodeInfo.EpisodeNumbers = [1];
-            _localEpisode.FolderEpisodeInfo.EpisodeNumbers = [1];
-            _localEpisode.Path = @"C:\Test\Unsorted\Series.Title.S01E01.720p.HDTV-Sonarr\S01E01.mkv".AsOsAgnostic();
+            _localContent.FileContentInfo.ContentNumbers = [1];
+            _localContent.FolderContentInfo.ContentNumbers = [1];
+            _localContent.Path = @"C:\Test\Unsorted\Series.Title.S01E01.720p.HDTV-Sonarr\S01E01.mkv".AsOsAgnostic();
 
-            GivenEpisodes(_localEpisode.FileEpisodeInfo, _localEpisode.FileEpisodeInfo.EpisodeNumbers);
-            GivenEpisodes(_localEpisode.FolderEpisodeInfo, _localEpisode.FolderEpisodeInfo.EpisodeNumbers);
+            GivenEpisodes(_localContent.FileContentInfo, _localContent.FileContentInfo.ContentNumbers);
+            GivenEpisodes(_localContent.FolderContentInfo, _localContent.FolderContentInfo.ContentNumbers);
 
-            Subject.IsSatisfiedBy(_localEpisode, null).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_localContent, null).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_be_accepted_if_file_is_one_episode_in_folder()
         {
-            _localEpisode.FileEpisodeInfo.EpisodeNumbers = [1];
-            _localEpisode.FolderEpisodeInfo.EpisodeNumbers = [1];
-            _localEpisode.Path = @"C:\Test\Unsorted\Series.Title.S01E01E02.720p.HDTV-Sonarr\S01E01.mkv".AsOsAgnostic();
+            _localContent.FileContentInfo.ContentNumbers = [1];
+            _localContent.FolderContentInfo.ContentNumbers = [1];
+            _localContent.Path = @"C:\Test\Unsorted\Series.Title.S01E01E02.720p.HDTV-Sonarr\S01E01.mkv".AsOsAgnostic();
 
-            GivenEpisodes(_localEpisode.FileEpisodeInfo, _localEpisode.FileEpisodeInfo.EpisodeNumbers);
-            GivenEpisodes(_localEpisode.FolderEpisodeInfo, _localEpisode.FolderEpisodeInfo.EpisodeNumbers);
+            GivenEpisodes(_localContent.FileContentInfo, _localContent.FileContentInfo.ContentNumbers);
+            GivenEpisodes(_localContent.FolderContentInfo, _localContent.FolderContentInfo.ContentNumbers);
 
-            Subject.IsSatisfiedBy(_localEpisode, null).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_localContent, null).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_disregard_subfolder()
         {
-            _localEpisode.FileEpisodeInfo.EpisodeNumbers = [5, 6];
-            _localEpisode.FolderEpisodeInfo.EpisodeNumbers = [1, 2];
-            _localEpisode.Path = @"C:\Test\Unsorted\Series.Title.S01E01E02.720p.HDTV-Sonarr\S01E05E06.mkv".AsOsAgnostic();
+            _localContent.FileContentInfo.ContentNumbers = [5, 6];
+            _localContent.FolderContentInfo.ContentNumbers = [1, 2];
+            _localContent.Path = @"C:\Test\Unsorted\Series.Title.S01E01E02.720p.HDTV-Sonarr\S01E05E06.mkv".AsOsAgnostic();
 
-            GivenEpisodes(_localEpisode.FileEpisodeInfo, _localEpisode.FileEpisodeInfo.EpisodeNumbers);
-            GivenEpisodes(_localEpisode.FolderEpisodeInfo, _localEpisode.FolderEpisodeInfo.EpisodeNumbers);
+            GivenEpisodes(_localContent.FileContentInfo, _localContent.FileContentInfo.ContentNumbers);
+            GivenEpisodes(_localContent.FolderContentInfo, _localContent.FolderContentInfo.ContentNumbers);
 
-            Subject.IsSatisfiedBy(_localEpisode, null).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_localContent, null).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void should_be_rejected_if_file_and_folder_do_not_have_same_episode()
         {
-            _localEpisode.Path = @"C:\Test\Unsorted\Series.Title.S01E01.720p.HDTV-Sonarr\S01E05.mkv".AsOsAgnostic();
+            _localContent.Path = @"C:\Test\Unsorted\Series.Title.S01E01.720p.HDTV-Sonarr\S01E05.mkv".AsOsAgnostic();
 
-            GivenEpisodes(_localEpisode.FileEpisodeInfo, _localEpisode.FileEpisodeInfo.EpisodeNumbers);
-            GivenEpisodes(_localEpisode.FolderEpisodeInfo, _localEpisode.FolderEpisodeInfo.EpisodeNumbers);
+            GivenEpisodes(_localContent.FileContentInfo, _localContent.FileContentInfo.ContentNumbers);
+            GivenEpisodes(_localContent.FolderContentInfo, _localContent.FolderContentInfo.ContentNumbers);
 
-            Subject.IsSatisfiedBy(_localEpisode, null).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_localContent, null).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void should_be_rejected_if_file_and_folder_do_not_have_the_same_episodes()
         {
-            _localEpisode.FileEpisodeInfo.EpisodeNumbers = [5, 6];
-            _localEpisode.FolderEpisodeInfo.EpisodeNumbers = [1, 2];
-            _localEpisode.Path = @"C:\Test\Unsorted\Series.Title.S01E01E02.720p.HDTV-Sonarr\S01E05E06.mkv".AsOsAgnostic();
+            _localContent.FileContentInfo.ContentNumbers = [5, 6];
+            _localContent.FolderContentInfo.ContentNumbers = [1, 2];
+            _localContent.Path = @"C:\Test\Unsorted\Series.Title.S01E01E02.720p.HDTV-Sonarr\S01E05E06.mkv".AsOsAgnostic();
 
-            GivenEpisodes(_localEpisode.FileEpisodeInfo, _localEpisode.FileEpisodeInfo.EpisodeNumbers);
-            GivenEpisodes(_localEpisode.FolderEpisodeInfo, _localEpisode.FolderEpisodeInfo.EpisodeNumbers);
+            GivenEpisodes(_localContent.FileContentInfo, _localContent.FileContentInfo.ContentNumbers);
+            GivenEpisodes(_localContent.FolderContentInfo, _localContent.FolderContentInfo.ContentNumbers);
 
-            Subject.IsSatisfiedBy(_localEpisode, null).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_localContent, null).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void should_be_rejected_if_file_and_folder_do_not_have_episodes_from_the_same_season()
         {
-            _localEpisode.FileEpisodeInfo.SeasonNumbers = [2];
-            _localEpisode.FileEpisodeInfo.EpisodeNumbers = [1];
+            _localContent.FileContentInfo.PlatformIds = [2];
+            _localContent.FileContentInfo.ContentNumbers = [1];
 
-            _localEpisode.FolderEpisodeInfo.FullSeason = true;
-            _localEpisode.FolderEpisodeInfo.SeasonNumbers = [1];
-            _localEpisode.FolderEpisodeInfo.EpisodeNumbers = [1, 2];
+            _localContent.FolderContentInfo.FullPort = true;
+            _localContent.FolderContentInfo.PlatformIds = [1];
+            _localContent.FolderContentInfo.ContentNumbers = [1, 2];
 
-            GivenEpisodes(_localEpisode.FileEpisodeInfo, _localEpisode.FileEpisodeInfo.EpisodeNumbers);
-            GivenEpisodes(_localEpisode.FolderEpisodeInfo, _localEpisode.FolderEpisodeInfo.EpisodeNumbers);
+            GivenEpisodes(_localContent.FileContentInfo, _localContent.FileContentInfo.ContentNumbers);
+            GivenEpisodes(_localContent.FolderContentInfo, _localContent.FolderContentInfo.ContentNumbers);
 
-            _localEpisode.Path = @"C:\Test\Unsorted\Series.Title.S01.720p.HDTV-Sonarr\S02E01.mkv".AsOsAgnostic();
+            _localContent.Path = @"C:\Test\Unsorted\Series.Title.S01.720p.HDTV-Sonarr\S02E01.mkv".AsOsAgnostic();
 
-            Subject.IsSatisfiedBy(_localEpisode, null).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_localContent, null).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void should_be_rejected_if_file_and_folder_do_not_have_episodes_from_the_same_partial_season()
         {
-            _localEpisode.FileEpisodeInfo.SeasonNumbers = [2];
-            _localEpisode.FileEpisodeInfo.EpisodeNumbers = [1];
+            _localContent.FileContentInfo.PlatformIds = [2];
+            _localContent.FileContentInfo.ContentNumbers = [1];
 
-            _localEpisode.FolderEpisodeInfo.SeasonNumbers = [1];
-            _localEpisode.FolderEpisodeInfo.EpisodeNumbers = [1, 2];
+            _localContent.FolderContentInfo.PlatformIds = [1];
+            _localContent.FolderContentInfo.ContentNumbers = [1, 2];
 
-            GivenEpisodes(_localEpisode.FileEpisodeInfo, _localEpisode.FileEpisodeInfo.EpisodeNumbers);
-            GivenEpisodes(_localEpisode.FolderEpisodeInfo, _localEpisode.FolderEpisodeInfo.EpisodeNumbers);
+            GivenEpisodes(_localContent.FileContentInfo, _localContent.FileContentInfo.ContentNumbers);
+            GivenEpisodes(_localContent.FolderContentInfo, _localContent.FolderContentInfo.ContentNumbers);
 
-            _localEpisode.Path = @"C:\Test\Unsorted\Series.Title.S01.720p.HDTV-Sonarr\S02E01.mkv".AsOsAgnostic();
+            _localContent.Path = @"C:\Test\Unsorted\Series.Title.S01.720p.HDTV-Sonarr\S02E01.mkv".AsOsAgnostic();
 
-            Subject.IsSatisfiedBy(_localEpisode, null).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_localContent, null).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void should_be_accepted_if_file_and_folder_have_episodes_from_the_same_season()
         {
-            _localEpisode.FileEpisodeInfo.SeasonNumbers = [1];
-            _localEpisode.FileEpisodeInfo.EpisodeNumbers = [1];
+            _localContent.FileContentInfo.PlatformIds = [1];
+            _localContent.FileContentInfo.ContentNumbers = [1];
 
-            _localEpisode.FolderEpisodeInfo.FullSeason = true;
-            _localEpisode.FolderEpisodeInfo.SeasonNumbers = [1];
-            _localEpisode.FolderEpisodeInfo.EpisodeNumbers = [1, 2];
+            _localContent.FolderContentInfo.FullPort = true;
+            _localContent.FolderContentInfo.PlatformIds = [1];
+            _localContent.FolderContentInfo.ContentNumbers = [1, 2];
 
-            GivenEpisodes(_localEpisode.FileEpisodeInfo, _localEpisode.FileEpisodeInfo.EpisodeNumbers);
-            GivenEpisodes(_localEpisode.FolderEpisodeInfo, _localEpisode.FolderEpisodeInfo.EpisodeNumbers);
+            GivenEpisodes(_localContent.FileContentInfo, _localContent.FileContentInfo.ContentNumbers);
+            GivenEpisodes(_localContent.FolderContentInfo, _localContent.FolderContentInfo.ContentNumbers);
 
-            _localEpisode.Path = @"C:\Test\Unsorted\Series.Title.S01.720p.HDTV-Sonarr\S01E01.mkv".AsOsAgnostic();
+            _localContent.Path = @"C:\Test\Unsorted\Series.Title.S01.720p.HDTV-Sonarr\S01E01.mkv".AsOsAgnostic();
 
-            Subject.IsSatisfiedBy(_localEpisode, null).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_localContent, null).Accepted.Should().BeTrue();
         }
     }
 }

@@ -20,34 +20,34 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Specifications
             _parsingService = parsingService;
         }
 
-        public ImportSpecDecision IsSatisfiedBy(LocalEpisode localEpisode, DownloadClientItem downloadClientItem)
+        public ImportSpecDecision IsSatisfiedBy(LocalContent localContent, DownloadClientItem downloadClientItem)
         {
-            if (localEpisode.ExistingFile)
+            if (localContent.ExistingFile)
             {
                 return ImportSpecDecision.Accept();
             }
 
-            var fileInfo = localEpisode.FileEpisodeInfo;
-            var folderInfo = localEpisode.FolderEpisodeInfo;
+            var fileInfo = localContent.FileContentInfo;
+            var folderInfo = localContent.FolderContentInfo;
 
             if (folderInfo == null)
             {
-                _logger.Debug("No folder ParsedEpisodeInfo, skipping check");
+                _logger.Debug("No folder ParsedContentInfo, skipping check");
                 return ImportSpecDecision.Accept();
             }
 
             if (fileInfo == null)
             {
-                _logger.Debug("No file ParsedEpisodeInfo, skipping check");
+                _logger.Debug("No file ParsedContentInfo, skipping check");
                 return ImportSpecDecision.Accept();
             }
 
-            var folderEpisodes = _parsingService.GetEpisodes(folderInfo, localEpisode.Series, true);
-            var fileEpisodes = _parsingService.GetEpisodes(fileInfo, localEpisode.Series, true);
+            var folderEpisodes = _parsingService.GetContents(folderInfo, localContent.Game, true);
+            var fileEpisodes = _parsingService.GetContents(fileInfo, localContent.Game, true);
 
             if (folderEpisodes.Empty())
             {
-                _logger.Debug("No episode numbers in folder ParsedEpisodeInfo, skipping check");
+                _logger.Debug("No content numbers in folder ParsedContentInfo, skipping check");
                 return ImportSpecDecision.Accept();
             }
 

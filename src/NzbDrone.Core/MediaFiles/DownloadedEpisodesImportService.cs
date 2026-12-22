@@ -123,9 +123,9 @@ namespace NzbDrone.Core.MediaFiles
 
                 foreach (var videoFile in videoFiles)
                 {
-                    var episodeParseResult = Parser.Parser.ParseTitle(Path.GetFileName(videoFile));
+                    var contentParseResult = Parser.Parser.ParseTitle(Path.GetFileName(videoFile));
 
-                    if (episodeParseResult == null)
+                    if (contentParseResult == null)
                     {
                         _logger.Warn("Unable to parse file on import: [{0}]", videoFile);
                         return false;
@@ -162,19 +162,19 @@ namespace NzbDrone.Core.MediaFiles
         private List<ImportResult> ProcessFolder(DirectoryInfo directoryInfo, ImportMode importMode, DownloadClientItem downloadClientItem)
         {
             var cleanedUpName = GetCleanedUpFolderName(directoryInfo.Name);
-            var seriesMatch = _parsingService.GetSeriesMatch(cleanedUpName);
+            var gameMatch = _parsingService.GetGameMatch(cleanedUpName);
 
-            if (seriesMatch.Series == null)
+            if (gameMatch.Game == null)
             {
                 _logger.Debug("Unknown Series {0}", cleanedUpName);
 
                 return new List<ImportResult>
                        {
-                           UnknownSeriesResult("Unknown Series", seriesMatch.AmbiguousSeries)
+                           UnknownSeriesResult("Unknown Series", gameMatch.AmbiguousGames)
                        };
             }
 
-            return ProcessFolder(directoryInfo, importMode, seriesMatch.Series, downloadClientItem);
+            return ProcessFolder(directoryInfo, importMode, gameMatch.Game, downloadClientItem);
         }
 
         private List<ImportResult> ProcessFolder(DirectoryInfo directoryInfo, ImportMode importMode, Game series, DownloadClientItem downloadClientItem)
@@ -239,19 +239,19 @@ namespace NzbDrone.Core.MediaFiles
 
         private List<ImportResult> ProcessFile(FileInfo fileInfo, ImportMode importMode, DownloadClientItem downloadClientItem)
         {
-            var seriesMatch = _parsingService.GetSeriesMatch(Path.GetFileNameWithoutExtension(fileInfo.Name));
+            var gameMatch = _parsingService.GetGameMatch(Path.GetFileNameWithoutExtension(fileInfo.Name));
 
-            if (seriesMatch.Series == null)
+            if (gameMatch.Game == null)
             {
                 _logger.Debug("Unknown Series for file: {0}", fileInfo.Name);
 
                 return new List<ImportResult>
                        {
-                           UnknownSeriesResult(string.Format("Unknown Series for file: {0}", fileInfo.Name), seriesMatch.AmbiguousSeries, fileInfo.FullName)
+                           UnknownSeriesResult(string.Format("Unknown Series for file: {0}", fileInfo.Name), gameMatch.AmbiguousGames, fileInfo.FullName)
                        };
             }
 
-            return ProcessFile(fileInfo, importMode, seriesMatch.Series, downloadClientItem);
+            return ProcessFile(fileInfo, importMode, gameMatch.Game, downloadClientItem);
         }
 
         private List<ImportResult> ProcessFile(FileInfo fileInfo, ImportMode importMode, Game series, DownloadClientItem downloadClientItem)
@@ -262,7 +262,7 @@ namespace NzbDrone.Core.MediaFiles
 
                 return new List<ImportResult>
                        {
-                           new ImportResult(new ImportDecision(new LocalEpisode { Path = fileInfo.FullName }, new ImportRejection(ImportRejectionReason.InvalidFilePath, "Invalid video file, filename starts with '._'")), "Invalid video file, filename starts with '._'")
+                           new ImportResult(new ImportDecision(new LocalContent { Path = fileInfo.FullName }, new ImportRejection(ImportRejectionReason.InvalidFilePath, "Invalid video file, filename starts with '._'")), "Invalid video file, filename starts with '._'")
                        };
             }
 
@@ -272,7 +272,7 @@ namespace NzbDrone.Core.MediaFiles
             {
                 return new List<ImportResult>
                 {
-                    new ImportResult(new ImportDecision(new LocalEpisode { Path = fileInfo.FullName },
+                    new ImportResult(new ImportDecision(new LocalContent { Path = fileInfo.FullName },
                             new ImportRejection(ImportRejectionReason.DangerousFile, $"Caution: Found potentially dangerous file with extension: {extension}")),
                         $"Caution: Found potentially dangerous file with extension: {extension}")
                 };
@@ -282,7 +282,7 @@ namespace NzbDrone.Core.MediaFiles
             {
                 return new List<ImportResult>
                 {
-                    new ImportResult(new ImportDecision(new LocalEpisode { Path = fileInfo.FullName },
+                    new ImportResult(new ImportDecision(new LocalContent { Path = fileInfo.FullName },
                             new ImportRejection(ImportRejectionReason.ExecutableFile, $"Caution: Found executable file with extension: '{extension}'")),
                         $"Caution: Found executable file with extension: '{extension}'")
                 };
@@ -292,7 +292,7 @@ namespace NzbDrone.Core.MediaFiles
             {
                 return new List<ImportResult>
                 {
-                    new ImportResult(new ImportDecision(new LocalEpisode
+                    new ImportResult(new ImportDecision(new LocalContent
                             {
                                 Path = fileInfo.FullName
                             },
@@ -307,7 +307,7 @@ namespace NzbDrone.Core.MediaFiles
 
                 return new List<ImportResult>
                        {
-                           new ImportResult(new ImportDecision(new LocalEpisode { Path = fileInfo.FullName },
+                           new ImportResult(new ImportDecision(new LocalContent { Path = fileInfo.FullName },
                                new ImportRejection(ImportRejectionReason.UnsupportedExtension, $"Invalid video file, unsupported extension: '{extension}'")),
                                $"Invalid video file, unsupported extension: '{extension}'")
                        };
@@ -341,22 +341,22 @@ namespace NzbDrone.Core.MediaFiles
         private ImportResult FileIsLockedResult(string videoFile)
         {
             _logger.Debug("[{0}] is currently locked by another process, skipping", videoFile);
-            return new ImportResult(new ImportDecision(new LocalEpisode { Path = videoFile }, new ImportRejection(ImportRejectionReason.FileLocked, "Locked file, try again later")), "Locked file, try again later");
+            return new ImportResult(new ImportDecision(new LocalContent { Path = videoFile }, new ImportRejection(ImportRejectionReason.FileLocked, "Locked file, try again later")), "Locked file, try again later");
         }
 
         private ImportResult UnknownSeriesResult(string message, List<Game> ambiguousSeries, string videoFile = null)
         {
-            var localEpisode = videoFile == null ? null : new LocalEpisode { Path = videoFile };
+            var localContent = videoFile == null ? null : new LocalContent { Path = videoFile };
 
             if (ambiguousSeries.IsAmbiguous())
             {
-                var multipleSeriesMessage = ambiguousSeries.ToAmbiguousSeriesMessage();
+                var multipleSeriesMessage = ambiguousSeries.ToAmbiguousGamesMessage();
                 var errorMessage = videoFile == null ? multipleSeriesMessage : $"{multipleSeriesMessage} (file: {Path.GetFileName(videoFile)})";
 
-                return new ImportResult(new ImportDecision(localEpisode, new ImportRejection(ImportRejectionReason.MultipleSeries, multipleSeriesMessage)), errorMessage);
+                return new ImportResult(new ImportDecision(localContent, new ImportRejection(ImportRejectionReason.MultipleSeries, multipleSeriesMessage)), errorMessage);
             }
 
-            return new ImportResult(new ImportDecision(localEpisode, new ImportRejection(ImportRejectionReason.UnknownSeries, "Unknown Series")), message);
+            return new ImportResult(new ImportDecision(localContent, new ImportRejection(ImportRejectionReason.UnknownSeries, "Unknown Series")), message);
         }
 
         private ImportResult RejectionResult(ImportRejectionReason reason, string message)

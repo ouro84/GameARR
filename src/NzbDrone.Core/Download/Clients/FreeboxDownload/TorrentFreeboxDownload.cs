@@ -128,7 +128,7 @@ namespace NzbDrone.Core.Download.Clients.FreeboxDownload
             return queueItems;
         }
 
-        protected override string AddFromMagnetLink(RemoteEpisode remoteContent, string hash, string magnetLink)
+        protected override string AddFromMagnetLink(RemoteContent remoteContent, string hash, string magnetLink)
         {
             return _proxy.AddTaskFromUrl(magnetLink,
                                          GetDownloadDirectory(remoteContent).EncodeBase64(),
@@ -138,7 +138,7 @@ namespace NzbDrone.Core.Download.Clients.FreeboxDownload
                                          Settings);
         }
 
-        protected override string AddFromTorrentFile(RemoteEpisode remoteContent, string hash, string filename, byte[] fileContent)
+        protected override string AddFromTorrentFile(RemoteContent remoteContent, string hash, string filename, byte[] fileContent)
         {
             return _proxy.AddTaskFromFile(filename,
                                           fileContent,
@@ -187,7 +187,7 @@ namespace NzbDrone.Core.Download.Clients.FreeboxDownload
             }
         }
 
-        private string GetDownloadDirectory(RemoteEpisode remoteContent = null)
+        private string GetDownloadDirectory(RemoteContent remoteContent = null)
         {
             string destDir;
 
@@ -219,10 +219,10 @@ namespace NzbDrone.Core.Download.Clients.FreeboxDownload
             return Settings.AddPaused;
         }
 
-        private bool ToBeQueuedFirst(RemoteEpisode remoteContent)
+        private bool ToBeQueuedFirst(RemoteContent remoteContent)
         {
-            if ((remoteContent.IsRecentEpisode() && Settings.RecentPriority == (int)FreeboxDownloadPriority.First) ||
-                (!remoteContent.IsRecentEpisode() && Settings.OlderPriority == (int)FreeboxDownloadPriority.First))
+            if ((remoteContent.IsRecentContent() && Settings.RecentPriority == (int)FreeboxDownloadPriority.First) ||
+                (!remoteContent.IsRecentContent() && Settings.OlderPriority == (int)FreeboxDownloadPriority.First))
             {
                 return true;
             }
@@ -230,7 +230,7 @@ namespace NzbDrone.Core.Download.Clients.FreeboxDownload
             return false;
         }
 
-        private double? GetSeedRatio(RemoteEpisode remoteContent)
+        private double? GetSeedRatio(RemoteContent remoteContent)
         {
             if (remoteContent.SeedConfiguration == null || remoteContent.SeedConfiguration.Ratio == null)
             {

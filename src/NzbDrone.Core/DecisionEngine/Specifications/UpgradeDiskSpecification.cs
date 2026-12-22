@@ -28,13 +28,13 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
         public SpecificationPriority Priority => SpecificationPriority.Default;
         public RejectionType Type => RejectionType.Permanent;
 
-        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, ReleaseDecisionInformation information)
+        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteContent subject, ReleaseDecisionInformation information)
         {
-            var qualityProfile = subject.Series.QualityProfile.Value;
+            var qualityProfile = subject.Game.QualityProfile.Value;
 
-            if (subject.ParsedEpisodeInfo.FullSeason)
+            if (subject.ParsedContentInfo.FullPort)
             {
-                var totalEpisodesInPack = subject.Episodes.Count;
+                var totalEpisodesInPack = subject.Contents.Count;
 
                 if (totalEpisodesInPack == 0)
                 {
@@ -43,12 +43,12 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                 }
 
                 // Count missing episodes as upgradable
-                var missingEpisodesCount = subject.Episodes.Count(c => c.EpisodeFileId == 0);
+                var missingEpisodesCount = subject.Contents.Count(c => c.EpisodeFileId == 0);
                 var upgradedCount = missingEpisodesCount;
                 _logger.Debug("{0} episodes are missing from disk and are considered upgradable.", upgradedCount);
 
                 // Filter for episodes that already exist on disk to check for quality upgrades
-                var existingEpisodeFiles = subject.Episodes.Where(c => c.EpisodeFileId != 0)
+                var existingEpisodeFiles = subject.Contents.Where(c => c.EpisodeFileId != 0)
                                                            .Select(c => c.EpisodeFile.Value)
                                                            .ToList();
 
@@ -67,7 +67,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                     if (!_upgradableSpecification.CutoffNotMet(qualityProfile,
                             file.Quality,
                             _formatService.ParseCustomFormat(file),
-                            subject.ParsedEpisodeInfo.Quality))
+                            subject.ParsedContentInfo.Quality))
                     {
                         _logger.Debug("Cutoff already met for existing file, not an upgrade.");
                         continue;
@@ -78,7 +78,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                     var upgradeableRejectReason = _upgradableSpecification.IsUpgradable(qualityProfile,
                         file.Quality,
                         customFormats,
-                        subject.ParsedEpisodeInfo.Quality,
+                        subject.ParsedContentInfo.Quality,
                         subject.CustomFormats);
 
                     if (upgradeableRejectReason == UpgradeableRejectReason.None)
@@ -113,7 +113,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                 return DownloadSpecDecision.Reject(DownloadRejectionReason.DiskNotUpgrade, $"Season pack does not meet the upgrade criteria. Upgradable: {upgradedCount}/{totalEpisodesInPack} ({upgradablePercentage:0.##}%), Mode: {seasonPackUpgrade}, Threshold: {seasonPackUpgradeThreshold}%");
             }
 
-            foreach (var file in subject.Episodes.Where(c => c.EpisodeFileId != 0).Select(c => c.EpisodeFile.Value))
+            foreach (var file in subject.Contents.Where(c => c.EpisodeFileId != 0).Select(c => c.EpisodeFile.Value))
             {
                 var decision = CheckUpgradeSpecification(file, qualityProfile, subject);
                 if (decision != null)
@@ -125,7 +125,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
             return DownloadSpecDecision.Accept();
         }
 
-        private DownloadSpecDecision CheckUpgradeSpecification(NzbDrone.Core.MediaFiles.EpisodeFile file, NzbDrone.Core.Profiles.Qualities.QualityProfile qualityProfile, RemoteEpisode subject)
+        private DownloadSpecDecision CheckUpgradeSpecification(NzbDrone.Core.MediaFiles.EpisodeFile file, NzbDrone.Core.Profiles.Qualities.QualityProfile qualityProfile, RemoteContent subject)
         {
             if (file == null)
             {
@@ -138,7 +138,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
             if (!_upgradableSpecification.CutoffNotMet(qualityProfile,
                     file.Quality,
                     _formatService.ParseCustomFormat(file),
-                    subject.ParsedEpisodeInfo.Quality))
+                    subject.ParsedContentInfo.Quality))
             {
                 _logger.Debug("Cutoff already met, rejecting.");
                 var cutoff = qualityProfile.UpgradeAllowed ? qualityProfile.Cutoff : qualityProfile.FirststAllowedQuality().Id;
@@ -150,7 +150,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
             var upgradeableRejectReason = _upgradableSpecification.IsUpgradable(qualityProfile,
                 file.Quality,
                 customFormats,
-                subject.ParsedEpisodeInfo.Quality,
+                subject.ParsedContentInfo.Quality,
                 subject.CustomFormats);
 
             switch (upgradeableRejectReason)

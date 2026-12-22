@@ -9,7 +9,7 @@ namespace Sonarr.Api.V5.Release;
 
 public class ReleaseResource : RestResource
 {
-    public ParsedEpisodeInfoResource? ParsedInfo { get; set; }
+    public ParsedContentInfoResource? ParsedInfo { get; set; }
     public ReleaseInfoResource? Release { get; set; }
     public ReleaseDecisionResource? Decision { get; set; }
     public ReleaseHistoryResource? History { get; set; }
@@ -30,25 +30,25 @@ public static class ReleaseResourceMapper
 {
     public static ReleaseResource ToResource(this DownloadDecision model)
     {
-        var releaseInfo = model.RemoteEpisode.Release;
-        var parsedEpisodeInfo = model.RemoteEpisode.ParsedEpisodeInfo;
-        var remoteEpisode = model.RemoteEpisode;
+        var releaseInfo = model.RemoteContent.Release;
+        var parsedContentInfo = model.RemoteContent.ParsedContentInfo;
+        var remoteContent = model.RemoteContent;
 
         return new ReleaseResource
         {
-            ParsedInfo = parsedEpisodeInfo.ToResource(),
+            ParsedInfo = parsedContentInfo.ToResource(),
             Release = releaseInfo.ToResource(),
             Decision = new ReleaseDecisionResource(model),
 
-            Languages = remoteEpisode.Languages,
-            MappedGameId = remoteEpisode.Series?.Id,
-            MappedPlatformId = remoteEpisode.Episodes.FirstOrDefault()?.PlatformId,
-            MappedContentNumbers = remoteEpisode.Episodes.Select(v => v.ContentNumber).ToArray(),
-            MappedContentInfo = remoteEpisode.Episodes.Select(v => new ReleaseContentResource(v)),
-            ContentRequested = remoteEpisode.EpisodeRequested,
-            DownloadAllowed = remoteEpisode.DownloadAllowed,
-            CustomFormatScore = remoteEpisode.CustomFormatScore,
-            CustomFormats = remoteEpisode.CustomFormats?.ToResource(false),
+            Languages = remoteContent.Languages,
+            MappedGameId = remoteContent.Game?.Id,
+            MappedPlatformId = remoteContent.Contents.FirstOrDefault()?.PlatformId,
+            MappedContentNumbers = remoteContent.Contents.Select(v => v.ContentNumber).ToArray(),
+            MappedContentInfo = remoteContent.Contents.Select(v => new ReleaseContentResource(v)),
+            ContentRequested = remoteContent.ContentRequested,
+            DownloadAllowed = remoteContent.DownloadAllowed,
+            CustomFormatScore = remoteContent.CustomFormatScore,
+            CustomFormats = remoteContent.CustomFormats?.ToResource(false),
         };
     }
 

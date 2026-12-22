@@ -36,10 +36,10 @@ namespace NzbDrone.Core.Download.Clients.Nzbget
             _proxy = proxy;
         }
 
-        protected override string AddFromNzbFile(RemoteEpisode remoteContent, string filename, byte[] fileContent)
+        protected override string AddFromNzbFile(RemoteContent remoteContent, string filename, byte[] fileContent)
         {
             var category = Settings.Category;
-            var priority = remoteContent.IsRecentEpisode() ? Settings.RecentPriority : Settings.OlderPriority;
+            var priority = remoteContent.IsRecentContent() ? Settings.RecentPriority : Settings.OlderPriority;
             var addpaused = Settings.AddPaused;
             var response = _proxy.DownloadNzb(fileContent, filename, category, priority, addpaused, Settings);
 

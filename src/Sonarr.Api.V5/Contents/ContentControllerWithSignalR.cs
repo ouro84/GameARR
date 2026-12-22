@@ -122,7 +122,7 @@ public abstract class ContentControllerWithSignalR : RestControllerWithSignalR<C
     [NonAction]
     public void Handle(ContentGrabbedEvent message)
     {
-        foreach (var content in message.RemoteContent.Episodes)
+        foreach (var content in message.RemoteContent.Contents)
         {
             var resource = content.ToResource();
             resource.Grabbed = true;
@@ -134,7 +134,7 @@ public abstract class ContentControllerWithSignalR : RestControllerWithSignalR<C
     [NonAction]
     public void Handle(EpisodeImportedEvent message)
     {
-        foreach (var content in message.EpisodeInfo.Episodes)
+        foreach (var content in message.ContentInfo.Contents)
         {
             BroadcastResourceChange(ModelAction.Updated, content.Id);
         }

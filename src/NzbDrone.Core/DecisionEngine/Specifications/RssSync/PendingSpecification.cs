@@ -20,7 +20,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
         public SpecificationPriority Priority => SpecificationPriority.Database;
         public RejectionType Type => RejectionType.Temporary;
 
-        public DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, ReleaseDecisionInformation information)
+        public DownloadSpecDecision IsSatisfiedBy(RemoteContent subject, ReleaseDecisionInformation information)
         {
             // Skip this check for RSS sync and interactive searches,
 
@@ -37,9 +37,9 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
 
             var pending = _pendingReleaseService.GetPendingQueue();
 
-            var matchingEpisode = pending.Where(q => q.RemoteContent?.Series != null &&
-                                                     q.RemoteContent.Series.Id == subject.Series.Id &&
-                                                     q.RemoteContent.Episodes.Select(e => e.Id).Intersect(subject.Episodes.Select(e => e.Id)).Any())
+            var matchingEpisode = pending.Where(q => q.RemoteContent?.Game != null &&
+                                                     q.RemoteContent.Game.Id == subject.Game.Id &&
+                                                     q.RemoteContent.Contents.Select(e => e.Id).Intersect(subject.Contents.Select(e => e.Id)).Any())
                                        .ToList();
 
             if (matchingEpisode.Any())

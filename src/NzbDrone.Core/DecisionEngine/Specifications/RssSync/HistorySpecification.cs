@@ -32,7 +32,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
         public SpecificationPriority Priority => SpecificationPriority.Database;
         public RejectionType Type => RejectionType.Permanent;
 
-        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, ReleaseDecisionInformation information)
+        public virtual DownloadSpecDecision IsSatisfiedBy(RemoteContent subject, ReleaseDecisionInformation information)
         {
             if (information.SearchCriteria != null)
             {
@@ -41,11 +41,11 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
             }
 
             var cdhEnabled = _configService.EnableCompletedDownloadHandling;
-            var qualityProfile = subject.Series.QualityProfile.Value;
+            var qualityProfile = subject.Game.QualityProfile.Value;
 
             _logger.Debug("Performing history status check on report");
 
-            foreach (var episode in subject.Episodes)
+            foreach (var episode in subject.Contents)
             {
                 _logger.Debug("Checking current status of episode [{0}] in history", episode.Id);
                 var mostRecent = _historyService.MostRecentForEpisode(episode.Id);
@@ -59,21 +59,21 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
                         continue;
                     }
 
-                    var customFormats = _formatService.ParseCustomFormat(mostRecent, subject.Series);
+                    var customFormats = _formatService.ParseCustomFormat(mostRecent, subject.Game);
 
                     // The series will be the same as the one in history since it's the same episode.
                     // Instead of fetching the series from the DB reuse the known series.
                     var cutoffUnmet = _upgradableSpecification.CutoffNotMet(
-                        subject.Series.QualityProfile,
+                        subject.Game.QualityProfile,
                         mostRecent.Quality,
                         customFormats,
-                        subject.ParsedEpisodeInfo.Quality);
+                        subject.ParsedContentInfo.Quality);
 
                     var upgradeableRejectReason = _upgradableSpecification.IsUpgradable(
-                        subject.Series.QualityProfile,
+                        subject.Game.QualityProfile,
                         mostRecent.Quality,
                         customFormats,
-                        subject.ParsedEpisodeInfo.Quality,
+                        subject.ParsedContentInfo.Quality,
                         subject.CustomFormats);
 
                     if (!cutoffUnmet)

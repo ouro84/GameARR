@@ -17,8 +17,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
     [TestFixture]
     public class SingleEpisodeAgeDownloadDecisionFixture : CoreTest<SeasonPackOnlySpecification>
     {
-        private RemoteEpisode _parseResultMulti;
-        private RemoteEpisode _parseResultSingle;
+        private RemoteContent _parseResultMulti;
+        private RemoteContent _parseResultSingle;
         private Game _series;
         private List<Content> _episodes;
         private SeasonSearchCriteria _multiSearch;
@@ -42,20 +42,20 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _multiSearch.SeasonNumber = 1;
             _multiInfo = new ReleaseDecisionInformation(false, _multiSearch);
 
-            _parseResultMulti = new RemoteEpisode
+            _parseResultMulti = new RemoteContent
             {
-                Series = _series,
+                Game = _series,
                 Release = new ReleaseInfo(),
-                ParsedEpisodeInfo = new ParsedEpisodeInfo { Quality = new QualityModel(Quality.SDTV, new Revision(version: 2)), FullSeason = true },
-                Episodes = _episodes.ToList()
+                ParsedContentInfo = new ParsedContentInfo { Quality = new QualityModel(Quality.SDTV, new Revision(version: 2)), FullPort = true },
+                Contents = _episodes.ToList()
             };
 
-            _parseResultSingle = new RemoteEpisode
+            _parseResultSingle = new RemoteContent
             {
-                Series = _series,
+                Game = _series,
                 Release = new ReleaseInfo(),
-                ParsedEpisodeInfo = new ParsedEpisodeInfo { Quality = new QualityModel(Quality.SDTV, new Revision(version: 2)) },
-                Episodes = new List<Content>()
+                ParsedContentInfo = new ParsedContentInfo { Quality = new QualityModel(Quality.SDTV, new Revision(version: 2)) },
+                Contents = new List<Content>()
             };
         }
 
@@ -78,8 +78,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void single_episode_release(int episode, int seasonSearchMaximumSingleEpisodeAge, bool expectedResult)
         {
             _parseResultSingle.Release.SeasonSearchMaximumSingleEpisodeAge = seasonSearchMaximumSingleEpisodeAge;
-            _parseResultSingle.Episodes.Clear();
-            _parseResultSingle.Episodes.Add(_episodes.Find(e => e.ContentNumber == episode));
+            _parseResultSingle.Contents.Clear();
+            _parseResultSingle.Contents.Add(_episodes.Find(e => e.ContentNumber == episode));
 
             Subject.IsSatisfiedBy(_parseResultSingle, _multiInfo).Accepted.Should().Be(expectedResult);
         }

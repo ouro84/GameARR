@@ -28,8 +28,8 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
         private Content _content;
         private QualityProfile _profile;
         private ReleaseInfo _release;
-        private ParsedEpisodeInfo _parsedContentInfo;
-        private RemoteEpisode _remoteContent;
+        private ParsedContentInfo _parsedContentInfo;
+        private RemoteContent _remoteContent;
 
         [SetUp]
         public void Setup()
@@ -56,13 +56,13 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
 
             _release = Builder<ReleaseInfo>.CreateNew().Build();
 
-            _parsedContentInfo = Builder<ParsedEpisodeInfo>.CreateNew().Build();
+            _parsedContentInfo = Builder<ParsedContentInfo>.CreateNew().Build();
             _parsedContentInfo.Quality = new QualityModel(Quality.HDTV720p);
 
-            _remoteContent = new RemoteEpisode();
-            _remoteContent.Episodes = new List<Content> { _content };
-            _remoteContent.Series = _game;
-            _remoteContent.ParsedEpisodeInfo = _parsedContentInfo;
+            _remoteContent = new RemoteContent();
+            _remoteContent.Contents = new List<Content> { _content };
+            _remoteContent.Game = _game;
+            _remoteContent.ParsedContentInfo = _parsedContentInfo;
             _remoteContent.Release = _release;
 
             _temporarilyRejected = new DownloadDecision(_remoteContent, new DownloadRejection(DownloadRejectionReason.MinimumAgeDelay, "Temp Rejected", RejectionType.Temporary));
@@ -80,11 +80,11 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
                   .Returns(new List<Game> { _game });
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.Map(It.IsAny<ParsedEpisodeInfo>(), It.IsAny<Game>()))
-                  .Returns(new RemoteEpisode { Episodes = new List<Content> { _content } });
+                  .Setup(s => s.Map(It.IsAny<ParsedContentInfo>(), It.IsAny<Game>()))
+                  .Returns(new RemoteContent { Contents = new List<Content> { _content } });
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.GetEpisodes(It.IsAny<ParsedEpisodeInfo>(), _game, true, null))
+                  .Setup(s => s.GetContents(It.IsAny<ParsedContentInfo>(), _game, true, null))
                   .Returns(new List<Content> { _content });
 
             Mocker.GetMock<IPrioritizeDownloadDecision>()
@@ -103,7 +103,7 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
                                                    .With(h => h.GameId = _game.Id)
                                                    .With(h => h.Title = title)
                                                    .With(h => h.Release = release)
-                                                   .With(h => h.ParsedEpisodeInfo = new ParsedEpisodeInfo())
+                                                   .With(h => h.ParsedContentInfo = new ParsedContentInfo())
                                                    .Build();
 
             Mocker.GetMock<IPendingReleaseRepository>()

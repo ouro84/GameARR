@@ -19,7 +19,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
     {
         private IndexerTagSpecification _specification;
 
-        private RemoteEpisode _parseResultMulti;
+        private RemoteContent _parseResultMulti;
         private IndexerDefinition _fakeIndexerDefinition;
         private Game _fakeSeries;
         private Content _firstEpisode;
@@ -61,10 +61,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
 
             var doubleEpisodeList = new List<Content> { _firstEpisode, _secondEpisode };
 
-            _parseResultMulti = new RemoteEpisode
+            _parseResultMulti = new RemoteContent
             {
-                Series = _fakeSeries,
-                Episodes = doubleEpisodeList,
+                Game = _fakeSeries,
+                Contents = doubleEpisodeList,
                 Release = _fakeRelease
             };
         }

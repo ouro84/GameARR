@@ -8,44 +8,44 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Aggregation.Aggregators
     {
         public int Order => 1;
 
-        public LocalEpisode Aggregate(LocalEpisode localEpisode, DownloadClientItem downloadClientItem)
+        public LocalContent Aggregate(LocalContent localContent, DownloadClientItem downloadClientItem)
         {
             // Prefer ReleaseGroup from DownloadClient/Folder if they're not a season pack
-            var releaseGroup = GetReleaseGroup(localEpisode.DownloadClientEpisodeInfo, true);
+            var releaseGroup = GetReleaseGroup(localContent.DownloadClientContentInfo, true);
 
             if (releaseGroup.IsNullOrWhiteSpace())
             {
-                releaseGroup = GetReleaseGroup(localEpisode.FolderEpisodeInfo, true);
+                releaseGroup = GetReleaseGroup(localContent.FolderContentInfo, true);
             }
 
             if (releaseGroup.IsNullOrWhiteSpace())
             {
-                releaseGroup = GetReleaseGroup(localEpisode.FileEpisodeInfo, false);
+                releaseGroup = GetReleaseGroup(localContent.FileContentInfo, false);
             }
 
             if (releaseGroup.IsNullOrWhiteSpace())
             {
-                releaseGroup = GetReleaseGroup(localEpisode.DownloadClientEpisodeInfo, false);
+                releaseGroup = GetReleaseGroup(localContent.DownloadClientContentInfo, false);
             }
 
             if (releaseGroup.IsNullOrWhiteSpace())
             {
-                releaseGroup = GetReleaseGroup(localEpisode.FolderEpisodeInfo, false);
+                releaseGroup = GetReleaseGroup(localContent.FolderContentInfo, false);
             }
 
-            localEpisode.ReleaseGroup = releaseGroup;
+            localContent.ReleaseGroup = releaseGroup;
 
-            return localEpisode;
+            return localContent;
         }
 
-        private string GetReleaseGroup(ParsedEpisodeInfo episodeInfo, bool skipFullSeason)
+        private string GetReleaseGroup(ParsedContentInfo contentInfo, bool skipFullSeason)
         {
-            if (episodeInfo == null || (episodeInfo.FullSeason && skipFullSeason))
+            if (contentInfo == null || (contentInfo.FullPort && skipFullSeason))
             {
                 return null;
             }
 
-            return episodeInfo.ReleaseGroup;
+            return contentInfo.ReleaseGroup;
         }
     }
 }

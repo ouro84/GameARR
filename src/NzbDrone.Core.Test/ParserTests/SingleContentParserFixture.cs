@@ -6,7 +6,7 @@ using NzbDrone.Core.Test.Framework;
 namespace NzbDrone.Core.Test.ParserTests
 {
     [TestFixture]
-    public class SingleEpisodeParserFixture : CoreTest
+    public class SingleContentParserFixture : CoreTest
     {
         [TestCase("Series.With.Title.S02E15", "Series With Title", 2, 15)]
         [TestCase("Series.and.a.Title.103.720p.HDTV.X264-DIMENSION", "Series and a Title", 1, 3)]
@@ -202,15 +202,15 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("[Kaleido-subs] Sky Series - 07.5 (S00E01) - (BD 1080p HEVC x265 10-bit Opus 2.0) [A548C980].mkv", "Sky Series", 0, 1)]
 
         // [TestCase("", "", 0, 0)]
-        public void should_parse_single_episode(string postTitle, string title, int seasonNumber, int episodeNumber)
+        public void should_parse_single_content(string postTitle, string title, int platformId, int contentNumber)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
             result.Should().NotBeNull();
-            result.EpisodeNumbers.Should().HaveCount(1);
-            result.SeasonNumbers.Should().Equal(seasonNumber);
-            result.EpisodeNumbers.First().Should().Be(episodeNumber);
-            result.SeriesTitle.Should().Be(title);
-            result.FullSeason.Should().BeFalse();
+            result.ContentNumbers.Should().HaveCount(1);
+            result.PlatformIds.Should().Equal(platformId);
+            result.ContentNumbers.First().Should().Be(contentNumber);
+            result.GameTitle.Should().Be(title);
+            result.FullPort.Should().BeFalse();
         }
 
         [TestCase("221208 ABC123 Series Title Season 39 ep11.mp4", "ABC123 Series Title", 39, 11)]
@@ -220,28 +220,28 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("221206 Series Title! ep08(Tanaka Miku).ts", "Series Title!", 1, 8)]
         [TestCase("210810 ABC123 Series Title ep05.mp4", "ABC123 Series Title", 1, 5)]
         [TestCase("221204 乃木坂工事中 ep389.mp4", "乃木坂工事中", 1, 389)]
-        public void should_parse_japanese_variety_show_format(string postTitle, string title, int seasonNumber, int episodeNumber)
+        public void should_parse_japanese_variety_show_format(string postTitle, string title, int platformId, int contentNumber)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
             result.Should().NotBeNull();
-            result.EpisodeNumbers.Should().HaveCount(1);
-            result.SeasonNumbers.Should().Equal(seasonNumber);
-            result.EpisodeNumbers.First().Should().Be(episodeNumber);
-            result.SeriesTitle.Should().Be(title);
-            result.FullSeason.Should().BeFalse();
+            result.ContentNumbers.Should().HaveCount(1);
+            result.PlatformIds.Should().Equal(platformId);
+            result.ContentNumbers.First().Should().Be(contentNumber);
+            result.GameTitle.Should().Be(title);
+            result.FullPort.Should().BeFalse();
         }
 
         [TestCase("Series.Title.S06E01b.Fade.Out.Fade.in.Part.2.1080p.DSNP.WEB-DL.AAC2.0.H.264-FLUX", "Series Title", 6, 1)]
-        public void should_parse_split_episode(string postTitle, string title, int seasonNumber, int episodeNumber)
+        public void should_parse_split_content(string postTitle, string title, int platformId, int contentNumber)
         {
             var result = Parser.Parser.ParseTitle(postTitle);
             result.Should().NotBeNull();
-            result.EpisodeNumbers.Should().HaveCount(1);
-            result.SeasonNumbers.Should().Equal(seasonNumber);
-            result.EpisodeNumbers.First().Should().Be(episodeNumber);
-            result.SeriesTitle.Should().Be(title);
-            result.FullSeason.Should().BeFalse();
-            result.IsSplitEpisode.Should().BeTrue();
+            result.ContentNumbers.Should().HaveCount(1);
+            result.PlatformIds.Should().Equal(platformId);
+            result.ContentNumbers.First().Should().Be(contentNumber);
+            result.GameTitle.Should().Be(title);
+            result.FullPort.Should().BeFalse();
+            result.IsSplitContent.Should().BeTrue();
         }
     }
 }

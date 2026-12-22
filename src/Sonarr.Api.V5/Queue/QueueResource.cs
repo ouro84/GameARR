@@ -39,7 +39,7 @@ namespace Sonarr.Api.V5.Queue
         public string? Indexer { get; set; }
         public string? OutputPath { get; set; }
         public int ContentsWithFilesCount { get; set; }
-        public bool IsFullSeason { get; set; }
+        public bool IsFullPort { get; set; }
     }
 
     public static class QueueResourceMapper
@@ -88,7 +88,7 @@ namespace Sonarr.Api.V5.Queue
                 Indexer = model.Indexer,
                 OutputPath = model.OutputPath,
                 ContentsWithFilesCount = model.Contents?.Count(e => e.HasFile) ?? 0,
-                IsFullSeason = model.RemoteContent?.ParsedEpisodeInfo?.FullSeason ?? false
+                IsFullPort = model.RemoteContent?.ParsedContentInfo?.FullPort ?? false
             };
         }
 

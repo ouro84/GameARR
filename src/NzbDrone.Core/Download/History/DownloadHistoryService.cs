@@ -103,7 +103,7 @@ namespace NzbDrone.Core.Download.History
             var history = new DownloadHistory
             {
                 EventType = DownloadHistoryEventType.DownloadGrabbed,
-                GameId = message.RemoteContent.Series.Id,
+                GameId = message.RemoteContent.Game.Id,
                 DownloadId = message.DownloadId,
                 SourceTitle = message.RemoteContent.Release.Title,
                 Date = DateTime.UtcNow,
@@ -148,7 +148,7 @@ namespace NzbDrone.Core.Download.History
                 EventType = DownloadHistoryEventType.FileImported,
                 GameId = message.ImportedEpisode.SeriesId,
                 DownloadId = downloadId,
-                SourceTitle = message.EpisodeInfo.Path,
+                SourceTitle = message.ContentInfo.Path,
                 Date = DateTime.UtcNow,
                 Protocol = message.DownloadClientInfo.Protocol,
                 DownloadClientId = message.DownloadClientInfo.Id
@@ -156,8 +156,8 @@ namespace NzbDrone.Core.Download.History
 
             history.Data.Add("DownloadClient", message.DownloadClientInfo.Type);
             history.Data.Add("DownloadClientName", message.DownloadClientInfo.Name);
-            history.Data.Add("SourcePath", message.EpisodeInfo.Path);
-            history.Data.Add("DestinationPath", Path.Combine(message.EpisodeInfo.Series.Path, message.ImportedEpisode.RelativePath));
+            history.Data.Add("SourcePath", message.ContentInfo.Path);
+            history.Data.Add("DestinationPath", Path.Combine(message.ContentInfo.Game.Path, message.ImportedEpisode.RelativePath));
 
             _repository.Insert(history);
         }

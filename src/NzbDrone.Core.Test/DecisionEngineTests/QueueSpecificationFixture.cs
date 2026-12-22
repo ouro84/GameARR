@@ -25,7 +25,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
     {
         private Game _series;
         private Content _episode;
-        private RemoteEpisode _remoteEpisode;
+        private RemoteContent _remoteContent;
 
         private Game _otherSeries;
         private Content _otherEpisode;
@@ -67,15 +67,15 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _releaseInfo = Builder<ReleaseInfo>.CreateNew()
                                                .Build();
 
-            _remoteEpisode = Builder<RemoteEpisode>.CreateNew()
-                                                   .With(r => r.Series = _series)
-                                                   .With(r => r.Episodes = new List<Content> { _episode })
-                                                   .With(r => r.ParsedEpisodeInfo = new ParsedEpisodeInfo { Quality = new QualityModel(Quality.DVD), Languages = new List<Language> { Language.Spanish } })
+            _remoteContent = Builder<RemoteContent>.CreateNew()
+                                                   .With(r => r.Game = _series)
+                                                   .With(r => r.Contents = new List<Content> { _episode })
+                                                   .With(r => r.ParsedContentInfo = new ParsedContentInfo { Quality = new QualityModel(Quality.DVD), Languages = new List<Language> { Language.Spanish } })
                                                    .With(r => r.CustomFormats = new List<CustomFormat>())
                                                    .Build();
 
             Mocker.GetMock<ICustomFormatCalculationService>()
-                  .Setup(x => x.ParseCustomFormat(It.IsAny<RemoteEpisode>(), It.IsAny<long>()))
+                  .Setup(x => x.ParseCustomFormat(It.IsAny<RemoteContent>(), It.IsAny<long>()))
                   .Returns(new List<CustomFormat>());
         }
 
@@ -89,15 +89,15 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         private void GivenQueueFormats(List<CustomFormat> formats)
         {
             Mocker.GetMock<ICustomFormatCalculationService>()
-                  .Setup(x => x.ParseCustomFormat(It.IsAny<RemoteEpisode>(), It.IsAny<long>()))
+                  .Setup(x => x.ParseCustomFormat(It.IsAny<RemoteContent>(), It.IsAny<long>()))
                   .Returns(formats);
         }
 
-        private void GivenQueue(IEnumerable<RemoteEpisode> remoteEpisodes, TrackedDownloadState trackedDownloadState = TrackedDownloadState.Downloading)
+        private void GivenQueue(IEnumerable<RemoteContent> remoteContents, TrackedDownloadState trackedDownloadState = TrackedDownloadState.Downloading)
         {
-            var queue = remoteEpisodes.Select(remoteEpisode => new Queue.Queue
+            var queue = remoteContents.Select(remoteContent => new Queue.Queue
             {
-                RemoteContent = remoteEpisode,
+                RemoteContent = remoteContent,
                 TrackedDownloadState = trackedDownloadState
             });
 
@@ -110,21 +110,21 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_return_true_when_queue_is_empty()
         {
             GivenEmptyQueue();
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_return_true_when_series_doesnt_match()
         {
-            var remoteEpisode = Builder<RemoteEpisode>.CreateNew()
-                                                      .With(r => r.Series = _otherSeries)
-                                                      .With(r => r.Episodes = new List<Content> { _episode })
+            var remoteContent = Builder<RemoteContent>.CreateNew()
+                                                      .With(r => r.Game = _otherSeries)
+                                                      .With(r => r.Contents = new List<Content> { _episode })
                                                       .With(r => r.Release = _releaseInfo)
                                                       .With(r => r.CustomFormats = new List<CustomFormat>())
                                                       .Build();
 
-            GivenQueue(new List<RemoteEpisode> { remoteEpisode });
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeTrue();
+            GivenQueue(new List<RemoteContent> { remoteContent });
+            Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
@@ -132,10 +132,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             _series.QualityProfile.Value.Cutoff = Quality.Bluray1080p.Id;
 
-            var remoteEpisode = Builder<RemoteEpisode>.CreateNew()
-                .With(r => r.Series = _series)
-                .With(r => r.Episodes = new List<Content> { _episode })
-                .With(r => r.ParsedEpisodeInfo = new ParsedEpisodeInfo
+            var remoteContent = Builder<RemoteContent>.CreateNew()
+                .With(r => r.Game = _series)
+                .With(r => r.Contents = new List<Content> { _episode })
+                .With(r => r.ParsedContentInfo = new ParsedContentInfo
                 {
                     Quality = new QualityModel(Quality.DVD),
                     Languages = new List<Language> { Language.Spanish }
@@ -144,9 +144,9 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 .With(r => r.Release = _releaseInfo)
                 .Build();
 
-            GivenQueue(new List<RemoteEpisode> { remoteEpisode });
+            GivenQueue(new List<RemoteContent> { remoteContent });
 
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
@@ -154,10 +154,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             _series.QualityProfile.Value.Cutoff = Quality.Bluray1080p.Id;
 
-            var remoteEpisode = Builder<RemoteEpisode>.CreateNew()
-                                                      .With(r => r.Series = _series)
-                                                      .With(r => r.Episodes = new List<Content> { _episode })
-                                                      .With(r => r.ParsedEpisodeInfo = new ParsedEpisodeInfo
+            var remoteContent = Builder<RemoteContent>.CreateNew()
+                                                      .With(r => r.Game = _series)
+                                                      .With(r => r.Contents = new List<Content> { _episode })
+                                                      .With(r => r.ParsedContentInfo = new ParsedContentInfo
                                                                                        {
                                                                                            Quality = new QualityModel(Quality.SDTV),
                                                                                            Languages = new List<Language> { Language.Spanish }
@@ -166,8 +166,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                                       .With(r => r.CustomFormats = new List<CustomFormat>())
                                                       .Build();
 
-            GivenQueue(new List<RemoteEpisode> { remoteEpisode });
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeTrue();
+            GivenQueue(new List<RemoteContent> { remoteContent });
+            Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
@@ -175,10 +175,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             _series.QualityProfile.Value.Cutoff = Quality.Bluray1080p.Id;
 
-            var remoteEpisode = Builder<RemoteEpisode>.CreateNew()
-                                                      .With(r => r.Series = _series)
-                                                      .With(r => r.Episodes = new List<Content> { _episode })
-                                                      .With(r => r.ParsedEpisodeInfo = new ParsedEpisodeInfo
+            var remoteContent = Builder<RemoteContent>.CreateNew()
+                                                      .With(r => r.Game = _series)
+                                                      .With(r => r.Contents = new List<Content> { _episode })
+                                                      .With(r => r.ParsedContentInfo = new ParsedContentInfo
                                                       {
                                                           Quality = new QualityModel(Quality.SDTV),
                                                           Languages = new List<Language> { Language.English }
@@ -187,17 +187,17 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                                       .With(r => r.CustomFormats = new List<CustomFormat>())
                                                       .Build();
 
-            GivenQueue(new List<RemoteEpisode> { remoteEpisode });
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeTrue();
+            GivenQueue(new List<RemoteContent> { remoteContent });
+            Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_return_true_when_episode_doesnt_match()
         {
-            var remoteEpisode = Builder<RemoteEpisode>.CreateNew()
-                                                      .With(r => r.Series = _series)
-                                                      .With(r => r.Episodes = new List<Content> { _otherEpisode })
-                                                      .With(r => r.ParsedEpisodeInfo = new ParsedEpisodeInfo
+            var remoteContent = Builder<RemoteContent>.CreateNew()
+                                                      .With(r => r.Game = _series)
+                                                      .With(r => r.Contents = new List<Content> { _otherEpisode })
+                                                      .With(r => r.ParsedContentInfo = new ParsedContentInfo
                                                                                        {
                                                                                            Quality = new QualityModel(Quality.DVD)
                                                                                        })
@@ -205,27 +205,27 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                                       .With(r => r.CustomFormats = new List<CustomFormat>())
                                                       .Build();
 
-            GivenQueue(new List<RemoteEpisode> { remoteEpisode });
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeTrue();
+            GivenQueue(new List<RemoteContent> { remoteContent });
+            Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_return_true_when_qualities_are_the_same_and_languages_are_the_same_with_higher_custom_format_score()
         {
-            _remoteEpisode.CustomFormats = new List<CustomFormat> { new CustomFormat("My Format", new ResolutionSpecification { Value = (int)Resolution.R1080p }) { Id = 1 } };
+            _remoteContent.CustomFormats = new List<CustomFormat> { new CustomFormat("My Format", new ResolutionSpecification { Value = (int)Resolution.R1080p }) { Id = 1 } };
 
             var lowFormat = new List<CustomFormat> { new CustomFormat("Bad Format", new ResolutionSpecification { Value = (int)Resolution.R1080p }) { Id = 2 } };
 
-            CustomFormatsTestHelpers.GivenCustomFormats(_remoteEpisode.CustomFormats.First(), lowFormat.First());
+            CustomFormatsTestHelpers.GivenCustomFormats(_remoteContent.CustomFormats.First(), lowFormat.First());
 
             _series.QualityProfile.Value.FormatItems = CustomFormatsTestHelpers.GetSampleFormatItems("My Format");
 
             GivenQueueFormats(lowFormat);
 
-            var remoteEpisode = Builder<RemoteEpisode>.CreateNew()
-                .With(r => r.Series = _series)
-                .With(r => r.Episodes = new List<Content> { _episode })
-                .With(r => r.ParsedEpisodeInfo = new ParsedEpisodeInfo
+            var remoteContent = Builder<RemoteContent>.CreateNew()
+                .With(r => r.Game = _series)
+                .With(r => r.Contents = new List<Content> { _episode })
+                .With(r => r.ParsedContentInfo = new ParsedContentInfo
                 {
                     Quality = new QualityModel(Quality.DVD),
                     Languages = new List<Language> { Language.Spanish },
@@ -234,17 +234,17 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 .With(r => r.CustomFormats = lowFormat)
                 .Build();
 
-            GivenQueue(new List<RemoteEpisode> { remoteEpisode });
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeTrue();
+            GivenQueue(new List<RemoteContent> { remoteContent });
+            Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_return_false_when_qualities_are_the_same_and_languages_are_the_same()
         {
-            var remoteEpisode = Builder<RemoteEpisode>.CreateNew()
-                                                      .With(r => r.Series = _series)
-                                                      .With(r => r.Episodes = new List<Content> { _episode })
-                                                      .With(r => r.ParsedEpisodeInfo = new ParsedEpisodeInfo
+            var remoteContent = Builder<RemoteContent>.CreateNew()
+                                                      .With(r => r.Game = _series)
+                                                      .With(r => r.Contents = new List<Content> { _episode })
+                                                      .With(r => r.ParsedContentInfo = new ParsedContentInfo
                                                                                        {
                                                                                            Quality = new QualityModel(Quality.DVD),
                                                                                            Languages = new List<Language> { Language.Spanish },
@@ -253,8 +253,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                                       .With(r => r.CustomFormats = new List<CustomFormat>())
                                                       .Build();
 
-            GivenQueue(new List<RemoteEpisode> { remoteEpisode });
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeFalse();
+            GivenQueue(new List<RemoteContent> { remoteContent });
+            Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
@@ -262,10 +262,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             _series.QualityProfile.Value.Cutoff = Quality.Bluray1080p.Id;
 
-            var remoteEpisode = Builder<RemoteEpisode>.CreateNew()
-                                                      .With(r => r.Series = _series)
-                                                      .With(r => r.Episodes = new List<Content> { _episode })
-                                                      .With(r => r.ParsedEpisodeInfo = new ParsedEpisodeInfo
+            var remoteContent = Builder<RemoteContent>.CreateNew()
+                                                      .With(r => r.Game = _series)
+                                                      .With(r => r.Contents = new List<Content> { _episode })
+                                                      .With(r => r.ParsedContentInfo = new ParsedContentInfo
                                                                                        {
                                                                                            Quality = new QualityModel(Quality.HDTV720p),
                                                                                            Languages = new List<Language> { Language.English }
@@ -274,17 +274,17 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                                       .With(r => r.CustomFormats = new List<CustomFormat>())
                                                       .Build();
 
-            GivenQueue(new List<RemoteEpisode> { remoteEpisode });
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeFalse();
+            GivenQueue(new List<RemoteContent> { remoteContent });
+            Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void should_return_false_if_matching_multi_episode_is_in_queue()
         {
-            var remoteEpisode = Builder<RemoteEpisode>.CreateNew()
-                                                      .With(r => r.Series = _series)
-                                                      .With(r => r.Episodes = new List<Content> { _episode, _otherEpisode })
-                                                      .With(r => r.ParsedEpisodeInfo = new ParsedEpisodeInfo
+            var remoteContent = Builder<RemoteContent>.CreateNew()
+                                                      .With(r => r.Game = _series)
+                                                      .With(r => r.Contents = new List<Content> { _episode, _otherEpisode })
+                                                      .With(r => r.ParsedContentInfo = new ParsedContentInfo
                                                       {
                                                           Quality = new QualityModel(Quality.HDTV720p),
                                                           Languages = new List<Language> { Language.English }
@@ -293,17 +293,17 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                                       .With(r => r.CustomFormats = new List<CustomFormat>())
                                                       .Build();
 
-            GivenQueue(new List<RemoteEpisode> { remoteEpisode });
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeFalse();
+            GivenQueue(new List<RemoteContent> { remoteContent });
+            Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void should_return_false_if_multi_episode_has_one_episode_in_queue()
         {
-            var remoteEpisode = Builder<RemoteEpisode>.CreateNew()
-                                                      .With(r => r.Series = _series)
-                                                      .With(r => r.Episodes = new List<Content> { _episode })
-                                                      .With(r => r.ParsedEpisodeInfo = new ParsedEpisodeInfo
+            var remoteContent = Builder<RemoteContent>.CreateNew()
+                                                      .With(r => r.Game = _series)
+                                                      .With(r => r.Contents = new List<Content> { _episode })
+                                                      .With(r => r.ParsedContentInfo = new ParsedContentInfo
                                                       {
                                                           Quality = new QualityModel(Quality.HDTV720p),
                                                           Languages = new List<Language> { Language.English }
@@ -312,19 +312,19 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                                       .With(r => r.CustomFormats = new List<CustomFormat>())
                                                       .Build();
 
-            _remoteEpisode.Episodes.Add(_otherEpisode);
+            _remoteContent.Contents.Add(_otherEpisode);
 
-            GivenQueue(new List<RemoteEpisode> { remoteEpisode });
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeFalse();
+            GivenQueue(new List<RemoteContent> { remoteContent });
+            Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void should_return_false_if_multi_part_episode_is_already_in_queue()
         {
-            var remoteEpisode = Builder<RemoteEpisode>.CreateNew()
-                                                      .With(r => r.Series = _series)
-                                                      .With(r => r.Episodes = new List<Content> { _episode, _otherEpisode })
-                                                      .With(r => r.ParsedEpisodeInfo = new ParsedEpisodeInfo
+            var remoteContent = Builder<RemoteContent>.CreateNew()
+                                                      .With(r => r.Game = _series)
+                                                      .With(r => r.Contents = new List<Content> { _episode, _otherEpisode })
+                                                      .With(r => r.ParsedContentInfo = new ParsedContentInfo
                                                       {
                                                           Quality = new QualityModel(Quality.HDTV720p),
                                                           Languages = new List<Language> { Language.English }
@@ -333,20 +333,20 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                                       .With(r => r.CustomFormats = new List<CustomFormat>())
                                                       .Build();
 
-            _remoteEpisode.Episodes.Add(_otherEpisode);
+            _remoteContent.Contents.Add(_otherEpisode);
 
-            GivenQueue(new List<RemoteEpisode> { remoteEpisode });
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeFalse();
+            GivenQueue(new List<RemoteContent> { remoteContent });
+            Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void should_return_false_if_multi_part_episode_has_two_episodes_in_queue()
         {
-            var remoteEpisodes = Builder<RemoteEpisode>.CreateListOfSize(2)
+            var remoteContents = Builder<RemoteContent>.CreateListOfSize(2)
                                                        .All()
-                                                       .With(r => r.Series = _series)
+                                                       .With(r => r.Game = _series)
                                                        .With(r => r.CustomFormats = new List<CustomFormat>())
-                                                       .With(r => r.ParsedEpisodeInfo = new ParsedEpisodeInfo
+                                                       .With(r => r.ParsedContentInfo = new ParsedContentInfo
                                                                                         {
                                                                                             Quality =
                                                                                                 new QualityModel(
@@ -355,25 +355,25 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                                                                         })
                                                        .With(r => r.Release = _releaseInfo)
                                                        .TheFirst(1)
-                                                       .With(r => r.Episodes = new List<Content> { _episode })
+                                                       .With(r => r.Contents = new List<Content> { _episode })
                                                        .TheNext(1)
-                                                       .With(r => r.Episodes = new List<Content> { _otherEpisode })
+                                                       .With(r => r.Contents = new List<Content> { _otherEpisode })
                                                        .Build();
 
-            _remoteEpisode.Episodes.Add(_otherEpisode);
-            GivenQueue(remoteEpisodes);
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeFalse();
+            _remoteContent.Contents.Add(_otherEpisode);
+            GivenQueue(remoteContents);
+            Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void should_return_false_if_quality_in_queue_meets_cutoff()
         {
-            _series.QualityProfile.Value.Cutoff = _remoteEpisode.ParsedEpisodeInfo.Quality.Quality.Id;
+            _series.QualityProfile.Value.Cutoff = _remoteContent.ParsedContentInfo.Quality.Quality.Id;
 
-            var remoteEpisode = Builder<RemoteEpisode>.CreateNew()
-                                                      .With(r => r.Series = _series)
-                                                      .With(r => r.Episodes = new List<Content> { _episode })
-                                                      .With(r => r.ParsedEpisodeInfo = new ParsedEpisodeInfo
+            var remoteContent = Builder<RemoteContent>.CreateNew()
+                                                      .With(r => r.Game = _series)
+                                                      .With(r => r.Contents = new List<Content> { _episode })
+                                                      .With(r => r.ParsedContentInfo = new ParsedContentInfo
                                                       {
                                                           Quality = new QualityModel(Quality.HDTV720p),
                                                           Languages = new List<Language> { Language.Spanish }
@@ -382,18 +382,18 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                                       .With(r => r.CustomFormats = new List<CustomFormat>())
                                                       .Build();
 
-            GivenQueue(new List<RemoteEpisode> { remoteEpisode });
+            GivenQueue(new List<RemoteContent> { remoteContent });
 
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void should_return_false_when_quality_are_the_same_language_is_better_and_upgrade_allowed_is_false_for_language_profile()
         {
-            var remoteEpisode = Builder<RemoteEpisode>.CreateNew()
-                .With(r => r.Series = _series)
-                .With(r => r.Episodes = new List<Content> { _episode })
-                .With(r => r.ParsedEpisodeInfo = new ParsedEpisodeInfo
+            var remoteContent = Builder<RemoteContent>.CreateNew()
+                .With(r => r.Game = _series)
+                .With(r => r.Contents = new List<Content> { _episode })
+                .With(r => r.ParsedContentInfo = new ParsedContentInfo
                 {
                     Quality = new QualityModel(Quality.DVD),
                     Languages = new List<Language> { Language.English }
@@ -402,8 +402,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 .With(r => r.CustomFormats = new List<CustomFormat>())
                 .Build();
 
-            GivenQueue(new List<RemoteEpisode> { remoteEpisode });
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeFalse();
+            GivenQueue(new List<RemoteContent> { remoteContent });
+            Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
@@ -412,10 +412,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _series.QualityProfile.Value.Cutoff = Quality.Bluray1080p.Id;
             _series.QualityProfile.Value.UpgradeAllowed = false;
 
-            var remoteEpisode = Builder<RemoteEpisode>.CreateNew()
-                .With(r => r.Series = _series)
-                .With(r => r.Episodes = new List<Content> { _episode })
-                .With(r => r.ParsedEpisodeInfo = new ParsedEpisodeInfo
+            var remoteContent = Builder<RemoteContent>.CreateNew()
+                .With(r => r.Game = _series)
+                .With(r => r.Contents = new List<Content> { _episode })
+                .With(r => r.ParsedContentInfo = new ParsedContentInfo
                 {
                     Quality = new QualityModel(Quality.Bluray1080p),
                     Languages = new List<Language> { Language.Spanish }
@@ -424,8 +424,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 .With(r => r.CustomFormats = new List<CustomFormat>())
                 .Build();
 
-            GivenQueue(new List<RemoteEpisode> { remoteEpisode });
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeFalse();
+            GivenQueue(new List<RemoteContent> { remoteContent });
+            Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
@@ -433,10 +433,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             _series.QualityProfile.Value.Cutoff = Quality.Bluray1080p.Id;
 
-            var remoteEpisode = Builder<RemoteEpisode>.CreateNew()
-                .With(r => r.Series = _series)
-                .With(r => r.Episodes = new List<Content> { _episode })
-                .With(r => r.ParsedEpisodeInfo = new ParsedEpisodeInfo
+            var remoteContent = Builder<RemoteContent>.CreateNew()
+                .With(r => r.Game = _series)
+                .With(r => r.Contents = new List<Content> { _episode })
+                .With(r => r.ParsedContentInfo = new ParsedContentInfo
                 {
                     Quality = new QualityModel(Quality.DVD),
                     Languages = new List<Language> { Language.Spanish }
@@ -445,25 +445,25 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 .With(r => r.CustomFormats = new List<CustomFormat>())
                 .Build();
 
-            GivenQueue(new List<RemoteEpisode> { remoteEpisode }, TrackedDownloadState.FailedPending);
+            GivenQueue(new List<RemoteContent> { remoteContent }, TrackedDownloadState.FailedPending);
 
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_return_false_if_same_quality_non_proper_in_queue_and_download_propers_is_do_not_upgrade()
         {
-            _remoteEpisode.ParsedEpisodeInfo.Quality = new QualityModel(Quality.HDTV720p, new Revision(2));
-            _series.QualityProfile.Value.Cutoff = _remoteEpisode.ParsedEpisodeInfo.Quality.Quality.Id;
+            _remoteContent.ParsedContentInfo.Quality = new QualityModel(Quality.HDTV720p, new Revision(2));
+            _series.QualityProfile.Value.Cutoff = _remoteContent.ParsedContentInfo.Quality.Quality.Id;
 
             Mocker.GetMock<IConfigService>()
                 .Setup(s => s.DownloadPropersAndRepacks)
                 .Returns(ProperDownloadTypes.DoNotUpgrade);
 
-            var remoteEpisode = Builder<RemoteEpisode>.CreateNew()
-                .With(r => r.Series = _series)
-                .With(r => r.Episodes = new List<Content> { _episode })
-                .With(r => r.ParsedEpisodeInfo = new ParsedEpisodeInfo
+            var remoteContent = Builder<RemoteContent>.CreateNew()
+                .With(r => r.Game = _series)
+                .With(r => r.Contents = new List<Content> { _episode })
+                .With(r => r.ParsedContentInfo = new ParsedContentInfo
                 {
                     Quality = new QualityModel(Quality.HDTV720p),
                     Languages = new List<Language> { Language.English }
@@ -472,9 +472,9 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 .With(r => r.CustomFormats = new List<CustomFormat>())
                 .Build();
 
-            GivenQueue(new List<RemoteEpisode> { remoteEpisode });
+            GivenQueue(new List<RemoteContent> { remoteContent });
 
-            Subject.IsSatisfiedBy(_remoteEpisode, new()).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeFalse();
         }
     }
 }

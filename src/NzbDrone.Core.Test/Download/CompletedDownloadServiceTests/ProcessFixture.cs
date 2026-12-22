@@ -56,16 +56,16 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
                   .Returns(new List<EpisodeHistory>());
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.GetSeriesMatch("Drone.S01E01.HDTV"))
-                  .Returns(new FindSeriesResult(remoteContent.Series, SeriesMatchType.Title));
+                  .Setup(s => s.GetGameMatch("Drone.S01E01.HDTV"))
+                  .Returns(new FindGameResult(remoteContent.Game, GameMatchType.Title));
         }
 
-        private RemoteEpisode BuildRemoteContent()
+        private RemoteContent BuildRemoteContent()
         {
-            return new RemoteEpisode
+            return new RemoteContent
             {
-                Series = new Game(),
-                Episodes = new List<Content> { new Content { Id = 1 } }
+                Game = new Game(),
+                Contents = new List<Content> { new Content { Id = 1 } }
             };
         }
 
@@ -76,11 +76,11 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
                 .Returns(new List<EpisodeHistory>());
         }
 
-        private void GivenSeriesMatch()
+        private void GivenGameMatch()
         {
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.GetSeriesMatch(It.IsAny<string>()))
-                  .Returns(new FindSeriesResult(_trackedDownload.RemoteContent.Series, SeriesMatchType.Title));
+                  .Setup(s => s.GetGameMatch(It.IsAny<string>()))
+                  .Returns(new FindGameResult(_trackedDownload.RemoteContent.Game, GameMatchType.Title));
         }
 
         private void GivenABadlyNamedDownload()
@@ -95,12 +95,12 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
                   });
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.GetSeriesMatch(It.IsAny<string>()))
-                  .Returns(new FindSeriesResult((Game)null, SeriesMatchType.Title));
+                  .Setup(s => s.GetGameMatch(It.IsAny<string>()))
+                  .Returns(new FindGameResult((Game)null, GameMatchType.Title));
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.GetSeriesMatch("Droned S01E01"))
-                  .Returns(new FindSeriesResult(BuildRemoteContent().Series, SeriesMatchType.Title));
+                  .Setup(s => s.GetGameMatch("Droned S01E01"))
+                  .Returns(new FindGameResult(BuildRemoteContent().Game, GameMatchType.Title));
         }
 
         [TestCase(DownloadItemStatus.Downloading)]
@@ -133,7 +133,7 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
         {
             _trackedDownload.DownloadItem.Category = "tv";
             GivenNoGrabbedHistory();
-            GivenSeriesMatch();
+            GivenGameMatch();
 
             Subject.Check(_trackedDownload);
 
@@ -159,7 +159,7 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
                   .Setup(v => v.ProcessPath(It.IsAny<string>(), It.IsAny<ImportMode>(), It.IsAny<Game>(), It.IsAny<DownloadClientItem>()))
                   .Returns(new List<ImportResult>
                            {
-                               new ImportResult(new ImportDecision(new LocalEpisode { Path = @"C:\TestPath\Droned.S01E01.mkv" }))
+                               new ImportResult(new ImportDecision(new LocalContent { Path = @"C:\TestPath\Droned.S01E01.mkv" }))
                            });
 
             Subject.Check(_trackedDownload);
@@ -171,8 +171,8 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
         public void should_not_process_when_there_is_a_title_mismatch()
         {
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.GetSeriesMatch("Drone.S01E01.HDTV"))
-                  .Returns(new FindSeriesResult((Game)null, SeriesMatchType.Title));
+                  .Setup(s => s.GetGameMatch("Drone.S01E01.HDTV"))
+                  .Returns(new FindGameResult((Game)null, GameMatchType.Title));
 
             Subject.Check(_trackedDownload);
 

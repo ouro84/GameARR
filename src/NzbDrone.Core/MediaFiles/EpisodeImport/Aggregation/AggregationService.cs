@@ -14,7 +14,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Aggregation
 {
     public interface IAggregationService
     {
-        LocalEpisode Augment(LocalEpisode localEpisode, DownloadClientItem downloadClientItem);
+        LocalContent Augment(LocalContent localContent, DownloadClientItem downloadClientItem);
     }
 
     public class AggregationService : IAggregationService
@@ -38,43 +38,43 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Aggregation
             _logger = logger;
         }
 
-        public LocalEpisode Augment(LocalEpisode localEpisode, DownloadClientItem downloadClientItem)
+        public LocalContent Augment(LocalContent localContent, DownloadClientItem downloadClientItem)
         {
-            var isMediaFile = MediaFileExtensions.Extensions.Contains(Path.GetExtension(localEpisode.Path));
+            var isMediaFile = MediaFileExtensions.Extensions.Contains(Path.GetExtension(localContent.Path));
 
-            if (localEpisode.DownloadClientEpisodeInfo == null &&
-                localEpisode.FolderEpisodeInfo == null &&
-                localEpisode.FileEpisodeInfo == null)
+            if (localContent.DownloadClientContentInfo == null &&
+                localContent.FolderContentInfo == null &&
+                localContent.FileContentInfo == null)
             {
                 if (isMediaFile)
                 {
-                    throw new AugmentingFailedException("Unable to parse episode info from path: {0}", localEpisode.Path);
+                    throw new AugmentingFailedException("Unable to parse episode info from path: {0}", localContent.Path);
                 }
             }
 
-            localEpisode.Size = _diskProvider.GetFileSize(localEpisode.Path);
-            localEpisode.SceneName = localEpisode.SceneSource ? SceneNameCalculator.GetSceneName(localEpisode) : null;
+            localContent.Size = _diskProvider.GetFileSize(localContent.Path);
+            localContent.SceneName = localContent.SceneSource ? SceneNameCalculator.GetSceneName(localContent) : null;
 
-            if (isMediaFile && (!localEpisode.ExistingFile || _configService.EnableMediaInfo))
+            if (isMediaFile && (!localContent.ExistingFile || _configService.EnableMediaInfo))
             {
-                localEpisode.MediaInfo = _videoFileInfoReader.GetMediaInfo(localEpisode.Path);
+                localContent.MediaInfo = _videoFileInfoReader.GetMediaInfo(localContent.Path);
             }
 
             foreach (var augmenter in _augmenters)
             {
                 try
                 {
-                    augmenter.Aggregate(localEpisode, downloadClientItem);
+                    augmenter.Aggregate(localContent, downloadClientItem);
                 }
                 catch (Exception ex)
                 {
-                    var message = $"Unable to augment information for file: '{localEpisode.Path}'. Series: {localEpisode.Series} Error: {ex.Message}";
+                    var message = $"Unable to augment information for file: '{localContent.Path}'. Series: {localContent.Game} Error: {ex.Message}";
 
                     _logger.Warn(ex, message);
                 }
             }
 
-            return localEpisode;
+            return localContent;
         }
     }
 }

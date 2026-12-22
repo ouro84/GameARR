@@ -21,9 +21,9 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
     public class AcceptableSizeSpecificationFixture : CoreTest<AcceptableSizeSpecification>
     {
-        private RemoteEpisode _parseResultMultiSet;
-        private RemoteEpisode _parseResultMulti;
-        private RemoteEpisode _parseResultSingle;
+        private RemoteContent _parseResultMultiSet;
+        private RemoteContent _parseResultMulti;
+        private RemoteContent _parseResultSingle;
         private Game _series;
 
         [SetUp]
@@ -69,36 +69,36 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                     })
                                     .Build();
 
-            _parseResultMultiSet = new RemoteEpisode
+            _parseResultMultiSet = new RemoteContent
                                     {
-                                        Series = _series,
+                                        Game = _series,
                                         Release = new ReleaseInfo(),
-                                        ParsedEpisodeInfo = new ParsedEpisodeInfo { Quality = new QualityModel(Quality.SDTV, new Revision(version: 2)) },
-                                        Episodes = Builder<Content>.CreateListOfSize(6)
+                                        ParsedContentInfo = new ParsedContentInfo { Quality = new QualityModel(Quality.SDTV, new Revision(version: 2)) },
+                                        Contents = Builder<Content>.CreateListOfSize(6)
                                             .All()
                                             .With(s => s.PlatformId = 1)
                                             .With(s => s.Runtime = 30)
                                             .BuildList()
                                     };
 
-            _parseResultMulti = new RemoteEpisode
+            _parseResultMulti = new RemoteContent
                                     {
-                                        Series = _series,
+                                        Game = _series,
                                         Release = new ReleaseInfo(),
-                                        ParsedEpisodeInfo = new ParsedEpisodeInfo { Quality = new QualityModel(Quality.SDTV, new Revision(version: 2)) },
-                                        Episodes = Builder<Content>.CreateListOfSize(2)
+                                        ParsedContentInfo = new ParsedContentInfo { Quality = new QualityModel(Quality.SDTV, new Revision(version: 2)) },
+                                        Contents = Builder<Content>.CreateListOfSize(2)
                                             .All()
                                             .With(s => s.PlatformId = 1)
                                             .With(s => s.Runtime = 30)
                                             .BuildList()
                                     };
 
-            _parseResultSingle = new RemoteEpisode
+            _parseResultSingle = new RemoteContent
                                     {
-                                        Series = _series,
+                                        Game = _series,
                                         Release = new ReleaseInfo(),
-                                        ParsedEpisodeInfo = new ParsedEpisodeInfo { Quality = new QualityModel(Quality.SDTV, new Revision(version: 2)) },
-                                        Episodes = new List<Content>
+                                        ParsedContentInfo = new ParsedContentInfo { Quality = new QualityModel(Quality.SDTV, new Revision(version: 2)) },
+                                        Contents = new List<Content>
                                         {
                                             Builder<Content>.CreateNew()
                                                 .With(s => s.PlatformId = 1)
@@ -119,11 +119,11 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _series.QualityProfile.Value.Items[0].MaxSize = maxSize;
         }
 
-        private void GivenNoRuntime(RemoteEpisode remoteEpisode, int platformId)
+        private void GivenNoRuntime(RemoteContent remoteContent, int platformId)
         {
             _series.Runtime = 0;
-            remoteEpisode.Release.Size = 200.Megabytes();
-            remoteEpisode.Episodes.ForEach(e =>
+            remoteContent.Release.Size = 200.Megabytes();
+            remoteContent.Contents.ForEach(e =>
             {
                 e.PlatformId = platformId;
                 e.ReleaseDate = DateTime.UtcNow;
@@ -140,10 +140,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void single_episode(int runtime, int sizeInMegaBytes, bool expectedResult)
         {
             _series.Runtime = runtime;
-            _parseResultSingle.Series = _series;
+            _parseResultSingle.Game = _series;
             _parseResultSingle.Release.Size = sizeInMegaBytes.Megabytes();
-            _parseResultSingle.Episodes.First().Id = 5;
-            _parseResultSingle.Episodes.First().Runtime = runtime;
+            _parseResultSingle.Contents.First().Id = 5;
+            _parseResultSingle.Contents.First().Runtime = runtime;
 
             Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().Be(expectedResult);
         }
@@ -154,7 +154,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             _series.Runtime = 60;
             _parseResultSingle.Release.Size = sizeInMegaBytes.Megabytes();
-            _parseResultSingle.Episodes.First().Runtime = 30;
+            _parseResultSingle.Contents.First().Runtime = 30;
 
             Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().Be(expectedResult);
         }
@@ -168,9 +168,9 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void multi_episode(int runtime, int sizeInMegaBytes, bool expectedResult)
         {
             _series.Runtime = runtime;
-            _parseResultMulti.Series = _series;
+            _parseResultMulti.Game = _series;
             _parseResultMulti.Release.Size = sizeInMegaBytes.Megabytes();
-            _parseResultMulti.Episodes.ForEach(e => e.Runtime = runtime);
+            _parseResultMulti.Contents.ForEach(e => e.Runtime = runtime);
 
             Subject.IsSatisfiedBy(_parseResultMulti, new()).Accepted.Should().Be(expectedResult);
         }
@@ -184,9 +184,9 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void multiset_episode(int runtime, int sizeInMegaBytes, bool expectedResult)
         {
             _series.Runtime = runtime;
-            _parseResultMultiSet.Series = _series;
+            _parseResultMultiSet.Game = _series;
             _parseResultMultiSet.Release.Size = sizeInMegaBytes.Megabytes();
-            _parseResultMultiSet.Episodes.ForEach(e => e.Runtime = runtime);
+            _parseResultMultiSet.Contents.ForEach(e => e.Runtime = runtime);
 
             Subject.IsSatisfiedBy(_parseResultMultiSet, new()).Accepted.Should().Be(expectedResult);
         }
@@ -197,9 +197,9 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             WithSize(10, 20);
 
             _series.Runtime = 30;
-            _parseResultSingle.Series = _series;
+            _parseResultSingle.Game = _series;
             _parseResultSingle.Release.Size = 0;
-            _parseResultSingle.Episodes.First().Runtime = 30;
+            _parseResultSingle.Contents.First().Runtime = 30;
 
             Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeTrue();
         }
@@ -210,9 +210,9 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             WithSize(2, null);
 
             _series.Runtime = 30;
-            _parseResultSingle.Series = _series;
+            _parseResultSingle.Game = _series;
             _parseResultSingle.Release.Size = 18457280000;
-            _parseResultSingle.Episodes.First().Runtime = 30;
+            _parseResultSingle.Contents.First().Runtime = 30;
 
             Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeTrue();
         }
@@ -223,9 +223,9 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             WithSize(2, null);
 
             _series.Runtime = 60;
-            _parseResultSingle.Series = _series;
+            _parseResultSingle.Game = _series;
             _parseResultSingle.Release.Size = 36857280000;
-            _parseResultSingle.Episodes.First().Runtime = 60;
+            _parseResultSingle.Contents.First().Runtime = 60;
 
             Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeTrue();
         }
@@ -233,12 +233,12 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_use_grouped_quality_limits()
         {
-            _parseResultSingle.ParsedEpisodeInfo.Quality = new QualityModel(Quality.WEBDL720p);
+            _parseResultSingle.ParsedContentInfo.Quality = new QualityModel(Quality.WEBDL720p);
 
             _series.Runtime = 30;
-            _parseResultSingle.Series = _series;
+            _parseResultSingle.Game = _series;
             _parseResultSingle.Release.Size = 500.Megabytes();
-            _parseResultSingle.Episodes.First().Runtime = 30;
+            _parseResultSingle.Contents.First().Runtime = 30;
 
             Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeTrue();
         }
@@ -246,12 +246,12 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_return_true_if_RAWHD()
         {
-            _parseResultSingle.ParsedEpisodeInfo.Quality = new QualityModel(Quality.RAWHD);
+            _parseResultSingle.ParsedContentInfo.Quality = new QualityModel(Quality.RAWHD);
 
             _series.Runtime = 45;
-            _parseResultSingle.Series = _series;
+            _parseResultSingle.Game = _series;
             _parseResultSingle.Release.Size = 8000.Megabytes();
-            _parseResultSingle.Episodes.First().Runtime = 30;
+            _parseResultSingle.Contents.First().Runtime = 30;
 
             Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeTrue();
         }
@@ -279,9 +279,9 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             _series.Runtime = 30;
 
-            _parseResultSingle.Series = _series;
+            _parseResultSingle.Game = _series;
             _parseResultSingle.Release.Size = 200.Megabytes();
-            _parseResultSingle.Episodes.First().Runtime = 0;
+            _parseResultSingle.Contents.First().Runtime = 0;
 
             Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().Be(true);
         }

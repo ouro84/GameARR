@@ -19,18 +19,18 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Aggregation.Aggregators.Augment
             _logger = logger;
         }
 
-        public AugmentQualityResult AugmentQuality(LocalEpisode localEpisode, DownloadClientItem downloadClientItem)
+        public AugmentQualityResult AugmentQuality(LocalContent localContent, DownloadClientItem downloadClientItem)
         {
-            if (localEpisode.MediaInfo == null)
+            if (localContent.MediaInfo == null)
             {
                 return null;
             }
 
-            var width = localEpisode.MediaInfo.Width;
-            var height = localEpisode.MediaInfo.Height;
+            var width = localContent.MediaInfo.Width;
+            var height = localContent.MediaInfo.Height;
             var source = QualitySource.Unknown;
             var sourceConfidence = Confidence.Default;
-            var title = localEpisode.MediaInfo.Title?.Trim();
+            var title = localContent.MediaInfo.Title?.Trim();
 
             if (title.IsNotNullOrWhiteSpace())
             {

@@ -50,7 +50,7 @@ namespace NzbDrone.Core.Download
 
             foreach (var report in prioritizedDecisions)
             {
-                var downloadProtocol = report.RemoteEpisode.Release.DownloadProtocol;
+                var downloadProtocol = report.RemoteContent.Release.DownloadProtocol;
 
                 // Skip if already grabbed
                 if (IsContentProcessed(grabbed, report))
@@ -161,14 +161,14 @@ namespace NzbDrone.Core.Download
         internal bool IsQualifiedReport(DownloadDecision decision)
         {
             // Process both approved and temporarily rejected
-            return (decision.Approved || decision.TemporarilyRejected) && decision.RemoteEpisode.Episodes.Any();
+            return (decision.Approved || decision.TemporarilyRejected) && decision.RemoteContent.Contents.Any();
         }
 
         private bool IsContentProcessed(List<DownloadDecision> decisions, DownloadDecision report)
         {
-            var contentIds = report.RemoteEpisode.Episodes.Select(e => e.Id).ToList();
+            var contentIds = report.RemoteContent.Contents.Select(e => e.Id).ToList();
 
-            return decisions.SelectMany(r => r.RemoteEpisode.Episodes)
+            return decisions.SelectMany(r => r.RemoteContent.Contents)
                             .Select(e => e.Id)
                             .ToList()
                             .Intersect(contentIds)
@@ -195,7 +195,7 @@ namespace NzbDrone.Core.Download
 
         private async Task<ProcessedDecisionResult> ProcessDecisionInternal(DownloadDecision decision, int? downloadClientId = null)
         {
-            var remoteContent = decision.RemoteEpisode;
+            var remoteContent = decision.RemoteContent;
             var remoteIndexer = remoteContent.Release.Indexer;
 
             try

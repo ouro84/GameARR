@@ -17,11 +17,11 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Aggregation.Aggregators
             _historyService = historyService;
         }
 
-        public LocalEpisode Aggregate(LocalEpisode localEpisode, DownloadClientItem downloadClientItem)
+        public LocalContent Aggregate(LocalContent localContent, DownloadClientItem downloadClientItem)
         {
             if (downloadClientItem == null)
             {
-                return localEpisode;
+                return localContent;
             }
 
             var grabbedHistories = _historyService.FindByDownloadId(downloadClientItem.DownloadId)
@@ -30,12 +30,12 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Aggregation.Aggregators
 
             if (grabbedHistories.Empty())
             {
-                return localEpisode;
+                return localContent;
             }
 
-            localEpisode.Release = new GrabbedReleaseInfo(grabbedHistories);
+            localContent.Release = new GrabbedReleaseInfo(grabbedHistories);
 
-            return localEpisode;
+            return localContent;
         }
     }
 }

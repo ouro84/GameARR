@@ -98,8 +98,8 @@ namespace NzbDrone.Core.Download
                 return;
             }
 
-            var seriesMatch = _parsingService.GetSeriesMatch(trackedDownload.DownloadItem.Title);
-            var game = seriesMatch.Series;
+            var gameMatch = _parsingService.GetGameMatch(trackedDownload.DownloadItem.Title);
+            var game = gameMatch.Game;
 
             if (game == null)
             {
@@ -108,9 +108,9 @@ namespace NzbDrone.Core.Download
                     game = _gameService.GetGame(historyItem.SeriesId);
                 }
 
-                if (game == null && seriesMatch.AmbiguousSeries.IsAmbiguous())
+                if (game == null && gameMatch.AmbiguousGames.IsAmbiguous())
                 {
-                    trackedDownload.Warn("Unable to import automatically. {0}", seriesMatch.AmbiguousSeries.ToAmbiguousSeriesMessage());
+                    trackedDownload.Warn("Unable to import automatically. {0}", gameMatch.AmbiguousGames.ToAmbiguousGamesMessage());
                     SetStateToImportBlocked(trackedDownload);
 
                     return;
@@ -124,11 +124,11 @@ namespace NzbDrone.Core.Download
                     return;
                 }
 
-                Enum.TryParse(historyItem.Data.GetValueOrDefault(EpisodeHistory.SERIES_MATCH_TYPE, SeriesMatchType.Unknown.ToString()), out SeriesMatchType seriesMatchType);
+                Enum.TryParse(historyItem.Data.GetValueOrDefault(EpisodeHistory.SERIES_MATCH_TYPE, GameMatchType.Unknown.ToString()), out GameMatchType gameMatchType);
                 Enum.TryParse(historyItem.Data.GetValueOrDefault(EpisodeHistory.RELEASE_SOURCE, ReleaseSourceType.Unknown.ToString()), out ReleaseSourceType releaseSource);
 
                 // Show a warning if the release was matched by ID and the source is not interactive search
-                if (seriesMatchType == SeriesMatchType.Id && releaseSource != ReleaseSourceType.InteractiveSearch)
+                if (gameMatchType == GameMatchType.Id && releaseSource != ReleaseSourceType.InteractiveSearch)
                 {
                     trackedDownload.Warn("Found matching game via grab history, but release was matched to game by ID. Automatic import is not possible. See the FAQ for details.");
                     SetStateToImportBlocked(trackedDownload);
@@ -162,7 +162,7 @@ namespace NzbDrone.Core.Download
             var outputPath = trackedDownload.ImportItem.OutputPath.FullPath;
             var importResults = _downloadedEpisodesImportService.ProcessPath(outputPath,
                 ImportMode.Auto,
-                trackedDownload.RemoteContent.Series,
+                trackedDownload.RemoteContent.Game,
                 trackedDownload.ImportItem);
 
             if (VerifyImport(trackedDownload, importResults))
@@ -208,10 +208,10 @@ namespace NzbDrone.Core.Download
             {
                 statusMessages.AddRange(
                     importResults
-                        .Where(v => v.Result != ImportResultType.Imported && v.ImportDecision.LocalEpisode != null)
-                        .OrderBy(v => v.ImportDecision.LocalEpisode.Path)
+                        .Where(v => v.Result != ImportResultType.Imported && v.ImportDecision.LocalContent != null)
+                        .OrderBy(v => v.ImportDecision.LocalContent.Path)
                         .Select(v =>
-                            new TrackedDownloadStatusMessage(Path.GetFileName(v.ImportDecision.LocalEpisode.Path),
+                            new TrackedDownloadStatusMessage(Path.GetFileName(v.ImportDecision.LocalContent.Path),
                                 v.Errors)));
             }
 
@@ -225,9 +225,9 @@ namespace NzbDrone.Core.Download
         public bool VerifyImport(TrackedDownload trackedDownload, List<ImportResult> importResults)
         {
             var allContentsImported = importResults.Where(c => c.Result == ImportResultType.Imported)
-                                                   .SelectMany(c => c.ImportDecision.LocalEpisode.Episodes)
+                                                   .SelectMany(c => c.ImportDecision.LocalContent.Contents)
                                                    .Count() >= Math.Max(1,
-                                          trackedDownload.RemoteContent.Episodes.Count);
+                                          trackedDownload.RemoteContent.Contents.Count);
 
             var historyItems = _historyService.FindByDownloadId(trackedDownload.DownloadItem.DownloadId)
                 .OrderByDescending(h => h.Date)
@@ -242,8 +242,8 @@ namespace NzbDrone.Core.Download
                 trackedDownload.State = TrackedDownloadState.Imported;
 
                 _eventAggregator.PublishEvent(new DownloadCompletedEvent(trackedDownload,
-                    trackedDownload.RemoteContent.Series,
-                    trackedDownload.RemoteContent.Episodes,
+                    trackedDownload.RemoteContent.Game,
+                    trackedDownload.RemoteContent.Contents,
                     importResults.Where(c => c.Result == ImportResultType.Imported).Select(c => c.EpisodeFile).ToList(),
                     releaseInfo));
 
@@ -275,7 +275,7 @@ namespace NzbDrone.Core.Download
                 {
                     _logger.ForDebugEvent()
                            .Message("No Contents were just imported, but all contents were previously imported, possible issue with download history.")
-                           .Property("GameId", trackedDownload.RemoteContent.Series.Id)
+                           .Property("GameId", trackedDownload.RemoteContent.Game.Id)
                            .Property("DownloadId", trackedDownload.DownloadItem.DownloadId)
                            .Property("Title", trackedDownload.DownloadItem.Title)
                            .Property("Path", trackedDownload.ImportItem.OutputPath.ToString())
@@ -283,11 +283,11 @@ namespace NzbDrone.Core.Download
                            .Log();
                 }
 
-                var contents = _contentService.GetContents(trackedDownload.RemoteContent.Episodes.Select(e => e.Id));
+                var contents = _contentService.GetContents(trackedDownload.RemoteContent.Contents.Select(e => e.Id));
                 var files = _mediaFileService.GetFiles(contents.Select(e => e.EpisodeFileId).Where(i => i > 0).Distinct());
 
                 trackedDownload.State = TrackedDownloadState.Imported;
-                _eventAggregator.PublishEvent(new DownloadCompletedEvent(trackedDownload, trackedDownload.RemoteContent.Series, trackedDownload.RemoteContent.Episodes, files, releaseInfo));
+                _eventAggregator.PublishEvent(new DownloadCompletedEvent(trackedDownload, trackedDownload.RemoteContent.Game, trackedDownload.RemoteContent.Contents, files, releaseInfo));
 
                 return true;
             }

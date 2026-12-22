@@ -41,29 +41,29 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase(@"C:\Test\Series Title S01 02\Series Title S02 01 1080p WEB-DL.mkv", 2, 1)]
 
         // [TestCase(@"C:\series.state.S02E04.720p.WEB-DL.DD5.1.H.264\73696S02-04.mkv", 2, 4)] //Gets treated as S01E04 (because it gets parsed as anime); 2020-01 broken test case: Expected result.EpisodeNumbers to contain 1 item(s), but found 0
-        public void should_parse_from_path(string path, int season, int episode)
+        public void should_parse_from_path(string path, int platformId, int contentNumber)
         {
             var result = Parser.Parser.ParsePath(path.AsOsAgnostic());
 
-            result.EpisodeNumbers.Should().HaveCount(1);
-            result.SeasonNumbers.Should().Equal(season);
-            result.EpisodeNumbers[0].Should().Be(episode);
-            result.FullSeason.Should().BeFalse();
+            result.ContentNumbers.Should().HaveCount(1);
+            result.PlatformIds.Should().Equal(platformId);
+            result.ContentNumbers[0].Should().Be(contentNumber);
+            result.FullPort.Should().BeFalse();
 
             ExceptionVerification.IgnoreWarns();
         }
 
         [TestCase("01-03\\The Series Title (2010) - 1x01-02-03 - Episode Title HDTV-720p Proper", "The Series Title (2010)", 1, new[] { 1, 2, 3 })]
         [TestCase("Season 2\\E05-06 - Episode Title HDTV-720p Proper", "", 2, new[] { 5, 6 })]
-        public void should_parse_multi_episode_from_path(string path, string title, int season, int[] episodes)
+        public void should_parse_multi_content_from_path(string path, string title, int platformId, int[] contentNumbers)
         {
             var result = Parser.Parser.ParsePath(path.AsOsAgnostic());
 
-            result.SeriesTitle.Should().Be(title);
-            result.EpisodeNumbers.Should().HaveCount(episodes.Length);
-            result.SeasonNumbers.Should().Equal(season);
-            result.EpisodeNumbers.Should().BeEquivalentTo(episodes);
-            result.FullSeason.Should().BeFalse();
+            result.GameTitle.Should().Be(title);
+            result.ContentNumbers.Should().HaveCount(contentNumbers.Length);
+            result.PlatformIds.Should().Equal(platformId);
+            result.ContentNumbers.Should().BeEquivalentTo(contentNumbers);
+            result.FullPort.Should().BeFalse();
 
             ExceptionVerification.IgnoreWarns();
         }

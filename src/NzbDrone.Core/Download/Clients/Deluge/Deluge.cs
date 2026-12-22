@@ -55,7 +55,7 @@ namespace NzbDrone.Core.Download.Clients.Deluge
             }
         }
 
-        protected override string AddFromMagnetLink(RemoteEpisode remoteContent, string hash, string magnetLink)
+        protected override string AddFromMagnetLink(RemoteContent remoteContent, string hash, string magnetLink)
         {
             var actualHash = _proxy.AddTorrentFromMagnet(magnetLink, Settings);
 
@@ -71,7 +71,7 @@ namespace NzbDrone.Core.Download.Clients.Deluge
                 _proxy.SetTorrentLabel(actualHash, Settings.Category, Settings);
             }
 
-            var isRecentContent = remoteContent.IsRecentEpisode();
+            var isRecentContent = remoteContent.IsRecentContent();
 
             if ((isRecentContent && Settings.RecentPriority == (int)DelugePriority.First) ||
                 (!isRecentContent && Settings.OlderPriority == (int)DelugePriority.First))
@@ -82,7 +82,7 @@ namespace NzbDrone.Core.Download.Clients.Deluge
             return actualHash.ToUpper();
         }
 
-        protected override string AddFromTorrentFile(RemoteEpisode remoteContent, string hash, string filename, byte[] fileContent)
+        protected override string AddFromTorrentFile(RemoteContent remoteContent, string hash, string filename, byte[] fileContent)
         {
             var actualHash = _proxy.AddTorrentFromFile(filename, fileContent, Settings);
 
@@ -98,7 +98,7 @@ namespace NzbDrone.Core.Download.Clients.Deluge
                 _proxy.SetTorrentLabel(actualHash, Settings.Category, Settings);
             }
 
-            var isRecentContent = remoteContent.IsRecentEpisode();
+            var isRecentContent = remoteContent.IsRecentContent();
 
             if ((isRecentContent && Settings.RecentPriority == (int)DelugePriority.First) ||
                 (!isRecentContent && Settings.OlderPriority == (int)DelugePriority.First))

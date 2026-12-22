@@ -24,7 +24,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeFileMovingServiceTests
     {
         private Game _series;
         private EpisodeFile _episodeFile;
-        private LocalEpisode _localEpisode;
+        private LocalContent _localContent;
 
         [SetUp]
         public void Setup()
@@ -38,9 +38,9 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeFileMovingServiceTests
                                                .With(f => f.RelativePath = @"Season 1\File.avi")
                                                .Build();
 
-            _localEpisode = Builder<LocalEpisode>.CreateNew()
-                                                 .With(l => l.Series = _series)
-                                                 .With(l => l.Episodes = Builder<Content>.CreateListOfSize(1).Build().ToList())
+            _localContent = Builder<LocalContent>.CreateNew()
+                                                 .With(l => l.Game = _series)
+                                                 .With(l => l.Contents = Builder<Content>.CreateListOfSize(1).Build().ToList())
                                                  .Build();
 
             Mocker.GetMock<IBuildFileNames>()
@@ -75,7 +75,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeFileMovingServiceTests
                   .Setup(s => s.InheritFolderPermissions(It.IsAny<string>()))
                   .Throws<UnauthorizedAccessException>();
 
-            Subject.MoveEpisodeFile(_episodeFile, _localEpisode);
+            Subject.MoveEpisodeFile(_episodeFile, _localContent);
         }
 
         [Test]
@@ -87,13 +87,13 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeFileMovingServiceTests
                   .Setup(s => s.InheritFolderPermissions(It.IsAny<string>()))
                   .Throws<InvalidOperationException>();
 
-            Subject.MoveEpisodeFile(_episodeFile, _localEpisode);
+            Subject.MoveEpisodeFile(_episodeFile, _localContent);
         }
 
         [Test]
         public void should_notify_on_series_folder_creation()
         {
-            Subject.MoveEpisodeFile(_episodeFile, _localEpisode);
+            Subject.MoveEpisodeFile(_episodeFile, _localContent);
 
             Mocker.GetMock<IEventAggregator>()
                   .Verify(s => s.PublishEvent<EpisodeFolderCreatedEvent>(It.Is<EpisodeFolderCreatedEvent>(p =>
@@ -104,7 +104,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeFileMovingServiceTests
         [Test]
         public void should_notify_on_season_folder_creation()
         {
-            Subject.MoveEpisodeFile(_episodeFile, _localEpisode);
+            Subject.MoveEpisodeFile(_episodeFile, _localContent);
 
             Mocker.GetMock<IEventAggregator>()
                   .Verify(s => s.PublishEvent<EpisodeFolderCreatedEvent>(It.Is<EpisodeFolderCreatedEvent>(p =>
@@ -119,7 +119,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeFileMovingServiceTests
                   .Setup(s => s.FolderExists(_series.Path))
                   .Returns(true);
 
-            Subject.MoveEpisodeFile(_episodeFile, _localEpisode);
+            Subject.MoveEpisodeFile(_episodeFile, _localContent);
 
             Mocker.GetMock<IEventAggregator>()
                   .Verify(s => s.PublishEvent<EpisodeFolderCreatedEvent>(It.Is<EpisodeFolderCreatedEvent>(p =>

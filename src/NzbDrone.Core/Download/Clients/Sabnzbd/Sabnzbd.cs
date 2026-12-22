@@ -37,10 +37,10 @@ namespace NzbDrone.Core.Download.Clients.Sabnzbd
         // patch can be a number (releases) or 'x' (git)
         private static readonly Regex VersionRegex = new Regex(@"(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+|x)", RegexOptions.Compiled);
 
-        protected override string AddFromNzbFile(RemoteEpisode remoteContent, string filename, byte[] fileContent)
+        protected override string AddFromNzbFile(RemoteContent remoteContent, string filename, byte[] fileContent)
         {
             var category = Settings.Category;
-            var priority = remoteContent.IsRecentEpisode() ? Settings.RecentPriority : Settings.OlderPriority;
+            var priority = remoteContent.IsRecentContent() ? Settings.RecentPriority : Settings.OlderPriority;
 
             var response = _proxy.DownloadNzb(fileContent, filename, category, priority, Settings);
 
