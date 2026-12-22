@@ -3,8 +3,10 @@ using System.Linq;
 using FizzWare.NBuilder;
 using FluentAssertions;
 using NUnit.Framework;
+using NzbDrone.Core.Download;
 using NzbDrone.Core.History;
 using NzbDrone.Core.Languages;
+using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
@@ -95,6 +97,28 @@ namespace NzbDrone.Core.Test.HistoryTests
 
             removedItems.Should().HaveCount(0);
             nonRemovedItems.Should().HaveCount(1);
+        }
+
+        [Test]
+        public void should_read_back_match_and_release_types_of_a_grab()
+        {
+            Mocker.SetConstant<IHistoryRepository>(Subject);
+
+            var remoteContent = new RemoteContent
+            {
+                GameMatchType = GameMatchType.Id,
+                ParsedContentInfo = new ParsedContentInfo { Quality = new QualityModel(Quality.Bluray1080p), FullPort = true },
+                Release = new ReleaseInfo { Title = "Game.Title.S01" },
+                Contents = [new Content { Id = 1, GameId = 2 }],
+                Languages = [Language.English]
+            };
+
+            Mocker.Resolve<HistoryService>().Handle(new ContentGrabbedEvent(remoteContent));
+
+            var stored = Subject.All().Single();
+
+            stored.Data[EpisodeHistory.SERIES_MATCH_TYPE].Should().Be("Id");
+            new GrabbedReleaseInfo([stored]).ReleaseType.Should().Be(ReleaseType.FullPort);
         }
     }
 }

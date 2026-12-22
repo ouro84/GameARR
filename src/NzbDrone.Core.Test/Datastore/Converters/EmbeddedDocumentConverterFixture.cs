@@ -28,7 +28,7 @@ namespace NzbDrone.Core.Test.Datastore.Converters
         }
 
         [Test]
-        public void should_round_trip_season_numbers_for_a_multi_season_pack()
+        public void should_round_trip_platform_ids_for_a_multi_port_pack()
         {
             var parsedContentInfo = new ParsedContentInfo
             {
@@ -40,7 +40,7 @@ namespace NzbDrone.Core.Test.Datastore.Converters
             var json = Serialize(parsedContentInfo);
             var result = Deserialize(json);
 
-            json.Should().NotContain("\"seasonNumber\"");
+            json.Should().NotContain("\"platformId\"");
 
             result.PlatformIds.Should().Equal(1, 2, 3);
             result.IsMultiPort.Should().BeTrue();

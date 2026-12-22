@@ -3,7 +3,9 @@ using FizzWare.NBuilder;
 using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.Download.Pending;
+using NzbDrone.Core.Languages;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 
 namespace NzbDrone.Core.Test.Download.Pending
@@ -31,6 +33,42 @@ namespace NzbDrone.Core.Test.Download.Pending
         public void should_get_pending_releases_by_game_id()
         {
             Subject.AllByGameId(7).Should().HaveCount(2).And.OnlyContain(r => r.GameId == 7);
+        }
+
+        [Test]
+        public void should_round_trip_parsed_content_info()
+        {
+            var release = Builder<PendingRelease>.CreateNew()
+                .With(r => r.Id = 0)
+                .With(r => r.ParsedContentInfo = new ParsedContentInfo
+                {
+                    ReleaseTitle = "Game.Title.S01-S03",
+                    GameTitle = "Game Title",
+                    GameTitleInfo = new GameTitleInfo { Title = "Game Title", Year = 2001 },
+                    PlatformIds = [1, 2, 3],
+                    ContentNumbers = [4, 5],
+                    FullPort = true,
+                    IsPartialPort = true,
+                    IsPortExtra = true,
+                    IsSplitContent = true,
+                    HasDefaultPlatform = true,
+                    Quality = new QualityModel(Quality.Bluray1080p),
+                    Languages = [Language.French]
+                })
+                .With(r => r.Release = new ReleaseInfo())
+                .With(r => r.AdditionalInfo = new PendingReleaseAdditionalInfo
+                {
+                    GameMatchType = GameMatchType.Id,
+                    ReleaseSource = ReleaseSourceType.Rss
+                })
+                .Build();
+
+            Subject.Insert(release);
+
+            var stored = Subject.Get(release.Id);
+
+            stored.ParsedContentInfo.Should().BeEquivalentTo(release.ParsedContentInfo);
+            stored.AdditionalInfo.Should().BeEquivalentTo(release.AdditionalInfo);
         }
 
         [Test]
