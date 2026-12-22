@@ -9714,6 +9714,31 @@
         ],
         "type": "string"
       },
+      "GameTitleInfo": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "titleWithoutYear": {
+            "type": "string",
+            "nullable": true
+          },
+          "year": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "allTitles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "GameTranslationResource": {
         "type": "object",
         "properties": {
@@ -11343,8 +11368,8 @@
             "type": "string",
             "nullable": true
           },
-          "parsedEpisodeInfo": {
-            "$ref": "#/components/schemas/ParsedEpisodeInfo"
+          "parsedContentInfo": {
+            "$ref": "#/components/schemas/ParsedContentInfo"
           },
           "game": {
             "$ref": "#/components/schemas/GameResource"
@@ -11377,24 +11402,24 @@
         },
         "additionalProperties": false
       },
-      "ParsedEpisodeInfo": {
+      "ParsedContentInfo": {
         "type": "object",
         "properties": {
           "releaseTitle": {
             "type": "string",
             "nullable": true
           },
-          "seriesTitle": {
+          "gameTitle": {
             "type": "string",
             "nullable": true
           },
-          "seriesTitleInfo": {
-            "$ref": "#/components/schemas/SeriesTitleInfo"
+          "gameTitleInfo": {
+            "$ref": "#/components/schemas/GameTitleInfo"
           },
           "quality": {
             "$ref": "#/components/schemas/QualityModel"
           },
-          "seasonNumbers": {
+          "platformIds": {
             "type": "array",
             "items": {
               "type": "integer",
@@ -11402,7 +11427,7 @@
             },
             "nullable": true
           },
-          "episodeNumbers": {
+          "contentNumbers": {
             "type": "array",
             "items": {
               "type": "integer",
@@ -11417,23 +11442,23 @@
             },
             "nullable": true
           },
-          "fullSeason": {
+          "fullPort": {
             "type": "boolean"
           },
-          "isPartialSeason": {
+          "isPartialPort": {
             "type": "boolean"
           },
-          "isMultiSeason": {
+          "isMultiPort": {
             "type": "boolean",
             "readOnly": true
           },
-          "isSeasonExtra": {
+          "isPortExtra": {
             "type": "boolean"
           },
-          "isSplitEpisode": {
+          "isSplitContent": {
             "type": "boolean"
           },
-          "isMiniSeries": {
+          "hasDefaultPlatform": {
             "type": "boolean"
           },
           "releaseGroup": {
@@ -11443,10 +11468,6 @@
           "releaseHash": {
             "type": "string",
             "nullable": true
-          },
-          "seasonPart": {
-            "type": "integer",
-            "format": "int32"
           },
           "releaseTokens": {
             "type": "string",
@@ -11458,7 +11479,7 @@
         },
         "additionalProperties": false
       },
-      "ParsedEpisodeInfoResource": {
+      "ParsedContentInfoResource": {
         "type": "object",
         "properties": {
           "quality": {
@@ -11472,7 +11493,7 @@
             "type": "string",
             "nullable": true
           },
-          "fullSeason": {
+          "fullPort": {
             "type": "boolean"
           },
           "platformIds": {
@@ -12137,7 +12158,7 @@
             "type": "integer",
             "format": "int32"
           },
-          "isFullSeason": {
+          "isFullPort": {
             "type": "boolean"
           }
         },
@@ -12610,7 +12631,7 @@
             "format": "int32"
           },
           "parsedInfo": {
-            "$ref": "#/components/schemas/ParsedEpisodeInfoResource"
+            "$ref": "#/components/schemas/ParsedContentInfoResource"
           },
           "release": {
             "$ref": "#/components/schemas/ReleaseInfoResource"
@@ -12684,10 +12705,10 @@
       "ReleaseType": {
         "enum": [
           "unknown",
-          "singleEpisode",
-          "multiEpisode",
-          "seasonPack",
-          "multiSeasonPack"
+          "singleContent",
+          "multiContent",
+          "fullPort",
+          "multiPort"
         ],
         "type": "string"
       },
@@ -12867,31 +12888,6 @@
           },
           "hint": {
             "type": "string",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "SeriesTitleInfo": {
-        "type": "object",
-        "properties": {
-          "title": {
-            "type": "string",
-            "nullable": true
-          },
-          "titleWithoutYear": {
-            "type": "string",
-            "nullable": true
-          },
-          "year": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "allTitles": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
             "nullable": true
           }
         },
