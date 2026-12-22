@@ -1,8 +1,8 @@
 type ReleaseType =
   | 'unknown'
-  | 'singleEpisode'
-  | 'multiEpisode'
-  | 'seasonPack'
-  | 'multiSeasonPack';
+  | 'singleContent'
+  | 'multiContent'
+  | 'fullPort'
+  | 'multiPort';
 
 export default ReleaseType;

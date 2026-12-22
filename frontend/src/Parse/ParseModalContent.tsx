@@ -79,13 +79,13 @@ function ParseModalContent(props: ParseModalContentProps) {
           </div>
         ) : null}
 
-        {!isLoading && title && !error && !data.parsedEpisodeInfo ? (
+        {!isLoading && title && !error && !data.parsedContentInfo ? (
           <div className={styles.message}>
             {translate('ParseModalUnableToParse')}
           </div>
         ) : null}
 
-        {!isLoading && !error && data.parsedEpisodeInfo ? (
+        {!isLoading && !error && data.parsedContentInfo ? (
           <ParseResult item={data} />
         ) : null}
 

@@ -19,25 +19,25 @@ function ParseResult(props: ParseResultProps) {
     customFormatScore,
     contents,
     languages,
-    parsedEpisodeInfo,
+    parsedContentInfo,
     game,
   } = item;
 
   const {
     releaseTitle,
-    seriesTitle,
-    seriesTitleInfo,
+    gameTitle,
+    gameTitleInfo,
     releaseGroup,
     releaseHash,
-    seasonNumbers = [],
-    episodeNumbers,
-    fullSeason,
-    isMultiSeason,
-    isPartialSeason,
+    platformIds = [],
+    contentNumbers,
+    fullPort,
+    isMultiPort,
+    isPartialPort,
     quality,
-  } = parsedEpisodeInfo;
+  } = parsedContentInfo;
 
-  const finalLanguages = languages ?? parsedEpisodeInfo.languages;
+  const finalLanguages = languages ?? parsedContentInfo.languages;
 
   return (
     <div>
@@ -47,18 +47,18 @@ function ParseResult(props: ParseResultProps) {
           data={releaseTitle}
         />
 
-        <ParseResultItem title={translate('SeriesTitle')} data={seriesTitle} />
+        <ParseResultItem title={translate('SeriesTitle')} data={gameTitle} />
 
         <ParseResultItem
           title={translate('Year')}
-          data={seriesTitleInfo.year > 0 ? seriesTitleInfo.year : '-'}
+          data={gameTitleInfo.year > 0 ? gameTitleInfo.year : '-'}
         />
 
         <ParseResultItem
           title={translate('AllTitles')}
           data={
-            seriesTitleInfo.allTitles?.length > 0
-              ? seriesTitleInfo.allTitles.join(', ')
+            gameTitleInfo.allTitles?.length > 0
+              ? gameTitleInfo.allTitles.join(', ')
               : '-'
           }
         />
@@ -79,33 +79,33 @@ function ParseResult(props: ParseResultProps) {
           <div className={styles.column}>
             <ParseResultItem
               title={
-                seasonNumbers.length > 1
+                platformIds.length > 1
                   ? translate('SeasonNumbers')
                   : translate('SeasonNumber')
               }
-              data={seasonNumbers.length === 0 ? '-' : seasonNumbers.join(', ')}
+              data={platformIds.length === 0 ? '-' : platformIds.join(', ')}
             />
 
             <ParseResultItem
               title={translate('EpisodeNumbers')}
-              data={episodeNumbers.join(', ') || '-'}
+              data={contentNumbers.join(', ') || '-'}
             />
           </div>
 
           <div className={styles.column}>
             <ParseResultItem
               title={translate('FullSeason')}
-              data={fullSeason ? translate('True') : translate('False')}
+              data={fullPort ? translate('True') : translate('False')}
             />
 
             <ParseResultItem
               title={translate('MultiSeason')}
-              data={isMultiSeason ? translate('True') : translate('False')}
+              data={isMultiPort ? translate('True') : translate('False')}
             />
 
             <ParseResultItem
               title={translate('PartialSeason')}
-              data={isPartialSeason ? translate('True') : translate('False')}
+              data={isPartialPort ? translate('True') : translate('False')}
             />
           </div>
         </div>

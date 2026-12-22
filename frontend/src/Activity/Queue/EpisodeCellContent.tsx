@@ -5,20 +5,20 @@ import formatSeasonNumbers from 'Season/formatSeasonNumbers';
 
 interface EpisodeCellContentProps {
   episodes: Episode[];
-  isFullSeason: boolean;
+  isFullPort: boolean;
   seasonNumbers: number[];
 }
 
 export default function EpisodeCellContent({
   episodes,
-  isFullSeason,
+  isFullPort,
   seasonNumbers,
 }: EpisodeCellContentProps) {
   if (episodes.length === 0) {
     return '-';
   }
 
-  if (isFullSeason && seasonNumbers.length) {
+  if (isFullPort && seasonNumbers.length) {
     return formatSeasonNumbers(seasonNumbers);
   }
 
