@@ -140,7 +140,7 @@ namespace NzbDrone.Core.Tv
                 newGame.Path = Path.Combine(newGame.RootFolderPath, folderName);
             }
 
-            newGame.CleanTitle = newGame.Title.CleanSeriesTitle();
+            newGame.CleanTitle = newGame.Title.CleanGameTitle();
             newGame.SortTitle = GameTitleNormalizer.Normalize(newGame.Title, newGame.TvdbId);
             newGame.Added = DateTime.UtcNow;
 

@@ -192,9 +192,9 @@ namespace NzbDrone.Core.HealthCheck.Checks
             if (message is EpisodeImportFailedEvent failureMessage)
             {
                 // if we can see the file exists but the import failed then likely a permissions issue
-                if (failureMessage.EpisodeInfo != null)
+                if (failureMessage.ContentInfo != null)
                 {
-                    var contentPath = failureMessage.EpisodeInfo.Path;
+                    var contentPath = failureMessage.ContentInfo.Path;
 
                     if (_diskProvider.FileExists(contentPath))
                     {
@@ -210,7 +210,7 @@ namespace NzbDrone.Core.HealthCheck.Checks
                             "#permissions-error");
                     }
 
-                    // If the file doesn't exist but EpisodeInfo is not null then the message is coming from
+                    // If the file doesn't exist but ContentInfo is not null then the message is coming from
                     // ImportApprovedEpisodes and the file must have been removed part way through processing
                     return new HealthCheck(GetType(),
                         HealthCheckResult.Error,

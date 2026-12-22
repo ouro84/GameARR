@@ -396,7 +396,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
 
         private static bool SharesTitle(RemoteContent remoteContent, Game game)
         {
-            var cleanTitle = remoteContent.ParsedContentInfo?.GameTitle?.CleanSeriesTitle();
+            var cleanTitle = remoteContent.ParsedContentInfo?.GameTitle?.CleanGameTitle();
 
             if (cleanTitle.IsNullOrWhiteSpace() || game == null)
             {

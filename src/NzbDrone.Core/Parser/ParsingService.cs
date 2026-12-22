@@ -249,12 +249,12 @@ namespace NzbDrone.Core.Parser
             if (searchCriteria != null)
             {
                 if (searchCriteria.Series.CleanOriginalTitle.IsNotNullOrWhiteSpace() &&
-                    searchCriteria.Series.CleanOriginalTitle == parsedContentInfo.GameTitle.CleanSeriesTitle())
+                    searchCriteria.Series.CleanOriginalTitle == parsedContentInfo.GameTitle.CleanGameTitle())
                 {
                     return new FindGameResult(searchCriteria.Series, GameMatchType.Title);
                 }
 
-                if (searchCriteria.Series.CleanTitle == parsedContentInfo.GameTitle.CleanSeriesTitle())
+                if (searchCriteria.Series.CleanTitle == parsedContentInfo.GameTitle.CleanGameTitle())
                 {
                     return new FindGameResult(searchCriteria.Series, GameMatchType.Title);
                 }
@@ -434,7 +434,7 @@ namespace NzbDrone.Core.Parser
                 return matches.FirstOrDefault();
             }
 
-            var cleanTitle = gameTitle?.CleanSeriesTitle();
+            var cleanTitle = gameTitle?.CleanGameTitle();
 
             if (cleanTitle.IsNotNullOrWhiteSpace())
             {

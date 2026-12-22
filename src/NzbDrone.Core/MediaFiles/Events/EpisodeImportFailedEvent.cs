@@ -8,7 +8,7 @@ namespace NzbDrone.Core.MediaFiles.Events
     public class EpisodeImportFailedEvent : IEvent
     {
         public Exception Exception { get; set; }
-        public LocalContent EpisodeInfo { get; }
+        public LocalContent ContentInfo { get; }
         public bool NewDownload { get; }
         public DownloadClientItemClientInfo DownloadClientInfo { get;  }
         public string DownloadId { get; }
@@ -16,7 +16,7 @@ namespace NzbDrone.Core.MediaFiles.Events
         public EpisodeImportFailedEvent(Exception exception, LocalContent contentInfo, bool newDownload, DownloadClientItem downloadClientItem)
         {
             Exception = exception;
-            EpisodeInfo = contentInfo;
+            ContentInfo = contentInfo;
             NewDownload = newDownload;
 
             if (downloadClientItem != null)

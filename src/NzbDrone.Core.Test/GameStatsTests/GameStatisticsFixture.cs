@@ -201,7 +201,7 @@ namespace NzbDrone.Core.Test.GameStatsTests
             _contentFile.SeasonNumber = 3;
             _contentFile.Size = 100;
             _contentFile.ReleaseGroup = "GROUP";
-            _contentFile.ReleaseType = ReleaseType.SeasonPack;
+            _contentFile.ReleaseType = ReleaseType.FullPort;
             GivenContentFile();
 
             var stats = Subject.GameStatistics().Single();
@@ -215,7 +215,7 @@ namespace NzbDrone.Core.Test.GameStatsTests
             stats.LastAired.Should().BeCloseTo(_content.ReleaseDate.Value, TimeSpan.FromMilliseconds(1000));
             stats.SizeOnDisk.Should().Be(100);
             stats.ReleaseGroups.Should().Equal("GROUP");
-            stats.ReleaseTypes.Should().Equal(ReleaseType.SeasonPack);
+            stats.ReleaseTypes.Should().Equal(ReleaseType.FullPort);
             stats.ContentFileQualities.Should().Equal(Quality.HDTV720p);
         }
     }

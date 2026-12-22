@@ -594,13 +594,13 @@ namespace NzbDrone.Core.Parser
 
             if (parseResult == null)
             {
-                return CleanSeriesTitle(title);
+                return CleanGameTitle(title);
             }
 
             return parseResult.GameTitle;
         }
 
-        public static string CleanSeriesTitle(this string title)
+        public static string CleanGameTitle(this string title)
         {
             if (title.IsNullOrWhiteSpace())
             {

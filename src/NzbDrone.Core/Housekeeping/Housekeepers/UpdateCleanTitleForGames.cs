@@ -19,7 +19,7 @@ namespace NzbDrone.Core.Housekeeping.Housekeepers
 
             games.ForEach(s =>
             {
-                var cleanTitle = s.Title.CleanSeriesTitle();
+                var cleanTitle = s.Title.CleanGameTitle();
                 if (s.CleanTitle != cleanTitle)
                 {
                     s.CleanTitle = cleanTitle;

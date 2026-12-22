@@ -124,7 +124,7 @@ namespace NzbDrone.Core.Tv
 
         public List<Game> FindAllByTitle(string title)
         {
-            return _gameRepository.FindAllByTitle(title.CleanSeriesTitle());
+            return _gameRepository.FindAllByTitle(title.CleanGameTitle());
         }
 
         public Game FindByPath(string path)
@@ -134,7 +134,7 @@ namespace NzbDrone.Core.Tv
 
         public List<Game> FindAllByTitle(string title, int year)
         {
-            return _gameRepository.FindAllByTitle(title.CleanSeriesTitle(), year);
+            return _gameRepository.FindAllByTitle(title.CleanGameTitle(), year);
         }
 
         public void DeleteGames(List<int> gameIds, bool deleteFiles, bool addImportListExclusion)

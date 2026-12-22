@@ -29,8 +29,8 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("www.Torrenting.org - Series.S03E14.720p.HDTV.X264-DIMENSION", "series")]
         public void should_parse_game_name(string postTitle, string title)
         {
-            var result = Parser.Parser.ParseGameName(postTitle).CleanSeriesTitle();
-            result.Should().Be(title.CleanSeriesTitle());
+            var result = Parser.Parser.ParseGameName(postTitle).CleanGameTitle();
+            result.Should().Be(title.CleanGameTitle());
         }
 
         [TestCase("Series S03E14 720p HDTV X264-DIMENSION", "Series")]
@@ -68,7 +68,7 @@ namespace NzbDrone.Core.Test.ParserTests
         {
             const string title = "Seri\u00E0es";
 
-            title.CleanSeriesTitle().Should().Be("seriaes");
+            title.CleanGameTitle().Should().Be("seriaes");
         }
 
         [TestCase("Sonar TV - Series Title : 02 Road From Code [S04].mp4")]

@@ -27,8 +27,8 @@ namespace NzbDrone.Core.Test.ParserTests
 
         public void should_not_parse_url_in_name(string postTitle, string title)
         {
-            var result = Parser.Parser.ParseGameName(postTitle).CleanSeriesTitle();
-            result.Should().Be(title.CleanSeriesTitle());
+            var result = Parser.Parser.ParseGameName(postTitle).CleanGameTitle();
+            result.Should().Be(title.CleanGameTitle());
         }
 
         [TestCase("Series.2009.S01E14.English.HDTV.XviD-LOL[www.abb.com]", "LOL")]
