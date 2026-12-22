@@ -17,7 +17,7 @@ public static class QualityStatisticsResourceMapper
         return new QualityStatisticsResource
         {
             Quality = model.Quality,
-            ContentFileCount = model.EpisodeFileCount,
+            ContentFileCount = model.ContentFileCount,
             SizeOnDisk = model.SizeOnDisk
         };
     }

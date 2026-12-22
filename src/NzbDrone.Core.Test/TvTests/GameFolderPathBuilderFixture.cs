@@ -20,13 +20,13 @@ namespace NzbDrone.Core.Test.TvTests
         public void Setup()
         {
             _game = Builder<Game>.CreateNew()
-                                     .With(s => s.Title = "Series Title")
+                                     .With(s => s.Title = "Game Title")
                                      .With(s => s.Path = @"C:\Test\TV\Series.Title".AsOsAgnostic())
                                      .With(s => s.RootFolderPath = null)
                                      .Build();
         }
 
-        public void GivenSeriesFolderName(string name)
+        public void GivenGameFolderName(string name)
         {
             Mocker.GetMock<IBuildFileNames>()
                   .Setup(s => s.GetSeriesFolder(_game, null))
@@ -45,7 +45,7 @@ namespace NzbDrone.Core.Test.TvTests
         {
             var rootFolder = @"C:\Test\TV2".AsOsAgnostic();
 
-            GivenSeriesFolderName(_game.Title);
+            GivenGameFolderName(_game.Title);
             _game.RootFolderPath = rootFolder;
 
             Subject.BuildPath(_game, false).Should().Be(Path.Combine(rootFolder, _game.Title));
@@ -58,7 +58,7 @@ namespace NzbDrone.Core.Test.TvTests
             var rootFolder = @"C:\Test\TV2".AsOsAgnostic();
 
             GivenExistingRootFolder(Path.GetDirectoryName(_game.Path));
-            GivenSeriesFolderName(_game.Title);
+            GivenGameFolderName(_game.Title);
             _game.RootFolderPath = rootFolder;
 
             Subject.BuildPath(_game, true).Should().Be(Path.Combine(rootFolder, folderName));
@@ -72,7 +72,7 @@ namespace NzbDrone.Core.Test.TvTests
             var rootFolder = @"C:\Test\TV2".AsOsAgnostic();
 
             GivenExistingRootFolder(existingRootFolder);
-            GivenSeriesFolderName(_game.Title);
+            GivenGameFolderName(_game.Title);
             _game.RootFolderPath = rootFolder;
             _game.Path = Path.Combine(existingRootFolder, existingRelativePath);
 
@@ -84,7 +84,7 @@ namespace NzbDrone.Core.Test.TvTests
         {
             var rootFolder = @"C:\Test\TV2".AsOsAgnostic();
 
-            GivenSeriesFolderName(_game.Title);
+            GivenGameFolderName(_game.Title);
             _game.RootFolderPath = rootFolder;
             _game.Path = null;
 

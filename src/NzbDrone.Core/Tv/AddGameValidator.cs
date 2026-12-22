@@ -12,14 +12,14 @@ namespace NzbDrone.Core.Tv
     public class AddGameValidator : AbstractValidator<Game>, IAddGameValidator
     {
         public AddGameValidator(RootFolderValidator rootFolderValidator,
-                                  SeriesPathValidator seriesPathValidator,
-                                  SeriesAncestorValidator seriesAncestorValidator)
+                                  GamePathValidator gamePathValidator,
+                                  GameAncestorValidator gameAncestorValidator)
         {
             RuleFor(c => c.Path).Cascade(CascadeMode.Stop)
                 .IsValidPath()
                                 .SetValidator(rootFolderValidator)
-                                .SetValidator(seriesPathValidator)
-                                .SetValidator(seriesAncestorValidator);
+                                .SetValidator(gamePathValidator)
+                                .SetValidator(gameAncestorValidator);
         }
     }
 }

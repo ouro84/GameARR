@@ -24,9 +24,9 @@ namespace NzbDrone.Core.AutoTagging.Specifications
         [FieldDefinition(1, Label = "AutoTaggingSpecificationOriginalLanguage", Type = FieldType.Select, SelectOptions = typeof(OriginalLanguageFieldConverter))]
         public int Value { get; set; }
 
-        protected override bool IsSatisfiedByWithoutNegate(Game series)
+        protected override bool IsSatisfiedByWithoutNegate(Game game)
         {
-            return Value == series.OriginalLanguage.Id;
+            return Value == game.OriginalLanguage.Id;
         }
 
         public override NzbDroneValidationResult Validate()

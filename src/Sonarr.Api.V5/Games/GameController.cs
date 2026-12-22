@@ -6,13 +6,13 @@ using NzbDrone.Common.Extensions;
 using NzbDrone.Common.TPL;
 using NzbDrone.Core.Datastore;
 using NzbDrone.Core.Datastore.Events;
+using NzbDrone.Core.GameStats;
 using NzbDrone.Core.MediaCover;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.RootFolders;
-using NzbDrone.Core.SeriesStats;
 using NzbDrone.Core.Tv;
 using NzbDrone.Core.Tv.Events;
 using NzbDrone.Core.Validation;
@@ -38,7 +38,7 @@ public class GameController : RestControllerWithSignalR<GameResource, Game>,
 {
     private readonly IGameService _gameService;
     private readonly IAddGameService _addGameService;
-    private readonly ISeriesStatisticsService _gameStatisticsService;
+    private readonly IGameStatisticsService _gameStatisticsService;
     private readonly IGameTranslationService _gameTranslationService;
     private readonly IMapCoversToLocal _coverMapper;
     private readonly IRootFolderService _rootFolderService;
@@ -48,15 +48,15 @@ public class GameController : RestControllerWithSignalR<GameResource, Game>,
     public GameController(IBroadcastSignalRMessage signalRBroadcaster,
                         IGameService gameService,
                         IAddGameService addGameService,
-                        ISeriesStatisticsService gameStatisticsService,
+                        IGameStatisticsService gameStatisticsService,
                         IGameTranslationService gameTranslationService,
                         IMapCoversToLocal coverMapper,
                         IRootFolderService rootFolderService,
                         RootFolderValidator rootFolderValidator,
                         MappedNetworkDriveValidator mappedNetworkDriveValidator,
-                        SeriesPathValidator gamePathValidator,
-                        SeriesExistsValidator gameExistsValidator,
-                        SeriesAncestorValidator gameAncestorValidator,
+                        GamePathValidator gamePathValidator,
+                        GameExistsValidator gameExistsValidator,
+                        GameAncestorValidator gameAncestorValidator,
                         SystemFolderValidator systemFolderValidator,
                         QualityProfileExistsValidator qualityProfileExistsValidator,
                         RootFolderExistsValidator rootFolderExistsValidator,
@@ -112,7 +112,7 @@ public class GameController : RestControllerWithSignalR<GameResource, Game>,
     [Produces("application/json")]
     public Ok<List<GameResource>> AllGames(int? tvdbId, [FromQuery] GameSubresource[]? includeSubresources = null)
     {
-        var gameStats = _gameStatisticsService.SeriesStatistics();
+        var gameStats = _gameStatisticsService.GameStatistics();
         var gameResources = new List<GameResource>();
         var includePortImages = includeSubresources.Contains(GameSubresource.PortImages);
 
@@ -126,7 +126,7 @@ public class GameController : RestControllerWithSignalR<GameResource, Game>,
         }
 
         MapCoversToLocal(gameResources.ToArray());
-        LinkGameStatistics(gameResources, gameStats.ToDictionary(x => x.SeriesId));
+        LinkGameStatistics(gameResources, gameStats.ToDictionary(x => x.GameId));
         PopulateTranslations(gameResources);
         gameResources.ForEach(LinkRootFolderPath);
 
@@ -266,10 +266,10 @@ public class GameController : RestControllerWithSignalR<GameResource, Game>,
 
     private void FetchAndLinkGameStatistics(GameResource resource)
     {
-        LinkGameStatistics(resource, _gameStatisticsService.SeriesStatistics(resource.Id, resource.QualityProfileId));
+        LinkGameStatistics(resource, _gameStatisticsService.GameStatistics(resource.Id, resource.QualityProfileId));
     }
 
-    private void LinkGameStatistics(List<GameResource> resources, Dictionary<int, SeriesStatistics> gameStatistics)
+    private void LinkGameStatistics(List<GameResource> resources, Dictionary<int, GameStatistics> gameStatistics)
     {
         foreach (var game in resources)
         {
@@ -280,7 +280,7 @@ public class GameController : RestControllerWithSignalR<GameResource, Game>,
         }
     }
 
-    private void LinkGameStatistics(GameResource resource, SeriesStatistics gameStatistics)
+    private void LinkGameStatistics(GameResource resource, GameStatistics gameStatistics)
     {
         // Only set last aired from statistics if it's missing from the game itself
         resource.LastAired ??= gameStatistics.LastAired;
@@ -289,11 +289,11 @@ public class GameController : RestControllerWithSignalR<GameResource, Game>,
         resource.NextAiring = gameStatistics.NextAiring;
         resource.Statistics = gameStatistics.ToResource(resource.Ports);
 
-        if (gameStatistics.SeasonStatistics != null)
+        if (gameStatistics.PortStatistics != null)
         {
             foreach (var port in resource.Ports)
             {
-                port.Statistics = gameStatistics.SeasonStatistics?.SingleOrDefault(s => s.SeasonNumber == port.PlatformId)?.ToResource();
+                port.Statistics = gameStatistics.PortStatistics?.SingleOrDefault(s => s.PlatformId == port.PlatformId)?.ToResource();
             }
         }
     }
@@ -409,7 +409,7 @@ public class GameController : RestControllerWithSignalR<GameResource, Game>,
     {
         if (message.Updated)
         {
-            BroadcastResourceChange(ModelAction.Updated, message.Series.Id);
+            BroadcastResourceChange(ModelAction.Updated, message.Game.Id);
         }
     }
 

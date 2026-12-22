@@ -58,7 +58,7 @@ namespace NzbDrone.Core.Tv
         {
             var added = DateTime.UtcNow;
             var gamesToAdd = new List<Game>();
-            var existingSeriesTvdbIds = _gameService.AllSeriesTvdbIds();
+            var existingGameTvdbIds = _gameService.AllGameTvdbIds();
 
             foreach (var s in newGames)
             {
@@ -76,15 +76,15 @@ namespace NzbDrone.Core.Tv
                     var game = AddSkyhookData(s);
                     game = SetPropertiesAndValidate(game);
                     game.Added = added;
-                    if (existingSeriesTvdbIds.ContainsValue(game.TvdbId))
+                    if (existingGameTvdbIds.ContainsValue(game.TvdbId))
                     {
-                        _logger.Debug("TVDB ID {0} was not added due to validation failure: Series {1} already exists in database", s.TvdbId, s);
+                        _logger.Debug("TVDB ID {0} was not added due to validation failure: Game {1} already exists in database", s.TvdbId, s);
                         continue;
                     }
 
                     if (gamesToAdd.Any(f => f.TvdbId == game.TvdbId))
                     {
-                        _logger.Trace("TVDB ID {0} was already added from another import list, not adding series {1} again", s.TvdbId, s);
+                        _logger.Trace("TVDB ID {0} was already added from another import list, not adding game {1} again", s.TvdbId, s);
                         continue;
                     }
 
@@ -97,7 +97,7 @@ namespace NzbDrone.Core.Tv
                         throw;
                     }
 
-                    _logger.Debug("Series {0} with TVDB ID {1} was not added due to validation failures. {2}", s, s.TvdbId, ex.Message);
+                    _logger.Debug("Game {0} with TVDB ID {1} was not added due to validation failures. {2}", s, s.TvdbId, ex.Message);
                 }
             }
 
@@ -112,9 +112,9 @@ namespace NzbDrone.Core.Tv
             {
                 tuple = _seriesInfo.GetSeriesInfo(newGame.TvdbId, newGame.Language);
             }
-            catch (SeriesNotFoundException)
+            catch (GameNotFoundException)
             {
-                _logger.Error("Series {0} with TVDB ID {1} was not found, it may have been removed from TheTVDB. Path: {2}", newGame, newGame.TvdbId, newGame.Path);
+                _logger.Error("Game {0} with TVDB ID {1} was not found, it may have been removed from TheTVDB. Path: {2}", newGame, newGame.TvdbId, newGame.Path);
 
                 throw new ValidationException(new List<ValidationFailure>
                                               {

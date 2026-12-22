@@ -6,16 +6,16 @@ using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.Validation.Paths
 {
-    public class SeriesPathValidator : PropertyValidator
+    public class GamePathValidator : PropertyValidator
     {
-        private readonly IGameService _seriesService;
+        private readonly IGameService _gameService;
 
-        public SeriesPathValidator(IGameService seriesService)
+        public GamePathValidator(IGameService gameService)
         {
-            _seriesService = seriesService;
+            _gameService = gameService;
         }
 
-        protected override string GetDefaultMessageTemplate() => "Path '{path}' is already configured for another series";
+        protected override string GetDefaultMessageTemplate() => "Path '{path}' is already configured for another game";
 
         protected override bool IsValid(PropertyValidatorContext context)
         {
@@ -29,8 +29,8 @@ namespace NzbDrone.Core.Validation.Paths
             dynamic instance = context.ParentContext.InstanceToValidate;
             var instanceId = (int)instance.Id;
 
-            // Skip the path for this series and any invalid paths
-            return !_seriesService.GetAllGamePaths().Any(s => s.Key != instanceId &&
+            // Skip the path for this game and any invalid paths
+            return !_gameService.GetAllGamePaths().Any(s => s.Key != instanceId &&
                                                                 s.Value.IsPathValid(PathValidationType.CurrentOs) &&
                                                                 s.Value.PathEquals(context.PropertyValue.ToString()));
         }

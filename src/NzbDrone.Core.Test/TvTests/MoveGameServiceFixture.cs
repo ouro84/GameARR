@@ -113,12 +113,12 @@ namespace NzbDrone.Core.Test.TvTests
         [Test]
         public void should_build_new_path_when_root_folder_is_provided()
         {
-            var seriesFolder = "Series";
-            var expectedPath = Path.Combine(_bulkCommand.DestinationRootFolder, seriesFolder);
+            var gameFolder = "Series";
+            var expectedPath = Path.Combine(_bulkCommand.DestinationRootFolder, gameFolder);
 
             Mocker.GetMock<IBuildFileNames>()
                     .Setup(s => s.GetSeriesFolder(It.IsAny<Game>(), null))
-                    .Returns(seriesFolder);
+                    .Returns(gameFolder);
 
             Subject.Execute(_bulkCommand);
 

@@ -70,13 +70,13 @@ namespace NzbDrone.Core.Tv
                 gameInfo = tuple.Item1;
                 contents = tuple.Item2;
             }
-            catch (SeriesNotFoundException)
+            catch (GameNotFoundException)
             {
                 if (game.Status != GameStatusType.Deleted)
                 {
                     game.Status = GameStatusType.Deleted;
                     _gameService.UpdateGame(game, publishUpdatedEvent: false);
-                    _logger.Debug("Series marked as deleted on tvdb for {0}", game.Title);
+                    _logger.Debug("Game marked as deleted on tvdb for {0}", game.Title);
                     _eventAggregator.PublishEvent(new GameUpdatedEvent(game));
                 }
 
@@ -85,7 +85,7 @@ namespace NzbDrone.Core.Tv
 
             if (game.TvdbId != gameInfo.TvdbId)
             {
-                _logger.Warn("Series '{0}' (tvdbid {1}) was replaced with '{2}' (tvdbid {3}), because the original was a duplicate.", game.Title, game.TvdbId, gameInfo.Title, gameInfo.TvdbId);
+                _logger.Warn("Game '{0}' (tvdbid {1}) was replaced with '{2}' (tvdbid {3}), because the original was a duplicate.", game.Title, game.TvdbId, gameInfo.Title, gameInfo.TvdbId);
                 game.TvdbId = gameInfo.TvdbId;
             }
 
@@ -224,9 +224,9 @@ namespace NzbDrone.Core.Tv
                         UpdateTags(game);
                         RescanGame(game, isNew, trigger);
                     }
-                    catch (SeriesNotFoundException)
+                    catch (GameNotFoundException)
                     {
-                        _logger.Error("Series '{0}' (tvdbid {1}) was not found, it may have been removed from TheTVDB.", game.Title, game.TvdbId);
+                        _logger.Error("Game '{0}' (tvdbid {1}) was not found, it may have been removed from TheTVDB.", game.Title, game.TvdbId);
 
                         // Mark the result as indeterminate so it's not marked as a full success,
                         // but we can still process other games if needed.
@@ -257,9 +257,9 @@ namespace NzbDrone.Core.Tv
                         {
                             gameLocal = RefreshGameInfo(gameLocal.Id);
                         }
-                        catch (SeriesNotFoundException)
+                        catch (GameNotFoundException)
                         {
-                            _logger.Error("Series '{0}' (tvdbid {1}) was not found, it may have been removed from TheTVDB.", gameLocal.Title, gameLocal.TvdbId);
+                            _logger.Error("Game '{0}' (tvdbid {1}) was not found, it may have been removed from TheTVDB.", gameLocal.Title, gameLocal.TvdbId);
                             continue;
                         }
                         catch (Exception e)

@@ -194,18 +194,18 @@ namespace NzbDrone.Core.HealthCheck.Checks
                 // if we can see the file exists but the import failed then likely a permissions issue
                 if (failureMessage.EpisodeInfo != null)
                 {
-                    var episodePath = failureMessage.EpisodeInfo.Path;
+                    var contentPath = failureMessage.EpisodeInfo.Path;
 
-                    if (_diskProvider.FileExists(episodePath))
+                    if (_diskProvider.FileExists(contentPath))
                     {
                         return new HealthCheck(GetType(),
                             HealthCheckResult.Error,
-                            HealthCheckReason.RemotePathMappingDownloadPermissionsEpisode,
+                            HealthCheckReason.RemotePathMappingDownloadPermissionsContent,
                             _localizationService.GetLocalizedString(
-                                "RemotePathMappingDownloadPermissionsEpisodeHealthCheckMessage",
+                                "RemotePathMappingDownloadPermissionsContentHealthCheckMessage",
                                 new Dictionary<string, object>
                                 {
-                                    { "path", episodePath }
+                                    { "path", contentPath }
                                 }),
                             "#permissions-error");
                     }
@@ -219,7 +219,7 @@ namespace NzbDrone.Core.HealthCheck.Checks
                             "RemotePathMappingFileRemovedHealthCheckMessage",
                             new Dictionary<string, object>
                             {
-                                { "path", episodePath }
+                                { "path", contentPath }
                             }),
                         "#remote-path-file-removed");
                 }
@@ -246,8 +246,8 @@ namespace NzbDrone.Core.HealthCheck.Checks
                         return new HealthCheck(
                             GetType(),
                             HealthCheckResult.Error,
-                            HealthCheckReason.RemotePathMappingImportEpisodeFailed,
-                            _localizationService.GetLocalizedString("RemotePathMappingImportEpisodeFailedHealthCheckMessage"),
+                            HealthCheckReason.RemotePathMappingImportContentFailed,
+                            _localizationService.GetLocalizedString("RemotePathMappingImportContentFailedHealthCheckMessage"),
                             "#remote-path-import-failed");
                     }
 

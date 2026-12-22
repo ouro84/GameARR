@@ -20,11 +20,11 @@ namespace NzbDrone.Core.Test.StatisticsTests;
 public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
 {
     private int _nextTvdbId = 1;
-    private int _nextEpisodeNumber = 1;
-    private int _nextEpisodeFileNumber = 1;
+    private int _nextContentNumber = 1;
+    private int _nextContentFileNumber = 1;
     private int _nextQualityProfileNumber = 1;
 
-    private Game GivenSeries(bool monitored = true,
+    private Game GivenGame(bool monitored = true,
                                GameStatusType status = GameStatusType.Continuing,
                                int qualityProfileId = 1,
                                string path = null,
@@ -32,7 +32,7 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
     {
         var tvdbId = _nextTvdbId++;
 
-        var series = Builder<Game>.CreateNew()
+        var game = Builder<Game>.CreateNew()
                                     .With(s => s.TvdbId = tvdbId)
                                     .With(s => s.TitleSlug = $"title-slug-{tvdbId}")
                                     .With(s => s.Monitored = monitored)
@@ -42,36 +42,36 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
                                     .With(s => s.Tags = tags ?? new HashSet<int>())
                                     .BuildNew();
 
-        series.Id = Db.Insert(series).Id;
+        game.Id = Db.Insert(game).Id;
 
-        return series;
+        return game;
     }
 
-    private void GivenEpisode(int seriesId, bool monitored = true, DateTime? airDateUtc = null, int episodeFileId = 0, int seasonNumber = 1)
+    private void GivenContent(int gameId, bool monitored = true, DateTime? releaseDate = null, int contentFileId = 0, int platformId = 1)
     {
-        var episode = Builder<Content>.CreateNew()
-                                      .With(e => e.GameId = seriesId)
-                                      .With(e => e.PlatformId = seasonNumber)
-                                      .With(e => e.ContentNumber = _nextEpisodeNumber++)
+        var content = Builder<Content>.CreateNew()
+                                      .With(e => e.GameId = gameId)
+                                      .With(e => e.PlatformId = platformId)
+                                      .With(e => e.ContentNumber = _nextContentNumber++)
                                       .With(e => e.Monitored = monitored)
-                                      .With(e => e.ReleaseDate = airDateUtc)
-                                      .With(e => e.EpisodeFileId = episodeFileId)
+                                      .With(e => e.ReleaseDate = releaseDate)
+                                      .With(e => e.EpisodeFileId = contentFileId)
                                       .BuildNew();
 
-        Db.Insert(episode);
+        Db.Insert(content);
     }
 
-    private void GivenEpisodeFile(int seriesId, long size, Quality quality = null)
+    private void GivenContentFile(int gameId, long size, Quality quality = null)
     {
-        var episodeFile = Builder<EpisodeFile>.CreateNew()
-                                              .With(f => f.SeriesId = seriesId)
-                                              .With(f => f.RelativePath = $"Season 1\\Episode {_nextEpisodeFileNumber++}.mkv")
+        var contentFile = Builder<EpisodeFile>.CreateNew()
+                                              .With(f => f.SeriesId = gameId)
+                                              .With(f => f.RelativePath = $"Season 1\\Episode {_nextContentFileNumber++}.mkv")
                                               .With(f => f.Size = size)
                                               .With(f => f.Quality = new QualityModel(quality ?? Quality.HDTV720p))
                                               .With(f => f.Languages = new List<Language> { Language.English })
                                               .BuildNew();
 
-        Db.Insert(episodeFile);
+        Db.Insert(contentFile);
     }
 
     private Tag GivenTag(string label)
@@ -101,21 +101,21 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
     {
         var stats = Subject.GetLibraryStatistics();
 
-        stats.SeriesCount.Should().Be(0);
-        stats.MonitoredSeriesCount.Should().Be(0);
-        stats.CompletedSeriesCount.Should().Be(0);
-        stats.SeasonCount.Should().Be(0);
-        stats.CompletedSeasonCount.Should().Be(0);
-        stats.ContinuingSeriesCount.Should().Be(0);
-        stats.EndedSeriesCount.Should().Be(0);
-        stats.UpcomingSeriesCount.Should().Be(0);
-        stats.DeletedSeriesCount.Should().Be(0);
-        stats.TotalEpisodeCount.Should().Be(0);
-        stats.MonitoredEpisodeCount.Should().Be(0);
-        stats.DownloadedEpisodeCount.Should().Be(0);
-        stats.MissingEpisodeCount.Should().Be(0);
-        stats.UnairedEpisodeCount.Should().Be(0);
-        stats.EpisodeFileCount.Should().Be(0);
+        stats.GameCount.Should().Be(0);
+        stats.MonitoredGameCount.Should().Be(0);
+        stats.CompletedGameCount.Should().Be(0);
+        stats.PortCount.Should().Be(0);
+        stats.CompletedPortCount.Should().Be(0);
+        stats.ContinuingGameCount.Should().Be(0);
+        stats.EndedGameCount.Should().Be(0);
+        stats.UpcomingGameCount.Should().Be(0);
+        stats.DeletedGameCount.Should().Be(0);
+        stats.TotalContentCount.Should().Be(0);
+        stats.MonitoredContentCount.Should().Be(0);
+        stats.DownloadedContentCount.Should().Be(0);
+        stats.MissingContentCount.Should().Be(0);
+        stats.UnreleasedContentCount.Should().Be(0);
+        stats.ContentFileCount.Should().Be(0);
         stats.SizeOnDisk.Should().Be(0);
         stats.QualityProfileStatistics.Should().BeEmpty();
         stats.QualityStatistics.Should().BeEmpty();
@@ -123,144 +123,144 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
     }
 
     [Test]
-    public void should_count_series_by_monitored_and_status()
+    public void should_count_games_by_monitored_and_status()
     {
-        GivenSeries(monitored: true, status: GameStatusType.Continuing);
-        GivenSeries(monitored: false, status: GameStatusType.Ended);
-        GivenSeries(monitored: true, status: GameStatusType.Upcoming);
-        GivenSeries(monitored: false, status: GameStatusType.Deleted);
+        GivenGame(monitored: true, status: GameStatusType.Continuing);
+        GivenGame(monitored: false, status: GameStatusType.Ended);
+        GivenGame(monitored: true, status: GameStatusType.Upcoming);
+        GivenGame(monitored: false, status: GameStatusType.Deleted);
 
         var stats = Subject.GetLibraryStatistics();
 
-        stats.SeriesCount.Should().Be(4);
-        stats.MonitoredSeriesCount.Should().Be(2);
-        stats.ContinuingSeriesCount.Should().Be(1);
-        stats.EndedSeriesCount.Should().Be(1);
-        stats.UpcomingSeriesCount.Should().Be(1);
-        stats.DeletedSeriesCount.Should().Be(1);
+        stats.GameCount.Should().Be(4);
+        stats.MonitoredGameCount.Should().Be(2);
+        stats.ContinuingGameCount.Should().Be(1);
+        stats.EndedGameCount.Should().Be(1);
+        stats.UpcomingGameCount.Should().Be(1);
+        stats.DeletedGameCount.Should().Be(1);
     }
 
     [Test]
-    public void should_count_completed_series()
+    public void should_count_completed_games()
     {
-        var aired = DateTime.UtcNow.AddDays(-5);
-        var unaired = DateTime.UtcNow.AddDays(5);
+        var released = DateTime.UtcNow.AddDays(-5);
+        var unreleased = DateTime.UtcNow.AddDays(5);
 
-        var completeSeries = GivenSeries();
-        var incompleteSeries = GivenSeries();
-        GivenSeries();
+        var completeGame = GivenGame();
+        var incompleteGame = GivenGame();
+        GivenGame();
 
-        GivenEpisode(completeSeries.Id, monitored: true, airDateUtc: aired, episodeFileId: 1);
-        GivenEpisode(completeSeries.Id, monitored: true, airDateUtc: unaired);
-        GivenEpisode(incompleteSeries.Id, monitored: true, airDateUtc: aired);
+        GivenContent(completeGame.Id, monitored: true, releaseDate: released, contentFileId: 1);
+        GivenContent(completeGame.Id, monitored: true, releaseDate: unreleased);
+        GivenContent(incompleteGame.Id, monitored: true, releaseDate: released);
 
         var stats = Subject.GetLibraryStatistics();
 
-        stats.SeriesCount.Should().Be(3);
-        stats.CompletedSeriesCount.Should().Be(1);
+        stats.GameCount.Should().Be(3);
+        stats.CompletedGameCount.Should().Be(1);
     }
 
     [Test]
     public void should_count_every_port_including_platform_zero()
     {
-        var series = GivenSeries();
-        var aired = DateTime.UtcNow.AddDays(-5);
+        var game = GivenGame();
+        var released = DateTime.UtcNow.AddDays(-5);
 
-        GivenEpisode(series.Id, monitored: true, airDateUtc: aired, episodeFileId: 1, seasonNumber: 0);
-        GivenEpisode(series.Id, monitored: true, airDateUtc: aired, episodeFileId: 1, seasonNumber: 1);
-        GivenEpisode(series.Id, monitored: true, airDateUtc: aired, seasonNumber: 2);
+        GivenContent(game.Id, monitored: true, releaseDate: released, contentFileId: 1, platformId: 0);
+        GivenContent(game.Id, monitored: true, releaseDate: released, contentFileId: 1, platformId: 1);
+        GivenContent(game.Id, monitored: true, releaseDate: released, platformId: 2);
 
         var stats = Subject.GetLibraryStatistics();
 
-        stats.SeasonCount.Should().Be(3);
-        stats.CompletedSeasonCount.Should().Be(2);
+        stats.PortCount.Should().Be(3);
+        stats.CompletedPortCount.Should().Be(2);
     }
 
     [Test]
-    public void should_count_episodes()
+    public void should_count_contents()
     {
-        var series = GivenSeries();
-        var aired = DateTime.UtcNow.AddDays(-5);
-        var unaired = DateTime.UtcNow.AddDays(5);
+        var game = GivenGame();
+        var released = DateTime.UtcNow.AddDays(-5);
+        var unreleased = DateTime.UtcNow.AddDays(5);
 
-        GivenEpisode(series.Id, monitored: true, airDateUtc: aired);
-        GivenEpisode(series.Id, monitored: true, airDateUtc: aired, episodeFileId: 1);
-        GivenEpisode(series.Id, monitored: false, airDateUtc: aired);
-        GivenEpisode(series.Id, monitored: true, airDateUtc: unaired);
-        GivenEpisode(series.Id, monitored: true, airDateUtc: null);
+        GivenContent(game.Id, monitored: true, releaseDate: released);
+        GivenContent(game.Id, monitored: true, releaseDate: released, contentFileId: 1);
+        GivenContent(game.Id, monitored: false, releaseDate: released);
+        GivenContent(game.Id, monitored: true, releaseDate: unreleased);
+        GivenContent(game.Id, monitored: true, releaseDate: null);
 
         var stats = Subject.GetLibraryStatistics();
 
-        stats.TotalEpisodeCount.Should().Be(5);
-        stats.MonitoredEpisodeCount.Should().Be(4);
-        stats.DownloadedEpisodeCount.Should().Be(1);
-        stats.MissingEpisodeCount.Should().Be(1);
-        stats.UnairedEpisodeCount.Should().Be(2);
+        stats.TotalContentCount.Should().Be(5);
+        stats.MonitoredContentCount.Should().Be(4);
+        stats.DownloadedContentCount.Should().Be(1);
+        stats.MissingContentCount.Should().Be(1);
+        stats.UnreleasedContentCount.Should().Be(2);
     }
 
     [Test]
-    public void should_not_count_unaired_episode_with_file_as_unaired()
+    public void should_not_count_unreleased_content_with_file_as_unreleased()
     {
-        var series = GivenSeries();
+        var game = GivenGame();
 
-        GivenEpisode(series.Id, monitored: true, airDateUtc: DateTime.UtcNow.AddDays(5), episodeFileId: 1);
+        GivenContent(game.Id, monitored: true, releaseDate: DateTime.UtcNow.AddDays(5), contentFileId: 1);
 
         var stats = Subject.GetLibraryStatistics();
 
-        stats.DownloadedEpisodeCount.Should().Be(1);
-        stats.UnairedEpisodeCount.Should().Be(0);
+        stats.DownloadedContentCount.Should().Be(1);
+        stats.UnreleasedContentCount.Should().Be(0);
     }
 
     [Test]
-    public void should_not_count_missing_episode_when_series_is_unmonitored()
+    public void should_not_count_missing_content_when_game_is_unmonitored()
     {
-        var series = GivenSeries(monitored: false);
+        var game = GivenGame(monitored: false);
 
-        GivenEpisode(series.Id, monitored: true, airDateUtc: DateTime.UtcNow.AddDays(-5));
+        GivenContent(game.Id, monitored: true, releaseDate: DateTime.UtcNow.AddDays(-5));
 
         var stats = Subject.GetLibraryStatistics();
 
-        stats.TotalEpisodeCount.Should().Be(1);
-        stats.MissingEpisodeCount.Should().Be(0);
+        stats.TotalContentCount.Should().Be(1);
+        stats.MissingContentCount.Should().Be(0);
     }
 
     [Test]
-    public void should_not_count_missing_episode_when_episode_has_file()
+    public void should_not_count_missing_content_when_content_has_file()
     {
-        var series = GivenSeries();
+        var game = GivenGame();
 
-        GivenEpisode(series.Id, monitored: true, airDateUtc: DateTime.UtcNow.AddDays(-5), episodeFileId: 1);
+        GivenContent(game.Id, monitored: true, releaseDate: DateTime.UtcNow.AddDays(-5), contentFileId: 1);
 
         var stats = Subject.GetLibraryStatistics();
 
-        stats.MissingEpisodeCount.Should().Be(0);
+        stats.MissingContentCount.Should().Be(0);
     }
 
     [Test]
-    public void should_sum_episode_file_count_and_size_on_disk()
+    public void should_sum_content_file_count_and_size_on_disk()
     {
-        var series = GivenSeries();
+        var game = GivenGame();
 
-        GivenEpisodeFile(series.Id, 100);
-        GivenEpisodeFile(series.Id, 200);
+        GivenContentFile(game.Id, 100);
+        GivenContentFile(game.Id, 200);
 
         var stats = Subject.GetLibraryStatistics();
 
-        stats.EpisodeFileCount.Should().Be(2);
+        stats.ContentFileCount.Should().Be(2);
         stats.SizeOnDisk.Should().Be(300);
     }
 
     [Test]
-    public void should_count_series_and_files_per_quality_profile()
+    public void should_count_games_and_files_per_quality_profile()
     {
         var profile1 = GivenQualityProfile();
         var profile2 = GivenQualityProfile();
 
-        var series1 = GivenSeries(qualityProfileId: profile1.Id);
-        GivenSeries(qualityProfileId: profile1.Id);
+        var game1 = GivenGame(qualityProfileId: profile1.Id);
+        GivenGame(qualityProfileId: profile1.Id);
 
-        GivenEpisodeFile(series1.Id, 100);
-        GivenEpisodeFile(series1.Id, 200);
+        GivenContentFile(game1.Id, 100);
+        GivenContentFile(game1.Id, 200);
 
         var stats = Subject.GetLibraryStatistics();
 
@@ -269,51 +269,51 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
         var profile1Stats = stats.QualityProfileStatistics[0];
         profile1Stats.QualityProfileId.Should().Be(profile1.Id);
         profile1Stats.Name.Should().Be(profile1.Name);
-        profile1Stats.SeriesCount.Should().Be(2);
-        profile1Stats.EpisodeFileCount.Should().Be(2);
+        profile1Stats.GameCount.Should().Be(2);
+        profile1Stats.ContentFileCount.Should().Be(2);
         profile1Stats.SizeOnDisk.Should().Be(300);
 
         var profile2Stats = stats.QualityProfileStatistics[1];
         profile2Stats.QualityProfileId.Should().Be(profile2.Id);
         profile2Stats.Name.Should().Be(profile2.Name);
-        profile2Stats.SeriesCount.Should().Be(0);
-        profile2Stats.EpisodeFileCount.Should().Be(0);
+        profile2Stats.GameCount.Should().Be(0);
+        profile2Stats.ContentFileCount.Should().Be(0);
         profile2Stats.SizeOnDisk.Should().Be(0);
     }
 
     [Test]
-    public void should_filter_series_counts_by_root_folder()
+    public void should_filter_game_counts_by_root_folder()
     {
-        GivenSeries(path: "/tv/Show 1".AsOsAgnostic());
-        GivenSeries(path: "/tv2/Show 2".AsOsAgnostic());
-        GivenSeries(path: "/films/Show 3".AsOsAgnostic());
+        GivenGame(path: "/tv/Show 1".AsOsAgnostic());
+        GivenGame(path: "/tv2/Show 2".AsOsAgnostic());
+        GivenGame(path: "/films/Show 3".AsOsAgnostic());
 
-        Subject.GetLibraryStatistics().SeriesCount.Should().Be(3);
-        Subject.GetLibraryStatistics(new StatisticsFilter { RootFolderPaths = new List<string> { "/tv".AsOsAgnostic() } }).SeriesCount.Should().Be(1);
-        Subject.GetLibraryStatistics(new StatisticsFilter { RootFolderPaths = new List<string> { "/tv/".AsOsAgnostic() } }).SeriesCount.Should().Be(1);
-        Subject.GetLibraryStatistics(new StatisticsFilter { RootFolderPaths = new List<string> { "/music".AsOsAgnostic() } }).SeriesCount.Should().Be(0);
+        Subject.GetLibraryStatistics().GameCount.Should().Be(3);
+        Subject.GetLibraryStatistics(new StatisticsFilter { RootFolderPaths = new List<string> { "/tv".AsOsAgnostic() } }).GameCount.Should().Be(1);
+        Subject.GetLibraryStatistics(new StatisticsFilter { RootFolderPaths = new List<string> { "/tv/".AsOsAgnostic() } }).GameCount.Should().Be(1);
+        Subject.GetLibraryStatistics(new StatisticsFilter { RootFolderPaths = new List<string> { "/music".AsOsAgnostic() } }).GameCount.Should().Be(0);
     }
 
     [Test]
-    public void should_filter_episode_and_file_counts_by_root_folder()
+    public void should_filter_content_and_file_counts_by_root_folder()
     {
-        var series1 = GivenSeries(path: "/tv/Show 1".AsOsAgnostic());
-        var series2 = GivenSeries(path: "/tv2/Show 2".AsOsAgnostic());
+        var game1 = GivenGame(path: "/tv/Show 1".AsOsAgnostic());
+        var game2 = GivenGame(path: "/tv2/Show 2".AsOsAgnostic());
 
-        GivenEpisode(series1.Id, monitored: true, airDateUtc: DateTime.UtcNow.AddDays(-5));
-        GivenEpisode(series2.Id, monitored: true, airDateUtc: DateTime.UtcNow.AddDays(-5));
+        GivenContent(game1.Id, monitored: true, releaseDate: DateTime.UtcNow.AddDays(-5));
+        GivenContent(game2.Id, monitored: true, releaseDate: DateTime.UtcNow.AddDays(-5));
 
-        GivenEpisodeFile(series1.Id, 100, Quality.HDTV720p);
-        GivenEpisodeFile(series2.Id, 200, Quality.Bluray1080p);
+        GivenContentFile(game1.Id, 100, Quality.HDTV720p);
+        GivenContentFile(game2.Id, 200, Quality.Bluray1080p);
 
         var stats = Subject.GetLibraryStatistics(new StatisticsFilter { RootFolderPaths = new List<string> { "/tv".AsOsAgnostic() } });
 
-        stats.TotalEpisodeCount.Should().Be(1);
-        stats.MissingEpisodeCount.Should().Be(1);
-        stats.SeasonCount.Should().Be(1);
-        stats.CompletedSeriesCount.Should().Be(0);
-        stats.CompletedSeasonCount.Should().Be(0);
-        stats.EpisodeFileCount.Should().Be(1);
+        stats.TotalContentCount.Should().Be(1);
+        stats.MissingContentCount.Should().Be(1);
+        stats.PortCount.Should().Be(1);
+        stats.CompletedGameCount.Should().Be(0);
+        stats.CompletedPortCount.Should().Be(0);
+        stats.ContentFileCount.Should().Be(1);
         stats.SizeOnDisk.Should().Be(100);
         stats.QualityStatistics.Should().HaveCount(1);
         stats.QualityStatistics[0].Quality.Should().Be(Quality.HDTV720p);
@@ -325,40 +325,40 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
         var profile1 = GivenQualityProfile();
         var profile2 = GivenQualityProfile();
 
-        var series1 = GivenSeries(qualityProfileId: profile1.Id, path: "/tv/Show 1".AsOsAgnostic());
-        var series2 = GivenSeries(qualityProfileId: profile2.Id, path: "/tv2/Show 2".AsOsAgnostic());
+        var game1 = GivenGame(qualityProfileId: profile1.Id, path: "/tv/Show 1".AsOsAgnostic());
+        var game2 = GivenGame(qualityProfileId: profile2.Id, path: "/tv2/Show 2".AsOsAgnostic());
 
-        GivenEpisodeFile(series1.Id, 100);
-        GivenEpisodeFile(series2.Id, 200);
+        GivenContentFile(game1.Id, 100);
+        GivenContentFile(game2.Id, 200);
 
         var stats = Subject.GetLibraryStatistics(new StatisticsFilter { RootFolderPaths = new List<string> { "/tv".AsOsAgnostic() } });
 
         stats.QualityProfileStatistics.Should().HaveCount(2);
 
         var profile1Stats = stats.QualityProfileStatistics[0];
-        profile1Stats.SeriesCount.Should().Be(1);
-        profile1Stats.EpisodeFileCount.Should().Be(1);
+        profile1Stats.GameCount.Should().Be(1);
+        profile1Stats.ContentFileCount.Should().Be(1);
         profile1Stats.SizeOnDisk.Should().Be(100);
 
         var profile2Stats = stats.QualityProfileStatistics[1];
-        profile2Stats.SeriesCount.Should().Be(0);
-        profile2Stats.EpisodeFileCount.Should().Be(0);
+        profile2Stats.GameCount.Should().Be(0);
+        profile2Stats.ContentFileCount.Should().Be(0);
         profile2Stats.SizeOnDisk.Should().Be(0);
     }
 
     [Test]
-    public void should_count_series_and_files_per_tag()
+    public void should_count_games_and_files_per_tag()
     {
         var hdTag = GivenTag("hd");
         var fourKTag = GivenTag("4k");
         GivenTag("unused");
 
-        var series1 = GivenSeries(tags: new HashSet<int> { hdTag.Id });
-        var series2 = GivenSeries(tags: new HashSet<int> { hdTag.Id, fourKTag.Id });
-        GivenSeries();
+        var game1 = GivenGame(tags: new HashSet<int> { hdTag.Id });
+        var game2 = GivenGame(tags: new HashSet<int> { hdTag.Id, fourKTag.Id });
+        GivenGame();
 
-        GivenEpisodeFile(series1.Id, 100);
-        GivenEpisodeFile(series2.Id, 200);
+        GivenContentFile(game1.Id, 100);
+        GivenContentFile(game2.Id, 200);
 
         var stats = Subject.GetLibraryStatistics();
 
@@ -366,20 +366,20 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
 
         var fourKStats = stats.TagStatistics[0];
         fourKStats.Label.Should().Be("4k");
-        fourKStats.SeriesCount.Should().Be(1);
-        fourKStats.EpisodeFileCount.Should().Be(1);
+        fourKStats.GameCount.Should().Be(1);
+        fourKStats.ContentFileCount.Should().Be(1);
         fourKStats.SizeOnDisk.Should().Be(200);
 
         var hdStats = stats.TagStatistics[1];
         hdStats.Label.Should().Be("hd");
-        hdStats.SeriesCount.Should().Be(2);
-        hdStats.EpisodeFileCount.Should().Be(2);
+        hdStats.GameCount.Should().Be(2);
+        hdStats.ContentFileCount.Should().Be(2);
         hdStats.SizeOnDisk.Should().Be(300);
 
         var unusedStats = stats.TagStatistics[2];
         unusedStats.Label.Should().Be("unused");
-        unusedStats.SeriesCount.Should().Be(0);
-        unusedStats.EpisodeFileCount.Should().Be(0);
+        unusedStats.GameCount.Should().Be(0);
+        unusedStats.ContentFileCount.Should().Be(0);
         unusedStats.SizeOnDisk.Should().Be(0);
     }
 
@@ -388,33 +388,33 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
     {
         var tag = GivenTag("hd");
 
-        var series1 = GivenSeries(path: "/tv/Show 1".AsOsAgnostic(), tags: new HashSet<int> { tag.Id });
-        var series2 = GivenSeries(path: "/tv2/Show 2".AsOsAgnostic(), tags: new HashSet<int> { tag.Id });
+        var game1 = GivenGame(path: "/tv/Show 1".AsOsAgnostic(), tags: new HashSet<int> { tag.Id });
+        var game2 = GivenGame(path: "/tv2/Show 2".AsOsAgnostic(), tags: new HashSet<int> { tag.Id });
 
-        GivenEpisodeFile(series1.Id, 100);
-        GivenEpisodeFile(series2.Id, 200);
+        GivenContentFile(game1.Id, 100);
+        GivenContentFile(game2.Id, 200);
 
         var stats = Subject.GetLibraryStatistics(new StatisticsFilter { RootFolderPaths = new List<string> { "/tv".AsOsAgnostic() } });
 
         stats.TagStatistics.Should().HaveCount(1);
-        stats.TagStatistics[0].SeriesCount.Should().Be(1);
-        stats.TagStatistics[0].EpisodeFileCount.Should().Be(1);
+        stats.TagStatistics[0].GameCount.Should().Be(1);
+        stats.TagStatistics[0].ContentFileCount.Should().Be(1);
         stats.TagStatistics[0].SizeOnDisk.Should().Be(100);
     }
 
     [Test]
     public void should_filter_by_monitored()
     {
-        var monitored = GivenSeries(monitored: true);
-        var unmonitored = GivenSeries(monitored: false);
+        var monitored = GivenGame(monitored: true);
+        var unmonitored = GivenGame(monitored: false);
 
-        GivenEpisodeFile(monitored.Id, 100);
-        GivenEpisodeFile(unmonitored.Id, 200);
+        GivenContentFile(monitored.Id, 100);
+        GivenContentFile(unmonitored.Id, 200);
 
         var stats = Subject.GetLibraryStatistics(new StatisticsFilter { Monitored = true });
 
-        stats.SeriesCount.Should().Be(1);
-        stats.EpisodeFileCount.Should().Be(1);
+        stats.GameCount.Should().Be(1);
+        stats.ContentFileCount.Should().Be(1);
         stats.SizeOnDisk.Should().Be(100);
     }
 
@@ -424,16 +424,16 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
         var profile1 = GivenQualityProfile();
         var profile2 = GivenQualityProfile();
 
-        var series1 = GivenSeries(qualityProfileId: profile1.Id);
-        var series2 = GivenSeries(qualityProfileId: profile2.Id);
+        var game1 = GivenGame(qualityProfileId: profile1.Id);
+        var game2 = GivenGame(qualityProfileId: profile2.Id);
 
-        GivenEpisodeFile(series1.Id, 100);
-        GivenEpisodeFile(series2.Id, 200);
+        GivenContentFile(game1.Id, 100);
+        GivenContentFile(game2.Id, 200);
 
         var stats = Subject.GetLibraryStatistics(new StatisticsFilter { QualityProfileIds = new List<int> { profile2.Id } });
 
-        stats.SeriesCount.Should().Be(1);
-        stats.EpisodeFileCount.Should().Be(1);
+        stats.GameCount.Should().Be(1);
+        stats.ContentFileCount.Should().Be(1);
         stats.SizeOnDisk.Should().Be(200);
     }
 
@@ -443,43 +443,43 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
         var tag = GivenTag("4k");
         var otherTag = GivenTag("kids");
 
-        var tagged = GivenSeries(tags: new HashSet<int> { tag.Id });
-        var otherTagged = GivenSeries(tags: new HashSet<int> { otherTag.Id });
-        GivenSeries();
+        var tagged = GivenGame(tags: new HashSet<int> { tag.Id });
+        var otherTagged = GivenGame(tags: new HashSet<int> { otherTag.Id });
+        GivenGame();
 
-        GivenEpisodeFile(tagged.Id, 100);
-        GivenEpisodeFile(otherTagged.Id, 200);
+        GivenContentFile(tagged.Id, 100);
+        GivenContentFile(otherTagged.Id, 200);
 
         var stats = Subject.GetLibraryStatistics(new StatisticsFilter { TagIds = new List<int> { tag.Id } });
 
-        stats.SeriesCount.Should().Be(1);
-        stats.EpisodeFileCount.Should().Be(1);
+        stats.GameCount.Should().Be(1);
+        stats.ContentFileCount.Should().Be(1);
         stats.SizeOnDisk.Should().Be(100);
 
         stats.TagStatistics.Should().HaveCount(2);
         stats.TagStatistics[0].Label.Should().Be("4k");
-        stats.TagStatistics[0].SeriesCount.Should().Be(1);
+        stats.TagStatistics[0].GameCount.Should().Be(1);
         stats.TagStatistics[1].Label.Should().Be("kids");
-        stats.TagStatistics[1].SeriesCount.Should().Be(0);
+        stats.TagStatistics[1].GameCount.Should().Be(0);
     }
 
     [Test]
     public void should_filter_by_multiple_root_folders()
     {
-        var series1 = GivenSeries(path: "/tv/Show 1".AsOsAgnostic());
-        var series2 = GivenSeries(path: "/films/Show 2".AsOsAgnostic());
-        GivenSeries(path: "/tv2/Show 3".AsOsAgnostic());
+        var game1 = GivenGame(path: "/tv/Show 1".AsOsAgnostic());
+        var game2 = GivenGame(path: "/films/Show 2".AsOsAgnostic());
+        GivenGame(path: "/tv2/Show 3".AsOsAgnostic());
 
-        GivenEpisodeFile(series1.Id, 100);
-        GivenEpisodeFile(series2.Id, 200);
+        GivenContentFile(game1.Id, 100);
+        GivenContentFile(game2.Id, 200);
 
         var stats = Subject.GetLibraryStatistics(new StatisticsFilter
         {
             RootFolderPaths = new List<string> { "/tv".AsOsAgnostic(), "/films".AsOsAgnostic() }
         });
 
-        stats.SeriesCount.Should().Be(2);
-        stats.EpisodeFileCount.Should().Be(2);
+        stats.GameCount.Should().Be(2);
+        stats.ContentFileCount.Should().Be(2);
         stats.SizeOnDisk.Should().Be(300);
     }
 
@@ -489,20 +489,20 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
         var tag1 = GivenTag("4k");
         var tag2 = GivenTag("kids");
 
-        var series1 = GivenSeries(tags: new HashSet<int> { tag1.Id });
-        var series2 = GivenSeries(tags: new HashSet<int> { tag2.Id });
-        GivenSeries();
+        var game1 = GivenGame(tags: new HashSet<int> { tag1.Id });
+        var game2 = GivenGame(tags: new HashSet<int> { tag2.Id });
+        GivenGame();
 
-        GivenEpisodeFile(series1.Id, 100);
-        GivenEpisodeFile(series2.Id, 200);
+        GivenContentFile(game1.Id, 100);
+        GivenContentFile(game2.Id, 200);
 
         var stats = Subject.GetLibraryStatistics(new StatisticsFilter
         {
             TagIds = new List<int> { tag1.Id, tag2.Id }
         });
 
-        stats.SeriesCount.Should().Be(2);
-        stats.EpisodeFileCount.Should().Be(2);
+        stats.GameCount.Should().Be(2);
+        stats.ContentFileCount.Should().Be(2);
         stats.SizeOnDisk.Should().Be(300);
     }
 
@@ -513,24 +513,24 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
         var profile2 = GivenQualityProfile();
         var profile3 = GivenQualityProfile();
 
-        GivenSeries(qualityProfileId: profile1.Id);
-        GivenSeries(qualityProfileId: profile2.Id);
-        GivenSeries(qualityProfileId: profile3.Id);
+        GivenGame(qualityProfileId: profile1.Id);
+        GivenGame(qualityProfileId: profile2.Id);
+        GivenGame(qualityProfileId: profile3.Id);
 
         var stats = Subject.GetLibraryStatistics(new StatisticsFilter
         {
             QualityProfileIds = new List<int> { profile1.Id, profile3.Id }
         });
 
-        stats.SeriesCount.Should().Be(2);
+        stats.GameCount.Should().Be(2);
     }
 
     [Test]
     public void should_exclude_root_folders()
     {
-        GivenSeries(path: "/tv/Show 1".AsOsAgnostic());
-        GivenSeries(path: "/tv2/Show 2".AsOsAgnostic());
-        GivenSeries(path: "/films/Show 3".AsOsAgnostic());
+        GivenGame(path: "/tv/Show 1".AsOsAgnostic());
+        GivenGame(path: "/tv2/Show 2".AsOsAgnostic());
+        GivenGame(path: "/films/Show 3".AsOsAgnostic());
 
         var stats = Subject.GetLibraryStatistics(new StatisticsFilter
         {
@@ -538,7 +538,7 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
             RootFolderPathsNot = true
         });
 
-        stats.SeriesCount.Should().Be(2);
+        stats.GameCount.Should().Be(2);
     }
 
     [Test]
@@ -547,9 +547,9 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
         var tag1 = GivenTag("4k");
         var tag2 = GivenTag("kids");
 
-        GivenSeries(tags: new HashSet<int> { tag1.Id });
-        GivenSeries(tags: new HashSet<int> { tag2.Id });
-        GivenSeries();
+        GivenGame(tags: new HashSet<int> { tag1.Id });
+        GivenGame(tags: new HashSet<int> { tag2.Id });
+        GivenGame();
 
         var stats = Subject.GetLibraryStatistics(new StatisticsFilter
         {
@@ -557,7 +557,7 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
             TagIdsNot = true
         });
 
-        stats.SeriesCount.Should().Be(1);
+        stats.GameCount.Should().Be(1);
     }
 
     [Test]
@@ -566,8 +566,8 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
         var profile1 = GivenQualityProfile();
         var profile2 = GivenQualityProfile();
 
-        GivenSeries(qualityProfileId: profile1.Id);
-        GivenSeries(qualityProfileId: profile2.Id);
+        GivenGame(qualityProfileId: profile1.Id);
+        GivenGame(qualityProfileId: profile2.Id);
 
         var stats = Subject.GetLibraryStatistics(new StatisticsFilter
         {
@@ -575,7 +575,7 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
             QualityProfileIdsNot = true
         });
 
-        stats.SeriesCount.Should().Be(1);
+        stats.GameCount.Should().Be(1);
     }
 
     [Test]
@@ -583,28 +583,28 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
     {
         var tag = GivenTag("4k");
 
-        var taggedMonitored = GivenSeries(monitored: true, tags: new HashSet<int> { tag.Id });
-        var taggedUnmonitored = GivenSeries(monitored: false, tags: new HashSet<int> { tag.Id });
-        GivenSeries(monitored: true);
+        var taggedMonitored = GivenGame(monitored: true, tags: new HashSet<int> { tag.Id });
+        var taggedUnmonitored = GivenGame(monitored: false, tags: new HashSet<int> { tag.Id });
+        GivenGame(monitored: true);
 
-        GivenEpisodeFile(taggedMonitored.Id, 100);
-        GivenEpisodeFile(taggedUnmonitored.Id, 200);
+        GivenContentFile(taggedMonitored.Id, 100);
+        GivenContentFile(taggedUnmonitored.Id, 200);
 
         var stats = Subject.GetLibraryStatistics(new StatisticsFilter { TagIds = new List<int> { tag.Id }, Monitored = true });
 
-        stats.SeriesCount.Should().Be(1);
-        stats.EpisodeFileCount.Should().Be(1);
+        stats.GameCount.Should().Be(1);
+        stats.ContentFileCount.Should().Be(1);
         stats.SizeOnDisk.Should().Be(100);
     }
 
     [Test]
-    public void should_count_episode_files_per_quality()
+    public void should_count_content_files_per_quality()
     {
-        var series = GivenSeries();
+        var game = GivenGame();
 
-        GivenEpisodeFile(series.Id, 100, Quality.HDTV720p);
-        GivenEpisodeFile(series.Id, 200, Quality.HDTV720p);
-        GivenEpisodeFile(series.Id, 400, Quality.Bluray1080p);
+        GivenContentFile(game.Id, 100, Quality.HDTV720p);
+        GivenContentFile(game.Id, 200, Quality.HDTV720p);
+        GivenContentFile(game.Id, 400, Quality.Bluray1080p);
 
         var stats = Subject.GetLibraryStatistics();
 
@@ -612,12 +612,12 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
 
         var hdtvStats = stats.QualityStatistics[0];
         hdtvStats.Quality.Should().Be(Quality.HDTV720p);
-        hdtvStats.EpisodeFileCount.Should().Be(2);
+        hdtvStats.ContentFileCount.Should().Be(2);
         hdtvStats.SizeOnDisk.Should().Be(300);
 
         var blurayStats = stats.QualityStatistics[1];
         blurayStats.Quality.Should().Be(Quality.Bluray1080p);
-        blurayStats.EpisodeFileCount.Should().Be(1);
+        blurayStats.ContentFileCount.Should().Be(1);
         blurayStats.SizeOnDisk.Should().Be(400);
     }
 }

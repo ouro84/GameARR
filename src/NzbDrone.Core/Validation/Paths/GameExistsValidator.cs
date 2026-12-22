@@ -4,16 +4,16 @@ using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.Validation.Paths
 {
-    public class SeriesExistsValidator : PropertyValidator
+    public class GameExistsValidator : PropertyValidator
     {
-        private readonly IGameService _seriesService;
+        private readonly IGameService _gameService;
 
-        public SeriesExistsValidator(IGameService seriesService)
+        public GameExistsValidator(IGameService gameService)
         {
-            _seriesService = seriesService;
+            _gameService = gameService;
         }
 
-        protected override string GetDefaultMessageTemplate() => "This series has already been added";
+        protected override string GetDefaultMessageTemplate() => "This game has already been added";
 
         protected override bool IsValid(PropertyValidatorContext context)
         {
@@ -24,7 +24,7 @@ namespace NzbDrone.Core.Validation.Paths
 
             var tvdbId = Convert.ToInt32(context.PropertyValue.ToString());
 
-            return !_seriesService.AllSeriesTvdbIds().ContainsValue(tvdbId);
+            return !_gameService.AllGameTvdbIds().ContainsValue(tvdbId);
         }
     }
 }

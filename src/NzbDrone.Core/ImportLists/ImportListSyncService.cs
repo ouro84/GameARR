@@ -137,7 +137,7 @@ namespace NzbDrone.Core.ImportLists
             var excludedTvdbIds = _importListExclusionService.All().Select(e => e.TvdbId).ToHashSet();
             var importLists = _importListFactory.All();
 
-            var existingGameIds = _gameService.AllSeriesTvdbIds().ToDictionary(x => x.Value, x => x.Key);
+            var existingGameIds = _gameService.AllGameTvdbIds().ToDictionary(x => x.Value, x => x.Key);
             var pendingGamesByTvdbId = new Dictionary<int, Game>();
 
             var existingGamesToUpdate = new Dictionary<int, HashSet<int>>();

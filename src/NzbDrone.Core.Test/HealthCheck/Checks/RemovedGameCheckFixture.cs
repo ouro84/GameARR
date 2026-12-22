@@ -11,26 +11,26 @@ using NzbDrone.Core.Tv;
 namespace NzbDrone.Core.Test.HealthCheck.Checks
 {
     [TestFixture]
-    public class RemovedSeriesCheckFixture : CoreTest<RemovedSeriesCheck>
+    public class RemovedGameCheckFixture : CoreTest<RemovedGameCheck>
     {
-        private void GivenSeries(int amount, int deleted)
+        private void GivenGames(int amount, int deleted)
         {
-            List<Game> series;
+            List<Game> games;
 
             if (amount == 0)
             {
-                series = new List<Game>();
+                games = new List<Game>();
             }
             else if (deleted == 0)
             {
-                series = Builder<Game>.CreateListOfSize(amount)
+                games = Builder<Game>.CreateListOfSize(amount)
                     .All()
                     .With(v => v.Status = GameStatusType.Continuing)
                     .BuildList();
             }
             else
             {
-                series = Builder<Game>.CreateListOfSize(amount)
+                games = Builder<Game>.CreateListOfSize(amount)
                     .All()
                     .With(v => v.Status = GameStatusType.Continuing)
                     .Random(deleted)
@@ -40,7 +40,7 @@ namespace NzbDrone.Core.Test.HealthCheck.Checks
 
             Mocker.GetMock<IGameService>()
                 .Setup(v => v.GetGamesByStatus(GameStatusType.Deleted))
-                .Returns(series.Where(v => v.Status == GameStatusType.Deleted).ToList());
+                .Returns(games.Where(v => v.Status == GameStatusType.Deleted).ToList());
 
             Mocker.GetMock<ILocalizationService>()
                 .Setup(s => s.GetLocalizedString(It.IsAny<string>()))
@@ -48,33 +48,33 @@ namespace NzbDrone.Core.Test.HealthCheck.Checks
         }
 
         [Test]
-        public void should_return_error_if_series_no_longer_on_tvdb()
+        public void should_return_error_if_game_no_longer_on_tvdb()
         {
-            GivenSeries(4, 1);
+            GivenGames(4, 1);
 
             Subject.Check().ShouldBeError();
         }
 
         [Test]
-        public void should_return_error_if_multiple_series_no_longer_on_tvdb()
+        public void should_return_error_if_multiple_games_no_longer_on_tvdb()
         {
-            GivenSeries(4, 2);
+            GivenGames(4, 2);
 
             Subject.Check().ShouldBeError();
         }
 
         [Test]
-        public void should_return_ok_if_all_series_still_on_tvdb()
+        public void should_return_ok_if_all_games_still_on_tvdb()
         {
-            GivenSeries(4, 0);
+            GivenGames(4, 0);
 
             Subject.Check().ShouldBeOk();
         }
 
         [Test]
-        public void should_return_ok_if_no_series_exist()
+        public void should_return_ok_if_no_games_exist()
         {
-            GivenSeries(0, 0);
+            GivenGames(0, 0);
 
             Subject.Check().ShouldBeOk();
         }

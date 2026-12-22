@@ -19,8 +19,8 @@ public static class QualityProfileStatisticsResourceMapper
         {
             QualityProfileId = model.QualityProfileId,
             Name = model.Name,
-            GameCount = model.SeriesCount,
-            ContentFileCount = model.EpisodeFileCount,
+            GameCount = model.GameCount,
+            ContentFileCount = model.ContentFileCount,
             SizeOnDisk = model.SizeOnDisk
         };
     }

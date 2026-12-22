@@ -4,21 +4,21 @@ namespace NzbDrone.Core.Statistics;
 
 public class LibraryStatistics
 {
-    public int SeriesCount { get; set; }
-    public int MonitoredSeriesCount { get; set; }
-    public int CompletedSeriesCount { get; set; }
-    public int ContinuingSeriesCount { get; set; }
-    public int EndedSeriesCount { get; set; }
-    public int UpcomingSeriesCount { get; set; }
-    public int DeletedSeriesCount { get; set; }
-    public int SeasonCount { get; set; }
-    public int CompletedSeasonCount { get; set; }
-    public int TotalEpisodeCount { get; set; }
-    public int MonitoredEpisodeCount { get; set; }
-    public int DownloadedEpisodeCount { get; set; }
-    public int MissingEpisodeCount { get; set; }
-    public int UnairedEpisodeCount { get; set; }
-    public int EpisodeFileCount { get; set; }
+    public int GameCount { get; set; }
+    public int MonitoredGameCount { get; set; }
+    public int CompletedGameCount { get; set; }
+    public int ContinuingGameCount { get; set; }
+    public int EndedGameCount { get; set; }
+    public int UpcomingGameCount { get; set; }
+    public int DeletedGameCount { get; set; }
+    public int PortCount { get; set; }
+    public int CompletedPortCount { get; set; }
+    public int TotalContentCount { get; set; }
+    public int MonitoredContentCount { get; set; }
+    public int DownloadedContentCount { get; set; }
+    public int MissingContentCount { get; set; }
+    public int UnreleasedContentCount { get; set; }
+    public int ContentFileCount { get; set; }
     public long SizeOnDisk { get; set; }
     public List<QualityProfileStatistics> QualityProfileStatistics { get; set; }
     public List<QualityStatistics> QualityStatistics { get; set; }

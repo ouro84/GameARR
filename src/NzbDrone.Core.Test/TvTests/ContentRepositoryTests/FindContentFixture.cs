@@ -24,7 +24,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
         }
 
         [Test]
-        public void should_find_episode_by_standard_numbering()
+        public void should_find_content_by_standard_numbering()
         {
             Subject.Find(_content1.GameId, _content1.PlatformId, _content1.ContentNumber)
                    .Id

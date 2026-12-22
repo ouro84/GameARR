@@ -44,7 +44,7 @@ namespace NzbDrone.Core.Tv
 
                 if (missing.Any())
                 {
-                    _logger.Info("Searching for {MissingCount} episodes from '{SeriesTitle}' that were recently added", missing.Count, game.Title);
+                    _logger.Info("Searching for {MissingCount} contents from '{GameTitle}' that were recently added", missing.Count, game.Title);
                     _commandQueueManager.Push(new EpisodeSearchCommand(missing.Select(e => e.Id).ToList()));
                 }
             }

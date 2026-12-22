@@ -86,7 +86,7 @@ namespace NzbDrone.Core.Tv
             allContents.AddRange(newList);
             allContents.AddRange(updateList);
 
-            AdjustMultiEpisodeAirTime(game, allContents);
+            AdjustMultiContentReleaseTime(game, allContents);
             AdjustDirectToDvdAirDate(game, allContents);
 
             _contentService.DeleteMany(existingContents);
@@ -148,7 +148,7 @@ namespace NzbDrone.Core.Tv
             }
         }
 
-        private void AdjustMultiEpisodeAirTime(Game game, IEnumerable<Content> allContents)
+        private void AdjustMultiContentReleaseTime(Game game, IEnumerable<Content> allContents)
         {
             var groups = allContents.Where(c => c.ReleaseDate.HasValue)
                                     .GroupBy(e => new { e.PlatformId, ReleaseDay = e.ReleaseDate.Value.Date })
@@ -159,7 +159,7 @@ namespace NzbDrone.Core.Tv
             {
                 if (group.Count() > 3)
                 {
-                    _logger.Debug("Not adjusting multi-episode air times for series {0} season {1} since more than 3 episodes 'aired' on the same day", game.Title, group.Key.PlatformId);
+                    _logger.Debug("Not adjusting multi-content release times for game {0} port {1} since more than 3 contents were released on the same day", game.Title, group.Key.PlatformId);
                     continue;
                 }
 

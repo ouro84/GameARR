@@ -100,7 +100,7 @@ namespace NzbDrone.Core.Test.ImportListTests
             var mockImportList = new Mock<IImportList>();
 
             Mocker.GetMock<IGameService>()
-                  .Setup(v => v.AllSeriesTvdbIds())
+                  .Setup(v => v.AllGameTvdbIds())
                   .Returns(new Dictionary<int, int>());
 
             Mocker.GetMock<IGameService>()
@@ -168,7 +168,7 @@ namespace NzbDrone.Core.Test.ImportListTests
         private void WithExistingGame()
         {
             Mocker.GetMock<IGameService>()
-                  .Setup(v => v.AllSeriesTvdbIds())
+                  .Setup(v => v.AllGameTvdbIds())
                   .Returns(new Dictionary<int, int> { { 1, _list1Games.First().TvdbId } });
         }
 
@@ -724,7 +724,7 @@ namespace NzbDrone.Core.Test.ImportListTests
             _importListFetch.Games.ForEach(m => m.ImportListId = 1);
 
             Mocker.GetMock<IGameService>()
-                  .Setup(v => v.AllSeriesTvdbIds())
+                  .Setup(v => v.AllGameTvdbIds())
                   .Returns(new Dictionary<int, int> { { 5, 81189 } });
 
             Subject.Execute(_commandAll);
@@ -747,7 +747,7 @@ namespace NzbDrone.Core.Test.ImportListTests
             var existing = new Game { Id = 5, TvdbId = 81189 };
 
             Mocker.GetMock<IGameService>()
-                  .Setup(v => v.AllSeriesTvdbIds())
+                  .Setup(v => v.AllGameTvdbIds())
                   .Returns(new Dictionary<int, int> { { 5, 81189 } });
 
             Mocker.GetMock<IGameService>()

@@ -9,19 +9,19 @@ namespace NzbDrone.Core.HealthCheck.Checks
     public class MountCheck : HealthCheckBase
     {
         private readonly IDiskProvider _diskProvider;
-        private readonly IGameService _seriesService;
+        private readonly IGameService _gameService;
 
-        public MountCheck(IDiskProvider diskProvider, IGameService seriesService, ILocalizationService localizationService)
+        public MountCheck(IDiskProvider diskProvider, IGameService gameService, ILocalizationService localizationService)
             : base(localizationService)
         {
             _diskProvider = diskProvider;
-            _seriesService = seriesService;
+            _gameService = gameService;
         }
 
         public override HealthCheck Check()
         {
-            // Not best for optimization but due to possible symlinks and junctions, we get mounts based on series path so internals can handle mount resolution.
-            var mounts = _seriesService.GetAllGamePaths()
+            // Not best for optimization but due to possible symlinks and junctions, we get mounts based on game path so internals can handle mount resolution.
+            var mounts = _gameService.GetAllGamePaths()
                 .Select(p => new Tuple<IMount, string>(_diskProvider.GetMount(p.Value), p.Value))
                 .Where(m => m.Item1 is { MountOptions.IsReadOnly: true })
                 .DistinctBy(m => m.Item1.RootDirectory)
@@ -31,8 +31,8 @@ namespace NzbDrone.Core.HealthCheck.Checks
             {
                 return new HealthCheck(GetType(),
                     HealthCheckResult.Error,
-                    HealthCheckReason.MountSeries,
-                    $"{_localizationService.GetLocalizedString("MountSeriesHealthCheckMessage")}{string.Join(", ", mounts.Select(m => $"{m.Item1.Name} ({m.Item2})"))}",
+                    HealthCheckReason.MountGame,
+                    $"{_localizationService.GetLocalizedString("MountGameHealthCheckMessage")}{string.Join(", ", mounts.Select(m => $"{m.Item1.Name} ({m.Item2})"))}",
                     "#series-mount-ro");
             }
 

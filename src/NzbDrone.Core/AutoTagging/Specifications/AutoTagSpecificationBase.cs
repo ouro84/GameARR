@@ -19,9 +19,9 @@ namespace NzbDrone.Core.AutoTagging.Specifications
 
         public abstract NzbDroneValidationResult Validate();
 
-        public bool IsSatisfiedBy(Game series)
+        public bool IsSatisfiedBy(Game game)
         {
-            var match = IsSatisfiedByWithoutNegate(series);
+            var match = IsSatisfiedByWithoutNegate(game);
 
             if (Negate)
             {
@@ -31,6 +31,6 @@ namespace NzbDrone.Core.AutoTagging.Specifications
             return match;
         }
 
-        protected abstract bool IsSatisfiedByWithoutNegate(Game series);
+        protected abstract bool IsSatisfiedByWithoutNegate(Game game);
     }
 }

@@ -19,9 +19,9 @@ namespace NzbDrone.Core.AutoTagging.Specifications
         [FieldDefinition(1, Label = "AutoTaggingSpecificationStatus", Type = FieldType.Select, SelectOptions = typeof(GameStatusType))]
         public int Status { get; set; }
 
-        protected override bool IsSatisfiedByWithoutNegate(Game series)
+        protected override bool IsSatisfiedByWithoutNegate(Game game)
         {
-            return series.Status == (GameStatusType)Status;
+            return game.Status == (GameStatusType)Status;
         }
 
         public override NzbDroneValidationResult Validate()

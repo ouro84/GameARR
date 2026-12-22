@@ -17,8 +17,8 @@ namespace NzbDrone.Core.MediaCover
 {
     public interface IMapCoversToLocal
     {
-        void ConvertToLocalUrls(int seriesId, IEnumerable<MediaCover> covers, DateTime? added = null);
-        string GetCoverPath(int seriesId, MediaCoverTypes coverType);
+        void ConvertToLocalUrls(int gameId, IEnumerable<MediaCover> covers, DateTime? added = null);
+        string GetCoverPath(int gameId, MediaCoverTypes coverType);
     }
 
     public class MediaCoverService :
@@ -61,16 +61,16 @@ namespace NzbDrone.Core.MediaCover
             _coverRootFolder = appFolderInfo.GetMediaCoverPath();
         }
 
-        public string GetCoverPath(int seriesId, MediaCoverTypes coverType)
+        public string GetCoverPath(int gameId, MediaCoverTypes coverType)
         {
-            return Path.Combine(GetSeriesCoverPath(seriesId), coverType.ToString().ToLowerInvariant() + GetExtension(coverType));
+            return Path.Combine(GetGameCoverPath(gameId), coverType.ToString().ToLowerInvariant() + GetExtension(coverType));
         }
 
-        public void ConvertToLocalUrls(int seriesId, IEnumerable<MediaCover> covers, DateTime? added = null)
+        public void ConvertToLocalUrls(int gameId, IEnumerable<MediaCover> covers, DateTime? added = null)
         {
-            if (seriesId == 0)
+            if (gameId == 0)
             {
-                // Series isn't in Sonarr yet, map via a proxy to circumvent referrer issues
+                // Game isn't in Sonarr yet, map via a proxy to circumvent referrer issues
                 foreach (var mediaCover in covers)
                 {
                     mediaCover.Url = _mediaCoverProxy.RegisterUrl(mediaCover.RemoteUrl);
@@ -85,9 +85,9 @@ namespace NzbDrone.Core.MediaCover
                         continue;
                     }
 
-                    mediaCover.Url = _configFileProvider.UrlBase + @"/MediaCover/" + seriesId + "/" + mediaCover.CoverType.ToString().ToLowerInvariant() + GetExtension(mediaCover.CoverType);
+                    mediaCover.Url = _configFileProvider.UrlBase + @"/MediaCover/" + gameId + "/" + mediaCover.CoverType.ToString().ToLowerInvariant() + GetExtension(mediaCover.CoverType);
 
-                    if (mediaCover.RemoteUrl.IsNotNullOrWhiteSpace() && CoverExists(seriesId, mediaCover.CoverType, added))
+                    if (mediaCover.RemoteUrl.IsNotNullOrWhiteSpace() && CoverExists(gameId, mediaCover.CoverType, added))
                     {
                         mediaCover.Url += "?h=" + mediaCover.RemoteUrl.SHA256Hash()[..20];
                     }
@@ -95,14 +95,14 @@ namespace NzbDrone.Core.MediaCover
             }
         }
 
-        private bool CoverExists(int seriesId, MediaCoverTypes coverType, DateTime? added)
+        private bool CoverExists(int gameId, MediaCoverTypes coverType, DateTime? added)
         {
             if (!IsRecentlyAdded(added))
             {
                 return true;
             }
 
-            var filePath = GetCoverPath(seriesId, coverType);
+            var filePath = GetCoverPath(gameId, coverType);
 
             return _coverExistsCache.Get(filePath, () => _diskProvider.FileExists(filePath));
         }
@@ -112,31 +112,31 @@ namespace NzbDrone.Core.MediaCover
             return added > DateTime.UtcNow - CoverExistsCheckWindow;
         }
 
-        private void RemoveCoverExistsCache(Game series)
+        private void RemoveCoverExistsCache(Game game)
         {
-            foreach (var cover in series.Images)
+            foreach (var cover in game.Images)
             {
-                _coverExistsCache.Remove(GetCoverPath(series.Id, cover.CoverType));
+                _coverExistsCache.Remove(GetCoverPath(game.Id, cover.CoverType));
             }
         }
 
-        private string GetSeriesCoverPath(int seriesId)
+        private string GetGameCoverPath(int gameId)
         {
-            return Path.Combine(_coverRootFolder, seriesId.ToString());
+            return Path.Combine(_coverRootFolder, gameId.ToString());
         }
 
-        private bool EnsureCovers(Game series)
+        private bool EnsureCovers(Game game)
         {
             var updated = false;
 
-            foreach (var cover in series.Images)
+            foreach (var cover in game.Images)
             {
                 if (cover.CoverType == MediaCoverTypes.Unknown)
                 {
                     continue;
                 }
 
-                var fileName = GetCoverPath(series.Id, cover.CoverType);
+                var fileName = GetCoverPath(game.Id, cover.CoverType);
 
                 try
                 {
@@ -144,37 +144,37 @@ namespace NzbDrone.Core.MediaCover
 
                     if (!alreadyExists)
                     {
-                        DownloadCover(series, cover);
+                        DownloadCover(game, cover);
                         updated = true;
                     }
 
-                    if (IsRecentlyAdded(series.Added))
+                    if (IsRecentlyAdded(game.Added))
                     {
                         _coverExistsCache.Set(fileName, true);
                     }
                 }
                 catch (HttpException e)
                 {
-                    _logger.Warn("Couldn't download media cover for {0}. {1}", series, e.Message);
+                    _logger.Warn("Couldn't download media cover for {0}. {1}", game, e.Message);
                 }
                 catch (WebException e)
                 {
-                    _logger.Warn("Couldn't download media cover for {0}. {1}", series, e.Message);
+                    _logger.Warn("Couldn't download media cover for {0}. {1}", game, e.Message);
                 }
                 catch (Exception e)
                 {
-                    _logger.Error(e, "Couldn't download media cover for {0}", series);
+                    _logger.Error(e, "Couldn't download media cover for {0}", game);
                 }
             }
 
             return updated;
         }
 
-        private void DownloadCover(Game series, MediaCover cover)
+        private void DownloadCover(Game game, MediaCover cover)
         {
-            var fileName = GetCoverPath(series.Id, cover.CoverType);
+            var fileName = GetCoverPath(game.Id, cover.CoverType);
 
-            _logger.Info("Downloading {0} for {1} {2}", cover.CoverType, series, cover.RemoteUrl);
+            _logger.Info("Downloading {0} for {1} {2}", cover.CoverType, game, cover.RemoteUrl);
             _httpClient.DownloadFile(cover.RemoteUrl, fileName);
         }
 
@@ -196,11 +196,11 @@ namespace NzbDrone.Core.MediaCover
 
         public void HandleAsync(GameDeletedEvent message)
         {
-            foreach (var series in message.Games)
+            foreach (var game in message.Games)
             {
-                RemoveCoverExistsCache(series);
+                RemoveCoverExistsCache(game);
 
-                var path = GetSeriesCoverPath(series.Id);
+                var path = GetGameCoverPath(game.Id);
                 if (_diskProvider.FolderExists(path))
                 {
                     _diskProvider.DeleteFolder(path, true);

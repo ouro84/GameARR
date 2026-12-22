@@ -2,13 +2,13 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using NzbDrone.Core.Configuration;
+using NzbDrone.Core.GameStats;
 using NzbDrone.Core.ImportLists.Exclusions;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaCover;
 using NzbDrone.Core.MetadataSource;
 using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Parser;
-using NzbDrone.Core.SeriesStats;
 using NzbDrone.Core.Tv;
 using Sonarr.Http;
 using Sonarr.Http.REST;
@@ -66,7 +66,7 @@ public class GameLookupController : Controller
 
             resource.Folder = _fileNameBuilder.GetSeriesFolder(game);
             resource.Folders = [];
-            resource.Statistics = new SeriesStatistics().ToResource(resource.Ports);
+            resource.Statistics = new GameStatistics().ToResource(resource.Ports);
             resource.IsExcluded = _importListExclusionService.FindByTvdbId(game.TvdbId) is not null;
 
             foreach (var translation in game.Translations)

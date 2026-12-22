@@ -7,24 +7,23 @@ using NzbDrone.Core.Datastore;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
 
-namespace NzbDrone.Core.SeriesStats
+namespace NzbDrone.Core.GameStats
 {
-    public class SeasonStatistics : ResultSet
+    public class PortStatistics : ResultSet
     {
-        public int SeriesId { get; set; }
-        public int SeasonNumber { get; set; }
+        public int GameId { get; set; }
+        public int PlatformId { get; set; }
         public string NextAiringString { get; set; }
         public string PreviousAiringString { get; set; }
         public string LastAiredString { get; set; }
-        public int EpisodeFileCount { get; set; }
-        public int EpisodeCount { get; set; }
-        public int AvailableEpisodeCount { get; set; }
-        public int TotalEpisodeCount { get; set; }
-        public int MonitoredEpisodeCount { get; set; }
+        public int ContentFileCount { get; set; }
+        public int ContentCount { get; set; }
+        public int TotalContentCount { get; set; }
+        public int MonitoredContentCount { get; set; }
         public long SizeOnDisk { get; set; }
         public string ReleaseGroupsString { get; set; }
         public string ReleaseTypesString { get; set; }
-        public string EpisodeFileQualitiesString { get; set; }
+        public string ContentFileQualitiesString { get; set; }
 
         public DateTime? NextAiring
         {
@@ -134,16 +133,16 @@ namespace NzbDrone.Core.SeriesStats
             }
         }
 
-        public List<Quality> EpisodeFileQualities
+        public List<Quality> ContentFileQualities
         {
             get
             {
-                if (EpisodeFileQualitiesString.IsNullOrWhiteSpace())
+                if (ContentFileQualitiesString.IsNullOrWhiteSpace())
                 {
                     return new List<Quality>();
                 }
 
-                return EpisodeFileQualitiesString
+                return ContentFileQualitiesString
                     .Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                     .Select(int.Parse)
                     .Distinct()

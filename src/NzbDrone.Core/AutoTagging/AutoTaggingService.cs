@@ -16,7 +16,7 @@ namespace NzbDrone.Core.AutoTagging
         AutoTag GetById(int id);
         void Delete(int id);
         List<AutoTag> AllForTag(int tagId);
-        AutoTaggingChanges GetTagChanges(Game series);
+        AutoTaggingChanges GetTagChanges(Game game);
     }
 
     public class AutoTaggingService : IAutoTaggingService
@@ -85,7 +85,7 @@ namespace NzbDrone.Core.AutoTagging
                 .ToList();
         }
 
-        public AutoTaggingChanges GetTagChanges(Game series)
+        public AutoTaggingChanges GetTagChanges(Game game)
         {
             var autoTags = All();
             var changes = new AutoTaggingChanges();
@@ -95,8 +95,8 @@ namespace NzbDrone.Core.AutoTagging
                 return changes;
             }
 
-            // Set the root folder path on the series
-            series.RootFolderPath = _rootFolderService.GetBestRootFolderPath(series.Path);
+            // Set the root folder path on the game
+            game.RootFolderPath = _rootFolderService.GetBestRootFolderPath(game.Path);
 
             foreach (var autoTag in autoTags)
             {
@@ -104,7 +104,7 @@ namespace NzbDrone.Core.AutoTagging
                     .GroupBy(t => t.GetType())
                     .Select(g => new SpecificationMatchesGroup
                     {
-                        Matches = g.ToDictionary(t => t, t => t.IsSatisfiedBy(series))
+                        Matches = g.ToDictionary(t => t, t => t.IsSatisfiedBy(game))
                     })
                     .ToList();
 
@@ -115,7 +115,7 @@ namespace NzbDrone.Core.AutoTagging
                 {
                     foreach (var tag in tags)
                     {
-                        if (!series.Tags.Contains(tag))
+                        if (!game.Tags.Contains(tag))
                         {
                             changes.TagsToAdd.Add(tag);
                         }

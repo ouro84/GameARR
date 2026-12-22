@@ -35,14 +35,14 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
             _requestBuilder = requestBuilder.SkyHookTvdb;
         }
 
-        public Tuple<Game, List<Content>> GetSeriesInfo(int tvdbSeriesId, Language language)
+        public Tuple<Game, List<Content>> GetSeriesInfo(int tvdbGameId, Language language)
         {
             var isoLanguage = IsoLanguages.Get(language) ?? IsoLanguages.Get(Language.English);
 
             // SkyHook takes the episode order as the last segment; GameARR always asks for the official order.
             var httpRequest = _requestBuilder.Create()
                                              .SetSegment("route", "shows")
-                                             .Resource($"{isoLanguage.ThreeLetterCode}/{tvdbSeriesId}/official")
+                                             .Resource($"{isoLanguage.ThreeLetterCode}/{tvdbGameId}/official")
                                              .Build();
 
             httpRequest.AllowAutoRedirect = true;
@@ -54,7 +54,7 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
             {
                 if (httpResponse.StatusCode == HttpStatusCode.NotFound)
                 {
-                    throw new SeriesNotFoundException(tvdbSeriesId);
+                    throw new GameNotFoundException(tvdbGameId);
                 }
                 else
                 {
@@ -134,7 +134,7 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
 
                         return new List<Game> { GetSeriesInfo(tvdbId, language).Item1 };
                     }
-                    catch (SeriesNotFoundException)
+                    catch (GameNotFoundException)
                     {
                         return new List<Game>();
                     }

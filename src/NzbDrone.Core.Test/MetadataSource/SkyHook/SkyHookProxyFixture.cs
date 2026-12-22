@@ -39,7 +39,7 @@ namespace NzbDrone.Core.Test.MetadataSource.SkyHook
         [Test]
         public void getting_details_of_invalid_series()
         {
-            Assert.Throws<SeriesNotFoundException>(() => Subject.GetSeriesInfo(int.MaxValue, Language.English));
+            Assert.Throws<GameNotFoundException>(() => Subject.GetSeriesInfo(int.MaxValue, Language.English));
         }
 
         [Test]
