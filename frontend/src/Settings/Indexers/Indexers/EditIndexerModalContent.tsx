@@ -65,7 +65,7 @@ function EditIndexerModalContent({
     tags,
     fields,
     priority,
-    seasonSearchMaximumSingleEpisodeAge,
+    portSearchMaximumSingleContentAge,
     protocol,
     downloadClientId,
   } = item;
@@ -234,10 +234,10 @@ function EditIndexerModalContent({
 
             <FormInput
               type={inputTypes.NUMBER}
-              name="seasonSearchMaximumSingleEpisodeAge"
+              name="portSearchMaximumSingleContentAge"
               min={0}
               unit="days"
-              {...seasonSearchMaximumSingleEpisodeAge}
+              {...portSearchMaximumSingleContentAge}
               onChange={handleInputChange}
             />
           </FormRow>

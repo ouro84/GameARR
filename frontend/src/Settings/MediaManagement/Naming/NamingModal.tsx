@@ -350,7 +350,7 @@ function getNamingTokenGroups({
 export interface NamingModalOptions {
   name: keyof Pick<
     NamingSettingsModel,
-    'standardEpisodeFormat' | 'seriesFolderFormat' | 'seasonFolderFormat'
+    'standardContentFormat' | 'gameFolderFormat' | 'portFolderFormat'
   >;
   season?: boolean;
   seasonTitle?: boolean;

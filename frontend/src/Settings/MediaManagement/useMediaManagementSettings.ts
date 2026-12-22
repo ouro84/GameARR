@@ -6,9 +6,9 @@ import {
 } from 'Settings/useSettings';
 
 export interface MediaManagementSettingsModel {
-  createEmptySeriesFolders: boolean;
+  createEmptyGameFolders: boolean;
   deleteEmptyFolders: boolean;
-  episodeTitleRequired: string;
+  contentTitleRequired: string;
   skipFreeSpaceCheckWhenGrabbing: boolean;
   skipFreeSpaceCheckWhenImporting: boolean;
   minimumFreeSpaceWhenImporting: number;
@@ -16,7 +16,7 @@ export interface MediaManagementSettingsModel {
   useScriptImport: boolean;
   scriptImportPath: string;
   userRejectedExtensions: string;
-  autoUnmonitorPreviouslyDownloadedEpisodes: boolean;
+  autoUnmonitorPreviouslyDownloadedContents: boolean;
   downloadPropersAndRepacks: string;
   enableMediaInfo: boolean;
   rescanAfterRefresh: string;

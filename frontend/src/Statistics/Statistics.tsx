@@ -41,60 +41,60 @@ function Statistics() {
       return [];
     }
 
-    const downloadedPercent = data.totalEpisodeCount
+    const downloadedPercent = data.totalContentCount
       ? roundNumber(
-          (data.downloadedEpisodeCount / data.totalEpisodeCount) * 100
+          (data.downloadedContentCount / data.totalContentCount) * 100
         )
       : 0;
 
-    const wantedEpisodeCount =
-      data.downloadedEpisodeCount + data.missingEpisodeCount;
-    const completedPercent = wantedEpisodeCount
-      ? roundNumber((data.downloadedEpisodeCount / wantedEpisodeCount) * 100)
+    const wantedContentCount =
+      data.downloadedContentCount + data.missingContentCount;
+    const completedPercent = wantedContentCount
+      ? roundNumber((data.downloadedContentCount / wantedContentCount) * 100)
       : 0;
 
-    const averageSizePerEpisode = data.episodeFileCount
-      ? data.sizeOnDisk / data.episodeFileCount
+    const averageSizePerContent = data.contentFileCount
+      ? data.sizeOnDisk / data.contentFileCount
       : 0;
 
     return [
       {
         label: translate('Series'),
-        value: data.seriesCount.toLocaleString(),
-        secondary: `${data.monitoredSeriesCount.toLocaleString()} ${translate(
+        value: data.gameCount.toLocaleString(),
+        secondary: `${data.monitoredGameCount.toLocaleString()} ${translate(
           'Monitored'
-        )} · ${data.completedSeriesCount.toLocaleString()} ${translate(
+        )} · ${data.completedGameCount.toLocaleString()} ${translate(
           'Completed'
         )}`,
       },
       {
         label: translate('Seasons'),
-        value: data.seasonCount.toLocaleString(),
-        secondary: `${data.completedSeasonCount.toLocaleString()} ${translate(
+        value: data.portCount.toLocaleString(),
+        secondary: `${data.completedPortCount.toLocaleString()} ${translate(
           'Completed'
         )}`,
       },
       {
         label: translate('TotalEpisodes'),
-        value: data.totalEpisodeCount.toLocaleString(),
-        secondary: `${data.monitoredEpisodeCount.toLocaleString()} ${translate(
+        value: data.totalContentCount.toLocaleString(),
+        secondary: `${data.monitoredContentCount.toLocaleString()} ${translate(
           'Monitored'
         )}`,
       },
       {
         label: translate('EpisodeFiles'),
-        value: data.episodeFileCount.toLocaleString(),
+        value: data.contentFileCount.toLocaleString(),
         secondary: `${downloadedPercent}% ${translate('Downloaded')}`,
       },
       {
         label: translate('MissingEpisodes'),
-        value: data.missingEpisodeCount.toLocaleString(),
+        value: data.missingContentCount.toLocaleString(),
         secondary: `${completedPercent}% ${translate('Completed')}`,
       },
       {
         label: translate('SizeOnDisk'),
         value: formatBytes(data.sizeOnDisk),
-        secondary: `${formatBytes(averageSizePerEpisode)} ${translate(
+        secondary: `${formatBytes(averageSizePerContent)} ${translate(
           'AverageSizePerEpisode'
         )}`,
       },
@@ -109,22 +109,22 @@ function Statistics() {
     return [
       {
         label: translate('Continuing'),
-        value: data.continuingSeriesCount,
+        value: data.continuingGameCount,
         color: colors.successColor,
       },
       {
         label: translate('Ended'),
-        value: data.endedSeriesCount,
+        value: data.endedGameCount,
         color: colors.bar,
       },
       {
         label: translate('Upcoming'),
-        value: data.upcomingSeriesCount,
+        value: data.upcomingGameCount,
         color: colors.warningColor,
       },
       {
         label: translate('Deleted'),
-        value: data.deletedSeriesCount,
+        value: data.deletedGameCount,
         color: colors.dangerColor,
       },
     ];
@@ -137,26 +137,26 @@ function Statistics() {
 
     const otherCount = Math.max(
       0,
-      data.totalEpisodeCount -
-        data.downloadedEpisodeCount -
-        data.missingEpisodeCount -
-        data.unairedEpisodeCount
+      data.totalContentCount -
+        data.downloadedContentCount -
+        data.missingContentCount -
+        data.unreleasedContentCount
     );
 
     return [
       {
         label: translate('Downloaded'),
-        value: data.downloadedEpisodeCount,
+        value: data.downloadedContentCount,
         color: colors.successColor,
       },
       {
         label: translate('Missing'),
-        value: data.missingEpisodeCount,
+        value: data.missingContentCount,
         color: colors.dangerColor,
       },
       {
         label: translate('Unaired'),
-        value: data.unairedEpisodeCount,
+        value: data.unreleasedContentCount,
         color: colors.palette[6],
       },
       {
@@ -175,11 +175,11 @@ function Statistics() {
     return data.qualityProfileStatistics.map((profile) => {
       return {
         label: profile.name,
-        value: profile.seriesCount,
+        value: profile.gameCount,
         tooltipLines: [
           `${translate(
             'EpisodeFiles'
-          )}: ${profile.episodeFileCount.toLocaleString()}`,
+          )}: ${profile.contentFileCount.toLocaleString()}`,
           `${translate('SizeOnDisk')}: ${formatBytes(profile.sizeOnDisk)}`,
         ],
       };
@@ -194,7 +194,7 @@ function Statistics() {
     return data.qualityStatistics.map((quality) => {
       return {
         label: quality.quality.name,
-        value: quality.episodeFileCount,
+        value: quality.contentFileCount,
         tooltipLines: [
           `${translate('SizeOnDisk')}: ${formatBytes(quality.sizeOnDisk)}`,
         ],
@@ -210,11 +210,11 @@ function Statistics() {
     return data.tagStatistics.map((tag) => {
       return {
         label: tag.label,
-        value: tag.seriesCount,
+        value: tag.gameCount,
         tooltipLines: [
           `${translate(
             'EpisodeFiles'
-          )}: ${tag.episodeFileCount.toLocaleString()}`,
+          )}: ${tag.contentFileCount.toLocaleString()}`,
           `${translate('SizeOnDisk')}: ${formatBytes(tag.sizeOnDisk)}`,
         ],
       };

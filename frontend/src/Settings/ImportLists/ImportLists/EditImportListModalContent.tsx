@@ -65,7 +65,7 @@ function EditImportListModalContent({
     implementationName = '',
     name,
     enableAutomaticAdd,
-    searchForMissingEpisodes,
+    searchForMissingContents,
     minRefreshInterval,
     shouldMonitor,
     rootFolderPath,
@@ -162,8 +162,8 @@ function EditImportListModalContent({
             />
             <FormInput
               type={inputTypes.CHECK}
-              name="searchForMissingEpisodes"
-              {...searchForMissingEpisodes}
+              name="searchForMissingContents"
+              {...searchForMissingContents}
               onChange={handleInputChange}
             />
           </FormRow>

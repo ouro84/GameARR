@@ -29,7 +29,7 @@ export type TagExisting = 'none' | 'add' | 'sync';
 
 export interface ImportListModel extends Provider {
   enableAutomaticAdd: boolean;
-  searchForMissingEpisodes: boolean;
+  searchForMissingContents: boolean;
   shouldMonitor: SeriesMonitor;
   monitorNewItems: MonitorNewItems;
   rootFolderPath: string;

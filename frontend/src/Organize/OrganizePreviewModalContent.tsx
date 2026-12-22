@@ -65,8 +65,8 @@ function OrganizePreviewModalContentInner({
   const isFetching = isPreviewFetching || isNamingFetching;
   const isPopulated = isPreviewFetched && isNamingFetched;
   const error = previewError || namingError;
-  const { renameEpisodes } = naming;
-  const episodeFormat = naming.standardEpisodeFormat;
+  const { renameContents } = naming;
+  const episodeFormat = naming.standardContentFormat;
 
   const selectAllValue = getValue(allSelected, allUnselected);
 
@@ -112,7 +112,7 @@ function OrganizePreviewModalContentInner({
 
         {!isFetching && isPopulated && !items.length ? (
           <div>
-            {renameEpisodes ? (
+            {renameContents ? (
               <div>{translate('OrganizeNothingToRename')}</div>
             ) : (
               <div>{translate('OrganizeRenamingDisabled')}</div>

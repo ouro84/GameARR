@@ -9,21 +9,21 @@ const PATH = '/settings/naming';
 const EXAMPLES_PATH = '/settings/naming/examples';
 
 export interface NamingSettingsModel {
-  renameEpisodes: boolean;
+  renameContents: boolean;
   replaceIllegalCharacters: boolean;
   colonReplacementFormat: number;
   customColonReplacementFormat: string;
-  multiEpisodeStyle: number;
-  standardEpisodeFormat: string;
-  seriesFolderFormat: string;
-  seasonFolderFormat: string;
+  multiContentStyle: number;
+  standardContentFormat: string;
+  gameFolderFormat: string;
+  portFolderFormat: string;
 }
 
 export interface NamingExamples {
-  singleEpisodeExample: string;
-  multiEpisodeExample: string;
-  seriesFolderExample: string;
-  seasonFolderExample: string;
+  singleContentExample: string;
+  multiContentExample: string;
+  gameFolderExample: string;
+  portFolderExample: string;
 }
 
 export const useNamingSettings = () => {
