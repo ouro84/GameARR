@@ -3,17 +3,17 @@ using NzbDrone.Core.Parser.Model;
 
 namespace NzbDrone.Core.Download
 {
-    public class EpisodeGrabbedEvent : IEvent
+    public class ContentGrabbedEvent : IEvent
     {
-        public RemoteEpisode Episode { get; private set; }
+        public RemoteEpisode RemoteContent { get; private set; }
         public int DownloadClientId { get; set; }
         public string DownloadClient { get; set; }
         public string DownloadClientName { get; set; }
         public string DownloadId { get; set; }
 
-        public EpisodeGrabbedEvent(RemoteEpisode episode)
+        public ContentGrabbedEvent(RemoteEpisode remoteContent)
         {
-            Episode = episode;
+            RemoteContent = remoteContent;
         }
     }
 }

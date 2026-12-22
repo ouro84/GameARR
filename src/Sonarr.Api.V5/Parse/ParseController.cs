@@ -16,11 +16,11 @@ namespace Sonarr.Api.V5.Parse;
 public class ParseController : Controller
 {
     private readonly IParsingService _parsingService;
-    private readonly IRemoteEpisodeAggregationService _aggregationService;
+    private readonly IRemoteContentAggregationService _aggregationService;
     private readonly ICustomFormatCalculationService _formatCalculator;
 
     public ParseController(IParsingService parsingService,
-                           IRemoteEpisodeAggregationService aggregationService,
+                           IRemoteContentAggregationService aggregationService,
                            ICustomFormatCalculationService formatCalculator)
     {
         _parsingService = parsingService;

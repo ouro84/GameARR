@@ -49,13 +49,13 @@ namespace Sonarr.Api.V5.Queue
 
             if (gameId.HasValue)
             {
-                return TypedResults.Ok(fullQueue.Where(q => q.Series?.Id == gameId).ToResource(includeGame, includeContents));
+                return TypedResults.Ok(fullQueue.Where(q => q.Game?.Id == gameId).ToResource(includeGame, includeContents));
             }
 
             if (contentIds.Any())
             {
-                return TypedResults.Ok(fullQueue.Where(q => q.Episodes.Any() &&
-                                            contentIds.IntersectBy(e => e, q.Episodes, e => e.Id, null).Any())
+                return TypedResults.Ok(fullQueue.Where(q => q.Contents.Any() &&
+                                            contentIds.IntersectBy(e => e, q.Contents, e => e.Id, null).Any())
                     .ToResource(includeGame, includeContents));
             }
 

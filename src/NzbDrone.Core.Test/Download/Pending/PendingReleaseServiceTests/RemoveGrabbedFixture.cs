@@ -22,21 +22,21 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
     public class RemoveGrabbedFixture : CoreTest<PendingReleaseService>
     {
         private DownloadDecision _temporarilyRejected;
-        private Game _series;
-        private Content _episode;
+        private Game _game;
+        private Content _content;
         private QualityProfile _profile;
         private ReleaseInfo _release;
-        private ParsedEpisodeInfo _parsedEpisodeInfo;
-        private RemoteEpisode _remoteEpisode;
+        private ParsedEpisodeInfo _parsedContentInfo;
+        private RemoteEpisode _remoteContent;
         private List<PendingRelease> _heldReleases;
 
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Game>.CreateNew()
+            _game = Builder<Game>.CreateNew()
                                      .Build();
 
-            _episode = Builder<Content>.CreateNew()
+            _content = Builder<Content>.CreateNew()
                                        .Build();
 
             _profile = new QualityProfile
@@ -51,21 +51,21 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
                                    },
                        };
 
-            _series.QualityProfile = _profile;
+            _game.QualityProfile = _profile;
 
             _release = Builder<ReleaseInfo>.CreateNew().Build();
 
-            _parsedEpisodeInfo = Builder<ParsedEpisodeInfo>.CreateNew()
+            _parsedContentInfo = Builder<ParsedEpisodeInfo>.CreateNew()
                                                            .With(h => h.Quality = new QualityModel(Quality.HDTV720p))
                                                            .Build();
 
-            _remoteEpisode = new RemoteEpisode();
-            _remoteEpisode.Episodes = new List<Content> { _episode };
-            _remoteEpisode.Series = _series;
-            _remoteEpisode.ParsedEpisodeInfo = _parsedEpisodeInfo;
-            _remoteEpisode.Release = _release;
+            _remoteContent = new RemoteEpisode();
+            _remoteContent.Episodes = new List<Content> { _content };
+            _remoteContent.Series = _game;
+            _remoteContent.ParsedEpisodeInfo = _parsedContentInfo;
+            _remoteContent.Release = _release;
 
-            _temporarilyRejected = new DownloadDecision(_remoteEpisode, new DownloadRejection(DownloadRejectionReason.MinimumAgeDelay, "Temp Rejected", RejectionType.Temporary));
+            _temporarilyRejected = new DownloadDecision(_remoteContent, new DownloadRejection(DownloadRejectionReason.MinimumAgeDelay, "Temp Rejected", RejectionType.Temporary));
 
             _heldReleases = new List<PendingRelease>();
 
@@ -74,24 +74,24 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
                   .Returns(_heldReleases);
 
             Mocker.GetMock<IPendingReleaseRepository>()
-                  .Setup(s => s.AllBySeriesId(It.IsAny<int>()))
-                  .Returns<int>(i => _heldReleases.Where(v => v.SeriesId == i).ToList());
+                  .Setup(s => s.AllByGameId(It.IsAny<int>()))
+                  .Returns<int>(i => _heldReleases.Where(v => v.GameId == i).ToList());
 
             Mocker.GetMock<IGameService>()
                   .Setup(s => s.GetGame(It.IsAny<int>()))
-                  .Returns(_series);
+                  .Returns(_game);
 
             Mocker.GetMock<IGameService>()
                   .Setup(s => s.GetGames(It.IsAny<IEnumerable<int>>()))
-                  .Returns(new List<Game> { _series });
+                  .Returns(new List<Game> { _game });
 
             Mocker.GetMock<IParsingService>()
                   .Setup(s => s.Map(It.IsAny<ParsedEpisodeInfo>(), It.IsAny<Game>()))
-                  .Returns(new RemoteEpisode { Episodes = new List<Content> { _episode } });
+                  .Returns(new RemoteEpisode { Episodes = new List<Content> { _content } });
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.GetEpisodes(It.IsAny<ParsedEpisodeInfo>(), _series, true, null))
-                  .Returns(new List<Content> { _episode });
+                  .Setup(s => s.GetEpisodes(It.IsAny<ParsedEpisodeInfo>(), _game, true, null))
+                  .Returns(new List<Content> { _content });
 
             Mocker.GetMock<IPrioritizeDownloadDecision>()
                   .Setup(s => s.PrioritizeDecisions(It.IsAny<List<DownloadDecision>>()))
@@ -100,14 +100,14 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
 
         private void GivenHeldRelease(QualityModel quality)
         {
-            var parsedEpisodeInfo = _parsedEpisodeInfo.JsonClone();
-            parsedEpisodeInfo.Quality = quality;
+            var parsedContentInfo = _parsedContentInfo.JsonClone();
+            parsedContentInfo.Quality = quality;
 
             var heldReleases = Builder<PendingRelease>.CreateListOfSize(1)
                                                    .All()
-                                                   .With(h => h.SeriesId = _series.Id)
+                                                   .With(h => h.GameId = _game.Id)
                                                    .With(h => h.Release = _release.JsonClone())
-                                                   .With(h => h.ParsedEpisodeInfo = parsedEpisodeInfo)
+                                                   .With(h => h.ParsedEpisodeInfo = parsedContentInfo)
                                                    .Build();
 
             _heldReleases.AddRange(heldReleases);
@@ -121,10 +121,10 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
         [Test]
         public void should_delete_if_the_grabbed_quality_is_the_same()
         {
-            GivenHeldRelease(_parsedEpisodeInfo.Quality);
+            GivenHeldRelease(_parsedContentInfo.Quality);
 
             InitializeReleases();
-            Subject.Handle(new EpisodeGrabbedEvent(_remoteEpisode));
+            Subject.Handle(new ContentGrabbedEvent(_remoteContent));
 
             VerifyDelete();
         }
@@ -135,7 +135,7 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
             GivenHeldRelease(new QualityModel(Quality.SDTV));
 
             InitializeReleases();
-            Subject.Handle(new EpisodeGrabbedEvent(_remoteEpisode));
+            Subject.Handle(new ContentGrabbedEvent(_remoteContent));
 
             VerifyDelete();
         }
@@ -146,7 +146,7 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
             GivenHeldRelease(new QualityModel(Quality.Bluray720p));
 
             InitializeReleases();
-            Subject.Handle(new EpisodeGrabbedEvent(_remoteEpisode));
+            Subject.Handle(new ContentGrabbedEvent(_remoteContent));
 
             VerifyNoDelete();
         }

@@ -79,7 +79,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Manual
             {
                 DownloadItem = downloadItem,
                 ImportItem = downloadItem,
-                RemoteEpisode = new RemoteEpisode { Episodes = new List<Content> { new Content() } }
+                RemoteContent = new RemoteEpisode { Episodes = new List<Content> { new Content() } }
             };
 
             Mocker.GetMock<ITrackedDownloadService>()
@@ -116,8 +116,8 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Manual
             });
 
             _completedEvents.Should().HaveCount(2);
-            _completedEvents.Single(e => e.TrackedDownload.DownloadItem.DownloadId == "download1").Series.Id.Should().Be(1);
-            _completedEvents.Single(e => e.TrackedDownload.DownloadItem.DownloadId == "download2").Series.Id.Should().Be(2);
+            _completedEvents.Single(e => e.TrackedDownload.DownloadItem.DownloadId == "download1").Game.Id.Should().Be(1);
+            _completedEvents.Single(e => e.TrackedDownload.DownloadItem.DownloadId == "download2").Game.Id.Should().Be(2);
         }
     }
 }

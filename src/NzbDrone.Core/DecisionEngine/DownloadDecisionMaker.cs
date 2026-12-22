@@ -25,13 +25,13 @@ namespace NzbDrone.Core.DecisionEngine
         private readonly IEnumerable<IDownloadDecisionEngineSpecification> _specifications;
         private readonly IParsingService _parsingService;
         private readonly ICustomFormatCalculationService _formatCalculator;
-        private readonly IRemoteEpisodeAggregationService _aggregationService;
+        private readonly IRemoteContentAggregationService _aggregationService;
         private readonly Logger _logger;
 
         public DownloadDecisionMaker(IEnumerable<IDownloadDecisionEngineSpecification> specifications,
                                      IParsingService parsingService,
                                      ICustomFormatCalculationService formatService,
-                                     IRemoteEpisodeAggregationService aggregationService,
+                                     IRemoteContentAggregationService aggregationService,
                                      Logger logger)
         {
             _specifications = specifications;

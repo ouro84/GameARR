@@ -205,9 +205,9 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.NzbVortexTests
         {
             GivenSuccessfulDownload();
 
-            var remoteEpisode = CreateRemoteEpisode();
+            var remoteContent = CreateRemoteContent();
 
-            var id = await Subject.Download(remoteEpisode, CreateIndexer());
+            var id = await Subject.Download(remoteContent, CreateIndexer());
 
             id.Should().NotBeNullOrEmpty();
         }
@@ -217,9 +217,9 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.NzbVortexTests
         {
             GivenFailedDownload();
 
-            var remoteEpisode = CreateRemoteEpisode();
+            var remoteContent = CreateRemoteContent();
 
-            Assert.ThrowsAsync<DownloadClientException>(async () => await Subject.Download(remoteEpisode, CreateIndexer()));
+            Assert.ThrowsAsync<DownloadClientException>(async () => await Subject.Download(remoteContent, CreateIndexer()));
         }
 
         [Test]

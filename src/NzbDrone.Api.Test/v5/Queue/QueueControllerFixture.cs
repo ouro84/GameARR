@@ -49,8 +49,8 @@ namespace NzbDrone.Api.Test.v5.Queue
             return new NzbDrone.Core.Queue.Queue
             {
                 Id = id,
-                Series = new Game { Id = id, SortTitle = sortTitle },
-                Episodes = [content],
+                Game = new Game { Id = id, SortTitle = sortTitle },
+                Contents = [content],
                 Size = size,
                 SizeLeft = size
             };

@@ -18,18 +18,18 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
     public class RemovePendingFixture : CoreTest<PendingReleaseService>
     {
         private List<PendingRelease> _pending;
-        private Content _episode;
+        private Content _content;
 
         [SetUp]
         public void Setup()
         {
             _pending = new List<PendingRelease>();
 
-            _episode = Builder<Content>.CreateNew()
+            _content = Builder<Content>.CreateNew()
                                        .Build();
 
             Mocker.GetMock<IPendingReleaseRepository>()
-                 .Setup(s => s.AllBySeriesId(It.IsAny<int>()))
+                 .Setup(s => s.AllByGameId(It.IsAny<int>()))
                  .Returns(_pending);
 
             Mocker.GetMock<IPendingReleaseRepository>()
@@ -46,20 +46,20 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
 
             Mocker.GetMock<IParsingService>()
                   .Setup(s => s.Map(It.IsAny<ParsedEpisodeInfo>(), It.IsAny<Game>()))
-                  .Returns(new RemoteEpisode { Episodes = new List<Content> { _episode } });
+                  .Returns(new RemoteEpisode { Episodes = new List<Content> { _content } });
 
             Mocker.GetMock<IParsingService>()
                   .Setup(s => s.GetEpisodes(It.IsAny<ParsedEpisodeInfo>(), It.IsAny<Game>(), It.IsAny<bool>(), null))
-                  .Returns(new List<Content> { _episode });
+                  .Returns(new List<Content> { _content });
         }
 
-        private void AddPending(int id, int seasonNumber, int[] episodes)
+        private void AddPending(int id, int platformId, int[] contents)
         {
             _pending.Add(new PendingRelease
              {
                  Id = id,
                  Title = "Series.Title.S01E05.abc-Sonarr",
-                 ParsedEpisodeInfo = new ParsedEpisodeInfo { SeasonNumbers = [seasonNumber], EpisodeNumbers = episodes },
+                 ParsedEpisodeInfo = new ParsedEpisodeInfo { SeasonNumbers = [platformId], EpisodeNumbers = contents },
                  Release = Builder<ReleaseInfo>.CreateNew().Build()
              });
         }
@@ -72,7 +72,7 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
         [Test]
         public void should_remove_same_release()
         {
-            AddPending(id: 1, seasonNumber: 2, episodes: new[] { 3 });
+            AddPending(id: 1, platformId: 2, contents: new[] { 3 });
 
             var queueId = HashConverter.GetHashInt31($"pending-{1}");
 
@@ -85,10 +85,10 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
         [Test]
         public void should_remove_multiple_releases_release()
         {
-            AddPending(id: 1, seasonNumber: 2, episodes: new[] { 1 });
-            AddPending(id: 2, seasonNumber: 2, episodes: new[] { 2 });
-            AddPending(id: 3, seasonNumber: 2, episodes: new[] { 3 });
-            AddPending(id: 4, seasonNumber: 2, episodes: new[] { 3 });
+            AddPending(id: 1, platformId: 2, contents: new[] { 1 });
+            AddPending(id: 2, platformId: 2, contents: new[] { 2 });
+            AddPending(id: 3, platformId: 2, contents: new[] { 3 });
+            AddPending(id: 4, platformId: 2, contents: new[] { 3 });
 
             var queueId = HashConverter.GetHashInt31($"pending-{3}");
 
@@ -99,12 +99,12 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
         }
 
         [Test]
-        public void should_not_remove_different_season()
+        public void should_not_remove_different_port()
         {
-            AddPending(id: 1, seasonNumber: 2, episodes: new[] { 1 });
-            AddPending(id: 2, seasonNumber: 2, episodes: new[] { 1 });
-            AddPending(id: 3, seasonNumber: 3, episodes: new[] { 1 });
-            AddPending(id: 4, seasonNumber: 3, episodes: new[] { 1 });
+            AddPending(id: 1, platformId: 2, contents: new[] { 1 });
+            AddPending(id: 2, platformId: 2, contents: new[] { 1 });
+            AddPending(id: 3, platformId: 3, contents: new[] { 1 });
+            AddPending(id: 4, platformId: 3, contents: new[] { 1 });
 
             var queueId = HashConverter.GetHashInt31($"pending-{1}");
 
@@ -115,12 +115,12 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
         }
 
         [Test]
-        public void should_not_remove_different_episodes()
+        public void should_not_remove_different_contents()
         {
-            AddPending(id: 1, seasonNumber: 2, episodes: new[] { 1 });
-            AddPending(id: 2, seasonNumber: 2, episodes: new[] { 1 });
-            AddPending(id: 3, seasonNumber: 2, episodes: new[] { 2 });
-            AddPending(id: 4, seasonNumber: 2, episodes: new[] { 3 });
+            AddPending(id: 1, platformId: 2, contents: new[] { 1 });
+            AddPending(id: 2, platformId: 2, contents: new[] { 1 });
+            AddPending(id: 3, platformId: 2, contents: new[] { 2 });
+            AddPending(id: 4, platformId: 2, contents: new[] { 3 });
 
             var queueId = HashConverter.GetHashInt31($"pending-{1}");
 
@@ -131,10 +131,10 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
         }
 
         [Test]
-        public void should_not_remove_multiepisodes()
+        public void should_not_remove_multicontents()
         {
-            AddPending(id: 1, seasonNumber: 2, episodes: new[] { 1 });
-            AddPending(id: 2, seasonNumber: 2, episodes: new[] { 1, 2 });
+            AddPending(id: 1, platformId: 2, contents: new[] { 1 });
+            AddPending(id: 2, platformId: 2, contents: new[] { 1, 2 });
 
             var queueId = HashConverter.GetHashInt31($"pending-{1}");
 
@@ -145,10 +145,10 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
         }
 
         [Test]
-        public void should_not_remove_singleepisodes()
+        public void should_not_remove_singlecontents()
         {
-            AddPending(id: 1, seasonNumber: 2, episodes: new[] { 1 });
-            AddPending(id: 2, seasonNumber: 2, episodes: new[] { 1, 2 });
+            AddPending(id: 1, platformId: 2, contents: new[] { 1 });
+            AddPending(id: 2, platformId: 2, contents: new[] { 1, 2 });
 
             var queueId = HashConverter.GetHashInt31($"pending-{2}");
 

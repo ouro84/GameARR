@@ -6,7 +6,7 @@ namespace NzbDrone.Core.Download.Pending
 {
     public class PendingRelease : ModelBase
     {
-        public int SeriesId { get; set; }
+        public int GameId { get; set; }
         public string Title { get; set; }
         public DateTime Added { get; set; }
         public ParsedEpisodeInfo ParsedEpisodeInfo { get; set; }
@@ -15,7 +15,7 @@ namespace NzbDrone.Core.Download.Pending
         public PendingReleaseAdditionalInfo AdditionalInfo { get; set; }
 
         // Not persisted
-        public RemoteEpisode RemoteEpisode { get; set; }
+        public RemoteEpisode RemoteContent { get; set; }
 
         public PendingRelease Clone()
         {

@@ -46,15 +46,15 @@ namespace Sonarr.Api.V5.Queue
     {
         public static QueueResource ToResource(this NzbDrone.Core.Queue.Queue model, bool includeGame, bool includeContents)
         {
-            var customFormats = model.RemoteEpisode?.CustomFormats;
-            var customFormatScore = model.Series?.QualityProfile?.Value?.CalculateCustomFormatScore(customFormats) ?? 0;
+            var customFormats = model.RemoteContent?.CustomFormats;
+            var customFormatScore = model.Game?.QualityProfile?.Value?.CalculateCustomFormatScore(customFormats) ?? 0;
 
             return new QueueResource
             {
                 Id = model.Id,
-                GameId = model.Series?.Id,
-                ContentIds = model.Episodes?.Select(e => e.Id).ToList() ?? [],
-                Ports = model.Episodes?
+                GameId = model.Game?.Id,
+                ContentIds = model.Contents?.Select(e => e.Id).ToList() ?? [],
+                Ports = model.Contents?
                     .GroupBy(e => e.PlatformId)
                     .OrderBy(g => g.Key)
                     .Select(g => new QueuePortResource
@@ -64,8 +64,8 @@ namespace Sonarr.Api.V5.Queue
                         ContentsWithFilesCount = g.Count(e => e.HasFile)
                     })
                     .ToList() ?? [],
-                Game = includeGame && model.Series != null ? model.Series.ToResource() : null,
-                Contents = includeContents ? model.Episodes?.ToResource() : null,
+                Game = includeGame && model.Game != null ? model.Game.ToResource() : null,
+                Contents = includeContents ? model.Contents?.ToResource() : null,
                 Languages = model.Languages,
                 Quality = model.Quality,
                 CustomFormats = customFormats?.ToResource(false) ?? [],
@@ -87,8 +87,8 @@ namespace Sonarr.Api.V5.Queue
                 DownloadClientHasPostImportCategory = model.DownloadClientHasPostImportCategory,
                 Indexer = model.Indexer,
                 OutputPath = model.OutputPath,
-                ContentsWithFilesCount = model.Episodes?.Count(e => e.HasFile) ?? 0,
-                IsFullSeason = model.RemoteEpisode?.ParsedEpisodeInfo?.FullSeason ?? false
+                ContentsWithFilesCount = model.Contents?.Count(e => e.HasFile) ?? 0,
+                IsFullSeason = model.RemoteContent?.ParsedEpisodeInfo?.FullSeason ?? false
             };
         }
 

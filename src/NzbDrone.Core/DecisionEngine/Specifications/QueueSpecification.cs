@@ -36,14 +36,14 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
         public DownloadSpecDecision IsSatisfiedBy(RemoteEpisode subject, ReleaseDecisionInformation information)
         {
             var queue = _queueService.GetQueue();
-            var matchingEpisode = queue.Where(q => q.RemoteEpisode?.Series != null &&
-                                                   q.RemoteEpisode.Series.Id == subject.Series.Id &&
-                                                   q.RemoteEpisode.Episodes.Select(e => e.Id).Intersect(subject.Episodes.Select(e => e.Id)).Any())
+            var matchingEpisode = queue.Where(q => q.RemoteContent?.Series != null &&
+                                                   q.RemoteContent.Series.Id == subject.Series.Id &&
+                                                   q.RemoteContent.Episodes.Select(e => e.Id).Intersect(subject.Episodes.Select(e => e.Id)).Any())
                                        .ToList();
 
             foreach (var queueItem in matchingEpisode)
             {
-                var remoteEpisode = queueItem.RemoteEpisode;
+                var remoteEpisode = queueItem.RemoteContent;
                 var qualityProfile = subject.Series.QualityProfile.Value;
 
                 // To avoid a race make sure it's not FailedPending (failed awaiting removal/search).

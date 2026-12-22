@@ -2,8 +2,8 @@ using NzbDrone.Core.Parser.Model;
 
 namespace NzbDrone.Core.Download.Aggregation.Aggregators
 {
-    public interface IAggregateRemoteEpisode
+    public interface IAggregateRemoteContent
     {
-        RemoteEpisode Aggregate(RemoteEpisode remoteEpisode);
+        RemoteEpisode Aggregate(RemoteEpisode remoteContent);
     }
 }

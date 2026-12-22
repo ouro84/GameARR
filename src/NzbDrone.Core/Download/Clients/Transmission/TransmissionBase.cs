@@ -195,15 +195,15 @@ namespace NzbDrone.Core.Download.Clients.Transmission
             };
         }
 
-        protected override string AddFromMagnetLink(RemoteEpisode remoteEpisode, string hash, string magnetLink)
+        protected override string AddFromMagnetLink(RemoteEpisode remoteContent, string hash, string magnetLink)
         {
             _proxy.AddTorrentFromUrl(magnetLink, GetDownloadDirectory(), Settings);
-            _proxy.SetTorrentSeedingConfiguration(hash, remoteEpisode.SeedConfiguration, Settings);
+            _proxy.SetTorrentSeedingConfiguration(hash, remoteContent.SeedConfiguration, Settings);
 
-            var isRecentEpisode = remoteEpisode.IsRecentEpisode();
+            var isRecentContent = remoteContent.IsRecentEpisode();
 
-            if ((isRecentEpisode && Settings.RecentTvPriority == (int)TransmissionPriority.First) ||
-                (!isRecentEpisode && Settings.OlderTvPriority == (int)TransmissionPriority.First))
+            if ((isRecentContent && Settings.RecentTvPriority == (int)TransmissionPriority.First) ||
+                (!isRecentContent && Settings.OlderTvPriority == (int)TransmissionPriority.First))
             {
                 _proxy.MoveTorrentToTopInQueue(hash, Settings);
             }
@@ -211,15 +211,15 @@ namespace NzbDrone.Core.Download.Clients.Transmission
             return hash;
         }
 
-        protected override string AddFromTorrentFile(RemoteEpisode remoteEpisode, string hash, string filename, byte[] fileContent)
+        protected override string AddFromTorrentFile(RemoteEpisode remoteContent, string hash, string filename, byte[] fileContent)
         {
             _proxy.AddTorrentFromData(fileContent, GetDownloadDirectory(), Settings);
-            _proxy.SetTorrentSeedingConfiguration(hash, remoteEpisode.SeedConfiguration, Settings);
+            _proxy.SetTorrentSeedingConfiguration(hash, remoteContent.SeedConfiguration, Settings);
 
-            var isRecentEpisode = remoteEpisode.IsRecentEpisode();
+            var isRecentContent = remoteContent.IsRecentEpisode();
 
-            if ((isRecentEpisode && Settings.RecentTvPriority == (int)TransmissionPriority.First) ||
-                (!isRecentEpisode && Settings.OlderTvPriority == (int)TransmissionPriority.First))
+            if ((isRecentContent && Settings.RecentTvPriority == (int)TransmissionPriority.First) ||
+                (!isRecentContent && Settings.OlderTvPriority == (int)TransmissionPriority.First))
             {
                 _proxy.MoveTorrentToTopInQueue(hash, Settings);
             }

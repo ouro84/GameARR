@@ -41,7 +41,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
         {
             GivenDownloadHistory();
 
-            var remoteEpisode = new RemoteEpisode
+            var remoteContent = new RemoteEpisode
             {
                 Series = new Game() { Id = 5 },
                 Episodes = [new Content { Id = 4 }],
@@ -54,7 +54,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
 
             Mocker.GetMock<IParsingService>()
                   .Setup(s => s.Map(It.Is<ParsedEpisodeInfo>(i => i.SeasonNumbers.Contains(1) && i.SeriesTitle == "TV Series"), It.IsAny<int>(), It.IsAny<IEnumerable<int>>()))
-                  .Returns(remoteEpisode);
+                  .Returns(remoteContent);
 
             var client = new DownloadClientDefinition()
             {
@@ -77,11 +77,11 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             var trackedDownload = Subject.TrackDownload(client, item);
 
             trackedDownload.Should().NotBeNull();
-            trackedDownload.RemoteEpisode.Should().NotBeNull();
-            trackedDownload.RemoteEpisode.Series.Should().NotBeNull();
-            trackedDownload.RemoteEpisode.Series.Id.Should().Be(5);
-            trackedDownload.RemoteEpisode.Episodes.First().Id.Should().Be(4);
-            trackedDownload.RemoteEpisode.ParsedEpisodeInfo.SeasonNumbers.Should().Equal(1);
+            trackedDownload.RemoteContent.Should().NotBeNull();
+            trackedDownload.RemoteContent.Series.Should().NotBeNull();
+            trackedDownload.RemoteContent.Series.Id.Should().Be(5);
+            trackedDownload.RemoteContent.Episodes.First().Id.Should().Be(4);
+            trackedDownload.RemoteContent.ParsedEpisodeInfo.SeasonNumbers.Should().Equal(1);
         }
 
         [Test]
@@ -115,7 +115,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                 .Setup(v => v.All())
                 .Returns([indexerDefinition]);
 
-            var remoteEpisode = new RemoteEpisode
+            var remoteContent = new RemoteEpisode
             {
                 Series = new Game() { Id = 5 },
                 Episodes = [new Content { Id = 4 }],
@@ -128,7 +128,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
 
             Mocker.GetMock<IParsingService>()
                 .Setup(s => s.Map(It.IsAny<ParsedEpisodeInfo>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), null))
-                .Returns(remoteEpisode);
+                .Returns(remoteContent);
 
             var client = new DownloadClientDefinition()
             {
@@ -151,17 +151,17 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             var trackedDownload = Subject.TrackDownload(client, item);
 
             trackedDownload.Should().NotBeNull();
-            trackedDownload.RemoteEpisode.Should().NotBeNull();
-            trackedDownload.RemoteEpisode.Release.Should().NotBeNull();
-            trackedDownload.RemoteEpisode.Release.Indexer.Should().Be("MyIndexer (Prowlarr)");
+            trackedDownload.RemoteContent.Should().NotBeNull();
+            trackedDownload.RemoteContent.Release.Should().NotBeNull();
+            trackedDownload.RemoteContent.Release.Indexer.Should().Be("MyIndexer (Prowlarr)");
         }
 
         [Test]
-        public void should_unmap_tracked_download_if_episode_deleted()
+        public void should_unmap_tracked_download_if_content_deleted()
         {
             GivenDownloadHistory();
 
-            var remoteEpisode = new RemoteEpisode
+            var remoteContent = new RemoteEpisode
                                 {
                                     Series = new Game() { Id = 5 },
                                     Episodes = [new Content { Id = 4 }],
@@ -175,7 +175,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
 
             Mocker.GetMock<IParsingService>()
                   .Setup(s => s.Map(It.IsAny<ParsedEpisodeInfo>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), null))
-                  .Returns(remoteEpisode);
+                  .Returns(remoteContent);
 
             Mocker.GetMock<IHistoryService>()
                   .Setup(s => s.FindByDownloadId(It.IsAny<string>()))
@@ -207,19 +207,19 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                   .Setup(s => s.Map(It.IsAny<ParsedEpisodeInfo>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), null))
                   .Returns(default(RemoteEpisode));
 
-            Subject.Handle(new ContentInfoRefreshedEvent(remoteEpisode.Series, new List<Content>(), new List<Content>(), remoteEpisode.Episodes));
+            Subject.Handle(new ContentInfoRefreshedEvent(remoteContent.Series, new List<Content>(), new List<Content>(), remoteContent.Episodes));
 
             var trackedDownloads = Subject.GetTrackedDownloads();
             trackedDownloads.Should().HaveCount(1);
-            trackedDownloads.First().RemoteEpisode.Should().BeNull();
+            trackedDownloads.First().RemoteContent.Should().BeNull();
         }
 
         [Test]
-        public void should_not_throw_when_processing_deleted_episodes()
+        public void should_not_throw_when_processing_deleted_contents()
         {
             GivenDownloadHistory();
 
-            var remoteEpisode = new RemoteEpisode
+            var remoteContent = new RemoteEpisode
             {
                 Series = new Game() { Id = 5 },
                 Episodes = [new Content { Id = 4 }],
@@ -265,19 +265,19 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                   .Setup(s => s.Map(It.IsAny<ParsedEpisodeInfo>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), null))
                   .Returns(default(RemoteEpisode));
 
-            Subject.Handle(new ContentInfoRefreshedEvent(remoteEpisode.Series, new List<Content>(), new List<Content>(), remoteEpisode.Episodes));
+            Subject.Handle(new ContentInfoRefreshedEvent(remoteContent.Series, new List<Content>(), new List<Content>(), remoteContent.Episodes));
 
             var trackedDownloads = Subject.GetTrackedDownloads();
             trackedDownloads.Should().HaveCount(1);
-            trackedDownloads.First().RemoteEpisode.Should().BeNull();
+            trackedDownloads.First().RemoteContent.Should().BeNull();
         }
 
         [Test]
-        public void should_not_throw_when_processing_deleted_series()
+        public void should_not_throw_when_processing_deleted_game()
         {
             GivenDownloadHistory();
 
-            var remoteEpisode = new RemoteEpisode
+            var remoteContent = new RemoteEpisode
             {
                 Series = new Game() { Id = 5 },
                 Episodes = [new Content { Id = 4 }],
@@ -323,11 +323,11 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                   .Setup(s => s.Map(It.IsAny<ParsedEpisodeInfo>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), null))
                   .Returns(default(RemoteEpisode));
 
-            Subject.Handle(new GameDeletedEvent([remoteEpisode.Series], true, true));
+            Subject.Handle(new GameDeletedEvent([remoteContent.Series], true, true));
 
             var trackedDownloads = Subject.GetTrackedDownloads();
             trackedDownloads.Should().HaveCount(1);
-            trackedDownloads.First().RemoteEpisode.Should().BeNull();
+            trackedDownloads.First().RemoteContent.Should().BeNull();
         }
 
         [Test]
@@ -341,11 +341,11 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                 .Setup(s => s.GetLatestDownloadHistoryItem(It.Is<string>(sr => sr == "35238")))
                 .Returns(new DownloadHistory
                 {
-                    SeriesId = 5,
+                    GameId = 5,
                     EventType = DownloadHistoryEventType.DownloadImported,
                 });
 
-            var remoteEpisode = new RemoteEpisode
+            var remoteContent = new RemoteEpisode
             {
                 Series = new Game { Id = 5 },
                 Episodes = [new Content { Id = 4 }],
@@ -358,7 +358,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
 
             Mocker.GetMock<IParsingService>()
                 .Setup(s => s.Map(It.Is<ParsedEpisodeInfo>(i => i.SeasonNumbers.Contains(1) && i.SeriesTitle == "TV Series"), It.IsAny<Game>()))
-                .Returns(remoteEpisode);
+                .Returns(remoteContent);
 
             var client = new DownloadClientDefinition
             {
@@ -381,13 +381,13 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             var imported = Subject.TrackDownload(client, item);
             imported.State.Should().Be(TrackedDownloadState.Imported);
 
-            Subject.Handle(new EpisodeGrabbedEvent(remoteEpisode) { DownloadId = "35238" });
+            Subject.Handle(new ContentGrabbedEvent(remoteContent) { DownloadId = "35238" });
 
             Mocker.GetMock<IDownloadHistoryService>()
                 .Setup(s => s.GetLatestDownloadHistoryItem(It.Is<string>(sr => sr == "35238")))
                 .Returns(new DownloadHistory
                 {
-                    SeriesId = 5,
+                    GameId = 5,
                     EventType = DownloadHistoryEventType.DownloadGrabbed,
                 });
 
@@ -396,7 +396,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
         }
 
         [Test]
-        public void should_track_downloads_using_the_series_id_for_already_imported_downloads()
+        public void should_track_downloads_using_the_game_id_for_already_imported_downloads()
         {
             Mocker.GetMock<IHistoryService>()
                 .Setup(s => s.FindByDownloadId(It.Is<string>(sr => sr == "35238")))
@@ -406,11 +406,11 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                 .Setup(s => s.GetLatestDownloadHistoryItem(It.Is<string>(sr => sr == "35238")))
                 .Returns(new DownloadHistory
                 {
-                    SeriesId = 5,
+                    GameId = 5,
                     EventType = DownloadHistoryEventType.DownloadImported,
                 });
 
-            var remoteEpisode = new RemoteEpisode
+            var remoteContent = new RemoteEpisode
             {
                 Series = new Game { Id = 5 },
                 Episodes = [new Content { Id = 4 }],
@@ -423,7 +423,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
 
             Mocker.GetMock<IParsingService>()
                 .Setup(s => s.Map(It.Is<ParsedEpisodeInfo>(i => i.SeasonNumbers.Contains(1) && i.SeriesTitle == "TV Series"), It.IsAny<Game>()))
-                .Returns(remoteEpisode);
+                .Returns(remoteContent);
 
             var client = new DownloadClientDefinition
             {
@@ -446,11 +446,11 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             var trackedDownload = Subject.TrackDownload(client, item);
 
             trackedDownload.Should().NotBeNull();
-            trackedDownload.RemoteEpisode.Should().NotBeNull();
-            trackedDownload.RemoteEpisode.Series.Should().NotBeNull();
-            trackedDownload.RemoteEpisode.Series.Id.Should().Be(5);
-            trackedDownload.RemoteEpisode.Episodes.First().Id.Should().Be(4);
-            trackedDownload.RemoteEpisode.ParsedEpisodeInfo.SeasonNumbers.Should().Equal(1);
+            trackedDownload.RemoteContent.Should().NotBeNull();
+            trackedDownload.RemoteContent.Series.Should().NotBeNull();
+            trackedDownload.RemoteContent.Series.Id.Should().Be(5);
+            trackedDownload.RemoteContent.Episodes.First().Id.Should().Be(4);
+            trackedDownload.RemoteContent.ParsedEpisodeInfo.SeasonNumbers.Should().Equal(1);
         }
 
         [Test]
@@ -489,14 +489,14 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             Subject.TrackDownload(client, item);
         }
 
-        private void GivenTrackedDownloadForSeries(Game series, List<Game> ambiguousSeries = null)
+        private void GivenTrackedDownloadForGame(Game game, List<Game> ambiguousGames = null)
         {
             GivenDownloadHistory();
 
-            var remoteEpisode = new RemoteEpisode
+            var remoteContent = new RemoteEpisode
                                 {
-                                    Series = series,
-                                    AmbiguousSeries = ambiguousSeries ?? [],
+                                    Series = game,
+                                    AmbiguousSeries = ambiguousGames ?? [],
                                     Episodes = [new Content { Id = 4 }],
                                     ParsedEpisodeInfo = new ParsedEpisodeInfo
                                                         {
@@ -508,7 +508,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
 
             Mocker.GetMock<IParsingService>()
                   .Setup(s => s.Map(It.IsAny<ParsedEpisodeInfo>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), null))
-                  .Returns(remoteEpisode);
+                  .Returns(remoteContent);
 
             Mocker.GetMock<IHistoryService>()
                   .Setup(s => s.FindByDownloadId(It.IsAny<string>()))
@@ -541,53 +541,53 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
         }
 
         [Test]
-        public void should_refresh_ambiguous_tracked_download_when_one_of_its_series_is_deleted()
+        public void should_refresh_ambiguous_tracked_download_when_one_of_its_games_is_deleted()
         {
-            var series = new Game { Id = 5, TvdbId = 81189 };
-            var otherSeries = new Game { Id = 6, TvdbId = 81190 };
+            var game = new Game { Id = 5, TvdbId = 81189 };
+            var otherGame = new Game { Id = 6, TvdbId = 81190 };
 
-            GivenTrackedDownloadForSeries(null, [series, otherSeries]);
+            GivenTrackedDownloadForGame(null, [game, otherGame]);
 
             Mocker.GetMock<IParsingService>()
                   .Setup(s => s.Map(It.IsAny<ParsedEpisodeInfo>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), null))
-                  .Returns(new RemoteEpisode { Series = series, Episodes = [] });
+                  .Returns(new RemoteEpisode { Series = game, Episodes = [] });
 
-            Subject.Handle(new GameDeletedEvent([otherSeries], false, false));
+            Subject.Handle(new GameDeletedEvent([otherGame], false, false));
 
-            Subject.GetTrackedDownloads().First().RemoteEpisode.Series.Should().Be(series);
+            Subject.GetTrackedDownloads().First().RemoteContent.Series.Should().Be(game);
         }
 
         [Test]
-        public void should_refresh_tracked_download_when_added_series_shares_its_title()
+        public void should_refresh_tracked_download_when_added_game_shares_its_title()
         {
-            var series = new Game { Id = 5, TvdbId = 81189, CleanTitle = "tvseries" };
-            var addedSeries = new Game { Id = 6, TvdbId = 81190, CleanTitle = "tvseries" };
+            var game = new Game { Id = 5, TvdbId = 81189, CleanTitle = "tvseries" };
+            var addedGame = new Game { Id = 6, TvdbId = 81190, CleanTitle = "tvseries" };
 
-            GivenTrackedDownloadForSeries(series);
+            GivenTrackedDownloadForGame(game);
 
             Mocker.GetMock<IParsingService>()
                   .Setup(s => s.Map(It.IsAny<ParsedEpisodeInfo>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), null))
-                  .Returns(new RemoteEpisode { AmbiguousSeries = [series, addedSeries], Episodes = [] });
+                  .Returns(new RemoteEpisode { AmbiguousSeries = [game, addedGame], Episodes = [] });
 
-            Subject.Handle(new GameAddedEvent(addedSeries));
+            Subject.Handle(new GameAddedEvent(addedGame));
 
             var trackedDownload = Subject.GetTrackedDownloads().First();
 
-            trackedDownload.RemoteEpisode.Series.Should().BeNull();
+            trackedDownload.RemoteContent.Series.Should().BeNull();
             trackedDownload.StatusMessages.Should().ContainSingle();
         }
 
         [Test]
-        public void should_not_refresh_tracked_download_when_added_series_has_a_different_title()
+        public void should_not_refresh_tracked_download_when_added_game_has_a_different_title()
         {
-            var series = new Game { Id = 5, TvdbId = 81189, CleanTitle = "tvseries" };
-            var addedSeries = new Game { Id = 6, TvdbId = 81190, CleanTitle = "othertvseries" };
+            var game = new Game { Id = 5, TvdbId = 81189, CleanTitle = "tvseries" };
+            var addedGame = new Game { Id = 6, TvdbId = 81190, CleanTitle = "othertvseries" };
 
-            GivenTrackedDownloadForSeries(series);
+            GivenTrackedDownloadForGame(game);
 
-            Subject.Handle(new GameAddedEvent(addedSeries));
+            Subject.Handle(new GameAddedEvent(addedGame));
 
-            Subject.GetTrackedDownloads().First().RemoteEpisode.Series.Should().Be(series);
+            Subject.GetTrackedDownloads().First().RemoteContent.Series.Should().Be(game);
         }
     }
 }

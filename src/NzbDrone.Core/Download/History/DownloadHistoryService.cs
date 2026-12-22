@@ -17,7 +17,7 @@ namespace NzbDrone.Core.Download.History
     }
 
     public class DownloadHistoryService : IDownloadHistoryService,
-                                          IHandle<EpisodeGrabbedEvent>,
+                                          IHandle<ContentGrabbedEvent>,
                                           IHandle<EpisodeImportedEvent>,
                                           IHandle<DownloadCompletedEvent>,
                                           IHandle<DownloadFailedEvent>,
@@ -92,7 +92,7 @@ namespace NzbDrone.Core.Download.History
                               .FirstOrDefault(d => d.EventType == DownloadHistoryEventType.DownloadGrabbed);
         }
 
-        public void Handle(EpisodeGrabbedEvent message)
+        public void Handle(ContentGrabbedEvent message)
         {
             // Don't store grabbed events for clients that don't download IDs
             if (message.DownloadId.IsNullOrWhiteSpace())
@@ -103,20 +103,20 @@ namespace NzbDrone.Core.Download.History
             var history = new DownloadHistory
             {
                 EventType = DownloadHistoryEventType.DownloadGrabbed,
-                SeriesId = message.Episode.Series.Id,
+                GameId = message.RemoteContent.Series.Id,
                 DownloadId = message.DownloadId,
-                SourceTitle = message.Episode.Release.Title,
+                SourceTitle = message.RemoteContent.Release.Title,
                 Date = DateTime.UtcNow,
-                Protocol = message.Episode.Release.DownloadProtocol,
-                IndexerId = message.Episode.Release.IndexerId,
+                Protocol = message.RemoteContent.Release.DownloadProtocol,
+                IndexerId = message.RemoteContent.Release.IndexerId,
                 DownloadClientId = message.DownloadClientId,
-                Release =  message.Episode.Release
+                Release =  message.RemoteContent.Release
             };
 
-            history.Data.Add("Indexer", message.Episode.Release.Indexer);
+            history.Data.Add("Indexer", message.RemoteContent.Release.Indexer);
             history.Data.Add("DownloadClient", message.DownloadClient);
             history.Data.Add("DownloadClientName", message.DownloadClientName);
-            history.Data.Add("CustomFormatScore", message.Episode.CustomFormatScore.ToString());
+            history.Data.Add("CustomFormatScore", message.RemoteContent.CustomFormatScore.ToString());
 
             _repository.Insert(history);
         }
@@ -146,7 +146,7 @@ namespace NzbDrone.Core.Download.History
             var history = new DownloadHistory
             {
                 EventType = DownloadHistoryEventType.FileImported,
-                SeriesId = message.ImportedEpisode.SeriesId,
+                GameId = message.ImportedEpisode.SeriesId,
                 DownloadId = downloadId,
                 SourceTitle = message.EpisodeInfo.Path,
                 Date = DateTime.UtcNow,
@@ -169,7 +169,7 @@ namespace NzbDrone.Core.Download.History
             var history = new DownloadHistory
             {
                 EventType = DownloadHistoryEventType.DownloadImported,
-                SeriesId = message.Series.Id,
+                GameId = message.Game.Id,
                 DownloadId = downloadItem.DownloadId,
                 SourceTitle = downloadItem.Title,
                 Date = DateTime.UtcNow,
@@ -194,7 +194,7 @@ namespace NzbDrone.Core.Download.History
             var history = new DownloadHistory
             {
                 EventType = DownloadHistoryEventType.DownloadFailed,
-                SeriesId = message.SeriesId,
+                GameId = message.GameId,
                 DownloadId = message.DownloadId,
                 SourceTitle = message.SourceTitle,
                 Date = DateTime.UtcNow,
@@ -213,7 +213,7 @@ namespace NzbDrone.Core.Download.History
             var history = new DownloadHistory
             {
                 EventType = DownloadHistoryEventType.DownloadIgnored,
-                SeriesId = message.SeriesId,
+                GameId = message.GameId,
                 DownloadId = message.DownloadId,
                 SourceTitle = message.SourceTitle,
                 Date = DateTime.UtcNow,
@@ -229,7 +229,7 @@ namespace NzbDrone.Core.Download.History
 
         public void Handle(GameDeletedEvent message)
         {
-            _repository.DeleteBySeriesIds(message.Games.Select(m => m.Id).ToList());
+            _repository.DeleteByGameIds(message.Games.Select(m => m.Id).ToList());
         }
     }
 }

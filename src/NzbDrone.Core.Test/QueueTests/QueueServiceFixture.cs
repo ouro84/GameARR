@@ -28,17 +28,17 @@ namespace NzbDrone.Core.Test.QueueTests
                                         .With(v => v.DownloadClientInfo = downloadClientInfo)
                                         .Build();
 
-            var series = Builder<Game>.CreateNew()
+            var game = Builder<Game>.CreateNew()
                                         .Build();
 
-            var episodes = Builder<Content>.CreateListOfSize(3)
+            var contents = Builder<Content>.CreateListOfSize(3)
                                           .All()
-                                          .With(e => e.GameId = series.Id)
+                                          .With(e => e.GameId = game.Id)
                                           .Build();
 
-            var remoteEpisode = Builder<RemoteEpisode>.CreateNew()
-                                                   .With(r => r.Series = series)
-                                                   .With(r => r.Episodes = new List<Content>(episodes))
+            var remoteContent = Builder<RemoteEpisode>.CreateNew()
+                                                   .With(r => r.Series = game)
+                                                   .With(r => r.Episodes = new List<Content>(contents))
                                                    .With(r => r.ParsedEpisodeInfo = new ParsedEpisodeInfo())
                                                    .Build();
 
@@ -46,7 +46,7 @@ namespace NzbDrone.Core.Test.QueueTests
                 .All()
                 .With(v => v.IsTrackable = true)
                 .With(v => v.DownloadItem = downloadItem)
-                .With(v => v.RemoteEpisode = remoteEpisode)
+                .With(v => v.RemoteContent = remoteContent)
                 .Build()
                 .ToList();
         }

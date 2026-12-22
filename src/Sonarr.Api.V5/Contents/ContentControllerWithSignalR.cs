@@ -14,7 +14,7 @@ using Sonarr.Http.REST;
 namespace Sonarr.Api.V5.Contents;
 
 public abstract class ContentControllerWithSignalR : RestControllerWithSignalR<ContentResource, Content>,
-                                                     IHandle<EpisodeGrabbedEvent>,
+                                                     IHandle<ContentGrabbedEvent>,
                                                      IHandle<EpisodeImportedEvent>,
                                                      IHandle<EpisodeFileDeletedEvent>
 {
@@ -120,9 +120,9 @@ public abstract class ContentControllerWithSignalR : RestControllerWithSignalR<C
     }
 
     [NonAction]
-    public void Handle(EpisodeGrabbedEvent message)
+    public void Handle(ContentGrabbedEvent message)
     {
-        foreach (var content in message.Episode.Episodes)
+        foreach (var content in message.RemoteContent.Episodes)
         {
             var resource = content.ToResource();
             resource.Grabbed = true;
