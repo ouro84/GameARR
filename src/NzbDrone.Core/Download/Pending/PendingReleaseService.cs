@@ -211,7 +211,7 @@ namespace NzbDrone.Core.Download.Pending
             }
 
             // Return best quality release for each content group, this may result in multiple for the same content if the contents in each release differ
-            var deduped = queued.Where(q => q.Contents.Any()).GroupBy(q => q.Contents.Select(e => e.Id)).Select(g =>
+            var deduped = queued.Where(q => q.Contents.Any()).GroupBy(q => string.Join(",", q.Contents.Select(e => e.Id).Order())).Select(g =>
             {
                 var game = g.First().Game;
 
