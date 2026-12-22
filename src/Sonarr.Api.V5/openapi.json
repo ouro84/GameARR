@@ -5611,7 +5611,7 @@
         ],
         "parameters": [
           {
-            "name": "renameEpisodes",
+            "name": "renameContents",
             "in": "query",
             "schema": {
               "type": "boolean"
@@ -5640,7 +5640,7 @@
             }
           },
           {
-            "name": "multiEpisodeStyle",
+            "name": "multiContentStyle",
             "in": "query",
             "schema": {
               "type": "integer",
@@ -5648,21 +5648,21 @@
             }
           },
           {
-            "name": "standardEpisodeFormat",
+            "name": "standardContentFormat",
             "in": "query",
             "schema": {
               "type": "string"
             }
           },
           {
-            "name": "seriesFolderFormat",
+            "name": "gameFolderFormat",
             "in": "query",
             "schema": {
               "type": "string"
             }
           },
           {
-            "name": "seasonFolderFormat",
+            "name": "portFolderFormat",
             "in": "query",
             "schema": {
               "type": "string"
@@ -8394,16 +8394,16 @@
           "onRename": {
             "type": "boolean"
           },
-          "onSeriesAdd": {
+          "onGameAdd": {
             "type": "boolean"
           },
-          "onSeriesDelete": {
+          "onGameDelete": {
             "type": "boolean"
           },
-          "onEpisodeFileDelete": {
+          "onContentFileDelete": {
             "type": "boolean"
           },
-          "onEpisodeFileDeleteForUpgrade": {
+          "onContentFileDeleteForUpgrade": {
             "type": "boolean"
           },
           "onHealthIssue": {
@@ -8436,16 +8436,16 @@
           "supportsOnRename": {
             "type": "boolean"
           },
-          "supportsOnSeriesAdd": {
+          "supportsOnGameAdd": {
             "type": "boolean"
           },
-          "supportsOnSeriesDelete": {
+          "supportsOnGameDelete": {
             "type": "boolean"
           },
-          "supportsOnEpisodeFileDelete": {
+          "supportsOnContentFileDelete": {
             "type": "boolean"
           },
-          "supportsOnEpisodeFileDeleteForUpgrade": {
+          "supportsOnContentFileDeleteForUpgrade": {
             "type": "boolean"
           },
           "supportsOnHealthIssue": {
@@ -10298,7 +10298,7 @@
           "enableAutomaticAdd": {
             "type": "boolean"
           },
-          "searchForMissingEpisodes": {
+          "searchForMissingContents": {
             "type": "boolean"
           },
           "shouldMonitor": {
@@ -10457,7 +10457,7 @@
             "format": "int32",
             "nullable": true
           },
-          "seasonSearchMaximumSingleEpisodeAge": {
+          "portSearchMaximumSingleContentAge": {
             "type": "integer",
             "format": "int32",
             "nullable": true
@@ -10559,7 +10559,7 @@
             "type": "integer",
             "format": "int32"
           },
-          "seasonSearchMaximumSingleEpisodeAge": {
+          "portSearchMaximumSingleContentAge": {
             "type": "integer",
             "format": "int32"
           },
@@ -11106,7 +11106,7 @@
             "type": "integer",
             "format": "int32"
           },
-          "autoUnmonitorPreviouslyDownloadedEpisodes": {
+          "autoUnmonitorPreviouslyDownloadedContents": {
             "type": "boolean"
           },
           "recycleBin": {
@@ -11121,7 +11121,7 @@
           "downloadPropersAndRepacks": {
             "$ref": "#/components/schemas/ProperDownloadTypes"
           },
-          "createEmptySeriesFolders": {
+          "createEmptyGameFolders": {
             "type": "boolean"
           },
           "deleteEmptyFolders": {
@@ -11144,7 +11144,7 @@
             "type": "string",
             "nullable": true
           },
-          "episodeTitleRequired": {
+          "contentTitleRequired": {
             "$ref": "#/components/schemas/EpisodeTitleRequiredType"
           },
           "skipFreeSpaceCheckWhenGrabbing": {
@@ -11232,19 +11232,19 @@
       "NamingExampleResource": {
         "type": "object",
         "properties": {
-          "singleEpisodeExample": {
+          "singleContentExample": {
             "type": "string",
             "nullable": true
           },
-          "multiEpisodeExample": {
+          "multiContentExample": {
             "type": "string",
             "nullable": true
           },
-          "seriesFolderExample": {
+          "gameFolderExample": {
             "type": "string",
             "nullable": true
           },
-          "seasonFolderExample": {
+          "portFolderExample": {
             "type": "string",
             "nullable": true
           }
@@ -11258,7 +11258,7 @@
             "type": "integer",
             "format": "int32"
           },
-          "renameEpisodes": {
+          "renameContents": {
             "type": "boolean"
           },
           "replaceIllegalCharacters": {
@@ -11272,19 +11272,19 @@
             "type": "string",
             "nullable": true
           },
-          "multiEpisodeStyle": {
+          "multiContentStyle": {
             "type": "integer",
             "format": "int32"
           },
-          "standardEpisodeFormat": {
+          "standardContentFormat": {
             "type": "string",
             "nullable": true
           },
-          "seriesFolderFormat": {
+          "gameFolderFormat": {
             "type": "string",
             "nullable": true
           },
-          "seasonFolderFormat": {
+          "portFolderFormat": {
             "type": "string",
             "nullable": true
           }
@@ -11907,11 +11907,11 @@
             "type": "string",
             "nullable": true
           },
-          "seriesCount": {
+          "gameCount": {
             "type": "integer",
             "format": "int32"
           },
-          "episodeFileCount": {
+          "contentFileCount": {
             "type": "integer",
             "format": "int32"
           },
@@ -11944,7 +11944,7 @@
           "quality": {
             "$ref": "#/components/schemas/Quality"
           },
-          "episodeFileCount": {
+          "contentFileCount": {
             "type": "integer",
             "format": "int32"
           },
@@ -12933,63 +12933,63 @@
             "type": "integer",
             "format": "int32"
           },
-          "seriesCount": {
+          "gameCount": {
             "type": "integer",
             "format": "int32"
           },
-          "monitoredSeriesCount": {
+          "monitoredGameCount": {
             "type": "integer",
             "format": "int32"
           },
-          "completedSeriesCount": {
+          "completedGameCount": {
             "type": "integer",
             "format": "int32"
           },
-          "continuingSeriesCount": {
+          "continuingGameCount": {
             "type": "integer",
             "format": "int32"
           },
-          "endedSeriesCount": {
+          "endedGameCount": {
             "type": "integer",
             "format": "int32"
           },
-          "upcomingSeriesCount": {
+          "upcomingGameCount": {
             "type": "integer",
             "format": "int32"
           },
-          "deletedSeriesCount": {
+          "deletedGameCount": {
             "type": "integer",
             "format": "int32"
           },
-          "seasonCount": {
+          "portCount": {
             "type": "integer",
             "format": "int32"
           },
-          "completedSeasonCount": {
+          "completedPortCount": {
             "type": "integer",
             "format": "int32"
           },
-          "totalEpisodeCount": {
+          "totalContentCount": {
             "type": "integer",
             "format": "int32"
           },
-          "monitoredEpisodeCount": {
+          "monitoredContentCount": {
             "type": "integer",
             "format": "int32"
           },
-          "downloadedEpisodeCount": {
+          "downloadedContentCount": {
             "type": "integer",
             "format": "int32"
           },
-          "missingEpisodeCount": {
+          "missingContentCount": {
             "type": "integer",
             "format": "int32"
           },
-          "unairedEpisodeCount": {
+          "unreleasedContentCount": {
             "type": "integer",
             "format": "int32"
           },
-          "episodeFileCount": {
+          "contentFileCount": {
             "type": "integer",
             "format": "int32"
           },
@@ -13292,11 +13292,11 @@
             "type": "string",
             "nullable": true
           },
-          "seriesCount": {
+          "gameCount": {
             "type": "integer",
             "format": "int32"
           },
-          "episodeFileCount": {
+          "contentFileCount": {
             "type": "integer",
             "format": "int32"
           },
