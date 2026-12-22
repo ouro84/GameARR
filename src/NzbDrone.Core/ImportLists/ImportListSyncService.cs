@@ -23,9 +23,9 @@ namespace NzbDrone.Core.ImportLists
         private readonly IImportListExclusionService _importListExclusionService;
         private readonly IImportListItemService _importListItemService;
         private readonly IFetchAndParseImportList _listFetcherAndParser;
-        private readonly ISearchForNewSeries _seriesSearchService;
-        private readonly IGameService _seriesService;
-        private readonly IAddGameService _addSeriesService;
+        private readonly ISearchForNewSeries _gameSearchService;
+        private readonly IGameService _gameService;
+        private readonly IAddGameService _addGameService;
         private readonly IConfigService _configService;
         private readonly ITaskManager _taskManager;
         private readonly Logger _logger;
@@ -35,9 +35,9 @@ namespace NzbDrone.Core.ImportLists
             IImportListExclusionService importListExclusionService,
             IImportListItemService importListItemService,
             IFetchAndParseImportList listFetcherAndParser,
-            ISearchForNewSeries seriesSearchService,
-            IGameService seriesService,
-            IAddGameService addSeriesService,
+            ISearchForNewSeries gameSearchService,
+            IGameService gameService,
+            IAddGameService addGameService,
             IConfigService configService,
             ITaskManager taskManager,
             Logger logger)
@@ -47,9 +47,9 @@ namespace NzbDrone.Core.ImportLists
             _importListExclusionService = importListExclusionService;
             _importListItemService = importListItemService;
             _listFetcherAndParser = listFetcherAndParser;
-            _seriesSearchService = seriesSearchService;
-            _seriesService = seriesService;
-            _addSeriesService = addSeriesService;
+            _gameSearchService = gameSearchService;
+            _gameService = gameService;
+            _addGameService = addGameService;
             _configService = configService;
             _taskManager = taskManager;
             _logger = logger;
@@ -95,11 +95,11 @@ namespace NzbDrone.Core.ImportLists
 
             var result = _listFetcherAndParser.Fetch();
 
-            var listItems = result.Series.ToList();
+            var listItems = result.Games.ToList();
 
             ProcessListItems(listItems);
 
-            RemoveTagsFromSeriesNotOnLists();
+            RemoveTagsFromGamesNotOnLists();
 
             TryCleanLibrary();
         }
@@ -110,18 +110,18 @@ namespace NzbDrone.Core.ImportLists
 
             var result = _listFetcherAndParser.FetchSingleList(definition);
 
-            var listItems = result.Series.ToList();
+            var listItems = result.Games.ToList();
 
             ProcessListItems(listItems);
 
-            RemoveTagsFromSeriesNotOnLists();
+            RemoveTagsFromGamesNotOnLists();
 
             TryCleanLibrary();
         }
 
         private void ProcessListItems(List<ImportListItemInfo> items)
         {
-            var seriesToAdd = new List<Game>();
+            var gamesToAdd = new List<Game>();
 
             if (items.Count == 0)
             {
@@ -137,10 +137,10 @@ namespace NzbDrone.Core.ImportLists
             var excludedTvdbIds = _importListExclusionService.All().Select(e => e.TvdbId).ToHashSet();
             var importLists = _importListFactory.All();
 
-            var existingSeriesIds = _seriesService.AllSeriesTvdbIds().ToDictionary(x => x.Value, x => x.Key);
-            var pendingSeriesByTvdbId = new Dictionary<int, Game>();
+            var existingGameIds = _gameService.AllSeriesTvdbIds().ToDictionary(x => x.Value, x => x.Key);
+            var pendingGamesByTvdbId = new Dictionary<int, Game>();
 
-            var existingSeriesToUpdate = new Dictionary<int, HashSet<int>>();
+            var existingGamesToUpdate = new Dictionary<int, HashSet<int>>();
 
             foreach (var item in items)
             {
@@ -158,61 +158,61 @@ namespace NzbDrone.Core.ImportLists
                 // Map by IMDb ID if we have it
                 if (item.TvdbId <= 0 && item.ImdbId.IsNotNullOrWhiteSpace())
                 {
-                    var mappedSeries = _seriesSearchService.SearchForNewSeriesByImdbId(item.ImdbId, importList.Language)
+                    var mappedGame = _gameSearchService.SearchForNewSeriesByImdbId(item.ImdbId, importList.Language)
                         .FirstOrDefault();
 
-                    if (mappedSeries != null)
+                    if (mappedGame != null)
                     {
-                        item.TvdbId = mappedSeries.TvdbId;
-                        item.Title = mappedSeries?.Title;
+                        item.TvdbId = mappedGame.TvdbId;
+                        item.Title = mappedGame?.Title;
                     }
                 }
 
                 // Map by TMDb ID if we have it
                 if (item.TvdbId <= 0 && item.TmdbId > 0)
                 {
-                    var mappedSeries = _seriesSearchService.SearchForNewSeriesByTmdbId(item.TmdbId, importList.Language)
+                    var mappedGame = _gameSearchService.SearchForNewSeriesByTmdbId(item.TmdbId, importList.Language)
                         .FirstOrDefault();
 
-                    if (mappedSeries != null)
+                    if (mappedGame != null)
                     {
-                        item.TvdbId = mappedSeries.TvdbId;
-                        item.Title = mappedSeries?.Title;
+                        item.TvdbId = mappedGame.TvdbId;
+                        item.Title = mappedGame?.Title;
                     }
                 }
 
                 // Map by AniList ID if we have it
                 if (item.TvdbId <= 0 && item.AniListId > 0)
                 {
-                    var mappedSeries = _seriesSearchService.SearchForNewSeriesByAniListId(item.AniListId, importList.Language)
+                    var mappedGame = _gameSearchService.SearchForNewSeriesByAniListId(item.AniListId, importList.Language)
                         .FirstOrDefault();
 
-                    if (mappedSeries == null)
+                    if (mappedGame == null)
                     {
                         _logger.Debug("Rejected, unable to find matching TVDB ID for Anilist ID: {0} [{1}]", item.AniListId, item.Title);
 
                         continue;
                     }
 
-                    item.TvdbId = mappedSeries.TvdbId;
-                    item.Title = mappedSeries.Title;
+                    item.TvdbId = mappedGame.TvdbId;
+                    item.Title = mappedGame.Title;
                 }
 
                 // Map by MyAniList ID if we have it
                 if (item.TvdbId <= 0 && item.MalId > 0)
                 {
-                    var mappedSeries = _seriesSearchService.SearchForNewSeriesByMyAnimeListId(item.MalId, importList.Language)
+                    var mappedGame = _gameSearchService.SearchForNewSeriesByMyAnimeListId(item.MalId, importList.Language)
                         .FirstOrDefault();
 
-                    if (mappedSeries == null)
+                    if (mappedGame == null)
                     {
                         _logger.Debug("Rejected, unable to find matching TVDB ID for MAL ID: {0} [{1}]", item.MalId, item.Title);
 
                         continue;
                     }
 
-                    item.TvdbId = mappedSeries.TvdbId;
-                    item.Title = mappedSeries.Title;
+                    item.TvdbId = mappedGame.TvdbId;
+                    item.Title = mappedGame.Title;
                 }
 
                 if (item.TvdbId == 0)
@@ -221,28 +221,28 @@ namespace NzbDrone.Core.ImportLists
                     continue;
                 }
 
-                // Check to see if series excluded
+                // Check to see if game excluded
                 if (excludedTvdbIds.Contains(item.TvdbId))
                 {
                     _logger.Debug("{0} [{1}] Rejected due to list exclusion", item.TvdbId, item.Title);
                     continue;
                 }
 
-                // Break if Series Exists in DB, if it exists, update the tags with the tags in the import list and move to the next item
-                if (existingSeriesIds.TryGetValue(item.TvdbId, out var existingSeriesId))
+                // Break if Game Exists in DB, if it exists, update the tags with the tags in the import list and move to the next item
+                if (existingGameIds.TryGetValue(item.TvdbId, out var existingGameId))
                 {
-                    QueueTagsOnPendingSeries(importList, existingSeriesToUpdate, existingSeriesId);
+                    QueueTagsOnPendingGames(importList, existingGamesToUpdate, existingGameId);
 
-                    _logger.Debug("{0} [{1}] Rejected, series exists in database", item.TvdbId, item.Title);
+                    _logger.Debug("{0} [{1}] Rejected, game exists in database", item.TvdbId, item.Title);
                     continue;
                 }
 
-                // Append Series if not already in DB or already on add list
-                if (!pendingSeriesByTvdbId.TryGetValue(item.TvdbId, out var pendingSeries))
+                // Append Game if not already in DB or already on add list
+                if (!pendingGamesByTvdbId.TryGetValue(item.TvdbId, out var pendingGame))
                 {
                     var monitored = importList.ShouldMonitor != MonitorTypes.None;
 
-                    pendingSeries = new Game
+                    pendingGame = new Game
                     {
                         TvdbId = item.TvdbId,
                         Title = item.Title,
@@ -257,40 +257,40 @@ namespace NzbDrone.Core.ImportLists
                         Tags = new HashSet<int>(importList.Tags),
                         AddOptions = new AddGameOptions
                         {
-                            SearchForMissingContents = importList.SearchForMissingEpisodes,
+                            SearchForMissingContents = importList.SearchForMissingContents,
 
-                            // If seasons are provided use them for syncing monitored status, otherwise use the list setting.
+                            // If ports are provided use them for syncing monitored status, otherwise use the list setting.
                             Monitor = item.Seasons.Any() ? MonitorTypes.Skip : importList.ShouldMonitor
                         }
                     };
 
-                    pendingSeriesByTvdbId.Add(item.TvdbId, pendingSeries);
-                    seriesToAdd.Add(pendingSeries);
+                    pendingGamesByTvdbId.Add(item.TvdbId, pendingGame);
+                    gamesToAdd.Add(pendingGame);
                 }
                 else
                 {
-                    // Add the tags for the current import list to the existing queued series.
+                    // Add the tags for the current import list to the existing queued game.
                     foreach (var tag in importList.Tags)
                     {
-                        pendingSeries.Tags.Add(tag);
+                        pendingGame.Tags.Add(tag);
                     }
                 }
             }
 
-            _addSeriesService.AddGames(seriesToAdd, true);
-            UpdateTagsOnPendingSeries(existingSeriesToUpdate);
+            _addGameService.AddGames(gamesToAdd, true);
+            UpdateTagsOnPendingGames(existingGamesToUpdate);
 
-            _logger.ProgressInfo("Import List Sync Completed. Items found: {0}, Series added: {1}", items.Count, seriesToAdd.Count);
+            _logger.ProgressInfo("Import List Sync Completed. Items found: {0}, Games added: {1}", items.Count, gamesToAdd.Count);
         }
 
-        private void QueueTagsOnPendingSeries(ImportListDefinition importList, Dictionary<int, HashSet<int>> existingSeriesToUpdate, int existingSeriesId)
+        private void QueueTagsOnPendingGames(ImportListDefinition importList, Dictionary<int, HashSet<int>> existingGamesToUpdate, int existingGameId)
         {
             if (importList.TagExisting == TagExistingType.None || importList.Tags.Count == 0)
             {
                 return;
             }
 
-            if (existingSeriesToUpdate.TryGetValue(existingSeriesId, out var tagsToAdd))
+            if (existingGamesToUpdate.TryGetValue(existingGameId, out var tagsToAdd))
             {
                 foreach (var importListTag in importList.Tags)
                 {
@@ -299,41 +299,41 @@ namespace NzbDrone.Core.ImportLists
             }
             else
             {
-                existingSeriesToUpdate.Add(existingSeriesId, new HashSet<int>(importList.Tags));
+                existingGamesToUpdate.Add(existingGameId, new HashSet<int>(importList.Tags));
             }
         }
 
-        private void UpdateTagsOnPendingSeries(Dictionary<int, HashSet<int>> existingSeriesToUpdate)
+        private void UpdateTagsOnPendingGames(Dictionary<int, HashSet<int>> existingGamesToUpdate)
         {
-            if (existingSeriesToUpdate.Count == 0)
+            if (existingGamesToUpdate.Count == 0)
             {
                 return;
             }
 
-            var possibleSeriesToUpdate = _seriesService.GetGames(existingSeriesToUpdate.Keys);
-            var seriesWithUpdatedTags = new List<Game>();
+            var possibleGamesToUpdate = _gameService.GetGames(existingGamesToUpdate.Keys);
+            var gamesWithUpdatedTags = new List<Game>();
 
-            foreach (var series in possibleSeriesToUpdate)
+            foreach (var game in possibleGamesToUpdate)
             {
-                var tags = existingSeriesToUpdate[series.Id];
-                var currentTagsCount = series.Tags.Count;
+                var tags = existingGamesToUpdate[game.Id];
+                var currentTagsCount = game.Tags.Count;
 
                 foreach (var tag in tags)
                 {
-                    series.Tags.Add(tag);
+                    game.Tags.Add(tag);
                 }
 
-                if (currentTagsCount != series.Tags.Count)
+                if (currentTagsCount != game.Tags.Count)
                 {
-                    _logger.Debug("{0} [{1}] tagged existing series", series.TvdbId, series.Title);
-                    seriesWithUpdatedTags.Add(series);
+                    _logger.Debug("{0} [{1}] tagged existing game", game.TvdbId, game.Title);
+                    gamesWithUpdatedTags.Add(game);
                 }
             }
 
-            _seriesService.UpdateTags(seriesWithUpdatedTags);
+            _gameService.UpdateTags(gamesWithUpdatedTags);
         }
 
-        private void RemoveTagsFromSeriesNotOnLists()
+        private void RemoveTagsFromGamesNotOnLists()
         {
             var importLists = _importListFactory.All().Where(l => l.EnableAutomaticAdd).ToList();
 
@@ -371,13 +371,13 @@ namespace NzbDrone.Core.ImportLists
                 .GroupBy(i => i.ImportListId)
                 .ToDictionary(g => g.Key, g => new ListItemIds(g));
 
-            var seriesWithUpdatedTags = new List<Game>();
+            var gamesWithUpdatedTags = new List<Game>();
 
-            foreach (var series in _seriesService.GetAllGames())
+            foreach (var game in _gameService.GetAllGames())
             {
-                var tagsToRemove = series.Tags
+                var tagsToRemove = game.Tags
                     .Where(tag => tagsToSync.Contains(tag) &&
-                                  !listsByTag[tag].Any(l => itemsByList.TryGetValue(l.Id, out var items) && items.Contains(series)))
+                                  !listsByTag[tag].Any(l => itemsByList.TryGetValue(l.Id, out var items) && items.Contains(game)))
                     .ToList();
 
                 if (tagsToRemove.Empty())
@@ -385,13 +385,13 @@ namespace NzbDrone.Core.ImportLists
                     continue;
                 }
 
-                series.Tags.ExceptWith(tagsToRemove);
+                game.Tags.ExceptWith(tagsToRemove);
 
-                _logger.Debug("{0} [{1}] no longer on import lists, removed tags", series.TvdbId, series.Title);
-                seriesWithUpdatedTags.Add(series);
+                _logger.Debug("{0} [{1}] no longer on import lists, removed tags", game.TvdbId, game.Title);
+                gamesWithUpdatedTags.Add(game);
             }
 
-            _seriesService.UpdateTags(seriesWithUpdatedTags);
+            _gameService.UpdateTags(gamesWithUpdatedTags);
         }
 
         private bool HasSyncedSuccessfully(int importListId)
@@ -420,13 +420,13 @@ namespace NzbDrone.Core.ImportLists
                 _aniListIds = items.Select(l => l.AniListId).ToHashSet();
             }
 
-            public bool Contains(Game series)
+            public bool Contains(Game game)
             {
-                return _tvdbIds.Contains(series.TvdbId) ||
-                       (series.ImdbId.IsNotNullOrWhiteSpace() && _imdbIds.Contains(series.ImdbId)) ||
-                       _tmdbIds.Contains(series.TmdbId) ||
-                       series.MalIds.Overlaps(_malIds) ||
-                       series.AniListIds.Overlaps(_aniListIds);
+                return _tvdbIds.Contains(game.TvdbId) ||
+                       (game.ImdbId.IsNotNullOrWhiteSpace() && _imdbIds.Contains(game.ImdbId)) ||
+                       _tmdbIds.Contains(game.TmdbId) ||
+                       game.MalIds.Overlaps(_malIds) ||
+                       game.AniListIds.Overlaps(_aniListIds);
             }
         }
 
@@ -462,28 +462,28 @@ namespace NzbDrone.Core.ImportLists
                 return;
             }
 
-            var seriesToUpdate = new List<Game>();
-            var seriesInLibrary = _seriesService.GetAllGames();
+            var gamesToUpdate = new List<Game>();
+            var gamesInLibrary = _gameService.GetAllGames();
             var allListItems = new ListItemIds(_importListItemService.All());
 
-            foreach (var series in seriesInLibrary)
+            foreach (var game in gamesInLibrary)
             {
-                if (!allListItems.Contains(series))
+                if (!allListItems.Contains(game))
                 {
                     switch (_configService.ListSyncLevel)
                     {
                         case ListSyncLevelType.LogOnly:
-                            _logger.Info("{0} was in your library, but not found in your lists --> You might want to unmonitor or remove it", series);
+                            _logger.Info("{0} was in your library, but not found in your lists --> You might want to unmonitor or remove it", game);
                             break;
-                        case ListSyncLevelType.KeepAndUnmonitor when series.Monitored:
-                            _logger.Info("{0} was in your library, but not found in your lists --> Keeping in library but unmonitoring it", series);
-                            series.Monitored = false;
-                            seriesToUpdate.Add(series);
+                        case ListSyncLevelType.KeepAndUnmonitor when game.Monitored:
+                            _logger.Info("{0} was in your library, but not found in your lists --> Keeping in library but unmonitoring it", game);
+                            game.Monitored = false;
+                            gamesToUpdate.Add(game);
                             break;
-                        case ListSyncLevelType.KeepAndTag when !series.Tags.Contains(_configService.ListSyncTag):
-                            _logger.Info("{0} was in your library, but not found in your lists --> Keeping in library but tagging it", series);
-                            series.Tags.Add(_configService.ListSyncTag);
-                            seriesToUpdate.Add(series);
+                        case ListSyncLevelType.KeepAndTag when !game.Tags.Contains(_configService.ListSyncTag):
+                            _logger.Info("{0} was in your library, but not found in your lists --> Keeping in library but tagging it", game);
+                            game.Tags.Add(_configService.ListSyncTag);
+                            gamesToUpdate.Add(game);
                             break;
                         default:
                             break;
@@ -491,7 +491,7 @@ namespace NzbDrone.Core.ImportLists
                 }
             }
 
-            _seriesService.UpdateGames(seriesToUpdate, false);
+            _gameService.UpdateGames(gamesToUpdate, false);
             _importListStatusService.MarkListsAsCleaned();
         }
 

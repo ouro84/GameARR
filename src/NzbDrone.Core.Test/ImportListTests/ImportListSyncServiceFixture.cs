@@ -19,11 +19,11 @@ namespace NzbDrone.Core.Test.ImportListTests
     public class ImportListSyncServiceFixture : CoreTest<ImportListSyncService>
     {
         private ImportListFetchResult _importListFetch;
-        private List<ImportListItemInfo> _list1Series;
-        private List<ImportListItemInfo> _list2Series;
+        private List<ImportListItemInfo> _list1Games;
+        private List<ImportListItemInfo> _list2Games;
         private List<ImportListItemInfo> _storedListItems;
 
-        private List<Game> _existingSeries;
+        private List<Game> _existingGames;
         private List<IImportList> _importLists;
         private ImportListSyncCommand _commandAll;
         private ImportListSyncCommand _commandSingle;
@@ -39,9 +39,9 @@ namespace NzbDrone.Core.Test.ImportListTests
                 Title = "Breaking Bad"
             };
 
-            _list1Series = new List<ImportListItemInfo>() { item1 };
+            _list1Games = new List<ImportListItemInfo>() { item1 };
 
-            _existingSeries = Builder<Game>.CreateListOfSize(3)
+            _existingGames = Builder<Game>.CreateListOfSize(3)
                 .TheFirst(1)
                 .With(s => s.TvdbId = 6)
                 .With(s => s.ImdbId = "6")
@@ -65,7 +65,7 @@ namespace NzbDrone.Core.Test.ImportListTests
                 .With(s => s.Monitored = true)
                 .Build().ToList();
 
-            _list2Series = Builder<ImportListItemInfo>.CreateListOfSize(3)
+            _list2Games = Builder<ImportListItemInfo>.CreateListOfSize(3)
                 .TheFirst(1)
                 .With(s => s.TvdbId = 6)
                 .With(s => s.ImdbId = "6")
@@ -86,7 +86,7 @@ namespace NzbDrone.Core.Test.ImportListTests
                 .With(s => s.AniListId = 8)
                 .Build().ToList();
 
-            _importListFetch = new ImportListFetchResult(_list1Series, false);
+            _importListFetch = new ImportListFetchResult(_list1Games, false);
 
             _commandAll = new ImportListSyncCommand
             {
@@ -105,7 +105,7 @@ namespace NzbDrone.Core.Test.ImportListTests
 
             Mocker.GetMock<IGameService>()
                 .Setup(v => v.GetAllGames())
-                .Returns(_existingSeries);
+                .Returns(_existingGames);
 
             Mocker.GetMock<ISearchForNewSeries>()
                   .Setup(v => v.SearchForNewSeries(It.IsAny<string>(), It.IsAny<Language>()))
@@ -146,15 +146,15 @@ namespace NzbDrone.Core.Test.ImportListTests
 
         private void WithTvdbId()
         {
-            _list1Series.First().TvdbId = 81189;
+            _list1Games.First().TvdbId = 81189;
         }
 
         private void WithImdbId()
         {
-            _list1Series.First().ImdbId = "tt0496424";
+            _list1Games.First().ImdbId = "tt0496424";
 
             Mocker.GetMock<ISearchForNewSeries>()
-                .Setup(s => s.SearchForNewSeriesByImdbId(_list1Series.First().ImdbId, It.IsAny<Language>()))
+                .Setup(s => s.SearchForNewSeriesByImdbId(_list1Games.First().ImdbId, It.IsAny<Language>()))
                 .Returns(
                     Builder<Game>
                         .CreateListOfSize(1)
@@ -165,14 +165,14 @@ namespace NzbDrone.Core.Test.ImportListTests
                         .ToList());
         }
 
-        private void WithExistingSeries()
+        private void WithExistingGame()
         {
             Mocker.GetMock<IGameService>()
                   .Setup(v => v.AllSeriesTvdbIds())
-                  .Returns(new Dictionary<int, int> { { 1, _list1Series.First().TvdbId } });
+                  .Returns(new Dictionary<int, int> { { 1, _list1Games.First().TvdbId } });
         }
 
-        private void WithExcludedSeries()
+        private void WithExcludedGame()
         {
             Mocker.GetMock<IImportListExclusionService>()
                   .Setup(v => v.All())
@@ -180,7 +180,7 @@ namespace NzbDrone.Core.Test.ImportListTests
                     {
                       new ImportListExclusion
                         {
-                          TvdbId = _list1Series.First().TvdbId
+                          TvdbId = _list1Games.First().TvdbId
                         }
                     });
         }
@@ -220,9 +220,9 @@ namespace NzbDrone.Core.Test.ImportListTests
             _storedListItems.AddRange(items);
         }
 
-        private void WithExistingSeriesTagged(int tagId)
+        private void WithExistingGamesTagged(int tagId)
         {
-            _existingSeries.ForEach(s => s.Tags = new HashSet<int> { tagId });
+            _existingGames.ForEach(s => s.Tags = new HashSet<int> { tagId });
         }
 
         private void VerifyRemovedTag(int tagId, params int[] tvdbIds)
@@ -251,7 +251,7 @@ namespace NzbDrone.Core.Test.ImportListTests
         }
 
         [Test]
-        public void should_not_add_tags_from_another_list_to_other_series_from_the_same_list()
+        public void should_not_add_tags_from_another_list_to_other_games_from_the_same_list()
         {
             WithList(1, true);
             WithList(2, true);
@@ -259,11 +259,11 @@ namespace NzbDrone.Core.Test.ImportListTests
             _importLists[0].Definition.Tags = new HashSet<int> { 1 };
             _importLists[1].Definition.Tags = new HashSet<int> { 2 };
 
-            _importListFetch.Series = new List<ImportListItemInfo>
+            _importListFetch.Games = new List<ImportListItemInfo>
             {
-                new ImportListItemInfo { ImportListId = 1, Title = "Series A", TvdbId = 1 },
-                new ImportListItemInfo { ImportListId = 1, Title = "Series B", TvdbId = 2 },
-                new ImportListItemInfo { ImportListId = 2, Title = "Series A", TvdbId = 1 }
+                new ImportListItemInfo { ImportListId = 1, Title = "Game A", TvdbId = 1 },
+                new ImportListItemInfo { ImportListId = 1, Title = "Game B", TvdbId = 2 },
+                new ImportListItemInfo { ImportListId = 2, Title = "Game A", TvdbId = 1 }
             };
 
             Subject.Execute(_commandAll);
@@ -306,17 +306,17 @@ namespace NzbDrone.Core.Test.ImportListTests
             _importLists.Add(mockImportList.Object);
         }
 
-        private void VerifyDidAddTag(int expectedSeriesCount, int expectedTagId)
+        private void VerifyDidAddTag(int expectedGameCount, int expectedTagId)
         {
             Mocker.GetMock<IGameService>()
-                  .Verify(v => v.UpdateGames(It.Is<List<Game>>(x => x.Count == expectedSeriesCount && x.All(series => series.Tags.Contains(expectedTagId))), false), Times.Once());
+                  .Verify(v => v.UpdateGames(It.Is<List<Game>>(x => x.Count == expectedGameCount && x.All(game => game.Tags.Contains(expectedTagId))), false), Times.Once());
         }
 
         [Test]
         public void should_not_clean_library_if_lists_have_not_removed_any_items()
         {
-            _importListFetch.Series = _existingSeries.Select(x => new ImportListItemInfo() { TvdbId = x.TvdbId }).ToList();
-            _importListFetch.Series.ForEach(m => m.ImportListId = 1);
+            _importListFetch.Games = _existingGames.Select(x => new ImportListItemInfo() { TvdbId = x.TvdbId }).ToList();
+            _importListFetch.Games.ForEach(m => m.ImportListId = 1);
             WithList(1, true, pendingRemovals: false);
             WithCleanLevel(ListSyncLevelType.KeepAndUnmonitor);
 
@@ -332,7 +332,7 @@ namespace NzbDrone.Core.Test.ImportListTests
         [Test]
         public void should_not_clean_library_if_config_value_disable()
         {
-            _importListFetch.Series.ForEach(m => m.ImportListId = 1);
+            _importListFetch.Games.ForEach(m => m.ImportListId = 1);
             WithList(1, true);
             WithCleanLevel(ListSyncLevelType.Disabled);
 
@@ -348,7 +348,7 @@ namespace NzbDrone.Core.Test.ImportListTests
         [Test]
         public void should_log_only_on_clean_library_if_config_value_logonly()
         {
-            _importListFetch.Series.ForEach(m => m.ImportListId = 1);
+            _importListFetch.Games.ForEach(m => m.ImportListId = 1);
             WithList(1, true);
             WithCleanLevel(ListSyncLevelType.LogOnly);
 
@@ -367,10 +367,10 @@ namespace NzbDrone.Core.Test.ImportListTests
         [Test]
         public void should_unmonitor_on_clean_library_if_config_value_keepAndUnmonitor()
         {
-            _importListFetch.Series.ForEach(m => m.ImportListId = 1);
+            _importListFetch.Games.ForEach(m => m.ImportListId = 1);
             WithList(1, true);
             WithCleanLevel(ListSyncLevelType.KeepAndUnmonitor);
-            var monitored = _existingSeries.Count(x => x.Monitored);
+            var monitored = _existingGames.Count(x => x.Monitored);
 
             Subject.Execute(_commandAll);
 
@@ -389,12 +389,12 @@ namespace NzbDrone.Core.Test.ImportListTests
         {
             WithList(1, true);
             WithCleanLevel(ListSyncLevelType.KeepAndUnmonitor);
-            var importListItems = WithImportListItems(_existingSeries.Count - 1);
-            _importListFetch.Series.ForEach(m => m.ImportListId = 1);
+            var importListItems = WithImportListItems(_existingGames.Count - 1);
+            _importListFetch.Games.ForEach(m => m.ImportListId = 1);
 
             for (var i = 0; i < importListItems.Count; i++)
             {
-                importListItems[i].TvdbId = _existingSeries[i].TvdbId;
+                importListItems[i].TvdbId = _existingGames[i].TvdbId;
             }
 
             Subject.Execute(_commandAll);
@@ -408,12 +408,12 @@ namespace NzbDrone.Core.Test.ImportListTests
         {
             WithList(1, true);
             WithCleanLevel(ListSyncLevelType.KeepAndUnmonitor);
-            var importListItems = WithImportListItems(_existingSeries.Count - 1);
-            _importListFetch.Series.ForEach(m => m.ImportListId = 1);
+            var importListItems = WithImportListItems(_existingGames.Count - 1);
+            _importListFetch.Games.ForEach(m => m.ImportListId = 1);
 
             for (var i = 0; i < importListItems.Count; i++)
             {
-                importListItems[i].ImdbId = _existingSeries[i].ImdbId;
+                importListItems[i].ImdbId = _existingGames[i].ImdbId;
             }
 
             Subject.Execute(_commandAll);
@@ -427,12 +427,12 @@ namespace NzbDrone.Core.Test.ImportListTests
         {
             WithList(1, true);
             WithCleanLevel(ListSyncLevelType.KeepAndUnmonitor);
-            var importListItems = WithImportListItems(_existingSeries.Count - 1);
-            _importListFetch.Series.ForEach(m => m.ImportListId = 1);
+            var importListItems = WithImportListItems(_existingGames.Count - 1);
+            _importListFetch.Games.ForEach(m => m.ImportListId = 1);
 
             for (var i = 0; i < importListItems.Count; i++)
             {
-                importListItems[i].TmdbId = _existingSeries[i].TmdbId;
+                importListItems[i].TmdbId = _existingGames[i].TmdbId;
             }
 
             Subject.Execute(_commandAll);
@@ -446,12 +446,12 @@ namespace NzbDrone.Core.Test.ImportListTests
         {
             WithList(1, true);
             WithCleanLevel(ListSyncLevelType.KeepAndUnmonitor);
-            var importListItems = WithImportListItems(_existingSeries.Count - 1);
-            _importListFetch.Series.ForEach(m => m.ImportListId = 1);
+            var importListItems = WithImportListItems(_existingGames.Count - 1);
+            _importListFetch.Games.ForEach(m => m.ImportListId = 1);
 
             for (var i = 0; i < importListItems.Count; i++)
             {
-                importListItems[i].MalId = _existingSeries[i].MalIds.First();
+                importListItems[i].MalId = _existingGames[i].MalIds.First();
             }
 
             Subject.Execute(_commandAll);
@@ -465,12 +465,12 @@ namespace NzbDrone.Core.Test.ImportListTests
         {
             WithList(1, true);
             WithCleanLevel(ListSyncLevelType.KeepAndUnmonitor);
-            var importListItems = WithImportListItems(_existingSeries.Count - 1);
-            _importListFetch.Series.ForEach(m => m.ImportListId = 1);
+            var importListItems = WithImportListItems(_existingGames.Count - 1);
+            _importListFetch.Games.ForEach(m => m.ImportListId = 1);
 
             for (var i = 0; i < importListItems.Count; i++)
             {
-                importListItems[i].AniListId = _existingSeries[i].AniListIds.First();
+                importListItems[i].AniListId = _existingGames[i].AniListIds.First();
             }
 
             Subject.Execute(_commandAll);
@@ -480,9 +480,9 @@ namespace NzbDrone.Core.Test.ImportListTests
         }
 
         [Test]
-        public void should_tag_series_on_clean_library_if_config_value_keepAndTag()
+        public void should_tag_games_on_clean_library_if_config_value_keepAndTag()
         {
-            _importListFetch.Series.ForEach(m => m.ImportListId = 1);
+            _importListFetch.Games.ForEach(m => m.ImportListId = 1);
             WithList(1, true);
             WithCleanLevel(ListSyncLevelType.KeepAndTag, 1);
 
@@ -491,13 +491,13 @@ namespace NzbDrone.Core.Test.ImportListTests
             Mocker.GetMock<IGameService>()
                   .Verify(v => v.GetAllGames(), Times.Once());
 
-            VerifyDidAddTag(_existingSeries.Count, 1);
+            VerifyDidAddTag(_existingGames.Count, 1);
         }
 
         [Test]
         public void should_not_clean_if_list_failures()
         {
-            _importListFetch.Series.ForEach(m => m.ImportListId = 1);
+            _importListFetch.Games.ForEach(m => m.ImportListId = 1);
             WithList(1, true, disabledTill: DateTime.UtcNow.AddHours(1));
             WithCleanLevel(ListSyncLevelType.LogOnly);
 
@@ -514,9 +514,9 @@ namespace NzbDrone.Core.Test.ImportListTests
         }
 
         [Test]
-        public void should_add_new_series_from_single_list_to_library()
+        public void should_add_new_games_from_single_list_to_library()
         {
-            _importListFetch.Series.ForEach(m => m.ImportListId = 1);
+            _importListFetch.Games.ForEach(m => m.ImportListId = 1);
             WithTvdbId();
             WithList(1, true);
             WithCleanLevel(ListSyncLevelType.Disabled);
@@ -528,11 +528,11 @@ namespace NzbDrone.Core.Test.ImportListTests
         }
 
         [Test]
-        public void should_add_new_series_from_multiple_list_to_library()
+        public void should_add_new_games_from_multiple_list_to_library()
         {
-            _list2Series.ForEach(m => m.ImportListId = 2);
-            _importListFetch.Series.ForEach(m => m.ImportListId = 1);
-            _importListFetch.Series.AddRange(_list2Series);
+            _list2Games.ForEach(m => m.ImportListId = 2);
+            _importListFetch.Games.ForEach(m => m.ImportListId = 1);
+            _importListFetch.Games.AddRange(_list2Games);
 
             WithTvdbId();
             WithList(1, true);
@@ -547,11 +547,11 @@ namespace NzbDrone.Core.Test.ImportListTests
         }
 
         [Test]
-        public void should_add_new_series_to_library_only_from_enabled_lists()
+        public void should_add_new_games_to_library_only_from_enabled_lists()
         {
-            _list2Series.ForEach(m => m.ImportListId = 2);
-            _importListFetch.Series.ForEach(m => m.ImportListId = 1);
-            _importListFetch.Series.AddRange(_list2Series);
+            _list2Games.ForEach(m => m.ImportListId = 2);
+            _importListFetch.Games.ForEach(m => m.ImportListId = 1);
+            _importListFetch.Games.AddRange(_list2Games);
 
             WithTvdbId();
             WithList(1, true);
@@ -566,12 +566,12 @@ namespace NzbDrone.Core.Test.ImportListTests
         }
 
         [Test]
-        public void should_not_add_duplicate_series_from_seperate_lists()
+        public void should_not_add_duplicate_games_from_seperate_lists()
         {
-            _list2Series.ForEach(m => m.ImportListId = 2);
-            _importListFetch.Series.ForEach(m => m.ImportListId = 1);
-            _importListFetch.Series.AddRange(_list2Series);
-            _importListFetch.Series[0].TvdbId = 6;
+            _list2Games.ForEach(m => m.ImportListId = 2);
+            _importListFetch.Games.ForEach(m => m.ImportListId = 1);
+            _importListFetch.Games.AddRange(_list2Games);
+            _importListFetch.Games[0].TvdbId = 6;
 
             WithList(1, true);
             WithList(2, true);
@@ -585,9 +585,9 @@ namespace NzbDrone.Core.Test.ImportListTests
         }
 
         [Test]
-        public void should_not_search_if_series_title_and_series_id()
+        public void should_not_search_if_game_title_and_game_id()
         {
-            _importListFetch.Series.ForEach(m => m.ImportListId = 1);
+            _importListFetch.Games.ForEach(m => m.ImportListId = 1);
             WithList(1, true);
             WithTvdbId();
             Subject.Execute(_commandAll);
@@ -597,9 +597,9 @@ namespace NzbDrone.Core.Test.ImportListTests
         }
 
         [Test]
-        public void should_search_by_imdb_if_series_title_and_series_imdb()
+        public void should_search_by_imdb_if_game_title_and_game_imdb()
         {
-            _importListFetch.Series.ForEach(m => m.ImportListId = 1);
+            _importListFetch.Games.ForEach(m => m.ImportListId = 1);
 
             WithList(1, true);
             WithImdbId();
@@ -614,12 +614,12 @@ namespace NzbDrone.Core.Test.ImportListTests
         }
 
         [Test]
-        public void should_not_add_if_existing_series()
+        public void should_not_add_if_existing_game()
         {
-            _importListFetch.Series.ForEach(m => m.ImportListId = 1);
+            _importListFetch.Games.ForEach(m => m.ImportListId = 1);
             WithList(1, true);
             WithTvdbId();
-            WithExistingSeries();
+            WithExistingGame();
 
             Subject.Execute(_commandAll);
 
@@ -629,9 +629,9 @@ namespace NzbDrone.Core.Test.ImportListTests
 
         [TestCase(MonitorTypes.None, false)]
         [TestCase(MonitorTypes.All, true)]
-        public void should_add_if_not_existing_series(MonitorTypes monitor, bool expectedSeriesMonitored)
+        public void should_add_if_not_existing_game(MonitorTypes monitor, bool expectedGameMonitored)
         {
-            _importListFetch.Series.ForEach(m => m.ImportListId = 1);
+            _importListFetch.Games.ForEach(m => m.ImportListId = 1);
             WithList(1, true);
             WithTvdbId();
             WithMonitorType(monitor);
@@ -639,16 +639,16 @@ namespace NzbDrone.Core.Test.ImportListTests
             Subject.Execute(_commandAll);
 
             Mocker.GetMock<IAddGameService>()
-                  .Verify(v => v.AddGames(It.Is<List<Game>>(t => t.Count == 1 && t.First().Monitored == expectedSeriesMonitored), It.IsAny<bool>()));
+                  .Verify(v => v.AddGames(It.Is<List<Game>>(t => t.Count == 1 && t.First().Monitored == expectedGameMonitored), It.IsAny<bool>()));
         }
 
         [Test]
-        public void should_not_add_if_excluded_series()
+        public void should_not_add_if_excluded_game()
         {
-            _importListFetch.Series.ForEach(m => m.ImportListId = 1);
+            _importListFetch.Games.ForEach(m => m.ImportListId = 1);
             WithList(1, true);
             WithTvdbId();
-            WithExcludedSeries();
+            WithExcludedGame();
 
             Subject.Execute(_commandAll);
 
@@ -657,9 +657,9 @@ namespace NzbDrone.Core.Test.ImportListTests
         }
 
         [Test]
-        public void should_not_add_if_excluded_series_has_duplicate_exclusions()
+        public void should_not_add_if_excluded_game_has_duplicate_exclusions()
         {
-            _importListFetch.Series.ForEach(m => m.ImportListId = 1);
+            _importListFetch.Games.ForEach(m => m.ImportListId = 1);
             WithList(1, true);
             WithTvdbId();
 
@@ -667,8 +667,8 @@ namespace NzbDrone.Core.Test.ImportListTests
                   .Setup(v => v.All())
                   .Returns(new List<ImportListExclusion>
                   {
-                      new ImportListExclusion { TvdbId = _list1Series.First().TvdbId },
-                      new ImportListExclusion { TvdbId = _list1Series.First().TvdbId }
+                      new ImportListExclusion { TvdbId = _list1Games.First().TvdbId },
+                      new ImportListExclusion { TvdbId = _list1Games.First().TvdbId }
                   });
 
             Subject.Execute(_commandAll);
@@ -706,9 +706,9 @@ namespace NzbDrone.Core.Test.ImportListTests
         [Test]
         public void should_not_add_if_tvdbid_is_0()
         {
-            _importListFetch.Series.ForEach(m => m.ImportListId = 1);
+            _importListFetch.Games.ForEach(m => m.ImportListId = 1);
             WithList(1, true);
-            WithExcludedSeries();
+            WithExcludedGame();
 
             Subject.Execute(_commandAll);
 
@@ -717,11 +717,11 @@ namespace NzbDrone.Core.Test.ImportListTests
         }
 
         [Test]
-        public void should_not_tag_existing_series_if_tag_existing_disabled()
+        public void should_not_tag_existing_game_if_tag_existing_disabled()
         {
             WithList(1, true);
             WithTvdbId();
-            _importListFetch.Series.ForEach(m => m.ImportListId = 1);
+            _importListFetch.Games.ForEach(m => m.ImportListId = 1);
 
             Mocker.GetMock<IGameService>()
                   .Setup(v => v.AllSeriesTvdbIds())
@@ -737,12 +737,12 @@ namespace NzbDrone.Core.Test.ImportListTests
         }
 
         [Test]
-        public void should_tag_existing_series_if_existing_series_tags_add()
+        public void should_tag_existing_game_if_existing_game_tags_add()
         {
             WithList(1, true);
             WithTvdbId();
             WithTagExisting(TagExistingType.Add, 1);
-            _importListFetch.Series.ForEach(m => m.ImportListId = 1);
+            _importListFetch.Games.ForEach(m => m.ImportListId = 1);
 
             var existing = new Game { Id = 5, TvdbId = 81189 };
 
@@ -761,13 +761,13 @@ namespace NzbDrone.Core.Test.ImportListTests
         }
 
         [Test]
-        public void should_remove_tag_from_series_no_longer_on_list_if_existing_series_tags_sync()
+        public void should_remove_tag_from_game_no_longer_on_list_if_existing_game_tags_sync()
         {
             WithList(1, true);
             WithTagExisting(TagExistingType.Sync, 1);
-            WithExistingSeriesTagged(1);
+            WithExistingGamesTagged(1);
             WithStoredListItems(1, 6);
-            _importListFetch.Series.ForEach(m => m.ImportListId = 1);
+            _importListFetch.Games.ForEach(m => m.ImportListId = 1);
 
             Subject.Execute(_commandAll);
 
@@ -775,13 +775,13 @@ namespace NzbDrone.Core.Test.ImportListTests
         }
 
         [Test]
-        public void should_not_remove_tags_if_existing_series_tags_add()
+        public void should_not_remove_tags_if_existing_game_tags_add()
         {
             WithList(1, true);
             WithTagExisting(TagExistingType.Add, 1);
-            WithExistingSeriesTagged(1);
+            WithExistingGamesTagged(1);
             WithStoredListItems(1, 6);
-            _importListFetch.Series.ForEach(m => m.ImportListId = 1);
+            _importListFetch.Games.ForEach(m => m.ImportListId = 1);
 
             Subject.Execute(_commandAll);
 
@@ -789,16 +789,16 @@ namespace NzbDrone.Core.Test.ImportListTests
         }
 
         [Test]
-        public void should_not_remove_tag_if_series_is_on_another_list_with_the_same_tag()
+        public void should_not_remove_tag_if_game_is_on_another_list_with_the_same_tag()
         {
             WithList(1, true);
             WithList(2, true);
             WithTagExisting(TagExistingType.Sync, 1);
             (_importLists[1].Definition as ImportListDefinition).TagExisting = TagExistingType.None;
-            WithExistingSeriesTagged(1);
+            WithExistingGamesTagged(1);
             WithStoredListItems(1, 6);
             WithStoredListItems(2, 7);
-            _importListFetch.Series.ForEach(m => m.ImportListId = 1);
+            _importListFetch.Games.ForEach(m => m.ImportListId = 1);
 
             Subject.Execute(_commandAll);
 
@@ -811,9 +811,9 @@ namespace NzbDrone.Core.Test.ImportListTests
             WithList(1, true);
             WithList(2, true, disabledTill: DateTime.UtcNow.AddHours(1));
             WithTagExisting(TagExistingType.Sync, 1);
-            WithExistingSeriesTagged(1);
+            WithExistingGamesTagged(1);
             WithStoredListItems(1, 6);
-            _importListFetch.Series.ForEach(m => m.ImportListId = 1);
+            _importListFetch.Games.ForEach(m => m.ImportListId = 1);
 
             Subject.Execute(_commandAll);
 
@@ -825,8 +825,8 @@ namespace NzbDrone.Core.Test.ImportListTests
         {
             WithList(1, true);
             WithTagExisting(TagExistingType.Sync, 1);
-            WithExistingSeriesTagged(2);
-            _importListFetch.Series.ForEach(m => m.ImportListId = 1);
+            WithExistingGamesTagged(2);
+            _importListFetch.Games.ForEach(m => m.ImportListId = 1);
 
             Subject.Execute(_commandAll);
 

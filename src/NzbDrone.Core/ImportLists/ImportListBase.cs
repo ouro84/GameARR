@@ -15,16 +15,16 @@ namespace NzbDrone.Core.ImportLists
     {
         public ImportListFetchResult()
         {
-            Series = new List<ImportListItemInfo>();
+            Games = new List<ImportListItemInfo>();
         }
 
-        public ImportListFetchResult(IEnumerable<ImportListItemInfo> series, bool anyFailure)
+        public ImportListFetchResult(IEnumerable<ImportListItemInfo> games, bool anyFailure)
         {
-            Series = series.ToList();
+            Games = games.ToList();
             AnyFailure = anyFailure;
         }
 
-        public List<ImportListItemInfo> Series { get; set; }
+        public List<ImportListItemInfo> Games { get; set; }
         public bool AnyFailure { get; set; }
     }
 
