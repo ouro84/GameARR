@@ -26,14 +26,13 @@ namespace NzbDrone.Core.Tv
         void UpdateContent(Content content);
         void SetContentMonitored(int contentId, bool monitored);
         void SetMonitored(IEnumerable<int> ids, bool monitored);
-        void UpdateContents(List<Content> contents);
         void UpdateLastSearchTime(List<Content> contents);
         List<Content> ContentsBetweenDates(DateTime start, DateTime end, bool includeUnmonitored);
         void InsertMany(List<Content> contents);
         void UpdateMany(List<Content> contents);
         void DeleteMany(List<Content> contents);
         void SetContentMonitoredByPort(int gameId, int platformId, bool monitored);
-        List<int> SetContentMonitoredByGame(int gameId, MonitorTypes monitor, int firstSeason, int lastSeason);
+        List<int> SetContentMonitoredByGame(int gameId, MonitorTypes monitor);
     }
 
     public class ContentService : IContentService,
@@ -133,14 +132,9 @@ namespace NzbDrone.Core.Tv
             _contentRepository.SetMonitoredByPort(gameId, platformId, monitored);
         }
 
-        public List<int> SetContentMonitoredByGame(int gameId, MonitorTypes monitor, int firstSeason, int lastSeason)
+        public List<int> SetContentMonitoredByGame(int gameId, MonitorTypes monitor)
         {
-            return _contentRepository.SetMonitored(gameId, monitor, firstSeason, lastSeason);
-        }
-
-        public void UpdateContents(List<Content> contents)
-        {
-            _contentRepository.UpdateMany(contents);
+            return _contentRepository.SetMonitored(gameId, monitor);
         }
 
         public void UpdateLastSearchTime(List<Content> contents)

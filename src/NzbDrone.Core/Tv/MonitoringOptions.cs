@@ -1,12 +1,9 @@
-using System;
 using NzbDrone.Core.Datastore;
 
 namespace NzbDrone.Core.Tv
 {
     public class MonitoringOptions : IEmbeddedDocument
     {
-        public bool IgnoreContentsWithFiles { get; set; }
-        public bool IgnoreContentsWithoutFiles { get; set; }
         public MonitorTypes Monitor { get; set; }
     }
 
@@ -17,13 +14,6 @@ namespace NzbDrone.Core.Tv
         Future,
         Missing,
         Existing,
-        FirstSeason,
-        LastSeason,
-
-        [Obsolete]
-        LatestSeason,
-
-        Pilot,
         Recent,
         None,
         Skip

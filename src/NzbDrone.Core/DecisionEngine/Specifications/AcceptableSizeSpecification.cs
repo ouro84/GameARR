@@ -1,19 +1,15 @@
-using System.Linq;
 using NLog;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Parser.Model;
-using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.DecisionEngine.Specifications
 {
     public class AcceptableSizeSpecification : IDownloadDecisionEngineSpecification
     {
-        private readonly IContentService _episodeService;
         private readonly Logger _logger;
 
-        public AcceptableSizeSpecification(IContentService episodeService, Logger logger)
+        public AcceptableSizeSpecification(Logger logger)
         {
-            _episodeService = episodeService;
             _logger = logger;
         }
 
@@ -32,33 +28,12 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                 return DownloadSpecDecision.Accept();
             }
 
-            var seriesRuntime = subject.Series.Runtime;
             var runtime = 0;
 
-            if (seriesRuntime == 0)
-            {
-                var firstSeasonNumber = subject.Series.Ports.Min(s => s.PlatformId);
-                var pilotEpisode = _episodeService.GetContentsByPort(subject.Series.Id, firstSeasonNumber).First();
-
-                if (subject.Episodes.First().PlatformId == pilotEpisode.PlatformId)
-                {
-                    // If the first episode has an air date use it, otherwise use the release's publish date because like runtime it may not have updated yet.
-                    var gracePeriodEnd = (pilotEpisode.ReleaseDate ?? subject.Release.PublishDate).AddHours(24);
-
-                    // If episodes don't have an air date that is okay, otherwise make sure it's within 24 hours of the first episode airing.
-                    if (subject.Episodes.All(e => !e.ReleaseDate.HasValue || e.ReleaseDate.Value.Before(gracePeriodEnd)))
-                    {
-                        _logger.Debug("Series runtime is 0, but all episodes in release aired within 24 hours of first episode in season, defaulting runtime to 45 minutes");
-                        seriesRuntime = 45;
-                    }
-                }
-            }
-
             // For each episode use the runtime of the episode or fallback to the series runtime
-            // (which in turn might have fallen back to a default runtime of 45)
             foreach (var episode in subject.Episodes)
             {
-                runtime += episode.Runtime > 0 ? episode.Runtime : seriesRuntime;
+                runtime += episode.Runtime > 0 ? episode.Runtime : subject.Series.Runtime;
             }
 
             // Reject if the run time is 0

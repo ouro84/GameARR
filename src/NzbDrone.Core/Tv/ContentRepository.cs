@@ -24,7 +24,7 @@ namespace NzbDrone.Core.Tv
         void SetMonitoredFlat(Content content, bool monitored);
         void SetMonitoredByPort(int gameId, int platformId, bool monitored);
         void SetMonitored(IEnumerable<int> ids, bool monitored);
-        List<int> SetMonitored(int gameId, MonitorTypes monitor, int firstSeason, int lastSeason);
+        List<int> SetMonitored(int gameId, MonitorTypes monitor);
         void SetFileId(Content content, int fileId);
         void ClearFileId(Content content, bool unmonitor);
     }
@@ -144,7 +144,7 @@ namespace NzbDrone.Core.Tv
             SetFields(contents, p => p.Monitored);
         }
 
-        public List<int> SetMonitored(int gameId, MonitorTypes monitor, int firstSeason, int lastSeason)
+        public List<int> SetMonitored(int gameId, MonitorTypes monitor)
         {
             var parameters = new DynamicParameters();
             parameters.Add("gameId", gameId);
@@ -179,23 +179,6 @@ namespace NzbDrone.Core.Tv
             else if (monitor == MonitorTypes.Existing)
             {
                 predicate = "\"EpisodeFileId\" <> 0";
-            }
-            else if (monitor == MonitorTypes.Pilot)
-            {
-                predicate = "\"PlatformId\" = @firstSeason AND \"ContentNumber\" = 1";
-                parameters.Add("firstSeason", firstSeason);
-            }
-            else if (monitor == MonitorTypes.FirstSeason)
-            {
-                predicate = "\"PlatformId\" = @firstSeason";
-                parameters.Add("firstSeason", firstSeason);
-            }
-#pragma warning disable CS0612
-            else if (monitor is MonitorTypes.LastSeason or MonitorTypes.LatestSeason)
-#pragma warning restore CS0612
-            {
-                predicate = "\"PlatformId\" = @lastSeason";
-                parameters.Add("lastSeason", lastSeason);
             }
             else if (monitor == MonitorTypes.Recent)
             {

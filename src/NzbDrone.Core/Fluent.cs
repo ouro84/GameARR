@@ -52,23 +52,6 @@ namespace NzbDrone.Core
             return dateTime.ToShortDateString();
         }
 
-        public static int MaxOrDefault(this IEnumerable<int> ints)
-        {
-            if (ints == null)
-            {
-                return 0;
-            }
-
-            var intList = ints.ToList();
-
-            if (!intList.Any())
-            {
-                return 0;
-            }
-
-            return intList.Max();
-        }
-
         public static int GetByteCount(this string input)
         {
             return Encoding.UTF8.GetByteCount(input);
