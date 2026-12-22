@@ -16,7 +16,7 @@ namespace NzbDrone.Core.ImportLists.Custom
 {
     public interface ICustomImportProxy
     {
-        List<CustomSeries> GetSeries(CustomSettings settings);
+        List<CustomGame> GetGames(CustomSettings settings);
         ValidationFailure Test(CustomSettings settings);
     }
 
@@ -33,16 +33,16 @@ namespace NzbDrone.Core.ImportLists.Custom
             _logger = logger;
         }
 
-        public List<CustomSeries> GetSeries(CustomSettings settings)
+        public List<CustomGame> GetGames(CustomSettings settings)
         {
-            return Execute<CustomSeries>(settings);
+            return Execute<CustomGame>(settings);
         }
 
         public ValidationFailure Test(CustomSettings settings)
         {
             try
             {
-                GetSeries(settings);
+                GetGames(settings);
             }
             catch (HttpException ex)
             {

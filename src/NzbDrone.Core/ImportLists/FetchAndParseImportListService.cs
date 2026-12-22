@@ -67,7 +67,7 @@ namespace NzbDrone.Core.ImportLists
                          try
                          {
                              var fetchResult = importListLocal.Fetch();
-                             var importListReports = fetchResult.Series;
+                             var importListReports = fetchResult.Games;
 
                              lock (result)
                              {
@@ -76,8 +76,8 @@ namespace NzbDrone.Core.ImportLists
                                  if (!fetchResult.AnyFailure)
                                  {
                                      importListReports.ForEach(s => s.ImportListId = importList.Definition.Id);
-                                     result.Series.AddRange(importListReports);
-                                     var removed = _importListItemService.SyncSeriesForList(importListReports, importList.Definition.Id);
+                                     result.Games.AddRange(importListReports);
+                                     var removed = _importListItemService.SyncGamesForList(importListReports, importList.Definition.Id);
                                      _importListStatusService.UpdateListSyncStatus(importList.Definition.Id, removed > 0);
                                  }
 
@@ -95,9 +95,9 @@ namespace NzbDrone.Core.ImportLists
 
             Task.WaitAll(taskList.ToArray());
 
-            result.Series = result.Series.DistinctBy(r => new { r.TvdbId, r.TmdbId, r.ImdbId, r.Title }).ToList();
+            result.Games = result.Games.DistinctBy(r => new { r.TvdbId, r.TmdbId, r.ImdbId, r.Title }).ToList();
 
-            _logger.Debug("Found {0} total reports from {1} lists", result.Series.Count, importLists.Count);
+            _logger.Debug("Found {0} total reports from {1} lists", result.Games.Count, importLists.Count);
 
             return result;
         }
@@ -136,7 +136,7 @@ namespace NzbDrone.Core.ImportLists
                 try
                 {
                     var fetchResult = importListLocal.Fetch();
-                    var importListReports = fetchResult.Series;
+                    var importListReports = fetchResult.Games;
 
                     lock (result)
                     {
@@ -145,8 +145,8 @@ namespace NzbDrone.Core.ImportLists
                         if (!fetchResult.AnyFailure)
                         {
                             importListReports.ForEach(s => s.ImportListId = importList.Definition.Id);
-                            result.Series.AddRange(importListReports);
-                            var removed = _importListItemService.SyncSeriesForList(importListReports, importList.Definition.Id);
+                            result.Games.AddRange(importListReports);
+                            var removed = _importListItemService.SyncGamesForList(importListReports, importList.Definition.Id);
                             _importListStatusService.UpdateListSyncStatus(importList.Definition.Id, removed > 0);
                         }
 

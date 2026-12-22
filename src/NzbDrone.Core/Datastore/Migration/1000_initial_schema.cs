@@ -227,7 +227,7 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("QualityProfileId").AsInt32().NotNullable()
                 .WithColumn("Tags").AsString().Nullable()
                 .WithColumn("SeasonFolder").AsBoolean().NotNullable()
-                .WithColumn("SearchForMissingEpisodes").AsBoolean().NotNullable()
+                .WithColumn("SearchForMissingContents").AsBoolean().NotNullable()
                 .WithColumn("MonitorNewItems").AsInt32().NotNullable()
                 .WithColumn("Language").AsInt32().Nullable()
                 .WithColumn("TagExisting").AsInt32().NotNullable().WithDefaultValue(0);

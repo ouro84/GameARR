@@ -32,16 +32,16 @@ namespace NzbDrone.Core.ImportLists.Custom
 
         public override ImportListFetchResult Fetch()
         {
-            var series = new List<ImportListItemInfo>();
+            var games = new List<ImportListItemInfo>();
             var anyFailure = false;
 
             try
             {
-                var remoteSeries = _customProxy.GetSeries(Settings);
+                var remoteGames = _customProxy.GetGames(Settings);
 
-                foreach (var item in remoteSeries)
+                foreach (var item in remoteGames)
                 {
-                    series.Add(new ImportListItemInfo
+                    games.Add(new ImportListItemInfo
                     {
                         Title = item.Title.IsNullOrWhiteSpace() ? $"TvdbId: {item.TvdbId}" : item.Title,
                         TvdbId = item.TvdbId,
@@ -60,7 +60,7 @@ namespace NzbDrone.Core.ImportLists.Custom
                 _importListStatusService.RecordFailure(Definition.Id);
             }
 
-            return new ImportListFetchResult(CleanupListItems(series), anyFailure);
+            return new ImportListFetchResult(CleanupListItems(games), anyFailure);
         }
 
         public override object RequestAction(string action, IDictionary<string, string> query)

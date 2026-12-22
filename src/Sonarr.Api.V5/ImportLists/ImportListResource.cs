@@ -28,7 +28,7 @@ public class ImportListResourceMapper : ProviderResourceMapper<ImportListResourc
         var resource = base.ToResource(definition);
 
         resource.EnableAutomaticAdd = definition.EnableAutomaticAdd;
-        resource.SearchForMissingEpisodes = definition.SearchForMissingEpisodes;
+        resource.SearchForMissingEpisodes = definition.SearchForMissingContents;
         resource.ShouldMonitor = definition.ShouldMonitor;
         resource.MonitorNewItems = definition.MonitorNewItems;
         resource.RootFolderPath = definition.RootFolderPath;
@@ -48,7 +48,7 @@ public class ImportListResourceMapper : ProviderResourceMapper<ImportListResourc
         var definition = base.ToModel(resource, existingDefinition);
 
         definition.EnableAutomaticAdd = resource.EnableAutomaticAdd;
-        definition.SearchForMissingEpisodes = resource.SearchForMissingEpisodes;
+        definition.SearchForMissingContents = resource.SearchForMissingEpisodes;
         definition.ShouldMonitor = resource.ShouldMonitor;
         definition.MonitorNewItems = resource.MonitorNewItems;
         definition.RootFolderPath = resource.RootFolderPath;
