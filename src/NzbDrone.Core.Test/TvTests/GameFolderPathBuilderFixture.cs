@@ -21,7 +21,7 @@ namespace NzbDrone.Core.Test.TvTests
         {
             _game = Builder<Game>.CreateNew()
                                      .With(s => s.Title = "Game Title")
-                                     .With(s => s.Path = @"C:\Test\TV\Series.Title".AsOsAgnostic())
+                                     .With(s => s.Path = @"C:\Test\TV\Game.Title".AsOsAgnostic())
                                      .With(s => s.RootFolderPath = null)
                                      .Build();
         }
@@ -68,7 +68,7 @@ namespace NzbDrone.Core.Test.TvTests
         public void should_reuse_existing_relative_folder_structure()
         {
             var existingRootFolder = @"C:\Test\TV".AsOsAgnostic();
-            var existingRelativePath = @"S\Series.Title";
+            var existingRelativePath = @"S\Game.Title";
             var rootFolder = @"C:\Test\TV2".AsOsAgnostic();
 
             GivenExistingRootFolder(existingRootFolder);

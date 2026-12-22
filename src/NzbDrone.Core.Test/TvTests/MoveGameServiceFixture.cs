@@ -30,8 +30,8 @@ namespace NzbDrone.Core.Test.TvTests
             _command = new MoveGameCommand
                        {
                            GameId = 1,
-                           SourcePath = @"C:\Test\TV\Series".AsOsAgnostic(),
-                           DestinationPath = @"C:\Test\TV2\Series".AsOsAgnostic()
+                           SourcePath = @"C:\Test\TV\Game".AsOsAgnostic(),
+                           DestinationPath = @"C:\Test\TV2\Game".AsOsAgnostic()
                        };
 
             _bulkCommand = new BulkMoveGameCommand
@@ -41,7 +41,7 @@ namespace NzbDrone.Core.Test.TvTests
                                         new BulkMoveGame
                                         {
                                             GameId = 1,
-                                            SourcePath = @"C:\Test\TV\Series".AsOsAgnostic()
+                                            SourcePath = @"C:\Test\TV\Game".AsOsAgnostic()
                                         }
                                     },
                            DestinationRootFolder = @"C:\Test\TV2".AsOsAgnostic()
@@ -113,7 +113,7 @@ namespace NzbDrone.Core.Test.TvTests
         [Test]
         public void should_build_new_path_when_root_folder_is_provided()
         {
-            var gameFolder = "Series";
+            var gameFolder = "Game";
             var expectedPath = Path.Combine(_bulkCommand.DestinationRootFolder, gameFolder);
 
             Mocker.GetMock<IBuildFileNames>()
