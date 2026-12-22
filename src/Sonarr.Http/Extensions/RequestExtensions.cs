@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using Microsoft.AspNetCore.Http;
 using NzbDrone.Common.EnvironmentInfo;
@@ -9,35 +8,6 @@ namespace Sonarr.Http.Extensions
 {
     public static class RequestExtensions
     {
-        // See src/Readarr.Api.V1/Queue/QueueModule.cs
-        private static readonly HashSet<string> VALID_SORT_KEYS = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
-        {
-            "series.sortname", // Workaround authors table properties not being added on isValidSortKey call
-            "episode.title", // Deprecated
-            "episode.airDateUtc", // Deprecated
-            "episode.language", // Deprecated
-            "timeleft",
-            "estimatedCompletionTime",
-            "protocol",
-            "episode",
-            "indexer",
-            "downloadClient",
-            "quality",
-            "status",
-            "title",
-            "progress"
-        };
-
-        private static readonly HashSet<string> EXCLUDED_KEYS = new HashSet<string>(StringComparer.InvariantCultureIgnoreCase)
-        {
-            "page",
-            "pageSize",
-            "sortKey",
-            "sortDirection",
-            "filterKey",
-            "filterValue",
-        };
-
         public static bool IsApiRequest(this HttpRequest request)
         {
             return request.Path.StartsWithSegments("/api", StringComparison.InvariantCultureIgnoreCase);
