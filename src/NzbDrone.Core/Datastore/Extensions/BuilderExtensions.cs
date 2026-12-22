@@ -42,21 +42,21 @@ namespace NzbDrone.Core.Datastore
 
         public static SqlBuilder Where<TModel>(this SqlBuilder builder, Expression<Func<TModel, bool>> filter)
         {
-            var wb = new WhereBuilderSqlite(filter, true, builder.Sequence);
+            var wb = new WhereBuilder(filter, true, builder.Sequence);
 
             return builder.Where(wb.ToString(), wb.Parameters);
         }
 
         public static SqlBuilder OrWhere<TModel>(this SqlBuilder builder, Expression<Func<TModel, bool>> filter)
         {
-            var wb = new WhereBuilderSqlite(filter, true, builder.Sequence);
+            var wb = new WhereBuilder(filter, true, builder.Sequence);
 
             return builder.OrWhere(wb.ToString(), wb.Parameters);
         }
 
         public static SqlBuilder Join<TLeft, TRight>(this SqlBuilder builder, Expression<Func<TLeft, TRight, bool>> filter)
         {
-            var wb = new WhereBuilderSqlite(filter, false, builder.Sequence);
+            var wb = new WhereBuilder(filter, false, builder.Sequence);
             var rightTable = TableMapping.Mapper.TableNameMapping(typeof(TRight));
 
             return builder.Join($"\"{rightTable}\" ON {wb}");
@@ -64,7 +64,7 @@ namespace NzbDrone.Core.Datastore
 
         public static SqlBuilder LeftJoin<TLeft, TRight>(this SqlBuilder builder, Expression<Func<TLeft, TRight, bool>> filter)
         {
-            var wb = new WhereBuilderSqlite(filter, false, builder.Sequence);
+            var wb = new WhereBuilder(filter, false, builder.Sequence);
             var rightTable = TableMapping.Mapper.TableNameMapping(typeof(TRight));
 
             return builder.LeftJoin($"\"{rightTable}\" ON {wb}");
@@ -72,7 +72,7 @@ namespace NzbDrone.Core.Datastore
 
         public static SqlBuilder InnerJoin<TLeft, TRight>(this SqlBuilder builder, Expression<Func<TLeft, TRight, bool>> filter)
         {
-            var wb = new WhereBuilderSqlite(filter, false, builder.Sequence);
+            var wb = new WhereBuilder(filter, false, builder.Sequence);
             var rightTable = TableMapping.Mapper.TableNameMapping(typeof(TRight));
 
             return builder.InnerJoin($"\"{rightTable}\" ON {wb}");
