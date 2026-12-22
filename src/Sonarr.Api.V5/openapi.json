@@ -8598,13 +8598,6 @@
         ],
         "type": "string"
       },
-      "DatabaseType": {
-        "enum": [
-          "sqLite",
-          "postgreSQL"
-        ],
-        "type": "string"
-      },
       "DelayProfileResource": {
         "type": "object",
         "properties": {
@@ -13155,9 +13148,6 @@
           "databaseVersion": {
             "type": "string",
             "nullable": true
-          },
-          "databaseType": {
-            "$ref": "#/components/schemas/DatabaseType"
           }
         },
         "additionalProperties": false

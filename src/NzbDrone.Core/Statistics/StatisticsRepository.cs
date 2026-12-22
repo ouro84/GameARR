@@ -236,10 +236,8 @@ public class StatisticsRepository : IStatisticsRepository
         var parameters = new DynamicParameters();
         parameters.Add("currentDate", currentDate, null);
 
-        var trueIndicator = _database.DatabaseType == DatabaseType.PostgreSQL ? "true" : "1";
-
-        return new SqlBuilder(_database.DatabaseType)
-            .Select($@"SUM(CASE WHEN (""Contents"".""Monitored"" = {trueIndicator} AND ""Contents"".""ReleaseDate"" <= @currentDate) OR ""Contents"".""EpisodeFileId"" > 0 THEN 1 ELSE 0 END) AS ""EpisodeCount"",
+        return new SqlBuilder()
+            .Select(@"SUM(CASE WHEN (""Contents"".""Monitored"" = 1 AND ""Contents"".""ReleaseDate"" <= @currentDate) OR ""Contents"".""EpisodeFileId"" > 0 THEN 1 ELSE 0 END) AS ""EpisodeCount"",
                          SUM(CASE WHEN ""Contents"".""EpisodeFileId"" > 0 THEN 1 ELSE 0 END) AS ""EpisodeFileCount""",
                 parameters);
     }
@@ -280,11 +278,9 @@ public class StatisticsRepository : IStatisticsRepository
         parameters.Add("upcoming", (int)GameStatusType.Upcoming, null);
         parameters.Add("deleted", (int)GameStatusType.Deleted, null);
 
-        var trueIndicator = _database.DatabaseType == DatabaseType.PostgreSQL ? "true" : "1";
-
-        var builder = new SqlBuilder(_database.DatabaseType)
-            .Select($@"COUNT(*) AS SeriesCount,
-                         COALESCE(SUM(CASE WHEN ""Monitored"" = {trueIndicator} THEN 1 ELSE 0 END), 0) AS MonitoredSeriesCount,
+        var builder = new SqlBuilder()
+            .Select(@"COUNT(*) AS SeriesCount,
+                         COALESCE(SUM(CASE WHEN ""Monitored"" = 1 THEN 1 ELSE 0 END), 0) AS MonitoredSeriesCount,
                          COALESCE(SUM(CASE WHEN ""Status"" = @continuing THEN 1 ELSE 0 END), 0) AS ContinuingSeriesCount,
                          COALESCE(SUM(CASE WHEN ""Status"" = @ended THEN 1 ELSE 0 END), 0) AS EndedSeriesCount,
                          COALESCE(SUM(CASE WHEN ""Status"" = @upcoming THEN 1 ELSE 0 END), 0) AS UpcomingSeriesCount,
@@ -304,13 +300,11 @@ public class StatisticsRepository : IStatisticsRepository
         var parameters = new DynamicParameters();
         parameters.Add("currentDate", currentDate, null);
 
-        var trueIndicator = _database.DatabaseType == DatabaseType.PostgreSQL ? "true" : "1";
-
-        var builder = new SqlBuilder(_database.DatabaseType)
-            .Select($@"COUNT(*) AS TotalEpisodeCount,
-                         COALESCE(SUM(CASE WHEN ""Contents"".""Monitored"" = {trueIndicator} THEN 1 ELSE 0 END), 0) AS MonitoredEpisodeCount,
+        var builder = new SqlBuilder()
+            .Select(@"COUNT(*) AS TotalEpisodeCount,
+                         COALESCE(SUM(CASE WHEN ""Contents"".""Monitored"" = 1 THEN 1 ELSE 0 END), 0) AS MonitoredEpisodeCount,
                          COALESCE(SUM(CASE WHEN ""Contents"".""EpisodeFileId"" > 0 THEN 1 ELSE 0 END), 0) AS DownloadedEpisodeCount,
-                         COALESCE(SUM(CASE WHEN ""Contents"".""EpisodeFileId"" = 0 AND ""Contents"".""Monitored"" = {trueIndicator} AND ""Games"".""Monitored"" = {trueIndicator} AND ""Contents"".""ReleaseDate"" <= @currentDate THEN 1 ELSE 0 END), 0) AS MissingEpisodeCount,
+                         COALESCE(SUM(CASE WHEN ""Contents"".""EpisodeFileId"" = 0 AND ""Contents"".""Monitored"" = 1 AND ""Games"".""Monitored"" = 1 AND ""Contents"".""ReleaseDate"" <= @currentDate THEN 1 ELSE 0 END), 0) AS MissingEpisodeCount,
                          COALESCE(SUM(CASE WHEN ""Contents"".""EpisodeFileId"" = 0 AND (""Contents"".""ReleaseDate"" IS NULL OR ""Contents"".""ReleaseDate"" > @currentDate) THEN 1 ELSE 0 END), 0) AS UnairedEpisodeCount",
                 parameters)
             .Join<Content, Game>((e, s) => e.GameId == s.Id);
@@ -325,7 +319,7 @@ public class StatisticsRepository : IStatisticsRepository
 
     private SqlBuilder EpisodeFilesBuilder(SeriesFilter seriesFilter)
     {
-        var builder = new SqlBuilder(_database.DatabaseType)
+        var builder = new SqlBuilder()
             .Select(@"COUNT(*) AS EpisodeFileCount,
                         COALESCE(SUM(COALESCE(""EpisodeFiles"".""Size"", 0)), 0) AS SizeOnDisk");
 
@@ -348,7 +342,7 @@ public class StatisticsRepository : IStatisticsRepository
             seriesJoin += $" AND {seriesFilter.Condition}";
         }
 
-        return new SqlBuilder(_database.DatabaseType)
+        return new SqlBuilder()
             .Select(@"""QualityProfiles"".""Id"" AS QualityProfileId,
                         ""QualityProfiles"".""Name"" AS Name,
                         COUNT(""Games"".""Id"") AS SeriesCount")
@@ -359,7 +353,7 @@ public class StatisticsRepository : IStatisticsRepository
 
     private SqlBuilder EpisodeFilesPerProfileBuilder(SeriesFilter seriesFilter)
     {
-        var builder = new SqlBuilder(_database.DatabaseType)
+        var builder = new SqlBuilder()
             .Select(@"""Games"".""QualityProfileId"" AS QualityProfileId,
                         COUNT(*) AS EpisodeFileCount,
                         COALESCE(SUM(COALESCE(""EpisodeFiles"".""Size"", 0)), 0) AS SizeOnDisk")
@@ -376,9 +370,7 @@ public class StatisticsRepository : IStatisticsRepository
 
     private string SeriesHasTagExpression(string tagId)
     {
-        return _database.DatabaseType == DatabaseType.PostgreSQL
-            ? $@"COALESCE(""Games"".""Tags"", '[]')::jsonb @> jsonb_build_array({tagId})"
-            : $@"EXISTS (SELECT 1 FROM json_each(COALESCE(""Games"".""Tags"", '[]')) AS ""seriesTag"" WHERE ""seriesTag"".""value"" = {tagId})";
+        return $@"EXISTS (SELECT 1 FROM json_each(COALESCE(""Games"".""Tags"", '[]')) AS ""seriesTag"" WHERE ""seriesTag"".""value"" = {tagId})";
     }
 
     private SqlBuilder TagsBuilder(SeriesFilter seriesFilter)
@@ -391,7 +383,7 @@ public class StatisticsRepository : IStatisticsRepository
             seriesJoin += $" AND {seriesFilter.Condition}";
         }
 
-        return new SqlBuilder(_database.DatabaseType)
+        return new SqlBuilder()
             .Select(@"""Tags"".""Id"" AS TagId,
                         ""Tags"".""Label"" AS Label,
                         COUNT(""Games"".""Id"") AS SeriesCount")
@@ -402,7 +394,7 @@ public class StatisticsRepository : IStatisticsRepository
 
     private SqlBuilder EpisodeFilesPerTagBuilder(SeriesFilter seriesFilter)
     {
-        var builder = new SqlBuilder(_database.DatabaseType)
+        var builder = new SqlBuilder()
             .Select(@"""Tags"".""Id"" AS TagId,
                         COUNT(*) AS EpisodeFileCount,
                         COALESCE(SUM(COALESCE(""EpisodeFiles"".""Size"", 0)), 0) AS SizeOnDisk")
@@ -420,11 +412,9 @@ public class StatisticsRepository : IStatisticsRepository
 
     private SqlBuilder EpisodeFilesPerQualityBuilder(SeriesFilter seriesFilter)
     {
-        var qualityExpression = _database.DatabaseType == DatabaseType.PostgreSQL
-            ? @"(""EpisodeFiles"".""Quality""::json->>'quality')::int"
-            : @"CAST(JSON_EXTRACT(""EpisodeFiles"".""Quality"", '$.quality') AS INTEGER)";
+        const string qualityExpression = @"CAST(JSON_EXTRACT(""EpisodeFiles"".""Quality"", '$.quality') AS INTEGER)";
 
-        var builder = new SqlBuilder(_database.DatabaseType)
+        var builder = new SqlBuilder()
             .Select($@"{qualityExpression} AS QualityId,
                         COUNT(*) AS EpisodeFileCount,
                         COALESCE(SUM(COALESCE(""EpisodeFiles"".""Size"", 0)), 0) AS SizeOnDisk")

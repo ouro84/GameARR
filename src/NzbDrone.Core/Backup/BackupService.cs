@@ -203,12 +203,9 @@ namespace NzbDrone.Core.Backup
 
         private void BackupDatabase()
         {
-            if (_maindDb.DatabaseType == DatabaseType.SQLite)
-            {
-                _logger.ProgressDebug("Backing up database");
+            _logger.ProgressDebug("Backing up database");
 
-                _makeDatabaseBackup.BackupDatabase(_maindDb, _backupTempFolder);
-            }
+            _makeDatabaseBackup.BackupDatabase(_maindDb, _backupTempFolder);
         }
 
         private void BackupConfigFile()

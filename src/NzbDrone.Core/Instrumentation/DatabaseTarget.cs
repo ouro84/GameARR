@@ -1,11 +1,9 @@
-using System;
 using System.Data;
 using System.Data.SQLite;
 using NLog;
 using NLog.Common;
 using NLog.Config;
 using NLog.Targets;
-using Npgsql;
 using NzbDrone.Common.Instrumentation;
 using NzbDrone.Core.Datastore;
 using NzbDrone.Core.Lifecycle;
@@ -93,16 +91,7 @@ namespace NzbDrone.Core.Instrumentation
 
                 log.Message = CleanseLogMessage.Cleanse(message);
 
-                var connectionInfo = _connectionStringFactory.LogDbConnection;
-
-                if (connectionInfo.DatabaseType == DatabaseType.SQLite)
-                {
-                    WriteSqliteLog(log, connectionInfo.ConnectionString);
-                }
-                else
-                {
-                    WritePostgresLog(log, connectionInfo.ConnectionString);
-                }
+                WriteLog(log, _connectionStringFactory.LogDbConnection.ConnectionString);
             }
             catch (SQLiteException ex)
             {
@@ -111,28 +100,7 @@ namespace NzbDrone.Core.Instrumentation
             }
         }
 
-        private void WritePostgresLog(Log log, string connectionString)
-        {
-            using (var connection =
-                new NpgsqlConnection(connectionString))
-            {
-                connection.Open();
-                using (var sqlCommand = connection.CreateCommand())
-                {
-                    sqlCommand.CommandText = INSERT_COMMAND;
-                    sqlCommand.Parameters.Add(new NpgsqlParameter("Message", DbType.String) { Value = log.Message });
-                    sqlCommand.Parameters.Add(new NpgsqlParameter("Time", DbType.DateTime) { Value = log.Time.ToUniversalTime() });
-                    sqlCommand.Parameters.Add(new NpgsqlParameter("Logger", DbType.String) { Value = log.Logger });
-                    sqlCommand.Parameters.Add(new NpgsqlParameter("Exception", DbType.String) { Value = log.Exception == null ? DBNull.Value : log.Exception });
-                    sqlCommand.Parameters.Add(new NpgsqlParameter("ExceptionType", DbType.String) { Value = log.ExceptionType == null ? DBNull.Value : log.ExceptionType });
-                    sqlCommand.Parameters.Add(new NpgsqlParameter("Level", DbType.String) { Value = log.Level });
-
-                    sqlCommand.ExecuteNonQuery();
-                }
-            }
-        }
-
-        private void WriteSqliteLog(Log log, string connectionString)
+        private void WriteLog(Log log, string connectionString)
         {
             using (var connection =
                 SQLiteFactory.Instance.CreateConnection())

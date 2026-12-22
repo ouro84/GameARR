@@ -31,7 +31,7 @@ namespace NzbDrone.Core.Download.Pending
 
         public List<PendingRelease> WithoutFallback()
         {
-            var builder = new SqlBuilder(_database.DatabaseType)
+            var builder = new SqlBuilder()
                 .InnerJoin<PendingRelease, Game>((p, s) => p.SeriesId == s.Id)
                 .Where<PendingRelease>(p => p.Reason != PendingReleaseReason.Fallback);
 

@@ -159,14 +159,10 @@ namespace NzbDrone.Core.History
 
             if (joinQualityRanks)
             {
-                var qualityIdExpr = _database.DatabaseType == DatabaseType.PostgreSQL
-                    ? "(\"History\".\"Quality\"::jsonb ->> 'quality')::int"
-                    : "json_extract(\"History\".\"Quality\", '$.quality')";
-
                 builder.LeftJoin(
                     $"\"QualityProfileQualityRanks\" AS \"r\" " +
                     $"ON \"r\".\"ProfileId\" = \"Games\".\"QualityProfileId\" " +
-                    $"AND \"r\".\"QualityId\" = {qualityIdExpr}");
+                    $"AND \"r\".\"QualityId\" = json_extract(\"History\".\"Quality\", '$.quality')");
             }
 
             if (languages is { Length: > 0 })

@@ -5,7 +5,6 @@ interface SystemStatus {
   branch: string;
   buildTime: string;
   databaseVersion: string;
-  databaseType: string;
   instanceName: string;
   isAdmin: boolean;
   isDebug: boolean;
@@ -26,7 +25,6 @@ interface SystemStatus {
   packageVersion: string;
   runtimeName: string;
   runtimeVersion: string;
-  sqliteVersion: string;
   startTime: string;
   startupPath: string;
   urlBase: string;

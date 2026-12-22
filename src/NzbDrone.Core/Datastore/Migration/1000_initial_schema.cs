@@ -438,20 +438,14 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("Salt").AsString().Nullable()
                 .WithColumn("Iterations").AsInt32().Nullable();
 
-            IfDatabase(ProcessorIdConstants.SQLite).Execute.Sql(
+            Execute.Sql(
                 "CREATE INDEX \"IX_History_QualityId\" ON \"History\" (json_extract(\"Quality\", '$.quality'));");
-            IfDatabase(ProcessorIdConstants.PostgreSQL).Execute.Sql(
-                "CREATE INDEX \"IX_History_QualityId\" ON \"History\" (((\"Quality\"::jsonb ->> 'quality')::int));");
 
-            IfDatabase(ProcessorIdConstants.SQLite).Execute.Sql(
+            Execute.Sql(
                 "CREATE INDEX \"IX_EpisodeFiles_QualityId\" ON \"EpisodeFiles\" (json_extract(\"Quality\", '$.quality'));");
-            IfDatabase(ProcessorIdConstants.PostgreSQL).Execute.Sql(
-                "CREATE INDEX \"IX_EpisodeFiles_QualityId\" ON \"EpisodeFiles\" (((\"Quality\"::jsonb ->> 'quality')::int));");
 
-            IfDatabase(ProcessorIdConstants.SQLite).Execute.Sql(
+            Execute.Sql(
                 "CREATE INDEX \"IX_Blocklist_QualityId\" ON \"Blocklist\" (json_extract(\"Quality\", '$.quality'));");
-            IfDatabase(ProcessorIdConstants.PostgreSQL).Execute.Sql(
-                "CREATE INDEX \"IX_Blocklist_QualityId\" ON \"Blocklist\" (((\"Quality\"::jsonb ->> 'quality')::int));");
 
             Insert.IntoTable("Config").Row(new
             {

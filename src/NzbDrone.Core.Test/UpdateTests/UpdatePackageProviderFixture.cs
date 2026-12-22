@@ -1,9 +1,12 @@
 using System;
 using System.Linq;
 using FluentAssertions;
+using Moq;
 using NUnit.Framework;
+using NzbDrone.Common.Cloud;
 using NzbDrone.Common.EnvironmentInfo;
 using NzbDrone.Common.Extensions;
+using NzbDrone.Common.Http;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Update;
 
@@ -41,6 +44,20 @@ namespace NzbDrone.Core.Test.UpdateTests
         {
             UseRealHttp();
             Subject.GetLatestUpdate("invalid_branch", new Version(3, 0)).Should().NotBeNull();
+        }
+
+        [Test]
+        public void should_send_sqlite_as_database_type()
+        {
+            Mocker.SetConstant<ISonarrCloudRequestBuilder>(new SonarrCloudRequestBuilder());
+            Mocker.GetMock<IHttpClient>()
+                .Setup(c => c.Get<UpdatePackageAvailable>(It.IsAny<HttpRequest>()))
+                .Returns<HttpRequest>(r => new HttpResponse<UpdatePackageAvailable>(new HttpResponse(r, new HttpHeader(), "{}")));
+
+            Subject.GetLatestUpdate("main", new Version(10, 0)).Should().BeNull();
+
+            Mocker.GetMock<IHttpClient>()
+                .Verify(c => c.Get<UpdatePackageAvailable>(It.Is<HttpRequest>(r => r.Url.Query.Contains("dbType=SQLite"))), Times.Once());
         }
 
         [Test]

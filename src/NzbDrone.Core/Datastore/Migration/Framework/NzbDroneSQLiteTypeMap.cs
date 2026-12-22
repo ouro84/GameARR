@@ -42,7 +42,7 @@ public sealed class NzbDroneSQLiteTypeMap : TypeMapBase, ISQLiteTypeMap
             SetTypeMap(DbType.Time, "DATETIME");
             SetTypeMap(DbType.Guid, "UNIQUEIDENTIFIER");
 
-            // Custom so that we can use DateTimeOffset in Postgres for appropriate DB typing
+            // Custom, the initial schema declares its date columns as DateTimeOffset
             SetTypeMap(DbType.DateTimeOffset, "DATETIME");
         }
         else
@@ -58,7 +58,7 @@ public sealed class NzbDroneSQLiteTypeMap : TypeMapBase, ISQLiteTypeMap
             SetTypeMap(DbType.Time, "TEXT");
             SetTypeMap(DbType.Guid, "TEXT");
 
-            // Custom so that we can use DateTimeOffset in Postgres for appropriate DB typing
+            // Custom, the initial schema declares its date columns as DateTimeOffset
             SetTypeMap(DbType.DateTimeOffset, "TEXT");
         }
 
