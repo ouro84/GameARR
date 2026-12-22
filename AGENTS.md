@@ -183,6 +183,11 @@ produisent un autre encodage.
 - `yarn` n'est pas installé : passe par `corepack yarn`. Un
   `yarn install` qui échoue sur « trouble with your network
   connection » passe avec `--network-timeout 600000`.
+- Un worktree sous `.claude/worktrees/` n'a pas de `node_modules`, mais
+  Node remonte jusqu'à celui du dépôt principal : si les deux
+  `yarn.lock` sont identiques, mets
+  `<dépôt principal>/node_modules/.bin` dans le `PATH` au lieu de
+  réinstaller ; `corepack yarn lint` passe (mesuré le 2026-12-22).
 - `jq` n'est pas installé : filtre le JSON de `gh` avec son option
   `--jq`.
 - Builde toujours `src/Sonarr.sln`. Un `.csproj` seul produit environ
