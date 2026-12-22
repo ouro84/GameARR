@@ -20,13 +20,13 @@ function SeasonPassSeason(props: SeasonPassSeasonProps) {
     seasonNumber,
     monitored,
     statistics = {
-      episodeFileCount: 0,
-      totalEpisodeCount: 0,
-      percentOfEpisodes: 0,
+      contentFileCount: 0,
+      totalContentCount: 0,
+      percentOfContents: 0,
     },
   } = props;
 
-  const { episodeFileCount, totalEpisodeCount, percentOfEpisodes } = statistics;
+  const { contentFileCount, totalContentCount, percentOfContents } = statistics;
 
   const { toggleSeasonMonitored, isTogglingSeasonMonitored } =
     useToggleSeasonMonitored(seriesId);
@@ -49,16 +49,16 @@ function SeasonPassSeason(props: SeasonPassSeasonProps) {
       <div
         className={classNames(
           styles.episodes,
-          percentOfEpisodes === 100 && styles.allEpisodes
+          percentOfContents === 100 && styles.allEpisodes
         )}
         title={translate('SeasonPassEpisodesDownloaded', {
-          episodeFileCount,
-          totalEpisodeCount,
+          episodeFileCount: contentFileCount,
+          totalEpisodeCount: totalContentCount,
         })}
       >
-        {totalEpisodeCount === 0
+        {totalContentCount === 0
           ? '0/0'
-          : `${episodeFileCount}/${totalEpisodeCount}`}
+          : `${contentFileCount}/${totalContentCount}`}
       </div>
     </div>
   );

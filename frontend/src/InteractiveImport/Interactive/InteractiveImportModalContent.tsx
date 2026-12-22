@@ -181,7 +181,7 @@ function isSameEpisodeFile(
   file: InteractiveImport,
   originalFile?: InteractiveImport
 ) {
-  const { game, platformId, episodes } = file;
+  const { game, platformId, contents } = file;
 
   if (!originalFile) {
     return false;
@@ -195,7 +195,7 @@ function isSameEpisodeFile(
     return false;
   }
 
-  return !hasDifferentItems(originalFile.episodes, episodes);
+  return !hasDifferentItems(originalFile.contents, contents);
 }
 
 const filterExistingFilesStore = create<boolean>(() => false);
@@ -402,7 +402,7 @@ function InteractiveImportModalContentInner(
     useMemo(() => {
       return items.reduce(
         (acc, item) => {
-          if (selectedIds.indexOf(item.id) > -1 && item.episodeFileId) {
+          if (selectedIds.indexOf(item.id) > -1 && item.contentFileId) {
             acc.totalDeleteEpisodeFileCount++;
             acc.totalDeleteEpisodeFileSize += item.size;
           }
@@ -473,14 +473,14 @@ function InteractiveImportModalContentInner(
     setIsConfirmDeleteModalOpen(false);
 
     const episodeFileIds = items.reduce((acc: number[], item) => {
-      if (selectedIds.indexOf(item.id) > -1 && item.episodeFileId) {
-        acc.push(item.episodeFileId);
+      if (selectedIds.indexOf(item.id) > -1 && item.contentFileId) {
+        acc.push(item.contentFileId);
       }
 
       return acc;
     }, []);
 
-    deleteEpisodeFiles({ episodeFileIds });
+    deleteEpisodeFiles({ contentFileIds: episodeFileIds });
   }, [items, selectedIds, setIsConfirmDeleteModalOpen, deleteEpisodeFiles]);
 
   const handleConfirmDeleteModalClose = useCallback(() => {
@@ -513,12 +513,12 @@ function InteractiveImportModalContentInner(
           downloadId,
           game,
           platformId,
-          episodes,
+          contents,
           releaseGroup,
           quality,
           languages,
           indexerFlags,
-          episodeFileId,
+          contentFileId,
           releaseType,
         } = item;
 
@@ -536,7 +536,7 @@ function InteractiveImportModalContentInner(
           return;
         }
 
-        if (!episodes || !episodes.length) {
+        if (!contents || !contents.length) {
           setInteractiveImportErrorMessage(
             translate('InteractiveImportNoEpisode')
           );
@@ -558,7 +558,7 @@ function InteractiveImportModalContentInner(
         }
 
         if (!hasDuplicateEpisodes) {
-          for (const episode of episodes) {
+          for (const episode of contents) {
             const hasAlreadySeen = seenEpisodeIds.has(episode.id);
 
             seenEpisodeIds.add(episode.id);
@@ -572,12 +572,12 @@ function InteractiveImportModalContentInner(
 
         setInteractiveImportErrorMessage(null);
 
-        if (episodeFileId) {
+        if (contentFileId) {
           const originalItem = originalItems.find((i) => i.id === item.id);
 
           if (isSameEpisodeFile(item, originalItem)) {
             existingFiles.push({
-              id: episodeFileId,
+              id: contentFileId,
               releaseGroup,
               quality,
               languages,
@@ -593,14 +593,14 @@ function InteractiveImportModalContentInner(
           path: item.path,
           folderName: item.folderName,
           seriesId: game.id,
-          episodeIds: episodes.map((e) => e.id),
+          episodeIds: contents.map((e) => e.id),
           releaseGroup,
           quality,
           languages,
           indexerFlags,
           releaseType,
           downloadId,
-          episodeFileId,
+          episodeFileId: contentFileId,
         });
       }
     });
@@ -711,7 +711,7 @@ function InteractiveImportModalContentInner(
       const updates = {
         game: series,
         platformId: undefined,
-        episodes: [],
+        contents: [],
       };
 
       updateInteractiveImportItems(selectedIds, updates);
@@ -731,7 +731,7 @@ function InteractiveImportModalContentInner(
     (seasonNumber: number) => {
       const updates = {
         platformId: seasonNumber,
-        episodes: [],
+        contents: [],
       };
 
       updateInteractiveImportItems(selectedIds, updates);
@@ -750,7 +750,7 @@ function InteractiveImportModalContentInner(
   const handleEpisodesSelect = useCallback(
     (selectedEpisodes: SelectedEpisode[]) => {
       selectedEpisodes.forEach(({ id, episodes }) => {
-        updateInteractiveImportItem(id, { episodes });
+        updateInteractiveImportItem(id, { contents: episodes });
       });
 
       const selectedIds = selectedEpisodes.map(({ id }) => id);

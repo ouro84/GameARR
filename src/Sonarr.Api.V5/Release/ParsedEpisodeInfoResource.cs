@@ -11,7 +11,7 @@ public class ParsedEpisodeInfoResource
     public bool FullSeason { get; set; }
     public List<int> PlatformIds { get; set; } = [];
     public string? GameTitle { get; set; }
-    public int[] EpisodeNumbers { get; set; } = [];
+    public int[] ContentNumbers { get; set; } = [];
 }
 
 public static class ParsedEpisodeInfoResourceMapper
@@ -26,7 +26,7 @@ public static class ParsedEpisodeInfoResourceMapper
             FullSeason = parsedEpisodeInfo.FullSeason,
             PlatformIds = parsedEpisodeInfo.SeasonNumbers,
             GameTitle = parsedEpisodeInfo.SeriesTitle,
-            EpisodeNumbers = parsedEpisodeInfo.EpisodeNumbers,
+            ContentNumbers = parsedEpisodeInfo.EpisodeNumbers,
         };
     }
 }

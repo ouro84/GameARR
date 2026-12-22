@@ -59,7 +59,7 @@ interface InteractiveImportRowProps {
   relativePath: string;
   game?: Series;
   platformId?: number;
-  episodes?: Episode[];
+  contents?: Episode[];
   releaseGroup?: string;
   quality?: QualityModel;
   languages?: Language[];
@@ -70,7 +70,7 @@ interface InteractiveImportRowProps {
   indexerFlags: number;
   rejections: Rejection[];
   columns: Column[];
-  episodeFileId?: number;
+  contentFileId?: number;
   isReprocessing?: boolean;
   modalTitle: string;
   onReprocessItems: (ids: number[]) => void;
@@ -85,7 +85,7 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
     relativePath,
     game,
     platformId,
-    episodes = [],
+    contents = [],
     quality,
     languages,
     releaseGroup,
@@ -97,7 +97,7 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
     rejections,
     isReprocessing,
     modalTitle,
-    episodeFileId,
+    contentFileId,
     columns,
     onReprocessItems,
     onSelectedChange,
@@ -127,14 +127,14 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
         allowSeriesChange &&
         game &&
         platformId != null &&
-        episodes.length &&
+        contents.length &&
         quality &&
         languages &&
         size > 0
       ) {
         onSelectedChange({
           id,
-          hasEpisodeFileId: !!episodeFileId,
+          hasEpisodeFileId: !!contentFileId,
           value: true,
           shiftKey: false,
         });
@@ -148,7 +148,7 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
     const isValid = !!(
       game &&
       platformId != null &&
-      episodes.length &&
+      contents.length &&
       quality &&
       languages
     );
@@ -162,7 +162,7 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
     id,
     game,
     platformId,
-    episodes,
+    contents,
     quality,
     languages,
     isSelected,
@@ -173,22 +173,22 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
     (result: SelectStateInputProps) => {
       onSelectedChange({
         ...result,
-        hasEpisodeFileId: !!episodeFileId,
+        hasEpisodeFileId: !!contentFileId,
       });
     },
-    [episodeFileId, onSelectedChange]
+    [contentFileId, onSelectedChange]
   );
 
   const selectRowAfterChange = useCallback(() => {
     if (!isSelected) {
       onSelectedChange({
         id,
-        hasEpisodeFileId: !!episodeFileId,
+        hasEpisodeFileId: !!contentFileId,
         value: true,
         shiftKey: false,
       });
     }
-  }, [id, episodeFileId, isSelected, onSelectedChange]);
+  }, [id, contentFileId, isSelected, onSelectedChange]);
 
   const onSelectModalClose = useCallback(() => {
     setSelectModalOpen(null);
@@ -203,7 +203,7 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
       updateInteractiveImportItem(id, {
         game: series,
         platformId: undefined,
-        episodes: [],
+        contents: [],
       });
 
       onReprocessItems([id]);
@@ -227,7 +227,7 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
     (seasonNumber: number) => {
       updateInteractiveImportItem(id, {
         platformId: seasonNumber,
-        episodes: [],
+        contents: [],
       });
 
       onReprocessItems([id]);
@@ -250,7 +250,7 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
   const onEpisodesSelect = useCallback(
     (selectedEpisodes: SelectedEpisode[]) => {
       const episodes = selectedEpisodes[0].episodes;
-      updateInteractiveImportItem(id, { episodes });
+      updateInteractiveImportItem(id, { contents: episodes });
       onReprocessItems([id]);
 
       setSelectModalOpen(null);
@@ -372,10 +372,10 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
 
   const seriesTitle = game ? game.title : '';
 
-  const episodeInfo = episodes.map((episode) => {
+  const episodeInfo = contents.map((episode) => {
     return (
       <div key={episode.id}>
-        {episode.episodeNumber}
+        {episode.contentNumber}
 
         {` - ${episode.title}`}
       </div>
@@ -387,7 +387,7 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
   const showSeasonNumberPlaceholder =
     isSelected && !!game && requiresSeasonNumber && !isReprocessing;
   const showEpisodeNumbersPlaceholder =
-    isSelected && Number.isInteger(platformId) && !episodes.length;
+    isSelected && Number.isInteger(platformId) && !contents.length;
   const showReleaseGroupPlaceholder = isSelected && !releaseGroup;
   const showQualityPlaceholder = isSelected && !quality;
   const showLanguagePlaceholder = isSelected && !languages;

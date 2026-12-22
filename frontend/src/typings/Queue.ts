@@ -24,8 +24,8 @@ export interface StatusMessage {
 
 export interface QueueSeason {
   platformId: number;
-  episodeCount: number;
-  episodesWithFilesCount: number;
+  contentCount: number;
+  contentsWithFilesCount: number;
 }
 
 interface Queue extends ModelBase {
@@ -48,13 +48,13 @@ interface Queue extends ModelBase {
   protocol: DownloadProtocol;
   downloadClient: string;
   outputPath: string;
-  episodesWithFilesCount: number;
+  contentsWithFilesCount: number;
   gameId?: number;
-  episodeIds: number[];
+  contentIds: number[];
   ports: QueueSeason[];
   downloadClientHasPostImportCategory: boolean;
   isFullSeason: boolean;
-  episodes?: Episode[];
+  contents?: Episode[];
 }
 
 export default Queue;

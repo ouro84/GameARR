@@ -433,18 +433,18 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
     lastAired,
   } = series;
 
-  const { episodeCount = 0, episodeFileCount = 0, sizeOnDisk = 0 } = statistics;
+  const { contentCount = 0, contentFileCount = 0, sizeOnDisk = 0 } = statistics;
 
   const statusDetails = getSeriesStatusDetails(status);
   const runningYears = getRunningYears(status, year, lastAired);
 
   let episodeFilesCountMessage = translate('SeriesDetailsNoEpisodeFiles');
 
-  if (episodeFileCount === 1) {
+  if (contentFileCount === 1) {
     episodeFilesCountMessage = translate('SeriesDetailsOneEpisodeFile');
-  } else if (episodeFileCount > 1) {
+  } else if (contentFileCount > 1) {
     episodeFilesCountMessage = translate('SeriesDetailsCountEpisodeFiles', {
-      episodeFileCount,
+      episodeFileCount: contentFileCount,
     });
   }
 
@@ -716,8 +716,8 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
                       className={styles.seriesProgressLabel}
                       seriesId={seriesId}
                       monitored={monitored}
-                      episodeCount={episodeCount}
-                      episodeFileCount={episodeFileCount}
+                      episodeCount={contentCount}
+                      episodeFileCount={contentFileCount}
                     />
 
                     <Tooltip

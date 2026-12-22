@@ -49,10 +49,10 @@ export default function EpisodeTitleCellContent({
                 <div className={styles.episodeNumber}>
                   {isMultiSeason
                     ? `${episode.platformId}x${padNumber(
-                        episode.episodeNumber,
+                        episode.contentNumber,
                         2
                       )}`
-                    : episode.episodeNumber}
+                    : episode.contentNumber}
                 </div>
 
                 <EpisodeTitleLink

@@ -19,11 +19,11 @@ interface SeasonEpisodes {
 }
 
 interface EpisodeIds {
-  episodeIds: number[];
+  contentIds: number[];
 }
 
 interface EpisodeFileId {
-  episodeFileId: number;
+  contentFileId: number;
 }
 
 export type EpisodeFilter =
@@ -43,7 +43,7 @@ const useEpisodes = (
   const setQueryKey = !('isSelection' in params);
 
   const { isPlaceholderData, queryKey, ...result } = useApiQuery<Episode[]>({
-    path: '/episode',
+    path: '/content',
     queryParams:
       'isSelection' in params
         ? {
@@ -54,8 +54,8 @@ const useEpisodes = (
     queryOptions: {
       enabled:
         ('gameId' in params && params.gameId !== undefined) ||
-        ('episodeIds' in params && params.episodeIds?.length > 0) ||
-        ('episodeFileId' in params && params.episodeFileId !== undefined),
+        ('contentIds' in params && params.contentIds?.length > 0) ||
+        ('contentFileId' in params && params.contentFileId !== undefined),
       placeholderData: options.keepPreviousData ? keepPreviousData : undefined,
     },
   });

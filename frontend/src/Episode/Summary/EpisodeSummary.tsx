@@ -34,7 +34,7 @@ function EpisodeSummary({
   const queryClient = useQueryClient();
   const { qualityProfileId, network } = useSingleSeries(seriesId) as Series;
 
-  const { airDateUtc, overview } = useEpisode(
+  const { releaseDate, overview } = useEpisode(
     episodeId,
     episodeEntity
   ) as Episode;
@@ -58,7 +58,7 @@ function EpisodeSummary({
 
   useEffect(() => {
     if (hasEpisodeFileContext && episodeFileId && !episodeFilePath) {
-      queryClient.invalidateQueries({ queryKey: ['/episodeFile'] });
+      queryClient.invalidateQueries({ queryKey: ['/contentFile'] });
     }
   }, [hasEpisodeFileContext, episodeFileId, episodeFilePath, queryClient]);
 
@@ -67,20 +67,20 @@ function EpisodeSummary({
       <div className={styles.meta}>
         <div className={styles.metaItem}>
           <span className={styles.metaLabel}>
-            {isBefore(airDateUtc) ? translate('Aired') : translate('Airs')}
+            {isBefore(releaseDate) ? translate('Aired') : translate('Airs')}
           </span>
 
           <span className={styles.metaValue}>
-            {airDateUtc ? (
+            {releaseDate ? (
               <>
-                {formatDateTime(airDateUtc, shortDateFormat, timeFormat, {
+                {formatDateTime(releaseDate, shortDateFormat, timeFormat, {
                   includeRelativeDay: showRelativeDates,
                 })}
 
                 {showRelativeDates ? (
                   <span className={styles.relative}>
                     {' '}
-                    ({moment(airDateUtc).fromNow()})
+                    ({moment(releaseDate).fromNow()})
                   </span>
                 ) : null}
               </>

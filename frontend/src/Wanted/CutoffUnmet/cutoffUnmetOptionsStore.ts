@@ -19,12 +19,12 @@ const { useOptions, useOption, setOptions, setOption, setSort } =
           isVisible: true,
         },
         {
-          name: 'episode',
+          name: 'contents.contentNumber',
           label: () => translate('Episode'),
           isVisible: true,
         },
         {
-          name: 'episodes.title',
+          name: 'contents.title',
           label: () => translate('EpisodeTitle'),
           isVisible: true,
         },

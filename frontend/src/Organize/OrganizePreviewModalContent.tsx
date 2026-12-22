@@ -144,8 +144,8 @@ function OrganizePreviewModalContentInner({
               {items.map((item) => {
                 return (
                   <OrganizePreviewRow
-                    key={item.episodeFileId}
-                    id={item.episodeFileId}
+                    key={item.contentFileId}
+                    id={item.contentFileId}
                     existingPath={item.existingPath}
                     newPath={item.newPath}
                   />

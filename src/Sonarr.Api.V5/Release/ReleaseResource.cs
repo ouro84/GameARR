@@ -16,10 +16,10 @@ public class ReleaseResource : RestResource
     public int QualityWeight { get; set; }
     public List<Language> Languages { get; set; } = [];
     public int? MappedPlatformId { get; set; }
-    public int[] MappedEpisodeNumbers { get; set; } = [];
+    public int[] MappedContentNumbers { get; set; } = [];
     public int? MappedGameId { get; set; }
-    public IEnumerable<ReleaseEpisodeResource> MappedEpisodeInfo { get; set; } = [];
-    public bool EpisodeRequested { get; set; }
+    public IEnumerable<ReleaseContentResource> MappedContentInfo { get; set; } = [];
+    public bool ContentRequested { get; set; }
     public bool DownloadAllowed { get; set; }
     public int ReleaseWeight { get; set; }
     public List<CustomFormatResource>? CustomFormats { get; set; }
@@ -43,9 +43,9 @@ public static class ReleaseResourceMapper
             Languages = remoteEpisode.Languages,
             MappedGameId = remoteEpisode.Series?.Id,
             MappedPlatformId = remoteEpisode.Episodes.FirstOrDefault()?.PlatformId,
-            MappedEpisodeNumbers = remoteEpisode.Episodes.Select(v => v.ContentNumber).ToArray(),
-            MappedEpisodeInfo = remoteEpisode.Episodes.Select(v => new ReleaseEpisodeResource(v)),
-            EpisodeRequested = remoteEpisode.EpisodeRequested,
+            MappedContentNumbers = remoteEpisode.Episodes.Select(v => v.ContentNumber).ToArray(),
+            MappedContentInfo = remoteEpisode.Episodes.Select(v => new ReleaseContentResource(v)),
+            ContentRequested = remoteEpisode.EpisodeRequested,
             DownloadAllowed = remoteEpisode.DownloadAllowed,
             CustomFormatScore = remoteEpisode.CustomFormatScore,
             CustomFormats = remoteEpisode.CustomFormats?.ToResource(false),
@@ -73,22 +73,22 @@ public static class ReleaseResourceMapper
     }
 }
 
-public class ReleaseEpisodeResource
+public class ReleaseContentResource
 {
     public int Id { get; set; }
     public int PlatformId { get; set; }
-    public int EpisodeNumber { get; set; }
+    public int ContentNumber { get; set; }
     public string? Title { get; set; }
 
-    public ReleaseEpisodeResource()
+    public ReleaseContentResource()
     {
     }
 
-    public ReleaseEpisodeResource(Content episode)
+    public ReleaseContentResource(Content content)
     {
-        Id = episode.Id;
-        PlatformId = episode.PlatformId;
-        EpisodeNumber = episode.ContentNumber;
-        Title = episode.Title;
+        Id = content.Id;
+        PlatformId = content.PlatformId;
+        ContentNumber = content.ContentNumber;
+        Title = content.Title;
     }
 }

@@ -104,7 +104,7 @@ const SORT_PREDICATES = {
   },
 
   averageSizePerEpisode: (item: Series, _: SortDirection) => {
-    const episodeFileCount = item.statistics?.episodeFileCount ?? 0;
+    const episodeFileCount = item.statistics?.contentFileCount ?? 0;
 
     return episodeFileCount > 0
       ? (item.statistics?.sizeOnDisk ?? 0) / episodeFileCount
@@ -142,8 +142,8 @@ const SORT_PREDICATES = {
   episodeProgress: (item: Series, _: SortDirection) => {
     const statistics = item.statistics;
 
-    const episodeCount = statistics?.episodeCount ?? 0;
-    const episodeFileCount = statistics?.episodeFileCount ?? 0;
+    const episodeCount = statistics?.contentCount ?? 0;
+    const episodeFileCount = statistics?.contentFileCount ?? 0;
 
     const progress = episodeCount
       ? (episodeFileCount / episodeCount) * 100
@@ -153,7 +153,7 @@ const SORT_PREDICATES = {
   },
 
   episodeCount: (item: Series, _: SortDirection) => {
-    return item.statistics?.totalEpisodeCount ?? 0;
+    return item.statistics?.totalContentCount ?? 0;
   },
 
   seasonCount: (item: Series, _: SortDirection) => {
@@ -186,8 +186,8 @@ const SORT_PREDICATES = {
 const FILTER_PREDICATES = {
   episodeProgress: (item: Series, filterValue: number, type: FilterType) => {
     const { statistics } = item;
-    const episodeCount = statistics?.episodeCount ?? 0;
-    const episodeFileCount = statistics?.episodeFileCount ?? 0;
+    const episodeCount = statistics?.contentCount ?? 0;
+    const episodeFileCount = statistics?.contentFileCount ?? 0;
 
     const progress = episodeCount
       ? (episodeFileCount / episodeCount) * 100
@@ -199,8 +199,8 @@ const FILTER_PREDICATES = {
 
   missing: (item: Series, _filterValue: boolean, _: FilterType) => {
     const { statistics } = item;
-    const episodeCount = statistics?.episodeCount ?? 0;
-    const episodeFileCount = statistics?.episodeFileCount ?? 0;
+    const episodeCount = statistics?.contentCount ?? 0;
+    const episodeFileCount = statistics?.contentFileCount ?? 0;
     return episodeCount - episodeFileCount > 0;
   },
 
@@ -264,7 +264,7 @@ const FILTER_PREDICATES = {
     type: FilterType
   ) => {
     const episodeFileQualities = (
-      item.statistics?.episodeFileQualities ?? []
+      item.statistics?.contentFileQualities ?? []
     ).map((q) => q.id);
     const predicate = getFilterTypePredicate(type);
     return predicate(episodeFileQualities, filterValue);
@@ -288,7 +288,7 @@ const FILTER_PREDICATES = {
     type: FilterType
   ) => {
     const predicate = getFilterTypePredicate(type);
-    const episodeFileCount = item.statistics?.episodeFileCount ?? 0;
+    const episodeFileCount = item.statistics?.contentFileCount ?? 0;
     const averageSize =
       episodeFileCount > 0
         ? (item.statistics?.sizeOnDisk ?? 0) / episodeFileCount
@@ -302,9 +302,9 @@ const FILTER_PREDICATES = {
 
     const hasMissingSeason = ports.some((season) => {
       const statistics = season.statistics;
-      const episodeFileCount = statistics?.episodeFileCount ?? 0;
-      const episodeCount = statistics?.episodeCount ?? 0;
-      const totalEpisodeCount = statistics?.totalEpisodeCount ?? 0;
+      const episodeFileCount = statistics?.contentFileCount ?? 0;
+      const episodeCount = statistics?.contentCount ?? 0;
+      const totalEpisodeCount = statistics?.totalContentCount ?? 0;
 
       return (
         totalEpisodeCount > 0 &&
@@ -355,13 +355,13 @@ const FILTER_PREDICATES = {
   ) => {
     const predicate = getFilterTypePredicate(type);
     const { statistics = {} as Statistics } = item;
-    const { monitoredEpisodeCount = 0, totalEpisodeCount = 0 } = statistics;
+    const { monitoredContentCount = 0, totalContentCount = 0 } = statistics;
 
     let episodesMonitoredStatus = 'partial';
 
-    if (monitoredEpisodeCount === 0) {
+    if (monitoredContentCount === 0) {
       episodesMonitoredStatus = 'none';
-    } else if (totalEpisodeCount - monitoredEpisodeCount === 0) {
+    } else if (totalContentCount - monitoredContentCount === 0) {
       episodesMonitoredStatus = 'all';
     }
 
@@ -915,7 +915,7 @@ export const useUpdateSeriesMonitor = (
         if (shouldFetchEpisodesAfterUpdate) {
           variables.games.forEach((s) => {
             queryClient.invalidateQueries({
-              queryKey: ['/episode', { gameId: s.id }],
+              queryKey: ['/content', { gameId: s.id }],
             });
           });
         }

@@ -1,5 +1,5 @@
 interface EpisodeSearchPayload {
-  episodeId: number;
+  contentId: number;
 }
 
 interface SeasonSearchPayload {

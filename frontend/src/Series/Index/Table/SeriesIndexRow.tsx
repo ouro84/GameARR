@@ -140,13 +140,13 @@ function SeriesIndexRow(props: SeriesIndexRowProps) {
 
   const {
     portCount = 0,
-    episodeCount = 0,
-    episodeFileCount = 0,
-    totalEpisodeCount = 0,
+    contentCount = 0,
+    contentFileCount = 0,
+    totalContentCount = 0,
     sizeOnDisk = 0,
     releaseGroups = [],
     releaseTypes = [],
-    episodeFileQualities = [],
+    contentFileQualities = [],
   } = statistics;
 
   return (
@@ -335,9 +335,9 @@ function SeriesIndexRow(props: SeriesIndexRowProps) {
                 seriesId={seriesId}
                 monitored={monitored}
                 status={status}
-                episodeCount={episodeCount}
-                episodeFileCount={episodeFileCount}
-                totalEpisodeCount={totalEpisodeCount}
+                episodeCount={contentCount}
+                episodeFileCount={contentFileCount}
+                totalEpisodeCount={totalContentCount}
                 width={125}
                 detailedProgressBar={true}
                 isStandalone={true}
@@ -348,16 +348,16 @@ function SeriesIndexRow(props: SeriesIndexRowProps) {
 
         if (name === 'episodeCount') {
           const isComplete =
-            totalEpisodeCount > 0 && episodeFileCount >= totalEpisodeCount;
+            totalContentCount > 0 && contentFileCount >= totalContentCount;
           const fillPercent =
-            totalEpisodeCount > 0
-              ? Math.min(100, (episodeFileCount / totalEpisodeCount) * 100)
+            totalContentCount > 0
+              ? Math.min(100, (contentFileCount / totalContentCount) * 100)
               : 0;
 
           return (
             <VirtualTableRowCell key={name} className={styles[name]}>
               <span>
-                {episodeFileCount} / {totalEpisodeCount}
+                {contentFileCount} / {totalContentCount}
               </span>
               <div className={styles.episodeBar}>
                 <div
@@ -405,7 +405,7 @@ function SeriesIndexRow(props: SeriesIndexRowProps) {
 
         if (name === 'averageSizePerEpisode') {
           const averageSize =
-            episodeFileCount > 0 ? sizeOnDisk / episodeFileCount : 0;
+            contentFileCount > 0 ? sizeOnDisk / contentFileCount : 0;
 
           return (
             <VirtualTableRowCell key={name} className={styles[name]}>
@@ -474,12 +474,12 @@ function SeriesIndexRow(props: SeriesIndexRowProps) {
         }
 
         if (name === 'episodeFileQualities') {
-          const joinedQualities = episodeFileQualities
+          const joinedQualities = contentFileQualities
             .map((q) => q.name)
             .join(', ');
           const truncatedQualities =
-            episodeFileQualities.length > 3
-              ? `${episodeFileQualities
+            contentFileQualities.length > 3
+              ? `${contentFileQualities
                   .slice(0, 3)
                   .map((q) => q.name)
                   .join(', ')}...`

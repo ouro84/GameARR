@@ -113,7 +113,7 @@ function CutoffUnmetContent() {
   }, [records]);
 
   const episodeFileIds = useMemo(() => {
-    return selectUniqueIds<Episode, number>(records, 'episodeFileId');
+    return selectUniqueIds<Episode, number>(records, 'contentFileId');
   }, [records]);
 
   const handleSelectAllChange = useCallback(
@@ -163,7 +163,7 @@ function CutoffUnmetContent() {
 
   const handleToggleSelectedPress = useCallback(() => {
     toggleEpisodesMonitored({
-      episodeIds: getSelectedIds(),
+      contentIds: getSelectedIds(),
       monitored: !isShowingMonitored,
     });
   }, [isShowingMonitored, getSelectedIds, toggleEpisodesMonitored]);
@@ -387,8 +387,8 @@ function CutoffUnmetProvider({
   children,
 }: PropsWithChildren<{ episodeIds: number[]; episodeFileIds: number[] }>) {
   return (
-    <QueueDetailsProvider episodeIds={episodeIds}>
-      <EpisodeFileProvider episodeFileIds={episodeFileIds}>
+    <QueueDetailsProvider contentIds={episodeIds}>
+      <EpisodeFileProvider contentFileIds={episodeFileIds}>
         {children}
       </EpisodeFileProvider>
     </QueueDetailsProvider>

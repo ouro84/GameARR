@@ -1,7 +1,7 @@
 using NzbDrone.Core.MediaFiles.MediaInfo;
 using Sonarr.Http.REST;
 
-namespace Sonarr.Api.V5.EpisodeFiles
+namespace Sonarr.Api.V5.ContentFiles
 {
     public class MediaInfoResource : RestResource
     {

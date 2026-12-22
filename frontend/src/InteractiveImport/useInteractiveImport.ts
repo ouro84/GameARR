@@ -122,7 +122,7 @@ interface ReprocessInteractiveImportItem extends ModelBase {
   relativePath: string;
   gameId: number | undefined;
   platformId: number | undefined;
-  episodeIds: number[] | undefined;
+  contentIds: number[] | undefined;
   quality: QualityModel | undefined;
   languages: Language[];
   releaseGroup: string | undefined;
@@ -186,7 +186,7 @@ export const useReprocessInteractiveImportItems = () => {
             relativePath: item.relativePath,
             gameId: item.game ? item.game.id : undefined,
             platformId: item.platformId,
-            episodeIds: (item.episodes || []).map((e) => e.id),
+            contentIds: (item.contents || []).map((e) => e.id),
             quality: item.quality,
             languages: item.languages,
             releaseGroup: item.releaseGroup,

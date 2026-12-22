@@ -53,14 +53,14 @@ function History() {
     useHistoryOptions();
 
   const episodeIds = useMemo(() => {
-    return selectUniqueIds<HistoryItem, number>(records, 'episodeId');
+    return selectUniqueIds<HistoryItem, number>(records, 'contentId');
   }, [records]);
 
   const {
     isFetching: isEpisodesFetching,
     isFetched: isEpisodesFetched,
     error: episodesError,
-  } = useEpisodes({ episodeIds });
+  } = useEpisodes({ contentIds: episodeIds });
 
   const filters = useFilters();
 

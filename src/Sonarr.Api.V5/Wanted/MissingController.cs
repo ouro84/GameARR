@@ -6,27 +6,27 @@ using NzbDrone.Core.Datastore;
 using NzbDrone.Core.DecisionEngine.Specifications;
 using NzbDrone.Core.Tv;
 using NzbDrone.SignalR;
-using Sonarr.Api.V5.Episodes;
+using Sonarr.Api.V5.Contents;
 using Sonarr.Http;
 using Sonarr.Http.Extensions;
 
 namespace Sonarr.Api.V5.Wanted;
 
 [V5ApiController("wanted/missing")]
-public class MissingController : EpisodeControllerWithSignalR
+public class MissingController : ContentControllerWithSignalR
 {
-    public MissingController(IContentService episodeService,
+    public MissingController(IContentService contentService,
                          IGameService gameService,
                          IUpgradableSpecification upgradableSpecification,
                          ICustomFormatCalculationService formatCalculator,
                          IBroadcastSignalRMessage signalRBroadcaster)
-        : base(episodeService, gameService, upgradableSpecification, formatCalculator, signalRBroadcaster)
+        : base(contentService, gameService, upgradableSpecification, formatCalculator, signalRBroadcaster)
     {
     }
 
     [HttpGet]
     [Produces("application/json")]
-    public Ok<PagingResource<EpisodeResource>> GetMissingEpisodes(
+    public Ok<PagingResource<ContentResource>> GetMissingContents(
         [FromQuery] PagingRequestResource paging,
         [FromQuery] bool monitored = true,
         [FromQuery] List<int>? gameIds = null,
@@ -34,8 +34,8 @@ public class MissingController : EpisodeControllerWithSignalR
         [FromQuery] HashSet<int>? gameTags = null,
         [FromQuery] MissingSubresource[]? includeSubresources = null)
     {
-        var pagingResource = new PagingResource<EpisodeResource>(paging);
-        var pagingSpec = pagingResource.MapToPagingSpec<EpisodeResource, Content>(
+        var pagingResource = new PagingResource<ContentResource>(paging);
+        var pagingSpec = pagingResource.MapToPagingSpec<ContentResource, Content>(
             new HashSet<string>(StringComparer.OrdinalIgnoreCase)
             {
                 "contents.releaseDate",
@@ -67,7 +67,7 @@ public class MissingController : EpisodeControllerWithSignalR
         var includeGame = includeSubresources.Contains(MissingSubresource.Game);
         var includeImages = includeSubresources.Contains(MissingSubresource.Images);
 
-        var resource = pagingSpec.ApplyToPage(spec => _episodeService.ContentsWithoutFiles(spec, gameTags), v => MapToResource(v, includeGame, false, includeImages));
+        var resource = pagingSpec.ApplyToPage(spec => _contentService.ContentsWithoutFiles(spec, gameTags), v => MapToResource(v, includeGame, false, includeImages));
 
         return TypedResults.Ok(resource);
     }

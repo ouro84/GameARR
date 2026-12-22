@@ -28,7 +28,7 @@ export default function EpisodeCellContent({
     return (
       <SeasonEpisodeNumber
         seasonNumber={episode.platformId}
-        episodeNumber={episode.episodeNumber}
+        episodeNumber={episode.contentNumber}
       />
     );
   }
@@ -40,12 +40,12 @@ export default function EpisodeCellContent({
     <>
       <SeasonEpisodeNumber
         seasonNumber={firstEpisode.platformId}
-        episodeNumber={firstEpisode.episodeNumber}
+        episodeNumber={firstEpisode.contentNumber}
       />
       {' - '}
       <SeasonEpisodeNumber
         seasonNumber={lastEpisode.platformId}
-        episodeNumber={lastEpisode.episodeNumber}
+        episodeNumber={lastEpisode.contentNumber}
       />
     </>
   );

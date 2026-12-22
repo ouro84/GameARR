@@ -24,11 +24,11 @@ import styles from './AgendaEvent.module.css';
 interface AgendaEventProps {
   id: number;
   gameId: number;
-  episodeFileId: number;
+  contentFileId: number;
   title: string;
   platformId: number;
-  episodeNumber: number;
-  airDateUtc: string;
+  contentNumber: number;
+  releaseDate: string;
   monitored: boolean;
   hasFile: boolean;
   grabbed?: boolean;
@@ -38,18 +38,18 @@ function AgendaEvent(props: AgendaEventProps) {
   const {
     id,
     gameId,
-    episodeFileId,
+    contentFileId,
     title,
     platformId,
-    episodeNumber,
-    airDateUtc,
+    contentNumber,
+    releaseDate,
     monitored,
     hasFile,
     grabbed,
   } = props;
 
   const series = useSingleSeries(gameId)!;
-  const episodeFile = useEpisodeFile(episodeFileId);
+  const episodeFile = useEpisodeFile(contentFileId);
   const queueItem = useQueueItemForEpisode(id);
   const { longDateFormat, timeFormat } = useUiSettingsValues();
 
@@ -58,8 +58,8 @@ function AgendaEvent(props: AgendaEventProps) {
 
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
 
-  const startTime = moment(airDateUtc);
-  const endTime = moment(airDateUtc).add(series.runtime, 'minutes');
+  const startTime = moment(releaseDate);
+  const endTime = moment(releaseDate).add(series.runtime, 'minutes');
   const downloading = !!(queueItem || grabbed);
   const isMonitored = series.monitored && monitored;
   const statusStyle = getStatusStyle(
@@ -71,9 +71,9 @@ function AgendaEvent(props: AgendaEventProps) {
   );
   const eventLabel = translate('CalendarOpenEpisodeDetails', {
     series: series.title,
-    episode: `${platformId}x${padNumber(episodeNumber, 2)}`,
+    episode: `${platformId}x${padNumber(contentNumber, 2)}`,
     title,
-    airDate: formatDateTime(airDateUtc, longDateFormat, timeFormat),
+    airDate: formatDateTime(releaseDate, longDateFormat, timeFormat),
     status: getCalendarStatusLabel(statusStyle),
   });
 
@@ -106,7 +106,7 @@ function AgendaEvent(props: AgendaEventProps) {
       <div className={styles.overlay}>
         <div className={classNames(styles.eventWrapper, styles[statusStyle])}>
           <div className={styles.time}>
-            {formatTime(airDateUtc, timeFormat)} -{' '}
+            {formatTime(releaseDate, timeFormat)} -{' '}
             {formatTime(endTime.toISOString(), timeFormat, {
               includeMinuteZero: true,
             })}
@@ -116,7 +116,7 @@ function AgendaEvent(props: AgendaEventProps) {
 
           {showEpisodeInformation ? (
             <div className={styles.seasonEpisodeNumber}>
-              {platformId}x{padNumber(episodeNumber, 2)}
+              {platformId}x{padNumber(contentNumber, 2)}
               <div className={styles.episodeSeparator}> - </div>
             </div>
           ) : null}

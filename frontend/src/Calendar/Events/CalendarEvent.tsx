@@ -24,11 +24,11 @@ interface CalendarEventProps {
   id: number;
   episodeId: number;
   gameId: number;
-  episodeFileId?: number;
+  contentFileId?: number;
   title: string;
   platformId: number;
-  episodeNumber: number;
-  airDateUtc: string;
+  contentNumber: number;
+  releaseDate: string;
   monitored: boolean;
   hasFile: boolean;
   grabbed?: boolean;
@@ -39,11 +39,11 @@ function CalendarEvent(props: CalendarEventProps) {
   const {
     id,
     gameId,
-    episodeFileId,
+    contentFileId,
     title,
     platformId,
-    episodeNumber,
-    airDateUtc,
+    contentNumber,
+    releaseDate,
     monitored,
     hasFile,
     grabbed,
@@ -51,7 +51,7 @@ function CalendarEvent(props: CalendarEventProps) {
   } = props;
 
   const series = useSingleSeries(gameId);
-  const episodeFile = useEpisodeFile(episodeFileId);
+  const episodeFile = useEpisodeFile(contentFileId);
   const queueItem = useQueueItemForEpisode(id);
 
   const { longDateFormat, timeFormat } = useUiSettingsValues();
@@ -75,8 +75,8 @@ function CalendarEvent(props: CalendarEventProps) {
     return null;
   }
 
-  const startTime = moment(airDateUtc);
-  const endTime = moment(airDateUtc).add(series.runtime, 'minutes');
+  const startTime = moment(releaseDate);
+  const endTime = moment(releaseDate).add(series.runtime, 'minutes');
   const isDownloading = !!(queueItem || grabbed);
   const isMonitored = series.monitored && monitored;
   const statusStyle = getStatusStyle(
@@ -88,9 +88,9 @@ function CalendarEvent(props: CalendarEventProps) {
   );
   const eventLabel = translate('CalendarOpenEpisodeDetails', {
     series: series.title,
-    episode: `${platformId}x${padNumber(episodeNumber, 2)}`,
+    episode: `${platformId}x${padNumber(contentNumber, 2)}`,
     title,
-    airDate: formatDateTime(airDateUtc, longDateFormat, timeFormat),
+    airDate: formatDateTime(releaseDate, longDateFormat, timeFormat),
     status: getCalendarStatusLabel(statusStyle),
   });
 
@@ -150,13 +150,13 @@ function CalendarEvent(props: CalendarEventProps) {
             <div className={styles.episodeTitle}>{title}</div>
 
             <div>
-              {platformId}x{padNumber(episodeNumber, 2)}
+              {platformId}x{padNumber(contentNumber, 2)}
             </div>
           </div>
         ) : null}
 
         <div className={styles.airTime}>
-          {formatTime(airDateUtc, timeFormat)} -{' '}
+          {formatTime(releaseDate, timeFormat)} -{' '}
           {formatTime(endTime.toISOString(), timeFormat, {
             includeMinuteZero: true,
           })}

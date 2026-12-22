@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using FluentAssertions;
@@ -22,9 +23,9 @@ namespace NzbDrone.Api.Test.v5.Queue
                   .Setup(s => s.GetQueue())
                   .Returns(
                   [
-                      GivenQueueItem(1, "Beta", 1),
-                      GivenQueueItem(2, "Gamma", 2),
-                      GivenQueueItem(3, "Alpha", 3)
+                      GivenQueueItem(1, "Beta", 1, GivenContent(3, "Beta", 3)),
+                      GivenQueueItem(2, "Gamma", 2, GivenContent(1, "Alpha", 2)),
+                      GivenQueueItem(3, "Alpha", 3, GivenContent(2, "Gamma", 1))
                   ]);
 
             Mocker.GetMock<IPendingReleaseService>()
@@ -32,13 +33,24 @@ namespace NzbDrone.Api.Test.v5.Queue
                   .Returns([]);
         }
 
-        private static NzbDrone.Core.Queue.Queue GivenQueueItem(int id, string sortTitle, int size)
+        private static Content GivenContent(int contentNumber, string title, int releaseDay)
+        {
+            return new Content
+            {
+                PlatformId = 1,
+                ContentNumber = contentNumber,
+                Title = title,
+                ReleaseDate = new DateTime(2026, 1, releaseDay, 0, 0, 0, DateTimeKind.Utc)
+            };
+        }
+
+        private static NzbDrone.Core.Queue.Queue GivenQueueItem(int id, string sortTitle, int size, Content content)
         {
             return new NzbDrone.Core.Queue.Queue
             {
                 Id = id,
                 Series = new Game { Id = id, SortTitle = sortTitle },
-                Episodes = [],
+                Episodes = [content],
                 Size = size,
                 SizeLeft = size
             };
@@ -59,6 +71,24 @@ namespace NzbDrone.Api.Test.v5.Queue
         public void should_sort_by_game_title()
         {
             GetQueueIds("games.sortTitle").Should().Equal(3, 1, 2);
+        }
+
+        [Test]
+        public void should_sort_by_content_number()
+        {
+            GetQueueIds("contents.contentNumber").Should().Equal(2, 3, 1);
+        }
+
+        [Test]
+        public void should_sort_by_content_release_date()
+        {
+            GetQueueIds("contents.releaseDate").Should().Equal(3, 2, 1);
+        }
+
+        [Test]
+        public void should_sort_by_content_title()
+        {
+            GetQueueIds("contents.title").Should().Equal(2, 1, 3);
         }
 
         [Test]

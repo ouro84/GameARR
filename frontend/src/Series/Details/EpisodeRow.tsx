@@ -28,11 +28,11 @@ import styles from './EpisodeRow.module.css';
 interface EpisodeRowProps {
   id: number;
   gameId: number;
-  episodeFileId?: number;
+  contentFileId?: number;
   monitored: boolean;
   platformId: number;
-  episodeNumber: number;
-  airDateUtc?: string;
+  contentNumber: number;
+  releaseDate?: string;
   runtime?: number;
   title: string;
   isSaving?: boolean;
@@ -55,11 +55,11 @@ interface EpisodeRowProps {
 function EpisodeRow({
   id,
   gameId,
-  episodeFileId,
+  contentFileId,
   monitored,
   platformId,
-  episodeNumber,
-  airDateUtc,
+  contentNumber,
+  releaseDate,
   runtime,
   title,
   isSaving,
@@ -75,7 +75,7 @@ function EpisodeRow({
 }: EpisodeRowProps) {
   const { title: seriesTitle, monitored: seriesMonitored } =
     useSingleSeries(gameId)!;
-  const episodeFile = useEpisodeFile(episodeFileId);
+  const episodeFile = useEpisodeFile(contentFileId);
 
   const customFormats = episodeFile?.customFormats ?? [];
   const customFormatScore = episodeFile?.customFormatScore ?? 0;
@@ -109,12 +109,12 @@ function EpisodeRow({
           );
         }
 
-        if (name === 'episodeNumber') {
+        if (name === 'contentNumber') {
           return (
             <TableRowCell key={name} className={styles.episodeNumber}>
               <EpisodeNumber
                 seasonNumber={platformId}
-                episodeNumber={episodeNumber}
+                episodeNumber={contentNumber}
               />
             </TableRowCell>
           );
@@ -143,8 +143,8 @@ function EpisodeRow({
           );
         }
 
-        if (name === 'airDateUtc') {
-          return <RelativeDateCell key={name} date={airDateUtc} />;
+        if (name === 'releaseDate') {
+          return <RelativeDateCell key={name} date={releaseDate} />;
         }
 
         if (name === 'runtime') {
@@ -181,7 +181,7 @@ function EpisodeRow({
         if (name === 'languages') {
           return (
             <TableRowCell key={name} className={styles.languages}>
-              <EpisodeFileLanguages episodeFileId={episodeFileId} />
+              <EpisodeFileLanguages episodeFileId={contentFileId} />
             </TableRowCell>
           );
         }
@@ -189,7 +189,7 @@ function EpisodeRow({
         if (name === 'audioInfo') {
           return (
             <TableRowCell key={name} className={styles.audio}>
-              <MediaInfo type="audio" episodeFileId={episodeFileId} />
+              <MediaInfo type="audio" episodeFileId={contentFileId} />
             </TableRowCell>
           );
         }
@@ -197,7 +197,7 @@ function EpisodeRow({
         if (name === 'audioLanguages') {
           return (
             <TableRowCell key={name} className={styles.audioLanguages}>
-              <MediaInfo type="audioLanguages" episodeFileId={episodeFileId} />
+              <MediaInfo type="audioLanguages" episodeFileId={contentFileId} />
             </TableRowCell>
           );
         }
@@ -205,7 +205,7 @@ function EpisodeRow({
         if (name === 'subtitleLanguages') {
           return (
             <TableRowCell key={name} className={styles.subtitles}>
-              <MediaInfo type="subtitles" episodeFileId={episodeFileId} />
+              <MediaInfo type="subtitles" episodeFileId={contentFileId} />
             </TableRowCell>
           );
         }
@@ -213,7 +213,7 @@ function EpisodeRow({
         if (name === 'videoCodec') {
           return (
             <TableRowCell key={name} className={styles.video}>
-              <MediaInfo type="video" episodeFileId={episodeFileId} />
+              <MediaInfo type="video" episodeFileId={contentFileId} />
             </TableRowCell>
           );
         }
@@ -223,7 +223,7 @@ function EpisodeRow({
             <TableRowCell key={name} className={styles.videoDynamicRangeType}>
               <MediaInfo
                 type="videoDynamicRangeType"
-                episodeFileId={episodeFileId}
+                episodeFileId={contentFileId}
               />
             </TableRowCell>
           );
@@ -265,7 +265,7 @@ function EpisodeRow({
         if (name === 'status') {
           return (
             <TableRowCell key={name} className={styles.status}>
-              <EpisodeStatus episodeId={id} episodeFileId={episodeFileId} />
+              <EpisodeStatus episodeId={id} episodeFileId={contentFileId} />
             </TableRowCell>
           );
         }
@@ -279,7 +279,7 @@ function EpisodeRow({
               seriesId={gameId}
               seriesTitle={seriesTitle}
               seasonNumber={platformId}
-              episodeNumber={episodeNumber}
+              episodeNumber={contentNumber}
               episodeTitle={title}
             />
           );

@@ -41,7 +41,7 @@ export function useEpisodeFile(id: number | undefined) {
   const contextEpisodeFile = useEpisodeFileFromContext(id);
 
   const { data } = useEpisodeFiles({
-    episodeFileIds: id && !hasEpisodeFileContext ? [id] : [],
+    contentFileIds: id && !hasEpisodeFileContext ? [id] : [],
   });
 
   return contextEpisodeFile ?? data.find((item) => item.id === id);

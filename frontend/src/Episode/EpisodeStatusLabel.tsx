@@ -28,20 +28,20 @@ interface EpisodeStatusLabelProps {
 function getStatus(
   hasFile: boolean,
   isDownloading: boolean,
-  airDateUtc: string | undefined,
+  releaseDate: string | undefined,
   runtime: number,
   monitored: boolean
 ): CalendarStatus {
   return getStatusStyle(
     hasFile,
     isDownloading,
-    airDateUtc ? moment(airDateUtc) : undefined,
-    airDateUtc ? moment(airDateUtc).add(runtime, 'minutes') : undefined,
+    releaseDate ? moment(releaseDate) : undefined,
+    releaseDate ? moment(releaseDate).add(runtime, 'minutes') : undefined,
     monitored
   );
 }
 
-function getStatusText(status: CalendarStatus, airDateUtc?: string) {
+function getStatusText(status: CalendarStatus, releaseDate?: string) {
   switch (status) {
     case 'downloaded':
       return translate('Downloaded');
@@ -52,7 +52,7 @@ function getStatusText(status: CalendarStatus, airDateUtc?: string) {
     case 'missing':
       return translate('Missing');
     default:
-      return airDateUtc ? translate('Unaired') : translate('Tba');
+      return releaseDate ? translate('Unaired') : translate('Tba');
   }
 }
 
@@ -129,7 +129,7 @@ function EpisodeStatusLabel({
 }: EpisodeStatusLabelProps) {
   const queueItemForEpisode = useQueueItemForEpisode(episode.id);
   const isQueueLoaded = useIsQueueDetailsLoaded();
-  const { airDateUtc, grabbed, runtime: episodeRuntime } = episode;
+  const { releaseDate, grabbed, runtime: episodeRuntime } = episode;
 
   const queueItem =
     queueItemForEpisode?.trackedDownloadState === 'imported'
@@ -147,21 +147,21 @@ function EpisodeStatusLabel({
   const status = getStatus(
     hasFile,
     isDownloading,
-    airDateUtc,
+    releaseDate,
     runtime,
     monitored
   );
 
   const textStatus =
     status === 'unmonitored'
-      ? getStatus(hasFile, isDownloading, airDateUtc, runtime, true)
+      ? getStatus(hasFile, isDownloading, releaseDate, runtime, true)
       : status;
 
   return (
     <>
       {hasFile || !queueItem ? (
         <Label className={styles[status]} size={sizes.MEDIUM}>
-          {getStatusText(textStatus, airDateUtc)}
+          {getStatusText(textStatus, releaseDate)}
         </Label>
       ) : null}
 

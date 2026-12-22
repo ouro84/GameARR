@@ -4,8 +4,8 @@ import useApiQuery from 'Helpers/Hooks/useApiQuery';
 export interface OrganizePreviewModel extends ModelBase {
   gameId: number;
   platformId: number;
-  episodeNumbers: number[];
-  episodeFileId: number;
+  contentNumbers: number[];
+  contentFileId: number;
   existingPath: string;
   newPath: string;
 }

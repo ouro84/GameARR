@@ -9,7 +9,7 @@ interface EpisodeSelectOptions {
 const { useOptions, useOption, setOptions, setOption, setSort } =
   createOptionsStore<EpisodeSelectOptions>('episode_selection_options', () => {
     return {
-      sortKey: 'episodeNumber',
+      sortKey: 'contentNumber',
       sortDirection: 'ascending',
     };
   });

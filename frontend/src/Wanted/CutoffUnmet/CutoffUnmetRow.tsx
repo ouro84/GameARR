@@ -20,10 +20,10 @@ import styles from './CutoffUnmetRow.module.css';
 interface CutoffUnmetRowProps {
   id: number;
   gameId: number;
-  episodeFileId?: number;
+  contentFileId?: number;
   platformId: number;
-  episodeNumber: number;
-  airDateUtc?: string;
+  contentNumber: number;
+  releaseDate?: string;
   lastSearchTime?: string;
   title: string;
   columns: Column[];
@@ -32,10 +32,10 @@ interface CutoffUnmetRowProps {
 function CutoffUnmetRow({
   id,
   gameId,
-  episodeFileId,
+  contentFileId,
   platformId,
-  episodeNumber,
-  airDateUtc,
+  contentNumber,
+  releaseDate,
   lastSearchTime,
   title,
   columns,
@@ -55,7 +55,7 @@ function CutoffUnmetRow({
     [toggleSelected]
   );
 
-  if (!series || !episodeFileId) {
+  if (!series || !contentFileId) {
     return null;
   }
 
@@ -86,18 +86,18 @@ function CutoffUnmetRow({
           );
         }
 
-        if (name === 'episode') {
+        if (name === 'contents.contentNumber') {
           return (
             <TableRowCell key={name} className={styles.episode}>
               <SeasonEpisodeNumber
                 seasonNumber={platformId}
-                episodeNumber={episodeNumber}
+                episodeNumber={contentNumber}
               />
             </TableRowCell>
           );
         }
 
-        if (name === 'episodes.title') {
+        if (name === 'contents.title') {
           return (
             <TableRowCell key={name}>
               <EpisodeTitleLink
@@ -111,7 +111,7 @@ function CutoffUnmetRow({
         }
 
         if (name === 'contents.releaseDate') {
-          return <RelativeDateCell key={name} date={airDateUtc} />;
+          return <RelativeDateCell key={name} date={releaseDate} />;
         }
 
         if (name === 'contents.lastSearchTime') {
@@ -127,7 +127,7 @@ function CutoffUnmetRow({
         if (name === 'languages') {
           return (
             <TableRowCell key={name} className={styles.languages}>
-              <EpisodeFileLanguages episodeFileId={episodeFileId} />
+              <EpisodeFileLanguages episodeFileId={contentFileId} />
             </TableRowCell>
           );
         }
@@ -135,7 +135,7 @@ function CutoffUnmetRow({
         if (name === 'quality') {
           return (
             <TableRowCell key={name}>
-              <EpisodeFileQuality episodeFileId={episodeFileId} />
+              <EpisodeFileQuality episodeFileId={contentFileId} />
             </TableRowCell>
           );
         }
@@ -145,7 +145,7 @@ function CutoffUnmetRow({
             <TableRowCell key={name} className={styles.status}>
               <EpisodeStatus
                 episodeId={id}
-                episodeFileId={episodeFileId}
+                episodeFileId={contentFileId}
                 episodeEntity="wanted.cutoffUnmet"
               />
             </TableRowCell>
@@ -160,7 +160,7 @@ function CutoffUnmetRow({
               seriesId={series.id}
               seriesTitle={series.title}
               seasonNumber={platformId}
-              episodeNumber={episodeNumber}
+              episodeNumber={contentNumber}
               episodeTitle={title}
               episodeEntity="wanted.cutoffUnmet"
             />

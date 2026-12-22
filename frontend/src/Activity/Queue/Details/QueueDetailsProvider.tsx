@@ -8,7 +8,7 @@ import useApiQuery from 'Helpers/Hooks/useApiQuery';
 import Queue from 'typings/Queue';
 
 interface EpisodeDetails {
-  episodeIds: number[];
+  contentIds: number[];
 }
 
 interface SeriesDetails {
@@ -49,7 +49,7 @@ export default function QueueDetailsProvider({
 }
 
 export function EpisodeQueueDetailsProvider({
-  episodeIds,
+  contentIds,
   children,
 }: PropsWithChildren<EpisodeDetails>) {
   const hasQueueDetails = useContext(HasQueueDetailsContext);
@@ -59,7 +59,7 @@ export function EpisodeQueueDetailsProvider({
   }
 
   return (
-    <QueueDetailsProvider episodeIds={episodeIds}>
+    <QueueDetailsProvider contentIds={contentIds}>
       {children}
     </QueueDetailsProvider>
   );
@@ -73,7 +73,7 @@ export function useQueueItemForEpisode(episodeId: number) {
   const queue = useContext(QueueDetailsContext);
 
   return useMemo(() => {
-    return queue?.find((item) => item.episodeIds?.includes(episodeId));
+    return queue?.find((item) => item.contentIds?.includes(episodeId));
   }, [episodeId, queue]);
 }
 
@@ -86,7 +86,7 @@ export function useIsDownloadingEpisodes(episodeIds: number[]) {
     }
 
     return queue.some((item) =>
-      item.episodeIds?.some((e) => episodeIds.includes(e))
+      item.contentIds?.some((e) => episodeIds.includes(e))
     );
   }, [episodeIds, queue]);
 }
@@ -119,14 +119,14 @@ export function useQueueDetailsForSeries(
         if (seasonNumber != null) {
           const season = item.ports?.find((s) => s.platformId === seasonNumber);
 
-          acc.count += season?.episodeCount ?? 0;
-          acc.episodesWithFiles += season?.episodesWithFilesCount ?? 0;
+          acc.count += season?.contentCount ?? 0;
+          acc.episodesWithFiles += season?.contentsWithFilesCount ?? 0;
 
           return acc;
         }
 
-        acc.count += item.episodeIds.length;
-        acc.episodesWithFiles += item.episodesWithFilesCount;
+        acc.count += item.contentIds.length;
+        acc.episodesWithFiles += item.contentsWithFilesCount;
 
         return acc;
       },

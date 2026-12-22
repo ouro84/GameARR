@@ -85,7 +85,7 @@ function QueueContent() {
   const { count } = useQueueStatus();
 
   const episodeIds = useMemo(() => {
-    return selectUniqueIds<QueueModel, number>(records, 'episodeIds');
+    return selectUniqueIds<QueueModel, number>(records, 'contentIds');
   }, [records]);
 
   const {
@@ -93,7 +93,7 @@ function QueueContent() {
     isFetched: isEpisodesFetched,
     isPlaceholderData: isEpisodesPlaceholderData,
     error: episodesError,
-  } = useEpisodes({ episodeIds }, { keepPreviousData: true });
+  } = useEpisodes({ contentIds: episodeIds }, { keepPreviousData: true });
 
   const customFilters = useCustomFiltersList('queue');
 
@@ -144,7 +144,7 @@ function QueueContent() {
     (isEpisodesFetched ||
       isEpisodesPlaceholderData ||
       !records.length ||
-      records.every((e) => !e.episodeIds?.length));
+      records.every((e) => !e.contentIds?.length));
   const hasError = error || episodesError;
   const selectedCount = selectedIds.length;
   const disableSelectedActions = selectedCount === 0;
@@ -423,7 +423,7 @@ function QueueContent() {
           selectedIds.every((id: number) => {
             const item = records.find((i) => i.id === id);
 
-            return !!(item && item.gameId && item.episodeIds.length);
+            return !!(item && item.gameId && item.contentIds.length);
           })
         }
         isPending={

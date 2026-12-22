@@ -1,7 +1,7 @@
 import Episode from 'Episode/Episode';
 
-export interface CalendarItem extends Omit<Episode, 'airDateUtc'> {
-  airDateUtc: string;
+export interface CalendarItem extends Omit<Episode, 'releaseDate'> {
+  releaseDate: string;
 }
 
 export interface CalendarEvent extends CalendarItem {

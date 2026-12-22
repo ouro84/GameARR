@@ -20,9 +20,9 @@ function useSelectedSeriesStats() {
   const { totalEpisodeFileCount, totalSizeOnDisk } = useMemo(() => {
     return series.reduce(
       (acc, { statistics = {} }) => {
-        const { episodeFileCount = 0, sizeOnDisk = 0 } = statistics;
+        const { contentFileCount = 0, sizeOnDisk = 0 } = statistics;
 
-        acc.totalEpisodeFileCount += episodeFileCount;
+        acc.totalEpisodeFileCount += contentFileCount;
         acc.totalSizeOnDisk += sizeOnDisk;
 
         return acc;

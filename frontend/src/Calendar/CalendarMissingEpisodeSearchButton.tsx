@@ -19,14 +19,14 @@ const useMissingEpisodeIdsSelector = () => {
   const queueDetails = useQueueDetails();
 
   return data.reduce<number[]>((acc, episode) => {
-    const airDateUtc = episode.airDateUtc;
+    const releaseDate = episode.releaseDate;
 
     if (
-      !episode.episodeFileId &&
-      moment(airDateUtc).isAfter(start) &&
-      moment(airDateUtc).isBefore(end) &&
-      isBefore(episode.airDateUtc) &&
-      !queueDetails.some((details) => details.episodeIds?.includes(episode.id))
+      !episode.contentFileId &&
+      moment(releaseDate).isAfter(start) &&
+      moment(releaseDate).isBefore(end) &&
+      isBefore(episode.releaseDate) &&
+      !queueDetails.some((details) => details.contentIds?.includes(episode.id))
     ) {
       acc.push(episode.id);
     }

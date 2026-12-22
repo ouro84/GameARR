@@ -15,7 +15,7 @@ interface EpisodeSelectOptions {
 const { useOptions, useOption, setOptions, setOption, setSort } =
   createOptionsStore<EpisodeSelectOptions>('episode_options', () => {
     return {
-      sortKey: 'episodeNumber',
+      sortKey: 'contentNumber',
       sortDirection: 'descending',
       columns: [
         {
@@ -26,7 +26,7 @@ const { useOptions, useOption, setOptions, setOption, setSort } =
           isModifiable: 'disabled',
         },
         {
-          name: 'episodeNumber',
+          name: 'contentNumber',
           label: '#',
           isVisible: true,
           isSortable: true,
@@ -50,7 +50,7 @@ const { useOptions, useOption, setOptions, setOption, setSort } =
           isSortable: true,
         },
         {
-          name: 'airDateUtc',
+          name: 'releaseDate',
           label: () => translate('AirDate'),
           isVisible: true,
           isSortable: true,
