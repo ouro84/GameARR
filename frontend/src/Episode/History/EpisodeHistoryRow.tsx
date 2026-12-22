@@ -68,7 +68,7 @@ function EpisodeHistoryRow({
   downloadId,
 }: EpisodeHistoryRowProps) {
   const [isMarkAsFailedModalOpen, setIsMarkAsFailedModalOpen] = useState(false);
-  const { markAsFailed } = useMarkAsFailed(id, 'episode');
+  const { markAsFailed } = useMarkAsFailed(id, 'content');
 
   const handleMarkAsFailedPress = useCallback(() => {
     setIsMarkAsFailedModalOpen(true);

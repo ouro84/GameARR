@@ -17,7 +17,7 @@ function ParseResult(props: ParseResultProps) {
   const {
     customFormats,
     customFormatScore,
-    episodes,
+    contents,
     languages,
     parsedEpisodeInfo,
     game,
@@ -175,8 +175,8 @@ function ParseResult(props: ParseResultProps) {
         <ParseResultItem
           title={translate('MatchedToSeason')}
           data={
-            episodes.length
-              ? [...new Set(episodes.map((e) => e.platformId))].join(', ')
+            contents.length
+              ? [...new Set(contents.map((e) => e.platformId))].join(', ')
               : '-'
           }
         />
@@ -184,12 +184,12 @@ function ParseResult(props: ParseResultProps) {
         <ParseResultItem
           title={translate('MatchedToEpisodes')}
           data={
-            episodes.length ? (
+            contents.length ? (
               <div>
-                {episodes.map((e) => {
+                {contents.map((e) => {
                   return (
                     <div key={e.id}>
-                      {e.platformId}x{padNumber(e.episodeNumber, 2)}
+                      {e.platformId}x{padNumber(e.contentNumber, 2)}
                       {` - ${e.title}`}
                     </div>
                   );

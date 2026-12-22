@@ -51,9 +51,12 @@ function CalendarEventGroup({
 
   const firstEpisode = events[0];
   const lastEpisode = events[events.length - 1];
-  const airDateUtc = firstEpisode.airDateUtc;
-  const startTime = moment(airDateUtc);
-  const endTime = moment(lastEpisode.airDateUtc).add(series.runtime, 'minutes');
+  const releaseDate = firstEpisode.releaseDate;
+  const startTime = moment(releaseDate);
+  const endTime = moment(lastEpisode.releaseDate).add(
+    series.runtime,
+    'minutes'
+  );
   const seasonNumber = firstEpisode.platformId;
 
   const { allDownloaded, anyGrabbed, anyMonitored } = useMemo(() => {
@@ -62,7 +65,7 @@ function CalendarEventGroup({
     let monitored = 0;
 
     events.forEach((event) => {
-      if (event.episodeFileId) {
+      if (event.contentFileId) {
         files++;
       }
 
@@ -178,7 +181,7 @@ function CalendarEventGroup({
 
       <div className={styles.airingInfo}>
         <div className={styles.airTime}>
-          {formatTime(airDateUtc, timeFormat)} -{' '}
+          {formatTime(releaseDate, timeFormat)} -{' '}
           {formatTime(endTime.toISOString(), timeFormat, {
             includeMinuteZero: true,
           })}
@@ -186,8 +189,8 @@ function CalendarEventGroup({
 
         {showEpisodeInformation ? (
           <div className={styles.episodeInfo}>
-            {seasonNumber}x{padNumber(firstEpisode.episodeNumber, 2)}-
-            {padNumber(lastEpisode.episodeNumber, 2)}
+            {seasonNumber}x{padNumber(firstEpisode.contentNumber, 2)}-
+            {padNumber(lastEpisode.contentNumber, 2)}
           </div>
         ) : (
           <Link

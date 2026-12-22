@@ -13,7 +13,7 @@ interface SelectEpisodeRowProps {
   seasonNumber?: number;
   episodeNumber: number;
   title: string;
-  airDateUtc?: string;
+  releaseDate?: string;
   isSelected?: boolean;
 }
 
@@ -22,7 +22,7 @@ function SelectEpisodeRow({
   seasonNumber,
   episodeNumber,
   title,
-  airDateUtc,
+  releaseDate,
 }: SelectEpisodeRowProps) {
   const { toggleSelected, useIsSelected } = useSelect<Episode>();
   const isSelected = useIsSelected(id);
@@ -58,7 +58,7 @@ function SelectEpisodeRow({
 
       <TableRowCell>{title}</TableRowCell>
 
-      <RelativeDateCell date={airDateUtc} />
+      <RelativeDateCell date={releaseDate} />
     </TableRowButton>
   );
 }

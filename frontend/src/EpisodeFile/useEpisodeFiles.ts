@@ -11,19 +11,19 @@ interface SeriesEpisodeFiles {
 }
 
 interface EpisodeFileIds {
-  episodeFileIds: number[];
+  contentFileIds: number[];
 }
 
 export type EpisodeFileFilter = SeriesEpisodeFiles | EpisodeFileIds;
 
 const useEpisodeFiles = (params: EpisodeFileFilter) => {
   const result = useApiQuery<EpisodeFile[]>({
-    path: '/episodeFile',
+    path: '/contentFile',
     queryParams: { ...params },
     queryOptions: {
       enabled:
         ('gameId' in params && params.gameId !== undefined) ||
-        ('episodeFileIds' in params && params.episodeFileIds?.length > 0),
+        ('contentFileIds' in params && params.contentFileIds?.length > 0),
     },
   });
 
@@ -43,11 +43,11 @@ export const useDeleteEpisodeFile = (
   const queryClient = useQueryClient();
 
   const { mutate, error, isPending } = useApiMutation<unknown, void>({
-    path: `/episodeFile/${id}`,
+    path: `/contentFile/${id}`,
     method: 'DELETE',
     mutationOptions: {
       onSuccess: () => {
-        queryClient.invalidateQueries({ queryKey: ['/episodeFile'] });
+        queryClient.invalidateQueries({ queryKey: ['/contentFile'] });
         queryClient.invalidateQueries({
           queryKey: [getQueryKey(episodeEntity)],
         });
@@ -66,12 +66,12 @@ export const useDeleteEpisodeFiles = () => {
   const queryClient = useQueryClient();
 
   const { mutate, error, isPending } = useApiMutation<unknown, EpisodeFileIds>({
-    path: '/episodeFile/bulk',
+    path: '/contentFile/bulk',
     method: 'DELETE',
     mutationOptions: {
       onSuccess: () => {
-        queryClient.invalidateQueries({ queryKey: ['/episodeFile'] });
-        queryClient.invalidateQueries({ queryKey: ['/episode'] });
+        queryClient.invalidateQueries({ queryKey: ['/contentFile'] });
+        queryClient.invalidateQueries({ queryKey: ['/content'] });
       },
     },
   });
@@ -90,11 +90,11 @@ export const useUpdateEpisodeFiles = () => {
     unknown,
     Partial<EpisodeFile>[]
   >({
-    path: '/episodeFile/bulk',
+    path: '/contentFile/bulk',
     method: 'PUT',
     mutationOptions: {
       onSuccess: () => {
-        queryClient.invalidateQueries({ queryKey: ['/episodeFile'] });
+        queryClient.invalidateQueries({ queryKey: ['/contentFile'] });
       },
     },
   });

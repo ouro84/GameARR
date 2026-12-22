@@ -147,28 +147,28 @@ function SignalRListener() {
       return;
     }
 
-    if (name === 'episode') {
+    if (name === 'content') {
       if (body.action === 'updated') {
         const updatedItem = body.resource as Episode;
 
-        updateQueryClientItem(queryClient, ['/episode'], updatedItem, false);
+        updateQueryClientItem(queryClient, ['/content'], updatedItem, false);
       }
 
       return;
     }
 
-    if (name === 'episodefile') {
+    if (name === 'contentfile') {
       if (body.action === 'updated') {
         const updatedItem = body.resource as EpisodeFile;
 
-        updateQueryClientItem(queryClient, ['/episodeFile'], updatedItem, true);
+        updateQueryClientItem(queryClient, ['/contentFile'], updatedItem, true);
 
         // Repopulate the page to handle recently imported file
         repopulatePage('episodeFileUpdated');
       } else if (body.action === 'deleted') {
         const id = body.resource.id;
 
-        removeQueryClientItem(queryClient, ['/episodeFile'], id);
+        removeQueryClientItem(queryClient, ['/contentFile'], id);
         repopulatePage('episodeFileDeleted');
       }
 

@@ -18,10 +18,10 @@ import styles from './MissingRow.module.css';
 interface MissingRowProps {
   id: number;
   gameId: number;
-  episodeFileId?: number;
+  contentFileId?: number;
   platformId: number;
-  episodeNumber: number;
-  airDateUtc?: string;
+  contentNumber: number;
+  releaseDate?: string;
   lastSearchTime?: string;
   title: string;
   columns: Column[];
@@ -30,10 +30,10 @@ interface MissingRowProps {
 function MissingRow({
   id,
   gameId,
-  episodeFileId = 0,
+  contentFileId = 0,
   platformId,
-  episodeNumber,
-  airDateUtc,
+  contentNumber,
+  releaseDate,
   lastSearchTime,
   title,
   columns,
@@ -84,18 +84,18 @@ function MissingRow({
           );
         }
 
-        if (name === 'episode') {
+        if (name === 'contents.contentNumber') {
           return (
             <TableRowCell key={name} className={styles.episode}>
               <SeasonEpisodeNumber
                 seasonNumber={platformId}
-                episodeNumber={episodeNumber}
+                episodeNumber={contentNumber}
               />
             </TableRowCell>
           );
         }
 
-        if (name === 'episodes.title') {
+        if (name === 'contents.title') {
           return (
             <TableRowCell key={name}>
               <EpisodeTitleLink
@@ -109,7 +109,7 @@ function MissingRow({
         }
 
         if (name === 'contents.releaseDate') {
-          return <RelativeDateCell key={name} date={airDateUtc} />;
+          return <RelativeDateCell key={name} date={releaseDate} />;
         }
 
         if (name === 'contents.lastSearchTime') {
@@ -127,7 +127,7 @@ function MissingRow({
             <TableRowCell key={name} className={styles.status}>
               <EpisodeStatus
                 episodeId={id}
-                episodeFileId={episodeFileId}
+                episodeFileId={contentFileId}
                 episodeEntity="wanted.missing"
               />
             </TableRowCell>
@@ -142,7 +142,7 @@ function MissingRow({
               seriesId={series.id}
               seriesTitle={series.title}
               seasonNumber={platformId}
-              episodeNumber={episodeNumber}
+              episodeNumber={contentNumber}
               episodeTitle={title}
               episodeEntity="wanted.missing"
             />

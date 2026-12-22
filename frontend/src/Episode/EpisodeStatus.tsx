@@ -27,10 +27,10 @@ function EpisodeStatus({
   const queueItem = useQueueItemForEpisode(episodeId);
   const episodeFile = useEpisodeFile(episodeFileId);
 
-  const { airDateUtc, grabbed, monitored } = episode || {};
+  const { releaseDate, grabbed, monitored } = episode || {};
   const hasEpisodeFile = !!episodeFile;
   const isQueued = !!queueItem;
-  const hasAired = isBefore(airDateUtc);
+  const hasAired = isBefore(releaseDate);
 
   if (!episode) {
     return null;
@@ -87,7 +87,7 @@ function EpisodeStatus({
     );
   }
 
-  if (!airDateUtc) {
+  if (!releaseDate) {
     const label = translate('Tba');
 
     return (

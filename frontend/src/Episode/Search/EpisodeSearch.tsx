@@ -26,7 +26,7 @@ function EpisodeSearch({
   onModalClose,
 }: EpisodeSearchProps) {
   const executeCommand = useExecuteCommand();
-  const searchPayload = useMemo(() => ({ episodeId }), [episodeId]);
+  const searchPayload = useMemo(() => ({ contentId: episodeId }), [episodeId]);
 
   const handleQuickSearchPress = useCallback(() => {
     executeCommand({

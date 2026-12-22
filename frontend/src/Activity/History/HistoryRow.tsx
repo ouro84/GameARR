@@ -27,7 +27,7 @@ import styles from './HistoryRow.module.css';
 
 interface HistoryRowProps {
   id: number;
-  episodeId: number;
+  contentId: number;
   gameId: number;
   languages: Language[];
   quality: QualityModel;
@@ -47,7 +47,7 @@ interface HistoryRowProps {
 function HistoryRow(props: HistoryRowProps) {
   const {
     id,
-    episodeId,
+    contentId,
     gameId,
     languages,
     quality,
@@ -63,7 +63,7 @@ function HistoryRow(props: HistoryRowProps) {
   } = props;
 
   const series = useSingleSeries(gameId);
-  const episode = useEpisode(episodeId, 'episodes');
+  const episode = useEpisode(contentId, 'episodes');
 
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
 
@@ -112,22 +112,22 @@ function HistoryRow(props: HistoryRowProps) {
           );
         }
 
-        if (name === 'episode') {
+        if (name === 'contents.contentNumber') {
           return (
             <TableRowCell key={name}>
               <SeasonEpisodeNumber
                 seasonNumber={episode.platformId}
-                episodeNumber={episode.episodeNumber}
+                episodeNumber={episode.contentNumber}
               />
             </TableRowCell>
           );
         }
 
-        if (name === 'episodes.title') {
+        if (name === 'contents.title') {
           return (
             <TableRowCell key={name}>
               <EpisodeTitleLink
-                episodeId={episodeId}
+                episodeId={contentId}
                 episodeEntity={episodeEntities.EPISODES}
                 seriesId={series.id}
                 episodeTitle={episode.title}

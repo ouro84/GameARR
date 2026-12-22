@@ -5,9 +5,9 @@ const DEFAULT_HISTORY: History[] = [];
 
 const useEpisodeHistory = (episodeId: number) => {
   const { data, ...result } = useApiQuery<History[]>({
-    path: '/history/episode',
+    path: '/history/content',
     queryParams: {
-      episodeId,
+      contentId: episodeId,
     },
   });
 

@@ -88,7 +88,7 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
     return episodes.map((episode) => {
       return (
         <div key={episode.id}>
-          {episode.platformId}x{padNumber(episode.episodeNumber, 2)}
+          {episode.platformId}x{padNumber(episode.contentNumber, 2)}
           {` - ${episode.title}`}
         </div>
       );
@@ -194,7 +194,7 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
       guid,
       override: {
         gameId: seriesId,
-        episodeIds: episodes.map((e) => e.id),
+        contentIds: episodes.map((e) => e.id),
         quality,
         languages,
         downloadClientId,

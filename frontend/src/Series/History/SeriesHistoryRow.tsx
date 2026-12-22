@@ -28,7 +28,7 @@ import styles from './SeriesHistoryRow.module.css';
 interface SeriesHistoryRowProps {
   id: number;
   gameId: number;
-  episodeId: number;
+  contentId: number;
   eventType: HistoryEventType;
   sourceTitle: string;
   languages?: Language[];
@@ -45,7 +45,7 @@ interface SeriesHistoryRowProps {
 function SeriesHistoryRow({
   id,
   gameId,
-  episodeId,
+  contentId,
   eventType,
   sourceTitle,
   languages = [],
@@ -59,7 +59,7 @@ function SeriesHistoryRow({
   customFormatScore,
 }: SeriesHistoryRowProps) {
   const series = useSingleSeries(gameId);
-  const episode = useEpisode(episodeId, 'episodes');
+  const episode = useEpisode(contentId, 'episodes');
   const { markAsFailed } = useMarkAsFailed(id, 'game');
   const [isMarkAsFailedModalOpen, setIsMarkAsFailedModalOpen] = useState(false);
 
@@ -113,7 +113,7 @@ function SeriesHistoryRow({
       <TableRowCell>
         <EpisodeComponent
           seasonNumber={episode.platformId}
-          episodeNumber={episode.episodeNumber}
+          episodeNumber={episode.contentNumber}
         />
       </TableRowCell>
 

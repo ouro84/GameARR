@@ -32,13 +32,13 @@ interface InteractiveImport extends ModelBase {
   languages: Language[];
   game?: Series;
   platformId: number;
-  episodes: Episode[];
+  contents: Episode[];
   qualityWeight: number;
   customFormats: CustomFormat[];
   indexerFlags: number;
   releaseType: ReleaseType;
   rejections: Rejection[];
-  episodeFileId?: number;
+  contentFileId?: number;
   downloadId?: string;
 }
 

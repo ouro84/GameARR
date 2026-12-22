@@ -64,7 +64,8 @@ function EpisodeDetailsModalContent({
 
   const [isInteractiveSearchOpen, setIsInteractiveSearchOpen] = useState(
     () =>
-      startInteractiveSearch || hasFetchedReleases(queryClient, { episodeId })
+      startInteractiveSearch ||
+      hasFetchedReleases(queryClient, { contentId: episodeId })
   );
 
   const {
@@ -76,13 +77,13 @@ function EpisodeDetailsModalContent({
 
   const episode = useEpisode(episodeId, episodeEntity) as Episode;
 
-  const { episodeFileId, platformId, episodeNumber, monitored } = episode;
+  const { contentFileId, platformId, contentNumber, monitored } = episode;
 
   const { toggleEpisodesMonitored, isToggling } = useToggleEpisodesMonitored(
     getQueryKey(episodeEntity)!
   );
 
-  useClearReleasesOnUnmount({ episodeId });
+  useClearReleasesOnUnmount({ contentId: episodeId });
 
   const handleTabSelect = useCallback(
     (selectedIndex: number) => {
@@ -95,7 +96,7 @@ function EpisodeDetailsModalContent({
 
   const handleMonitorEpisodePress = useCallback(() => {
     toggleEpisodesMonitored({
-      episodeIds: [episodeId],
+      contentIds: [episodeId],
       monitored: !monitored,
     });
   }, [episodeId, monitored, toggleEpisodesMonitored]);
@@ -112,7 +113,7 @@ function EpisodeDetailsModalContent({
 
   const queueEpisodeIds = useMemo(() => [episodeId], [episodeId]);
 
-  const searchPayload = useMemo(() => ({ episodeId }), [episodeId]);
+  const searchPayload = useMemo(() => ({ contentId: episodeId }), [episodeId]);
 
   const handleInteractiveSearchPress = useCallback(() => {
     setIsInteractiveSearchOpen(true);
@@ -137,7 +138,7 @@ function EpisodeDetailsModalContent({
           <span className={styles.scopeEpisode}>
             <SeasonEpisodeNumber
               seasonNumber={platformId}
-              episodeNumber={episodeNumber}
+              episodeNumber={contentNumber}
             />
           </span>
         </div>
@@ -168,10 +169,10 @@ function EpisodeDetailsModalContent({
             </Label>
           </Link>
 
-          <EpisodeQueueDetailsProvider episodeIds={queueEpisodeIds}>
+          <EpisodeQueueDetailsProvider contentIds={queueEpisodeIds}>
             <EpisodeStatusLabel
               episode={episode}
-              hasFile={!!episodeFileId}
+              hasFile={!!contentFileId}
               seriesMonitored={seriesMonitored}
               seriesRuntime={runtime}
             />
@@ -224,7 +225,7 @@ function EpisodeDetailsModalContent({
               <EpisodeSummary
                 episodeId={episodeId}
                 episodeEntity={episodeEntity}
-                episodeFileId={episodeFileId}
+                episodeFileId={contentFileId}
                 seriesId={seriesId}
               />
             </div>

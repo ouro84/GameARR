@@ -18,12 +18,12 @@ import styles from './CalendarDay.module.css';
 function sort(items: (CalendarEventModel | CalendarEventGroupModel)[]) {
   return items.sort((a, b) => {
     const aDate = a.isGroup
-      ? moment(a.events[0].airDateUtc).unix()
-      : moment(a.airDateUtc).unix();
+      ? moment(a.events[0].releaseDate).unix()
+      : moment(a.releaseDate).unix();
 
     const bDate = b.isGroup
-      ? moment(b.events[0].airDateUtc).unix()
-      : moment(b.airDateUtc).unix();
+      ? moment(b.events[0].releaseDate).unix()
+      : moment(b.releaseDate).unix();
 
     return aDate - bDate;
   });
@@ -38,7 +38,7 @@ const useCalendarEvents = (date: string) => {
   const momentDate = moment(date);
 
   const filtered = data.filter((item) => {
-    return momentDate.isSame(moment(item.airDateUtc), 'day');
+    return momentDate.isSame(moment(item.releaseDate), 'day');
   });
 
   if (!collapseMultipleEpisodes) {
@@ -74,7 +74,7 @@ const useCalendarEvents = (date: string) => {
         platformId: events[0].platformId,
         episodeIds: events.map((event) => event.id),
         events: events.sort(
-          (a, b) => moment(a.airDateUtc).unix() - moment(b.airDateUtc).unix()
+          (a, b) => moment(a.releaseDate).unix() - moment(b.releaseDate).unix()
         ),
       });
     }
@@ -160,7 +160,7 @@ function CalendarDay({
               {...event}
               episodeId={event.id}
               gameId={event.gameId}
-              airDateUtc={event.airDateUtc as string}
+              releaseDate={event.releaseDate as string}
               onEventModalOpenToggle={onEventModalOpenToggle}
             />
           );

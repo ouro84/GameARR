@@ -56,13 +56,13 @@ function getSeasonStatistics(episodes: Episode[]) {
 
   episodes.forEach((episode) => {
     if (
-      episode.episodeFileId ||
-      (episode.monitored && isBefore(episode.airDateUtc))
+      episode.contentFileId ||
+      (episode.monitored && isBefore(episode.releaseDate))
     ) {
       episodeCount++;
     }
 
-    if (episode.episodeFileId) {
+    if (episode.contentFileId) {
       episodeFileCount++;
     }
 
@@ -219,7 +219,7 @@ function SeriesDetailsSeason({
       lastToggledEpisode.current = episodeId;
 
       toggleEpisodesMonitored({
-        episodeIds: Array.from(episodeIds),
+        contentIds: Array.from(episodeIds),
         monitored: value,
       });
     },
@@ -293,8 +293,8 @@ function SeriesDetailsSeason({
     const expand =
       items.some(
         (item) =>
-          isAfter(item.airDateUtc) || isAfter(item.airDateUtc, { days: -30 })
-      ) || items.every((item) => !item.airDateUtc);
+          isAfter(item.releaseDate) || isAfter(item.releaseDate, { days: -30 })
+      ) || items.every((item) => !item.releaseDate);
 
     onExpandPress(platformId, expand);
   }, [items, seriesId, platformId, onExpandPress]);

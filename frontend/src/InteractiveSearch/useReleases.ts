@@ -31,9 +31,9 @@ import {
 
 export interface ReleaseEpisode {
   id: number;
-  episodeFileId: number;
+  contentFileId: number;
   platformId: number;
-  episodeNumber: number;
+  contentNumber: number;
   title: string;
 }
 
@@ -46,9 +46,9 @@ export interface Release extends ModelBase {
   languages: Language[];
   mappedGameId?: number;
   mappedPlatformId?: number;
-  mappedEpisodeNumbers?: number[];
-  mappedEpisodeInfo: ReleaseEpisode[];
-  episodeRequested: boolean;
+  mappedContentNumbers?: number[];
+  mappedContentInfo: ReleaseEpisode[];
+  contentRequested: boolean;
   downloadAllowed: boolean;
   releaseWeight: number;
   customFormats: CustomFormat[];
@@ -62,7 +62,7 @@ export interface ParsedInfo {
   fullSeason: boolean;
   platformIds: number[];
   gameTitle: string;
-  episodeNumbers: number[];
+  contentNumbers: number[];
 }
 
 export interface ReleaseInfo {
@@ -230,7 +230,7 @@ export const FILTER_BUILDER: FilterBuilderProp<Release>[] = [
     valueType: filterBuilderValueTypes.BOOL,
   },
   {
-    name: 'episodeRequested',
+    name: 'contentRequested',
     label: () => translate('EpisodeRequested'),
     type: filterBuilderTypes.EXACT,
     valueType: filterBuilderValueTypes.BOOL,
@@ -242,8 +242,8 @@ const FILTER_PREDICATES = {
     return applyFilterPredicate(item.release.age, value, type);
   },
 
-  episodeRequested: (item: Release, value: boolean, type: FilterType) => {
-    return applyFilterPredicate(item.episodeRequested, value, type);
+  contentRequested: (item: Release, value: boolean, type: FilterType) => {
+    return applyFilterPredicate(item.contentRequested, value, type);
   },
 
   fullSeason: (item: Release, value: boolean, type: FilterType) => {
@@ -512,7 +512,7 @@ export const useClearReleasesOnUnmount = (
 
 interface OverrideRelease {
   gameId: number;
-  episodeIds: number[];
+  contentIds: number[];
   downloadClientId: number | null;
   quality: QualityModel;
   languages: Language[];

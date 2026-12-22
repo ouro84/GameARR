@@ -27,7 +27,7 @@ import styles from './SelectEpisodeModalContent.module.css';
 
 const columns = [
   {
-    name: 'episodeNumber',
+    name: 'contentNumber',
     label: '#',
     isSortable: true,
     isVisible: true,
@@ -38,7 +38,7 @@ const columns = [
     isVisible: true,
   },
   {
-    name: 'airDateUtc',
+    name: 'releaseDate',
     label: () => translate('AirDate'),
     isVisible: true,
   },
@@ -234,14 +234,14 @@ function SelectEpisodeModalContentInner(props: SelectEpisodeModalContentProps) {
               <TableBody>
                 {items.map((item) => {
                   return item.title.toLowerCase().includes(filter) ||
-                    item.episodeNumber === filterEpisodeNumber ? (
+                    item.contentNumber === filterEpisodeNumber ? (
                     <SelectEpisodeRow
                       key={item.id}
                       id={item.id}
                       seasonNumber={isMultiSeason ? item.platformId : undefined}
-                      episodeNumber={item.episodeNumber}
+                      episodeNumber={item.contentNumber}
                       title={item.title}
-                      airDateUtc={item.airDateUtc}
+                      releaseDate={item.releaseDate}
                     />
                   ) : null;
                 })}

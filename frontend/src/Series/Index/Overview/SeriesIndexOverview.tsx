@@ -137,9 +137,9 @@ function SeriesIndexOverview(props: SeriesIndexOverviewProps) {
 
   const {
     portCount = 0,
-    episodeCount = 0,
-    episodeFileCount = 0,
-    totalEpisodeCount = 0,
+    contentCount = 0,
+    contentFileCount = 0,
+    totalContentCount = 0,
     sizeOnDisk = 0,
   } = statistics;
 
@@ -192,9 +192,9 @@ function SeriesIndexOverview(props: SeriesIndexOverviewProps) {
             seriesId={seriesId}
             monitored={monitored}
             status={status}
-            episodeCount={episodeCount}
-            episodeFileCount={episodeFileCount}
-            totalEpisodeCount={totalEpisodeCount}
+            episodeCount={contentCount}
+            episodeFileCount={contentFileCount}
+            totalEpisodeCount={totalContentCount}
             width={posterWidth}
             detailedProgressBar={overviewOptions.detailedProgressBar}
             isStandalone={false}

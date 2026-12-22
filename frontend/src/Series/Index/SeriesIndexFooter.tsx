@@ -18,17 +18,17 @@ export default function SeriesIndexFooter() {
 
   series.forEach((s) => {
     const {
-      statistics = { episodeCount: 0, episodeFileCount: 0, sizeOnDisk: 0 },
+      statistics = { contentCount: 0, contentFileCount: 0, sizeOnDisk: 0 },
     } = s;
 
     const {
-      episodeCount = 0,
-      episodeFileCount = 0,
+      contentCount = 0,
+      contentFileCount = 0,
       sizeOnDisk = 0,
     } = statistics;
 
-    episodes += episodeCount;
-    episodeFiles += episodeFileCount;
+    episodes += contentCount;
+    episodeFiles += contentFileCount;
 
     if (s.status === 'ended') {
       ended++;

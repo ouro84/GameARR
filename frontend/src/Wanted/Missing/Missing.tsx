@@ -157,7 +157,7 @@ function MissingContent() {
 
   const handleToggleSelectedPress = useCallback(() => {
     toggleEpisodesMonitored({
-      episodeIds: getSelectedIds(),
+      contentIds: getSelectedIds(),
       monitored: !isShowingMonitored,
     });
   }, [isShowingMonitored, getSelectedIds, toggleEpisodesMonitored]);
@@ -222,7 +222,7 @@ function MissingContent() {
   }, [refetch]);
 
   return (
-    <QueueDetailsProvider episodeIds={episodeIds}>
+    <QueueDetailsProvider contentIds={episodeIds}>
       <PageContent title={translate('Missing')}>
         <PageToolbar>
           <ToolbarItem

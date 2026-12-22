@@ -103,7 +103,7 @@ const useEpisode = (
 export default useEpisode;
 
 interface ToggleEpisodesMonitored {
-  episodeIds: number[];
+  contentIds: number[];
   monitored: boolean;
 }
 
@@ -114,7 +114,7 @@ export const useToggleEpisodesMonitored = (queryKey: QueryKey) => {
     unknown,
     ToggleEpisodesMonitored
   >({
-    path: '/episode/monitor',
+    path: '/content/monitor',
     method: 'PUT',
     mutationOptions: {
       onSuccess: (_data, variables) => {
@@ -129,7 +129,7 @@ export const useToggleEpisodesMonitored = (queryKey: QueryKey) => {
             return {
               ...oldData,
               records: oldData.records.map((record) => {
-                if (variables.episodeIds.includes(record.id)) {
+                if (variables.contentIds.includes(record.id)) {
                   return {
                     ...record,
                     monitored: variables.monitored,
@@ -142,7 +142,7 @@ export const useToggleEpisodesMonitored = (queryKey: QueryKey) => {
           }
 
           return oldData.map((oldEpisode) => {
-            if (variables.episodeIds.includes(oldEpisode.id)) {
+            if (variables.contentIds.includes(oldEpisode.id)) {
               return {
                 ...oldEpisode,
                 monitored: variables.monitored,
@@ -161,7 +161,7 @@ export const useToggleEpisodesMonitored = (queryKey: QueryKey) => {
   return {
     toggleEpisodesMonitored: mutate,
     isToggling: isPending,
-    togglingEpisodeIds: variables?.episodeIds ?? [],
+    togglingEpisodeIds: variables?.contentIds ?? [],
     togglingMonitored: variables?.monitored,
   };
 };

@@ -46,7 +46,7 @@ import styles from './QueueRow.module.css';
 interface QueueRowProps {
   id: number;
   gameId?: number;
-  episodeIds: number[];
+  contentIds: number[];
   downloadId: string;
   title: string;
   status: string;
@@ -79,7 +79,7 @@ function QueueRow(props: QueueRowProps) {
   const {
     id,
     gameId,
-    episodeIds,
+    contentIds,
     downloadId,
     title,
     status,
@@ -108,7 +108,7 @@ function QueueRow(props: QueueRowProps) {
   } = props;
 
   const series = useSingleSeries(gameId);
-  const episodes = useEpisodesWithIds(episodeIds);
+  const episodes = useEpisodesWithIds(contentIds);
   const { showRelativeDates, shortDateFormat, longDateFormat, timeFormat } =
     useUiSettingsValues();
   const { removeQueueItem, isRemoving } = useRemoveQueueItem(id);
@@ -223,7 +223,7 @@ function QueueRow(props: QueueRowProps) {
           );
         }
 
-        if (name === 'episode') {
+        if (name === 'contents.contentNumber') {
           return (
             <TableRowCell key={name}>
               <EpisodeCellContent
@@ -235,7 +235,7 @@ function QueueRow(props: QueueRowProps) {
           );
         }
 
-        if (name === 'episodes.title') {
+        if (name === 'contents.title') {
           return (
             <TableRowCell key={name}>
               <EpisodeTitleCellContent
@@ -247,14 +247,14 @@ function QueueRow(props: QueueRowProps) {
           );
         }
 
-        if (name === 'episodes.airDateUtc') {
+        if (name === 'contents.releaseDate') {
           if (episodes.length === 0) {
             return <TableRowCell key={name}>-</TableRowCell>;
           }
 
           if (episodes.length === 1) {
             return (
-              <RelativeDateCell key={name} date={episodes[0].airDateUtc} />
+              <RelativeDateCell key={name} date={episodes[0].releaseDate} />
             );
           }
 
@@ -262,14 +262,14 @@ function QueueRow(props: QueueRowProps) {
             <TableRowCell key={name}>
               <span
                 title={`${formatDateTime(
-                  episodes[0].airDateUtc,
+                  episodes[0].releaseDate,
                   longDateFormat,
                   timeFormat,
                   {
                     includeRelativeDay: !showRelativeDates,
                   }
                 )} - ${formatDateTime(
-                  episodes[episodes.length - 1].airDateUtc,
+                  episodes[episodes.length - 1].releaseDate,
                   longDateFormat,
                   timeFormat,
                   {
@@ -278,7 +278,7 @@ function QueueRow(props: QueueRowProps) {
                 )}`}
               >
                 {getRelativeDate({
-                  date: episodes[0].airDateUtc,
+                  date: episodes[0].releaseDate,
                   shortDateFormat,
                   showRelativeDates,
                   timeFormat,
@@ -286,7 +286,7 @@ function QueueRow(props: QueueRowProps) {
                 })}
                 {' - '}
                 {getRelativeDate({
-                  date: episodes[episodes.length - 1].airDateUtc,
+                  date: episodes[episodes.length - 1].releaseDate,
                   shortDateFormat,
                   showRelativeDates,
                   timeFormat,

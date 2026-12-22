@@ -34,7 +34,7 @@ export interface ParseModel extends ModelBase {
   title: string;
   parsedEpisodeInfo: ParsedEpisodeInfo;
   game?: Series;
-  episodes: Episode[];
+  contents: Episode[];
   languages?: Language[];
   customFormats?: CustomFormat[];
   customFormatScore?: number;

@@ -75,7 +75,7 @@ export type HistoryData =
   | DownloadIgnoredHistory;
 
 export default interface History {
-  episodeId: number;
+  contentId: number;
   gameId: number;
   sourceTitle: string;
   languages: Language[];

@@ -25,16 +25,16 @@ export interface Image {
 
 export interface Statistics {
   portCount: number;
-  episodeCount: number;
-  episodeFileCount: number;
-  percentOfEpisodes: number;
+  contentCount: number;
+  contentFileCount: number;
+  percentOfContents: number;
   previousAiring?: Date;
   releaseGroups: string[];
   releaseTypes: ReleaseType[];
-  episodeFileQualities: Quality[];
+  contentFileQualities: Quality[];
   sizeOnDisk: number;
-  totalEpisodeCount: number;
-  monitoredEpisodeCount: number;
+  totalContentCount: number;
+  monitoredContentCount: number;
 }
 
 export interface Season {

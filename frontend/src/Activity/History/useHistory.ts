@@ -112,10 +112,10 @@ export const FILTER_BUILDER: FilterBuilderProp<History>[] = [
   },
 ];
 
-type HistoryType = 'episode' | 'game';
+type HistoryType = 'content' | 'game';
 
 const MARK_AS_FAILED_QUERY_KEYS: Record<HistoryType, string> = {
-  episode: '/history/episode',
+  content: '/history/content',
   game: '/history/game',
 } as const;
 

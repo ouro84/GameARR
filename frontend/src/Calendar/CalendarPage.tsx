@@ -91,7 +91,7 @@ function CalendarPage() {
   }, [data]);
 
   const episodeFileIds = useMemo(() => {
-    return selectUniqueIds<Episode, number>(data, 'episodeFileId');
+    return selectUniqueIds<Episode, number>(data, 'contentFileId');
   }, [data]);
 
   useEffect(() => {
@@ -196,8 +196,8 @@ function CalendarPageProvider({
   children,
 }: PropsWithChildren<{ episodeIds: number[]; episodeFileIds: number[] }>) {
   return (
-    <QueueDetailsProvider episodeIds={episodeIds}>
-      <EpisodeFileProvider episodeFileIds={episodeFileIds}>
+    <QueueDetailsProvider contentIds={episodeIds}>
+      <EpisodeFileProvider contentFileIds={episodeFileIds}>
         {children}
       </EpisodeFileProvider>
     </QueueDetailsProvider>
