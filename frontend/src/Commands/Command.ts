@@ -1,4 +1,5 @@
 import ModelBase from 'App/ModelBase';
+import ImportMode from 'InteractiveImport/ImportMode';
 import { InteractiveImportCommandOptions } from 'InteractiveImport/InteractiveImport';
 
 export type CommandStatus =
@@ -37,10 +38,6 @@ export interface MultipleSeriesCommandBody extends BaseCommandBody {
   seriesIds: number[];
 }
 
-export interface GameCommandBody extends BaseCommandBody {
-  gameId: number;
-}
-
 export interface MultipleGameCommandBody extends BaseCommandBody {
   gameIds: number[];
 }
@@ -54,9 +51,16 @@ export interface EpisodeCommandBody extends BaseCommandBody {
   episodeIds: number[];
 }
 
-export interface SeriesEpisodeCommandBody extends BaseCommandBody {
-  seriesId: number;
-  episodeIds: number[];
+export interface MissingSearchCommandBody extends BaseCommandBody {
+  seriesId?: number;
+  monitored: boolean;
+  seriesIds: number[];
+  qualityProfileIds: number[];
+  seriesTags: number[];
+}
+
+export interface CutoffUnmetSearchCommandBody extends MissingSearchCommandBody {
+  quality: number[];
 }
 
 export interface RenameFilesCommandBody extends BaseCommandBody {
@@ -66,30 +70,32 @@ export interface RenameFilesCommandBody extends BaseCommandBody {
 
 export interface MoveSeriesCommandBody extends BaseCommandBody {
   gameId: number;
+  sourcePath: string;
   destinationPath: string;
 }
 
+export interface DownloadsScanCommandBody extends BaseCommandBody {
+  path?: string;
+  downloadClientId?: string;
+  importMode: Exclude<ImportMode, 'chooseImportMode'>;
+}
+
 export interface ManualImportCommandBody extends BaseCommandBody {
-  files: Array<{
-    path: string;
-    seriesId: number;
-    episodeIds: number[];
-    quality: Record<string, unknown>;
-    language: Record<string, unknown>;
-    releaseGroup?: string;
-  }>;
+  files: InteractiveImportCommandOptions[];
+  importMode: Exclude<ImportMode, 'chooseImportMode'>;
 }
 
 export type CommandBody =
   | SeriesCommandBody
   | MultipleSeriesCommandBody
-  | GameCommandBody
   | MultipleGameCommandBody
   | SeasonCommandBody
   | EpisodeCommandBody
-  | SeriesEpisodeCommandBody
+  | MissingSearchCommandBody
+  | CutoffUnmetSearchCommandBody
   | RenameFilesCommandBody
   | MoveSeriesCommandBody
+  | DownloadsScanCommandBody
   | ManualImportCommandBody
   | BaseCommandBody;
 
@@ -107,17 +113,17 @@ export interface NewCommandBody {
 }
 
 export interface CommandBodyMap {
-  RefreshGame: GameCommandBody | MultipleGameCommandBody;
+  RefreshGame: MultipleGameCommandBody;
   SeriesSearch: SeriesCommandBody;
   SeasonSearch: SeasonCommandBody;
-  EpisodeSearch: EpisodeCommandBody | SeriesEpisodeCommandBody;
-  MissingEpisodeSearch: BaseCommandBody;
-  CutoffUnmetEpisodeSearch: BaseCommandBody;
+  EpisodeSearch: EpisodeCommandBody;
+  MissingEpisodeSearch: MissingSearchCommandBody;
+  CutoffUnmetEpisodeSearch: CutoffUnmetSearchCommandBody;
   RenameFiles: RenameFilesCommandBody;
   RenameSeries: MultipleSeriesCommandBody;
   MoveGame: MoveSeriesCommandBody;
   ManualImport: ManualImportCommandBody;
-  DownloadedEpisodesScan: SeriesCommandBody | BaseCommandBody;
+  DownloadedEpisodesScan: DownloadsScanCommandBody;
   RssSync: BaseCommandBody;
   ApplicationUpdate: BaseCommandBody;
   Backup: BaseCommandBody;
