@@ -211,7 +211,7 @@ function MissingContent() {
     };
 
     registerPagePopulator(repopulate, [
-      'seriesUpdated',
+      'gameUpdated',
       'episodeFileUpdated',
       'episodeFileDeleted',
     ]);

@@ -83,13 +83,6 @@
   align-items: center;
 }
 
-.sizeOnDisk {
-  color: var(--inkMuted);
-  font-weight: 400;
-  font-size: 12px;
-  font-family: var(--monoSpaceFontFamily);
-}
-
 .expandButton {
   composes: link from 'Components/Link/Link.module.css';
 

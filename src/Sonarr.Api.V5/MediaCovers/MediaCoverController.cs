@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
@@ -13,8 +12,6 @@ namespace Sonarr.Api.V5.MediaCovers;
 [V5ApiController]
 public class MediaCoverController : Controller
 {
-    private static readonly Regex RegexResizedImage = new(@"-\d+\.jpg$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
-
     private readonly IAppFolderInfo _appFolderInfo;
     private readonly IDiskProvider _diskProvider;
     private readonly IContentTypeProvider _mimeTypeProvider;
@@ -34,14 +31,7 @@ public class MediaCoverController : Controller
 
         if (!_diskProvider.FileExists(filePath) || _diskProvider.GetFileSize(filePath) == 0)
         {
-            var baseFilePath = RegexResizedImage.Replace(filePath, ".jpg");
-
-            if (baseFilePath == filePath || !_diskProvider.FileExists(baseFilePath))
-            {
-                return TypedResults.NotFound();
-            }
-
-            filePath = baseFilePath;
+            return TypedResults.NotFound();
         }
 
         return TypedResults.PhysicalFile(filePath, GetContentType(filePath));

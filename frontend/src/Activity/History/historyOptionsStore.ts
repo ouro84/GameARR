@@ -32,7 +32,7 @@ const { useOptions, useOption, setOptions, setOption, setSort } =
         },
         {
           name: 'contents.contentNumber',
-          label: () => translate('Episode'),
+          label: () => translate('Content'),
           isVisible: true,
         },
         {

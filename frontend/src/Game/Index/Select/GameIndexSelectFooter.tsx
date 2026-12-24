@@ -234,7 +234,7 @@ function GameIndexSelectFooter() {
       </div>
 
       <div className={styles.selected}>
-        {translate('CountSeriesSelected', { count: selectedCount })}
+        {translate('CountGamesSelected', { count: selectedCount })}
       </div>
 
       <EditGamesModal

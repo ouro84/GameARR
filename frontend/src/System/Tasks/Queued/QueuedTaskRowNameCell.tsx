@@ -51,8 +51,8 @@ export default function QueuedTaskRowNameCell(
         {'platformId' in body && body.platformId != null ? (
           <span>
             {' '}
-            {translate('SeasonNumberToken', {
-              seasonNumber: body.platformId,
+            {translate('PortNumberToken', {
+              platformId: body.platformId,
             })}
           </span>
         ) : null}

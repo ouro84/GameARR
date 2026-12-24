@@ -111,7 +111,7 @@ function SelectEpisodeModalContentInner(props: SelectEpisodeModalContentProps) {
   } = useSelect<Episode>();
 
   const filterEpisodeNumber = parseInt(filter);
-  const errorMessage = getErrorMessage(error, translate('EpisodesLoadError'));
+  const errorMessage = getErrorMessage(error, translate('ContentsLoadError'));
   const selectedCount = selectedIds.length;
   const selectionIsValid =
     selectedEpisodesCount > 0 && selectedEpisodesCount % selectedCount === 0;

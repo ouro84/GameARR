@@ -73,7 +73,7 @@ export const FILTERS: Filter[] = [
   },
   {
     key: 'missing',
-    label: () => translate('MissingEpisodes'),
+    label: () => translate('MissingContents'),
     filters: [
       {
         key: 'missing',
@@ -103,7 +103,7 @@ const SORT_PREDICATES = {
     return item.statistics?.sizeOnDisk ?? 0;
   },
 
-  averageSizePerEpisode: (item: Game, _: SortDirection) => {
+  averageSizePerContent: (item: Game, _: SortDirection) => {
     const contentFileCount = item.statistics?.contentFileCount ?? 0;
 
     return contentFileCount > 0
@@ -139,7 +139,7 @@ const SORT_PREDICATES = {
       : Number.MAX_VALUE;
   },
 
-  episodeProgress: (item: Game, _: SortDirection) => {
+  contentProgress: (item: Game, _: SortDirection) => {
     const statistics = item.statistics;
 
     const contentCount = statistics?.contentCount ?? 0;
@@ -152,11 +152,11 @@ const SORT_PREDICATES = {
     return progress + contentCount / 1000000;
   },
 
-  episodeCount: (item: Game, _: SortDirection) => {
+  contentCount: (item: Game, _: SortDirection) => {
     return item.statistics?.totalContentCount ?? 0;
   },
 
-  seasonCount: (item: Game, _: SortDirection) => {
+  portCount: (item: Game, _: SortDirection) => {
     return item.statistics?.portCount ?? 0;
   },
 
@@ -184,7 +184,7 @@ const SORT_PREDICATES = {
 } as const;
 
 const FILTER_PREDICATES = {
-  episodeProgress: (item: Game, filterValue: number, type: FilterType) => {
+  contentProgress: (item: Game, filterValue: number, type: FilterType) => {
     const { statistics } = item;
     const contentCount = statistics?.contentCount ?? 0;
     const contentFileCount = statistics?.contentFileCount ?? 0;
@@ -258,7 +258,7 @@ const FILTER_PREDICATES = {
     return predicate(releaseTypes, filterValue);
   },
 
-  episodeFileQualities: (
+  contentFileQualities: (
     item: Game,
     filterValue: number[],
     type: FilterType
@@ -270,7 +270,7 @@ const FILTER_PREDICATES = {
     return predicate(contentFileQualities, filterValue);
   },
 
-  seasonCount: (item: Game, filterValue: number, type: FilterType) => {
+  portCount: (item: Game, filterValue: number, type: FilterType) => {
     const predicate = getFilterTypePredicate(type);
     const portCount = item.statistics?.portCount ?? 0;
     return predicate(portCount, filterValue);
@@ -282,7 +282,7 @@ const FILTER_PREDICATES = {
     return predicate(sizeOnDisk, filterValue);
   },
 
-  averageSizePerEpisode: (
+  averageSizePerContent: (
     item: Game,
     filterValue: number,
     type: FilterType
@@ -296,7 +296,7 @@ const FILTER_PREDICATES = {
     return predicate(averageSize, filterValue);
   },
 
-  hasMissingSeason: (item: Game, filterValue: boolean, type: FilterType) => {
+  hasMissingPort: (item: Game, filterValue: boolean, type: FilterType) => {
     const predicate = getFilterTypePredicate(type);
     const { ports = [] } = item;
 
@@ -316,11 +316,7 @@ const FILTER_PREDICATES = {
     return predicate(hasMissingPort, filterValue);
   },
 
-  seasonsMonitoredStatus: (
-    item: Game,
-    filterValue: string,
-    type: FilterType
-  ) => {
+  portsMonitoredStatus: (item: Game, filterValue: string, type: FilterType) => {
     const predicate = getFilterTypePredicate(type);
     const { ports = [] } = item;
 
@@ -348,7 +344,7 @@ const FILTER_PREDICATES = {
     return predicate(portsMonitoredStatus, filterValue);
   },
 
-  episodesMonitoredStatus: (
+  contentsMonitoredStatus: (
     item: Game,
     filterValue: string,
     type: FilterType
@@ -380,7 +376,7 @@ export const FILTER_BUILDER: FilterBuilderProp<Game>[] = [
     name: 'status',
     label: () => translate('Status'),
     type: filterBuilderTypes.EXACT,
-    valueType: filterBuilderValueTypes.SERIES_STATUS,
+    valueType: filterBuilderValueTypes.GAME_STATUS,
   },
   {
     name: 'title',
@@ -434,13 +430,13 @@ export const FILTER_BUILDER: FilterBuilderProp<Game>[] = [
     valueType: filterBuilderValueTypes.DATE,
   },
   {
-    name: 'seasonCount',
-    label: () => translate('SeasonCount'),
+    name: 'portCount',
+    label: () => translate('PortCount'),
     type: filterBuilderTypes.NUMBER,
   },
   {
-    name: 'episodeProgress',
-    label: () => translate('EpisodeProgress'),
+    name: 'contentProgress',
+    label: () => translate('ContentProgress'),
     type: filterBuilderTypes.NUMBER,
   },
   {
@@ -460,8 +456,8 @@ export const FILTER_BUILDER: FilterBuilderProp<Game>[] = [
     valueType: filterBuilderValueTypes.BYTES,
   },
   {
-    name: 'averageSizePerEpisode',
-    label: () => translate('AverageSizePerEpisode'),
+    name: 'averageSizePerContent',
+    label: () => translate('AverageSizePerContent'),
     type: filterBuilderTypes.NUMBER,
     valueType: filterBuilderValueTypes.BYTES,
   },
@@ -521,7 +517,7 @@ export const FILTER_BUILDER: FilterBuilderProp<Game>[] = [
     valueType: filterBuilderValueTypes.RELEASE_TYPES,
   },
   {
-    name: 'episodeFileQualities',
+    name: 'contentFileQualities',
     label: () => translate('ContentFileQualities'),
     type: filterBuilderTypes.ARRAY,
     valueType: filterBuilderValueTypes.QUALITY,
@@ -548,20 +544,20 @@ export const FILTER_BUILDER: FilterBuilderProp<Game>[] = [
     valueType: filterBuilderValueTypes.TAG,
   },
   {
-    name: 'hasMissingSeason',
-    label: () => translate('HasMissingSeason'),
+    name: 'hasMissingPort',
+    label: () => translate('HasMissingPort'),
     type: filterBuilderTypes.EXACT,
     valueType: filterBuilderValueTypes.BOOL,
   },
   {
-    name: 'seasonsMonitoredStatus',
-    label: () => translate('SeasonsMonitoredStatus'),
+    name: 'portsMonitoredStatus',
+    label: () => translate('PortsMonitoredStatus'),
     type: filterBuilderTypes.EXACT,
     valueType: filterBuilderValueTypes.MONITORED_STATUS,
   },
   {
-    name: 'episodesMonitoredStatus',
-    label: () => translate('EpisodesMonitoredStatus'),
+    name: 'contentsMonitoredStatus',
+    label: () => translate('ContentsMonitoredStatus'),
     type: filterBuilderTypes.EXACT,
     valueType: filterBuilderValueTypes.MONITORED_STATUS,
   },
@@ -603,7 +599,7 @@ export default useGames;
 export const useGameIndex = () => {
   const { selectedFilterKey, sortKey, sortDirection } = useGameOptions();
   const { data: gamesData = [], ...queryResult } = useGames();
-  const customFilters = useCustomFiltersList('series');
+  const customFilters = useCustomFiltersList('game');
 
   const data = useMemo(() => {
     return clientSideFilterAndSort<

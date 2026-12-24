@@ -12,7 +12,7 @@ interface AddGamePayload
   extends AddGame,
     Omit<
       AddGameOptions,
-      'monitor' | 'searchForMissingEpisodes' | 'searchForCutoffUnmetEpisodes'
+      'monitor' | 'searchForMissingContents' | 'searchForCutoffUnmetContents'
     > {
   language: Language;
 }

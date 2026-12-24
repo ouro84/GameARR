@@ -6,26 +6,26 @@ export function getGameStatusDetails(status: GameStatus) {
   let statusDetails = {
     icon: icons.SERIES_CONTINUING,
     title: translate('Continuing'),
-    message: translate('ContinuingSeriesDescription'),
+    message: translate('ContinuingGameDescription'),
   };
 
   if (status === 'deleted') {
     statusDetails = {
       icon: icons.SERIES_DELETED,
       title: translate('Deleted'),
-      message: translate('DeletedSeriesDescription'),
+      message: translate('DeletedGameDescription'),
     };
   } else if (status === 'ended') {
     statusDetails = {
       icon: icons.SERIES_ENDED,
       title: translate('Ended'),
-      message: translate('EndedSeriesDescription'),
+      message: translate('EndedGameDescription'),
     };
   } else if (status === 'upcoming') {
     statusDetails = {
       icon: icons.SERIES_CONTINUING,
       title: translate('Upcoming'),
-      message: translate('UpcomingSeriesDescription'),
+      message: translate('UpcomingGameDescription'),
     };
   }
 

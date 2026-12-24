@@ -203,14 +203,6 @@
   }
 }
 
-.fileCountMessage {
-  padding: 4px 0;
-  color: color-mix(in oklch, var(--seriesOverlayInk) 85%, transparent);
-  white-space: nowrap;
-  font-weight: 500;
-  font-size: 13px;
-}
-
 .sizeOnDisk,
 .qualityProfileName,
 .originalCountry,

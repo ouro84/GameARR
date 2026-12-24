@@ -81,12 +81,12 @@ function ImportGame() {
 
   return (
     <SelectProvider items={items}>
-      <PageContent title={translate('ImportSeries')}>
+      <PageContent title={translate('ImportGames')}>
         <PageContentBody ref={scrollerRef}>
           <div className={styles.content}>
             <PageHeading
               scope={translate('Media')}
-              title={translate('ImportSeries')}
+              title={translate('ImportGames')}
             />
 
             {rootFoldersFetching && !rootFoldersFetched ? (
@@ -104,7 +104,7 @@ function ImportGame() {
             rootFoldersFetched &&
             !unmappedFolders.length ? (
               <Alert kind={kinds.INFO}>
-                {translate('AllSeriesInRootFolderHaveBeenImported', { path })}
+                {translate('AllGamesInRootFolderHaveBeenImported', { path })}
               </Alert>
             ) : null}
 

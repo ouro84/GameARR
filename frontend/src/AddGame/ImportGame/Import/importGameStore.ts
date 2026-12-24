@@ -15,7 +15,7 @@ interface ImportGameViewOptions {
 }
 
 const viewOptions = createOptionsStore<ImportGameViewOptions>(
-  'import_series_view_options',
+  'import_game_view_options',
   () => {
     return {
       compactRows: false,

@@ -86,8 +86,8 @@ function AddNewGameModalContent({
     monitor,
     qualityProfileId,
     rootFolderPath,
-    searchForCutoffUnmetEpisodes,
-    searchForMissingEpisodes,
+    searchForCutoffUnmetContents,
+    searchForMissingContents,
     seasonFolder,
     tags,
   } = settings;
@@ -119,8 +119,8 @@ function AddNewGameModalContent({
       rootFolderPath: rootFolderPath.value,
       addOptions: {
         monitor: monitor.value,
-        searchForMissingContents: searchForMissingEpisodes.value,
-        searchForCutoffUnmetContents: searchForCutoffUnmetEpisodes.value,
+        searchForMissingContents: searchForMissingContents.value,
+        searchForCutoffUnmetContents: searchForCutoffUnmetContents.value,
       },
       qualityProfileId: qualityProfileId.value,
       language,
@@ -134,8 +134,8 @@ function AddNewGameModalContent({
     monitor,
     qualityProfileId,
     seasonFolder,
-    searchForMissingEpisodes,
-    searchForCutoffUnmetEpisodes,
+    searchForMissingContents,
+    searchForCutoffUnmetContents,
     tags,
     addGame,
   ]);
@@ -156,7 +156,6 @@ function AddNewGameModalContent({
             <GamePoster
               className={styles.poster}
               images={images}
-              size={250}
               lazy={false}
               title={title}
             />
@@ -172,7 +171,7 @@ function AddNewGameModalContent({
               <FormRow>
                 <FormLabel>{translate('RootFolder')}</FormLabel>
                 <FormInputHelpText
-                  text={translate('AddNewSeriesRootFolderHelpText', {
+                  text={translate('AddNewGameRootFolderHelpText', {
                     folder,
                   })}
                 />
@@ -250,7 +249,7 @@ function AddNewGameModalContent({
               <FormRow>
                 <FormLabel>{translate('Language')}</FormLabel>
 
-                <FormInputHelpText text={translate('SeriesLanguageHelpText')} />
+                <FormInputHelpText text={translate('GameLanguageHelpText')} />
                 <FormInput
                   type={inputTypes.LANGUAGE_SELECT}
                   name="language"
@@ -270,18 +269,18 @@ function AddNewGameModalContent({
 
           <CheckInput
             containerClassName={styles.searchOption}
-            name="searchForMissingEpisodes"
+            name="searchForMissingContents"
             helpText={translate('Missing')}
             onChange={handleInputChange}
-            {...searchForMissingEpisodes}
+            {...searchForMissingContents}
           />
 
           <CheckInput
             containerClassName={styles.searchOption}
-            name="searchForCutoffUnmetEpisodes"
+            name="searchForCutoffUnmetContents"
             helpText={translate('CutoffUnmet')}
             onChange={handleInputChange}
-            {...searchForCutoffUnmetEpisodes}
+            {...searchForCutoffUnmetContents}
           />
         </div>
 
@@ -295,7 +294,7 @@ function AddNewGameModalContent({
             error={addError}
             onPress={handleAddGamePress}
           >
-            {translate('AddSeriesWithTitle', { title })}
+            {translate('AddGameWithTitle', { title })}
           </SpinnerErrorButton>
         </div>
       </ModalFooter>

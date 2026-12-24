@@ -355,7 +355,7 @@ function GameDetails({ gameId }: GameDetailsProps) {
   }, [populate]);
 
   useEffect(() => {
-    registerPagePopulator(populate, ['seriesUpdated']);
+    registerPagePopulator(populate, ['gameUpdated']);
 
     return () => {
       unregisterPagePopulator(populate);
@@ -433,13 +433,13 @@ function GameDetails({ gameId }: GameDetailsProps) {
   const statusDetails = getGameStatusDetails(status);
   const runningYears = getRunningYears(status, year, lastAired);
 
-  let contentFilesCountMessage = translate('SeriesDetailsNoEpisodeFiles');
+  let contentFilesCountMessage = translate('GameDetailsNoContentFiles');
 
   if (contentFileCount === 1) {
-    contentFilesCountMessage = translate('SeriesDetailsOneEpisodeFile');
+    contentFilesCountMessage = translate('GameDetailsOneContentFile');
   } else if (contentFileCount > 1) {
-    contentFilesCountMessage = translate('SeriesDetailsCountEpisodeFiles', {
-      episodeFileCount: contentFileCount,
+    contentFilesCountMessage = translate('GameDetailsCountContentFiles', {
+      contentFileCount,
     });
   }
 
@@ -474,7 +474,7 @@ function GameDetails({ gameId }: GameDetailsProps) {
             title={
               hasMonitoredContents
                 ? undefined
-                : translate('NoMonitoredEpisodes')
+                : translate('NoMonitoredContents')
             }
             onPress={handleSearchPress}
           />
@@ -494,10 +494,10 @@ function GameDetails({ gameId }: GameDetailsProps) {
           />
 
           <ToolbarItem
-            id="manage-episodes"
+            id="manage-contents"
             priority={1}
             groupId="left-b"
-            label={translate('ManageEpisodes')}
+            label={translate('ManageContents')}
             iconName={icons.EPISODE_FILE}
             onPress={handleManageContentsPress}
           />
@@ -517,10 +517,10 @@ function GameDetails({ gameId }: GameDetailsProps) {
           </OverflowDivider>
 
           <ToolbarItem
-            id="episode-monitoring"
+            id="content-monitoring"
             priority={1}
             groupId="left-c"
-            label={translate('EpisodeMonitoring')}
+            label={translate('ContentMonitoring')}
             iconName={icons.MONITORED}
             onPress={handleMonitorOptionsPress}
           />
@@ -574,7 +574,6 @@ function GameDetails({ gameId }: GameDetailsProps) {
               <GamePoster
                 className={styles.poster}
                 images={images}
-                size={500}
                 lazy={false}
                 title={title}
               />
@@ -591,10 +590,10 @@ function GameDetails({ gameId }: GameDetailsProps) {
                         className={styles.gameNavigationButton}
                         name={icons.ARROW_LEFT}
                         size={24}
-                        title={translate('SeriesDetailsGoTo', {
+                        title={translate('GameDetailsGoTo', {
                           title: previousGame.title,
                         })}
-                        aria-label={translate('SeriesDetailsGoTo', {
+                        aria-label={translate('GameDetailsGoTo', {
                           title: previousGame.title,
                         })}
                         to={getSeriesPath(previousGame)}
@@ -606,10 +605,10 @@ function GameDetails({ gameId }: GameDetailsProps) {
                         className={styles.gameNavigationButton}
                         name={icons.ARROW_RIGHT}
                         size={24}
-                        title={translate('SeriesDetailsGoTo', {
+                        title={translate('GameDetailsGoTo', {
                           title: nextGame.title,
                         })}
-                        aria-label={translate('SeriesDetailsGoTo', {
+                        aria-label={translate('GameDetailsGoTo', {
                           title: nextGame.title,
                         })}
                         to={getSeriesPath(nextGame)}
@@ -621,7 +620,7 @@ function GameDetails({ gameId }: GameDetailsProps) {
                 <div className={styles.details}>
                   {runtime ? (
                     <span className={styles.runtime}>
-                      {translate('SeriesDetailsRuntime', { runtime })}
+                      {translate('GameDetailsRuntime', { runtime })}
                     </span>
                   ) : null}
 
@@ -853,7 +852,7 @@ function GameDetails({ gameId }: GameDetailsProps) {
 
             {!isFetching && contentsError ? (
               <Alert kind={kinds.DANGER}>
-                {translate('EpisodesLoadError')}
+                {translate('ContentsLoadError')}
               </Alert>
             ) : null}
 
@@ -884,7 +883,7 @@ function GameDetails({ gameId }: GameDetailsProps) {
 
             {isPopulated && !ports.length ? (
               <Alert kind={kinds.WARNING}>
-                {translate('NoEpisodeInformation')}
+                {translate('NoContentInformation')}
               </Alert>
             ) : null}
           </div>
@@ -905,7 +904,7 @@ function GameDetails({ gameId }: GameDetailsProps) {
             allowSeriesChange={false}
             showDelete={true}
             showImportMode={false}
-            modalTitle={translate('ManageEpisodes')}
+            modalTitle={translate('ManageContents')}
             onModalClose={handleManageContentsModalClose}
           />
 

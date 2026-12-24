@@ -173,14 +173,14 @@ function EditGameModalContent({
 
   return (
     <ModalContent onModalClose={onClose}>
-      <ModalHeader>{translate('EditSeriesModalHeader', { title })}</ModalHeader>
+      <ModalHeader>{translate('EditGameModalHeader', { title })}</ModalHeader>
 
       <ModalBody>
         <Form {...otherSettings}>
           <FormRow size={sizes.MEDIUM}>
             <FormLabel>{translate('Monitored')}</FormLabel>
 
-            <FormInputHelpText text={translate('MonitoredEpisodesHelpText')} />
+            <FormInputHelpText text={translate('MonitoredContentsHelpText')} />
             <FormInput
               type={inputTypes.CHECK}
               name="monitored"
@@ -191,16 +191,16 @@ function EditGameModalContent({
 
           <FormRow size={sizes.MEDIUM}>
             <FormLabel>
-              {translate('MonitorNewSeasons')}
+              {translate('MonitorNewPorts')}
               <Popover
                 anchor={<Icon className={styles.labelIcon} name={icons.INFO} />}
-                title={translate('MonitorNewSeasons')}
+                title={translate('MonitorNewPorts')}
                 body={<GameMonitorNewItemsOptionsPopoverContent />}
                 position={tooltipPositions.RIGHT}
               />
             </FormLabel>
 
-            <FormInputHelpText text={translate('MonitorNewSeasonsHelpText')} />
+            <FormInputHelpText text={translate('MonitorNewPortsHelpText')} />
             <FormInput
               type={inputTypes.MONITOR_NEW_ITEMS_SELECT}
               name="monitorNewItems"
@@ -235,7 +235,7 @@ function EditGameModalContent({
           <FormRow size={sizes.MEDIUM}>
             <FormLabel>{translate('Language')}</FormLabel>
 
-            <FormInputHelpText text={translate('SeriesLanguageHelpText')} />
+            <FormInputHelpText text={translate('GameLanguageHelpText')} />
             <FormInput
               type={inputTypes.LANGUAGE_SELECT}
               name="language"

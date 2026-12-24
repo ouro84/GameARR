@@ -302,7 +302,7 @@ function GameIndexRow(props: GameIndexRowProps) {
           );
         }
 
-        if (name === 'seasonCount') {
+        if (name === 'portCount') {
           return (
             <PortsCell
               key={name}
@@ -328,7 +328,7 @@ function GameIndexRow(props: GameIndexRowProps) {
           );
         }
 
-        if (name === 'episodeProgress') {
+        if (name === 'contentProgress') {
           return (
             <VirtualTableRowCell key={name} className={styles[name]}>
               <GameIndexProgressBar
@@ -346,7 +346,7 @@ function GameIndexRow(props: GameIndexRowProps) {
           );
         }
 
-        if (name === 'episodeCount') {
+        if (name === 'contentCount') {
           const isComplete =
             totalContentCount > 0 && contentFileCount >= totalContentCount;
           const fillPercent =
@@ -403,7 +403,7 @@ function GameIndexRow(props: GameIndexRowProps) {
           );
         }
 
-        if (name === 'averageSizePerEpisode') {
+        if (name === 'averageSizePerContent') {
           const averageSize =
             contentFileCount > 0 ? sizeOnDisk / contentFileCount : 0;
 
@@ -473,7 +473,7 @@ function GameIndexRow(props: GameIndexRowProps) {
           );
         }
 
-        if (name === 'episodeFileQualities') {
+        if (name === 'contentFileQualities') {
           const joinedQualities = contentFileQualities
             .map((q) => q.name)
             .join(', ');
@@ -500,8 +500,8 @@ function GameIndexRow(props: GameIndexRowProps) {
           return (
             <VirtualTableRowCell key={name} className={styles[name]}>
               {monitorNewItems === 'all'
-                ? translate('SeasonsMonitoredAll')
-                : translate('SeasonsMonitoredNone')}
+                ? translate('PortsMonitoredAll')
+                : translate('PortsMonitoredNone')}
             </VirtualTableRowCell>
           );
         }

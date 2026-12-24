@@ -9,13 +9,13 @@ export interface AddGameOptions {
   monitor: GameMonitor;
   qualityProfileId: number;
   seasonFolder: boolean;
-  searchForMissingEpisodes: boolean;
-  searchForCutoffUnmetEpisodes: boolean;
+  searchForMissingContents: boolean;
+  searchForCutoffUnmetContents: boolean;
   tags: number[];
 }
 
 const { useOptions, useOption, setOption } = createOptionsStore<AddGameOptions>(
-  'add_series_options',
+  'add_game_options',
   () => {
     return {
       rootFolderPath: '',
@@ -23,8 +23,8 @@ const { useOptions, useOption, setOption } = createOptionsStore<AddGameOptions>(
       monitor: 'all',
       qualityProfileId: 0,
       seasonFolder: true,
-      searchForMissingEpisodes: false,
-      searchForCutoffUnmetEpisodes: false,
+      searchForMissingContents: false,
+      searchForCutoffUnmetContents: false,
       tags: [],
     };
   }

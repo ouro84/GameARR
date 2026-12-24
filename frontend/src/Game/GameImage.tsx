@@ -13,21 +13,12 @@ function findImage(images: Image[], coverType: CoverType) {
   return images.find((image) => image.coverType === coverType);
 }
 
-function getUrl(image: Image, coverType: CoverType, size: number) {
-  const imageUrl = image?.url;
-
-  return imageUrl
-    ? imageUrl.replace(`${coverType}.jpg`, `${coverType}-${size}.jpg`)
-    : null;
-}
-
 export interface GameImageProps {
   className?: string;
   style?: object;
   images: Image[];
   coverType: CoverType;
   placeholder: string;
-  size?: number;
   lazy?: boolean;
   overflow?: boolean;
   title: string;
@@ -35,15 +26,12 @@ export interface GameImageProps {
   onLoad?: () => void;
 }
 
-const pixelRatio = Math.max(Math.round(window.devicePixelRatio), 1);
-
 function GameImage({
   className,
   style,
   images,
   coverType,
   placeholder,
-  size = 250,
   lazy = true,
   overflow = false,
   title,
@@ -66,7 +54,7 @@ function GameImage({
         type = translate('ImageFanart');
         break;
       case 'season':
-        type = translate('ImageSeason');
+        type = translate('ImagePort');
         break;
       default:
         break;
@@ -96,7 +84,7 @@ function GameImage({
       // or the placeholder was shown.
       image.current = nextImage;
 
-      setUrl(getUrl(nextImage, coverType, pixelRatio * size));
+      setUrl(nextImage.url);
       setHasError(false);
       setIsLoaded(true);
     } else if (!nextImage) {
@@ -107,7 +95,7 @@ function GameImage({
         onError?.();
       }
     }
-  }, [images, coverType, placeholder, size, onError]);
+  }, [images, coverType, placeholder, onError]);
 
   useEffect(() => {
     if (!image.current) {
@@ -127,7 +115,6 @@ function GameImage({
   if (lazy) {
     return (
       <LazyLoad
-        height={size}
         offset={100}
         overflow={overflow}
         placeholder={

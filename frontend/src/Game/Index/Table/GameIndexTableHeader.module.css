@@ -40,7 +40,7 @@
   flex: 0 0 180px;
 }
 
-.episodeFileQualities {
+.contentFileQualities {
   composes: headerCell from 'Components/Table/VirtualTableHeaderCell.module.css';
 
   flex: 0 0 220px;
@@ -54,7 +54,7 @@
   flex: 0 0 160px;
 }
 
-.seasonCount {
+.portCount {
   composes: headerCell from 'Components/Table/VirtualTableHeaderCell.module.css';
 
   flex: 0 0 80px;
@@ -72,13 +72,13 @@
   flex: 0 0 150px;
 }
 
-.episodeProgress {
+.contentProgress {
   composes: headerCell from 'Components/Table/VirtualTableHeaderCell.module.css';
 
   flex: 0 0 150px;
 }
 
-.episodeCount {
+.contentCount {
   composes: headerCell from 'Components/Table/VirtualTableHeaderCell.module.css';
 
   flex: 0 0 130px;
@@ -102,7 +102,7 @@
   flex: 0 0 120px;
 }
 
-.averageSizePerEpisode {
+.averageSizePerContent {
   composes: headerCell from 'Components/Table/VirtualTableHeaderCell.module.css';
 
   flex: 0 0 160px;

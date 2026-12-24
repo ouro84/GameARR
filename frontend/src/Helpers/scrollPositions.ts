@@ -1,5 +1,5 @@
 const scrollPositions: Record<string, number> = {
-  seriesIndex: 0,
+  gameIndex: 0,
 };
 
 export default scrollPositions;

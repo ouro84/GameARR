@@ -24,7 +24,7 @@ function PortsCell(props: GameStatusCellProps) {
         <Popover
           className={styles.portCount}
           anchor={portCount}
-          title={translate('SeasonDetails')}
+          title={translate('PortDetails')}
           body={<PortDetails gameId={gameId} ports={ports} />}
           position="left"
         />

@@ -91,7 +91,7 @@ function GameIndexBody({ gameIndex }: GameIndexBodyProps) {
     useGameOptions();
   const filters = FILTERS;
 
-  const customFilters = useCustomFiltersList('series');
+  const customFilters = useCustomFiltersList('game');
 
   const executeCommand = useExecuteCommand();
   const isRssSyncExecuting = useCommandExecuting(CommandNames.RssSync);
@@ -289,7 +289,7 @@ function GameIndexBody({ gameIndex }: GameIndexBodyProps) {
   const ViewComponent = useMemo(() => getViewComponent(view), [view]);
 
   return (
-    <PageContent title={translate('Series')}>
+    <PageContent title={translate('Games')}>
       <PageToolbar>
         <ToolbarItem
           id="refresh"
@@ -324,7 +324,7 @@ function GameIndexBody({ gameIndex }: GameIndexBodyProps) {
           label={
             isSelectMode
               ? translate('StopSelecting')
-              : translate('SelectMultipleSeries')
+              : translate('SelectMultipleGames')
           }
           iconName={isSelectMode ? icons.SERIES_ENDED : icons.CHECK}
           renderButton={renderSelectButton}
@@ -401,13 +401,13 @@ function GameIndexBody({ gameIndex }: GameIndexBodyProps) {
             ],
             showJumpBar && styles.hasJumpBar
           )}
-          scrollPositionKey="seriesIndex"
+          scrollPositionKey="gameIndex"
           onScroll={onScroll}
         >
           {isFetching && !isFetched ? <LoadingIndicator /> : null}
 
           {!isFetching && !!error ? (
-            <Alert kind={kinds.DANGER}>{translate('SeriesLoadError')}</Alert>
+            <Alert kind={kinds.DANGER}>{translate('GamesLoadError')}</Alert>
           ) : null}
 
           {isLoaded ? (

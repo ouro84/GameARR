@@ -27,11 +27,11 @@ function GameIndexActions({
   onSearchPress,
   onEditGamePress,
 }: GameIndexActionsProps) {
-  const refreshLabel = translate('RefreshSeriesWithTitle', { title });
-  const searchLabel = translate('SearchForMonitoredEpisodesWithTitle', {
+  const refreshLabel = translate('RefreshGameWithTitle', { title });
+  const searchLabel = translate('SearchForMonitoredContentsWithTitle', {
     title,
   });
-  const editLabel = translate('EditSeriesWithTitle', { title });
+  const editLabel = translate('EditGameWithTitle', { title });
 
   return (
     <>

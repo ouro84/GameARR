@@ -30,7 +30,6 @@ function SeriesSearchResult(props: SeriesSearchResultProps) {
       <GamePoster
         className={styles.poster}
         images={images}
-        size={250}
         lazy={false}
         overflow={true}
         title={title}

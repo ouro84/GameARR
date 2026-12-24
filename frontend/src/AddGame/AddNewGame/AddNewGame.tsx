@@ -69,11 +69,11 @@ function AddNewGame() {
   }, [initialTerm]);
 
   return (
-    <PageContent title={translate('AddNewSeries')}>
+    <PageContent title={translate('AddNewGame')}>
       <PageContentBody>
         <PageHeading
           scope={translate('Media')}
-          title={translate('AddNewSeries')}
+          title={translate('AddNewGame')}
           actions={
             <Button onPress={handleMetadataSettingsPress}>
               {translate('MetadataSettings')}
@@ -88,7 +88,7 @@ function AddNewGame() {
             <TextInput
               ref={searchInputRef}
               className={styles.searchInput}
-              name="seriesLookup"
+              name="gameLookup"
               value={term}
               placeholder="eg. Breaking Bad, tvdb:####"
               autoFocus={true}
@@ -99,8 +99,8 @@ function AddNewGame() {
               <IconButton
                 className={styles.clearLookupButton}
                 name={icons.REMOVE}
-                title={translate('ClearSeriesSearch')}
-                aria-label={translate('ClearSeriesSearch')}
+                title={translate('ClearGameSearch')}
+                aria-label={translate('ClearGameSearch')}
                 onPress={handleClearGameLookupPress}
               />
             ) : null}
@@ -112,7 +112,7 @@ function AddNewGame() {
         {!isFetching && !!error ? (
           <div className={styles.emptyState}>
             <div className={styles.emptyTitle}>
-              {translate('AddNewSeriesError')}
+              {translate('AddNewGameError')}
             </div>
             <p className={styles.error}>{getErrorMessage(error)}</p>
           </div>
@@ -145,7 +145,7 @@ function AddNewGame() {
                 className={styles.emptyLink}
                 to="https://wiki.servarr.com/sonarr/faq#why-cant-i-add-a-new-series-when-i-know-the-tvdb-id"
               >
-                {translate('WhyCantIFindMyShow')}
+                {translate('WhyCantIFindMyGame')}
               </Link>
             </div>
           </div>
@@ -154,7 +154,7 @@ function AddNewGame() {
         {term ? null : (
           <div className={styles.emptyState}>
             <div className={styles.emptyTitle}>
-              {translate('AddNewSeriesHelpText')}
+              {translate('AddNewGameHelpText')}
             </div>
             <div className={styles.emptyBody}>
               {translate('SearchByTvdbId')}
@@ -164,10 +164,10 @@ function AddNewGame() {
               <>
                 <div className={styles.emptyDivider} />
                 <div className={styles.emptyNoLibrary}>
-                  {translate('NoSeriesHaveBeenAdded')}
+                  {translate('NoGamesHaveBeenAdded')}
                 </div>
                 <Button to="/add/import" kind={kinds.PRIMARY}>
-                  {translate('ImportExistingSeries')}
+                  {translate('ImportExistingGames')}
                 </Button>
               </>
             )}

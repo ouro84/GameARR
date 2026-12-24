@@ -259,9 +259,9 @@ function ImportGameSelectGame({
         <TextInput
           ref={inputRef}
           className={styles.input}
-          name={`${id}_series`}
+          name={`${id}_game`}
           value={editText}
-          placeholder={translate('SearchForSeries')}
+          placeholder={translate('SearchForGames')}
           onChange={handleInputChange}
           onFocus={handleFocus}
           onBlur={handleBlur}
@@ -304,7 +304,7 @@ function ImportGameSelectGame({
   } else {
     gameControl = (
       <Button kind={kinds.DEFAULT} onPress={handleFindGamePress}>
-        {translate('FindSeries')}
+        {translate('FindGame')}
       </Button>
     );
   }

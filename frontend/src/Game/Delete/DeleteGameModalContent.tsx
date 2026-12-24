@@ -64,9 +64,7 @@ function DeleteGameModalContent({
 
   return (
     <ModalContent onModalClose={onModalClose}>
-      <ModalHeader>
-        {translate('DeleteSeriesModalHeader', { title })}
-      </ModalHeader>
+      <ModalHeader>{translate('DeleteGameModalHeader', { title })}</ModalHeader>
 
       <ModalBody>
         <div className={styles.pathContainer}>
@@ -79,7 +77,7 @@ function DeleteGameModalContent({
           <FormLabel>{translate('AddListExclusion')}</FormLabel>
 
           <FormInputHelpText
-            text={translate('AddListExclusionSingleSeriesHelpText')}
+            text={translate('AddListExclusionSingleGameHelpText')}
           />
           <FormInput
             type={inputTypes.CHECK}
@@ -92,17 +90,17 @@ function DeleteGameModalContent({
         <FormRow>
           <FormLabel>
             {contentFileCount === 0
-              ? translate('DeleteSeriesFolder')
-              : translate('DeleteEpisodesFiles', {
-                  episodeFileCount: contentFileCount,
+              ? translate('DeleteGameFolder')
+              : translate('DeleteContentFiles', {
+                  contentFileCount,
                 })}
           </FormLabel>
 
           <FormInputHelpText
             text={
               contentFileCount === 0
-                ? translate('DeleteSeriesFolderHelpText')
-                : translate('DeleteEpisodesFilesHelpText')
+                ? translate('DeleteGameFolderHelpText')
+                : translate('DeleteContentFilesHelpText')
             }
           />
           <FormInput
@@ -118,15 +116,15 @@ function DeleteGameModalContent({
           <div className={styles.deleteFilesMessage}>
             <div>
               <InlineMarkdown
-                data={translate('DeleteSeriesFolderConfirmation', { path })}
+                data={translate('DeleteGameFolderConfirmation', { path })}
                 blockClassName={styles.folderPath}
               />
             </div>
 
             {contentFileCount ? (
               <div className={styles.deleteCount}>
-                {translate('DeleteSeriesFolderEpisodeCount', {
-                  episodeFileCount: contentFileCount,
+                {translate('DeleteGameFolderContentCount', {
+                  contentFileCount,
                   size: formatBytes(sizeOnDisk),
                 })}
               </div>

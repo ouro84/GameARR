@@ -105,7 +105,7 @@ function TagDetailsModalContent({
         )}
 
         {series.length ? (
-          <ModalSection title={translate('Series')}>
+          <ModalSection title={translate('Games')}>
             {series.map((item) => {
               return (
                 <div key={item.id}>

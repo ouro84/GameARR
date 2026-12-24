@@ -59,7 +59,7 @@ function Statistics() {
 
     return [
       {
-        label: translate('Series'),
+        label: translate('Games'),
         value: data.gameCount.toLocaleString(),
         secondary: `${data.monitoredGameCount.toLocaleString()} ${translate(
           'Monitored'
@@ -68,7 +68,7 @@ function Statistics() {
         )}`,
       },
       {
-        label: translate('Seasons'),
+        label: translate('Ports'),
         value: data.portCount.toLocaleString(),
         secondary: `${data.completedPortCount.toLocaleString()} ${translate(
           'Completed'
@@ -87,7 +87,7 @@ function Statistics() {
         secondary: `${downloadedPercent}% ${translate('Downloaded')}`,
       },
       {
-        label: translate('MissingEpisodes'),
+        label: translate('MissingContents'),
         value: data.missingContentCount.toLocaleString(),
         secondary: `${completedPercent}% ${translate('Completed')}`,
       },
@@ -95,7 +95,7 @@ function Statistics() {
         label: translate('SizeOnDisk'),
         value: formatBytes(data.sizeOnDisk),
         secondary: `${formatBytes(averageSizePerContent)} ${translate(
-          'AverageSizePerEpisode'
+          'AverageSizePerContent'
         )}`,
       },
     ];
@@ -261,7 +261,7 @@ function Statistics() {
               />
 
               <DoughnutChart
-                title={translate('Episodes')}
+                title={translate('Contents')}
                 items={episodeItems}
               />
             </div>

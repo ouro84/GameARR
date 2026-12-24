@@ -18,9 +18,9 @@ namespace NzbDrone.Automation.Test
         }
 
         [Test]
-        public void series_page()
+        public void games_page()
         {
-            _page.SeriesNavIcon.Click();
+            _page.GamesNavIcon.Click();
             _page.WaitForNoSpinner();
 
             var imageName = MethodBase.GetCurrentMethod().Name;
@@ -78,9 +78,9 @@ namespace NzbDrone.Automation.Test
         }
 
         [Test]
-        public void add_series_page()
+        public void add_game_page()
         {
-            _page.SeriesNavIcon.Click();
+            _page.GamesNavIcon.Click();
             _page.WaitForNoSpinner();
 
             _page.Find(By.LinkText("Add New")).Click();

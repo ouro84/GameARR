@@ -119,7 +119,7 @@ function getRowValueConnector<T>(
     case filterBuilderValueTypes.SERIES:
       return SeriesFilterBuilderRowValue;
 
-    case filterBuilderValueTypes.SERIES_STATUS:
+    case filterBuilderValueTypes.GAME_STATUS:
       return SeriesStatusFilterBuilderRowValue;
 
     case filterBuilderValueTypes.TAG:

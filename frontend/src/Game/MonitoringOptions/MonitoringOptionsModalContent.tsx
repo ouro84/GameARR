@@ -64,11 +64,11 @@ function MonitoringOptionsModalContent({
 
   return (
     <ModalContent onModalClose={onModalClose}>
-      <ModalHeader>{translate('MonitorEpisodes')}</ModalHeader>
+      <ModalHeader>{translate('MonitorContents')}</ModalHeader>
 
       <ModalBody>
         <Alert className={styles.info} kind={kinds.INFO}>
-          {translate('MonitorEpisodesModalInfo')}
+          {translate('MonitorContentsModalInfo')}
         </Alert>
 
         <Form>

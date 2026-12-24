@@ -15,7 +15,7 @@ function NoGames(props: NoGamesProps) {
     return (
       <div>
         <div className={styles.message}>
-          {translate('AllSeriesAreHiddenByTheAppliedFilter')}
+          {translate('AllGamesAreHiddenByTheAppliedFilter')}
         </div>
       </div>
     );
@@ -24,18 +24,18 @@ function NoGames(props: NoGamesProps) {
   return (
     <div>
       <div className={styles.message}>
-        {translate('NoSeriesFoundImportOrAdd')}
+        {translate('NoGamesFoundImportOrAdd')}
       </div>
 
       <div className={styles.buttonContainer}>
         <Button to="/add/import" kind={kinds.PRIMARY}>
-          {translate('ImportExistingSeries')}
+          {translate('ImportExistingGames')}
         </Button>
       </div>
 
       <div className={styles.buttonContainer}>
         <Button to="/add/new" kind={kinds.PRIMARY}>
-          {translate('AddNewSeries')}
+          {translate('AddNewGame')}
         </Button>
       </div>
     </div>

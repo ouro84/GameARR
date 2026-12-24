@@ -294,7 +294,7 @@ function ImportGameFooter() {
                 isDisabled={!importableIds.length || isLookingUpGames}
                 onPress={handleImportPress}
               >
-                {translate('ImportCountSeries', {
+                {translate('ImportCountGames', {
                   selectedCount: importableIds.length,
                 })}
               </SpinnerButton>

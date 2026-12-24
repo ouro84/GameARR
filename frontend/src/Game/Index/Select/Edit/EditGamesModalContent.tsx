@@ -198,12 +198,12 @@ function EditGamesModalContent(props: EditGamesModalContentProps) {
 
   return (
     <ModalContent onModalClose={onModalClose}>
-      <ModalHeader>{translate('EditSelectedSeries')}</ModalHeader>
+      <ModalHeader>{translate('EditSelectedGames')}</ModalHeader>
       <ModalBody>
         <FormRow>
           <FormLabel>{translate('Language')}</FormLabel>
 
-          <FormInputHelpText text={translate('SeriesLanguageHelpText')} />
+          <FormInputHelpText text={translate('GameLanguageHelpText')} />
           <FormInput
             type={inputTypes.LANGUAGE_SELECT}
             name="language"
@@ -266,7 +266,7 @@ function EditGamesModalContent(props: EditGamesModalContentProps) {
 
         <FormRow>
           <FormLabel>{translate('RootFolder')}</FormLabel>
-          <FormInputHelpText text={translate('SeriesEditRootFolderHelpText')} />
+          <FormInputHelpText text={translate('GameEditRootFolderHelpText')} />
           <FormInput
             type={inputTypes.ROOT_FOLDER_SELECT}
             name="rootFolderPath"
@@ -280,7 +280,7 @@ function EditGamesModalContent(props: EditGamesModalContentProps) {
       </ModalBody>
       <ModalFooter className={styles.modalFooter}>
         <div className={styles.selected}>
-          {translate('CountSeriesSelected', { count: selectedCount })}
+          {translate('CountGamesSelected', { count: selectedCount })}
         </div>
 
         <div className={styles.buttons}>

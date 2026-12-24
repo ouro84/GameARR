@@ -33,10 +33,10 @@ function ImportGameSelectFolder() {
   const wasAdding = usePrevious(isAdding);
 
   const hasRootFolders = data.length > 0;
-  const goodFolderExample = isWindows ? 'C:\\tv shows' : '/tv shows';
+  const goodFolderExample = isWindows ? 'C:\\games' : '/games';
   const badFolderExample = isWindows
-    ? 'C:\\tv shows\\the simpsons'
-    : '/tv shows/the simpsons';
+    ? 'C:\\games\\half-life'
+    : '/games/half-life';
 
   const handleAddNewRootFolderPress = useCallback(() => {
     setIsAddNewRootFolderModalOpen(true);
@@ -60,11 +60,11 @@ function ImportGameSelectFolder() {
   }, [isAdding, wasAdding, addError, newRootFolder, navigate]);
 
   return (
-    <PageContent title={translate('ImportSeries')}>
+    <PageContent title={translate('ImportGames')}>
       <PageContentBody>
         <PageHeading
           scope={translate('Media')}
-          title={translate('ImportSeries')}
+          title={translate('ImportGames')}
         />
 
         {isFetching && !isFetched ? <LoadingIndicator /> : null}
@@ -76,8 +76,8 @@ function ImportGameSelectFolder() {
         {!error && isFetched ? (
           <div>
             <SectionHeading
-              title={translate('LibraryImportSeriesHeader')}
-              description={translate('LibraryImportSeriesDescription')}
+              title={translate('LibraryImportGamesHeader')}
+              description={translate('LibraryImportGamesDescription')}
             />
 
             <details className={styles.tips}>
@@ -94,13 +94,13 @@ function ImportGameSelectFolder() {
                 <li>
                   <InlineMarkdown
                     data={translate(
-                      'LibraryImportTipsQualityInEpisodeFilename'
+                      'LibraryImportTipsQualityInContentFilename'
                     )}
                   />
                 </li>
                 <li>
                   <InlineMarkdown
-                    data={translate('LibraryImportTipsSeriesUseRootFolder', {
+                    data={translate('LibraryImportTipsGamesUseRootFolder', {
                       goodFolderExample,
                       badFolderExample,
                     })}

@@ -99,7 +99,7 @@ const COLUMNS = [
   },
   {
     name: 'episodes',
-    label: () => translate('Episodes'),
+    label: () => translate('Contents'),
     isVisible: true,
   },
   {

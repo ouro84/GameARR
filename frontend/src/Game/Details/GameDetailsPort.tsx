@@ -150,39 +150,39 @@ function GameDetailsPort({
   const lastToggledContent = useRef<number | null>(null);
   const hasSetInitalExpand = useRef(false);
 
-  const portTitle = translate('SeasonNumberToken', {
-    seasonNumber: platformId,
+  const portTitle = translate('PortNumberToken', {
+    platformId,
   });
-  const portActionsLabel = translate('SeasonActions', {
-    season: portTitle,
+  const portActionsLabel = translate('PortActions', {
+    port: portTitle,
   });
-  const showContentsLabel = translate('ShowEpisodesForSeason', {
-    season: portTitle,
+  const showContentsLabel = translate('ShowContentsForPort', {
+    port: portTitle,
   });
-  const hideContentsLabel = translate('HideEpisodesForSeason', {
-    season: portTitle,
+  const hideContentsLabel = translate('HideContentsForPort', {
+    port: portTitle,
   });
   const monitorPortLabel = translate(
-    monitored ? 'StopMonitoringSeason' : 'MonitorSeason',
-    { season: portTitle }
+    monitored ? 'StopMonitoringPort' : 'MonitorPort',
+    { port: portTitle }
   );
-  const searchPortLabel = translate('SearchForMonitoredEpisodesInSeason', {
-    season: portTitle,
+  const searchPortLabel = translate('SearchForMonitoredContentsInPort', {
+    port: portTitle,
   });
-  const noMonitoredContentsLabel = translate('NoMonitoredEpisodesInSeason', {
-    season: portTitle,
+  const noMonitoredContentsLabel = translate('NoMonitoredContentsInPort', {
+    port: portTitle,
   });
-  const interactiveSearchLabel = translate('InteractiveSearchForSeason', {
-    season: portTitle,
+  const interactiveSearchLabel = translate('InteractiveSearchForPort', {
+    port: portTitle,
   });
-  const previewRenameLabel = translate('PreviewRenameForSeason', {
-    season: portTitle,
+  const previewRenameLabel = translate('PreviewRenameForPort', {
+    port: portTitle,
   });
   const manageContentsLabel = translate('ManageContentFilesForPort', {
     port: portTitle,
   });
-  const historyLabel = translate('ViewHistoryForSeason', {
-    season: portTitle,
+  const historyLabel = translate('ViewHistoryForPort', {
+    port: portTitle,
   });
 
   const handleMonitorPortPress = useCallback(
@@ -342,7 +342,7 @@ function GameDetailsPort({
                   contentFileCount={contentFileCount}
                 />
               }
-              title={translate('SeasonInformation')}
+              title={translate('PortInformation')}
               body={
                 <div>
                   <PortInfo
@@ -449,7 +449,7 @@ function GameDetailsPort({
                   name={icons.EPISODE_FILE}
                 />
 
-                {translate('ManageEpisodes')}
+                {translate('ManageContents')}
               </MenuItem>
 
               <MenuItem
@@ -558,7 +558,7 @@ function GameDetailsPort({
               </Table>
             ) : (
               <div className={styles.noContents}>
-                {translate('NoEpisodesInThisSeason')}
+                {translate('NoContentsInThisPort')}
               </div>
             )}
 
@@ -594,7 +594,7 @@ function GameDetailsPort({
         allowSeriesChange={false}
         showDelete={true}
         showImportMode={false}
-        modalTitle={translate('ManageEpisodes')}
+        modalTitle={translate('ManageContents')}
         onModalClose={handleManageContentsModalClose}
       />
 

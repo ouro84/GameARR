@@ -19,9 +19,3 @@
   color: var(--inkMuted);
   font-size: var(--smallFontSize);
 }
-
-.existing {
-  flex-shrink: 0;
-  margin-left: 4px;
-  color: var(--inkMuted);
-}

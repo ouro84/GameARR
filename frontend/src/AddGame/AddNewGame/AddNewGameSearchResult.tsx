@@ -81,10 +81,10 @@ function AddNewGameSearchResult({ game }: AddNewGameSearchResultProps) {
   const linkProps = existingGame
     ? { to: getSeriesPath(existingGame) }
     : { onPress: handlePress };
-  let ports = translate('OneSeason');
+  let ports = translate('OnePort');
 
   if (portCount > 1) {
-    ports = translate('CountSeasons', { count: portCount });
+    ports = translate('CountPorts', { count: portCount });
   }
 
   const statusChip = getStatusChip(status);
@@ -99,7 +99,7 @@ function AddNewGameSearchResult({ game }: AddNewGameSearchResultProps) {
       <Link
         className={styles.underlay}
         aria-label={
-          existingGame ? title : translate('AddSeriesWithTitle', { title })
+          existingGame ? title : translate('AddGameWithTitle', { title })
         }
         {...linkProps}
       />
@@ -109,7 +109,6 @@ function AddNewGameSearchResult({ game }: AddNewGameSearchResultProps) {
           <GamePoster
             className={styles.poster}
             images={images}
-            size={250}
             overflow={true}
             lazy={false}
             title={title}
@@ -143,14 +142,14 @@ function AddNewGameSearchResult({ game }: AddNewGameSearchResultProps) {
                   className={styles.excludedIcon}
                   name={icons.DANGER}
                   size={24}
-                  title={translate('SeriesInImportListExclusions')}
+                  title={translate('GameInImportListExclusions')}
                 />
               ) : null}
 
               <Link
                 className={styles.tvdbLink}
                 to={`https://www.thetvdb.com/?tab=series&id=${tvdbId}`}
-                aria-label={translate('ViewSeriesOnTvdb', { title })}
+                aria-label={translate('ViewGameOnTvdb', { title })}
                 onPress={handleTvdbLinkPress}
               >
                 <Icon name={icons.EXTERNAL_LINK} size={16} aria-hidden={true} />

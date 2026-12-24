@@ -140,7 +140,6 @@ function ImportGameCard({
           <GamePoster
             title={selectedGame.title}
             images={selectedGame.images}
-            size={250}
             lazy={false}
             overflow={true}
           />

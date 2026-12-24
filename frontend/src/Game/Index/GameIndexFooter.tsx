@@ -48,33 +48,33 @@ export default function GameIndexFooter() {
       <div>
         <div className={styles.legendItem}>
           <div className={styles.continuing} />
-          <div>{translate('SeriesIndexFooterContinuing')}</div>
+          <div>{translate('GameIndexFooterContinuing')}</div>
         </div>
 
         <div className={styles.legendItem}>
           <div className={styles.ended} />
-          <div>{translate('SeriesIndexFooterEnded')}</div>
+          <div>{translate('GameIndexFooterEnded')}</div>
         </div>
 
         <div className={styles.legendItem}>
           <div className={styles.missingMonitored} />
-          <div>{translate('SeriesIndexFooterMissingMonitored')}</div>
+          <div>{translate('GameIndexFooterMissingMonitored')}</div>
         </div>
 
         <div className={styles.legendItem}>
           <div className={styles.missingUnmonitored} />
-          <div>{translate('SeriesIndexFooterMissingUnmonitored')}</div>
+          <div>{translate('GameIndexFooterMissingUnmonitored')}</div>
         </div>
 
         <div className={styles.legendItem}>
           <div className={styles.downloading} />
-          <div>{translate('SeriesIndexFooterDownloading')}</div>
+          <div>{translate('GameIndexFooterDownloading')}</div>
         </div>
       </div>
 
       <div className={styles.statistics}>
         <DescriptionList>
-          <DescriptionListItem title={translate('Series')} data={count} />
+          <DescriptionListItem title={translate('Games')} data={count} />
 
           <DescriptionListItem title={translate('Ended')} data={ended} />
 
@@ -97,7 +97,7 @@ export default function GameIndexFooter() {
         </DescriptionList>
 
         <DescriptionList>
-          <DescriptionListItem title={translate('Episodes')} data={contents} />
+          <DescriptionListItem title={translate('Contents')} data={contents} />
 
           <DescriptionListItem title={translate('Files')} data={contentFiles} />
         </DescriptionList>

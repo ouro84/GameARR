@@ -67,7 +67,7 @@ function EpisodeSummary({
       <div className={styles.meta}>
         <div className={styles.metaItem}>
           <span className={styles.metaLabel}>
-            {isBefore(releaseDate) ? translate('Aired') : translate('Airs')}
+            {isBefore(releaseDate) ? translate('Released') : translate('Airs')}
           </span>
 
           <span className={styles.metaValue}>

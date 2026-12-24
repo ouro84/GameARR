@@ -50,13 +50,13 @@ function GameStatusCell({
           className={styles.statusIcon}
           label={
             monitored
-              ? translate('SeriesIsMonitored')
-              : translate('SeriesIsUnmonitored')
+              ? translate('GameIsMonitored')
+              : translate('GameIsUnmonitored')
           }
           title={
             monitored
-              ? translate('SeriesIsMonitored')
-              : translate('SeriesIsUnmonitored')
+              ? translate('GameIsMonitored')
+              : translate('GameIsUnmonitored')
           }
         >
           <Icon name={icons.MONITORED} filled={monitored} />

@@ -7,33 +7,33 @@ function GameMonitoringOptionsPopoverContent() {
   return (
     <DescriptionList>
       <DescriptionListItem
-        title={translate('MonitorAllEpisodes')}
-        data={translate('MonitorAllEpisodesDescription')}
+        title={translate('MonitorAllContents')}
+        data={translate('MonitorAllContentsDescription')}
       />
 
       <DescriptionListItem
-        title={translate('MonitorFutureEpisodes')}
-        data={translate('MonitorFutureEpisodesDescription')}
+        title={translate('MonitorFutureContents')}
+        data={translate('MonitorFutureContentsDescription')}
       />
 
       <DescriptionListItem
-        title={translate('MonitorMissingEpisodes')}
-        data={translate('MonitorMissingEpisodesDescription')}
+        title={translate('MonitorMissingContents')}
+        data={translate('MonitorMissingContentsDescription')}
       />
 
       <DescriptionListItem
-        title={translate('MonitorExistingEpisodes')}
-        data={translate('MonitorExistingEpisodesDescription')}
+        title={translate('MonitorExistingContents')}
+        data={translate('MonitorExistingContentsDescription')}
       />
 
       <DescriptionListItem
-        title={translate('MonitorRecentEpisodes')}
-        data={translate('MonitorRecentEpisodesDescription')}
+        title={translate('MonitorRecentContents')}
+        data={translate('MonitorRecentContentsDescription')}
       />
 
       <DescriptionListItem
-        title={translate('MonitorNoEpisodes')}
-        data={translate('MonitorNoEpisodesDescription')}
+        title={translate('MonitorNoContents')}
+        data={translate('MonitorNoContentsDescription')}
       />
     </DescriptionList>
   );
