@@ -9,27 +9,27 @@ import ModalBody from 'Components/Modal/ModalBody';
 import ModalContent from 'Components/Modal/ModalContent';
 import ModalFooter from 'Components/Modal/ModalFooter';
 import ModalHeader from 'Components/Modal/ModalHeader';
-import Series from 'Game/Game';
-import useSeries from 'Game/useGames';
+import Game from 'Game/Game';
+import useGames from 'Game/useGames';
 import { icons, kinds } from 'Helpers/Props';
 import translate from 'Utilities/String/translate';
 import styles from './OrganizeGamesModalContent.module.css';
 
-export interface OrganizeSeriesModalContentProps {
+export interface OrganizeGamesModalContentProps {
   onModalClose: () => void;
 }
 
-function OrganizeSeriesModalContent({
+function OrganizeGamesModalContent({
   onModalClose,
-}: OrganizeSeriesModalContentProps) {
-  const { data: allSeries } = useSeries();
+}: OrganizeGamesModalContentProps) {
+  const { data: allGames } = useGames();
   const executeCommand = useExecuteCommand();
-  const { useSelectedIds } = useSelect<Series>();
-  const seriesIds = useSelectedIds();
+  const { useSelectedIds } = useSelect<Game>();
+  const gameIds = useSelectedIds();
 
-  const seriesTitles = useMemo(() => {
-    const series = seriesIds.reduce((acc: Series[], id) => {
-      const s = allSeries.find((s) => s.id === id);
+  const gameTitles = useMemo(() => {
+    const games = gameIds.reduce((acc: Game[], id) => {
+      const s = allGames.find((s) => s.id === id);
 
       if (s) {
         acc.push(s);
@@ -38,19 +38,19 @@ function OrganizeSeriesModalContent({
       return acc;
     }, []);
 
-    const sorted = orderBy(series, ['sortTitle']);
+    const sorted = orderBy(games, ['sortTitle']);
 
     return sorted.map((s) => s.title);
-  }, [allSeries, seriesIds]);
+  }, [allGames, gameIds]);
 
   const onOrganizePress = useCallback(() => {
     executeCommand({
       name: CommandNames.RenameGames,
-      gameIds: seriesIds,
+      gameIds,
     });
 
     onModalClose();
-  }, [seriesIds, onModalClose, executeCommand]);
+  }, [gameIds, onModalClose, executeCommand]);
 
   return (
     <ModalContent onModalClose={onModalClose}>
@@ -66,12 +66,12 @@ function OrganizeSeriesModalContent({
 
         <div className={styles.message}>
           {translate('OrganizeSelectedSeriesModalConfirmation', {
-            count: seriesTitles.length,
+            count: gameTitles.length,
           })}
         </div>
 
         <ul>
-          {seriesTitles.map((title) => {
+          {gameTitles.map((title) => {
             return <li key={title}>{title}</li>;
           })}
         </ul>
@@ -88,4 +88,4 @@ function OrganizeSeriesModalContent({
   );
 }
 
-export default OrganizeSeriesModalContent;
+export default OrganizeGamesModalContent;

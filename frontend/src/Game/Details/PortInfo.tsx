@@ -5,40 +5,40 @@ import formatBytes from 'Utilities/Number/formatBytes';
 import translate from 'Utilities/String/translate';
 import styles from './PortInfo.module.css';
 
-interface SeasonInfoProps {
-  totalEpisodeCount: number;
-  monitoredEpisodeCount: number;
-  episodeFileCount: number;
+interface PortInfoProps {
+  totalContentCount: number;
+  monitoredContentCount: number;
+  contentFileCount: number;
   sizeOnDisk: number;
 }
 
-function SeasonInfo({
-  totalEpisodeCount,
-  monitoredEpisodeCount,
-  episodeFileCount,
+function PortInfo({
+  totalContentCount,
+  monitoredContentCount,
+  contentFileCount,
   sizeOnDisk,
-}: SeasonInfoProps) {
+}: PortInfoProps) {
   return (
     <DescriptionList className={styles.descriptionList}>
       <DescriptionListItem
         titleClassName={styles.title}
         descriptionClassName={styles.description}
         title={translate('Total')}
-        data={totalEpisodeCount}
+        data={totalContentCount}
       />
 
       <DescriptionListItem
         titleClassName={styles.title}
         descriptionClassName={styles.description}
         title={translate('Monitored')}
-        data={monitoredEpisodeCount}
+        data={monitoredContentCount}
       />
 
       <DescriptionListItem
         titleClassName={styles.title}
         descriptionClassName={styles.description}
         title={translate('WithFiles')}
-        data={episodeFileCount}
+        data={contentFileCount}
       />
 
       <DescriptionListItem
@@ -51,4 +51,4 @@ function SeasonInfo({
   );
 }
 
-export default SeasonInfo;
+export default PortInfo;

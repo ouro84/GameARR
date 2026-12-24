@@ -3,13 +3,13 @@ import { Navigate, Route } from 'react-router-dom';
 import Blocklist from 'Activity/Blocklist/Blocklist';
 import History from 'Activity/History/History';
 import Queue from 'Activity/Queue/Queue';
-import AddNewSeries from 'AddGame/AddNewGame/AddNewGame';
-import ImportSeries from 'AddGame/ImportGame/Import/ImportGame';
-import ImportSeriesSelectFolder from 'AddGame/ImportGame/SelectFolder/ImportGameSelectFolder';
+import AddNewGame from 'AddGame/AddNewGame/AddNewGame';
+import ImportGame from 'AddGame/ImportGame/Import/ImportGame';
+import ImportGameSelectFolder from 'AddGame/ImportGame/SelectFolder/ImportGameSelectFolder';
 import CalendarPage from 'Calendar/CalendarPage';
 import NotFound from 'Components/NotFound';
-import SeriesDetailsPage from 'Game/Details/GameDetailsPage';
-import SeriesIndex from 'Game/Index/GameIndex';
+import GameDetailsPage from 'Game/Details/GameDetailsPage';
+import GameIndex from 'Game/Index/GameIndex';
 import CustomFormatSettingsPage from 'Settings/CustomFormats/CustomFormatSettingsPage';
 import DownloadClientSettings from 'Settings/DownloadClients/DownloadClientSettings';
 import GeneralSettings from 'Settings/General/GeneralSettings';
@@ -39,7 +39,7 @@ export function appRouteElements() {
     <>
       {/*
         Home (v5) — TODO: swap to <HomePage /> when the homepage redesign lands.
-        Until then, "/" redirects to SeriesIndex and the sidebar's "Home" nav is hidden.
+        Until then, "/" redirects to GameIndex and the sidebar's "Home" nav is hidden.
       */}
 
       <Route path="/" element={<Navigate to="/series" replace={true} />} />
@@ -48,13 +48,13 @@ export function appRouteElements() {
         Series
       */}
 
-      <Route path="/series" element={<SeriesIndex />} />
+      <Route path="/series" element={<GameIndex />} />
 
-      <Route path="/add/new" element={<AddNewSeries />} />
+      <Route path="/add/new" element={<AddNewGame />} />
 
-      <Route path="/add/import" element={<ImportSeriesSelectFolder />} />
+      <Route path="/add/import" element={<ImportGameSelectFolder />} />
 
-      <Route path="/add/import/:rootFolderId" element={<ImportSeries />} />
+      <Route path="/add/import/:rootFolderId" element={<ImportGame />} />
 
       <Route
         path="/serieseditor"
@@ -68,10 +68,10 @@ export function appRouteElements() {
 
       <Route
         path="/series/:titleSlug/:seriesId"
-        element={<SeriesDetailsPage />}
+        element={<GameDetailsPage />}
       />
 
-      <Route path="/series/:titleSlug" element={<SeriesDetailsPage />} />
+      <Route path="/series/:titleSlug" element={<GameDetailsPage />} />
 
       <Route path="/statistics" element={<Statistics />} />
 

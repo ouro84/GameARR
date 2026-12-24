@@ -1,5 +1,5 @@
 import React from 'react';
-import useSeries from 'Game/useGames';
+import useGames from 'Game/useGames';
 import sortByProp from 'Utilities/Array/sortByProp';
 import FilterBuilderRowValue, {
   FilterBuilderRowValueProps,
@@ -13,7 +13,7 @@ type SeriesFilterBuilderRowValueProps<T> = Omit<
 function SeriesFilterBuilderRowValue<T>(
   props: SeriesFilterBuilderRowValueProps<T>
 ) {
-  const { data: allSeries = [] } = useSeries();
+  const { data: allSeries = [] } = useGames();
 
   const tagList = allSeries
     .map((series) => ({ id: series.id, name: series.title }))

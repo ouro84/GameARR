@@ -1,24 +1,24 @@
 import React from 'react';
 import Modal from 'Components/Modal/Modal';
 import { sizes } from 'Helpers/Props';
-import DeleteSeriesModalContent, {
-  DeleteSeriesModalContentProps,
+import DeleteGameModalContent, {
+  DeleteGameModalContentProps,
 } from './DeleteGameModalContent';
 
-interface DeleteSeriesModalProps extends DeleteSeriesModalContentProps {
+interface DeleteGameModalProps extends DeleteGameModalContentProps {
   isOpen: boolean;
 }
 
-function DeleteSeriesModal({
+function DeleteGameModal({
   isOpen,
   onModalClose,
   ...otherProps
-}: DeleteSeriesModalProps) {
+}: DeleteGameModalProps) {
   return (
     <Modal isOpen={isOpen} size={sizes.MEDIUM} onModalClose={onModalClose}>
-      <DeleteSeriesModalContent {...otherProps} onModalClose={onModalClose} />
+      <DeleteGameModalContent {...otherProps} onModalClose={onModalClose} />
     </Modal>
   );
 }
 
-export default DeleteSeriesModal;
+export default DeleteGameModal;

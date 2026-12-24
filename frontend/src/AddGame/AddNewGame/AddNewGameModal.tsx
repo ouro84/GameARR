@@ -1,23 +1,23 @@
 import React from 'react';
 import Modal from 'Components/Modal/Modal';
-import AddNewSeriesModalContent, {
-  AddNewSeriesModalContentProps,
+import AddNewGameModalContent, {
+  AddNewGameModalContentProps,
 } from './AddNewGameModalContent';
 
-interface AddNewSeriesModalProps extends AddNewSeriesModalContentProps {
+interface AddNewGameModalProps extends AddNewGameModalContentProps {
   isOpen: boolean;
 }
 
-function AddNewSeriesModal({
+function AddNewGameModal({
   isOpen,
   onModalClose,
   ...otherProps
-}: AddNewSeriesModalProps) {
+}: AddNewGameModalProps) {
   return (
     <Modal isOpen={isOpen} onModalClose={onModalClose}>
-      <AddNewSeriesModalContent {...otherProps} onModalClose={onModalClose} />
+      <AddNewGameModalContent {...otherProps} onModalClose={onModalClose} />
     </Modal>
   );
 }
 
-export default AddNewSeriesModal;
+export default AddNewGameModal;

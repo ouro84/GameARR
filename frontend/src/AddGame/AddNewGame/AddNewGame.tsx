@@ -8,7 +8,7 @@ import LoadingIndicator from 'Components/Loading/LoadingIndicator';
 import PageContent from 'Components/Page/PageContent';
 import PageContentBody from 'Components/Page/PageContentBody';
 import PageHeading from 'Components/Page/PageHeading';
-import { useHasSeries } from 'Game/useGames';
+import { useHasGames } from 'Game/useGames';
 import useDebounce from 'Helpers/Hooks/useDebounce';
 import useQueryParams from 'Helpers/Hooks/useQueryParams';
 import { icons, kinds } from 'Helpers/Props';
@@ -17,13 +17,13 @@ import MetadataSettingsModal from 'Settings/MetadataSource/MetadataSettingsModal
 import { InputChanged } from 'typings/inputs';
 import getErrorMessage from 'Utilities/Object/getErrorMessage';
 import translate from 'Utilities/String/translate';
-import AddNewSeriesSearchResult from './AddNewGameSearchResult';
-import { useLookupSeries } from './useAddGame';
+import AddNewGameSearchResult from './AddNewGameSearchResult';
+import { useLookupGames } from './useAddGame';
 import styles from './AddNewGame.module.css';
 
-function AddNewSeries() {
+function AddNewGame() {
   const { term: initialTerm = '' } = useQueryParams<{ term: string }>();
-  const hasSeries = useHasSeries();
+  const hasGames = useHasGames();
   const language = usePreferredMetadataLanguage();
   const [term, setTerm] = useState(initialTerm);
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -48,7 +48,7 @@ function AddNewSeries() {
     setIsMetadataSettingsModalOpen(false);
   }, []);
 
-  const handleClearSeriesLookupPress = useCallback(() => {
+  const handleClearGameLookupPress = useCallback(() => {
     setTerm('');
     setIsFetching(false);
     searchInputRef.current?.focus();
@@ -58,7 +58,7 @@ function AddNewSeries() {
     isFetching: isFetchingApi,
     error,
     data,
-  } = useLookupSeries(query, language);
+  } = useLookupGames(query, language);
 
   useEffect(() => {
     setIsFetching(isFetchingApi);
@@ -101,7 +101,7 @@ function AddNewSeries() {
                 name={icons.REMOVE}
                 title={translate('ClearSeriesSearch')}
                 aria-label={translate('ClearSeriesSearch')}
-                onPress={handleClearSeriesLookupPress}
+                onPress={handleClearGameLookupPress}
               />
             ) : null}
           </div>
@@ -127,7 +127,7 @@ function AddNewSeries() {
             </div>
 
             {data.map((item) => (
-              <AddNewSeriesSearchResult key={item.tvdbId} series={item} />
+              <AddNewGameSearchResult key={item.tvdbId} game={item} />
             ))}
           </div>
         ) : null}
@@ -160,7 +160,7 @@ function AddNewSeries() {
               {translate('SearchByTvdbId')}
             </div>
 
-            {hasSeries ? null : (
+            {hasGames ? null : (
               <>
                 <div className={styles.emptyDivider} />
                 <div className={styles.emptyNoLibrary}>
@@ -183,4 +183,4 @@ function AddNewSeries() {
   );
 }
 
-export default AddNewSeries;
+export default AddNewGame;

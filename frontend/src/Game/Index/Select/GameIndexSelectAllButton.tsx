@@ -4,7 +4,7 @@ import PageToolbarButton from 'Components/Page/Toolbar/PageToolbarButton';
 import { icons } from 'Helpers/Props';
 import translate from 'Utilities/String/translate';
 
-function SeriesIndexSelectAllButton() {
+function GameIndexSelectAllButton() {
   const { allSelected, allUnselected, selectAll, unselectAll } = useSelect();
 
   let icon = icons.SQUARE_MINUS;
@@ -32,4 +32,4 @@ function SeriesIndexSelectAllButton() {
   );
 }
 
-export default SeriesIndexSelectAllButton;
+export default GameIndexSelectAllButton;

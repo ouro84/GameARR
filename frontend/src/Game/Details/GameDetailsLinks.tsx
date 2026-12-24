@@ -1,27 +1,27 @@
 import React, { useMemo } from 'react';
 import ClipboardButton from 'Components/Link/ClipboardButton';
 import Link from 'Components/Link/Link';
-import Series from 'Game/Game';
+import Game from 'Game/Game';
 import { kinds, sizes } from 'Helpers/Props';
 import translate from 'Utilities/String/translate';
 import styles from './GameDetailsLinks.module.css';
 
-type SeriesDetailsLinksProps = Pick<
-  Series,
+type GameDetailsLinksProps = Pick<
+  Game,
   'tvdbId' | 'tvMazeId' | 'imdbId' | 'tmdbId'
 >;
 
-interface SeriesDetailsLink {
+interface GameDetailsLink {
   externalId?: string | number;
   name: string;
   url: string;
 }
 
-function SeriesDetailsLinks(props: SeriesDetailsLinksProps) {
+function GameDetailsLinks(props: GameDetailsLinksProps) {
   const { tvdbId, tvMazeId, imdbId, tmdbId } = props;
 
   const links = useMemo(() => {
-    const validLinks: SeriesDetailsLink[] = [];
+    const validLinks: GameDetailsLink[] = [];
 
     if (tvdbId) {
       validLinks.push({
@@ -94,4 +94,4 @@ function SeriesDetailsLinks(props: SeriesDetailsLinksProps) {
   );
 }
 
-export default SeriesDetailsLinks;
+export default GameDetailsLinks;

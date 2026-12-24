@@ -10,8 +10,8 @@ import EpisodeSearchCell from 'Episode/EpisodeSearchCell';
 import EpisodeStatus from 'Episode/EpisodeStatus';
 import EpisodeTitleLink from 'Episode/EpisodeTitleLink';
 import SeasonEpisodeNumber from 'Episode/SeasonEpisodeNumber';
-import SeriesTitleLink from 'Game/GameTitleLink';
-import { useSingleSeries } from 'Game/useGames';
+import GameTitleLink from 'Game/GameTitleLink';
+import { useGame } from 'Game/useGames';
 import { SelectStateInputProps } from 'typings/props';
 import styles from './MissingRow.module.css';
 
@@ -38,7 +38,7 @@ function MissingRow({
   title,
   columns,
 }: MissingRowProps) {
-  const series = useSingleSeries(gameId);
+  const series = useGame(gameId);
   const { toggleSelected, useIsSelected } = useSelect<Episode>();
   const isSelected = useIsSelected(id);
 
@@ -75,8 +75,8 @@ function MissingRow({
         if (name === 'games.sortTitle') {
           return (
             <TableRowCell key={name}>
-              <SeriesTitleLink
-                seriesId={series.id}
+              <GameTitleLink
+                gameId={series.id}
                 titleSlug={series.titleSlug}
                 title={series.title}
               />

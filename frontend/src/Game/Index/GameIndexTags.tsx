@@ -7,7 +7,7 @@ import { kinds, tooltipPositions } from 'Helpers/Props';
 import { useSortedTagList } from 'Tags/useTags';
 import styles from './GameIndexTags.module.css';
 
-interface SeriesIndexTagsProps {
+interface GameIndexTagsProps {
   tags: number[];
 }
 
@@ -32,12 +32,12 @@ function isSameLayout(a: Layout, b: Layout) {
   );
 }
 
-function SeriesIndexTags({ tags }: SeriesIndexTagsProps) {
+function GameIndexTags({ tags }: GameIndexTagsProps) {
   const sortedTagList = useSortedTagList();
   const [tagsElement, setTagsElement] = useState<HTMLDivElement | null>(null);
   const [layout, setLayout] = useState<Layout>(emptyLayout);
 
-  const seriesTags = useMemo(() => {
+  const gameTags = useMemo(() => {
     return sortedTagList.filter((tag) => tags.includes(tag.id));
   }, [tags, sortedTagList]);
 
@@ -102,7 +102,7 @@ function SeriesIndexTags({ tags }: SeriesIndexTagsProps) {
     observer.observe(tagsElement);
 
     return () => observer.disconnect();
-  }, [tagsElement, seriesTags, hiddenCount]);
+  }, [tagsElement, gameTags, hiddenCount]);
 
   return (
     <Tooltip
@@ -117,7 +117,7 @@ function SeriesIndexTags({ tags }: SeriesIndexTagsProps) {
             } as React.CSSProperties
           }
         >
-          {seriesTags.map((tag) => (
+          {gameTags.map((tag) => (
             <Label
               key={tag.id}
               className={
@@ -149,4 +149,4 @@ function SeriesIndexTags({ tags }: SeriesIndexTagsProps) {
   );
 }
 
-export default SeriesIndexTags;
+export default GameIndexTags;

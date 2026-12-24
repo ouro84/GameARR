@@ -1,8 +1,8 @@
-import { SeriesStatus } from 'Game/Game';
+import { GameStatus } from 'Game/Game';
 import { icons } from 'Helpers/Props';
 import translate from 'Utilities/String/translate';
 
-export function getSeriesStatusDetails(status: SeriesStatus) {
+export function getGameStatusDetails(status: GameStatus) {
   let statusDetails = {
     icon: icons.SERIES_CONTINUING,
     title: translate('Continuing'),

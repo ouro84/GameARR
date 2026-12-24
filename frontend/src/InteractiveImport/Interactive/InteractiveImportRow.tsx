@@ -14,7 +14,7 @@ import EpisodeLanguages from 'Episode/EpisodeLanguages';
 import EpisodeQuality from 'Episode/EpisodeQuality';
 import getReleaseTypeName from 'Episode/getReleaseTypeName';
 import IndexerFlags from 'Episode/IndexerFlags';
-import Series from 'Game/Game';
+import Game from 'Game/Game';
 import { icons, kinds, tooltipPositions } from 'Helpers/Props';
 import SelectEpisodeModal from 'InteractiveImport/Episode/SelectEpisodeModal';
 import { SelectedEpisode } from 'InteractiveImport/Episode/SelectEpisodeModalContent';
@@ -57,7 +57,7 @@ interface InteractiveImportRowProps {
   id: number;
   allowSeriesChange: boolean;
   relativePath: string;
-  game?: Series;
+  game?: Game;
   platformId?: number;
   contents?: Episode[];
   releaseGroup?: string;
@@ -199,7 +199,7 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
   }, [setSelectModalOpen]);
 
   const onSeriesSelect = useCallback(
-    (series: Series) => {
+    (series: Game) => {
       updateInteractiveImportItem(id, {
         game: series,
         platformId: undefined,

@@ -3,33 +3,33 @@ import React, { useCallback, useState } from 'react';
 import CommandNames from 'Commands/CommandNames';
 import { useExecuteCommand } from 'Commands/useCommands';
 import Link from 'Components/Link/Link';
-import DeleteSeriesModal from 'Game/Delete/DeleteGameModal';
-import EditSeriesModal from 'Game/Edit/EditGameModal';
-import { SeriesStatus, Statistics } from 'Game/Game';
-import { ShowStatusMode, useSeriesPosterOptions } from 'Game/gameOptionsStore';
-import SeriesPoster from 'Game/GamePoster';
-import SeriesIndexActions from 'Game/Index/GameIndexActions';
-import SeriesIndexTags from 'Game/Index/GameIndexTags';
-import SeriesIndexProgressBar from 'Game/Index/ProgressBar/GameIndexProgressBar';
-import SeriesIndexPosterSelect from 'Game/Index/Select/GameIndexPosterSelect';
+import DeleteGameModal from 'Game/Delete/DeleteGameModal';
+import EditGameModal from 'Game/Edit/EditGameModal';
+import { GameStatus, Statistics } from 'Game/Game';
+import { ShowStatusMode, useGamePosterOptions } from 'Game/gameOptionsStore';
+import GamePoster from 'Game/GamePoster';
+import GameIndexActions from 'Game/Index/GameIndexActions';
+import GameIndexTags from 'Game/Index/GameIndexTags';
+import GameIndexProgressBar from 'Game/Index/ProgressBar/GameIndexProgressBar';
+import GameIndexPosterSelect from 'Game/Index/Select/GameIndexPosterSelect';
 import { useUiSettingsValues } from 'Settings/UI/useUiSettings';
 import formatDateTime from 'Utilities/Date/formatDateTime';
 import getRelativeDate from 'Utilities/Date/getRelativeDate';
 import getSeriesPath from 'Utilities/Series/getSeriesPath';
 import translate from 'Utilities/String/translate';
-import useSeriesIndexItem from '../useGameIndexItem';
-import SeriesIndexPosterInfo from './GameIndexPosterInfo';
+import useGameIndexItem from '../useGameIndexItem';
+import GameIndexPosterInfo from './GameIndexPosterInfo';
 import styles from './GameIndexPoster.module.css';
 
-interface SeriesIndexPosterProps {
-  seriesId: number;
+interface GameIndexPosterProps {
+  gameId: number;
   sortKey: string;
   isSelectMode: boolean;
   posterWidth: number;
   posterHeight: number;
 }
 
-function getStatusBadge(status: SeriesStatus, showStatuses: ShowStatusMode[]) {
+function getStatusBadge(status: GameStatus, showStatuses: ShowStatusMode[]) {
   if (status === 'deleted' && showStatuses.includes('deleted')) {
     return { label: translate('Deleted'), statusClass: styles.deleted };
   }
@@ -49,11 +49,11 @@ function getStatusBadge(status: SeriesStatus, showStatuses: ShowStatusMode[]) {
   return null;
 }
 
-function SeriesIndexPoster(props: SeriesIndexPosterProps) {
-  const { seriesId, sortKey, isSelectMode, posterWidth, posterHeight } = props;
+function GameIndexPoster(props: GameIndexPosterProps) {
+  const { gameId, sortKey, isSelectMode, posterWidth, posterHeight } = props;
 
-  const { series, qualityProfile, isRefreshingSeries, isSearchingSeries } =
-    useSeriesIndexItem(seriesId);
+  const { game, qualityProfile, isRefreshingGame, isSearchingGame } =
+    useGameIndexItem(gameId);
 
   const {
     detailedProgressBar,
@@ -63,29 +63,29 @@ function SeriesIndexPoster(props: SeriesIndexPosterProps) {
     showTags,
     showSearchAction,
     showStatuses,
-  } = useSeriesPosterOptions();
+  } = useGamePosterOptions();
 
   const { showRelativeDates, shortDateFormat, longDateFormat, timeFormat } =
     useUiSettingsValues();
 
   const executeCommand = useExecuteCommand();
   const [hasPosterError, setHasPosterError] = useState(false);
-  const [isEditSeriesModalOpen, setIsEditSeriesModalOpen] = useState(false);
-  const [isDeleteSeriesModalOpen, setIsDeleteSeriesModalOpen] = useState(false);
+  const [isEditGameModalOpen, setIsEditGameModalOpen] = useState(false);
+  const [isDeleteGameModalOpen, setIsDeleteGameModalOpen] = useState(false);
 
   const onRefreshPress = useCallback(() => {
     executeCommand({
       name: CommandNames.RefreshSeries,
-      gameIds: [seriesId],
+      gameIds: [gameId],
     });
-  }, [seriesId, executeCommand]);
+  }, [gameId, executeCommand]);
 
   const onSearchPress = useCallback(() => {
     executeCommand({
       name: CommandNames.GameSearch,
-      gameId: seriesId,
+      gameId,
     });
-  }, [seriesId, executeCommand]);
+  }, [gameId, executeCommand]);
 
   const onPosterLoadError = useCallback(() => {
     setHasPosterError(true);
@@ -95,24 +95,24 @@ function SeriesIndexPoster(props: SeriesIndexPosterProps) {
     setHasPosterError(false);
   }, [setHasPosterError]);
 
-  const onEditSeriesPress = useCallback(() => {
-    setIsEditSeriesModalOpen(true);
-  }, [setIsEditSeriesModalOpen]);
+  const onEditGamePress = useCallback(() => {
+    setIsEditGameModalOpen(true);
+  }, [setIsEditGameModalOpen]);
 
-  const onEditSeriesModalClose = useCallback(() => {
-    setIsEditSeriesModalOpen(false);
-  }, [setIsEditSeriesModalOpen]);
+  const onEditGameModalClose = useCallback(() => {
+    setIsEditGameModalOpen(false);
+  }, [setIsEditGameModalOpen]);
 
-  const onDeleteSeriesPress = useCallback(() => {
-    setIsEditSeriesModalOpen(false);
-    setIsDeleteSeriesModalOpen(true);
-  }, [setIsDeleteSeriesModalOpen]);
+  const onDeleteGamePress = useCallback(() => {
+    setIsEditGameModalOpen(false);
+    setIsDeleteGameModalOpen(true);
+  }, [setIsDeleteGameModalOpen]);
 
-  const onDeleteSeriesModalClose = useCallback(() => {
-    setIsDeleteSeriesModalOpen(false);
-  }, [setIsDeleteSeriesModalOpen]);
+  const onDeleteGameModalClose = useCallback(() => {
+    setIsDeleteGameModalOpen(false);
+  }, [setIsDeleteGameModalOpen]);
 
-  if (!series) {
+  if (!game) {
     return null;
   }
 
@@ -132,7 +132,7 @@ function SeriesIndexPoster(props: SeriesIndexPosterProps) {
     images,
     ratings,
     tags,
-  } = series;
+  } = game;
 
   const {
     portCount = 0,
@@ -142,7 +142,7 @@ function SeriesIndexPoster(props: SeriesIndexPosterProps) {
     sizeOnDisk = 0,
   } = statistics;
 
-  const link = getSeriesPath({ id: seriesId, titleSlug });
+  const link = getSeriesPath({ id: gameId, titleSlug });
 
   const elementStyle = {
     width: `${posterWidth}px`,
@@ -159,20 +159,20 @@ function SeriesIndexPoster(props: SeriesIndexPosterProps) {
     <div className={styles.content}>
       <div className={styles.posterContainer} title={title}>
         {isSelectMode ? (
-          <SeriesIndexPosterSelect seriesId={seriesId} titleSlug={titleSlug} />
+          <GameIndexPosterSelect gameId={gameId} titleSlug={titleSlug} />
         ) : null}
 
         <div className={styles.controls}>
-          <SeriesIndexActions
+          <GameIndexActions
             title={title}
             className={styles.action}
             showSearchAction={showSearchAction}
-            isRefreshingSeries={isRefreshingSeries}
-            isSearchingSeries={isSearchingSeries}
+            isRefreshingGame={isRefreshingGame}
+            isSearchingGame={isSearchingGame}
             tabIndex={-1}
             onRefreshPress={onRefreshPress}
             onSearchPress={onSearchPress}
-            onEditSeriesPress={onEditSeriesPress}
+            onEditGamePress={onEditGamePress}
           />
         </div>
 
@@ -186,7 +186,7 @@ function SeriesIndexPoster(props: SeriesIndexPosterProps) {
         ) : null}
 
         <Link className={styles.link} style={elementStyle} to={link}>
-          <SeriesPoster
+          <GamePoster
             style={elementStyle}
             images={images}
             size={250}
@@ -203,13 +203,13 @@ function SeriesIndexPoster(props: SeriesIndexPosterProps) {
         </Link>
       </div>
 
-      <SeriesIndexProgressBar
-        seriesId={seriesId}
+      <GameIndexProgressBar
+        gameId={gameId}
         monitored={monitored}
         status={status}
-        episodeCount={contentCount}
-        episodeFileCount={contentFileCount}
-        totalEpisodeCount={totalContentCount}
+        contentCount={contentCount}
+        contentFileCount={contentFileCount}
+        totalContentCount={totalContentCount}
         width={posterWidth}
         detailedProgressBar={detailedProgressBar}
         isStandalone={false}
@@ -255,17 +255,17 @@ function SeriesIndexPoster(props: SeriesIndexPosterProps) {
 
       {showTags && tags.length ? (
         <div className={styles.tags}>
-          <SeriesIndexTags tags={tags} />
+          <GameIndexTags tags={tags} />
         </div>
       ) : null}
 
-      <SeriesIndexPosterInfo
+      <GameIndexPosterInfo
         originalCountry={originalCountry}
         originalLanguage={originalLanguage}
         network={network}
         previousAiring={previousAiring}
         added={added}
-        seasonCount={portCount}
+        portCount={portCount}
         sizeOnDisk={sizeOnDisk}
         path={path}
         qualityProfile={qualityProfile}
@@ -280,20 +280,20 @@ function SeriesIndexPoster(props: SeriesIndexPosterProps) {
         ratings={ratings}
       />
 
-      <EditSeriesModal
-        isOpen={isEditSeriesModalOpen}
-        seriesId={seriesId}
-        onModalClose={onEditSeriesModalClose}
-        onDeleteSeriesPress={onDeleteSeriesPress}
+      <EditGameModal
+        isOpen={isEditGameModalOpen}
+        gameId={gameId}
+        onModalClose={onEditGameModalClose}
+        onDeleteGamePress={onDeleteGamePress}
       />
 
-      <DeleteSeriesModal
-        isOpen={isDeleteSeriesModalOpen}
-        seriesId={seriesId}
-        onModalClose={onDeleteSeriesModalClose}
+      <DeleteGameModal
+        isOpen={isDeleteGameModalOpen}
+        gameId={gameId}
+        onModalClose={onDeleteGameModalClose}
       />
     </div>
   );
 }
 
-export default SeriesIndexPoster;
+export default GameIndexPoster;

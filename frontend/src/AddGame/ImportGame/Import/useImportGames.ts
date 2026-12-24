@@ -1,52 +1,52 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
-import Series from 'Game/Game';
+import Game from 'Game/Game';
 import useApiMutation from 'Helpers/Hooks/useApiMutation';
 import {
-  getImportSeriesItems,
-  removeImportSeriesItemByPath,
+  getImportGameItems,
+  removeImportGameItemByPath,
 } from './importGameStore';
 
-export const useImportSeries = () => {
+export const useImportGames = () => {
   const queryClient = useQueryClient();
 
-  const { isPending, error, mutate } = useApiMutation<Series[], Series[]>({
+  const { isPending, error, mutate } = useApiMutation<Game[], Game[]>({
     path: '/game/import',
     method: 'POST',
     mutationOptions: {
-      onSuccess: (data, newSeries) => {
+      onSuccess: (data, newGames) => {
         queryClient.invalidateQueries({ queryKey: ['/rootFolder'] });
-        queryClient.setQueryData<Series[]>(['/game'], (oldSeries) => {
-          if (!oldSeries) {
+        queryClient.setQueryData<Game[]>(['/game'], (oldGames) => {
+          if (!oldGames) {
             return data;
           }
 
-          return [...oldSeries, ...data];
+          return [...oldGames, ...data];
         });
 
-        newSeries.forEach((series) => {
-          removeImportSeriesItemByPath(series.path);
+        newGames.forEach((game) => {
+          removeImportGameItemByPath(game.path);
         });
       },
     },
   });
 
-  const importSeries = useCallback(
+  const importGames = useCallback(
     (ids: string[]) => {
-      const items = getImportSeriesItems(ids);
+      const items = getImportGameItems(ids);
       const addedIds: string[] = [];
 
-      const allNewSeries = ids.reduce<Series[]>((acc, id) => {
+      const allNewGames = ids.reduce<Game[]>((acc, id) => {
         const item = items.find((i) => i.id === id);
-        const selectedSeries = item?.selectedSeries;
+        const selectedGame = item?.selectedGame;
 
-        // Make sure we have a selected series and the same series hasn't been added yet.
+        // Make sure we have a selected game and the same game hasn't been added yet.
         if (
-          selectedSeries &&
-          !acc.some((a) => a.tvdbId === selectedSeries.tvdbId)
+          selectedGame &&
+          !acc.some((a) => a.tvdbId === selectedGame.tvdbId)
         ) {
-          const newSeries: Series = {
-            ...selectedSeries,
+          const newGame: Game = {
+            ...selectedGame,
             monitored: true,
             monitorNewItems: 'all',
             qualityProfileId: item.qualityProfileId,
@@ -61,17 +61,17 @@ export const useImportSeries = () => {
             tags: [],
           };
 
-          newSeries.path = item.path;
+          newGame.path = item.path;
 
           addedIds.push(id);
-          acc.push(newSeries);
+          acc.push(newGame);
         }
 
         return acc;
       }, []);
 
-      if (allNewSeries.length > 0) {
-        mutate(allNewSeries);
+      if (allNewGames.length > 0) {
+        mutate(allNewGames);
       }
     },
     [mutate]
@@ -80,6 +80,6 @@ export const useImportSeries = () => {
   return {
     isImporting: isPending,
     importError: error,
-    importSeries,
+    importGames,
   };
 };

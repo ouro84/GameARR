@@ -1,30 +1,27 @@
-import type { ImportSeriesItem } from './importGameStore';
+import type { ImportGameItem } from './importGameStore';
 
-type ImportSeriesEligibilityItem = Pick<
-  ImportSeriesItem,
-  'id' | 'selectedSeries'
->;
+type ImportGameEligibilityItem = Pick<ImportGameItem, 'id' | 'selectedGame'>;
 
-export type ImportSeriesEligibility =
+export type ImportGameEligibility =
   | 'ready'
   | 'unmatched'
   | 'existing'
   | 'duplicate';
 
-export interface ImportSeriesEligibilityResult {
-  eligibilityById: Map<string, ImportSeriesEligibility>;
+export interface ImportGameEligibilityResult {
+  eligibilityById: Map<string, ImportGameEligibility>;
   duplicateIdsByTvdbId: Map<number, string[]>;
 }
 
-export interface ImportSeriesSelectionResult {
+export interface ImportGameSelectionResult {
   importableIds: string[];
   duplicateIdsToDeselect: Set<string>;
 }
 
-export function getImportSeriesSelection(
-  { eligibilityById, duplicateIdsByTvdbId }: ImportSeriesEligibilityResult,
+export function getImportGameSelection(
+  { eligibilityById, duplicateIdsByTvdbId }: ImportGameEligibilityResult,
   selectedIds: string[]
-): ImportSeriesSelectionResult {
+): ImportGameSelectionResult {
   const selectedIdSet = new Set(selectedIds);
   const chosenDuplicateIds = new Set<string>();
   const duplicateIdsToDeselect = new Set<string>();
@@ -55,12 +52,12 @@ export function getImportSeriesSelection(
   return { importableIds, duplicateIdsToDeselect };
 }
 
-export function getImportSeriesEligibility(
-  items: ImportSeriesEligibilityItem[],
+export function getImportGameEligibility(
+  items: ImportGameEligibilityItem[],
   existingTvdbIds: Set<number>
-): ImportSeriesEligibilityResult {
+): ImportGameEligibilityResult {
   const idsByTvdbId = items.reduce<Map<number, string[]>>((ids, item) => {
-    const tvdbId = item.selectedSeries?.tvdbId;
+    const tvdbId = item.selectedGame?.tvdbId;
 
     if (tvdbId != null) {
       const existingIds = ids.get(tvdbId);
@@ -75,10 +72,10 @@ export function getImportSeriesEligibility(
     return ids;
   }, new Map());
 
-  const eligibilityById = items.reduce<Map<string, ImportSeriesEligibility>>(
+  const eligibilityById = items.reduce<Map<string, ImportGameEligibility>>(
     (eligibility, item) => {
-      const tvdbId = item.selectedSeries?.tvdbId;
-      let status: ImportSeriesEligibility = 'unmatched';
+      const tvdbId = item.selectedGame?.tvdbId;
+      let status: ImportGameEligibility = 'unmatched';
 
       if (tvdbId != null && existingTvdbIds.has(tvdbId)) {
         status = 'existing';

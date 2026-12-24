@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import SeriesMonitorNewItemsOptionsPopoverContent from 'AddGame/GameMonitorNewItemsOptionsPopoverContent';
+import GameMonitorNewItemsOptionsPopoverContent from 'AddGame/GameMonitorNewItemsOptionsPopoverContent';
 import Form from 'Components/Form/Form';
 import FormInput from 'Components/Form/FormInput';
 import FormInputButton from 'Components/Form/FormInputButton';
@@ -15,10 +15,10 @@ import ModalFooter from 'Components/Modal/ModalFooter';
 import ModalHeader from 'Components/Modal/ModalHeader';
 import PendingChangesModal from 'Components/Modal/PendingChangesModal';
 import Popover from 'Components/Tooltip/Popover';
-import Series from 'Game/Game';
-import SeriesMovePending from 'Game/GameMovePending';
-import MoveSeriesModal from 'Game/MoveGame/MoveGameModal';
-import { useSaveSeries, useSingleSeries } from 'Game/useGames';
+import Game from 'Game/Game';
+import GameMovePending from 'Game/GameMovePending';
+import MoveGameModal from 'Game/MoveGame/MoveGameModal';
+import { useGame, useSaveGame } from 'Game/useGames';
 import useModalCloseGuard from 'Helpers/Hooks/useModalCloseGuard';
 import { usePendingChangesStore } from 'Helpers/Hooks/usePendingChangesStore';
 import usePrevious from 'Helpers/Hooks/usePrevious';
@@ -37,18 +37,18 @@ import RootFolderModal from './RootFolder/RootFolderModal';
 import { RootFolderUpdated } from './RootFolder/RootFolderModalContent';
 import styles from './EditGameModalContent.module.css';
 
-export interface EditSeriesModalContentProps {
-  seriesId: number;
+export interface EditGameModalContentProps {
+  gameId: number;
   onModalClose: () => void;
-  onDeleteSeriesPress: () => void;
+  onDeleteGamePress: () => void;
 }
 
-function EditSeriesModalContent({
-  seriesId,
+function EditGameModalContent({
+  gameId,
   onModalClose,
-  onDeleteSeriesPress,
-}: EditSeriesModalContentProps) {
-  const series = useSingleSeries(seriesId)!;
+  onDeleteGamePress,
+}: EditGameModalContentProps) {
+  const game = useGame(gameId)!;
 
   const {
     title,
@@ -61,10 +61,10 @@ function EditSeriesModalContent({
     pendingPath,
     tags,
     rootFolderPath: initialRootFolderPath,
-  } = series;
+  } = game;
 
   const { pendingChanges, setPendingChange, hasPendingChanges } =
-    usePendingChangesStore<Series>({}, series);
+    usePendingChangesStore<Game>({}, game);
   const { onClose, pendingChangesModalProps } = useUnsavedChanges({
     hasUnsavedChanges: hasPendingChanges,
     onDiscard: onModalClose,
@@ -79,7 +79,7 @@ function EditSeriesModalContent({
   );
   const [isConfirmMoveModalOpen, setIsConfirmMoveModalOpen] = useState(false);
 
-  const { saveSeries, isSaving, saveError } = useSaveSeries();
+  const { saveGame, isSaving, saveError } = useSaveGame();
   const wasSaving = usePrevious(isSaving);
 
   const { settings, ...otherSettings } = useMemo(() => {
@@ -110,7 +110,7 @@ function EditSeriesModalContent({
 
   const handleInputChange = useCallback(
     ({ name, value }: InputChanged) => {
-      // @ts-expect-error name needs to be keyof Series
+      // @ts-expect-error name needs to be keyof Game
       setPendingChange(name, value);
     },
     [setPendingChange]
@@ -146,30 +146,24 @@ function EditSeriesModalContent({
     } else {
       setIsConfirmMoveModalOpen(false);
 
-      saveSeries({
-        ...series,
+      saveGame({
+        ...game,
         ...pendingChanges,
       });
     }
-  }, [
-    series,
-    isPathChanging,
-    isConfirmMoveModalOpen,
-    pendingChanges,
-    saveSeries,
-  ]);
+  }, [game, isPathChanging, isConfirmMoveModalOpen, pendingChanges, saveGame]);
 
-  const handleMoveSeriesPress = useCallback(() => {
+  const handleMoveGamePress = useCallback(() => {
     setIsConfirmMoveModalOpen(false);
 
-    saveSeries(
+    saveGame(
       {
-        ...series,
+        ...game,
         ...pendingChanges,
       },
       true
     );
-  }, [series, pendingChanges, saveSeries]);
+  }, [game, pendingChanges, saveGame]);
 
   useEffect(() => {
     if (!isSaving && wasSaving && !saveError) {
@@ -201,7 +195,7 @@ function EditSeriesModalContent({
               <Popover
                 anchor={<Icon className={styles.labelIcon} name={icons.INFO} />}
                 title={translate('MonitorNewSeasons')}
-                body={<SeriesMonitorNewItemsOptionsPopoverContent />}
+                body={<GameMonitorNewItemsOptionsPopoverContent />}
                 position={tooltipPositions.RIGHT}
               />
             </FormLabel>
@@ -255,7 +249,7 @@ function EditSeriesModalContent({
               {translate('Path')}
 
               {pendingPath ? (
-                <SeriesMovePending
+                <GameMovePending
                   className={styles.labelIcon}
                   pendingPath={pendingPath}
                 />
@@ -298,7 +292,7 @@ function EditSeriesModalContent({
         <Button
           className={styles.deleteButton}
           kind={kinds.DANGER}
-          onPress={onDeleteSeriesPress}
+          onPress={onDeleteGamePress}
         >
           {translate('Delete')}
         </Button>
@@ -316,20 +310,20 @@ function EditSeriesModalContent({
 
       <RootFolderModal
         isOpen={isRootFolderModalOpen}
-        seriesId={seriesId}
+        gameId={gameId}
         languageId={settings.language.value.id}
         rootFolderPath={rootFolderPath}
         onSavePress={handleRootFolderChange}
         onModalClose={handleRootFolderModalClose}
       />
 
-      <MoveSeriesModal
+      <MoveGameModal
         originalPath={path}
         destinationPath={pendingChanges.path}
         isOpen={isConfirmMoveModalOpen}
         onModalClose={handleCancelPress}
         onSavePress={handleSavePress}
-        onMoveSeriesPress={handleMoveSeriesPress}
+        onMoveGamePress={handleMoveGamePress}
       />
 
       <PendingChangesModal {...pendingChangesModalProps} />
@@ -337,4 +331,4 @@ function EditSeriesModalContent({
   );
 }
 
-export default EditSeriesModalContent;
+export default EditGameModalContent;

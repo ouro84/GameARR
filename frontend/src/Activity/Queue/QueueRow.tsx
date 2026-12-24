@@ -15,8 +15,8 @@ import EpisodeFormats from 'Episode/EpisodeFormats';
 import EpisodeLanguages from 'Episode/EpisodeLanguages';
 import EpisodeQuality from 'Episode/EpisodeQuality';
 import { useEpisodesWithIds } from 'Episode/useEpisode';
-import SeriesTitleLink from 'Game/GameTitleLink';
-import { useSingleSeries } from 'Game/useGames';
+import GameTitleLink from 'Game/GameTitleLink';
+import { useGame } from 'Game/useGames';
 import { icons, kinds, tooltipPositions } from 'Helpers/Props';
 import InteractiveImportModal from 'InteractiveImport/InteractiveImportModal';
 import Language from 'Language/Language';
@@ -107,7 +107,7 @@ function QueueRow(props: QueueRowProps) {
     onQueueRowModalOpenOrClose,
   } = props;
 
-  const series = useSingleSeries(gameId);
+  const series = useGame(gameId);
   const episodes = useEpisodesWithIds(contentIds);
   const { showRelativeDates, shortDateFormat, longDateFormat, timeFormat } =
     useUiSettingsValues();
@@ -211,8 +211,8 @@ function QueueRow(props: QueueRowProps) {
           return (
             <TableRowCell key={name} className={styles.series}>
               {series ? (
-                <SeriesTitleLink
-                  seriesId={series.id}
+                <GameTitleLink
+                  gameId={series.id}
                   titleSlug={series.titleSlug}
                   title={series.title}
                 />

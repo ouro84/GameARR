@@ -11,7 +11,7 @@ import ClipboardButton from 'Components/Link/ClipboardButton';
 import Link from 'Components/Link/Link';
 import StatusIndicator from 'Components/StatusIndicator';
 import Tooltip from 'Components/Tooltip/Tooltip';
-import SeriesMovePending from 'Game/GameMovePending';
+import GameMovePending from 'Game/GameMovePending';
 import { icons, kinds, sizes, tooltipPositions } from 'Helpers/Props';
 import { isMobile as isMobileUtil } from 'Utilities/browser';
 import translate from 'Utilities/String/translate';
@@ -19,12 +19,12 @@ import styles from './GameDetailsPath.module.css';
 
 type CopyState = 'success' | 'error' | null;
 
-interface SeriesDetailsPathProps {
+interface GameDetailsPathProps {
   path: string;
   pendingPath?: string;
 }
 
-function SeriesDetailsPath({ path, pendingPath }: SeriesDetailsPathProps) {
+function GameDetailsPath({ path, pendingPath }: GameDetailsPathProps) {
   const [state, setState] = useState<CopyState>(null);
   const isMobile = useMemo(() => isMobileUtil(), []);
   const [textElement, setTextElement] = useState<HTMLSpanElement | null>(null);
@@ -165,7 +165,7 @@ function SeriesDetailsPath({ path, pendingPath }: SeriesDetailsPathProps) {
       {pathElement}
 
       {pendingPath ? (
-        <SeriesMovePending
+        <GameMovePending
           className={styles.pendingIcon}
           pendingPath={pendingPath}
         />
@@ -174,4 +174,4 @@ function SeriesDetailsPath({ path, pendingPath }: SeriesDetailsPathProps) {
   );
 }
 
-export default SeriesDetailsPath;
+export default GameDetailsPath;

@@ -4,17 +4,17 @@ import Label from 'Components/Label';
 import { icons, kinds, sizes } from 'Helpers/Props';
 import { Kind } from 'Helpers/Props/kinds';
 
-function getEpisodeCountKind(
+function getContentCountKind(
   monitored: boolean,
-  episodeFileCount: number,
-  episodeCount: number,
+  contentFileCount: number,
+  contentCount: number,
   isDownloading: boolean
 ) {
   if (isDownloading) {
     return kinds.PURPLE;
   }
 
-  if (episodeFileCount === episodeCount && episodeCount > 0) {
+  if (contentFileCount === contentCount && contentCount > 0) {
     return kinds.SUCCESS;
   }
 
@@ -25,7 +25,7 @@ function getEpisodeCountKind(
   return kinds.DANGER;
 }
 
-function getEpisodeCountIcon(kind: Kind, episodeCount: number) {
+function getContentCountIcon(kind: Kind, contentCount: number) {
   switch (kind) {
     case kinds.PURPLE:
       return icons.DOWNLOADING;
@@ -34,36 +34,36 @@ function getEpisodeCountIcon(kind: Kind, episodeCount: number) {
     case kinds.WARNING:
       return icons.UNMONITORED;
     default:
-      return episodeCount === 0 ? icons.NOT_AIRED : icons.MISSING;
+      return contentCount === 0 ? icons.NOT_AIRED : icons.MISSING;
   }
 }
 
-interface SeriesProgressLabelProps {
+interface GameProgressLabelProps {
   className: string;
-  seriesId: number;
+  gameId: number;
   monitored: boolean;
-  episodeCount: number;
-  episodeFileCount: number;
+  contentCount: number;
+  contentFileCount: number;
 }
 
-function SeriesProgressLabel({
+function GameProgressLabel({
   className,
-  seriesId,
+  gameId,
   monitored,
-  episodeCount,
-  episodeFileCount,
-}: SeriesProgressLabelProps) {
-  const queueDetails = useQueueDetailsForSeries(seriesId);
+  contentCount,
+  contentFileCount,
+}: GameProgressLabelProps) {
+  const queueDetails = useQueueDetailsForSeries(gameId);
 
   const newDownloads = queueDetails.count - queueDetails.episodesWithFiles;
   const text = newDownloads
-    ? `${episodeFileCount} + ${newDownloads} / ${episodeCount}`
-    : `${episodeFileCount} / ${episodeCount}`;
+    ? `${contentFileCount} + ${newDownloads} / ${contentCount}`
+    : `${contentFileCount} / ${contentCount}`;
 
-  const kind = getEpisodeCountKind(
+  const kind = getContentCountKind(
     monitored,
-    episodeFileCount,
-    episodeCount,
+    contentFileCount,
+    contentCount,
     queueDetails.count > 0
   );
 
@@ -72,11 +72,11 @@ function SeriesProgressLabel({
       className={className}
       kind={kind}
       size={sizes.LARGE}
-      icon={getEpisodeCountIcon(kind, episodeCount)}
+      icon={getContentCountIcon(kind, contentCount)}
     >
       <span>{text}</span>
     </Label>
   );
 }
 
-export default SeriesProgressLabel;
+export default GameProgressLabel;

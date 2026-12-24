@@ -3,12 +3,12 @@ import Icon from 'Components/Icon';
 import { icons } from 'Helpers/Props';
 import translate from 'Utilities/String/translate';
 
-interface SeriesMovePendingProps {
+interface GameMovePendingProps {
   className?: string;
   pendingPath: string;
 }
 
-function SeriesMovePending({ className, pendingPath }: SeriesMovePendingProps) {
+function GameMovePending({ className, pendingPath }: GameMovePendingProps) {
   return (
     <Icon
       className={className}
@@ -18,4 +18,4 @@ function SeriesMovePending({ className, pendingPath }: SeriesMovePendingProps) {
   );
 }
 
-export default SeriesMovePending;
+export default GameMovePending;

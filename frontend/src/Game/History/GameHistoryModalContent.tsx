@@ -11,9 +11,9 @@ import Column from 'Components/Table/Column';
 import Table from 'Components/Table/Table';
 import TableBody from 'Components/Table/TableBody';
 import { icons } from 'Helpers/Props';
-import formatSeason from 'Port/formatPort';
+import formatPort from 'Port/formatPort';
 import translate from 'Utilities/String/translate';
-import SeriesHistoryRow from './GameHistoryRow';
+import GameHistoryRow from './GameHistoryRow';
 import styles from './GameHistoryModalContent.module.css';
 
 const columns: Column[] = [
@@ -69,32 +69,32 @@ const columns: Column[] = [
   },
 ];
 
-export interface SeriesHistoryModalContentProps {
-  seriesId: number;
-  seasonNumber?: number;
+export interface GameHistoryModalContentProps {
+  gameId: number;
+  platformId?: number;
   onModalClose: () => void;
 }
 
-function SeriesHistoryModalContent({
-  seriesId,
-  seasonNumber,
+function GameHistoryModalContent({
+  gameId,
+  platformId,
   onModalClose,
-}: SeriesHistoryModalContentProps) {
+}: GameHistoryModalContentProps) {
   const { isFetching, isFetched, error, data } = useSeriesHistory(
-    seriesId,
-    seasonNumber
+    gameId,
+    platformId
   );
 
-  const fullSeries = seasonNumber == null;
+  const fullGame = platformId == null;
   const hasItems = !!data.length;
 
   return (
     <ModalContent onModalClose={onModalClose}>
       <ModalHeader>
-        {seasonNumber == null
+        {platformId == null
           ? translate('History')
           : translate('HistoryModalHeaderSeason', {
-              season: formatSeason(seasonNumber),
+              season: formatPort(platformId),
             })}
       </ModalHeader>
 
@@ -114,11 +114,7 @@ function SeriesHistoryModalContent({
             <TableBody>
               {data.map((item) => {
                 return (
-                  <SeriesHistoryRow
-                    key={item.id}
-                    fullSeries={fullSeries}
-                    {...item}
-                  />
+                  <GameHistoryRow key={item.id} fullGame={fullGame} {...item} />
                 );
               })}
             </TableBody>
@@ -133,4 +129,4 @@ function SeriesHistoryModalContent({
   );
 }
 
-export default SeriesHistoryModalContent;
+export default GameHistoryModalContent;

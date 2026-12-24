@@ -3,16 +3,14 @@ import { useSelect } from 'App/Select/SelectContext';
 import { IconName } from 'Components/Icon';
 import PageToolbarOverflowMenuItem from 'Components/Page/Toolbar/PageToolbarOverflowMenuItem';
 
-interface SeriesIndexSelectModeMenuItemProps {
+interface GameIndexSelectModeMenuItemProps {
   label: string;
   iconName: IconName;
   isSelectMode: boolean;
   onPress: () => void;
 }
 
-function SeriesIndexSelectModeMenuItem(
-  props: SeriesIndexSelectModeMenuItemProps
-) {
+function GameIndexSelectModeMenuItem(props: GameIndexSelectModeMenuItemProps) {
   const { label, iconName, isSelectMode, onPress } = props;
   const { unselectAll } = useSelect();
 
@@ -33,4 +31,4 @@ function SeriesIndexSelectModeMenuItem(
   );
 }
 
-export default SeriesIndexSelectModeMenuItem;
+export default GameIndexSelectModeMenuItem;

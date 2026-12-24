@@ -8,39 +8,39 @@ import { scrollDirections } from 'Helpers/Props';
 import InteractiveSearch from 'InteractiveSearch/InteractiveSearch';
 import InteractiveSearchFilters from 'InteractiveSearch/InteractiveSearchFilters';
 import { useClearReleasesOnUnmount } from 'InteractiveSearch/useReleases';
-import formatSeason from 'Port/formatPort';
+import formatPort from 'Port/formatPort';
 import translate from 'Utilities/String/translate';
 import styles from './PortInteractiveSearchModalContent.module.css';
 
-export interface SeasonInteractiveSearchModalContentProps {
-  episodeCount: number;
-  seriesId: number;
-  seasonNumber: number;
+export interface PortInteractiveSearchModalContentProps {
+  contentCount: number;
+  gameId: number;
+  platformId: number;
   onModalClose(): void;
 }
 
-function SeasonInteractiveSearchModalContent({
-  episodeCount,
-  seriesId,
-  seasonNumber,
+function PortInteractiveSearchModalContent({
+  contentCount,
+  gameId,
+  platformId,
   onModalClose,
-}: SeasonInteractiveSearchModalContentProps) {
-  useClearReleasesOnUnmount({ gameId: seriesId, platformId: seasonNumber });
+}: PortInteractiveSearchModalContentProps) {
+  useClearReleasesOnUnmount({ gameId, platformId });
   const modalBodyRef = useRef<HTMLDivElement>(null);
   const [filter, setFilter] = useState('');
 
   const searchPayload = useMemo(
-    () => ({ gameId: seriesId, platformId: seasonNumber }),
-    [seriesId, seasonNumber]
+    () => ({ gameId, platformId }),
+    [gameId, platformId]
   );
 
   return (
     <ModalContent onModalClose={onModalClose}>
       <ModalHeader>
-        {seasonNumber === null
+        {platformId === null
           ? translate('InteractiveSearchModalHeader')
           : translate('InteractiveSearchModalHeaderSeason', {
-              season: formatSeason(seasonNumber),
+              season: formatPort(platformId),
             })}
       </ModalHeader>
 
@@ -63,7 +63,7 @@ function SeasonInteractiveSearchModalContent({
       <ModalFooter className={styles.modalFooter}>
         <div>
           {translate('EpisodesInSeason', {
-            episodeCount,
+            episodeCount: contentCount,
           })}
         </div>
 
@@ -73,4 +73,4 @@ function SeasonInteractiveSearchModalContent({
   );
 }
 
-export default SeasonInteractiveSearchModalContent;
+export default PortInteractiveSearchModalContent;

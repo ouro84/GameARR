@@ -13,8 +13,8 @@ import ModalBody from 'Components/Modal/ModalBody';
 import ModalContent from 'Components/Modal/ModalContent';
 import ModalFooter from 'Components/Modal/ModalFooter';
 import ModalHeader from 'Components/Modal/ModalHeader';
-import Series from 'Game/Game';
-import { useMultipleSeries } from 'Game/useGames';
+import Game from 'Game/Game';
+import { useMultipleGames } from 'Game/useGames';
 import { inputTypes, kinds, sizes } from 'Helpers/Props';
 import { useTagList } from 'Tags/useTags';
 import translate from 'Utilities/String/translate';
@@ -32,21 +32,21 @@ function TagsModalContent({
   const tagList = useTagList();
   const [tags, setTags] = useState<number[]>([]);
   const [applyTags, setApplyTags] = useState('add');
-  const { useSelectedIds } = useSelect<Series>();
-  const seriesIds = useSelectedIds();
-  const selectedSeries = useMultipleSeries(seriesIds);
+  const { useSelectedIds } = useSelect<Game>();
+  const gameIds = useSelectedIds();
+  const selectedGames = useMultipleGames(gameIds);
 
-  const seriesTags = useMemo(() => {
-    const tags = selectedSeries.reduce((acc: number[], series) => {
-      if (series) {
-        acc.push(...series.tags);
+  const gameTags = useMemo(() => {
+    const tags = selectedGames.reduce((acc: number[], game) => {
+      if (game) {
+        acc.push(...game.tags);
       }
 
       return acc;
     }, []);
 
     return uniq(tags);
-  }, [selectedSeries]);
+  }, [selectedGames]);
 
   const onTagsChange = useCallback(
     ({ value }: { value: number[] }) => {
@@ -118,7 +118,7 @@ function TagsModalContent({
             <FormLabel>{translate('Result')}</FormLabel>
 
             <div className={styles.result}>
-              {seriesTags.map((id) => {
+              {gameTags.map((id) => {
                 const tag = tagList.find((t) => t.id === id);
 
                 if (!tag) {
@@ -153,7 +153,7 @@ function TagsModalContent({
                     return null;
                   }
 
-                  if (seriesTags.indexOf(id) > -1) {
+                  if (gameTags.indexOf(id) > -1) {
                     return null;
                   }
 

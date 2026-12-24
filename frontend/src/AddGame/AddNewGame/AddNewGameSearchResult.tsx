@@ -1,21 +1,21 @@
 import classNames from 'classnames';
 import React, { useCallback, useState } from 'react';
-import AddSeries from 'AddGame/AddGame';
+import AddGame from 'AddGame/AddGame';
 import { useAppDimension } from 'App/appStore';
 import HeartRating from 'Components/HeartRating';
 import Icon from 'Components/Icon';
 import Link from 'Components/Link/Link';
 import MetadataAttribution from 'Components/MetadataAttribution';
 import { Statistics } from 'Game/Game';
-import SeriesGenres from 'Game/GameGenres';
-import SeriesPoster from 'Game/GamePoster';
-import useExistingSeries from 'Game/useExistingGame';
+import GameGenres from 'Game/GameGenres';
+import GamePoster from 'Game/GamePoster';
+import useExistingGame from 'Game/useExistingGame';
 import { icons } from 'Helpers/Props';
 import { useLanguageById } from 'Language/useLanguages';
 import { useMetadataSourceSettingsValues } from 'Settings/MetadataSource/useMetadataSourceSettings';
 import getSeriesPath from 'Utilities/Series/getSeriesPath';
 import translate from 'Utilities/String/translate';
-import AddNewSeriesModal from './AddNewGameModal';
+import AddNewGameModal from './AddNewGameModal';
 import styles from './AddNewGameSearchResult.module.css';
 
 function getStatusChip(status: string) {
@@ -33,11 +33,11 @@ function getStatusChip(status: string) {
   }
 }
 
-interface AddNewSeriesSearchResultProps {
-  series: AddSeries;
+interface AddNewGameSearchResultProps {
+  game: AddGame;
 }
 
-function AddNewSeriesSearchResult({ series }: AddNewSeriesSearchResultProps) {
+function AddNewGameSearchResult({ game }: AddNewGameSearchResultProps) {
   const {
     tvdbId,
     title: lookupTitle,
@@ -53,38 +53,38 @@ function AddNewSeriesSearchResult({ series }: AddNewSeriesSearchResultProps) {
     translations,
     images,
     isExcluded,
-  } = series;
+  } = game;
 
   const { preferredMetadataLanguage } = useMetadataSourceSettingsValues();
   const language = useLanguageById(preferredMetadataLanguage);
-  const existingSeries = useExistingSeries(tvdbId);
+  const existingGame = useExistingGame(tvdbId);
   const isSmallScreen = useAppDimension('isSmallScreen');
-  const [isNewAddSeriesModalOpen, setIsNewAddSeriesModalOpen] = useState(false);
+  const [isNewAddGameModalOpen, setIsNewAddGameModalOpen] = useState(false);
 
-  const seasonCount = statistics.portCount;
+  const portCount = statistics.portCount;
   const translation = translations.find((t) => t.language.id === language?.id);
   const title = translation?.title ?? originalTitle ?? lookupTitle;
   const overview = translation?.overview ?? lookupOverview;
 
   const handlePress = useCallback(() => {
-    setIsNewAddSeriesModalOpen(true);
+    setIsNewAddGameModalOpen(true);
   }, []);
 
-  const handleAddSeriesModalClose = useCallback(() => {
-    setIsNewAddSeriesModalOpen(false);
+  const handleAddGameModalClose = useCallback(() => {
+    setIsNewAddGameModalOpen(false);
   }, []);
 
   const handleTvdbLinkPress = useCallback((event: React.SyntheticEvent) => {
     event.stopPropagation();
   }, []);
 
-  const linkProps = existingSeries
-    ? { to: getSeriesPath(existingSeries) }
+  const linkProps = existingGame
+    ? { to: getSeriesPath(existingGame) }
     : { onPress: handlePress };
-  let seasons = translate('OneSeason');
+  let ports = translate('OneSeason');
 
-  if (seasonCount > 1) {
-    seasons = translate('CountSeasons', { count: seasonCount });
+  if (portCount > 1) {
+    ports = translate('CountSeasons', { count: portCount });
   }
 
   const statusChip = getStatusChip(status);
@@ -99,14 +99,14 @@ function AddNewSeriesSearchResult({ series }: AddNewSeriesSearchResultProps) {
       <Link
         className={styles.underlay}
         aria-label={
-          existingSeries ? title : translate('AddSeriesWithTitle', { title })
+          existingGame ? title : translate('AddSeriesWithTitle', { title })
         }
         {...linkProps}
       />
 
       <div className={styles.overlay}>
         {isSmallScreen ? null : (
-          <SeriesPoster
+          <GamePoster
             className={styles.poster}
             images={images}
             size={250}
@@ -129,7 +129,7 @@ function AddNewSeriesSearchResult({ series }: AddNewSeriesSearchResultProps) {
             </div>
 
             <div className={styles.icons}>
-              {existingSeries ? (
+              {existingGame ? (
                 <Icon
                   className={styles.alreadyExistsIcon}
                   name={icons.CHECK_CIRCLE}
@@ -184,13 +184,11 @@ function AddNewSeriesSearchResult({ series }: AddNewSeriesSearchResultProps) {
 
             {genres.length > 0 ? (
               <span className={styles.chip}>
-                <SeriesGenres className={styles.genres} genres={genres} />
+                <GameGenres className={styles.genres} genres={genres} />
               </span>
             ) : null}
 
-            {seasonCount ? (
-              <span className={styles.chip}>{seasons}</span>
-            ) : null}
+            {portCount ? <span className={styles.chip}>{ports}</span> : null}
           </div>
 
           <div className={styles.overview}>{overview}</div>
@@ -199,13 +197,13 @@ function AddNewSeriesSearchResult({ series }: AddNewSeriesSearchResultProps) {
         </div>
       </div>
 
-      <AddNewSeriesModal
-        isOpen={isNewAddSeriesModalOpen && !existingSeries}
-        series={series}
-        onModalClose={handleAddSeriesModalClose}
+      <AddNewGameModal
+        isOpen={isNewAddGameModalOpen && !existingGame}
+        game={game}
+        onModalClose={handleAddGameModalClose}
       />
     </div>
   );
 }
 
-export default AddNewSeriesSearchResult;
+export default AddNewGameSearchResult;

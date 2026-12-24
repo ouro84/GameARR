@@ -8,29 +8,29 @@ import ModalFooter from 'Components/Modal/ModalFooter';
 import ModalHeader from 'Components/Modal/ModalHeader';
 import { kinds } from 'Helpers/Props';
 import translate from 'Utilities/String/translate';
-import SeriesDeleteList from '../GameDeleteList';
-import useSelectedSeriesStats from '../useSelectedGamesStats';
+import GameDeleteList from '../GameDeleteList';
+import useSelectedGamesStats from '../useSelectedGamesStats';
 import styles from './DeleteGameFilesModalContent.module.css';
 
-export interface DeleteSeriesFilesModalContentProps {
+export interface DeleteGameFilesModalContentProps {
   onModalClose(): void;
 }
 
-function DeleteSeriesFilesModalContent({
+function DeleteGameFilesModalContent({
   onModalClose,
-}: DeleteSeriesFilesModalContentProps) {
-  const { series, seriesIds, totalEpisodeFileCount, totalSizeOnDisk } =
-    useSelectedSeriesStats();
+}: DeleteGameFilesModalContentProps) {
+  const { games, gameIds, totalContentFileCount, totalSizeOnDisk } =
+    useSelectedGamesStats();
   const executeCommand = useExecuteCommand();
 
-  const onDeleteSeriesConfirmed = useCallback(() => {
+  const onDeleteGameConfirmed = useCallback(() => {
     executeCommand({
       name: CommandNames.DeleteGameFiles,
-      gameIds: seriesIds,
+      gameIds,
     });
 
     onModalClose();
-  }, [seriesIds, executeCommand, onModalClose]);
+  }, [gameIds, executeCommand, onModalClose]);
 
   return (
     <ModalContent onModalClose={onModalClose}>
@@ -39,14 +39,14 @@ function DeleteSeriesFilesModalContent({
       <ModalBody>
         <div className={styles.message}>
           {translate('DeleteGameFilesConfirmation', {
-            count: series.length,
+            count: games.length,
           })}
         </div>
 
-        <SeriesDeleteList
-          series={series}
+        <GameDeleteList
+          games={games}
           showFileDetails={true}
-          totalEpisodeFileCount={totalEpisodeFileCount}
+          totalContentFileCount={totalContentFileCount}
           totalSizeOnDisk={totalSizeOnDisk}
           styles={styles}
         />
@@ -55,7 +55,7 @@ function DeleteSeriesFilesModalContent({
       <ModalFooter>
         <Button onPress={onModalClose}>{translate('Cancel')}</Button>
 
-        <Button kind={kinds.DANGER} onPress={onDeleteSeriesConfirmed}>
+        <Button kind={kinds.DANGER} onPress={onDeleteGameConfirmed}>
           {translate('Delete')}
         </Button>
       </ModalFooter>
@@ -63,4 +63,4 @@ function DeleteSeriesFilesModalContent({
   );
 }
 
-export default DeleteSeriesFilesModalContent;
+export default DeleteGameFilesModalContent;

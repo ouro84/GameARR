@@ -1,22 +1,21 @@
 import React from 'react';
 import Modal from 'Components/Modal/Modal';
-import DeleteSeriesModalContent, {
-  DeleteSeriesFilesModalContentProps,
+import DeleteGameFilesModalContent, {
+  DeleteGameFilesModalContentProps,
 } from './DeleteGameFilesModalContent';
 
-interface DeleteSeriesFilesModalProps
-  extends DeleteSeriesFilesModalContentProps {
+interface DeleteGameFilesModalProps extends DeleteGameFilesModalContentProps {
   isOpen: boolean;
 }
 
-function DeleteSeriesFilesModal(props: DeleteSeriesFilesModalProps) {
+function DeleteGameFilesModal(props: DeleteGameFilesModalProps) {
   const { isOpen, onModalClose } = props;
 
   return (
     <Modal isOpen={isOpen} onModalClose={onModalClose}>
-      <DeleteSeriesModalContent onModalClose={onModalClose} />
+      <DeleteGameFilesModalContent onModalClose={onModalClose} />
     </Modal>
   );
 }
 
-export default DeleteSeriesFilesModal;
+export default DeleteGameFilesModal;

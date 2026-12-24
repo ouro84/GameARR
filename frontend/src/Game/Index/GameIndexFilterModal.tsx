@@ -1,19 +1,17 @@
 import React, { useCallback } from 'react';
 import FilterModal, { FilterModalProps } from 'Components/Filter/FilterModal';
-import Series from 'Game/Game';
-import { setSeriesOption } from 'Game/gameOptionsStore';
-import useSeries, { FILTER_BUILDER } from 'Game/useGames';
+import Game from 'Game/Game';
+import { setGameOption } from 'Game/gameOptionsStore';
+import useGames, { FILTER_BUILDER } from 'Game/useGames';
 
-type SeriesIndexFilterModalProps = FilterModalProps<Series>;
+type GameIndexFilterModalProps = FilterModalProps<Game>;
 
-export default function SeriesIndexFilterModal(
-  props: SeriesIndexFilterModalProps
-) {
-  const { data: sectionItems } = useSeries();
+export default function GameIndexFilterModal(props: GameIndexFilterModalProps) {
+  const { data: sectionItems } = useGames();
 
   const dispatchSetFilter = useCallback(
     ({ selectedFilterKey }: { selectedFilterKey: string | number }) => {
-      setSeriesOption('selectedFilterKey', selectedFilterKey);
+      setGameOption('selectedFilterKey', selectedFilterKey);
     },
     []
   );

@@ -1,44 +1,38 @@
 import React from 'react';
 import VirtualTableRowCell from 'Components/Table/Cells/VirtualTableRowCell';
 import Popover from 'Components/Tooltip/Popover';
-import { Season } from 'Game/Game';
-import SeasonDetails from 'Game/Index/Select/PortPass/PortDetails';
+import { Port } from 'Game/Game';
+import PortDetails from 'Game/Index/Select/PortPass/PortDetails';
 import translate from 'Utilities/String/translate';
 import styles from './PortsCell.module.css';
 
-interface SeriesStatusCellProps {
+interface GameStatusCellProps {
   className: string;
-  seriesId: number;
-  seasonCount: number;
-  seasons: Season[];
+  gameId: number;
+  portCount: number;
+  ports: Port[];
   isSelectMode: boolean;
 }
 
-function SeasonsCell(props: SeriesStatusCellProps) {
-  const {
-    className,
-    seriesId,
-    seasonCount,
-    seasons,
-    isSelectMode,
-    ...otherProps
-  } = props;
+function PortsCell(props: GameStatusCellProps) {
+  const { className, gameId, portCount, ports, isSelectMode, ...otherProps } =
+    props;
 
   return (
     <VirtualTableRowCell className={className} {...otherProps}>
       {isSelectMode ? (
         <Popover
-          className={styles.seasonCount}
-          anchor={seasonCount}
+          className={styles.portCount}
+          anchor={portCount}
           title={translate('SeasonDetails')}
-          body={<SeasonDetails seriesId={seriesId} seasons={seasons} />}
+          body={<PortDetails gameId={gameId} ports={ports} />}
           position="left"
         />
       ) : (
-        seasonCount
+        portCount
       )}
     </VirtualTableRowCell>
   );
 }
 
-export default SeasonsCell;
+export default PortsCell;

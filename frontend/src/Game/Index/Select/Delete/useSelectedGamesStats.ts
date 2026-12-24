@@ -1,45 +1,45 @@
 import { useMemo } from 'react';
 import { useSelect } from 'App/Select/SelectContext';
-import Series from 'Game/Game';
-import useSeries from 'Game/useGames';
+import Game from 'Game/Game';
+import useGames from 'Game/useGames';
 import sortByProp from 'Utilities/Array/sortByProp';
 
-function useSelectedSeriesStats() {
-  const { data: allSeries } = useSeries();
-  const { useSelectedIds } = useSelect<Series>();
-  const seriesIds = useSelectedIds();
+function useSelectedGamesStats() {
+  const { data: allGames } = useGames();
+  const { useSelectedIds } = useSelect<Game>();
+  const gameIds = useSelectedIds();
 
-  const series = useMemo((): Series[] => {
-    const seriesList = seriesIds.map((id) => {
-      return allSeries.find((s) => s.id === id);
-    }) as Series[];
+  const games = useMemo((): Game[] => {
+    const gameList = gameIds.map((id) => {
+      return allGames.find((s) => s.id === id);
+    }) as Game[];
 
-    return seriesList.sort(sortByProp('sortTitle'));
-  }, [allSeries, seriesIds]);
+    return gameList.sort(sortByProp('sortTitle'));
+  }, [allGames, gameIds]);
 
-  const { totalEpisodeFileCount, totalSizeOnDisk } = useMemo(() => {
-    return series.reduce(
+  const { totalContentFileCount, totalSizeOnDisk } = useMemo(() => {
+    return games.reduce(
       (acc, { statistics = {} }) => {
         const { contentFileCount = 0, sizeOnDisk = 0 } = statistics;
 
-        acc.totalEpisodeFileCount += contentFileCount;
+        acc.totalContentFileCount += contentFileCount;
         acc.totalSizeOnDisk += sizeOnDisk;
 
         return acc;
       },
       {
-        totalEpisodeFileCount: 0,
+        totalContentFileCount: 0,
         totalSizeOnDisk: 0,
       }
     );
-  }, [series]);
+  }, [games]);
 
   return {
-    series,
-    seriesIds,
-    totalEpisodeFileCount,
+    games,
+    gameIds,
+    totalContentFileCount,
     totalSizeOnDisk,
   };
 }
 
-export default useSelectedSeriesStats;
+export default useSelectedGamesStats;

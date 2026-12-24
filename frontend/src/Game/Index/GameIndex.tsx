@@ -18,41 +18,41 @@ import PageToolbarSpacer from 'Components/Page/Toolbar/PageToolbarSpacer';
 import ToolbarItem from 'Components/Page/Toolbar/ToolbarItem';
 import TableOptionsModal from 'Components/Table/TableOptions/TableOptionsModal';
 import { useCustomFiltersList } from 'Filters/useCustomFilters';
-import Series from 'Game/Game';
+import Game from 'Game/Game';
 import {
-  setSeriesOption,
-  setSeriesSort,
-  setSeriesTableOptions,
-  useSeriesOptions,
+  setGameOption,
+  setGameSort,
+  setGameTableOptions,
+  useGameOptions,
 } from 'Game/gameOptionsStore';
-import NoSeries from 'Game/NoGames';
-import { FILTERS, useSeriesIndex } from 'Game/useGames';
+import NoGames from 'Game/NoGames';
+import { FILTERS, useGameIndex } from 'Game/useGames';
 import { icons, kinds } from 'Helpers/Props';
 import { DESCENDING } from 'Helpers/Props/sortDirections';
 import { TableOptionsChangePayload } from 'typings/Table';
 import translate from 'Utilities/String/translate';
-import SeriesIndexFooter from './GameIndexFooter';
-import SeriesIndexFilterMenu from './Menus/GameIndexFilterMenu';
-import SeriesIndexSortMenu from './Menus/GameIndexSortMenu';
-import SeriesIndexViewMenu from './Menus/GameIndexViewMenu';
-import SeriesIndexOverviews from './Overview/GameIndexOverviews';
-import SeriesIndexOverviewOptionsModal from './Overview/Options/GameIndexOverviewOptionsModal';
-import SeriesIndexPosters from './Posters/GameIndexPosters';
-import SeriesIndexPosterOptionsModal from './Posters/Options/GameIndexPosterOptionsModal';
-import SeriesIndexSelectAllButton from './Select/GameIndexSelectAllButton';
-import SeriesIndexSelectAllMenuItem from './Select/GameIndexSelectAllMenuItem';
-import SeriesIndexSelectFooter from './Select/GameIndexSelectFooter';
-import SeriesIndexSelectModeButton from './Select/GameIndexSelectModeButton';
-import SeriesIndexSelectModeMenuItem from './Select/GameIndexSelectModeMenuItem';
-import SeriesIndexTable from './Table/GameIndexTable';
-import SeriesIndexTableOptions from './Table/GameIndexTableOptions';
+import GameIndexFooter from './GameIndexFooter';
+import GameIndexFilterMenu from './Menus/GameIndexFilterMenu';
+import GameIndexSortMenu from './Menus/GameIndexSortMenu';
+import GameIndexViewMenu from './Menus/GameIndexViewMenu';
+import GameIndexOverviews from './Overview/GameIndexOverviews';
+import GameIndexOverviewOptionsModal from './Overview/Options/GameIndexOverviewOptionsModal';
+import GameIndexPosters from './Posters/GameIndexPosters';
+import GameIndexPosterOptionsModal from './Posters/Options/GameIndexPosterOptionsModal';
+import GameIndexSelectAllButton from './Select/GameIndexSelectAllButton';
+import GameIndexSelectAllMenuItem from './Select/GameIndexSelectAllMenuItem';
+import GameIndexSelectFooter from './Select/GameIndexSelectFooter';
+import GameIndexSelectModeButton from './Select/GameIndexSelectModeButton';
+import GameIndexSelectModeMenuItem from './Select/GameIndexSelectModeMenuItem';
+import GameIndexTable from './Table/GameIndexTable';
+import GameIndexTableOptions from './Table/GameIndexTableOptions';
 import styles from './GameIndex.module.css';
 
 function getViewComponent(view: string) {
-  if (view === 'posters') return SeriesIndexPosters;
-  if (view === 'overview') return SeriesIndexOverviews;
+  if (view === 'posters') return GameIndexPosters;
+  if (view === 'overview') return GameIndexOverviews;
 
-  return SeriesIndexTable;
+  return GameIndexTable;
 }
 
 function getOptionsIcon(view: string) {
@@ -62,40 +62,40 @@ function getOptionsIcon(view: string) {
   return icons.TABLE;
 }
 
-function SeriesIndex() {
-  const seriesIndex = useSeriesIndex();
+function GameIndex() {
+  const gameIndex = useGameIndex();
 
   return (
     <QueueDetailsProvider all={true}>
-      <SelectProvider items={seriesIndex.data}>
-        <SeriesIndexBody seriesIndex={seriesIndex} />
+      <SelectProvider items={gameIndex.data}>
+        <GameIndexBody gameIndex={gameIndex} />
       </SelectProvider>
     </QueueDetailsProvider>
   );
 }
 
-interface SeriesIndexBodyProps {
-  seriesIndex: ReturnType<typeof useSeriesIndex>;
+interface GameIndexBodyProps {
+  gameIndex: ReturnType<typeof useGameIndex>;
 }
 
-function SeriesIndexBody({ seriesIndex }: SeriesIndexBodyProps) {
+function GameIndexBody({ gameIndex }: GameIndexBodyProps) {
   const {
     isLoading: isFetching,
     isFetched,
     isError: error,
     data,
     totalItems,
-  } = seriesIndex;
+  } = gameIndex;
 
   const { selectedFilterKey, sortKey, sortDirection, view, columns } =
-    useSeriesOptions();
+    useGameOptions();
   const filters = FILTERS;
 
   const customFilters = useCustomFiltersList('series');
 
   const executeCommand = useExecuteCommand();
   const isRssSyncExecuting = useCommandExecuting(CommandNames.RssSync);
-  const isRefreshingSeries = useCommandExecuting(CommandNames.RefreshSeries);
+  const isRefreshingGame = useCommandExecuting(CommandNames.RefreshSeries);
   const isSmallScreen = useAppDimension('isSmallScreen');
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [isOptionsModalOpen, setIsOptionsModalOpen] = useState(false);
@@ -103,7 +103,7 @@ function SeriesIndexBody({ seriesIndex }: SeriesIndexBodyProps) {
     undefined
   );
   const [isSelectMode, setIsSelectMode] = useState(false);
-  const { anySelected, getSelectedIds } = useSelect<Series>();
+  const { anySelected, getSelectedIds } = useSelect<Game>();
 
   let refreshLabel = translate('UpdateAll');
 
@@ -113,13 +113,13 @@ function SeriesIndexBody({ seriesIndex }: SeriesIndexBodyProps) {
     refreshLabel = translate('UpdateFiltered');
   }
 
-  const handleRefreshSeriesPress = useCallback(() => {
-    const seriesToRefresh =
+  const handleRefreshGamePress = useCallback(() => {
+    const gamesToRefresh =
       isSelectMode && anySelected ? getSelectedIds() : data.map((m) => m.id);
 
     executeCommand({
       name: CommandNames.RefreshSeries,
-      gameIds: seriesToRefresh,
+      gameIds: gamesToRefresh,
     });
   }, [executeCommand, anySelected, isSelectMode, data, getSelectedIds]);
 
@@ -140,9 +140,9 @@ function SeriesIndexBody({ seriesIndex }: SeriesIndexBodyProps) {
       }
     ) => {
       if (payload.tableOptions) {
-        setSeriesTableOptions(payload.tableOptions);
+        setGameTableOptions(payload.tableOptions);
       } else if (payload.columns) {
-        setSeriesOption('columns', payload.columns);
+        setGameOption('columns', payload.columns);
       }
     },
     []
@@ -150,7 +150,7 @@ function SeriesIndexBody({ seriesIndex }: SeriesIndexBodyProps) {
 
   const onViewSelect = useCallback(
     (value: string) => {
-      setSeriesOption('view', value);
+      setGameOption('view', value);
 
       if (scrollerRef.current) {
         scrollerRef.current.scrollTo(0, 0);
@@ -160,11 +160,11 @@ function SeriesIndexBody({ seriesIndex }: SeriesIndexBodyProps) {
   );
 
   const onSortSelect = useCallback((value: string) => {
-    setSeriesSort({ sortKey: value });
+    setGameSort({ sortKey: value });
   }, []);
 
   const onFilterSelect = useCallback((value: string | number) => {
-    setSeriesOption('selectedFilterKey', value);
+    setGameOption('selectedFilterKey', value);
   }, []);
 
   const onOptionsPress = useCallback(
@@ -209,11 +209,11 @@ function SeriesIndexBody({ seriesIndex }: SeriesIndexBodyProps) {
   }, [view, handleTableOptionsPress, onOptionsPress]);
 
   const isLoaded = !!(!error && isFetched && data.length);
-  const hasNoSeries = !totalItems;
+  const hasNoGames = !totalItems;
 
   const renderSelectButton = useCallback(
     ({ label, iconName }: PageToolbarButtonProps) => (
-      <SeriesIndexSelectModeButton
+      <GameIndexSelectModeButton
         label={label}
         iconName={iconName}
         isSelectMode={isSelectMode}
@@ -225,7 +225,7 @@ function SeriesIndexBody({ seriesIndex }: SeriesIndexBodyProps) {
 
   const renderSelectOverflow = useCallback(
     ({ label, iconName }: PageToolbarButtonProps) => (
-      <SeriesIndexSelectModeMenuItem
+      <GameIndexSelectModeMenuItem
         label={label}
         iconName={iconName}
         isSelectMode={isSelectMode}
@@ -236,13 +236,13 @@ function SeriesIndexBody({ seriesIndex }: SeriesIndexBodyProps) {
   );
 
   const renderSelectAllButton = useCallback(
-    () => <SeriesIndexSelectAllButton />,
+    () => <GameIndexSelectAllButton />,
     []
   );
 
   const renderSelectAllOverflow = useCallback(
     ({ label }: PageToolbarButtonProps) => (
-      <SeriesIndexSelectAllMenuItem label={label} isSelectMode={isSelectMode} />
+      <GameIndexSelectAllMenuItem label={label} isSelectMode={isSelectMode} />
     ),
     [isSelectMode]
   );
@@ -297,9 +297,9 @@ function SeriesIndexBody({ seriesIndex }: SeriesIndexBodyProps) {
           groupId="left-a"
           label={refreshLabel}
           iconName={icons.REFRESH}
-          isSpinning={isRefreshingSeries}
-          isDisabled={hasNoSeries}
-          onPress={handleRefreshSeriesPress}
+          isSpinning={isRefreshingGame}
+          isDisabled={hasNoGames}
+          onPress={handleRefreshGamePress}
         />
 
         <ToolbarItem
@@ -309,7 +309,7 @@ function SeriesIndexBody({ seriesIndex }: SeriesIndexBodyProps) {
           label={translate('RssSync')}
           iconName={icons.RSS}
           isSpinning={isRssSyncExecuting}
-          isDisabled={hasNoSeries}
+          isDisabled={hasNoGames}
           onPress={onRssSyncPress}
         />
 
@@ -356,7 +356,7 @@ function SeriesIndexBody({ seriesIndex }: SeriesIndexBodyProps) {
           groupId="right"
           label={translate('Options')}
           iconName={getOptionsIcon(view)}
-          isDisabled={hasNoSeries}
+          isDisabled={hasNoGames}
           onPress={handleOptionsTrigger}
         />
 
@@ -365,28 +365,28 @@ function SeriesIndexBody({ seriesIndex }: SeriesIndexBodyProps) {
         </OverflowDivider>
 
         <ToolbarItem id="view" pinned={true}>
-          <SeriesIndexViewMenu
+          <GameIndexViewMenu
             view={view}
-            isDisabled={hasNoSeries}
+            isDisabled={hasNoGames}
             onViewSelect={onViewSelect}
           />
         </ToolbarItem>
 
         <ToolbarItem id="sort" pinned={true}>
-          <SeriesIndexSortMenu
+          <GameIndexSortMenu
             sortKey={sortKey}
             sortDirection={sortDirection}
-            isDisabled={hasNoSeries}
+            isDisabled={hasNoGames}
             onSortSelect={onSortSelect}
           />
         </ToolbarItem>
 
         <ToolbarItem id="filter" pinned={true}>
-          <SeriesIndexFilterMenu
+          <GameIndexFilterMenu
             selectedFilterKey={selectedFilterKey}
             filters={filters}
             customFilters={customFilters}
-            isDisabled={hasNoSeries}
+            isDisabled={hasNoGames}
             onFilterSelect={onFilterSelect}
           />
         </ToolbarItem>
@@ -422,12 +422,12 @@ function SeriesIndexBody({ seriesIndex }: SeriesIndexBodyProps) {
                 isSmallScreen={isSmallScreen}
               />
 
-              <SeriesIndexFooter />
+              <GameIndexFooter />
             </div>
           ) : null}
 
           {!error && isFetched && !data.length ? (
-            <NoSeries totalItems={totalItems} />
+            <NoGames totalItems={totalItems} />
           ) : null}
         </PageContentBody>
         {showJumpBar ? (
@@ -435,16 +435,16 @@ function SeriesIndexBody({ seriesIndex }: SeriesIndexBodyProps) {
         ) : null}
       </div>
 
-      {isSelectMode ? <SeriesIndexSelectFooter /> : null}
+      {isSelectMode ? <GameIndexSelectFooter /> : null}
 
       {view === 'posters' ? (
-        <SeriesIndexPosterOptionsModal
+        <GameIndexPosterOptionsModal
           isOpen={isOptionsModalOpen}
           onModalClose={onOptionsModalClose}
         />
       ) : null}
       {view === 'overview' ? (
-        <SeriesIndexOverviewOptionsModal
+        <GameIndexOverviewOptionsModal
           isOpen={isOptionsModalOpen}
           onModalClose={onOptionsModalClose}
         />
@@ -453,7 +453,7 @@ function SeriesIndexBody({ seriesIndex }: SeriesIndexBodyProps) {
       <TableOptionsModal
         isOpen={tableOptionsModalOpen}
         columns={columns}
-        optionsComponent={SeriesIndexTableOptions}
+        optionsComponent={GameIndexTableOptions}
         onTableOptionChange={onTableOptionChange}
         onModalClose={handleTableOptionsModalClose}
       />
@@ -461,4 +461,4 @@ function SeriesIndexBody({ seriesIndex }: SeriesIndexBodyProps) {
   );
 }
 
-export default SeriesIndex;
+export default GameIndex;

@@ -3,38 +3,38 @@ import Icon from 'Components/Icon';
 import MonitorToggleButton from 'Components/MonitorToggleButton';
 import StatusIndicator from 'Components/StatusIndicator';
 import VirtualTableRowCell from 'Components/Table/Cells/TableRowCell';
-import { SeriesStatus } from 'Game/Game';
-import { getSeriesStatusDetails } from 'Game/GameStatus';
-import { useToggleSeriesMonitored } from 'Game/useGames';
+import { GameStatus } from 'Game/Game';
+import { getGameStatusDetails } from 'Game/GameStatus';
+import { useToggleGameMonitored } from 'Game/useGames';
 import { icons } from 'Helpers/Props';
 import translate from 'Utilities/String/translate';
 import styles from './GameStatusCell.module.css';
 
-interface SeriesStatusCellProps {
+interface GameStatusCellProps {
   className: string;
-  seriesId: number;
+  gameId: number;
   monitored: boolean;
-  status: SeriesStatus;
+  status: GameStatus;
   isSelectMode: boolean;
   component?: React.ElementType;
 }
 
-function SeriesStatusCell({
+function GameStatusCell({
   className,
-  seriesId,
+  gameId,
   monitored,
   status,
   isSelectMode,
   component: Component = VirtualTableRowCell,
   ...otherProps
-}: SeriesStatusCellProps) {
-  const statusDetails = getSeriesStatusDetails(status);
-  const { toggleSeriesMonitored, isTogglingSeriesMonitored } =
-    useToggleSeriesMonitored(seriesId);
+}: GameStatusCellProps) {
+  const statusDetails = getGameStatusDetails(status);
+  const { toggleGameMonitored, isTogglingGameMonitored } =
+    useToggleGameMonitored(gameId);
 
   const onMonitoredPress = useCallback(() => {
-    toggleSeriesMonitored({ monitored: !monitored });
-  }, [monitored, toggleSeriesMonitored]);
+    toggleGameMonitored({ monitored: !monitored });
+  }, [monitored, toggleGameMonitored]);
 
   return (
     <Component className={className} {...otherProps}>
@@ -42,7 +42,7 @@ function SeriesStatusCell({
         <MonitorToggleButton
           className={styles.statusIcon}
           monitored={monitored}
-          isSaving={isTogglingSeriesMonitored}
+          isSaving={isTogglingGameMonitored}
           onPress={onMonitoredPress}
         />
       ) : (
@@ -74,4 +74,4 @@ function SeriesStatusCell({
   );
 }
 
-export default SeriesStatusCell;
+export default GameStatusCell;

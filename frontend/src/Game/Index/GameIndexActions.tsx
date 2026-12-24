@@ -4,29 +4,29 @@ import SpinnerIconButton from 'Components/Link/SpinnerIconButton';
 import { icons } from 'Helpers/Props';
 import translate from 'Utilities/String/translate';
 
-interface SeriesIndexActionsProps {
+interface GameIndexActionsProps {
   title: string;
   className?: string;
   tabIndex?: number;
   showSearchAction: boolean;
-  isRefreshingSeries: boolean;
-  isSearchingSeries: boolean;
+  isRefreshingGame: boolean;
+  isSearchingGame: boolean;
   onRefreshPress: () => void;
   onSearchPress: () => void;
-  onEditSeriesPress: () => void;
+  onEditGamePress: () => void;
 }
 
-function SeriesIndexActions({
+function GameIndexActions({
   title,
   className,
   tabIndex,
   showSearchAction,
-  isRefreshingSeries,
-  isSearchingSeries,
+  isRefreshingGame,
+  isSearchingGame,
   onRefreshPress,
   onSearchPress,
-  onEditSeriesPress,
-}: SeriesIndexActionsProps) {
+  onEditGamePress,
+}: GameIndexActionsProps) {
   const refreshLabel = translate('RefreshSeriesWithTitle', { title });
   const searchLabel = translate('SearchForMonitoredEpisodesWithTitle', {
     title,
@@ -40,7 +40,7 @@ function SeriesIndexActions({
         name={icons.REFRESH}
         title={refreshLabel}
         aria-label={refreshLabel}
-        isSpinning={isRefreshingSeries}
+        isSpinning={isRefreshingGame}
         tabIndex={tabIndex}
         onPress={onRefreshPress}
       />
@@ -51,7 +51,7 @@ function SeriesIndexActions({
           name={icons.SEARCH}
           title={searchLabel}
           aria-label={searchLabel}
-          isSpinning={isSearchingSeries}
+          isSpinning={isSearchingGame}
           tabIndex={tabIndex}
           onPress={onSearchPress}
         />
@@ -63,10 +63,10 @@ function SeriesIndexActions({
         title={editLabel}
         aria-label={editLabel}
         tabIndex={tabIndex}
-        onPress={onEditSeriesPress}
+        onPress={onEditGamePress}
       />
     </>
   );
 }
 
-export default SeriesIndexActions;
+export default GameIndexActions;

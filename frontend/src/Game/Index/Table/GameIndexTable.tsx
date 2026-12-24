@@ -2,23 +2,23 @@ import React, { RefObject, useEffect, useMemo, useRef } from 'react';
 import { FixedSizeList, ListChildComponentProps } from 'react-window';
 import Column from 'Components/Table/Column';
 import VirtualTable from 'Components/Table/VirtualTable';
-import Series from 'Game/Game';
-import { useSeriesOption, useSeriesTableOptions } from 'Game/gameOptionsStore';
+import Game from 'Game/Game';
+import { useGameOption, useGameTableOptions } from 'Game/gameOptionsStore';
 import { SortDirection } from 'Helpers/Props/sortDirections';
 import getIndexOfFirstCharacter from 'Utilities/Array/getIndexOfFirstCharacter';
-import SeriesIndexRow from './GameIndexRow';
-import SeriesIndexTableHeader from './GameIndexTableHeader';
+import GameIndexRow from './GameIndexRow';
+import GameIndexTableHeader from './GameIndexTableHeader';
 import styles from './GameIndexTable.module.css';
 
 interface RowItemData {
-  items: Series[];
+  items: Game[];
   sortKey: string;
   columns: Column[];
   isSelectMode: boolean;
 }
 
-interface SeriesIndexTableProps {
-  items: Series[];
+interface GameIndexTableProps {
+  items: Game[];
   sortKey: string;
   sortDirection?: SortDirection;
   jumpToCharacter?: string;
@@ -35,7 +35,7 @@ function Row({ index, style, data }: ListChildComponentProps<RowItemData>) {
     return null;
   }
 
-  const series = items[index];
+  const game = items[index];
 
   return (
     <div
@@ -46,8 +46,8 @@ function Row({ index, style, data }: ListChildComponentProps<RowItemData>) {
       }}
       className={styles.row}
     >
-      <SeriesIndexRow
-        seriesId={series.id}
+      <GameIndexRow
+        gameId={game.id}
         sortKey={sortKey}
         columns={columns}
         isSelectMode={isSelectMode}
@@ -56,7 +56,7 @@ function Row({ index, style, data }: ListChildComponentProps<RowItemData>) {
   );
 }
 
-function SeriesIndexTable({
+function GameIndexTable({
   items,
   sortKey,
   sortDirection,
@@ -64,9 +64,9 @@ function SeriesIndexTable({
   isSelectMode,
   isSmallScreen,
   scrollerRef,
-}: SeriesIndexTableProps) {
-  const columns = useSeriesOption('columns');
-  const { showBanners } = useSeriesTableOptions();
+}: GameIndexTableProps) {
+  const columns = useGameOption('columns');
+  const { showBanners } = useGameTableOptions();
   const listRef = useRef<FixedSizeList<RowItemData>>(null);
 
   const rowHeight = useMemo(() => {
@@ -97,7 +97,7 @@ function SeriesIndexTable({
   return (
     <VirtualTable
       Header={
-        <SeriesIndexTableHeader
+        <GameIndexTableHeader
           showBanners={showBanners}
           columns={columns}
           sortKey={sortKey}
@@ -121,4 +121,4 @@ function SeriesIndexTable({
   );
 }
 
-export default SeriesIndexTable;
+export default GameIndexTable;

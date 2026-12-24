@@ -4,11 +4,11 @@ import { kinds } from 'Helpers/Props';
 import translate from 'Utilities/String/translate';
 import styles from './NoGames.module.css';
 
-interface NoSeriesProps {
+interface NoGamesProps {
   totalItems: number;
 }
 
-function NoSeries(props: NoSeriesProps) {
+function NoGames(props: NoGamesProps) {
   const { totalItems } = props;
 
   if (totalItems > 0) {
@@ -42,4 +42,4 @@ function NoSeries(props: NoSeriesProps) {
   );
 }
 
-export default NoSeries;
+export default NoGames;

@@ -1,4 +1,4 @@
-.season {
+.port {
   overflow: hidden;
   margin-bottom: 16px;
   border: 1px solid var(--borderColor);
@@ -29,7 +29,7 @@
   font-family: var(--defaultFontFamily);
 }
 
-.seasonInfo {
+.portInfo {
   display: inline-flex;
   align-items: center;
   margin-right: 8px;
@@ -39,14 +39,14 @@
   gap: 16px;
 }
 
-.seasonNumber {
+.portLabel {
   flex-shrink: 0;
   color: var(--ink);
   white-space: nowrap;
   line-height: 1.2;
 }
 
-.seasonTitle {
+.portTitle {
   overflow: hidden;
   color: var(--dimColor);
   text-overflow: ellipsis;
@@ -54,7 +54,7 @@
   font-size: 14px;
 }
 
-.seasonStats {
+.portStats {
   display: flex;
   align-items: center;
   flex-shrink: 0;
@@ -63,7 +63,7 @@
   gap: 8px;
 }
 
-.seasonStatsLabel {
+.portStatsLabel {
   composes: label from 'Components/Label.module.css';
 
   display: inline-flex;
@@ -78,7 +78,7 @@
   gap: 6px;
 }
 
-.episodeCountTooltip {
+.contentCountTooltip {
   display: inline-flex;
   align-items: center;
 }
@@ -179,7 +179,7 @@
   }
 }
 
-.episodes {
+.contents {
   padding-top: 12px;
   border-top: 1px solid var(--borderColor);
 }
@@ -226,7 +226,7 @@
   }
 }
 
-.noEpisodes {
+.noContents {
   margin: 0 0 12px;
   padding: 24px;
   color: var(--inkMuted);
@@ -241,26 +241,26 @@
     max-width: 50%;
   }
 
-  .seasonInfo {
+  .portInfo {
     align-items: flex-start;
     flex-direction: column;
     gap: 2px;
   }
 
-  .seasonStats {
+  .portStats {
     align-items: flex-start;
     flex-direction: column;
     gap: 4px;
   }
 
-  .seasonTitle {
+  .portTitle {
     max-width: 100%;
     font-size: 12px;
   }
 }
 
 @media (--breakpointSmall) {
-  .season {
+  .port {
     border-right: 0;
     border-left: 0;
     border-radius: 0;

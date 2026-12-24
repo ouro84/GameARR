@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import SeriesMonitoringOptionsPopoverContent from 'AddGame/GameMonitoringOptionsPopoverContent';
+import GameMonitoringOptionsPopoverContent from 'AddGame/GameMonitoringOptionsPopoverContent';
 import Alert from 'Components/Alert';
 import Form from 'Components/Form/Form';
 import FormInput from 'Components/Form/FormInput';
@@ -13,7 +13,7 @@ import ModalContent from 'Components/Modal/ModalContent';
 import ModalFooter from 'Components/Modal/ModalFooter';
 import ModalHeader from 'Components/Modal/ModalHeader';
 import Popover from 'Components/Tooltip/Popover';
-import { useUpdateSeriesMonitor } from 'Game/useGames';
+import { useUpdateGameMonitor } from 'Game/useGames';
 import usePrevious from 'Helpers/Hooks/usePrevious';
 import { icons, kinds, tooltipPositions } from 'Helpers/Props';
 import { InputChanged } from 'typings/inputs';
@@ -23,22 +23,19 @@ import styles from './MonitoringOptionsModalContent.module.css';
 const NO_CHANGE = 'noChange';
 
 export interface MonitoringOptionsModalContentProps {
-  seriesId: number;
+  gameId: number;
   onModalClose: () => void;
 }
 
 function MonitoringOptionsModalContent({
-  seriesId,
+  gameId,
   onModalClose,
 }: MonitoringOptionsModalContentProps) {
-  const {
-    updateSeriesMonitor,
-    isUpdatingSeriesMonitor,
-    updateSeriesMonitorError,
-  } = useUpdateSeriesMonitor(true);
+  const { updateGameMonitor, isUpdatingGameMonitor, updateGameMonitorError } =
+    useUpdateGameMonitor(true);
 
   const [monitor, setMonitor] = useState(NO_CHANGE);
-  const wasSaving = usePrevious(isUpdatingSeriesMonitor);
+  const wasSaving = usePrevious(isUpdatingGameMonitor);
 
   const handleMonitorChange = useCallback(({ value }: InputChanged<string>) => {
     setMonitor(value);
@@ -49,26 +46,21 @@ function MonitoringOptionsModalContent({
       return;
     }
 
-    updateSeriesMonitor({
+    updateGameMonitor({
       games: [
         {
-          id: seriesId,
+          id: gameId,
         },
       ],
       monitoringOptions: { monitor },
     });
-  }, [monitor, seriesId, updateSeriesMonitor]);
+  }, [monitor, gameId, updateGameMonitor]);
 
   useEffect(() => {
-    if (!isUpdatingSeriesMonitor && wasSaving && !updateSeriesMonitorError) {
+    if (!isUpdatingGameMonitor && wasSaving && !updateGameMonitorError) {
       onModalClose();
     }
-  }, [
-    isUpdatingSeriesMonitor,
-    wasSaving,
-    updateSeriesMonitorError,
-    onModalClose,
-  ]);
+  }, [isUpdatingGameMonitor, wasSaving, updateGameMonitorError, onModalClose]);
 
   return (
     <ModalContent onModalClose={onModalClose}>
@@ -87,7 +79,7 @@ function MonitoringOptionsModalContent({
               <Popover
                 anchor={<Icon className={styles.labelIcon} name={icons.INFO} />}
                 title={translate('MonitoringOptions')}
-                body={<SeriesMonitoringOptionsPopoverContent />}
+                body={<GameMonitoringOptionsPopoverContent />}
                 position={tooltipPositions.RIGHT}
               />
             </FormLabel>
@@ -107,7 +99,7 @@ function MonitoringOptionsModalContent({
         <Button onPress={onModalClose}>{translate('Cancel')}</Button>
 
         <SpinnerButton
-          isSpinning={isUpdatingSeriesMonitor}
+          isSpinning={isUpdatingGameMonitor}
           onPress={handleSavePress}
         >
           {translate('Save')}

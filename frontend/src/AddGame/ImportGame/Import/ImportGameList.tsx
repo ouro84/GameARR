@@ -10,20 +10,20 @@ import React, {
 import { ListChildComponentProps, VariableSizeList } from 'react-window';
 import { useAppDimensions } from 'App/appStore';
 import { useSelect } from 'App/Select/SelectContext';
-import useSeries from 'Game/useGames';
+import useGames from 'Game/useGames';
 import useMeasure from 'Helpers/Hooks/useMeasure';
-import ImportSeriesCard from './ImportGameCard';
+import ImportGameCard from './ImportGameCard';
 import {
-  getImportSeriesEligibility,
-  getImportSeriesSelection,
-  ImportSeriesEligibility,
+  getImportGameEligibility,
+  getImportGameSelection,
+  ImportGameEligibility,
 } from './importGameEligibility';
 import {
-  ImportSeriesItem,
+  ImportGameItem,
   UnamppedFolderItem,
-  useEnsureImportSeriesItems,
-  useImportSeriesItems,
-  useImportSeriesViewOption,
+  useEnsureImportGameItems,
+  useImportGameItems,
+  useImportGameViewOption,
 } from './importGameStore';
 import styles from './ImportGameList.module.css';
 
@@ -35,7 +35,7 @@ const STACKED_WIDTH = 960;
 
 interface Row {
   duplicateIds: string[];
-  eligibility: ImportSeriesEligibility;
+  eligibility: ImportGameEligibility;
   isReady: boolean;
   item: UnamppedFolderItem;
 }
@@ -46,7 +46,7 @@ interface ItemData {
   isStacked: boolean;
 }
 
-interface ImportSeriesListProps {
+interface ImportGameListProps {
   items: UnamppedFolderItem[];
   scrollerRef: RefObject<HTMLElement>;
 }
@@ -65,7 +65,7 @@ function Item({ index, style, data }: ListChildComponentProps<ItemData>) {
 
   return (
     <div style={style} className={styles.item}>
-      <ImportSeriesCard
+      <ImportGameCard
         unmappedFolder={row.item}
         duplicateIds={row.duplicateIds}
         eligibility={row.eligibility}
@@ -76,18 +76,18 @@ function Item({ index, style, data }: ListChildComponentProps<ItemData>) {
   );
 }
 
-function ImportSeriesList({ items, scrollerRef }: ImportSeriesListProps) {
+function ImportGameList({ items, scrollerRef }: ImportGameListProps) {
   const {
     width: windowWidth,
     height: windowHeight,
     isSmallScreen,
   } = useAppDimensions();
   const { setItemStates, useHasItems, useSelectedIds } =
-    useSelect<ImportSeriesItem>();
+    useSelect<ImportGameItem>();
   const selectedIds = useSelectedIds();
-  const compactRows = useImportSeriesViewOption('compactRows');
-  const importSeriesItems = useImportSeriesItems();
-  const { data: existingSeries = [] } = useSeries();
+  const compactRows = useImportGameViewOption('compactRows');
+  const importGameItems = useImportGameItems();
+  const { data: existingGames = [] } = useGames();
 
   const listRef = useRef<VariableSizeList<ItemData>>(null);
   const readyIdsRef = useRef(new Set<string>());
@@ -96,27 +96,27 @@ function ImportSeriesList({ items, scrollerRef }: ImportSeriesListProps) {
 
   const hasSelectItems = useHasItems();
 
-  useEnsureImportSeriesItems(items);
+  useEnsureImportGameItems(items);
 
   const existingTvdbIds = useMemo(() => {
-    return new Set(existingSeries.map((series) => series.tvdbId));
-  }, [existingSeries]);
+    return new Set(existingGames.map((game) => game.tvdbId));
+  }, [existingGames]);
 
-  const importSeriesItemById = useMemo(() => {
-    return new Map(importSeriesItems.map((item) => [item.id, item]));
-  }, [importSeriesItems]);
+  const importGameItemById = useMemo(() => {
+    return new Map(importGameItems.map((item) => [item.id, item]));
+  }, [importGameItems]);
 
   const eligibility = useMemo(
-    () => getImportSeriesEligibility(importSeriesItems, existingTvdbIds),
-    [importSeriesItems, existingTvdbIds]
+    () => getImportGameEligibility(importGameItems, existingTvdbIds),
+    [importGameItems, existingTvdbIds]
   );
 
   const selectedIdSet = useMemo(() => new Set(selectedIds), [selectedIds]);
 
   const rows = useMemo(() => {
     return items.map((item) => {
-      const importSeriesItem = importSeriesItemById.get(item.id);
-      const tvdbId = importSeriesItem?.selectedSeries?.tvdbId;
+      const importGameItem = importGameItemById.get(item.id);
+      const tvdbId = importGameItem?.selectedGame?.tvdbId;
       const status = eligibility.eligibilityById.get(item.id) ?? 'unmatched';
 
       return {
@@ -131,11 +131,11 @@ function ImportSeriesList({ items, scrollerRef }: ImportSeriesListProps) {
           (status === 'duplicate' && selectedIdSet.has(item.id)),
       };
     });
-  }, [items, importSeriesItemById, eligibility, selectedIdSet]);
+  }, [items, importGameItemById, eligibility, selectedIdSet]);
 
   useEffect(() => {
     const nextReadyIds = new Set<string>();
-    const { duplicateIdsToDeselect } = getImportSeriesSelection(
+    const { duplicateIdsToDeselect } = getImportGameSelection(
       eligibility,
       selectedIds
     );
@@ -274,4 +274,4 @@ function ImportSeriesList({ items, scrollerRef }: ImportSeriesListProps) {
   );
 }
 
-export default ImportSeriesList;
+export default ImportGameList;

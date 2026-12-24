@@ -1,22 +1,22 @@
 import React from 'react';
 import DescriptionList from 'Components/DescriptionList/DescriptionList';
 import DescriptionListItem from 'Components/DescriptionList/DescriptionListItem';
-import { useSeriesIndex } from 'Game/useGames';
+import { useGameIndex } from 'Game/useGames';
 import formatBytes from 'Utilities/Number/formatBytes';
 import translate from 'Utilities/String/translate';
 import styles from './GameIndexFooter.module.css';
 
-export default function SeriesIndexFooter() {
-  const { data: series } = useSeriesIndex();
-  const count = series.length;
-  let episodes = 0;
-  let episodeFiles = 0;
+export default function GameIndexFooter() {
+  const { data: games } = useGameIndex();
+  const count = games.length;
+  let contents = 0;
+  let contentFiles = 0;
   let ended = 0;
   let continuing = 0;
   let monitored = 0;
   let totalFileSize = 0;
 
-  series.forEach((s) => {
+  games.forEach((s) => {
     const {
       statistics = { contentCount: 0, contentFileCount: 0, sizeOnDisk: 0 },
     } = s;
@@ -27,8 +27,8 @@ export default function SeriesIndexFooter() {
       sizeOnDisk = 0,
     } = statistics;
 
-    episodes += contentCount;
-    episodeFiles += contentFileCount;
+    contents += contentCount;
+    contentFiles += contentFileCount;
 
     if (s.status === 'ended') {
       ended++;
@@ -97,9 +97,9 @@ export default function SeriesIndexFooter() {
         </DescriptionList>
 
         <DescriptionList>
-          <DescriptionListItem title={translate('Episodes')} data={episodes} />
+          <DescriptionListItem title={translate('Episodes')} data={contents} />
 
-          <DescriptionListItem title={translate('Files')} data={episodeFiles} />
+          <DescriptionListItem title={translate('Files')} data={contentFiles} />
         </DescriptionList>
 
         <DescriptionList>

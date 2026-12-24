@@ -12,36 +12,32 @@ import ModalFooter from 'Components/Modal/ModalFooter';
 import ModalHeader from 'Components/Modal/ModalHeader';
 import { Statistics } from 'Game/Game';
 import {
-  setSeriesDeleteOptions,
-  useSeriesDeleteOptions,
+  setGameDeleteOptions,
+  useGameDeleteOptions,
 } from 'Game/gameOptionsStore';
-import { useDeleteSeries, useSingleSeries } from 'Game/useGames';
+import { useDeleteGame, useGame } from 'Game/useGames';
 import { icons, inputTypes, kinds } from 'Helpers/Props';
 import { CheckInputChanged } from 'typings/inputs';
 import formatBytes from 'Utilities/Number/formatBytes';
 import translate from 'Utilities/String/translate';
 import styles from './DeleteGameModalContent.module.css';
 
-export interface DeleteSeriesModalContentProps {
-  seriesId: number;
+export interface DeleteGameModalContentProps {
+  gameId: number;
   onModalClose: () => void;
 }
 
-function DeleteSeriesModalContent({
-  seriesId,
+function DeleteGameModalContent({
+  gameId,
   onModalClose,
-}: DeleteSeriesModalContentProps) {
-  const {
-    title,
-    path,
-    statistics = {} as Statistics,
-  } = useSingleSeries(seriesId)!;
+}: DeleteGameModalContentProps) {
+  const { title, path, statistics = {} as Statistics } = useGame(gameId)!;
 
-  const { addImportListExclusion } = useSeriesDeleteOptions();
+  const { addImportListExclusion } = useGameDeleteOptions();
   const { contentFileCount = 0, sizeOnDisk = 0 } = statistics;
   const [deleteFiles, setDeleteFiles] = useState(false);
 
-  const { deleteSeries } = useDeleteSeries(seriesId, {
+  const { deleteGame } = useDeleteGame(gameId, {
     deleteFiles,
     addImportListExclusion,
   });
@@ -53,15 +49,15 @@ function DeleteSeriesModalContent({
     []
   );
 
-  const handleDeleteSeriesConfirmed = useCallback(() => {
-    deleteSeries();
+  const handleDeleteGameConfirmed = useCallback(() => {
+    deleteGame();
 
     onModalClose();
-  }, [deleteSeries, onModalClose]);
+  }, [deleteGame, onModalClose]);
 
   const handleDeleteOptionChange = useCallback(
     ({ name, value }: CheckInputChanged) => {
-      setSeriesDeleteOptions({ [name]: value });
+      setGameDeleteOptions({ [name]: value });
     },
     []
   );
@@ -142,7 +138,7 @@ function DeleteSeriesModalContent({
       <ModalFooter>
         <Button onPress={onModalClose}>{translate('Close')}</Button>
 
-        <Button kind={kinds.DANGER} onPress={handleDeleteSeriesConfirmed}>
+        <Button kind={kinds.DANGER} onPress={handleDeleteGameConfirmed}>
           {translate('Delete')}
         </Button>
       </ModalFooter>
@@ -150,4 +146,4 @@ function DeleteSeriesModalContent({
   );
 }
 
-export default DeleteSeriesModalContent;
+export default DeleteGameModalContent;

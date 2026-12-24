@@ -7,24 +7,24 @@ import { icons } from 'Helpers/Props';
 import getSeriesPath from 'Utilities/Series/getSeriesPath';
 import styles from './GameIndexPosterSelect.module.css';
 
-interface SeriesIndexPosterSelectProps {
-  seriesId: number;
+interface GameIndexPosterSelectProps {
+  gameId: number;
   titleSlug: string;
 }
 
-function SeriesIndexPosterSelect({
-  seriesId,
+function GameIndexPosterSelect({
+  gameId,
   titleSlug,
-}: SeriesIndexPosterSelectProps) {
+}: GameIndexPosterSelectProps) {
   const { toggleSelected, useIsSelected } = useSelect();
-  const isSelected = useIsSelected(seriesId);
+  const isSelected = useIsSelected(gameId);
 
   const onSelectPress = useCallback(
     (event: SyntheticEvent<HTMLElement, PointerEvent>) => {
       if (event.nativeEvent.ctrlKey || event.nativeEvent.metaKey) {
         window.open(
           `${window.Sonarr.urlBase}${getSeriesPath({
-            id: seriesId,
+            id: gameId,
             titleSlug,
           })}`,
           '_blank'
@@ -35,12 +35,12 @@ function SeriesIndexPosterSelect({
       const shiftKey = event.nativeEvent.shiftKey;
 
       toggleSelected({
-        id: seriesId,
+        id: gameId,
         isSelected: !isSelected,
         shiftKey,
       });
     },
-    [seriesId, titleSlug, isSelected, toggleSelected]
+    [gameId, titleSlug, isSelected, toggleSelected]
   );
 
   return (
@@ -59,4 +59,4 @@ function SeriesIndexPosterSelect({
   );
 }
 
-export default SeriesIndexPosterSelect;
+export default GameIndexPosterSelect;

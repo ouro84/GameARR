@@ -17,13 +17,13 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { useLookupSeries } from 'AddGame/AddNewGame/useAddGame';
+import { useLookupGames } from 'AddGame/AddNewGame/useAddGame';
 import TextInput from 'Components/Form/TextInput';
 import Icon from 'Components/Icon';
 import Button from 'Components/Link/Button';
 import Link from 'Components/Link/Link';
 import LoadingIndicator from 'Components/Loading/LoadingIndicator';
-import useExistingSeries from 'Game/useExistingGame';
+import useExistingGame from 'Game/useExistingGame';
 import useDebounce from 'Helpers/Hooks/useDebounce';
 import { icons, kinds } from 'Helpers/Props';
 import { usePreferredMetadataLanguage } from 'Language/useLanguages';
@@ -33,12 +33,12 @@ import translate from 'Utilities/String/translate';
 import {
   addToLookupQueue,
   removeFromLookupQueue,
-  updateImportSeriesItem,
-  useImportSeriesItem,
+  updateImportGameItem,
+  useImportGameItem,
   useIsCurrentItemQueued,
   useIsCurrentLookupQueueItem,
 } from '../importGameStore';
-import ImportSeriesSearchResult from './ImportGameSearchResult';
+import ImportGameSearchResult from './ImportGameSearchResult';
 import styles from './ImportGameSelectGame.module.css';
 
 const DROPDOWN_MIN_WIDTH = 360;
@@ -48,19 +48,19 @@ function handleResultsMouseDown(event: MouseEvent<HTMLDivElement>) {
   event.preventDefault();
 }
 
-interface ImportSeriesSelectSeriesProps {
+interface ImportGameSelectGameProps {
   id: string;
   onEditingChange: (isEditing: boolean) => void;
 }
 
-function ImportSeriesSelectSeries({
+function ImportGameSelectGame({
   id,
   onEditingChange,
-}: ImportSeriesSelectSeriesProps) {
-  const importSeriesItem = useImportSeriesItem(id);
-  const { selectedSeries, name } = importSeriesItem ?? {};
+}: ImportGameSelectGameProps) {
+  const importGameItem = useImportGameItem(id);
+  const { selectedGame, name } = importGameItem ?? {};
   const language = usePreferredMetadataLanguage();
-  const existingSeries = useExistingSeries(selectedSeries?.tvdbId);
+  const existingGame = useExistingGame(selectedGame?.tvdbId);
 
   const [term, setTerm] = useState(name);
   const [editText, setEditText] = useState('');
@@ -74,14 +74,14 @@ function ImportSeriesSelectSeries({
   const isCurrentLookupQueueItem = useIsCurrentLookupQueueItem(id);
   const isQueued = useIsCurrentItemQueued(id);
 
-  const { isFetching, isFetched, error, data } = useLookupSeries(
+  const { isFetching, isFetched, error, data } = useLookupGames(
     query,
     language,
     isCurrentLookupQueueItem
   );
 
   const errorMessage = getErrorMessage(error);
-  const isLookingUpSeries = isFetching || isQueued;
+  const isLookingUpGames = isFetching || isQueued;
   const isOpen = isEditing && data.length > 0;
 
   const { refs, context, floatingStyles } = useFloating({
@@ -114,16 +114,16 @@ function ImportSeriesSelectSeries({
   const { getReferenceProps, getFloatingProps } = useInteractions([dismiss]);
 
   const handleFocus = useCallback(() => {
-    setEditText(selectedSeries?.title ?? name ?? '');
+    setEditText(selectedGame?.title ?? name ?? '');
     setIsEditing(true);
 
-    if (!selectedSeries) {
+    if (!selectedGame) {
       setTerm(name ?? '');
       addToLookupQueue(id);
     }
-  }, [id, name, selectedSeries]);
+  }, [id, name, selectedGame]);
 
-  const handleFindSeriesPress = useCallback(() => {
+  const handleFindGamePress = useCallback(() => {
     setIsEditing(true);
   }, []);
 
@@ -146,15 +146,15 @@ function ImportSeriesSelectSeries({
     [id]
   );
 
-  const handleSeriesSelect = useCallback(
+  const handleGameSelect = useCallback(
     (tvdbId: number) => {
-      const nextSeries = data.find((item) => item.tvdbId === tvdbId);
+      const nextGame = data.find((item) => item.tvdbId === tvdbId);
 
-      if (!nextSeries) {
+      if (!nextGame) {
         return;
       }
 
-      updateImportSeriesItem({ id, selectedSeries: nextSeries });
+      updateImportGameItem({ id, selectedGame: nextGame });
       setIsEditing(false);
       inputRef.current?.blur();
     },
@@ -174,14 +174,14 @@ function ImportSeriesSelectSeries({
 
         if (item) {
           event.preventDefault();
-          handleSeriesSelect(item.tvdbId);
+          handleGameSelect(item.tvdbId);
         }
       } else if (event.key === 'Escape') {
         setIsEditing(false);
         inputRef.current?.blur();
       }
     },
-    [data, highlightedIndex, handleSeriesSelect]
+    [data, highlightedIndex, handleGameSelect]
   );
 
   useEffect(() => {
@@ -189,16 +189,16 @@ function ImportSeriesSelectSeries({
       return;
     }
 
-    const canAutoMatch = !isEditing && !selectedSeries && query === name;
+    const canAutoMatch = !isEditing && !selectedGame && query === name;
 
-    updateImportSeriesItem({
+    updateImportGameItem({
       id,
       hasSearched: true,
-      selectedSeries: canAutoMatch ? data[0] : selectedSeries,
+      selectedGame: canAutoMatch ? data[0] : selectedGame,
     });
 
     removeFromLookupQueue(id);
-  }, [id, isFetched, data, selectedSeries, isEditing, query, name]);
+  }, [id, isFetched, data, selectedGame, isEditing, query, name]);
 
   useEffect(() => {
     onEditingChange(isEditing);
@@ -228,21 +228,21 @@ function ImportSeriesSelectSeries({
 
   const hasWarning =
     !!error ||
-    (isFetched && !selectedSeries) ||
-    (!!selectedSeries && !!existingSeries);
+    (isFetched && !selectedGame) ||
+    (!!selectedGame && !!existingGame);
 
   let warningTitle = translate('Existing');
 
   if (error) {
     warningTitle = errorMessage;
-  } else if (isFetched && !selectedSeries) {
+  } else if (isFetched && !selectedGame) {
     warningTitle = translate('NoMatchFound');
   }
 
-  let seriesControl: React.ReactNode = null;
+  let gameControl: React.ReactNode = null;
 
   if (isEditing) {
-    seriesControl = (
+    gameControl = (
       <div
         ref={refs.setReference}
         className={styles.field}
@@ -268,11 +268,11 @@ function ImportSeriesSelectSeries({
         />
 
         <div className={styles.status}>
-          {isLookingUpSeries ? (
+          {isLookingUpGames ? (
             <LoadingIndicator className={styles.loadingIndicator} size={20} />
           ) : null}
 
-          {!isLookingUpSeries && hasWarning ? (
+          {!isLookingUpGames && hasWarning ? (
             <Icon
               name={icons.WARNING}
               kind={kinds.WARNING}
@@ -282,15 +282,15 @@ function ImportSeriesSelectSeries({
         </div>
       </div>
     );
-  } else if (selectedSeries) {
-    const { title, year } = selectedSeries;
+  } else if (selectedGame) {
+    const { title, year } = selectedGame;
     const hasYearInTitle = title.includes(String(year));
 
-    seriesControl = (
+    gameControl = (
       <Link
-        className={styles.matchedSeries}
+        className={styles.matchedGame}
         title={translate('ChangeMatch')}
-        onPress={handleFindSeriesPress}
+        onPress={handleFindGamePress}
       >
         <span className={styles.matchedTitle}>{title}</span>
 
@@ -302,8 +302,8 @@ function ImportSeriesSelectSeries({
       </Link>
     );
   } else {
-    seriesControl = (
-      <Button kind={kinds.DEFAULT} onPress={handleFindSeriesPress}>
+    gameControl = (
+      <Button kind={kinds.DEFAULT} onPress={handleFindGamePress}>
         {translate('FindSeries')}
       </Button>
     );
@@ -311,7 +311,7 @@ function ImportSeriesSelectSeries({
 
   return (
     <>
-      {seriesControl}
+      {gameControl}
 
       {isOpen ? (
         <FloatingPortal id="portal-root">
@@ -329,7 +329,7 @@ function ImportSeriesSelectSeries({
             >
               {data.map((item, index) => {
                 return (
-                  <ImportSeriesSearchResult
+                  <ImportGameSearchResult
                     key={item.tvdbId}
                     id={`${resultsId}_${index}`}
                     tvdbId={item.tvdbId}
@@ -337,7 +337,7 @@ function ImportSeriesSelectSeries({
                     year={item.year}
                     network={item.network}
                     isHighlighted={index === highlightedIndex}
-                    onPress={handleSeriesSelect}
+                    onPress={handleGameSelect}
                   />
                 );
               })}
@@ -349,4 +349,4 @@ function ImportSeriesSelectSeries({
   );
 }
 
-export default ImportSeriesSelectSeries;
+export default ImportGameSelectGame;

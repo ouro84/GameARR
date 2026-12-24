@@ -4,12 +4,12 @@ import PageToolbarButton, {
   PageToolbarButtonProps,
 } from 'Components/Page/Toolbar/PageToolbarButton';
 
-interface SeriesIndexSelectModeButtonProps extends PageToolbarButtonProps {
+interface GameIndexSelectModeButtonProps extends PageToolbarButtonProps {
   isSelectMode: boolean;
   onPress: () => void;
 }
 
-function SeriesIndexSelectModeButton(props: SeriesIndexSelectModeButtonProps) {
+function GameIndexSelectModeButton(props: GameIndexSelectModeButtonProps) {
   const { label, iconName, isSelectMode, onPress } = props;
   const { unselectAll } = useSelect();
 
@@ -30,4 +30,4 @@ function SeriesIndexSelectModeButton(props: SeriesIndexSelectModeButtonProps) {
   );
 }
 
-export default SeriesIndexSelectModeButton;
+export default GameIndexSelectModeButton;

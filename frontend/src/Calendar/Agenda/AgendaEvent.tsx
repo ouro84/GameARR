@@ -11,8 +11,8 @@ import Link from 'Components/Link/Link';
 import EpisodeDetailsModal from 'Episode/EpisodeDetailsModal';
 import episodeEntities from 'Episode/episodeEntities';
 import { useEpisodeFile } from 'EpisodeFile/EpisodeFileProvider';
-import SeriesPoster from 'Game/GamePoster';
-import { useSingleSeries } from 'Game/useGames';
+import GamePoster from 'Game/GamePoster';
+import { useGame } from 'Game/useGames';
 import { icons, kinds } from 'Helpers/Props';
 import { useUiSettingsValues } from 'Settings/UI/useUiSettings';
 import formatDateTime from 'Utilities/Date/formatDateTime';
@@ -48,7 +48,7 @@ function AgendaEvent(props: AgendaEventProps) {
     grabbed,
   } = props;
 
-  const series = useSingleSeries(gameId)!;
+  const series = useGame(gameId)!;
   const episodeFile = useEpisodeFile(contentFileId);
   const queueItem = useQueueItemForEpisode(id);
   const { longDateFormat, timeFormat } = useUiSettingsValues();
@@ -94,7 +94,7 @@ function AgendaEvent(props: AgendaEventProps) {
       />
 
       {showCoverArt ? (
-        <SeriesPoster
+        <GamePoster
           className={styles.cover}
           images={series.images}
           title={series.title}

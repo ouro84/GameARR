@@ -2,13 +2,13 @@ import classNames from 'classnames';
 import React, { useCallback, useEffect, useRef } from 'react';
 import IconButton from 'Components/Link/IconButton';
 import Link from 'Components/Link/Link';
-import useExistingSeries from 'Game/useExistingGame';
+import useExistingGame from 'Game/useExistingGame';
 import { icons } from 'Helpers/Props';
 import translate from 'Utilities/String/translate';
-import ImportSeriesTitle from './ImportGameTitle';
+import ImportGameTitle from './ImportGameTitle';
 import styles from './ImportGameSearchResult.module.css';
 
-interface ImportSeriesSearchResultProps {
+interface ImportGameSearchResultProps {
   id: string;
   tvdbId: number;
   title: string;
@@ -18,7 +18,7 @@ interface ImportSeriesSearchResultProps {
   onPress: (tvdbId: number) => void;
 }
 
-function ImportSeriesSearchResult({
+function ImportGameSearchResult({
   id,
   tvdbId,
   title,
@@ -26,8 +26,8 @@ function ImportSeriesSearchResult({
   network,
   isHighlighted,
   onPress,
-}: ImportSeriesSearchResultProps) {
-  const existingSeries = useExistingSeries(tvdbId);
+}: ImportGameSearchResultProps) {
+  const existingGame = useExistingGame(tvdbId);
 
   const rowRef = useRef<HTMLDivElement>(null);
 
@@ -52,13 +52,13 @@ function ImportSeriesSearchResult({
       id={id}
       aria-selected={isHighlighted}
     >
-      <div className={styles.seriesCell} role="gridcell">
-        <Link className={styles.series} onPress={handlePress}>
-          <ImportSeriesTitle
+      <div className={styles.gameCell} role="gridcell">
+        <Link className={styles.game} onPress={handlePress}>
+          <ImportGameTitle
             title={title}
             year={year}
             network={network}
-            isExistingSeries={!!existingSeries}
+            isExistingGame={!!existingGame}
           />
         </Link>
       </div>
@@ -78,4 +78,4 @@ function ImportSeriesSearchResult({
   );
 }
 
-export default ImportSeriesSearchResult;
+export default ImportGameSearchResult;

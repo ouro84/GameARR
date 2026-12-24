@@ -3,31 +3,31 @@ import React, { useCallback, useMemo, useState } from 'react';
 import CommandNames from 'Commands/CommandNames';
 import { useExecuteCommand } from 'Commands/useCommands';
 import Link from 'Components/Link/Link';
-import DeleteSeriesModal from 'Game/Delete/DeleteGameModal';
-import EditSeriesModal from 'Game/Edit/EditGameModal';
-import { SeriesStatus, Statistics } from 'Game/Game';
-import { useSeriesOverviewOptions } from 'Game/gameOptionsStore';
-import SeriesPoster from 'Game/GamePoster';
-import SeriesIndexActions from 'Game/Index/GameIndexActions';
-import SeriesIndexProgressBar from 'Game/Index/ProgressBar/GameIndexProgressBar';
-import SeriesIndexPosterSelect from 'Game/Index/Select/GameIndexPosterSelect';
+import DeleteGameModal from 'Game/Delete/DeleteGameModal';
+import EditGameModal from 'Game/Edit/EditGameModal';
+import { GameStatus, Statistics } from 'Game/Game';
+import { useGameOverviewOptions } from 'Game/gameOptionsStore';
+import GamePoster from 'Game/GamePoster';
+import GameIndexActions from 'Game/Index/GameIndexActions';
+import GameIndexProgressBar from 'Game/Index/ProgressBar/GameIndexProgressBar';
+import GameIndexPosterSelect from 'Game/Index/Select/GameIndexPosterSelect';
 import useMeasure from 'Helpers/Hooks/useMeasure';
 import getSeriesPath from 'Utilities/Series/getSeriesPath';
 import translate from 'Utilities/String/translate';
-import useSeriesIndexItem from '../useGameIndexItem';
-import SeriesIndexOverviewInfo from './GameIndexOverviewInfo';
+import useGameIndexItem from '../useGameIndexItem';
+import GameIndexOverviewInfo from './GameIndexOverviewInfo';
 import { ROW_BORDER, ROW_VERTICAL_PADDING } from './overviewLayout';
 import styles from './GameIndexOverview.module.css';
 
-// Mirrors .synopsis font-size/line-height in SeriesIndexOverview.css.
+// Mirrors .synopsis font-size/line-height in GameIndexOverview.css.
 const SYNOPSIS_FONT_SIZE = 13.5;
 const SYNOPSIS_LINE_HEIGHT = 1.6;
 
 const TITLE_HEIGHT = 38;
 const CHIP_STRIP_HEIGHT = 28;
 
-interface SeriesIndexOverviewProps {
-  seriesId: number;
+interface GameIndexOverviewProps {
+  gameId: number;
   sortKey: string;
   posterWidth: number;
   posterHeight: number;
@@ -35,7 +35,7 @@ interface SeriesIndexOverviewProps {
   isSelectMode: boolean;
 }
 
-function getStatusBadge(status: SeriesStatus) {
+function getStatusBadge(status: GameStatus) {
   switch (status) {
     case 'deleted':
       return { label: translate('Deleted'), statusClass: styles.deleted };
@@ -50,9 +50,9 @@ function getStatusBadge(status: SeriesStatus) {
   }
 }
 
-function SeriesIndexOverview(props: SeriesIndexOverviewProps) {
+function GameIndexOverview(props: GameIndexOverviewProps) {
   const {
-    seriesId,
+    gameId,
     sortKey,
     posterWidth,
     posterHeight,
@@ -60,45 +60,45 @@ function SeriesIndexOverview(props: SeriesIndexOverviewProps) {
     isSelectMode,
   } = props;
 
-  const { series, qualityProfile, isRefreshingSeries, isSearchingSeries } =
-    useSeriesIndexItem(seriesId);
+  const { game, qualityProfile, isRefreshingGame, isSearchingGame } =
+    useGameIndexItem(gameId);
 
-  const overviewOptions = useSeriesOverviewOptions();
+  const overviewOptions = useGameOverviewOptions();
 
   const executeCommand = useExecuteCommand();
-  const [isEditSeriesModalOpen, setIsEditSeriesModalOpen] = useState(false);
-  const [isDeleteSeriesModalOpen, setIsDeleteSeriesModalOpen] = useState(false);
+  const [isEditGameModalOpen, setIsEditGameModalOpen] = useState(false);
+  const [isDeleteGameModalOpen, setIsDeleteGameModalOpen] = useState(false);
 
   const onRefreshPress = useCallback(() => {
     executeCommand({
       name: CommandNames.RefreshSeries,
-      gameIds: [seriesId],
+      gameIds: [gameId],
     });
-  }, [seriesId, executeCommand]);
+  }, [gameId, executeCommand]);
 
   const onSearchPress = useCallback(() => {
     executeCommand({
       name: CommandNames.GameSearch,
-      gameId: seriesId,
+      gameId,
     });
-  }, [seriesId, executeCommand]);
+  }, [gameId, executeCommand]);
 
-  const onEditSeriesPress = useCallback(() => {
-    setIsEditSeriesModalOpen(true);
-  }, [setIsEditSeriesModalOpen]);
+  const onEditGamePress = useCallback(() => {
+    setIsEditGameModalOpen(true);
+  }, [setIsEditGameModalOpen]);
 
-  const onEditSeriesModalClose = useCallback(() => {
-    setIsEditSeriesModalOpen(false);
-  }, [setIsEditSeriesModalOpen]);
+  const onEditGameModalClose = useCallback(() => {
+    setIsEditGameModalOpen(false);
+  }, [setIsEditGameModalOpen]);
 
-  const onDeleteSeriesPress = useCallback(() => {
-    setIsEditSeriesModalOpen(false);
-    setIsDeleteSeriesModalOpen(true);
-  }, [setIsDeleteSeriesModalOpen]);
+  const onDeleteGamePress = useCallback(() => {
+    setIsEditGameModalOpen(false);
+    setIsDeleteGameModalOpen(true);
+  }, [setIsDeleteGameModalOpen]);
 
-  const onDeleteSeriesModalClose = useCallback(() => {
-    setIsDeleteSeriesModalOpen(false);
-  }, [setIsDeleteSeriesModalOpen]);
+  const onDeleteGameModalClose = useCallback(() => {
+    setIsDeleteGameModalOpen(false);
+  }, [setIsDeleteGameModalOpen]);
 
   const contentHeight = useMemo(() => {
     return rowHeight - (ROW_VERTICAL_PADDING * 2 + ROW_BORDER);
@@ -115,7 +115,7 @@ function SeriesIndexOverview(props: SeriesIndexOverviewProps) {
     )
   );
 
-  if (!series) {
+  if (!game) {
     return null;
   }
 
@@ -133,7 +133,7 @@ function SeriesIndexOverview(props: SeriesIndexOverviewProps) {
     images,
     tags,
     network,
-  } = series;
+  } = game;
 
   const {
     portCount = 0,
@@ -143,7 +143,7 @@ function SeriesIndexOverview(props: SeriesIndexOverviewProps) {
     sizeOnDisk = 0,
   } = statistics;
 
-  const link = getSeriesPath({ id: seriesId, titleSlug });
+  const link = getSeriesPath({ id: gameId, titleSlug });
 
   const elementStyle = {
     width: `${posterWidth}px`,
@@ -158,10 +158,7 @@ function SeriesIndexOverview(props: SeriesIndexOverviewProps) {
         <div className={styles.poster}>
           <div className={styles.posterContainer}>
             {isSelectMode ? (
-              <SeriesIndexPosterSelect
-                seriesId={seriesId}
-                titleSlug={titleSlug}
-              />
+              <GameIndexPosterSelect gameId={gameId} titleSlug={titleSlug} />
             ) : null}
 
             {statusBadge ? (
@@ -176,7 +173,7 @@ function SeriesIndexOverview(props: SeriesIndexOverviewProps) {
             ) : null}
 
             <Link className={styles.link} style={elementStyle} to={link}>
-              <SeriesPoster
+              <GamePoster
                 className={styles.posterImage}
                 style={elementStyle}
                 images={images}
@@ -188,13 +185,13 @@ function SeriesIndexOverview(props: SeriesIndexOverviewProps) {
             </Link>
           </div>
 
-          <SeriesIndexProgressBar
-            seriesId={seriesId}
+          <GameIndexProgressBar
+            gameId={gameId}
             monitored={monitored}
             status={status}
-            episodeCount={contentCount}
-            episodeFileCount={contentFileCount}
-            totalEpisodeCount={totalContentCount}
+            contentCount={contentCount}
+            contentFileCount={contentFileCount}
+            totalContentCount={totalContentCount}
             width={posterWidth}
             detailedProgressBar={overviewOptions.detailedProgressBar}
             isStandalone={false}
@@ -208,15 +205,15 @@ function SeriesIndexOverview(props: SeriesIndexOverviewProps) {
             </Link>
 
             <div className={styles.actions}>
-              <SeriesIndexActions
+              <GameIndexActions
                 title={title}
                 className={styles.action}
                 showSearchAction={overviewOptions.showSearchAction}
-                isRefreshingSeries={isRefreshingSeries}
-                isSearchingSeries={isSearchingSeries}
+                isRefreshingGame={isRefreshingGame}
+                isSearchingGame={isSearchingGame}
                 onRefreshPress={onRefreshPress}
                 onSearchPress={onSearchPress}
-                onEditSeriesPress={onEditSeriesPress}
+                onEditGamePress={onEditGamePress}
               />
             </div>
           </div>
@@ -229,14 +226,14 @@ function SeriesIndexOverview(props: SeriesIndexOverviewProps) {
             {overview}
           </Link>
 
-          <SeriesIndexOverviewInfo
+          <GameIndexOverviewInfo
             ref={chipStripRef}
             monitored={monitored}
             network={network}
             nextAiring={nextAiring}
             previousAiring={previousAiring}
             added={added}
-            seasonCount={portCount}
+            portCount={portCount}
             qualityProfile={qualityProfile}
             sizeOnDisk={sizeOnDisk}
             path={path}
@@ -255,20 +252,20 @@ function SeriesIndexOverview(props: SeriesIndexOverviewProps) {
         </div>
       </div>
 
-      <EditSeriesModal
-        isOpen={isEditSeriesModalOpen}
-        seriesId={seriesId}
-        onModalClose={onEditSeriesModalClose}
-        onDeleteSeriesPress={onDeleteSeriesPress}
+      <EditGameModal
+        isOpen={isEditGameModalOpen}
+        gameId={gameId}
+        onModalClose={onEditGameModalClose}
+        onDeleteGamePress={onDeleteGamePress}
       />
 
-      <DeleteSeriesModal
-        isOpen={isDeleteSeriesModalOpen}
-        seriesId={seriesId}
-        onModalClose={onDeleteSeriesModalClose}
+      <DeleteGameModal
+        isOpen={isDeleteGameModalOpen}
+        gameId={gameId}
+        onModalClose={onDeleteGameModalClose}
       />
     </div>
   );
 }
 
-export default SeriesIndexOverview;
+export default GameIndexOverview;

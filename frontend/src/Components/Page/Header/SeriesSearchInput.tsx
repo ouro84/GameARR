@@ -22,8 +22,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useDebouncedCallback } from 'use-debounce';
 import Icon from 'Components/Icon';
 import LoadingIndicator from 'Components/Loading/LoadingIndicator';
-import Series from 'Game/Game';
-import useSeries from 'Game/useGames';
+import Game from 'Game/Game';
+import useGames from 'Game/useGames';
 import useKeyboardShortcuts from 'Helpers/Hooks/useKeyboardShortcuts';
 import { icons } from 'Helpers/Props';
 import { Tag, useTagList } from 'Tags/useTags';
@@ -46,7 +46,7 @@ interface AddNewSeriesSuggestion {
 
 export interface SuggestedSeries
   extends Pick<
-    Series,
+    Game,
     | 'id'
     | 'title'
     | 'titleSlug'
@@ -81,7 +81,7 @@ function isModifiedClick(event: MouseEvent) {
 }
 
 function useSeriesSuggestions(tagList: ReadonlyArray<Tag>) {
-  const { data: allSeries = [] } = useSeries();
+  const { data: allSeries = [] } = useGames();
 
   return useMemo(() => {
     return allSeries.map((series): SuggestedSeries => {

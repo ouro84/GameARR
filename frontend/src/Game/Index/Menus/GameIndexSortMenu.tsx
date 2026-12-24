@@ -6,14 +6,14 @@ import { align } from 'Helpers/Props';
 import { SortDirection } from 'Helpers/Props/sortDirections';
 import translate from 'Utilities/String/translate';
 
-interface SeriesIndexSortMenuProps {
+interface GameIndexSortMenuProps {
   sortKey?: string;
   sortDirection?: SortDirection;
   isDisabled: boolean;
   onSortSelect(sortKey: string): void;
 }
 
-function SeriesIndexSortMenu(props: SeriesIndexSortMenuProps) {
+function GameIndexSortMenu(props: GameIndexSortMenuProps) {
   const { sortKey, sortDirection, isDisabled, onSortSelect } = props;
 
   return (
@@ -176,4 +176,4 @@ function SeriesIndexSortMenu(props: SeriesIndexSortMenuProps) {
   );
 }
 
-export default SeriesIndexSortMenu;
+export default GameIndexSortMenu;

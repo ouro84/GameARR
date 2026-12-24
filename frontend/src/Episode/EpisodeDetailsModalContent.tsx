@@ -17,8 +17,8 @@ import useEpisode, {
   getQueryKey,
   useToggleEpisodesMonitored,
 } from 'Episode/useEpisode';
-import Series from 'Game/Game';
-import { useSingleSeries } from 'Game/useGames';
+import Game from 'Game/Game';
+import { useGame } from 'Game/useGames';
 import { icons, kinds, sizes } from 'Helpers/Props';
 import InteractiveSearchFilters from 'InteractiveSearch/InteractiveSearchFilters';
 import {
@@ -73,7 +73,7 @@ function EpisodeDetailsModalContent({
     titleSlug,
     monitored: seriesMonitored,
     runtime,
-  } = useSingleSeries(seriesId) as Series;
+  } = useGame(seriesId) as Game;
 
   const episode = useEpisode(episodeId, episodeEntity) as Episode;
 

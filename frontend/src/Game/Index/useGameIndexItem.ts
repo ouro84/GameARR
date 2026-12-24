@@ -1,26 +1,26 @@
 import CommandNames from 'Commands/CommandNames';
 import { useCommandExecuting } from 'Commands/useCommands';
-import useSeriesQualityProfile from 'Game/useGameQualityProfile';
-import { useSingleSeries } from 'Game/useGames';
+import useGameQualityProfile from 'Game/useGameQualityProfile';
+import { useGame } from 'Game/useGames';
 
-export function useSeriesIndexItem(seriesId: number) {
-  const series = useSingleSeries(seriesId);
-  const qualityProfile = useSeriesQualityProfile(series);
+export function useGameIndexItem(gameId: number) {
+  const game = useGame(gameId);
+  const qualityProfile = useGameQualityProfile(game);
 
-  const isRefreshingSeries = useCommandExecuting(CommandNames.RefreshSeries, {
-    gameIds: [seriesId],
+  const isRefreshingGame = useCommandExecuting(CommandNames.RefreshSeries, {
+    gameIds: [gameId],
   });
 
-  const isSearchingSeries = useCommandExecuting(CommandNames.GameSearch, {
-    gameId: seriesId,
+  const isSearchingGame = useCommandExecuting(CommandNames.GameSearch, {
+    gameId,
   });
 
   return {
-    series,
+    game,
     qualityProfile,
-    isRefreshingSeries,
-    isSearchingSeries,
+    isRefreshingGame,
+    isSearchingGame,
   };
 }
 
-export default useSeriesIndexItem;
+export default useGameIndexItem;

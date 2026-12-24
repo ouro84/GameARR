@@ -1,16 +1,16 @@
 import { useMemo } from 'react';
-import useSeries from 'Game/useGames';
+import useGames from 'Game/useGames';
 
-function useExistingSeries(tvdbId: number | undefined) {
-  const { data: series = [] } = useSeries();
+function useExistingGame(tvdbId: number | undefined) {
+  const { data: games = [] } = useGames();
 
   return useMemo(() => {
     if (tvdbId == null) {
       return undefined;
     }
 
-    return series.find((s) => s.tvdbId === tvdbId);
-  }, [tvdbId, series]);
+    return games.find((s) => s.tvdbId === tvdbId);
+  }, [tvdbId, games]);
 }
 
-export default useExistingSeries;
+export default useExistingGame;

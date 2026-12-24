@@ -1,21 +1,21 @@
 import React from 'react';
 import Modal from 'Components/Modal/Modal';
-import DeleteSeriesModalContent, {
-  DeleteSeriesModalContentProps,
+import DeleteGamesModalContent, {
+  DeleteGamesModalContentProps,
 } from './DeleteGamesModalContent';
 
-interface DeleteSeriesModalProps extends DeleteSeriesModalContentProps {
+interface DeleteGamesModalProps extends DeleteGamesModalContentProps {
   isOpen: boolean;
 }
 
-function DeleteSeriesModal({
+function DeleteGamesModal({
   isOpen,
   onDeletePress,
   onModalClose,
-}: DeleteSeriesModalProps) {
+}: DeleteGamesModalProps) {
   return (
     <Modal isOpen={isOpen} onModalClose={onModalClose}>
-      <DeleteSeriesModalContent
+      <DeleteGamesModalContent
         onDeletePress={onDeletePress}
         onModalClose={onModalClose}
       />
@@ -23,4 +23,4 @@ function DeleteSeriesModal({
   );
 }
 
-export default DeleteSeriesModal;
+export default DeleteGamesModal;

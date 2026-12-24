@@ -4,19 +4,19 @@ import FormInputHelpText from 'Components/Form/FormInputHelpText';
 import FormLabel from 'Components/Form/FormLabel';
 import FormRow from 'Components/Form/FormRow';
 import {
-  setSeriesTableOptions,
-  useSeriesTableOptions,
+  setGameTableOptions,
+  useGameTableOptions,
 } from 'Game/gameOptionsStore';
 import { inputTypes } from 'Helpers/Props';
 import { InputChanged } from 'typings/inputs';
 import translate from 'Utilities/String/translate';
 
-function SeriesIndexTableOptions() {
-  const { showBanners, showSearchAction } = useSeriesTableOptions();
+function GameIndexTableOptions() {
+  const { showBanners, showSearchAction } = useGameTableOptions();
 
   const handleTableOptionChange = useCallback(
     ({ name, value }: InputChanged<boolean>) => {
-      setSeriesTableOptions({
+      setGameTableOptions({
         [name]: value,
       });
     },
@@ -49,4 +49,4 @@ function SeriesIndexTableOptions() {
   );
 }
 
-export default SeriesIndexTableOptions;
+export default GameIndexTableOptions;

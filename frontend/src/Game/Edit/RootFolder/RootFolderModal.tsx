@@ -12,7 +12,7 @@ function RootFolderModal(props: RootFolderModalProps) {
   const {
     isOpen,
     rootFolderPath,
-    seriesId,
+    gameId,
     languageId,
     onSavePress,
     onModalClose,
@@ -21,7 +21,7 @@ function RootFolderModal(props: RootFolderModalProps) {
   return (
     <Modal isOpen={isOpen} onModalClose={onModalClose}>
       <RootFolderModalContent
-        seriesId={seriesId}
+        gameId={gameId}
         languageId={languageId}
         rootFolderPath={rootFolderPath}
         onSavePress={onSavePress}

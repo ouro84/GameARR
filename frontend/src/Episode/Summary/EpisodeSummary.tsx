@@ -8,8 +8,8 @@ import {
   useEpisodeFile,
 } from 'EpisodeFile/EpisodeFileProvider';
 import { useDeleteEpisodeFile } from 'EpisodeFile/useEpisodeFiles';
-import Series from 'Game/Game';
-import { useSingleSeries } from 'Game/useGames';
+import Game from 'Game/Game';
+import { useGame } from 'Game/useGames';
 import QualityProfileName from 'Settings/Profiles/Quality/QualityProfileName';
 import { useUiSettingsValues } from 'Settings/UI/useUiSettings';
 import formatDateTime from 'Utilities/Date/formatDateTime';
@@ -32,7 +32,7 @@ function EpisodeSummary({
   episodeFileId,
 }: EpisodeSummaryProps) {
   const queryClient = useQueryClient();
-  const { qualityProfileId, network } = useSingleSeries(seriesId) as Series;
+  const { qualityProfileId, network } = useGame(seriesId) as Game;
 
   const { releaseDate, overview } = useEpisode(
     episodeId,

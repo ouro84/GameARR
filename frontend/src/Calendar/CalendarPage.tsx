@@ -19,8 +19,8 @@ import ToolbarItem from 'Components/Page/Toolbar/ToolbarItem';
 import Episode from 'Episode/Episode';
 import EpisodeFileProvider from 'EpisodeFile/EpisodeFileProvider';
 import { useCustomFiltersList } from 'Filters/useCustomFilters';
-import NoSeries from 'Game/NoGames';
-import { useHasSeries } from 'Game/useGames';
+import NoGames from 'Game/NoGames';
+import { useHasGames } from 'Game/useGames';
 import useMeasure from 'Helpers/Hooks/useMeasure';
 import { align, icons } from 'Helpers/Props';
 import selectUniqueIds from 'Utilities/Object/selectUniqueIds';
@@ -51,14 +51,14 @@ function CalendarPage() {
 
   const isRssSyncExecuting = useCommandExecuting(CommandNames.RssSync);
   const customFilters = useCustomFiltersList('calendar');
-  const hasSeries = useHasSeries();
+  const hasSeries = useHasGames();
 
   const [pageContentRef, { width }] = useMeasure();
   const [isCalendarLinkModalOpen, setIsCalendarLinkModalOpen] = useState(false);
   const [isOptionsModalOpen, setIsOptionsModalOpen] = useState(false);
 
   const isMeasured = width > 0;
-  const PageComponent = hasSeries ? Calendar : NoSeries;
+  const PageComponent = hasSeries ? Calendar : NoGames;
 
   const handleGetCalendarLinkPress = useCallback(() => {
     setIsCalendarLinkModalOpen(true);

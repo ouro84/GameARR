@@ -11,8 +11,8 @@ import ModalContent from 'Components/Modal/ModalContent';
 import ModalFooter from 'Components/Modal/ModalFooter';
 import ModalHeader from 'Components/Modal/ModalHeader';
 import {
-  setSeriesOverviewOptions,
-  useSeriesOverviewOptions,
+  setGameOverviewOptions,
+  useGameOverviewOptions,
 } from 'Game/gameOptionsStore';
 import { inputTypes } from 'Helpers/Props';
 import translate from 'Utilities/String/translate';
@@ -38,13 +38,13 @@ const posterSizeOptions: EnhancedSelectInputValue<string>[] = [
   },
 ];
 
-interface SeriesIndexOverviewOptionsModalContentProps {
+interface GameIndexOverviewOptionsModalContentProps {
   onModalClose(...args: unknown[]): void;
 }
 
-function SeriesIndexOverviewOptionsModalContent({
+function GameIndexOverviewOptionsModalContent({
   onModalClose,
-}: SeriesIndexOverviewOptionsModalContentProps) {
+}: GameIndexOverviewOptionsModalContentProps) {
   const {
     detailedProgressBar,
     size,
@@ -58,11 +58,11 @@ function SeriesIndexOverviewOptionsModalContent({
     showSizeOnDisk,
     showTags,
     showSearchAction,
-  } = useSeriesOverviewOptions();
+  } = useGameOverviewOptions();
 
   const onOverviewOptionChange = useCallback(
     ({ name, value }: { name: string; value: unknown }) => {
-      setSeriesOverviewOptions({ [name]: value });
+      setGameOverviewOptions({ [name]: value });
     },
     []
   );
@@ -215,4 +215,4 @@ function SeriesIndexOverviewOptionsModalContent({
   );
 }
 
-export default SeriesIndexOverviewOptionsModalContent;
+export default GameIndexOverviewOptionsModalContent;

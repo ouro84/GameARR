@@ -16,8 +16,8 @@ import ModalHeader from 'Components/Modal/ModalHeader';
 import Scroller from 'Components/Scroller/Scroller';
 import Column from 'Components/Table/Column';
 import VirtualTableRowButton from 'Components/Table/VirtualTableRowButton';
-import Series from 'Game/Game';
-import useSeries from 'Game/useGames';
+import Game from 'Game/Game';
+import useGames from 'Game/useGames';
 import { scrollDirections } from 'Helpers/Props';
 import dimensions from 'Styles/Variables/dimensions';
 import { InputChanged } from 'typings/inputs';
@@ -54,12 +54,12 @@ const bodyPadding = dimensions.pageContentBodyPadding;
 
 interface SelectSeriesModalContentProps {
   modalTitle: string;
-  onSeriesSelect(series: Series): void;
+  onSeriesSelect(series: Game): void;
   onModalClose(): void;
 }
 
 interface RowItemData {
-  items: Series[];
+  items: Game[];
   columns: Column[];
   onSeriesSelect(seriesId: number): void;
 }
@@ -103,7 +103,7 @@ function SelectSeriesModalContent(props: SelectSeriesModalContentProps) {
 
   const listRef = useRef<List<RowItemData>>(null);
   const scrollerRef = useRef<HTMLDivElement>(null);
-  const { data: allSeries = [] } = useSeries();
+  const { data: allSeries = [] } = useGames();
   const [filter, setFilter] = useState('');
   const [size, setSize] = useState({ width: 0, height: 0 });
   const windowHeight = window.innerHeight;
@@ -154,7 +154,7 @@ function SelectSeriesModalContent(props: SelectSeriesModalContentProps) {
 
   const onSeriesSelectWrapper = useCallback(
     (seriesId: number) => {
-      const series = allSeries.find((s) => s.id === seriesId) as Series;
+      const series = allSeries.find((s) => s.id === seriesId) as Game;
 
       onSeriesSelect(series);
     },

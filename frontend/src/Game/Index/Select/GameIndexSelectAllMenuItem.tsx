@@ -4,14 +4,12 @@ import PageToolbarOverflowMenuItem from 'Components/Page/Toolbar/PageToolbarOver
 import { icons } from 'Helpers/Props';
 import translate from 'Utilities/String/translate';
 
-interface SeriesIndexSelectAllMenuItemProps {
+interface GameIndexSelectAllMenuItemProps {
   label: string;
   isSelectMode: boolean;
 }
 
-function SeriesIndexSelectAllMenuItem(
-  props: SeriesIndexSelectAllMenuItemProps
-) {
+function GameIndexSelectAllMenuItem(props: GameIndexSelectAllMenuItemProps) {
   const { isSelectMode } = props;
   const { allSelected, allUnselected, selectAll, unselectAll } = useSelect();
 
@@ -40,4 +38,4 @@ function SeriesIndexSelectAllMenuItem(
   ) : null;
 }
 
-export default SeriesIndexSelectAllMenuItem;
+export default GameIndexSelectAllMenuItem;

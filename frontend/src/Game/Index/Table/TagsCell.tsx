@@ -1,6 +1,6 @@
 import React from 'react';
 import VirtualTableRowCell from 'Components/Table/Cells/VirtualTableRowCell';
-import SeriesIndexTags from 'Game/Index/GameIndexTags';
+import GameIndexTags from 'Game/Index/GameIndexTags';
 
 interface TagsCellProps {
   className: string;
@@ -10,7 +10,7 @@ interface TagsCellProps {
 function TagsCell({ className, tags }: TagsCellProps) {
   return (
     <VirtualTableRowCell className={className}>
-      <SeriesIndexTags tags={tags} />
+      <GameIndexTags tags={tags} />
     </VirtualTableRowCell>
   );
 }

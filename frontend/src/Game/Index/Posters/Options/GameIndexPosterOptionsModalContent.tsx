@@ -11,8 +11,8 @@ import ModalContent from 'Components/Modal/ModalContent';
 import ModalFooter from 'Components/Modal/ModalFooter';
 import ModalHeader from 'Components/Modal/ModalHeader';
 import {
-  setSeriesPosterOptions,
-  useSeriesPosterOptions,
+  setGamePosterOptions,
+  useGamePosterOptions,
 } from 'Game/gameOptionsStore';
 import { inputTypes } from 'Helpers/Props';
 import translate from 'Utilities/String/translate';
@@ -65,13 +65,13 @@ const showStatusOptions: EnhancedSelectInputValue<string>[] = [
   },
 ];
 
-interface SeriesIndexPosterOptionsModalContentProps {
+interface GameIndexPosterOptionsModalContentProps {
   onModalClose(...args: unknown[]): unknown;
 }
 
-function SeriesIndexPosterOptionsModalContent({
+function GameIndexPosterOptionsModalContent({
   onModalClose,
-}: SeriesIndexPosterOptionsModalContentProps) {
+}: GameIndexPosterOptionsModalContentProps) {
   const {
     detailedProgressBar,
     size,
@@ -81,11 +81,11 @@ function SeriesIndexPosterOptionsModalContent({
     showTags,
     showSearchAction,
     showStatuses,
-  } = useSeriesPosterOptions();
+  } = useGamePosterOptions();
 
   const onPosterOptionChange = useCallback(
     ({ name, value }: { name: string; value: unknown }) => {
-      setSeriesPosterOptions({ [name]: value });
+      setGamePosterOptions({ [name]: value });
     },
     []
   );
@@ -195,4 +195,4 @@ function SeriesIndexPosterOptionsModalContent({
   );
 }
 
-export default SeriesIndexPosterOptionsModalContent;
+export default GameIndexPosterOptionsModalContent;

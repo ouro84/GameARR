@@ -2,19 +2,19 @@ import React from 'react';
 import Link, { LinkProps } from 'Components/Link/Link';
 import getSeriesPath from 'Utilities/Series/getSeriesPath';
 
-export interface SeriesTitleLinkProps extends LinkProps {
-  seriesId: number;
+export interface GameTitleLinkProps extends LinkProps {
+  gameId: number;
   titleSlug: string;
   title: string;
 }
 
-export default function SeriesTitleLink({
-  seriesId,
+export default function GameTitleLink({
+  gameId,
   titleSlug,
   title,
   ...linkProps
-}: SeriesTitleLinkProps) {
-  const link = getSeriesPath({ id: seriesId, titleSlug });
+}: GameTitleLinkProps) {
+  const link = getSeriesPath({ id: gameId, titleSlug });
 
   return (
     <Link to={link} {...linkProps}>

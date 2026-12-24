@@ -1,38 +1,38 @@
 import React, { useMemo } from 'react';
 import { useQueueDetailsForSeries } from 'Activity/Queue/Details/QueueDetailsProvider';
 import ProgressBar from 'Components/ProgressBar';
-import { SeriesStatus } from 'Game/Game';
+import { GameStatus } from 'Game/Game';
 import { sizes } from 'Helpers/Props';
 import getProgressBarKind from 'Utilities/Series/getProgressBarKind';
 import translate from 'Utilities/String/translate';
 import styles from './GameIndexProgressBar.module.css';
 
-interface SeriesIndexProgressBarProps {
-  seriesId: number;
+interface GameIndexProgressBarProps {
+  gameId: number;
   monitored: boolean;
-  status: SeriesStatus;
-  episodeCount: number;
-  episodeFileCount: number;
-  totalEpisodeCount: number;
+  status: GameStatus;
+  contentCount: number;
+  contentFileCount: number;
+  totalContentCount: number;
   width: number;
   detailedProgressBar: boolean;
   isStandalone: boolean;
 }
 
-function SeriesIndexProgressBar(props: SeriesIndexProgressBarProps) {
+function GameIndexProgressBar(props: GameIndexProgressBarProps) {
   const {
-    seriesId,
+    gameId,
     monitored,
     status,
-    episodeCount,
-    episodeFileCount,
-    totalEpisodeCount,
+    contentCount,
+    contentFileCount,
+    totalContentCount,
     width,
     detailedProgressBar,
     isStandalone,
   } = props;
 
-  const queueDetails = useQueueDetailsForSeries(seriesId);
+  const queueDetails = useQueueDetailsForSeries(gameId);
 
   const containerClassName = useMemo(() => {
     if (isStandalone) {
@@ -47,10 +47,10 @@ function SeriesIndexProgressBar(props: SeriesIndexProgressBarProps) {
   }, [isStandalone, detailedProgressBar]);
 
   const newDownloads = queueDetails.count - queueDetails.episodesWithFiles;
-  const progress = episodeCount ? (episodeFileCount / episodeCount) * 100 : 100;
+  const progress = contentCount ? (contentFileCount / contentCount) * 100 : 100;
   const text = newDownloads
-    ? `${episodeFileCount} + ${newDownloads} / ${episodeCount}`
-    : `${episodeFileCount} / ${episodeCount}`;
+    ? `${contentFileCount} + ${newDownloads} / ${contentCount}`
+    : `${contentFileCount} / ${contentCount}`;
 
   return (
     <ProgressBar
@@ -69,9 +69,9 @@ function SeriesIndexProgressBar(props: SeriesIndexProgressBarProps) {
       showText={detailedProgressBar}
       text={text}
       title={translate('SeriesProgressBarText', {
-        episodeFileCount,
-        episodeCount,
-        totalEpisodeCount,
+        episodeFileCount: contentFileCount,
+        episodeCount: contentCount,
+        totalEpisodeCount: totalContentCount,
         downloadingCount: queueDetails.count,
       })}
       width={width}
@@ -79,4 +79,4 @@ function SeriesIndexProgressBar(props: SeriesIndexProgressBarProps) {
   );
 }
 
-export default SeriesIndexProgressBar;
+export default GameIndexProgressBar;

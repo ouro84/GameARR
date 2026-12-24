@@ -1,9 +1,9 @@
 import { throttle } from 'lodash';
 import React, { RefObject, useEffect, useMemo, useRef, useState } from 'react';
 import { FixedSizeGrid as Grid, GridChildComponentProps } from 'react-window';
-import Series from 'Game/Game';
-import { useSeriesPosterOptions } from 'Game/gameOptionsStore';
-import SeriesIndexPoster from 'Game/Index/Posters/GameIndexPoster';
+import Game from 'Game/Game';
+import { useGamePosterOptions } from 'Game/gameOptionsStore';
+import GameIndexPoster from 'Game/Index/Posters/GameIndexPoster';
 import useMeasure from 'Helpers/Hooks/useMeasure';
 import { SortDirection } from 'Helpers/Props/sortDirections';
 import dimensions from 'Styles/Variables/dimensions';
@@ -28,13 +28,13 @@ interface CellItemData {
     posterWidth: number;
     posterHeight: number;
   };
-  items: Series[];
+  items: Game[];
   sortKey: string;
   isSelectMode: boolean;
 }
 
-interface SeriesIndexPostersProps {
-  items: Series[];
+interface GameIndexPostersProps {
+  items: Game[];
   sortKey: string;
   sortDirection?: SortDirection;
   jumpToCharacter?: string;
@@ -58,7 +58,7 @@ function Cell({
     return null;
   }
 
-  const series = items[index];
+  const game = items[index];
 
   return (
     <div
@@ -67,8 +67,8 @@ function Cell({
         ...style,
       }}
     >
-      <SeriesIndexPoster
-        seriesId={series.id}
+      <GameIndexPoster
+        gameId={game.id}
         sortKey={sortKey}
         isSelectMode={isSelectMode}
         posterWidth={posterWidth}
@@ -82,14 +82,14 @@ function getWindowScrollTopPosition() {
   return document.documentElement.scrollTop || document.body.scrollTop || 0;
 }
 
-export default function SeriesIndexPosters({
+export default function GameIndexPosters({
   scrollerRef,
   items,
   sortKey,
   jumpToCharacter,
   isSelectMode,
   isSmallScreen,
-}: SeriesIndexPostersProps) {
+}: GameIndexPostersProps) {
   const {
     detailedProgressBar,
     showTitle,
@@ -97,7 +97,7 @@ export default function SeriesIndexPosters({
     showQualityProfile,
     showTags,
     size: posterSize,
-  } = useSeriesPosterOptions();
+  } = useGamePosterOptions();
   const ref = useRef<Grid>(null);
   const [measureRef, bounds] = useMeasure();
   const [size, setSize] = useState({ width: 0, height: 0 });

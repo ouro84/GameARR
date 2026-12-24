@@ -1,11 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import AddSeries from 'AddGame/AddGame';
+import AddGame from 'AddGame/AddGame';
 import {
-  AddSeriesOptions,
-  setAddSeriesOption,
-  useAddSeriesOptions,
+  AddGameOptions,
+  setAddGameOption,
+  useAddGameOptions,
 } from 'AddGame/addGameOptionsStore';
-import SeriesMonitoringOptionsPopoverContent from 'AddGame/GameMonitoringOptionsPopoverContent';
+import GameMonitoringOptionsPopoverContent from 'AddGame/GameMonitoringOptionsPopoverContent';
 import { useAppDimension } from 'App/appStore';
 import CheckInput from 'Components/Form/CheckInput';
 import Form from 'Components/Form/Form';
@@ -22,7 +22,7 @@ import ModalContent from 'Components/Modal/ModalContent';
 import ModalFooter from 'Components/Modal/ModalFooter';
 import ModalHeader from 'Components/Modal/ModalHeader';
 import Popover from 'Components/Tooltip/Popover';
-import SeriesPoster from 'Game/GamePoster';
+import GamePoster from 'Game/GamePoster';
 import { icons, inputTypes, kinds, tooltipPositions } from 'Helpers/Props';
 import Language, { DEFAULT_LANGUAGE } from 'Language/Language';
 import { useLanguageById } from 'Language/useLanguages';
@@ -31,18 +31,18 @@ import { useIsWindows } from 'System/Status/useSystemStatus';
 import { InputChanged } from 'typings/inputs';
 import selectSettings from 'Utilities/selectSettings';
 import translate from 'Utilities/String/translate';
-import { useAddSeries } from './useAddGame';
+import { useAddGame } from './useAddGame';
 import styles from './AddNewGameModalContent.module.css';
 
-export interface AddNewSeriesModalContentProps {
-  series: AddSeries;
+export interface AddNewGameModalContentProps {
+  game: AddGame;
   onModalClose: () => void;
 }
 
-function AddNewSeriesModalContent({
-  series,
+function AddNewGameModalContent({
+  game,
   onModalClose,
-}: AddNewSeriesModalContentProps) {
+}: AddNewGameModalContentProps) {
   const {
     title: lookupTitle,
     originalTitle,
@@ -52,8 +52,8 @@ function AddNewSeriesModalContent({
     translations,
     folder: originalFolder,
     folders,
-  } = series;
-  const options = useAddSeriesOptions();
+  } = game;
+  const options = useAddGameOptions();
   const { preferredMetadataLanguage } = useMetadataSourceSettingsValues();
   const resolvedLanguage = useLanguageById(preferredMetadataLanguage);
   const [language, setLanguage] = useState<Language>(
@@ -76,7 +76,7 @@ function AddNewSeriesModalContent({
   const isSmallScreen = useAppDimension('isSmallScreen');
   const isWindows = useIsWindows();
 
-  const { isAdding, addError, addSeries } = useAddSeries();
+  const { isAdding, addError, addGame } = useAddGame();
 
   const { settings, validationErrors, validationWarnings } = useMemo(() => {
     return selectSettings(options, {}, addError);
@@ -101,21 +101,21 @@ function AddNewSeriesModalContent({
 
   const handleInputChange = useCallback(
     ({ name, value }: InputChanged<string | number | boolean | number[]>) => {
-      setAddSeriesOption(name as keyof AddSeriesOptions, value);
+      setAddGameOption(name as keyof AddGameOptions, value);
     },
     []
   );
 
   const handleQualityProfileIdChange = useCallback(
     ({ value }: InputChanged<string | number>) => {
-      setAddSeriesOption('qualityProfileId', value as number);
+      setAddGameOption('qualityProfileId', value as number);
     },
     []
   );
 
-  const handleAddSeriesPress = useCallback(() => {
-    addSeries({
-      ...series,
+  const handleAddGamePress = useCallback(() => {
+    addGame({
+      ...game,
       rootFolderPath: rootFolderPath.value,
       addOptions: {
         monitor: monitor.value,
@@ -128,7 +128,7 @@ function AddNewSeriesModalContent({
       tags: tags.value,
     });
   }, [
-    series,
+    game,
     rootFolderPath,
     language,
     monitor,
@@ -137,7 +137,7 @@ function AddNewSeriesModalContent({
     searchForMissingEpisodes,
     searchForCutoffUnmetEpisodes,
     tags,
-    addSeries,
+    addGame,
   ]);
 
   return (
@@ -153,7 +153,7 @@ function AddNewSeriesModalContent({
       <ModalBody>
         <div className={styles.container}>
           {isSmallScreen ? null : (
-            <SeriesPoster
+            <GamePoster
               className={styles.poster}
               images={images}
               size={250}
@@ -212,7 +212,7 @@ function AddNewSeriesModalContent({
                       <Icon className={styles.labelIcon} name={icons.INFO} />
                     }
                     title={translate('MonitoringOptions')}
-                    body={<SeriesMonitoringOptionsPopoverContent />}
+                    body={<GameMonitoringOptionsPopoverContent />}
                     position={tooltipPositions.RIGHT}
                   />
                 </FormLabel>
@@ -293,7 +293,7 @@ function AddNewSeriesModalContent({
             kind={kinds.PRIMARY}
             isSpinning={isAdding}
             error={addError}
-            onPress={handleAddSeriesPress}
+            onPress={handleAddGamePress}
           >
             {translate('AddSeriesWithTitle', { title })}
           </SpinnerErrorButton>
@@ -303,4 +303,4 @@ function AddNewSeriesModalContent({
   );
 }
 
-export default AddNewSeriesModalContent;
+export default AddNewGameModalContent;

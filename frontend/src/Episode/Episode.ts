@@ -1,5 +1,5 @@
 import ModelBase from 'App/ModelBase';
-import Series from 'Game/Game';
+import Game from 'Game/Game';
 
 interface Episode extends ModelBase {
   gameId: number;
@@ -16,7 +16,7 @@ interface Episode extends ModelBase {
   hasFile: boolean;
   monitored: boolean;
   grabbed?: boolean;
-  game?: Series;
+  game?: Game;
 }
 
 export default Episode;

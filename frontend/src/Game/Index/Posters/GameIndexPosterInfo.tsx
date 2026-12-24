@@ -1,7 +1,7 @@
 import React from 'react';
 import HeartRating from 'Components/HeartRating';
 import { Ratings } from 'Game/Game';
-import SeriesIndexTags from 'Game/Index/GameIndexTags';
+import GameIndexTags from 'Game/Index/GameIndexTags';
 import useCountryName from 'Internationalization/useCountryName';
 import Language from 'Language/Language';
 import { QualityProfileModel } from 'Settings/Profiles/Quality/useQualityProfiles';
@@ -11,7 +11,7 @@ import formatBytes from 'Utilities/Number/formatBytes';
 import translate from 'Utilities/String/translate';
 import styles from './GameIndexPosterInfo.module.css';
 
-interface SeriesIndexPosterInfoProps {
+interface GameIndexPosterInfoProps {
   originalCountry?: string;
   originalLanguage?: Language;
   network?: string;
@@ -19,7 +19,7 @@ interface SeriesIndexPosterInfoProps {
   qualityProfile?: QualityProfileModel;
   previousAiring?: string;
   added?: string;
-  seasonCount: number;
+  portCount: number;
   path: string;
   sizeOnDisk?: number;
   ratings: Ratings;
@@ -32,7 +32,7 @@ interface SeriesIndexPosterInfoProps {
   showTags: boolean;
 }
 
-function SeriesIndexPosterInfo(props: SeriesIndexPosterInfoProps) {
+function GameIndexPosterInfo(props: GameIndexPosterInfoProps) {
   const {
     originalCountry,
     originalLanguage,
@@ -41,7 +41,7 @@ function SeriesIndexPosterInfo(props: SeriesIndexPosterInfoProps) {
     showQualityProfile,
     previousAiring,
     added,
-    seasonCount,
+    portCount,
     path,
     sizeOnDisk = 0,
     ratings,
@@ -133,21 +133,21 @@ function SeriesIndexPosterInfo(props: SeriesIndexPosterInfoProps) {
   }
 
   if (sortKey === 'seasonCount') {
-    let seasons = translate('OneSeason');
+    let ports = translate('OneSeason');
 
-    if (seasonCount === 0) {
-      seasons = translate('NoSeasons');
-    } else if (seasonCount > 1) {
-      seasons = translate('CountSeasons', { count: seasonCount });
+    if (portCount === 0) {
+      ports = translate('NoSeasons');
+    } else if (portCount > 1) {
+      ports = translate('CountSeasons', { count: portCount });
     }
 
-    return <div className={styles.info}>{seasons}</div>;
+    return <div className={styles.info}>{ports}</div>;
   }
 
   if (!showTags && sortKey === 'tags' && tags.length) {
     return (
       <div className={styles.tags}>
-        <SeriesIndexTags tags={tags} />
+        <GameIndexTags tags={tags} />
       </div>
     );
   }
@@ -179,4 +179,4 @@ function SeriesIndexPosterInfo(props: SeriesIndexPosterInfoProps) {
   return null;
 }
 
-export default SeriesIndexPosterInfo;
+export default GameIndexPosterInfo;

@@ -12,7 +12,7 @@ import Command from 'Commands/Command';
 import { useUpdateCommand } from 'Commands/useCommands';
 import Episode from 'Episode/Episode';
 import { EpisodeFile } from 'EpisodeFile/EpisodeFile';
-import Series from 'Game/Game';
+import Game from 'Game/Game';
 import { PagedQueryResponse } from 'Helpers/Hooks/usePagedApiQuery';
 import { DownloadClientModel } from 'Settings/DownloadClients/DownloadClients/useDownloadClients';
 import { ImportListModel } from 'Settings/ImportLists/ImportLists/useImportLists';
@@ -256,7 +256,7 @@ function SignalRListener() {
 
     if (name === 'game') {
       if (body.action === 'updated') {
-        const updatedItem = body.resource as Series;
+        const updatedItem = body.resource as Game;
 
         updateQueryClientItem(queryClient, ['/game'], updatedItem, true);
 

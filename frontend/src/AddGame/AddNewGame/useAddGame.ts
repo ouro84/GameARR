@@ -1,30 +1,30 @@
 import { useQueryClient } from '@tanstack/react-query';
-import AddSeries from 'AddGame/AddGame';
-import { AddSeriesOptions } from 'AddGame/addGameOptionsStore';
-import Series from 'Game/Game';
+import AddGame from 'AddGame/AddGame';
+import { AddGameOptions } from 'AddGame/addGameOptionsStore';
+import Game from 'Game/Game';
 import useApiMutation, {
   addOrUpdateQueryClientItem,
 } from 'Helpers/Hooks/useApiMutation';
 import useApiQuery from 'Helpers/Hooks/useApiQuery';
 import Language from 'Language/Language';
 
-interface AddSeriesPayload
-  extends AddSeries,
+interface AddGamePayload
+  extends AddGame,
     Omit<
-      AddSeriesOptions,
+      AddGameOptions,
       'monitor' | 'searchForMissingEpisodes' | 'searchForCutoffUnmetEpisodes'
     > {
   language: Language;
 }
 
-const DEFAULT_SERIES: AddSeries[] = [];
+const DEFAULT_GAMES: AddGame[] = [];
 
-export const useLookupSeries = (
+export const useLookupGames = (
   query: string,
   language: Language,
   isEnabled = true
 ) => {
-  const result = useApiQuery<AddSeries[]>({
+  const result = useApiQuery<AddGame[]>({
     path: '/game/lookup',
     queryParams: {
       term: query,
@@ -39,30 +39,28 @@ export const useLookupSeries = (
 
   return {
     ...result,
-    data: result.data ?? DEFAULT_SERIES,
+    data: result.data ?? DEFAULT_GAMES,
   };
 };
 
-export const useAddSeries = () => {
+export const useAddGame = () => {
   const queryClient = useQueryClient();
 
-  const { isPending, error, mutate } = useApiMutation<Series, AddSeriesPayload>(
-    {
-      path: '/game',
-      method: 'POST',
-      mutationOptions: {
-        onSuccess: (newSeries) => {
-          queryClient.setQueryData<Series[]>(['/game'], (oldSeries = []) =>
-            addOrUpdateQueryClientItem(oldSeries, newSeries, 'id')
-          );
-        },
+  const { isPending, error, mutate } = useApiMutation<Game, AddGamePayload>({
+    path: '/game',
+    method: 'POST',
+    mutationOptions: {
+      onSuccess: (newGame) => {
+        queryClient.setQueryData<Game[]>(['/game'], (oldGames = []) =>
+          addOrUpdateQueryClientItem(oldGames, newGame, 'id')
+        );
       },
-    }
-  );
+    },
+  });
 
   return {
     isAdding: isPending,
     addError: error,
-    addSeries: mutate,
+    addGame: mutate,
   };
 };

@@ -4,19 +4,19 @@ import { kinds } from 'Helpers/Props';
 import translate from 'Utilities/String/translate';
 import styles from './ImportGameTitle.module.css';
 
-interface ImportSeriesTitleProps {
+interface ImportGameTitleProps {
   title: string;
   year: number;
   network?: string;
-  isExistingSeries: boolean;
+  isExistingGame: boolean;
 }
 
-function ImportSeriesTitle({
+function ImportGameTitle({
   title,
   year,
   network,
-  isExistingSeries,
-}: ImportSeriesTitleProps) {
+  isExistingGame,
+}: ImportGameTitleProps) {
   return (
     <div className={styles.titleContainer}>
       <div className={styles.title}>{title}</div>
@@ -27,11 +27,11 @@ function ImportSeriesTitle({
 
       {network ? <Label dot={false}>{network}</Label> : null}
 
-      {isExistingSeries ? (
+      {isExistingGame ? (
         <Label kind={kinds.WARNING}>{translate('Existing')}</Label>
       ) : null}
     </div>
   );
 }
 
-export default ImportSeriesTitle;
+export default ImportGameTitle;

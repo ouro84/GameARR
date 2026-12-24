@@ -1,21 +1,21 @@
 import React from 'react';
 import Modal from 'Components/Modal/Modal';
-import SeriesIndexPosterOptionsModalContent from './GameIndexPosterOptionsModalContent';
+import GameIndexPosterOptionsModalContent from './GameIndexPosterOptionsModalContent';
 
-interface SeriesIndexPosterOptionsModalProps {
+interface GameIndexPosterOptionsModalProps {
   isOpen: boolean;
   onModalClose(...args: unknown[]): unknown;
 }
 
-function SeriesIndexPosterOptionsModal({
+function GameIndexPosterOptionsModal({
   isOpen,
   onModalClose,
-}: SeriesIndexPosterOptionsModalProps) {
+}: GameIndexPosterOptionsModalProps) {
   return (
     <Modal isOpen={isOpen} onModalClose={onModalClose}>
-      <SeriesIndexPosterOptionsModalContent onModalClose={onModalClose} />
+      <GameIndexPosterOptionsModalContent onModalClose={onModalClose} />
     </Modal>
   );
 }
 
-export default SeriesIndexPosterOptionsModal;
+export default GameIndexPosterOptionsModal;

@@ -12,8 +12,8 @@ import EpisodeTitleLink from 'Episode/EpisodeTitleLink';
 import SeasonEpisodeNumber from 'Episode/SeasonEpisodeNumber';
 import EpisodeFileLanguages from 'EpisodeFile/EpisodeFileLanguages';
 import EpisodeFileQuality from 'EpisodeFile/EpisodeFileQuality';
-import SeriesTitleLink from 'Game/GameTitleLink';
-import { useSingleSeries } from 'Game/useGames';
+import GameTitleLink from 'Game/GameTitleLink';
+import { useGame } from 'Game/useGames';
 import { SelectStateInputProps } from 'typings/props';
 import styles from './CutoffUnmetRow.module.css';
 
@@ -40,7 +40,7 @@ function CutoffUnmetRow({
   title,
   columns,
 }: CutoffUnmetRowProps) {
-  const series = useSingleSeries(gameId);
+  const series = useGame(gameId);
   const { toggleSelected, useIsSelected } = useSelect<Episode>();
   const isSelected = useIsSelected(id);
 
@@ -77,8 +77,8 @@ function CutoffUnmetRow({
         if (name === 'games.sortTitle') {
           return (
             <TableRowCell key={name}>
-              <SeriesTitleLink
-                seriesId={series.id}
+              <GameTitleLink
+                gameId={series.id}
                 titleSlug={series.titleSlug}
                 title={series.title}
               />

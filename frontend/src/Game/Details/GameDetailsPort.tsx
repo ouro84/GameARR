@@ -25,9 +25,9 @@ import {
 import { getQueryKey, useToggleEpisodesMonitored } from 'Episode/useEpisode';
 import { useSeasonEpisodes } from 'Episode/useEpisodes';
 import { Statistics } from 'Game/Game';
-import SeriesHistoryModal from 'Game/History/GameHistoryModal';
-import SeasonInteractiveSearchModal from 'Game/Search/PortInteractiveSearchModal';
-import { useSingleSeries, useToggleSeasonMonitored } from 'Game/useGames';
+import GameHistoryModal from 'Game/History/GameHistoryModal';
+import PortInteractiveSearchModal from 'Game/Search/PortInteractiveSearchModal';
+import { useGame, useTogglePortMonitored } from 'Game/useGames';
 import usePrevious from 'Helpers/Hooks/usePrevious';
 import { align, icons, tooltipPositions } from 'Helpers/Props';
 import { SortDirection } from 'Helpers/Props/sortDirections';
@@ -41,102 +41,102 @@ import isBefore from 'Utilities/Date/isBefore';
 import formatBytes from 'Utilities/Number/formatBytes';
 import translate from 'Utilities/String/translate';
 import getToggledRange from 'Utilities/Table/getToggledRange';
-import EpisodeRow from './ContentRow';
-import SeasonInfo from './PortInfo';
-import SeasonProgressLabel from './PortProgressLabel';
+import ContentRow from './ContentRow';
+import PortInfo from './PortInfo';
+import PortProgressLabel from './PortProgressLabel';
 import styles from './GameDetailsPort.module.css';
 
-function getSeasonStatistics(episodes: Episode[]) {
-  let episodeCount = 0;
-  let episodeFileCount = 0;
-  let totalEpisodeCount = 0;
-  let monitoredEpisodeCount = 0;
-  let hasMonitoredEpisodes = false;
+function getPortStatistics(contents: Episode[]) {
+  let contentCount = 0;
+  let contentFileCount = 0;
+  let totalContentCount = 0;
+  let monitoredContentCount = 0;
+  let hasMonitoredContents = false;
   const sizeOnDisk = 0;
 
-  episodes.forEach((episode) => {
+  contents.forEach((content) => {
     if (
-      episode.contentFileId ||
-      (episode.monitored && isBefore(episode.releaseDate))
+      content.contentFileId ||
+      (content.monitored && isBefore(content.releaseDate))
     ) {
-      episodeCount++;
+      contentCount++;
     }
 
-    if (episode.contentFileId) {
-      episodeFileCount++;
+    if (content.contentFileId) {
+      contentFileCount++;
     }
 
-    if (episode.monitored) {
-      monitoredEpisodeCount++;
-      hasMonitoredEpisodes = true;
+    if (content.monitored) {
+      monitoredContentCount++;
+      hasMonitoredContents = true;
     }
 
-    totalEpisodeCount++;
+    totalContentCount++;
   });
 
   return {
-    episodeCount,
-    episodeFileCount,
-    totalEpisodeCount,
-    monitoredEpisodeCount,
-    hasMonitoredEpisodes,
+    contentCount,
+    contentFileCount,
+    totalContentCount,
+    monitoredContentCount,
+    hasMonitoredContents,
     sizeOnDisk,
   };
 }
 
-function useIsSearching(seriesId: number, seasonNumber: number) {
+function useIsSearching(gameId: number, platformId: number) {
   const { data: commands } = useCommands();
   return isCommandExecuting(
     findCommand(commands, {
       name: CommandNames.PortSearch,
-      gameId: seriesId,
-      platformId: seasonNumber,
+      gameId,
+      platformId,
     })
   );
 }
 
-interface SeriesDetailsSeasonProps {
-  seriesId: number;
+interface GameDetailsPortProps {
+  gameId: number;
   monitored: boolean;
   platformId: number;
   statistics?: Statistics;
   title?: string;
   isExpanded?: boolean;
-  onExpandPress: (seasonNumber: number, isExpanded: boolean) => void;
+  onExpandPress: (platformId: number, isExpanded: boolean) => void;
 }
 
-function SeriesDetailsSeason({
-  seriesId,
+function GameDetailsPort({
+  gameId,
   monitored,
   platformId,
   statistics = {} as Statistics,
   title,
   isExpanded,
   onExpandPress,
-}: SeriesDetailsSeasonProps) {
+}: GameDetailsPortProps) {
   const executeCommand = useExecuteCommand();
-  const { monitored: seriesMonitored, path } = useSingleSeries(seriesId)!;
-  const { data: items } = useSeasonEpisodes(seriesId, platformId);
+  const { monitored: gameMonitored, path } = useGame(gameId)!;
+  const { data: items } = useSeasonEpisodes(gameId, platformId);
 
   const { columns, sortKey, sortDirection } = useEpisodeOptions();
 
   const isSmallScreen = useAppDimension('isSmallScreen');
-  const isSearching = useIsSearching(seriesId, platformId);
+  const isSearching = useIsSearching(gameId, platformId);
 
   const { sizeOnDisk = 0 } = statistics;
 
   const {
-    episodeCount,
-    episodeFileCount,
-    totalEpisodeCount,
-    monitoredEpisodeCount,
-    hasMonitoredEpisodes,
-  } = getSeasonStatistics(items);
+    contentCount,
+    contentFileCount,
+    totalContentCount,
+    monitoredContentCount,
+    hasMonitoredContents,
+  } = getPortStatistics(items);
 
-  const previousEpisodeFileCount = usePrevious(episodeFileCount);
+  const previousContentFileCount = usePrevious(contentFileCount);
 
   const [isOrganizeModalOpen, setIsOrganizeModalOpen] = useState(false);
-  const [isManageEpisodesOpen, setIsManageEpisodesOpen] = useState(false);
+  const [isManageContentsOpen, setIsManageContentsOpen] = useState(false);
   const [isHistoryModalOpen, setIsHistoryModalOpen] = useState(false);
   const [isInteractiveSearchModalOpen, setIsInteractiveSearchModalOpen] =
     useState(false);
@@ -144,82 +144,82 @@ function SeriesDetailsSeason({
   const { toggleEpisodesMonitored, isToggling, togglingEpisodeIds } =
     useToggleEpisodesMonitored(getQueryKey('episodes')!);
 
-  const { toggleSeasonMonitored, isTogglingSeasonMonitored } =
-    useToggleSeasonMonitored(seriesId);
+  const { togglePortMonitored, isTogglingPortMonitored } =
+    useTogglePortMonitored(gameId);
 
-  const lastToggledEpisode = useRef<number | null>(null);
+  const lastToggledContent = useRef<number | null>(null);
   const hasSetInitalExpand = useRef(false);
 
-  const seasonNumberTitle = translate('SeasonNumberToken', {
+  const portTitle = translate('SeasonNumberToken', {
     seasonNumber: platformId,
   });
-  const seasonActionsLabel = translate('SeasonActions', {
-    season: seasonNumberTitle,
+  const portActionsLabel = translate('SeasonActions', {
+    season: portTitle,
   });
-  const showEpisodesLabel = translate('ShowEpisodesForSeason', {
-    season: seasonNumberTitle,
+  const showContentsLabel = translate('ShowEpisodesForSeason', {
+    season: portTitle,
   });
-  const hideEpisodesLabel = translate('HideEpisodesForSeason', {
-    season: seasonNumberTitle,
+  const hideContentsLabel = translate('HideEpisodesForSeason', {
+    season: portTitle,
   });
-  const monitorSeasonLabel = translate(
+  const monitorPortLabel = translate(
     monitored ? 'StopMonitoringSeason' : 'MonitorSeason',
-    { season: seasonNumberTitle }
+    { season: portTitle }
   );
-  const searchSeasonLabel = translate('SearchForMonitoredEpisodesInSeason', {
-    season: seasonNumberTitle,
+  const searchPortLabel = translate('SearchForMonitoredEpisodesInSeason', {
+    season: portTitle,
   });
-  const noMonitoredEpisodesLabel = translate('NoMonitoredEpisodesInSeason', {
-    season: seasonNumberTitle,
+  const noMonitoredContentsLabel = translate('NoMonitoredEpisodesInSeason', {
+    season: portTitle,
   });
   const interactiveSearchLabel = translate('InteractiveSearchForSeason', {
-    season: seasonNumberTitle,
+    season: portTitle,
   });
   const previewRenameLabel = translate('PreviewRenameForSeason', {
-    season: seasonNumberTitle,
+    season: portTitle,
   });
-  const manageEpisodesLabel = translate('ManageContentFilesForPort', {
-    port: seasonNumberTitle,
+  const manageContentsLabel = translate('ManageContentFilesForPort', {
+    port: portTitle,
   });
   const historyLabel = translate('ViewHistoryForSeason', {
-    season: seasonNumberTitle,
+    season: portTitle,
   });
 
-  const handleMonitorSeasonPress = useCallback(
+  const handleMonitorPortPress = useCallback(
     (value: boolean) => {
-      toggleSeasonMonitored({
+      togglePortMonitored({
         platformId,
         monitored: value,
       });
     },
-    [platformId, toggleSeasonMonitored]
+    [platformId, togglePortMonitored]
   );
 
   const handleExpandPress = useCallback(() => {
     onExpandPress(platformId, !isExpanded);
   }, [platformId, isExpanded, onExpandPress]);
 
-  const handleMonitorEpisodePress = useCallback(
+  const handleMonitorContentPress = useCallback(
     (
-      episodeId: number,
+      contentId: number,
       value: boolean,
       { shiftKey }: { shiftKey: boolean }
     ) => {
-      const lastToggled = lastToggledEpisode.current;
-      const episodeIds = new Set([episodeId]);
+      const lastToggled = lastToggledContent.current;
+      const contentIds = new Set([contentId]);
 
       if (shiftKey && lastToggled) {
-        const { lower, upper } = getToggledRange(items, episodeId, lastToggled);
+        const { lower, upper } = getToggledRange(items, contentId, lastToggled);
 
         for (let i = lower; i < upper; i++) {
-          episodeIds.add(items[i].id);
+          contentIds.add(items[i].id);
         }
       }
 
-      lastToggledEpisode.current = episodeId;
+      lastToggledContent.current = contentId;
 
       toggleEpisodesMonitored({
-        contentIds: Array.from(episodeIds),
+        contentIds: Array.from(contentIds),
         monitored: value,
       });
     },
@@ -229,10 +229,10 @@ function SeriesDetailsSeason({
   const handleSearchPress = useCallback(() => {
     executeCommand({
       name: CommandNames.PortSearch,
-      gameId: seriesId,
+      gameId,
       platformId,
     });
-  }, [seriesId, platformId, executeCommand]);
+  }, [gameId, platformId, executeCommand]);
 
   const handleOrganizePress = useCallback(() => {
     setIsOrganizeModalOpen(true);
@@ -242,12 +242,12 @@ function SeriesDetailsSeason({
     setIsOrganizeModalOpen(false);
   }, []);
 
-  const handleManageEpisodesPress = useCallback(() => {
-    setIsManageEpisodesOpen(true);
+  const handleManageContentsPress = useCallback(() => {
+    setIsManageContentsOpen(true);
   }, []);
 
-  const handleManageEpisodesModalClose = useCallback(() => {
-    setIsManageEpisodesOpen(false);
+  const handleManageContentsModalClose = useCallback(() => {
+    setIsManageContentsOpen(false);
   }, []);
 
   const handleHistoryPress = useCallback(() => {
@@ -297,58 +297,58 @@ function SeriesDetailsSeason({
       ) || items.every((item) => !item.releaseDate);
 
     onExpandPress(platformId, expand);
-  }, [items, seriesId, platformId, onExpandPress]);
+  }, [items, gameId, platformId, onExpandPress]);
 
   useEffect(() => {
-    if ((previousEpisodeFileCount ?? 0) > 0 && episodeFileCount === 0) {
+    if ((previousContentFileCount ?? 0) > 0 && contentFileCount === 0) {
       setIsOrganizeModalOpen(false);
-      setIsManageEpisodesOpen(false);
+      setIsManageContentsOpen(false);
     }
-  }, [episodeFileCount, previousEpisodeFileCount]);
+  }, [contentFileCount, previousContentFileCount]);
 
   return (
-    <div className={styles.season}>
+    <div className={styles.port}>
       <div className={styles.header}>
         <div className={styles.left}>
           <MonitorToggleButton
             monitored={monitored}
-            isDisabled={!seriesMonitored && !monitored}
-            isSaving={isTogglingSeasonMonitored}
+            isDisabled={!gameMonitored && !monitored}
+            isSaving={isTogglingPortMonitored}
             size={24}
-            title={monitorSeasonLabel}
-            onPress={handleMonitorSeasonPress}
+            title={monitorPortLabel}
+            onPress={handleMonitorPortPress}
           />
 
-          <div className={styles.seasonInfo}>
-            <div className={styles.seasonNumber}>{seasonNumberTitle}</div>
+          <div className={styles.portInfo}>
+            <div className={styles.portLabel}>{portTitle}</div>
             {title ? (
-              <div className={styles.seasonTitle} title={title}>
+              <div className={styles.portTitle} title={title}>
                 {title}
               </div>
             ) : null}
           </div>
 
-          <div className={styles.seasonStats}>
+          <div className={styles.portStats}>
             <Popover
-              className={styles.episodeCountTooltip}
+              className={styles.contentCountTooltip}
               canFlip={true}
               anchor={
-                <SeasonProgressLabel
-                  className={styles.seasonStatsLabel}
-                  seriesId={seriesId}
-                  seasonNumber={platformId}
+                <PortProgressLabel
+                  className={styles.portStatsLabel}
+                  gameId={gameId}
+                  platformId={platformId}
                   monitored={monitored}
-                  episodeCount={episodeCount}
-                  episodeFileCount={episodeFileCount}
+                  contentCount={contentCount}
+                  contentFileCount={contentFileCount}
                 />
               }
               title={translate('SeasonInformation')}
               body={
                 <div>
-                  <SeasonInfo
-                    totalEpisodeCount={totalEpisodeCount}
-                    monitoredEpisodeCount={monitoredEpisodeCount}
-                    episodeFileCount={episodeFileCount}
+                  <PortInfo
+                    totalContentCount={totalContentCount}
+                    monitoredContentCount={monitoredContentCount}
+                    contentFileCount={contentFileCount}
                     sizeOnDisk={sizeOnDisk}
                   />
                 </div>
@@ -358,7 +358,7 @@ function SeriesDetailsSeason({
 
             {sizeOnDisk ? (
               <Label
-                className={styles.seasonStatsLabel}
+                className={styles.portStatsLabel}
                 kind="default"
                 size="large"
               >
@@ -370,13 +370,13 @@ function SeriesDetailsSeason({
 
         <Link
           className={styles.expandButton}
-          aria-label={isExpanded ? hideEpisodesLabel : showEpisodesLabel}
+          aria-label={isExpanded ? hideContentsLabel : showContentsLabel}
           onPress={handleExpandPress}
         >
           <Icon
             className={styles.expandButtonIcon}
             name={isExpanded ? icons.COLLAPSE : icons.EXPAND}
-            title={isExpanded ? hideEpisodesLabel : showEpisodesLabel}
+            title={isExpanded ? hideContentsLabel : showContentsLabel}
             size={24}
           />
           {isSmallScreen ? null : <span>&nbsp;</span>}
@@ -390,7 +390,7 @@ function SeriesDetailsSeason({
           >
             <MenuButton
               className={styles.actionsMenuButton}
-              aria-label={seasonActionsLabel}
+              aria-label={portActionsLabel}
             >
               <Icon name={icons.ACTIONS} size={22} />
             </MenuButton>
@@ -398,12 +398,12 @@ function SeriesDetailsSeason({
             <MenuContent className={styles.actionsMenuContent}>
               <MenuItem
                 isDisabled={
-                  isSearching || !hasMonitoredEpisodes || !seriesMonitored
+                  isSearching || !hasMonitoredContents || !gameMonitored
                 }
                 aria-label={
-                  hasMonitoredEpisodes && seriesMonitored
-                    ? searchSeasonLabel
-                    : noMonitoredEpisodesLabel
+                  hasMonitoredContents && gameMonitored
+                    ? searchPortLabel
+                    : noMonitoredContentsLabel
                 }
                 onPress={handleSearchPress}
               >
@@ -417,7 +417,7 @@ function SeriesDetailsSeason({
               </MenuItem>
 
               <MenuItem
-                isDisabled={!totalEpisodeCount}
+                isDisabled={!totalContentCount}
                 aria-label={interactiveSearchLabel}
                 onPress={handleInteractiveSearchPress}
               >
@@ -430,7 +430,7 @@ function SeriesDetailsSeason({
               </MenuItem>
 
               <MenuItem
-                isDisabled={!episodeFileCount}
+                isDisabled={!contentFileCount}
                 aria-label={previewRenameLabel}
                 onPress={handleOrganizePress}
               >
@@ -440,9 +440,9 @@ function SeriesDetailsSeason({
               </MenuItem>
 
               <MenuItem
-                isDisabled={!episodeFileCount}
-                aria-label={manageEpisodesLabel}
-                onPress={handleManageEpisodesPress}
+                isDisabled={!contentFileCount}
+                aria-label={manageContentsLabel}
+                onPress={handleManageContentsPress}
               >
                 <Icon
                   className={styles.actionMenuIcon}
@@ -453,7 +453,7 @@ function SeriesDetailsSeason({
               </MenuItem>
 
               <MenuItem
-                isDisabled={!totalEpisodeCount}
+                isDisabled={!totalContentCount}
                 aria-label={historyLabel}
                 onPress={handleHistoryPress}
               >
@@ -469,19 +469,19 @@ function SeriesDetailsSeason({
               className={styles.actionButton}
               name={icons.SEARCH}
               title={
-                hasMonitoredEpisodes && seriesMonitored
-                  ? searchSeasonLabel
-                  : noMonitoredEpisodesLabel
+                hasMonitoredContents && gameMonitored
+                  ? searchPortLabel
+                  : noMonitoredContentsLabel
               }
               aria-label={
-                hasMonitoredEpisodes && seriesMonitored
-                  ? searchSeasonLabel
-                  : noMonitoredEpisodesLabel
+                hasMonitoredContents && gameMonitored
+                  ? searchPortLabel
+                  : noMonitoredContentsLabel
               }
               size={20}
               isSpinning={isSearching}
               isDisabled={
-                isSearching || !hasMonitoredEpisodes || !seriesMonitored
+                isSearching || !hasMonitoredContents || !gameMonitored
               }
               onPress={handleSearchPress}
             />
@@ -492,7 +492,7 @@ function SeriesDetailsSeason({
               title={interactiveSearchLabel}
               aria-label={interactiveSearchLabel}
               size={20}
-              isDisabled={!totalEpisodeCount}
+              isDisabled={!totalContentCount}
               onPress={handleInteractiveSearchPress}
             />
 
@@ -502,18 +502,18 @@ function SeriesDetailsSeason({
               title={previewRenameLabel}
               aria-label={previewRenameLabel}
               size={20}
-              isDisabled={!episodeFileCount}
+              isDisabled={!contentFileCount}
               onPress={handleOrganizePress}
             />
 
             <IconButton
               className={styles.actionButton}
               name={icons.EPISODE_FILE}
-              title={manageEpisodesLabel}
-              aria-label={manageEpisodesLabel}
+              title={manageContentsLabel}
+              aria-label={manageContentsLabel}
               size={20}
-              isDisabled={!episodeFileCount}
-              onPress={handleManageEpisodesPress}
+              isDisabled={!contentFileCount}
+              onPress={handleManageContentsPress}
             />
 
             <IconButton
@@ -522,7 +522,7 @@ function SeriesDetailsSeason({
               title={historyLabel}
               aria-label={historyLabel}
               size={20}
-              isDisabled={!totalEpisodeCount}
+              isDisabled={!totalContentCount}
               onPress={handleHistoryPress}
             />
           </div>
@@ -531,7 +531,7 @@ function SeriesDetailsSeason({
 
       <div>
         {isExpanded ? (
-          <div className={styles.episodes}>
+          <div className={styles.contents}>
             {items.length ? (
               <Table
                 columns={columns}
@@ -543,21 +543,21 @@ function SeriesDetailsSeason({
                 <TableBody>
                   {items.map((item) => {
                     return (
-                      <EpisodeRow
+                      <ContentRow
                         key={item.id}
                         columns={columns}
                         {...item}
                         isSaving={
                           isToggling && togglingEpisodeIds.includes(item.id)
                         }
-                        onMonitorEpisodePress={handleMonitorEpisodePress}
+                        onMonitorContentPress={handleMonitorContentPress}
                       />
                     );
                   })}
                 </TableBody>
               </Table>
             ) : (
-              <div className={styles.noEpisodes}>
+              <div className={styles.noContents}>
                 {translate('NoEpisodesInThisSeason')}
               </div>
             )}
@@ -567,8 +567,8 @@ function SeriesDetailsSeason({
                 iconClassName={styles.collapseButtonIcon}
                 name={icons.COLLAPSE}
                 size={20}
-                title={hideEpisodesLabel}
-                aria-label={hideEpisodesLabel}
+                title={hideContentsLabel}
+                aria-label={hideContentsLabel}
                 onPress={handleExpandPress}
               />
             </div>
@@ -578,16 +578,16 @@ function SeriesDetailsSeason({
 
       <OrganizePreviewModal
         isOpen={isOrganizeModalOpen}
-        seriesId={seriesId}
+        seriesId={gameId}
         seasonNumber={platformId}
         onModalClose={handleOrganizeModalClose}
       />
 
       <InteractiveImportModal
-        isOpen={isManageEpisodesOpen}
-        seriesId={seriesId}
+        isOpen={isManageContentsOpen}
+        seriesId={gameId}
         seasonNumber={platformId}
-        title={seasonNumberTitle}
+        title={portTitle}
         folder={path}
         optionsStore={manageEpisodesOptionsStore}
         showSeries={false}
@@ -595,25 +595,25 @@ function SeriesDetailsSeason({
         showDelete={true}
         showImportMode={false}
         modalTitle={translate('ManageEpisodes')}
-        onModalClose={handleManageEpisodesModalClose}
+        onModalClose={handleManageContentsModalClose}
       />
 
-      <SeriesHistoryModal
+      <GameHistoryModal
         isOpen={isHistoryModalOpen}
-        seriesId={seriesId}
-        seasonNumber={platformId}
+        gameId={gameId}
+        platformId={platformId}
         onModalClose={handleHistoryModalClose}
       />
 
-      <SeasonInteractiveSearchModal
+      <PortInteractiveSearchModal
         isOpen={isInteractiveSearchModalOpen}
-        episodeCount={totalEpisodeCount}
-        seriesId={seriesId}
-        seasonNumber={platformId}
+        contentCount={totalContentCount}
+        gameId={gameId}
+        platformId={platformId}
         onModalClose={handleInteractiveSearchModalClose}
       />
     </div>
   );
 }
 
-export default SeriesDetailsSeason;
+export default GameDetailsPort;

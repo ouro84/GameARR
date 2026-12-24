@@ -10,7 +10,7 @@
   width: 42px;
 }
 
-.episodeNumber {
+.contentNumber {
   composes: cell from 'Components/Table/Cells/TableRowCell.module.css';
 
   width: 65px;

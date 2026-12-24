@@ -1,34 +1,34 @@
 import React from 'react';
-import Series from 'Game/Game';
+import Game from 'Game/Game';
 import formatBytes from 'Utilities/Number/formatBytes';
 import translate from 'Utilities/String/translate';
 
-interface SeriesDeleteListStyles {
+interface GameDeleteListStyles {
   pathContainer: string;
   path: string;
   statistics: string;
   deleteFilesMessage: string;
 }
 
-interface SeriesDeleteListProps {
-  series: Series[];
+interface GameDeleteListProps {
+  games: Game[];
   showFileDetails: boolean;
-  totalEpisodeFileCount: number;
+  totalContentFileCount: number;
   totalSizeOnDisk: number;
-  styles: SeriesDeleteListStyles;
+  styles: GameDeleteListStyles;
 }
 
-function SeriesDeleteList({
-  series,
+function GameDeleteList({
+  games,
   showFileDetails,
-  totalEpisodeFileCount,
+  totalContentFileCount,
   totalSizeOnDisk,
   styles,
-}: SeriesDeleteListProps) {
+}: GameDeleteListProps) {
   return (
     <>
       <ul>
-        {series.map(({ title, path, statistics = {} }) => {
+        {games.map(({ title, path, statistics = {} }) => {
           const { contentFileCount = 0, sizeOnDisk = 0 } = statistics;
 
           return (
@@ -58,10 +58,10 @@ function SeriesDeleteList({
         })}
       </ul>
 
-      {showFileDetails && totalEpisodeFileCount ? (
+      {showFileDetails && totalContentFileCount ? (
         <div className={styles.deleteFilesMessage}>
           {translate('DeleteSeriesFolderEpisodeCount', {
-            episodeFileCount: totalEpisodeFileCount,
+            episodeFileCount: totalContentFileCount,
             size: formatBytes(totalSizeOnDisk),
           })}
         </div>
@@ -70,4 +70,4 @@ function SeriesDeleteList({
   );
 }
 
-export default SeriesDeleteList;
+export default GameDeleteList;

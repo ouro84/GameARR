@@ -3,14 +3,14 @@ import QueueDetailsProvider from 'Activity/Queue/Details/QueueDetailsProvider';
 import { EpisodeFileContext } from 'EpisodeFile/EpisodeFileProvider';
 import useEpisodeFiles from 'EpisodeFile/useEpisodeFiles';
 
-function SeriesDetailsProvider({
-  seriesId,
+function GameDetailsProvider({
+  gameId,
   children,
-}: PropsWithChildren<{ seriesId: number }>) {
-  const { data } = useEpisodeFiles({ gameId: seriesId });
+}: PropsWithChildren<{ gameId: number }>) {
+  const { data } = useEpisodeFiles({ gameId });
 
   return (
-    <QueueDetailsProvider gameId={seriesId}>
+    <QueueDetailsProvider gameId={gameId}>
       <EpisodeFileContext.Provider value={data}>
         {children}
       </EpisodeFileContext.Provider>
@@ -18,4 +18,4 @@ function SeriesDetailsProvider({
   );
 }
 
-export default SeriesDetailsProvider;
+export default GameDetailsProvider;

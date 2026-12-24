@@ -26,7 +26,7 @@ import {
   useDeleteEpisodeFiles,
   useUpdateEpisodeFiles,
 } from 'EpisodeFile/useEpisodeFiles';
-import Series from 'Game/Game';
+import Game from 'Game/Game';
 import usePrevious from 'Helpers/Hooks/usePrevious';
 import { align, icons, kinds, scrollDirections } from 'Helpers/Props';
 import SelectEpisodeModal from 'InteractiveImport/Episode/SelectEpisodeModal';
@@ -707,7 +707,7 @@ function InteractiveImportModalContentInner(
   );
 
   const handleSeriesSelect = useCallback(
-    (series: Series) => {
+    (series: Game) => {
       const updates = {
         game: series,
         platformId: undefined,

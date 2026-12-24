@@ -11,62 +11,62 @@ import VirtualTableRowCell from 'Components/Table/Cells/VirtualTableRowCell';
 import VirtualTableSelectCell from 'Components/Table/Cells/VirtualTableSelectCell';
 import Column from 'Components/Table/Column';
 import getReleaseTypeName from 'Episode/getReleaseTypeName';
-import DeleteSeriesModal from 'Game/Delete/DeleteGameModal';
-import EditSeriesModal from 'Game/Edit/EditGameModal';
+import DeleteGameModal from 'Game/Delete/DeleteGameModal';
+import EditGameModal from 'Game/Edit/EditGameModal';
 import { Statistics } from 'Game/Game';
-import SeriesBanner from 'Game/GameBanner';
-import SeriesMovePending from 'Game/GameMovePending';
-import { useSeriesTableOptions } from 'Game/gameOptionsStore';
-import SeriesTitleLink from 'Game/GameTitleLink';
+import GameBanner from 'Game/GameBanner';
+import GameMovePending from 'Game/GameMovePending';
+import { useGameTableOptions } from 'Game/gameOptionsStore';
+import GameTitleLink from 'Game/GameTitleLink';
 import useCountryName from 'Internationalization/useCountryName';
 import { SelectStateInputProps } from 'typings/props';
 import formatBytes from 'Utilities/Number/formatBytes';
 import getSeriesPath from 'Utilities/Series/getSeriesPath';
 import translate from 'Utilities/String/translate';
-import SeriesIndexActions from '../GameIndexActions';
-import SeriesIndexProgressBar from '../ProgressBar/GameIndexProgressBar';
-import useSeriesIndexItem from '../useGameIndexItem';
-import SeriesStatusCell from './GameStatusCell';
+import GameIndexActions from '../GameIndexActions';
+import GameIndexProgressBar from '../ProgressBar/GameIndexProgressBar';
+import useGameIndexItem from '../useGameIndexItem';
+import GameStatusCell from './GameStatusCell';
 import hasGrowableColumns from './hasGrowableColumns';
-import SeasonsCell from './PortsCell';
+import PortsCell from './PortsCell';
 import TagsCell from './TagsCell';
 import styles from './GameIndexRow.module.css';
 
-interface SeriesIndexRowProps {
-  seriesId: number;
+interface GameIndexRowProps {
+  gameId: number;
   sortKey: string;
   columns: Column[];
   isSelectMode: boolean;
 }
 
-function SeriesIndexRow(props: SeriesIndexRowProps) {
-  const { seriesId, columns, isSelectMode } = props;
+function GameIndexRow(props: GameIndexRowProps) {
+  const { gameId, columns, isSelectMode } = props;
 
-  const { series, qualityProfile, isRefreshingSeries, isSearchingSeries } =
-    useSeriesIndexItem(seriesId);
+  const { game, qualityProfile, isRefreshingGame, isSearchingGame } =
+    useGameIndexItem(gameId);
 
-  const { showBanners, showSearchAction } = useSeriesTableOptions();
+  const { showBanners, showSearchAction } = useGameTableOptions();
 
   const executeCommand = useExecuteCommand();
   const [hasBannerError, setHasBannerError] = useState(false);
-  const [isEditSeriesModalOpen, setIsEditSeriesModalOpen] = useState(false);
-  const [isDeleteSeriesModalOpen, setIsDeleteSeriesModalOpen] = useState(false);
+  const [isEditGameModalOpen, setIsEditGameModalOpen] = useState(false);
+  const [isDeleteGameModalOpen, setIsDeleteGameModalOpen] = useState(false);
   const { getIsSelected, toggleSelected } = useSelect();
-  const originalCountryName = useCountryName(series?.originalCountry);
+  const originalCountryName = useCountryName(game?.originalCountry);
 
   const onRefreshPress = useCallback(() => {
     executeCommand({
       name: CommandNames.RefreshSeries,
-      gameIds: [seriesId],
+      gameIds: [gameId],
     });
-  }, [seriesId, executeCommand]);
+  }, [gameId, executeCommand]);
 
   const onSearchPress = useCallback(() => {
     executeCommand({
       name: CommandNames.GameSearch,
-      gameId: seriesId,
+      gameId,
     });
-  }, [seriesId, executeCommand]);
+  }, [gameId, executeCommand]);
 
   const onBannerLoadError = useCallback(() => {
     setHasBannerError(true);
@@ -76,22 +76,22 @@ function SeriesIndexRow(props: SeriesIndexRowProps) {
     setHasBannerError(false);
   }, [setHasBannerError]);
 
-  const onEditSeriesPress = useCallback(() => {
-    setIsEditSeriesModalOpen(true);
-  }, [setIsEditSeriesModalOpen]);
+  const onEditGamePress = useCallback(() => {
+    setIsEditGameModalOpen(true);
+  }, [setIsEditGameModalOpen]);
 
-  const onEditSeriesModalClose = useCallback(() => {
-    setIsEditSeriesModalOpen(false);
-  }, [setIsEditSeriesModalOpen]);
+  const onEditGameModalClose = useCallback(() => {
+    setIsEditGameModalOpen(false);
+  }, [setIsEditGameModalOpen]);
 
-  const onDeleteSeriesPress = useCallback(() => {
-    setIsEditSeriesModalOpen(false);
-    setIsDeleteSeriesModalOpen(true);
-  }, [setIsDeleteSeriesModalOpen]);
+  const onDeleteGamePress = useCallback(() => {
+    setIsEditGameModalOpen(false);
+    setIsDeleteGameModalOpen(true);
+  }, [setIsDeleteGameModalOpen]);
 
-  const onDeleteSeriesModalClose = useCallback(() => {
-    setIsDeleteSeriesModalOpen(false);
-  }, [setIsDeleteSeriesModalOpen]);
+  const onDeleteGameModalClose = useCallback(() => {
+    setIsDeleteGameModalOpen(false);
+  }, [setIsDeleteGameModalOpen]);
 
   const checkInputCallback = useCallback(() => {
     // Mock handler to satisfy `onChange` being required for `CheckInput`.
@@ -108,9 +108,9 @@ function SeriesIndexRow(props: SeriesIndexRowProps) {
     [toggleSelected]
   );
 
-  const nextAiring = series?.nextAiring;
+  const nextAiring = game?.nextAiring;
 
-  if (!series) {
+  if (!game) {
     return null;
   }
 
@@ -136,7 +136,7 @@ function SeriesIndexRow(props: SeriesIndexRowProps) {
     ratings,
     ports = [],
     tags = [],
-  } = series;
+  } = game;
 
   const {
     portCount = 0,
@@ -153,8 +153,8 @@ function SeriesIndexRow(props: SeriesIndexRowProps) {
     <>
       {isSelectMode ? (
         <VirtualTableSelectCell
-          id={seriesId}
-          isSelected={getIsSelected(seriesId)}
+          id={gameId}
+          isSelected={getIsSelected(gameId)}
           isDisabled={false}
           onSelectedChange={onSelectedChange}
         />
@@ -169,10 +169,10 @@ function SeriesIndexRow(props: SeriesIndexRowProps) {
 
         if (name === 'status') {
           return (
-            <SeriesStatusCell
+            <GameStatusCell
               key={name}
               className={styles[name]}
-              seriesId={seriesId}
+              gameId={gameId}
               monitored={monitored}
               status={status}
               isSelectMode={isSelectMode}
@@ -194,9 +194,9 @@ function SeriesIndexRow(props: SeriesIndexRowProps) {
               {showBanners ? (
                 <Link
                   className={styles.link}
-                  to={getSeriesPath({ id: seriesId, titleSlug })}
+                  to={getSeriesPath({ id: gameId, titleSlug })}
                 >
-                  <SeriesBanner
+                  <GameBanner
                     className={styles.bannerImage}
                     images={images}
                     lazy={false}
@@ -211,8 +211,8 @@ function SeriesIndexRow(props: SeriesIndexRowProps) {
                   ) : null}
                 </Link>
               ) : (
-                <SeriesTitleLink
-                  seriesId={seriesId}
+                <GameTitleLink
+                  gameId={gameId}
                   titleSlug={titleSlug}
                   title={title}
                 />
@@ -304,12 +304,12 @@ function SeriesIndexRow(props: SeriesIndexRowProps) {
 
         if (name === 'seasonCount') {
           return (
-            <SeasonsCell
+            <PortsCell
               key={name}
               className={styles[name]}
-              seriesId={seriesId}
-              seasonCount={portCount}
-              seasons={ports}
+              gameId={gameId}
+              portCount={portCount}
+              ports={ports}
               isSelectMode={isSelectMode}
             />
           );
@@ -331,13 +331,13 @@ function SeriesIndexRow(props: SeriesIndexRowProps) {
         if (name === 'episodeProgress') {
           return (
             <VirtualTableRowCell key={name} className={styles[name]}>
-              <SeriesIndexProgressBar
-                seriesId={seriesId}
+              <GameIndexProgressBar
+                gameId={gameId}
                 monitored={monitored}
                 status={status}
-                episodeCount={contentCount}
-                episodeFileCount={contentFileCount}
-                totalEpisodeCount={totalContentCount}
+                contentCount={contentCount}
+                contentFileCount={contentFileCount}
+                totalContentCount={totalContentCount}
                 width={125}
                 detailedProgressBar={true}
                 isStandalone={true}
@@ -359,11 +359,11 @@ function SeriesIndexRow(props: SeriesIndexRowProps) {
               <span>
                 {contentFileCount} / {totalContentCount}
               </span>
-              <div className={styles.episodeBar}>
+              <div className={styles.contentBar}>
                 <div
                   className={classNames(
-                    styles.episodeBarFill,
-                    isComplete && styles.episodeBarFillComplete
+                    styles.contentBarFill,
+                    isComplete && styles.contentBarFillComplete
                   )}
                   style={{ width: `${fillPercent}%` }}
                 />
@@ -386,7 +386,7 @@ function SeriesIndexRow(props: SeriesIndexRowProps) {
               {path}
 
               {pendingPath ? (
-                <SeriesMovePending
+                <GameMovePending
                   className={styles.movePendingIcon}
                   pendingPath={pendingPath}
                 />
@@ -517,14 +517,14 @@ function SeriesIndexRow(props: SeriesIndexRowProps) {
         if (name === 'actions') {
           return (
             <VirtualTableRowCell key={name} className={styles[name]}>
-              <SeriesIndexActions
+              <GameIndexActions
                 title={title}
                 showSearchAction={showSearchAction}
-                isRefreshingSeries={isRefreshingSeries}
-                isSearchingSeries={isSearchingSeries}
+                isRefreshingGame={isRefreshingGame}
+                isSearchingGame={isSearchingGame}
                 onRefreshPress={onRefreshPress}
                 onSearchPress={onSearchPress}
-                onEditSeriesPress={onEditSeriesPress}
+                onEditGamePress={onEditGamePress}
               />
             </VirtualTableRowCell>
           );
@@ -533,20 +533,20 @@ function SeriesIndexRow(props: SeriesIndexRowProps) {
         return null;
       })}
 
-      <EditSeriesModal
-        isOpen={isEditSeriesModalOpen}
-        seriesId={seriesId}
-        onModalClose={onEditSeriesModalClose}
-        onDeleteSeriesPress={onDeleteSeriesPress}
+      <EditGameModal
+        isOpen={isEditGameModalOpen}
+        gameId={gameId}
+        onModalClose={onEditGameModalClose}
+        onDeleteGamePress={onDeleteGamePress}
       />
 
-      <DeleteSeriesModal
-        isOpen={isDeleteSeriesModalOpen}
-        seriesId={seriesId}
-        onModalClose={onDeleteSeriesModalClose}
+      <DeleteGameModal
+        isOpen={isDeleteGameModalOpen}
+        gameId={gameId}
+        onModalClose={onDeleteGameModalClose}
       />
     </>
   );
 }
 
-export default SeriesIndexRow;
+export default GameIndexRow;

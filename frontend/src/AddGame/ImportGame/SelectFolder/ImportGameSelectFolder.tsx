@@ -19,7 +19,7 @@ import { InputChanged } from 'typings/inputs';
 import translate from 'Utilities/String/translate';
 import styles from './ImportGameSelectFolder.module.css';
 
-function ImportSeriesSelectFolder() {
+function ImportGameSelectFolder() {
   const { isFetching, isFetched, error, data } = useRootFolders();
   const { addRootFolder, isAdding, addError, newRootFolder } =
     useAddRootFolder();
@@ -154,4 +154,4 @@ function ImportSeriesSelectFolder() {
   );
 }
 
-export default ImportSeriesSelectFolder;
+export default ImportGameSelectFolder;

@@ -1,4 +1,4 @@
-import Series from 'Game/Game';
+import Game from 'Game/Game';
 import Language from 'Language/Language';
 
 interface Folder {
@@ -6,10 +6,10 @@ interface Folder {
   folder: string;
 }
 
-interface AddSeries extends Series {
+interface AddGame extends Game {
   folder: string;
   folders: Folder[];
   isExcluded: boolean;
 }
 
-export default AddSeries;
+export default AddGame;

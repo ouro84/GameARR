@@ -21,7 +21,7 @@ function getUrl(image: Image, coverType: CoverType, size: number) {
     : null;
 }
 
-export interface SeriesImageProps {
+export interface GameImageProps {
   className?: string;
   style?: object;
   images: Image[];
@@ -37,7 +37,7 @@ export interface SeriesImageProps {
 
 const pixelRatio = Math.max(Math.round(window.devicePixelRatio), 1);
 
-function SeriesImage({
+function GameImage({
   className,
   style,
   images,
@@ -49,7 +49,7 @@ function SeriesImage({
   title,
   onError,
   onLoad,
-}: SeriesImageProps) {
+}: GameImageProps) {
   const [url, setUrl] = useState<string | null>(null);
   const [hasError, setHasError] = useState(false);
   const [isLoaded, setIsLoaded] = useState(true);
@@ -164,4 +164,4 @@ function SeriesImage({
   );
 }
 
-export default SeriesImage;
+export default GameImage;

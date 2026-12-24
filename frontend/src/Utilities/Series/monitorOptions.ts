@@ -1,8 +1,8 @@
-import { SeriesMonitor } from 'Game/Game';
+import { GameMonitor } from 'Game/Game';
 import translate from 'Utilities/String/translate';
 
 interface MonitorOption {
-  key: SeriesMonitor;
+  key: GameMonitor;
   value: string;
 }
 

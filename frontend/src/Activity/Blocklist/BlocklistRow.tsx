@@ -9,8 +9,8 @@ import TableRow from 'Components/Table/TableRow';
 import EpisodeFormats from 'Episode/EpisodeFormats';
 import EpisodeLanguages from 'Episode/EpisodeLanguages';
 import EpisodeQuality from 'Episode/EpisodeQuality';
-import SeriesTitleLink from 'Game/GameTitleLink';
-import { useSingleSeries } from 'Game/useGames';
+import GameTitleLink from 'Game/GameTitleLink';
+import { useGame } from 'Game/useGames';
 import { icons, kinds } from 'Helpers/Props';
 import Blocklist from 'typings/Blocklist';
 import { SelectStateInputProps } from 'typings/props';
@@ -37,7 +37,7 @@ function BlocklistRow({
   source,
   columns,
 }: BlocklistRowProps) {
-  const series = useSingleSeries(gameId);
+  const series = useGame(gameId);
   const { isRemoving, removeBlocklistItem } = useRemoveBlocklistItem(id);
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
   const { toggleSelected, useIsSelected } = useSelect<Blocklist>();
@@ -89,8 +89,8 @@ function BlocklistRow({
         if (name === 'games.sortTitle') {
           return (
             <TableRowCell key={name}>
-              <SeriesTitleLink
-                seriesId={series.id}
+              <GameTitleLink
+                gameId={series.id}
                 titleSlug={series.titleSlug}
                 title={series.title}
               />

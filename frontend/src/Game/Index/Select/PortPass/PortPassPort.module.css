@@ -1,4 +1,4 @@
-.season {
+.port {
   display: flex;
   align-items: stretch;
   overflow: hidden;
@@ -13,13 +13,13 @@
   padding: 0 4px;
 }
 
-.episodes {
+.contents {
   padding: 0 4px;
   background-color: var(--episodesBackgroundColor);
   color: var(--defaultColor);
 }
 
-.allEpisodes {
+.allContents {
   background-color: #e0ffe0;
   color: var(--darkGray);
 }

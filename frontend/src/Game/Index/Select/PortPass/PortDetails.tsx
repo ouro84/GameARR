@@ -1,26 +1,26 @@
 import React from 'react';
-import { Season } from 'Game/Game';
-import SeasonPassSeason from './PortPassPort';
+import { Port } from 'Game/Game';
+import PortPassPort from './PortPassPort';
 import styles from './PortDetails.module.css';
 
-interface SeasonDetailsProps {
-  seriesId: number;
-  seasons: Season[];
+interface PortDetailsProps {
+  gameId: number;
+  ports: Port[];
 }
 
-function SeasonDetails(props: SeasonDetailsProps) {
-  const { seriesId, seasons } = props;
+function PortDetails(props: PortDetailsProps) {
+  const { gameId, ports } = props;
 
   return (
-    <div className={styles.seasons}>
-      {seasons.map((season) => {
-        const { platformId, monitored, statistics } = season;
+    <div className={styles.ports}>
+      {ports.map((port) => {
+        const { platformId, monitored, statistics } = port;
 
         return (
-          <SeasonPassSeason
+          <PortPassPort
             key={platformId}
-            seriesId={seriesId}
-            seasonNumber={platformId}
+            gameId={gameId}
+            platformId={platformId}
             monitored={monitored}
             statistics={statistics}
           />
@@ -30,4 +30,4 @@ function SeasonDetails(props: SeasonDetailsProps) {
   );
 }
 
-export default SeasonDetails;
+export default PortDetails;

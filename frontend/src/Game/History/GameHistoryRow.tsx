@@ -15,7 +15,7 @@ import EpisodeNumber from 'Episode/EpisodeNumber';
 import EpisodeQuality from 'Episode/EpisodeQuality';
 import SeasonEpisodeNumber from 'Episode/SeasonEpisodeNumber';
 import useEpisode from 'Episode/useEpisode';
-import { useSingleSeries } from 'Game/useGames';
+import { useGame } from 'Game/useGames';
 import { icons, kinds, tooltipPositions } from 'Helpers/Props';
 import Language from 'Language/Language';
 import { QualityModel } from 'Quality/Quality';
@@ -25,7 +25,7 @@ import formatCustomFormatScore from 'Utilities/Number/formatCustomFormatScore';
 import translate from 'Utilities/String/translate';
 import styles from './GameHistoryRow.module.css';
 
-interface SeriesHistoryRowProps {
+interface GameHistoryRowProps {
   id: number;
   gameId: number;
   contentId: number;
@@ -38,11 +38,11 @@ interface SeriesHistoryRowProps {
   date: string;
   data: HistoryData;
   downloadId?: string;
-  fullSeries: boolean;
+  fullGame: boolean;
   customFormatScore: number;
 }
 
-function SeriesHistoryRow({
+function GameHistoryRow({
   id,
   gameId,
   contentId,
@@ -55,15 +55,15 @@ function SeriesHistoryRow({
   date,
   data,
   downloadId,
-  fullSeries,
+  fullGame,
   customFormatScore,
-}: SeriesHistoryRowProps) {
-  const series = useSingleSeries(gameId);
-  const episode = useEpisode(contentId, 'episodes');
+}: GameHistoryRowProps) {
+  const game = useGame(gameId);
+  const content = useEpisode(contentId, 'episodes');
   const { markAsFailed } = useMarkAsFailed(id, 'game');
   const [isMarkAsFailedModalOpen, setIsMarkAsFailedModalOpen] = useState(false);
 
-  const EpisodeComponent = fullSeries ? SeasonEpisodeNumber : EpisodeNumber;
+  const ContentComponent = fullGame ? SeasonEpisodeNumber : EpisodeNumber;
 
   const title = useMemo(() => {
     switch (eventType) {
@@ -97,7 +97,7 @@ function SeriesHistoryRow({
     setIsMarkAsFailedModalOpen(false);
   }, []);
 
-  if (!series || !episode) {
+  if (!game || !content) {
     return null;
   }
 
@@ -111,9 +111,9 @@ function SeriesHistoryRow({
       <HistoryEventTypeCell eventType={eventType} data={data} />
 
       <TableRowCell>
-        <EpisodeComponent
-          seasonNumber={episode.platformId}
-          episodeNumber={episode.contentNumber}
+        <ContentComponent
+          seasonNumber={content.platformId}
+          episodeNumber={content.contentNumber}
         />
       </TableRowCell>
 
@@ -179,4 +179,4 @@ function SeriesHistoryRow({
   );
 }
 
-export default SeriesHistoryRow;
+export default GameHistoryRow;

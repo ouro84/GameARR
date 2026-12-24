@@ -8,18 +8,18 @@ import VirtualTableHeader from 'Components/Table/VirtualTableHeader';
 import VirtualTableHeaderCell from 'Components/Table/VirtualTableHeaderCell';
 import VirtualTableSelectAllHeaderCell from 'Components/Table/VirtualTableSelectAllHeaderCell';
 import {
-  setSeriesOption,
-  setSeriesSort,
-  setSeriesTableOptions,
+  setGameOption,
+  setGameSort,
+  setGameTableOptions,
 } from 'Game/gameOptionsStore';
 import { SortDirection } from 'Helpers/Props/sortDirections';
 import { CheckInputChanged } from 'typings/inputs';
 import { TableOptionsChangePayload } from 'typings/Table';
-import SeriesIndexTableOptions from './GameIndexTableOptions';
+import GameIndexTableOptions from './GameIndexTableOptions';
 import hasGrowableColumns from './hasGrowableColumns';
 import styles from './GameIndexTableHeader.module.css';
 
-interface SeriesIndexTableHeaderProps {
+interface GameIndexTableHeaderProps {
   showBanners: boolean;
   columns: Column[];
   sortKey?: string;
@@ -27,13 +27,13 @@ interface SeriesIndexTableHeaderProps {
   isSelectMode: boolean;
 }
 
-function SeriesIndexTableHeader(props: SeriesIndexTableHeaderProps) {
+function GameIndexTableHeader(props: GameIndexTableHeaderProps) {
   const { showBanners, columns, sortKey, sortDirection, isSelectMode } = props;
   const { allSelected, allUnselected, selectAll, unselectAll } = useSelect();
 
   const onSortPress = useCallback(
     (sortKey: string, sortDirection?: SortDirection) => {
-      setSeriesSort({ sortKey, sortDirection });
+      setGameSort({ sortKey, sortDirection });
     },
     []
   );
@@ -45,9 +45,9 @@ function SeriesIndexTableHeader(props: SeriesIndexTableHeaderProps) {
       }
     ) => {
       if (payload.tableOptions) {
-        setSeriesTableOptions(payload.tableOptions);
+        setGameTableOptions(payload.tableOptions);
       } else if (payload.columns) {
-        setSeriesOption('columns', payload.columns);
+        setGameOption('columns', payload.columns);
       }
     },
     []
@@ -91,7 +91,7 @@ function SeriesIndexTableHeader(props: SeriesIndexTableHeaderProps) {
             >
               <TableOptionsModalWrapper
                 columns={columns}
-                optionsComponent={SeriesIndexTableOptions}
+                optionsComponent={GameIndexTableOptions}
                 onTableOptionChange={onTableOptionChange}
               >
                 <TableOptionsButton />
@@ -127,4 +127,4 @@ function SeriesIndexTableHeader(props: SeriesIndexTableHeaderProps) {
   );
 }
 
-export default SeriesIndexTableHeader;
+export default GameIndexTableHeader;

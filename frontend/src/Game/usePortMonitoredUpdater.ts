@@ -1,3 +1,3 @@
-const useSeasonMonitoredUpdater = () => {};
+const usePortMonitoredUpdater = () => {};
 
-export default useSeasonMonitoredUpdater;
+export default usePortMonitoredUpdater;

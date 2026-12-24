@@ -1,21 +1,21 @@
 import React from 'react';
 import Modal from 'Components/Modal/Modal';
-import OrganizeSeriesModalContent, {
-  OrganizeSeriesModalContentProps,
+import OrganizeGamesModalContent, {
+  OrganizeGamesModalContentProps,
 } from './OrganizeGamesModalContent';
 
-interface OrganizeSeriesModalProps extends OrganizeSeriesModalContentProps {
+interface OrganizeGamesModalProps extends OrganizeGamesModalContentProps {
   isOpen: boolean;
 }
 
-function OrganizeSeriesModal(props: OrganizeSeriesModalProps) {
+function OrganizeGamesModal(props: OrganizeGamesModalProps) {
   const { isOpen, onModalClose, ...otherProps } = props;
 
   return (
     <Modal isOpen={isOpen} onModalClose={onModalClose}>
-      <OrganizeSeriesModalContent {...otherProps} onModalClose={onModalClose} />
+      <OrganizeGamesModalContent {...otherProps} onModalClose={onModalClose} />
     </Modal>
   );
 }
 
-export default OrganizeSeriesModal;
+export default OrganizeGamesModal;

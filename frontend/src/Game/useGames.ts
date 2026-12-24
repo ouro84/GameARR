@@ -18,8 +18,8 @@ import sortByProp from 'Utilities/Array/sortByProp';
 import dateFilterPredicate from 'Utilities/Date/dateFilterPredicate';
 import clientSideFilterAndSort from 'Utilities/Filter/clientSideFilterAndSort';
 import translate from 'Utilities/String/translate';
-import Series, { Season, Statistics } from './Game';
-import { useSeriesOptions } from './gameOptionsStore';
+import Game, { Port, Statistics } from './Game';
+import { useGameOptions } from './gameOptionsStore';
 
 export const FILTERS: Filter[] = [
   {
@@ -85,7 +85,7 @@ export const FILTERS: Filter[] = [
 ];
 
 const SORT_PREDICATES = {
-  status: (item: Series, _: SortDirection) => {
+  status: (item: Game, _: SortDirection) => {
     let result = 0;
 
     if (item.monitored) {
@@ -99,25 +99,25 @@ const SORT_PREDICATES = {
     return result;
   },
 
-  sizeOnDisk: (item: Series, _: SortDirection) => {
+  sizeOnDisk: (item: Game, _: SortDirection) => {
     return item.statistics?.sizeOnDisk ?? 0;
   },
 
-  averageSizePerEpisode: (item: Series, _: SortDirection) => {
-    const episodeFileCount = item.statistics?.contentFileCount ?? 0;
+  averageSizePerEpisode: (item: Game, _: SortDirection) => {
+    const contentFileCount = item.statistics?.contentFileCount ?? 0;
 
-    return episodeFileCount > 0
-      ? (item.statistics?.sizeOnDisk ?? 0) / episodeFileCount
+    return contentFileCount > 0
+      ? (item.statistics?.sizeOnDisk ?? 0) / contentFileCount
       : 0;
   },
 
-  network: (item: Series, _: SortDirection) => {
+  network: (item: Game, _: SortDirection) => {
     const { network } = item;
 
     return network?.toLowerCase() ?? '';
   },
 
-  nextAiring: (item: Series, direction: SortDirection) => {
+  nextAiring: (item: Game, direction: SortDirection) => {
     const { nextAiring } = item;
 
     if (nextAiring) {
@@ -127,7 +127,7 @@ const SORT_PREDICATES = {
     return direction === sortDirections.DESCENDING ? 0 : Number.MAX_VALUE;
   },
 
-  previousAiring: (item: Series, direction: SortDirection) => {
+  previousAiring: (item: Game, direction: SortDirection) => {
     const { previousAiring } = item;
 
     if (previousAiring) {
@@ -139,73 +139,73 @@ const SORT_PREDICATES = {
       : Number.MAX_VALUE;
   },
 
-  episodeProgress: (item: Series, _: SortDirection) => {
+  episodeProgress: (item: Game, _: SortDirection) => {
     const statistics = item.statistics;
 
-    const episodeCount = statistics?.contentCount ?? 0;
-    const episodeFileCount = statistics?.contentFileCount ?? 0;
+    const contentCount = statistics?.contentCount ?? 0;
+    const contentFileCount = statistics?.contentFileCount ?? 0;
 
-    const progress = episodeCount
-      ? (episodeFileCount / episodeCount) * 100
+    const progress = contentCount
+      ? (contentFileCount / contentCount) * 100
       : 100;
 
-    return progress + episodeCount / 1000000;
+    return progress + contentCount / 1000000;
   },
 
-  episodeCount: (item: Series, _: SortDirection) => {
+  episodeCount: (item: Game, _: SortDirection) => {
     return item.statistics?.totalContentCount ?? 0;
   },
 
-  seasonCount: (item: Series, _: SortDirection) => {
+  seasonCount: (item: Game, _: SortDirection) => {
     return item.statistics?.portCount ?? 0;
   },
 
-  originalLanguage: (item: Series, _: SortDirection) => {
+  originalLanguage: (item: Game, _: SortDirection) => {
     const { originalLanguage } = item;
 
     return originalLanguage?.name ?? '';
   },
 
-  language: (item: Series, _: SortDirection) => {
+  language: (item: Game, _: SortDirection) => {
     const { language } = item;
 
     return language?.name ?? '';
   },
 
-  ratings: (item: Series, _: SortDirection) => {
+  ratings: (item: Game, _: SortDirection) => {
     const { ratings } = item;
 
     return ratings.value ?? 0;
   },
 
-  monitorNewItems: (item: Series, _: SortDirection) => {
+  monitorNewItems: (item: Game, _: SortDirection) => {
     return item.monitorNewItems === 'all' ? 1 : 0;
   },
 } as const;
 
 const FILTER_PREDICATES = {
-  episodeProgress: (item: Series, filterValue: number, type: FilterType) => {
+  episodeProgress: (item: Game, filterValue: number, type: FilterType) => {
     const { statistics } = item;
-    const episodeCount = statistics?.contentCount ?? 0;
-    const episodeFileCount = statistics?.contentFileCount ?? 0;
+    const contentCount = statistics?.contentCount ?? 0;
+    const contentFileCount = statistics?.contentFileCount ?? 0;
 
-    const progress = episodeCount
-      ? (episodeFileCount / episodeCount) * 100
+    const progress = contentCount
+      ? (contentFileCount / contentCount) * 100
       : 100;
 
     const predicate = getFilterTypePredicate(type);
     return predicate(progress, filterValue);
   },
 
-  missing: (item: Series, _filterValue: boolean, _: FilterType) => {
+  missing: (item: Game, _filterValue: boolean, _: FilterType) => {
     const { statistics } = item;
-    const episodeCount = statistics?.contentCount ?? 0;
-    const episodeFileCount = statistics?.contentFileCount ?? 0;
-    return episodeCount - episodeFileCount > 0;
+    const contentCount = statistics?.contentCount ?? 0;
+    const contentFileCount = statistics?.contentFileCount ?? 0;
+    return contentCount - contentFileCount > 0;
   },
 
   nextAiring: (
-    item: Series,
+    item: Game,
     filterValue: string | { time: string; value: number },
     type: FilterType
   ) => {
@@ -213,7 +213,7 @@ const FILTER_PREDICATES = {
   },
 
   previousAiring: (
-    item: Series,
+    item: Game,
     filterValue: string | { time: string; value: number },
     type: FilterType
   ) => {
@@ -221,103 +221,103 @@ const FILTER_PREDICATES = {
   },
 
   added: (
-    item: Series,
+    item: Game,
     filterValue: string | { time: string; value: number },
     type: FilterType
   ) => {
     return dateFilterPredicate(item.added, filterValue, type);
   },
 
-  ratings: (item: Series, filterValue: number, type: FilterType) => {
+  ratings: (item: Game, filterValue: number, type: FilterType) => {
     const predicate = getFilterTypePredicate(type);
     const value = item.ratings.value ?? 0;
     return predicate(value * 10, filterValue);
   },
 
-  ratingVotes: (item: Series, filterValue: number, type: FilterType) => {
+  ratingVotes: (item: Game, filterValue: number, type: FilterType) => {
     const predicate = getFilterTypePredicate(type);
     const votes = item.ratings.votes ?? 0;
     return predicate(votes, filterValue);
   },
 
-  originalLanguage: (item: Series, filterValue: string, type: FilterType) => {
+  originalLanguage: (item: Game, filterValue: string, type: FilterType) => {
     const predicate = getFilterTypePredicate(type);
     const languageName = item.originalLanguage?.name ?? '';
     return predicate(languageName, filterValue);
   },
 
-  releaseGroups: (item: Series, filterValue: string[], type: FilterType) => {
+  releaseGroups: (item: Game, filterValue: string[], type: FilterType) => {
     const releaseGroups = item.statistics?.releaseGroups ?? [];
     const predicate = getFilterTypePredicate(type);
     return predicate(releaseGroups, filterValue);
   },
 
-  releaseTypes: (item: Series, filterValue: string[], type: FilterType) => {
+  releaseTypes: (item: Game, filterValue: string[], type: FilterType) => {
     const releaseTypes = item.statistics?.releaseTypes ?? [];
     const predicate = getFilterTypePredicate(type);
     return predicate(releaseTypes, filterValue);
   },
 
   episodeFileQualities: (
-    item: Series,
+    item: Game,
     filterValue: number[],
     type: FilterType
   ) => {
-    const episodeFileQualities = (
+    const contentFileQualities = (
       item.statistics?.contentFileQualities ?? []
     ).map((q) => q.id);
     const predicate = getFilterTypePredicate(type);
-    return predicate(episodeFileQualities, filterValue);
+    return predicate(contentFileQualities, filterValue);
   },
 
-  seasonCount: (item: Series, filterValue: number, type: FilterType) => {
+  seasonCount: (item: Game, filterValue: number, type: FilterType) => {
     const predicate = getFilterTypePredicate(type);
-    const seasonCount = item.statistics?.portCount ?? 0;
-    return predicate(seasonCount, filterValue);
+    const portCount = item.statistics?.portCount ?? 0;
+    return predicate(portCount, filterValue);
   },
 
-  sizeOnDisk: (item: Series, filterValue: number, type: FilterType) => {
+  sizeOnDisk: (item: Game, filterValue: number, type: FilterType) => {
     const predicate = getFilterTypePredicate(type);
     const sizeOnDisk = item.statistics?.sizeOnDisk ?? 0;
     return predicate(sizeOnDisk, filterValue);
   },
 
   averageSizePerEpisode: (
-    item: Series,
+    item: Game,
     filterValue: number,
     type: FilterType
   ) => {
     const predicate = getFilterTypePredicate(type);
-    const episodeFileCount = item.statistics?.contentFileCount ?? 0;
+    const contentFileCount = item.statistics?.contentFileCount ?? 0;
     const averageSize =
-      episodeFileCount > 0
-        ? (item.statistics?.sizeOnDisk ?? 0) / episodeFileCount
+      contentFileCount > 0
+        ? (item.statistics?.sizeOnDisk ?? 0) / contentFileCount
         : 0;
     return predicate(averageSize, filterValue);
   },
 
-  hasMissingSeason: (item: Series, filterValue: boolean, type: FilterType) => {
+  hasMissingSeason: (item: Game, filterValue: boolean, type: FilterType) => {
     const predicate = getFilterTypePredicate(type);
     const { ports = [] } = item;
 
-    const hasMissingSeason = ports.some((season) => {
-      const statistics = season.statistics;
-      const episodeFileCount = statistics?.contentFileCount ?? 0;
-      const episodeCount = statistics?.contentCount ?? 0;
-      const totalEpisodeCount = statistics?.totalContentCount ?? 0;
+    const hasMissingPort = ports.some((port) => {
+      const statistics = port.statistics;
+      const contentFileCount = statistics?.contentFileCount ?? 0;
+      const contentCount = statistics?.contentCount ?? 0;
+      const totalContentCount = statistics?.totalContentCount ?? 0;
 
       return (
-        totalEpisodeCount > 0 &&
-        episodeCount === totalEpisodeCount &&
-        episodeFileCount === 0
+        totalContentCount > 0 &&
+        contentCount === totalContentCount &&
+        contentFileCount === 0
       );
     });
 
-    return predicate(hasMissingSeason, filterValue);
+    return predicate(hasMissingPort, filterValue);
   },
 
   seasonsMonitoredStatus: (
-    item: Series,
+    item: Game,
     filterValue: string,
     type: FilterType
   ) => {
@@ -337,19 +337,19 @@ const FILTER_PREDICATES = {
       { monitoredCount: 0, unmonitoredCount: 0 }
     );
 
-    let seasonsMonitoredStatus = 'partial';
+    let portsMonitoredStatus = 'partial';
 
     if (monitoredCount === 0) {
-      seasonsMonitoredStatus = 'none';
+      portsMonitoredStatus = 'none';
     } else if (unmonitoredCount === 0) {
-      seasonsMonitoredStatus = 'all';
+      portsMonitoredStatus = 'all';
     }
 
-    return predicate(seasonsMonitoredStatus, filterValue);
+    return predicate(portsMonitoredStatus, filterValue);
   },
 
   episodesMonitoredStatus: (
-    item: Series,
+    item: Game,
     filterValue: string,
     type: FilterType
   ) => {
@@ -357,19 +357,19 @@ const FILTER_PREDICATES = {
     const { statistics = {} as Statistics } = item;
     const { monitoredContentCount = 0, totalContentCount = 0 } = statistics;
 
-    let episodesMonitoredStatus = 'partial';
+    let contentsMonitoredStatus = 'partial';
 
     if (monitoredContentCount === 0) {
-      episodesMonitoredStatus = 'none';
+      contentsMonitoredStatus = 'none';
     } else if (totalContentCount - monitoredContentCount === 0) {
-      episodesMonitoredStatus = 'all';
+      contentsMonitoredStatus = 'all';
     }
 
-    return predicate(episodesMonitoredStatus, filterValue);
+    return predicate(contentsMonitoredStatus, filterValue);
   },
 } as const;
 
-export const FILTER_BUILDER: FilterBuilderProp<Series>[] = [
+export const FILTER_BUILDER: FilterBuilderProp<Game>[] = [
   {
     name: 'monitored',
     label: () => translate('Monitored'),
@@ -391,13 +391,13 @@ export const FILTER_BUILDER: FilterBuilderProp<Series>[] = [
     name: 'network',
     label: () => translate('Network'),
     type: filterBuilderTypes.ARRAY,
-    optionsSelector: function (items: ReadonlyArray<Series>) {
+    optionsSelector: function (items: ReadonlyArray<Game>) {
       const tagList = items.reduce<FilterBuilderTag<string, string>[]>(
-        (acc, series) => {
-          if (series.network) {
+        (acc, game) => {
+          if (game.network) {
             acc.push({
-              id: series.network,
-              name: series.network,
+              id: game.network,
+              name: game.network,
             });
           }
 
@@ -469,10 +469,10 @@ export const FILTER_BUILDER: FilterBuilderProp<Series>[] = [
     name: 'genres',
     label: () => translate('Genres'),
     type: filterBuilderTypes.ARRAY,
-    optionsSelector: function (items: ReadonlyArray<Series>) {
+    optionsSelector: function (items: ReadonlyArray<Game>) {
       const tagList = items.reduce<FilterBuilderTag<string, string>[]>(
-        (acc, series) => {
-          series.genres.forEach((genre) => {
+        (acc, game) => {
+          game.genres.forEach((genre) => {
             acc.push({
               id: genre,
               name: genre,
@@ -491,13 +491,13 @@ export const FILTER_BUILDER: FilterBuilderProp<Series>[] = [
     name: 'originalLanguage',
     label: () => translate('OriginalLanguage'),
     type: filterBuilderTypes.EXACT,
-    optionsSelector: function (items: ReadonlyArray<Series>) {
+    optionsSelector: function (items: ReadonlyArray<Game>) {
       const languageList = items.reduce<FilterBuilderTag<string, string>[]>(
-        (acc, series) => {
-          if (series.originalLanguage) {
+        (acc, game) => {
+          if (game.originalLanguage) {
             acc.push({
-              id: series.originalLanguage.name,
-              name: series.originalLanguage.name,
+              id: game.originalLanguage.name,
+              name: game.originalLanguage.name,
             });
           }
 
@@ -572,10 +572,10 @@ export const FILTER_BUILDER: FilterBuilderProp<Series>[] = [
   },
 ];
 
-const DEFAULT_SERIES: Series[] = [];
+const DEFAULT_GAMES: Game[] = [];
 
-const useSeries = () => {
-  const { data, ...result } = useApiQuery<Series[]>({
+const useGames = () => {
+  const { data, ...result } = useApiQuery<Game[]>({
     path: '/game',
     queryOptions: {
       staleTime: 5 * 60 * 1000,
@@ -583,45 +583,45 @@ const useSeries = () => {
     },
   });
 
-  const seriesMap = useMemo(() => {
+  const gameMap = useMemo(() => {
     if (!data) {
-      return new Map<number, Series>();
+      return new Map<number, Game>();
     }
 
-    return new Map<number, Series>(data.map((series) => [series.id, series]));
+    return new Map<number, Game>(data.map((game) => [game.id, game]));
   }, [data]);
 
   return {
     ...result,
-    data: data ?? DEFAULT_SERIES,
-    seriesMap,
+    data: data ?? DEFAULT_GAMES,
+    gameMap,
   };
 };
 
-export default useSeries;
+export default useGames;
 
-export const useSeriesIndex = () => {
-  const { selectedFilterKey, sortKey, sortDirection } = useSeriesOptions();
-  const { data: seriesData = [], ...queryResult } = useSeries();
+export const useGameIndex = () => {
+  const { selectedFilterKey, sortKey, sortDirection } = useGameOptions();
+  const { data: gamesData = [], ...queryResult } = useGames();
   const customFilters = useCustomFiltersList('series');
 
   const data = useMemo(() => {
     return clientSideFilterAndSort<
-      Series,
+      Game,
       typeof FILTER_PREDICATES,
       typeof SORT_PREDICATES
-    >(seriesData, {
+    >(gamesData, {
       selectedFilterKey,
       filters: FILTERS,
       filterPredicates: FILTER_PREDICATES,
       customFilters,
-      sortKey: sortKey as keyof Series,
+      sortKey: sortKey as keyof Game,
       sortDirection,
       secondarySortKey: 'sortTitle',
       secondarySortDirection: 'ascending',
       sortPredicates: SORT_PREDICATES,
     });
-  }, [customFilters, seriesData, selectedFilterKey, sortKey, sortDirection]);
+  }, [customFilters, gamesData, selectedFilterKey, sortKey, sortDirection]);
 
   return {
     ...queryResult,
@@ -630,69 +630,69 @@ export const useSeriesIndex = () => {
   };
 };
 
-export const useHasSeries = () => {
-  const { data: seriesData = [] } = useSeries();
+export const useHasGames = () => {
+  const { data: gamesData = [] } = useGames();
 
   return useMemo(() => {
-    return seriesData.length > 0;
-  }, [seriesData]);
+    return gamesData.length > 0;
+  }, [gamesData]);
 };
 
-export const useSingleSeries = (seriesId?: number) => {
-  const { seriesMap } = useSeries();
+export const useGame = (gameId?: number) => {
+  const { gameMap } = useGames();
 
   return useMemo(() => {
-    if (!seriesId) {
+    if (!gameId) {
       return undefined;
     }
 
-    return seriesMap.get(seriesId);
-  }, [seriesMap, seriesId]);
+    return gameMap.get(gameId);
+  }, [gameMap, gameId]);
 };
 
-export const useMultipleSeries = (seriesIds: number[]) => {
-  const { seriesMap } = useSeries();
+export const useMultipleGames = (gameIds: number[]) => {
+  const { gameMap } = useGames();
 
   return useMemo(() => {
-    if (seriesIds.length === 0) {
-      return DEFAULT_SERIES;
+    if (gameIds.length === 0) {
+      return DEFAULT_GAMES;
     }
 
-    return seriesIds.reduce((acc: Series[], seriesId) => {
-      const series = seriesMap.get(seriesId);
+    return gameIds.reduce((acc: Game[], gameId) => {
+      const game = gameMap.get(gameId);
 
-      if (series) {
-        acc.push(series);
+      if (game) {
+        acc.push(game);
       }
 
       return acc;
     }, []);
-  }, [seriesMap, seriesIds]);
+  }, [gameMap, gameIds]);
 };
 
-interface SaveSeriesPayload extends Partial<Series> {
+interface SaveGamePayload extends Partial<Game> {
   id: number;
 }
 
-interface SaveSeriesRequest extends Omit<SaveSeriesPayload, 'ports'> {
-  ports?: Omit<Season, 'statistics'>[];
+interface SaveGameRequest extends Omit<SaveGamePayload, 'ports'> {
+  ports?: Omit<Port, 'statistics'>[];
 }
 
-interface DeleteSeriesPayload {
+interface DeleteGamePayload {
   deleteFiles?: boolean;
   addImportListExclusion?: boolean;
 }
 
-interface ToggleSeriesMonitoredPayload {
+interface ToggleGameMonitoredPayload {
   monitored: boolean;
 }
 
-interface ToggleSeasonMonitoredPayload {
+interface TogglePortMonitoredPayload {
   platformId: number;
   monitored: boolean;
 }
 
-interface UpdateSeriesMonitorPayload {
+interface UpdateGameMonitorPayload {
   games: {
     id: number;
     monitored?: boolean;
@@ -706,13 +706,13 @@ interface UpdateSeriesMonitorPayload {
   };
 }
 
-interface BulkDeleteSeriesPayload {
+interface BulkDeleteGamesPayload {
   gameIds: number[];
   deleteFiles?: boolean;
   addImportListExclusion?: boolean;
 }
 
-interface SaveSeriesEditorPayload {
+interface SaveGameEditorPayload {
   gameIds: number[];
   monitored?: boolean;
   qualityProfileId?: number;
@@ -722,13 +722,13 @@ interface SaveSeriesEditorPayload {
   applyTags?: string;
 }
 
-export const useSaveSeries = () => {
+export const useSaveGame = () => {
   const queryClient = useQueryClient();
 
   const { mutate, isPending, error } = useApiMutation<
-    Series,
-    SaveSeriesRequest,
-    { data: SaveSeriesRequest; moveFiles: boolean }
+    Game,
+    SaveGameRequest,
+    { data: SaveGameRequest; moveFiles: boolean }
   >({
     path: '/game',
     method: 'PUT',
@@ -737,42 +737,36 @@ export const useSaveSeries = () => {
       queryParams: { moveFiles },
     }),
     mutationOptions: {
-      onSuccess: (updatedSeries) => {
-        queryClient.setQueryData<Series[]>(['/game'], (oldSeries) => {
-          if (!oldSeries) {
-            return oldSeries;
+      onSuccess: (updatedGame) => {
+        queryClient.setQueryData<Game[]>(['/game'], (oldGames) => {
+          if (!oldGames) {
+            return oldGames;
           }
 
-          return oldSeries.map((series) => {
-            if (series.id === updatedSeries.id) {
+          return oldGames.map((game) => {
+            if (game.id === updatedGame.id) {
               return {
-                ...series,
-                ...updatedSeries,
+                ...game,
+                ...updatedGame,
               };
             }
 
-            return series;
+            return game;
           });
         });
       },
     },
   });
 
-  const saveSeries = useCallback(
+  const saveGame = useCallback(
     (
-      {
-        images,
-        ports,
-        statistics,
-        translations,
-        ...payload
-      }: SaveSeriesPayload,
+      { images, ports, statistics, translations, ...payload }: SaveGamePayload,
       moveFiles = false
     ) => {
       mutate({
         data: {
           ...payload,
-          ports: ports?.map(({ statistics, ...season }) => season),
+          ports: ports?.map(({ statistics, ...port }) => port),
         },
         moveFiles,
       });
@@ -781,109 +775,106 @@ export const useSaveSeries = () => {
   );
 
   return {
-    saveSeries,
+    saveGame,
     isSaving: isPending,
     saveError: error,
   };
 };
 
-export const useDeleteSeries = (
-  seriesId: number,
-  options: DeleteSeriesPayload
-) => {
+export const useDeleteGame = (gameId: number, options: DeleteGamePayload) => {
   const queryClient = useQueryClient();
 
   const { mutate, isPending, error } = useApiMutation<unknown, void>({
-    path: `/game/${seriesId}`,
+    path: `/game/${gameId}`,
     queryParams: {
       ...options,
     },
     method: 'DELETE',
     mutationOptions: {
       onSuccess: () => {
-        queryClient.setQueryData<Series[]>(['/game'], (oldSeries) => {
-          if (!oldSeries) {
-            return oldSeries;
+        queryClient.setQueryData<Game[]>(['/game'], (oldGames) => {
+          if (!oldGames) {
+            return oldGames;
           }
 
-          return oldSeries.filter((series) => series.id !== seriesId);
+          return oldGames.filter((game) => game.id !== gameId);
         });
       },
     },
   });
 
   return {
-    deleteSeries: mutate,
+    deleteGame: mutate,
     isDeleting: isPending,
     deleteError: error,
   };
 };
 
-export const useToggleSeriesMonitored = (seriesId: number) => {
+export const useToggleGameMonitored = (gameId: number) => {
   const queryClient = useQueryClient();
-  const series = useSingleSeries(seriesId);
+  const game = useGame(gameId);
 
   const { mutate, isPending, error } = useApiMutation<
-    Series,
-    ToggleSeriesMonitoredPayload
+    Game,
+    ToggleGameMonitoredPayload
   >({
     path: '/game',
     method: 'PUT',
     mutationOptions: {
-      onSuccess: (updatedSeries) => {
-        queryClient.setQueryData<Series[]>(['/game'], (oldSeries) => {
-          if (!oldSeries) {
-            return oldSeries;
+      onSuccess: (updatedGame) => {
+        queryClient.setQueryData<Game[]>(['/game'], (oldGames) => {
+          if (!oldGames) {
+            return oldGames;
           }
 
-          return oldSeries.map((series) =>
-            series.id === updatedSeries.id ? updatedSeries : series
+          return oldGames.map((game) =>
+            game.id === updatedGame.id ? updatedGame : game
           );
         });
       },
     },
   });
-  const toggleSeriesMonitored = useCallback(
-    (payload: ToggleSeriesMonitoredPayload) => {
-      return mutate({ ...series, ...payload });
+  const toggleGameMonitored = useCallback(
+    (payload: ToggleGameMonitoredPayload) => {
+      return mutate({ ...game, ...payload });
     },
-    [series, mutate]
+    [game, mutate]
   );
 
   return {
-    toggleSeriesMonitored,
-    isTogglingSeriesMonitored: isPending,
-    toggleSeriesMonitoredError: error,
+    toggleGameMonitored,
+    isTogglingGameMonitored: isPending,
+    toggleGameMonitoredError: error,
   };
 };
 
-export const useToggleSeasonMonitored = (seriesId: number) => {
+export const useTogglePortMonitored = (gameId: number) => {
   const queryClient = useQueryClient();
 
   const { mutate, isPending, error } = useApiMutation<
-    Omit<Season, 'statistics'>,
-    ToggleSeasonMonitoredPayload
+    Omit<Port, 'statistics'>,
+    TogglePortMonitoredPayload
   >({
-    path: `/game/${seriesId}/port`,
+    path: `/game/${gameId}/port`,
     method: 'PUT',
     mutationOptions: {
-      onSuccess: (updatedSeason) => {
-        queryClient.setQueryData<Series[]>(['/game'], (oldSeries) => {
-          if (!oldSeries) {
-            return oldSeries;
+      onSuccess: (updatedPort) => {
+        queryClient.setQueryData<Game[]>(['/game'], (oldGames) => {
+          if (!oldGames) {
+            return oldGames;
           }
 
-          return oldSeries.map((series) => {
-            if (series.id !== seriesId) {
-              return series;
+          return oldGames.map((game) => {
+            if (game.id !== gameId) {
+              return game;
             }
 
             return {
-              ...series,
-              ports: series.ports.map((season) =>
-                season.platformId === updatedSeason.platformId
-                  ? { ...season, monitored: updatedSeason.monitored }
-                  : season
+              ...game,
+              ports: game.ports.map((port) =>
+                port.platformId === updatedPort.platformId
+                  ? { ...port, monitored: updatedPort.monitored }
+                  : port
               ),
             };
           });
@@ -893,26 +884,26 @@ export const useToggleSeasonMonitored = (seriesId: number) => {
   });
 
   return {
-    toggleSeasonMonitored: mutate,
-    isTogglingSeasonMonitored: isPending,
-    toggleSeasonMonitoredError: error,
+    togglePortMonitored: mutate,
+    isTogglingPortMonitored: isPending,
+    togglePortMonitoredError: error,
   };
 };
 
-export const useUpdateSeriesMonitor = (
-  shouldFetchEpisodesAfterUpdate = false
+export const useUpdateGameMonitor = (
+  shouldFetchContentsAfterUpdate = false
 ) => {
   const queryClient = useQueryClient();
 
   const { mutate, isPending, error } = useApiMutation<
     void,
-    UpdateSeriesMonitorPayload
+    UpdateGameMonitorPayload
   >({
     path: '/port/monitor',
     method: 'POST',
     mutationOptions: {
       onSuccess: (_, variables) => {
-        if (shouldFetchEpisodesAfterUpdate) {
+        if (shouldFetchContentsAfterUpdate) {
           variables.games.forEach((s) => {
             queryClient.invalidateQueries({
               queryKey: ['/content', { gameId: s.id }],
@@ -920,38 +911,38 @@ export const useUpdateSeriesMonitor = (
           });
         }
 
-        queryClient.setQueryData<Series[]>(['/game'], (oldSeries) => {
-          if (!oldSeries) {
-            return oldSeries;
+        queryClient.setQueryData<Game[]>(['/game'], (oldGames) => {
+          if (!oldGames) {
+            return oldGames;
           }
 
-          const updatedSeriesById = new Map(
+          const updatedGamesById = new Map(
             variables.games.map((s) => [s.id, s])
           );
 
-          return oldSeries.map((series) => {
-            const updatedSeries = updatedSeriesById.get(series.id);
+          return oldGames.map((game) => {
+            const updatedGame = updatedGamesById.get(game.id);
 
-            if (!updatedSeries) {
-              return series;
+            if (!updatedGame) {
+              return game;
             }
 
             return {
-              ...series,
-              monitored: updatedSeries.monitored ?? series.monitored,
-              ports: series.ports.map((season) => {
-                const updatedSeason = updatedSeries.ports?.find(
-                  (s) => s.platformId === season.platformId
+              ...game,
+              monitored: updatedGame.monitored ?? game.monitored,
+              ports: game.ports.map((port) => {
+                const updatedPort = updatedGame.ports?.find(
+                  (s) => s.platformId === port.platformId
                 );
 
-                if (updatedSeason) {
+                if (updatedPort) {
                   return {
-                    ...season,
-                    monitored: updatedSeason.monitored,
+                    ...port,
+                    monitored: updatedPort.monitored,
                   };
                 }
 
-                return season;
+                return port;
               }),
             };
           });
@@ -961,43 +952,43 @@ export const useUpdateSeriesMonitor = (
   });
 
   return {
-    updateSeriesMonitor: mutate,
-    isUpdatingSeriesMonitor: isPending,
-    updateSeriesMonitorError: error,
+    updateGameMonitor: mutate,
+    isUpdatingGameMonitor: isPending,
+    updateGameMonitorError: error,
   };
 };
 
-export const useSaveSeriesEditor = () => {
+export const useSaveGameEditor = () => {
   const queryClient = useQueryClient();
 
   const { mutate, isPending, error } = useApiMutation<
-    Series[],
-    SaveSeriesEditorPayload
+    Game[],
+    SaveGameEditorPayload
   >({
     path: '/game/editor',
     method: 'PUT',
     mutationOptions: {
-      onSuccess: (updatedSeries) => {
-        queryClient.setQueryData<Series[]>(['/game'], (oldSeries) => {
-          if (!oldSeries) {
-            return oldSeries;
+      onSuccess: (updatedGames) => {
+        queryClient.setQueryData<Game[]>(['/game'], (oldGames) => {
+          if (!oldGames) {
+            return oldGames;
           }
 
-          const updatedSeriesById = new Map(
-            updatedSeries.map((updated) => [updated.id, updated])
+          const updatedGamesById = new Map(
+            updatedGames.map((updated) => [updated.id, updated])
           );
 
-          return oldSeries.map((series) => {
-            const updatedSeriesData = updatedSeriesById.get(series.id);
+          return oldGames.map((game) => {
+            const updatedGameData = updatedGamesById.get(game.id);
 
-            if (updatedSeriesData) {
+            if (updatedGameData) {
               const { images, rootFolderPath, statistics, ...propsToUpdate } =
-                updatedSeriesData;
+                updatedGameData;
 
-              return { ...series, ...propsToUpdate };
+              return { ...game, ...propsToUpdate };
             }
 
-            return series;
+            return game;
           });
         });
       },
@@ -1005,38 +996,38 @@ export const useSaveSeriesEditor = () => {
   });
 
   return {
-    saveSeriesEditor: mutate,
-    isSavingSeriesEditor: isPending,
-    saveSeriesEditorError: error,
+    saveGameEditor: mutate,
+    isSavingGameEditor: isPending,
+    saveGameEditorError: error,
   };
 };
 
-export const useBulkDeleteSeries = () => {
+export const useBulkDeleteGames = () => {
   const queryClient = useQueryClient();
 
   const { mutate, isPending, error } = useApiMutation<
     void,
-    BulkDeleteSeriesPayload
+    BulkDeleteGamesPayload
   >({
     path: '/game/editor',
     method: 'DELETE',
     mutationOptions: {
       onSuccess: (_, variables) => {
-        const seriesIds = new Set(variables.gameIds);
+        const gameIds = new Set(variables.gameIds);
 
-        queryClient.setQueryData<Series[]>(['/game'], (oldSeries) => {
-          if (!oldSeries) {
-            return oldSeries;
+        queryClient.setQueryData<Game[]>(['/game'], (oldGames) => {
+          if (!oldGames) {
+            return oldGames;
           }
 
-          return oldSeries.filter((series) => !seriesIds.has(series.id));
+          return oldGames.filter((game) => !gameIds.has(game.id));
         });
       },
     },
   });
 
   return {
-    bulkDeleteSeries: mutate,
+    bulkDeleteGames: mutate,
     isBulkDeleting: isPending,
     bulkDeleteError: error,
   };

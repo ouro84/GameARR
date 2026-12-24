@@ -10,7 +10,7 @@ import ModalBody from 'Components/Modal/ModalBody';
 import ModalContent from 'Components/Modal/ModalContent';
 import ModalFooter from 'Components/Modal/ModalFooter';
 import ModalHeader from 'Components/Modal/ModalHeader';
-import MoveSeriesModal from 'Game/MoveGame/MoveGameModal';
+import MoveGameModal from 'Game/MoveGame/MoveGameModal';
 import { inputTypes } from 'Helpers/Props';
 import Language from 'Language/Language';
 import { InputChanged } from 'typings/inputs';
@@ -27,7 +27,7 @@ interface SavePayload {
   moveFiles?: boolean;
 }
 
-export interface EditSeriesModalContentProps {
+export interface EditGamesModalContentProps {
   onSavePress(payload: object): void;
   onModalClose(): void;
 }
@@ -56,7 +56,7 @@ const monitoredOptions: EnhancedSelectInputValue<string>[] = [
   },
 ];
 
-const seasonFolderOptions: EnhancedSelectInputValue<string>[] = [
+const portFolderOptions: EnhancedSelectInputValue<string>[] = [
   {
     key: NO_CHANGE,
     get value() {
@@ -78,7 +78,7 @@ const seasonFolderOptions: EnhancedSelectInputValue<string>[] = [
   },
 ];
 
-function EditSeriesModalContent(props: EditSeriesModalContentProps) {
+function EditGamesModalContent(props: EditGamesModalContentProps) {
   const { onSavePress, onModalClose } = props;
 
   const [language, setLanguage] = useState<Language | string>(NO_CHANGE);
@@ -87,7 +87,7 @@ function EditSeriesModalContent(props: EditSeriesModalContentProps) {
   const [qualityProfileId, setQualityProfileId] = useState<string | number>(
     NO_CHANGE
   );
-  const [seasonFolder, setSeasonFolder] = useState(NO_CHANGE);
+  const [portFolder, setPortFolder] = useState(NO_CHANGE);
   const [rootFolderPath, setRootFolderPath] = useState(NO_CHANGE);
   const [isConfirmMoveModalOpen, setIsConfirmMoveModalOpen] = useState(false);
   const { selectedCount } = useSelect();
@@ -117,9 +117,9 @@ function EditSeriesModalContent(props: EditSeriesModalContentProps) {
         payload.qualityProfileId = qualityProfileId as number;
       }
 
-      if (seasonFolder !== NO_CHANGE) {
+      if (portFolder !== NO_CHANGE) {
         hasChanges = true;
-        payload.seasonFolder = seasonFolder === 'yes';
+        payload.seasonFolder = portFolder === 'yes';
       }
 
       if (rootFolderPath !== NO_CHANGE) {
@@ -139,7 +139,7 @@ function EditSeriesModalContent(props: EditSeriesModalContentProps) {
       monitored,
       monitorNewItems,
       qualityProfileId,
-      seasonFolder,
+      portFolder,
       rootFolderPath,
       onSavePress,
       onModalClose,
@@ -162,13 +162,13 @@ function EditSeriesModalContent(props: EditSeriesModalContentProps) {
           setQualityProfileId(value as string);
           break;
         case 'seasonFolder':
-          setSeasonFolder(value as string);
+          setPortFolder(value as string);
           break;
         case 'rootFolderPath':
           setRootFolderPath(value as string);
           break;
         default:
-          console.warn('EditSeriesModalContent Unknown Input');
+          console.warn('EditGamesModalContent Unknown Input');
       }
     },
     [setMonitored]
@@ -186,12 +186,12 @@ function EditSeriesModalContent(props: EditSeriesModalContentProps) {
     setIsConfirmMoveModalOpen(false);
   }, [setIsConfirmMoveModalOpen]);
 
-  const onDoNotMoveSeriesPress = useCallback(() => {
+  const onDoNotMoveGamePress = useCallback(() => {
     setIsConfirmMoveModalOpen(false);
     save(false);
   }, [setIsConfirmMoveModalOpen, save]);
 
-  const onMoveSeriesPress = useCallback(() => {
+  const onMoveGamePress = useCallback(() => {
     setIsConfirmMoveModalOpen(false);
     save(true);
   }, [setIsConfirmMoveModalOpen, save]);
@@ -258,8 +258,8 @@ function EditSeriesModalContent(props: EditSeriesModalContentProps) {
           <FormInput
             type={inputTypes.SELECT}
             name="seasonFolder"
-            value={seasonFolder}
-            values={seasonFolderOptions}
+            value={portFolder}
+            values={portFolderOptions}
             onChange={onInputChange}
           />
         </FormRow>
@@ -291,15 +291,15 @@ function EditSeriesModalContent(props: EditSeriesModalContentProps) {
           </Button>
         </div>
       </ModalFooter>
-      <MoveSeriesModal
+      <MoveGameModal
         isOpen={isConfirmMoveModalOpen}
         destinationRootFolder={rootFolderPath}
         onModalClose={onCancelPress}
-        onSavePress={onDoNotMoveSeriesPress}
-        onMoveSeriesPress={onMoveSeriesPress}
+        onSavePress={onDoNotMoveGamePress}
+        onMoveGamePress={onMoveGamePress}
       />
     </ModalContent>
   );
 }
 
-export default EditSeriesModalContent;
+export default EditGamesModalContent;

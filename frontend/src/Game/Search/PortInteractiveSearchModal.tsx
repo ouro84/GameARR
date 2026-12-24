@@ -1,19 +1,17 @@
 import React from 'react';
 import Modal from 'Components/Modal/Modal';
 import { sizes } from 'Helpers/Props';
-import SeasonInteractiveSearchModalContent, {
-  SeasonInteractiveSearchModalContentProps,
+import PortInteractiveSearchModalContent, {
+  PortInteractiveSearchModalContentProps,
 } from './PortInteractiveSearchModalContent';
 
-interface SeasonInteractiveSearchModalProps
-  extends SeasonInteractiveSearchModalContentProps {
+interface PortInteractiveSearchModalProps
+  extends PortInteractiveSearchModalContentProps {
   isOpen: boolean;
 }
 
-function SeasonInteractiveSearchModal(
-  props: SeasonInteractiveSearchModalProps
-) {
-  const { isOpen, episodeCount, seriesId, seasonNumber, onModalClose } = props;
+function PortInteractiveSearchModal(props: PortInteractiveSearchModalProps) {
+  const { isOpen, contentCount, gameId, platformId, onModalClose } = props;
 
   return (
     <Modal
@@ -22,14 +20,14 @@ function SeasonInteractiveSearchModal(
       closeOnBackgroundClick={false}
       onModalClose={onModalClose}
     >
-      <SeasonInteractiveSearchModalContent
-        episodeCount={episodeCount}
-        seriesId={seriesId}
-        seasonNumber={seasonNumber}
+      <PortInteractiveSearchModalContent
+        contentCount={contentCount}
+        gameId={gameId}
+        platformId={platformId}
         onModalClose={onModalClose}
       />
     </Modal>
   );
 }
 
-export default SeasonInteractiveSearchModal;
+export default PortInteractiveSearchModal;

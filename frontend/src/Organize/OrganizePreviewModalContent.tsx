@@ -11,9 +11,9 @@ import ModalBody from 'Components/Modal/ModalBody';
 import ModalContent from 'Components/Modal/ModalContent';
 import ModalFooter from 'Components/Modal/ModalFooter';
 import ModalHeader from 'Components/Modal/ModalHeader';
-import { useSingleSeries } from 'Game/useGames';
+import { useGame } from 'Game/useGames';
 import { kinds } from 'Helpers/Props';
-import formatSeason from 'Port/formatPort';
+import formatPort from 'Port/formatPort';
 import { useNamingSettings } from 'Settings/MediaManagement/Naming/useNamingSettings';
 import { CheckInputChanged } from 'typings/inputs';
 import translate from 'Utilities/String/translate';
@@ -57,7 +57,7 @@ function OrganizePreviewModalContentInner({
     data: naming,
   } = useNamingSettings();
 
-  const series = useSingleSeries(seriesId)!;
+  const series = useGame(seriesId)!;
 
   const { allSelected, allUnselected, getSelectedIds, selectAll, unselectAll } =
     useSelect<OrganizePreviewModel>();
@@ -99,7 +99,7 @@ function OrganizePreviewModalContentInner({
         {seasonNumber == null
           ? translate('OrganizeModalHeader')
           : translate('OrganizeModalHeaderSeason', {
-              season: formatSeason(seasonNumber),
+              season: formatPort(seasonNumber),
             })}
       </ModalHeader>
 

@@ -4,17 +4,17 @@ import Label from 'Components/Label';
 import { icons, kinds, sizes } from 'Helpers/Props';
 import { Kind } from 'Helpers/Props/kinds';
 
-function getEpisodeCountKind(
+function getContentCountKind(
   monitored: boolean,
-  episodeFileCount: number,
-  episodeCount: number,
+  contentFileCount: number,
+  contentCount: number,
   isDownloading: boolean
 ) {
   if (isDownloading) {
     return kinds.PURPLE;
   }
 
-  if (episodeFileCount === episodeCount && episodeCount > 0) {
+  if (contentFileCount === contentCount && contentCount > 0) {
     return kinds.SUCCESS;
   }
 
@@ -22,14 +22,14 @@ function getEpisodeCountKind(
     return kinds.WARNING;
   }
 
-  if (episodeCount === 0) {
+  if (contentCount === 0) {
     return kinds.DEFAULT;
   }
 
   return kinds.DANGER;
 }
 
-function getEpisodeCountIcon(kind: Kind) {
+function getContentCountIcon(kind: Kind) {
   switch (kind) {
     case kinds.PURPLE:
       return icons.DOWNLOADING;
@@ -44,34 +44,34 @@ function getEpisodeCountIcon(kind: Kind) {
   }
 }
 
-interface SeasonProgressLabelProps {
+interface PortProgressLabelProps {
   className: string;
-  seriesId: number;
-  seasonNumber: number;
+  gameId: number;
+  platformId: number;
   monitored: boolean;
-  episodeCount: number;
-  episodeFileCount: number;
+  contentCount: number;
+  contentFileCount: number;
 }
 
-function SeasonProgressLabel({
+function PortProgressLabel({
   className,
-  seriesId,
-  seasonNumber,
+  gameId,
+  platformId,
   monitored,
-  episodeCount,
-  episodeFileCount,
-}: SeasonProgressLabelProps) {
-  const queueDetails = useQueueDetailsForSeries(seriesId, seasonNumber);
+  contentCount,
+  contentFileCount,
+}: PortProgressLabelProps) {
+  const queueDetails = useQueueDetailsForSeries(gameId, platformId);
 
   const newDownloads = queueDetails.count - queueDetails.episodesWithFiles;
   const text = newDownloads
-    ? `${episodeFileCount} + ${newDownloads} / ${episodeCount}`
-    : `${episodeFileCount} / ${episodeCount}`;
+    ? `${contentFileCount} + ${newDownloads} / ${contentCount}`
+    : `${contentFileCount} / ${contentCount}`;
 
-  const kind = getEpisodeCountKind(
+  const kind = getContentCountKind(
     monitored,
-    episodeFileCount,
-    episodeCount,
+    contentFileCount,
+    contentCount,
     queueDetails.count > 0
   );
 
@@ -80,11 +80,11 @@ function SeasonProgressLabel({
       className={className}
       kind={kind}
       size={sizes.LARGE}
-      icon={getEpisodeCountIcon(kind)}
+      icon={getContentCountIcon(kind)}
     >
       <span>{text}</span>
     </Label>
   );
 }
 
-export default SeasonProgressLabel;
+export default PortProgressLabel;

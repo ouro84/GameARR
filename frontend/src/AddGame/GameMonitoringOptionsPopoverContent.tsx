@@ -3,7 +3,7 @@ import DescriptionList from 'Components/DescriptionList/DescriptionList';
 import DescriptionListItem from 'Components/DescriptionList/DescriptionListItem';
 import translate from 'Utilities/String/translate';
 
-function SeriesMonitoringOptionsPopoverContent() {
+function GameMonitoringOptionsPopoverContent() {
   return (
     <DescriptionList>
       <DescriptionListItem
@@ -39,4 +39,4 @@ function SeriesMonitoringOptionsPopoverContent() {
   );
 }
 
-export default SeriesMonitoringOptionsPopoverContent;
+export default GameMonitoringOptionsPopoverContent;

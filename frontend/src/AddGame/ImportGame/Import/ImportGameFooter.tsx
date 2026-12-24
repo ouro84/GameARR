@@ -1,7 +1,7 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import {
-  useAddSeriesLanguage,
-  useAddSeriesOptions,
+  useAddGameLanguage,
+  useAddGameOptions,
 } from 'AddGame/addGameOptionsStore';
 import { useSelect } from 'App/Select/SelectContext';
 import CheckInput from 'Components/Form/CheckInput';
@@ -11,55 +11,55 @@ import SpinnerButton from 'Components/Link/SpinnerButton';
 import PageContentFooter from 'Components/Page/PageContentFooter';
 import Popover from 'Components/Tooltip/Popover';
 import Tooltip from 'Components/Tooltip/Tooltip';
-import useSeries from 'Game/useGames';
+import useGames from 'Game/useGames';
 import { icons, kinds, tooltipPositions } from 'Helpers/Props';
 import MetadataSettingsModal from 'Settings/MetadataSource/MetadataSettingsModal';
 import { CheckInputChanged } from 'typings/inputs';
 import translate from 'Utilities/String/translate';
-import ImportSeriesDefaults from './ImportGameDefaults';
+import ImportGameDefaults from './ImportGameDefaults';
 import {
-  getImportSeriesEligibility,
-  getImportSeriesSelection,
+  getImportGameEligibility,
+  getImportGameSelection,
 } from './importGameEligibility';
 import {
-  ImportSeriesItem,
-  setImportSeriesViewOption,
+  ImportGameItem,
+  setImportGameViewOption,
   startProcessing,
   stopProcessing,
-  updateImportSeriesItem,
+  updateImportGameItem,
   useHasSearchedItems,
-  useImportSeriesItems,
-  useImportSeriesViewOption,
+  useImportGameItems,
+  useImportGameViewOption,
   useLookupQueueHasItems,
 } from './importGameStore';
-import { useImportSeries } from './useImportGames';
+import { useImportGames } from './useImportGames';
 import styles from './ImportGameFooter.module.css';
 
-function ImportSeriesFooter() {
-  const defaults = useAddSeriesOptions();
-  const defaultLanguage = useAddSeriesLanguage();
-  const items = useImportSeriesItems();
-  const compactRows = useImportSeriesViewOption('compactRows');
-  const isLookingUpSeries = useLookupQueueHasItems();
-  const { data: existingSeries = [] } = useSeries();
+function ImportGameFooter() {
+  const defaults = useAddGameOptions();
+  const defaultLanguage = useAddGameLanguage();
+  const items = useImportGameItems();
+  const compactRows = useImportGameViewOption('compactRows');
+  const isLookingUpGames = useLookupQueueHasItems();
+  const { data: existingGames = [] } = useGames();
 
   const existingTvdbIds = useMemo(() => {
-    return new Set(existingSeries.map((series) => series.tvdbId));
-  }, [existingSeries]);
+    return new Set(existingGames.map((game) => game.tvdbId));
+  }, [existingGames]);
 
   const { setItemStates, unselectAll, useSelectedIds } =
-    useSelect<ImportSeriesItem>();
+    useSelect<ImportGameItem>();
   const selectedIds = useSelectedIds();
 
-  const { importSeries, isImporting, importError } = useImportSeries();
+  const { importGames, isImporting, importError } = useImportGames();
 
   const eligibility = useMemo(
-    () => getImportSeriesEligibility(items, existingTvdbIds),
+    () => getImportGameEligibility(items, existingTvdbIds),
     [items, existingTvdbIds]
   );
 
   const { importableIds } = useMemo(
-    () => getImportSeriesSelection(eligibility, selectedIds),
+    () => getImportGameSelection(eligibility, selectedIds),
     [eligibility, selectedIds]
   );
 
@@ -110,12 +110,12 @@ function ImportSeriesFooter() {
 
     return {
       existingCount,
-      hasUnsearchedItems: !isLookingUpSeries && unsearchedCount > 0,
+      hasUnsearchedItems: !isLookingUpGames && unsearchedCount > 0,
       lookupCount: unsearchedCount,
       needsAttentionCount: items.length - readyCount - existingCount,
       readyCount,
     };
-  }, [items, isLookingUpSeries, eligibility, importableIdSet]);
+  }, [items, isLookingUpGames, eligibility, importableIdSet]);
 
   const selectAllValue = useMemo(() => {
     if (importableIds.length > 0 && importableIds.length === selectableCount) {
@@ -160,7 +160,7 @@ function ImportSeriesFooter() {
 
   const handleCompactRowsChange = useCallback(
     ({ value }: CheckInputChanged) => {
-      setImportSeriesViewOption('compactRows', value);
+      setImportGameViewOption('compactRows', value);
     },
     []
   );
@@ -174,11 +174,11 @@ function ImportSeriesFooter() {
   }, []);
 
   const handleImportPress = useCallback(() => {
-    importSeries(importableIds);
-  }, [importSeries, importableIds]);
+    importGames(importableIds);
+  }, [importGames, importableIds]);
 
   const hasSearchedItems = useHasSearchedItems();
-  const isMetadataSettingsDisabled = hasSearchedItems || isLookingUpSeries;
+  const isMetadataSettingsDisabled = hasSearchedItems || isLookingUpGames;
   const [isMetadataSettingsModalOpen, setIsMetadataSettingsModalOpen] =
     useState(false);
 
@@ -192,7 +192,7 @@ function ImportSeriesFooter() {
 
   const handleApplyDefaults = useCallback(() => {
     importableIds.forEach((id) => {
-      updateImportSeriesItem({
+      updateImportGameItem({
         id,
         language: defaultLanguage,
         monitor: defaults.monitor,
@@ -204,7 +204,7 @@ function ImportSeriesFooter() {
 
   return (
     <PageContentFooter className={styles.footerShell}>
-      <ImportSeriesDefaults
+      <ImportGameDefaults
         isApplyDisabled={!importableIds.length}
         onApplyDefaults={handleApplyDefaults}
       />
@@ -291,7 +291,7 @@ function ImportSeriesFooter() {
                 className={styles.importButton}
                 kind={kinds.DEFAULT}
                 isSpinning={isImporting}
-                isDisabled={!importableIds.length || isLookingUpSeries}
+                isDisabled={!importableIds.length || isLookingUpGames}
                 onPress={handleImportPress}
               >
                 {translate('ImportCountSeries', {
@@ -299,7 +299,7 @@ function ImportSeriesFooter() {
                 })}
               </SpinnerButton>
 
-              {isLookingUpSeries ? (
+              {isLookingUpGames ? (
                 <Button
                   className={styles.stopButton}
                   kind={kinds.PRIMARY}
@@ -359,4 +359,4 @@ function ImportSeriesFooter() {
   );
 }
 
-export default ImportSeriesFooter;
+export default ImportGameFooter;

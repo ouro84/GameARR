@@ -1,6 +1,6 @@
 import ModelBase from 'App/ModelBase';
 import Episode from 'Episode/Episode';
-import Series from 'Game/Game';
+import Game from 'Game/Game';
 import ReleaseType from 'InteractiveImport/ReleaseType';
 import Language from 'Language/Language';
 import { QualityModel } from 'Quality/Quality';
@@ -30,7 +30,7 @@ interface InteractiveImport extends ModelBase {
   releaseGroup: string;
   quality: QualityModel;
   languages: Language[];
-  game?: Series;
+  game?: Game;
   platformId: number;
   contents: Episode[];
   qualityWeight: number;

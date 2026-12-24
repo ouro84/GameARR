@@ -1,9 +1,9 @@
 import React, { useCallback, useMemo } from 'react';
 import {
-  AddSeriesOptions,
-  setAddSeriesOption,
-  useAddSeriesLanguage,
-  useAddSeriesOptions,
+  AddGameOptions,
+  setAddGameOption,
+  useAddGameLanguage,
+  useAddGameOptions,
 } from 'AddGame/addGameOptionsStore';
 import EnhancedSelectInput, {
   EnhancedSelectInputValue,
@@ -18,19 +18,19 @@ import { InputChanged } from 'typings/inputs';
 import translate from 'Utilities/String/translate';
 import styles from './ImportGameDefaults.module.css';
 
-interface ImportSeriesDefaultsProps {
+interface ImportGameDefaultsProps {
   isApplyDisabled: boolean;
   onApplyDefaults: () => void;
 }
 
-function ImportSeriesDefaults({
+function ImportGameDefaults({
   isApplyDisabled,
   onApplyDefaults,
-}: ImportSeriesDefaultsProps) {
-  const { monitor, qualityProfileId, seasonFolder } = useAddSeriesOptions();
-  const language = useAddSeriesLanguage();
+}: ImportGameDefaultsProps) {
+  const { monitor, qualityProfileId, seasonFolder } = useAddGameOptions();
+  const language = useAddGameLanguage();
 
-  const seasonFolderOptions: EnhancedSelectInputValue<boolean>[] = useMemo(
+  const portFolderOptions: EnhancedSelectInputValue<boolean>[] = useMemo(
     () => [
       { key: true, value: translate('Yes') },
       { key: false, value: translate('No') },
@@ -43,7 +43,7 @@ function ImportSeriesDefaults({
       name,
       value,
     }: InputChanged<string | number | boolean | number[] | Language>) => {
-      setAddSeriesOption(name as keyof AddSeriesOptions, value);
+      setAddGameOption(name as keyof AddGameOptions, value);
     },
     []
   );
@@ -96,7 +96,7 @@ function ImportSeriesDefaults({
             name="seasonFolder"
             value={seasonFolder}
             modalTitle={translate('SeasonFolder')}
-            values={seasonFolderOptions}
+            values={portFolderOptions}
             onChange={handleInputChange}
           />
         </div>
@@ -114,4 +114,4 @@ function ImportSeriesDefaults({
   );
 }
 
-export default ImportSeriesDefaults;
+export default ImportGameDefaults;

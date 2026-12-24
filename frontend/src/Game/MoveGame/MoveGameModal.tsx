@@ -9,25 +9,25 @@ import { kinds, sizes } from 'Helpers/Props';
 import translate from 'Utilities/String/translate';
 import styles from './MoveGameModal.module.css';
 
-interface MoveSeriesModalProps {
+interface MoveGameModalProps {
   originalPath?: string;
   destinationPath?: string;
   destinationRootFolder?: string;
   isOpen: boolean;
   onModalClose: () => void;
   onSavePress: () => void;
-  onMoveSeriesPress: () => void;
+  onMoveGamePress: () => void;
 }
 
-function MoveSeriesModal({
+function MoveGameModal({
   originalPath,
   destinationPath,
   destinationRootFolder,
   isOpen,
   onModalClose,
   onSavePress,
-  onMoveSeriesPress,
-}: MoveSeriesModalProps) {
+  onMoveGamePress,
+}: MoveGameModalProps) {
   if (isOpen && !originalPath && !destinationPath && !destinationRootFolder) {
     console.error(
       'originalPath and destinationPath OR destinationRootFolder must be provided'
@@ -64,7 +64,7 @@ function MoveSeriesModal({
             {translate('MoveSeriesFoldersDontMoveFiles')}
           </Button>
 
-          <Button kind={kinds.DANGER} onPress={onMoveSeriesPress}>
+          <Button kind={kinds.DANGER} onPress={onMoveGamePress}>
             {translate('MoveSeriesFoldersMoveFiles')}
           </Button>
         </ModalFooter>
@@ -73,4 +73,4 @@ function MoveSeriesModal({
   );
 }
 
-export default MoveSeriesModal;
+export default MoveGameModal;

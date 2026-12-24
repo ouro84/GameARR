@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { useTranslations } from 'App/useTranslations';
 import useCommands from 'Commands/useCommands';
 import useCustomFilters from 'Filters/useCustomFilters';
-import useSeries from 'Game/useGames';
+import useGames from 'Game/useGames';
 import { useInitializeLanguage } from 'Language/useLanguageName';
 import { useLanguages } from 'Language/useLanguages';
 import useIndexerFlags from 'Settings/Indexers/useIndexerFlags';
@@ -20,7 +20,7 @@ const useAppPage = () => {
   const { isFetched: isCustomFiltersFetched, error: customFiltersError } =
     useCustomFilters();
 
-  const { isFetched: isSeriesFetched, error: seriesError } = useSeries();
+  const { isFetched: isSeriesFetched, error: seriesError } = useGames();
 
   const { isFetched: isSystemStatusFetched, error: systemStatusError } =
     useSystemStatus();

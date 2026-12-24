@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import SeriesMonitoringOptionsPopoverContent from 'AddGame/GameMonitoringOptionsPopoverContent';
+import GameMonitoringOptionsPopoverContent from 'AddGame/GameMonitoringOptionsPopoverContent';
 import { useSelect } from 'App/Select/SelectContext';
 import Form from 'Components/Form/Form';
 import FormInput from 'Components/Form/FormInput';
@@ -57,7 +57,7 @@ function ChangeMonitoringModalContent({
               <Popover
                 anchor={<Icon className={styles.labelIcon} name={icons.INFO} />}
                 title={translate('MonitoringOptions')}
-                body={<SeriesMonitoringOptionsPopoverContent />}
+                body={<GameMonitoringOptionsPopoverContent />}
                 position={tooltipPositions.RIGHT}
               />
             </FormLabel>

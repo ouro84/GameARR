@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { useParams } from 'react-router';
 import {
-  setAddSeriesOption,
-  useAddSeriesOption,
+  setAddGameOption,
+  useAddGameOption,
 } from 'AddGame/addGameOptionsStore';
 import { SelectProvider } from 'App/Select/SelectContext';
 import Alert from 'Components/Alert';
@@ -14,12 +14,12 @@ import { kinds } from 'Helpers/Props';
 import useRootFolders, { useRootFolder } from 'RootFolder/useRootFolders';
 import { useQualityProfilesData } from 'Settings/Profiles/Quality/useQualityProfiles';
 import translate from 'Utilities/String/translate';
-import ImportSeriesFooter from './ImportGameFooter';
-import ImportSeriesList from './ImportGameList';
-import { clearImportSeries } from './importGameStore';
+import ImportGameFooter from './ImportGameFooter';
+import ImportGameList from './ImportGameList';
+import { clearImportGames } from './importGameStore';
 import styles from './ImportGame.module.css';
 
-function ImportSeries() {
+function ImportGame() {
   const { rootFolderId: rootFolderIdString = '' } = useParams<{
     rootFolderId: string;
   }>();
@@ -51,7 +51,7 @@ function ImportSeries() {
 
   const qualityProfiles = useQualityProfilesData();
 
-  const defaultQualityProfileId = useAddSeriesOption('qualityProfileId');
+  const defaultQualityProfileId = useAddGameOption('qualityProfileId');
 
   const scrollerRef = useRef<HTMLDivElement>(null);
 
@@ -66,7 +66,7 @@ function ImportSeries() {
 
   useEffect(() => {
     return () => {
-      clearImportSeries();
+      clearImportGames();
     };
   }, [rootFolderId]);
 
@@ -75,7 +75,7 @@ function ImportSeries() {
       !defaultQualityProfileId ||
       !qualityProfiles.some((p) => p.id === defaultQualityProfileId)
     ) {
-      setAddSeriesOption('qualityProfileId', qualityProfiles[0].id);
+      setAddGameOption('qualityProfileId', qualityProfiles[0].id);
     }
   }, [defaultQualityProfileId, qualityProfiles]);
 
@@ -112,17 +112,17 @@ function ImportSeries() {
             rootFoldersFetched &&
             !!unmappedFolders.length &&
             scrollerRef.current ? (
-              <ImportSeriesList items={items} scrollerRef={scrollerRef} />
+              <ImportGameList items={items} scrollerRef={scrollerRef} />
             ) : null}
           </div>
         </PageContentBody>
 
         {!rootFoldersError && rootFoldersFetched && !!unmappedFolders.length ? (
-          <ImportSeriesFooter />
+          <ImportGameFooter />
         ) : null}
       </PageContent>
     </SelectProvider>
   );
 }
 
-export default ImportSeries;
+export default ImportGame;

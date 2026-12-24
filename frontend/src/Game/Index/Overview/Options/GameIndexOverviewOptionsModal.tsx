@@ -1,20 +1,20 @@
 import React from 'react';
 import Modal from 'Components/Modal/Modal';
-import SeriesIndexOverviewOptionsModalContent from './GameIndexOverviewOptionsModalContent';
+import GameIndexOverviewOptionsModalContent from './GameIndexOverviewOptionsModalContent';
 
-interface SeriesIndexOverviewOptionsModalProps {
+interface GameIndexOverviewOptionsModalProps {
   isOpen: boolean;
   onModalClose(...args: unknown[]): void;
 }
 
-function SeriesIndexOverviewOptionsModal({
+function GameIndexOverviewOptionsModal({
   isOpen,
   onModalClose,
   ...otherProps
-}: SeriesIndexOverviewOptionsModalProps) {
+}: GameIndexOverviewOptionsModalProps) {
   return (
     <Modal isOpen={isOpen} onModalClose={onModalClose}>
-      <SeriesIndexOverviewOptionsModalContent
+      <GameIndexOverviewOptionsModalContent
         {...otherProps}
         onModalClose={onModalClose}
       />
@@ -22,4 +22,4 @@ function SeriesIndexOverviewOptionsModal({
   );
 }
 
-export default SeriesIndexOverviewOptionsModal;
+export default GameIndexOverviewOptionsModal;

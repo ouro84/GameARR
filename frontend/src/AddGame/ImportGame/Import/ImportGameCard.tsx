@@ -9,21 +9,21 @@ import LanguageSelectInput from 'Components/Form/Select/LanguageSelectInput';
 import MonitorEpisodesSelectInput from 'Components/Form/Select/MonitorEpisodesSelectInput';
 import QualityProfileSelectInput from 'Components/Form/Select/QualityProfileSelectInput';
 import Label from 'Components/Label';
-import SeriesPoster from 'Game/GamePoster';
+import GamePoster from 'Game/GamePoster';
 import { kinds } from 'Helpers/Props';
 import { CheckInputChanged, InputChanged } from 'typings/inputs';
 import translate from 'Utilities/String/translate';
-import { ImportSeriesEligibility } from './importGameEligibility';
+import { ImportGameEligibility } from './importGameEligibility';
 import {
-  ImportSeriesItem,
+  ImportGameItem,
   UnamppedFolderItem,
-  updateImportSeriesItem,
-  useImportSeriesItem,
+  updateImportGameItem,
+  useImportGameItem,
 } from './importGameStore';
-import ImportSeriesSelectSeries from './SelectGame/ImportGameSelectGame';
+import ImportGameSelectGame from './SelectGame/ImportGameSelectGame';
 import styles from './ImportGameCard.module.css';
 
-function getMatchStatusLabel(eligibility: ImportSeriesEligibility) {
+function getMatchStatusLabel(eligibility: ImportGameEligibility) {
   switch (eligibility) {
     case 'existing':
       return translate('AlreadyInLibrary');
@@ -37,24 +37,24 @@ function getMatchStatusLabel(eligibility: ImportSeriesEligibility) {
   }
 }
 
-interface ImportSeriesCardProps {
+interface ImportGameCardProps {
   unmappedFolder: UnamppedFolderItem;
   duplicateIds: string[];
-  eligibility: ImportSeriesEligibility;
+  eligibility: ImportGameEligibility;
   isCompact: boolean;
   isStacked: boolean;
 }
 
-function ImportSeriesCard({
+function ImportGameCard({
   unmappedFolder,
   duplicateIds,
   eligibility,
   isCompact,
   isStacked,
-}: ImportSeriesCardProps) {
+}: ImportGameCardProps) {
   const id = unmappedFolder.id;
 
-  const item = useImportSeriesItem(unmappedFolder.id);
+  const item = useImportGameItem(unmappedFolder.id);
 
   const {
     relativePath,
@@ -62,11 +62,11 @@ function ImportSeriesCard({
     monitor,
     qualityProfileId,
     seasonFolder,
-    selectedSeries,
+    selectedGame,
   } = item ?? {};
 
   const { setItemStates, toggleSelected, useIsSelected } =
-    useSelect<ImportSeriesItem>();
+    useSelect<ImportGameItem>();
   const isSelected = useIsSelected(id);
   const isBlocked = eligibility === 'unmatched' || eligibility === 'existing';
   const needsAttention =
@@ -75,7 +75,7 @@ function ImportSeriesCard({
 
   const handleInputChange = useCallback(
     ({ name, value }: InputChanged) => {
-      updateImportSeriesItem({ id, [name]: value });
+      updateImportGameItem({ id, [name]: value });
     },
     [id]
   );
@@ -106,7 +106,7 @@ function ImportSeriesCard({
 
   const [isSearching, setIsSearching] = useState(false);
 
-  const seasonFolderOptions: EnhancedSelectInputValue<boolean>[] = useMemo(
+  const portFolderOptions: EnhancedSelectInputValue<boolean>[] = useMemo(
     () => [
       { key: true, value: translate('Yes') },
       { key: false, value: translate('No') },
@@ -121,7 +121,7 @@ function ImportSeriesCard({
         isCompact && styles.compact,
         isStacked && styles.stacked,
         needsAttention && styles.needsAttention,
-        selectedSeries && styles.matched,
+        selectedGame && styles.matched,
         isSearching && styles.searching
       )}
     >
@@ -136,10 +136,10 @@ function ImportSeriesCard({
       />
 
       <div className={styles.poster}>
-        {selectedSeries ? (
-          <SeriesPoster
-            title={selectedSeries.title}
-            images={selectedSeries.images}
+        {selectedGame ? (
+          <GamePoster
+            title={selectedGame.title}
+            images={selectedGame.images}
             size={250}
             lazy={false}
             overflow={true}
@@ -151,15 +151,15 @@ function ImportSeriesCard({
 
       <div
         className={classNames(
-          styles.seriesInfo,
+          styles.gameInfo,
           needsAttention && styles.attentionInfo
         )}
       >
         <div className={styles.identity}>
-          {selectedSeries ? (
+          {selectedGame ? (
             <>
               <div className={styles.titleRow}>
-                <ImportSeriesSelectSeries
+                <ImportGameSelectGame
                   id={id}
                   onEditingChange={setIsSearching}
                 />
@@ -167,7 +167,7 @@ function ImportSeriesCard({
 
               <div className={styles.source}>
                 <span className={styles.folder}>{relativePath}</span>
-                {selectedSeries.network ? ` · ${selectedSeries.network}` : null}
+                {selectedGame.network ? ` · ${selectedGame.network}` : null}
               </div>
             </>
           ) : (
@@ -185,16 +185,16 @@ function ImportSeriesCard({
             <Label
               className={classNames(
                 styles.matchStatus,
-                !selectedSeries && styles.matchStatusStackedHidden
+                !selectedGame && styles.matchStatusStackedHidden
               )}
               kind={kinds.WARNING}
             >
               {matchStatusLabel}
             </Label>
 
-            {selectedSeries ? null : (
+            {selectedGame ? null : (
               <div className={styles.matchAction}>
-                <ImportSeriesSelectSeries
+                <ImportGameSelectGame
                   id={id}
                   onEditingChange={setIsSearching}
                 />
@@ -210,7 +210,7 @@ function ImportSeriesCard({
                 name="monitor"
                 value={monitor}
                 modalTitle={translate('Monitor')}
-                isDisabled={!selectedSeries}
+                isDisabled={!selectedGame}
                 onChange={handleInputChange}
               />
             </div>
@@ -224,7 +224,7 @@ function ImportSeriesCard({
                 name="qualityProfileId"
                 value={qualityProfileId}
                 modalTitle={translate('QualityProfile')}
-                isDisabled={!selectedSeries}
+                isDisabled={!selectedGame}
                 onChange={handleInputChange}
               />
             </div>
@@ -238,7 +238,7 @@ function ImportSeriesCard({
                 name="language"
                 value={language}
                 modalTitle={translate('MetadataLanguage')}
-                isDisabled={!selectedSeries}
+                isDisabled={!selectedGame}
                 includeAny={false}
                 onChange={handleInputChange}
               />
@@ -253,8 +253,8 @@ function ImportSeriesCard({
                 name="seasonFolder"
                 value={seasonFolder}
                 modalTitle={translate('SeasonFolder')}
-                values={seasonFolderOptions}
-                isDisabled={!selectedSeries}
+                values={portFolderOptions}
+                isDisabled={!selectedGame}
                 onChange={handleInputChange}
               />
             </div>
@@ -265,4 +265,4 @@ function ImportSeriesCard({
   );
 }
 
-export default ImportSeriesCard;
+export default ImportGameCard;

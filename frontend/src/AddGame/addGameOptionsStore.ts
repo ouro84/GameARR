@@ -1,12 +1,12 @@
-import { SeriesMonitor } from 'Game/Game';
+import { GameMonitor } from 'Game/Game';
 import { createOptionsStore } from 'Helpers/Hooks/useOptionsStore';
 import Language from 'Language/Language';
 import { usePreferredMetadataLanguage } from 'Language/useLanguages';
 
-export interface AddSeriesOptions {
+export interface AddGameOptions {
   rootFolderPath: string;
   language: Language | null;
-  monitor: SeriesMonitor;
+  monitor: GameMonitor;
   qualityProfileId: number;
   seasonFolder: boolean;
   searchForMissingEpisodes: boolean;
@@ -14,8 +14,9 @@ export interface AddSeriesOptions {
   tags: number[];
 }
 
-const { useOptions, useOption, setOption } =
-  createOptionsStore<AddSeriesOptions>('add_series_options', () => {
+const { useOptions, useOption, setOption } = createOptionsStore<AddGameOptions>(
+  'add_series_options',
+  () => {
     return {
       rootFolderPath: '',
       language: null,
@@ -26,14 +27,15 @@ const { useOptions, useOption, setOption } =
       searchForCutoffUnmetEpisodes: false,
       tags: [],
     };
-  });
+  }
+);
 
-export const useAddSeriesOptions = useOptions;
-export const useAddSeriesOption = useOption;
-export const setAddSeriesOption = setOption;
+export const useAddGameOptions = useOptions;
+export const useAddGameOption = useOption;
+export const setAddGameOption = setOption;
 
-export const useAddSeriesLanguage = () => {
-  const language = useAddSeriesOption('language');
+export const useAddGameLanguage = () => {
+  const language = useAddGameOption('language');
   const preferredLanguage = usePreferredMetadataLanguage();
 
   return language ?? preferredLanguage;

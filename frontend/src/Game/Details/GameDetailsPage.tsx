@@ -1,57 +1,54 @@
 import React, { useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import NotFound from 'Components/NotFound';
-import useSeries from 'Game/useGames';
+import useGames from 'Game/useGames';
 import usePrevious from 'Helpers/Hooks/usePrevious';
 import getSeriesPath from 'Utilities/Series/getSeriesPath';
 import translate from 'Utilities/String/translate';
-import SeriesDetails from './GameDetails';
+import GameDetails from './GameDetails';
 
-function SeriesDetailsPage() {
-  const { data: allSeries } = useSeries();
-  const { seriesId: seriesIdParam, titleSlug } = useParams<{
+function GameDetailsPage() {
+  const { data: allGames } = useGames();
+  const { seriesId: gameIdParam, titleSlug } = useParams<{
     seriesId?: string;
     titleSlug: string;
   }>();
   const navigate = useNavigate();
 
-  const series = seriesIdParam
-    ? allSeries.find((series) => series.id === Number(seriesIdParam))
-    : allSeries.find((series) => series.titleSlug === titleSlug);
+  const game = gameIdParam
+    ? allGames.find((game) => game.id === Number(gameIdParam))
+    : allGames.find((game) => game.titleSlug === titleSlug);
 
-  const seriesId = series?.id;
-  const previousSeriesId = usePrevious(seriesId);
-  const previousSeriesIdParam = usePrevious(seriesIdParam);
+  const gameId = game?.id;
+  const previousGameId = usePrevious(gameId);
+  const previousGameIdParam = usePrevious(gameIdParam);
 
   useEffect(() => {
-    if (series) {
-      if (!seriesIdParam || series.titleSlug !== titleSlug) {
-        navigate(getSeriesPath(series), { replace: true });
+    if (game) {
+      if (!gameIdParam || game.titleSlug !== titleSlug) {
+        navigate(getSeriesPath(game), { replace: true });
       }
 
       return;
     }
 
-    if (
-      previousSeriesId !== undefined &&
-      seriesIdParam === previousSeriesIdParam
-    ) {
+    if (previousGameId !== undefined && gameIdParam === previousGameIdParam) {
       navigate('/');
     }
   }, [
-    series,
-    seriesIdParam,
+    game,
+    gameIdParam,
     titleSlug,
-    previousSeriesId,
-    previousSeriesIdParam,
+    previousGameId,
+    previousGameIdParam,
     navigate,
   ]);
 
-  if (!series) {
+  if (!game) {
     return <NotFound message={translate('SeriesCannotBeFound')} />;
   }
 
-  return <SeriesDetails seriesId={series.id} />;
+  return <GameDetails gameId={game.id} />;
 }
 
-export default SeriesDetailsPage;
+export default GameDetailsPage;

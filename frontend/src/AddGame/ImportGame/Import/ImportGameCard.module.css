@@ -79,7 +79,7 @@
   font-size: 22px;
 }
 
-.seriesInfo {
+.gameInfo {
   display: grid;
   align-items: center;
   flex: 1;
@@ -147,7 +147,7 @@
     display: none;
   }
 
-  .seriesInfo {
+  .gameInfo {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -176,7 +176,7 @@
     align-items: center;
   }
 
-  .seriesInfo {
+  .gameInfo {
     grid-template-columns: minmax(0, 1fr);
     gap: 10px;
   }

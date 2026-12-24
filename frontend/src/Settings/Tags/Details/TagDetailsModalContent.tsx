@@ -9,8 +9,8 @@ import ModalFooter from 'Components/Modal/ModalFooter';
 import ModalHeader from 'Components/Modal/ModalHeader';
 import ModalSection from 'Components/ModalSection';
 import settingsCardStyles from 'Components/SettingsCard/SettingsCard.module.css';
-import SeriesTitleLink from 'Game/GameTitleLink';
-import useSeries from 'Game/useGames';
+import GameTitleLink from 'Game/GameTitleLink';
+import useGames from 'Game/useGames';
 import { kinds } from 'Helpers/Props';
 import { useDownloadClientsWithIds } from 'Settings/DownloadClients/DownloadClients/useDownloadClients';
 import { useImportListsWithIds } from 'Settings/ImportLists/ImportLists/useImportLists';
@@ -33,7 +33,7 @@ function findMatchingItems<T extends ModelBase>(
 }
 
 function useMatchingSeries(seriesIds: number[]) {
-  const { data: allSeries = [] } = useSeries();
+  const { data: allSeries = [] } = useGames();
 
   return useMemo(() => {
     const matchingSeries = findMatchingItems(seriesIds, allSeries);
@@ -109,8 +109,8 @@ function TagDetailsModalContent({
             {series.map((item) => {
               return (
                 <div key={item.id}>
-                  <SeriesTitleLink
-                    seriesId={item.id}
+                  <GameTitleLink
+                    gameId={item.id}
                     titleSlug={item.titleSlug}
                     title={item.title}
                   />

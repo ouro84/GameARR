@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useMemo } from 'react';
-import { MonitorNewItems, SeriesMonitor } from 'Game/Game';
+import { GameMonitor, MonitorNewItems } from 'Game/Game';
 import useApiMutation from 'Helpers/Hooks/useApiMutation';
 import { SortDirection } from 'Helpers/Props/sortDirections';
 import Language, { DEFAULT_LANGUAGE } from 'Language/Language';
@@ -30,7 +30,7 @@ export type TagExisting = 'none' | 'add' | 'sync';
 export interface ImportListModel extends Provider {
   enableAutomaticAdd: boolean;
   searchForMissingContents: boolean;
-  shouldMonitor: SeriesMonitor;
+  shouldMonitor: GameMonitor;
   monitorNewItems: MonitorNewItems;
   rootFolderPath: string;
   qualityProfileId: number;
@@ -173,7 +173,7 @@ export const useManageImportList = (
           parent?.minRefreshInterval ?? schema.minRefreshInterval,
         name: selectedSchema.presetName ?? schema.implementationName,
         enableAutomaticAdd: true,
-        shouldMonitor: 'all' as SeriesMonitor,
+        shouldMonitor: 'all' as GameMonitor,
         language: preferredLanguage,
         seasonFolder: true,
         rootFolderPath: '',

@@ -1,12 +1,12 @@
 import { throttle } from 'lodash';
 import React, { RefObject, useEffect, useMemo, useRef, useState } from 'react';
 import { FixedSizeList as List, ListChildComponentProps } from 'react-window';
-import Series from 'Game/Game';
-import { useSeriesOverviewOptions } from 'Game/gameOptionsStore';
+import Game from 'Game/Game';
+import { useGameOverviewOptions } from 'Game/gameOptionsStore';
 import useMeasure from 'Helpers/Hooks/useMeasure';
 import dimensions from 'Styles/Variables/dimensions';
 import getIndexOfFirstCharacter from 'Utilities/Array/getIndexOfFirstCharacter';
-import SeriesIndexOverview from './GameIndexOverview';
+import GameIndexOverview from './GameIndexOverview';
 import { ROW_BORDER, ROW_VERTICAL_PADDING } from './overviewLayout';
 
 const progressBarHeight = dimensions.progressBarSmallHeight;
@@ -17,7 +17,7 @@ const bodyPaddingSmallScreen = dimensions.pageContentBodyPaddingSmallScreen;
 const POSTER_PROGRESS_GAP = 6;
 
 interface RowItemData {
-  items: Series[];
+  items: Game[];
   sortKey: string;
   posterWidth: number;
   posterHeight: number;
@@ -25,8 +25,8 @@ interface RowItemData {
   isSelectMode: boolean;
 }
 
-interface SeriesIndexOverviewsProps {
-  items: Series[];
+interface GameIndexOverviewsProps {
+  items: Game[];
   sortKey: string;
   sortDirection?: string;
   jumpToCharacter?: string;
@@ -43,11 +43,11 @@ function Row({ index, style, data }: ListChildComponentProps<RowItemData>) {
     return null;
   }
 
-  const series = items[index];
+  const game = items[index];
 
   return (
     <div style={style}>
-      <SeriesIndexOverview seriesId={series.id} {...otherData} />
+      <GameIndexOverview gameId={game.id} {...otherData} />
     </div>
   );
 }
@@ -56,7 +56,7 @@ function getWindowScrollTopPosition() {
   return document.documentElement.scrollTop || document.body.scrollTop || 0;
 }
 
-function SeriesIndexOverviews(props: SeriesIndexOverviewsProps) {
+function GameIndexOverviews(props: GameIndexOverviewsProps) {
   const {
     items,
     sortKey,
@@ -66,7 +66,7 @@ function SeriesIndexOverviews(props: SeriesIndexOverviewsProps) {
     isSmallScreen,
   } = props;
 
-  const { size: posterSize, detailedProgressBar } = useSeriesOverviewOptions();
+  const { size: posterSize, detailedProgressBar } = useGameOverviewOptions();
   const listRef = useRef<List>(null);
   const [measureRef, bounds] = useMeasure();
   const [size, setSize] = useState({ width: 0, height: 0 });
@@ -202,4 +202,4 @@ function SeriesIndexOverviews(props: SeriesIndexOverviewsProps) {
   );
 }
 
-export default SeriesIndexOverviews;
+export default GameIndexOverviews;

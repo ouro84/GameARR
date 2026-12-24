@@ -13,7 +13,7 @@ import { useCalendarOptions } from 'Calendar/calendarOptionsStore';
 import getStatusStyle from 'Calendar/getStatusStyle';
 import Icon from 'Components/Icon';
 import Link from 'Components/Link/Link';
-import { useSingleSeries } from 'Game/useGames';
+import { useGame } from 'Game/useGames';
 import { icons } from 'Helpers/Props';
 import { useUiSettingsValues } from 'Settings/UI/useUiSettings';
 import { CalendarItem } from 'typings/Calendar';
@@ -38,7 +38,7 @@ function CalendarEventGroup({
   onEventModalOpenToggle,
 }: CalendarEventGroupProps) {
   const isDownloading = useIsDownloadingEpisodes(episodeIds);
-  const series = useSingleSeries(gameId)!;
+  const series = useGame(gameId)!;
 
   const { timeFormat } = useUiSettingsValues();
 

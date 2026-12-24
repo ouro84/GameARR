@@ -27,19 +27,15 @@ import ToolbarItem from 'Components/Page/Toolbar/ToolbarItem';
 import Tooltip from 'Components/Tooltip/Tooltip';
 import useEpisodes from 'Episode/useEpisodes';
 import useEpisodeFiles from 'EpisodeFile/useEpisodeFiles';
-import DeleteSeriesModal from 'Game/Delete/DeleteGameModal';
-import EditSeriesModal from 'Game/Edit/EditGameModal';
-import { Image, SeriesStatus, Statistics } from 'Game/Game';
-import SeriesGenres from 'Game/GameGenres';
-import SeriesPoster from 'Game/GamePoster';
-import { getSeriesStatusDetails } from 'Game/GameStatus';
-import SeriesHistoryModal from 'Game/History/GameHistoryModal';
+import DeleteGameModal from 'Game/Delete/DeleteGameModal';
+import EditGameModal from 'Game/Edit/EditGameModal';
+import { GameStatus, Image, Statistics } from 'Game/Game';
+import GameGenres from 'Game/GameGenres';
+import GamePoster from 'Game/GamePoster';
+import { getGameStatusDetails } from 'Game/GameStatus';
+import GameHistoryModal from 'Game/History/GameHistoryModal';
 import MonitoringOptionsModal from 'Game/MonitoringOptions/MonitoringOptionsModal';
-import {
-  useSeriesIndex,
-  useSingleSeries,
-  useToggleSeriesMonitored,
-} from 'Game/useGames';
+import { useGame, useGameIndex, useToggleGameMonitored } from 'Game/useGames';
 import usePrevious from 'Helpers/Hooks/usePrevious';
 import { icons, kinds, sizes, tooltipPositions } from 'Helpers/Props';
 import InteractiveImportModal from 'InteractiveImport/InteractiveImportModal';
@@ -56,12 +52,12 @@ import {
 import getSeriesPath from 'Utilities/Series/getSeriesPath';
 import translate from 'Utilities/String/translate';
 import toggleSelected from 'Utilities/Table/toggleSelected';
-import SeriesDetailsLinks from './GameDetailsLinks';
-import SeriesDetailsPath from './GameDetailsPath';
-import SeriesDetailsSeason from './GameDetailsPort';
-import SeriesDetailsProvider from './GameDetailsProvider';
-import SeriesProgressLabel from './GameProgressLabel';
-import SeriesTags from './GameTags';
+import GameDetailsLinks from './GameDetailsLinks';
+import GameDetailsPath from './GameDetailsPath';
+import GameDetailsPort from './GameDetailsPort';
+import GameDetailsProvider from './GameDetailsProvider';
+import GameProgressLabel from './GameProgressLabel';
+import GameTags from './GameTags';
 import styles from './GameDetails.module.css';
 
 function getFanartUrl(images: Image[]) {
@@ -73,7 +69,7 @@ function getDateYear(date: string) {
 }
 
 function getRunningYears(
-  status: SeriesStatus,
+  status: GameStatus,
   year: number,
   lastAired: string | undefined
 ) {
@@ -89,145 +85,144 @@ function getRunningYears(
 interface ExpandedState {
   allExpanded: boolean;
   allCollapsed: boolean;
-  seasons: Record<number, boolean>;
+  ports: Record<number, boolean>;
 }
 
-interface SeriesDetailsProps {
-  seriesId: number;
+interface GameDetailsProps {
+  gameId: number;
 }
 
-function SeriesDetails({ seriesId }: SeriesDetailsProps) {
+function GameDetails({ gameId }: GameDetailsProps) {
   const executeCommand = useExecuteCommand();
 
-  const series = useSingleSeries(seriesId);
-  const { toggleSeriesMonitored, isTogglingSeriesMonitored } =
-    useToggleSeriesMonitored(seriesId);
-  const { data: allSeries } = useSeriesIndex();
+  const game = useGame(gameId);
+  const { toggleGameMonitored, isTogglingGameMonitored } =
+    useToggleGameMonitored(gameId);
+  const { data: allGames } = useGameIndex();
 
-  const monitored = series?.monitored ?? false;
+  const monitored = game?.monitored ?? false;
 
   const {
-    isFetching: isEpisodesFetching,
-    isFetched: isEpisodesFetched,
-    error: episodesError,
+    isFetching: isContentsFetching,
+    isFetched: isContentsFetched,
+    error: contentsError,
     data,
-    refetch: refetchEpisodes,
-  } = useEpisodes({ gameId: seriesId });
+    refetch: refetchContents,
+  } = useEpisodes({ gameId });
 
-  const { hasEpisodes, hasMonitoredEpisodes } = useMemo(() => {
+  const { hasContents, hasMonitoredContents } = useMemo(() => {
     return {
-      hasEpisodes: data.length > 0,
-      hasMonitoredEpisodes: data.some((e) => e.monitored),
+      hasContents: data.length > 0,
+      hasMonitoredContents: data.some((e) => e.monitored),
     };
   }, [data]);
 
   const {
-    isFetching: isEpisodeFilesFetching,
-    isFetched: isEpisodeFilesFetched,
-    error: episodeFilesError,
+    isFetching: isContentFilesFetching,
+    isFetched: isContentFilesFetched,
+    error: contentFilesError,
     hasEpisodeFiles,
-    refetch: refetchEpisodeFiles,
-  } = useEpisodeFiles({ gameId: seriesId });
+    refetch: refetchContentFiles,
+  } = useEpisodeFiles({ gameId });
 
   const { data: commands } = useCommands();
 
   const { isRefreshing, isRenaming, isSearching } = useMemo(() => {
-    const seriesRefreshingCommand = findCommand(commands, {
+    const gameRefreshingCommand = findCommand(commands, {
       name: CommandNames.RefreshSeries,
     });
 
-    const isSeriesRefreshingCommandExecuting = isCommandExecuting(
-      seriesRefreshingCommand
+    const isGameRefreshingCommandExecuting = isCommandExecuting(
+      gameRefreshingCommand
     );
 
-    const allSeriesRefreshing =
-      isSeriesRefreshingCommandExecuting &&
-      seriesRefreshingCommand &&
-      (!('gameIds' in seriesRefreshingCommand.body) ||
-        seriesRefreshingCommand.body.gameIds.length === 0);
+    const allGamesRefreshing =
+      isGameRefreshingCommandExecuting &&
+      gameRefreshingCommand &&
+      (!('gameIds' in gameRefreshingCommand.body) ||
+        gameRefreshingCommand.body.gameIds.length === 0);
 
-    const isSeriesRefreshing =
-      isSeriesRefreshingCommandExecuting &&
-      seriesRefreshingCommand &&
-      'gameIds' in seriesRefreshingCommand.body &&
-      seriesRefreshingCommand.body.gameIds.includes(seriesId);
+    const isGameRefreshing =
+      isGameRefreshingCommandExecuting &&
+      gameRefreshingCommand &&
+      'gameIds' in gameRefreshingCommand.body &&
+      gameRefreshingCommand.body.gameIds.includes(gameId);
 
     const isSearchingExecuting = isCommandExecuting(
       findCommand(commands, {
         name: CommandNames.GameSearch,
-        gameId: seriesId,
+        gameId,
       })
     );
 
     const isRenamingFiles = isCommandExecuting(
       findCommand(commands, {
         name: CommandNames.RenameFiles,
-        gameId: seriesId,
+        gameId,
       })
     );
 
-    const isRenamingSeriesCommand = findCommand(commands, {
+    const isRenamingGameCommand = findCommand(commands, {
       name: CommandNames.RenameGames,
     });
 
-    const isRenamingSeries =
-      isCommandExecuting(isRenamingSeriesCommand) &&
-      isRenamingSeriesCommand &&
-      'gameIds' in isRenamingSeriesCommand.body &&
-      isRenamingSeriesCommand.body.gameIds.includes(seriesId);
+    const isRenamingGame =
+      isCommandExecuting(isRenamingGameCommand) &&
+      isRenamingGameCommand &&
+      'gameIds' in isRenamingGameCommand.body &&
+      isRenamingGameCommand.body.gameIds.includes(gameId);
 
     return {
-      isRefreshing: isSeriesRefreshing || allSeriesRefreshing,
-      isRenaming: isRenamingFiles || isRenamingSeries,
+      isRefreshing: isGameRefreshing || allGamesRefreshing,
+      isRenaming: isRenamingFiles || isRenamingGame,
       isSearching: isSearchingExecuting,
     };
-  }, [seriesId, commands]);
+  }, [gameId, commands]);
 
-  const { nextSeries, previousSeries } = useMemo(() => {
-    const seriesIndex = allSeries.findIndex((series) => series.id === seriesId);
+  const { nextGame, previousGame } = useMemo(() => {
+    const gameIndex = allGames.findIndex((game) => game.id === gameId);
 
-    if (seriesIndex === -1) {
+    if (gameIndex === -1) {
       return {
-        nextSeries: undefined,
-        previousSeries: undefined,
+        nextGame: undefined,
+        previousGame: undefined,
       };
     }
 
-    const nextSeries = allSeries[seriesIndex + 1] ?? allSeries[0];
-    const previousSeries =
-      allSeries[seriesIndex - 1] ?? allSeries[allSeries.length - 1];
+    const nextGame = allGames[gameIndex + 1] ?? allGames[0];
+    const previousGame =
+      allGames[gameIndex - 1] ?? allGames[allGames.length - 1];
 
     return {
-      nextSeries: {
-        id: nextSeries.id,
-        title: nextSeries.title,
-        titleSlug: nextSeries.titleSlug,
+      nextGame: {
+        id: nextGame.id,
+        title: nextGame.title,
+        titleSlug: nextGame.titleSlug,
       },
-      previousSeries: {
-        id: previousSeries.id,
-        title: previousSeries.title,
-        titleSlug: previousSeries.titleSlug,
+      previousGame: {
+        id: previousGame.id,
+        title: previousGame.title,
+        titleSlug: previousGame.titleSlug,
       },
     };
-  }, [seriesId, allSeries]);
+  }, [gameId, allGames]);
 
   const [isOrganizeModalOpen, setIsOrganizeModalOpen] = useState(false);
-  const [isManageEpisodesOpen, setIsManageEpisodesOpen] = useState(false);
-  const [isEditSeriesModalOpen, setIsEditSeriesModalOpen] = useState(false);
-  const [isDeleteSeriesModalOpen, setIsDeleteSeriesModalOpen] = useState(false);
+  const [isManageContentsOpen, setIsManageContentsOpen] = useState(false);
+  const [isEditGameModalOpen, setIsEditGameModalOpen] = useState(false);
+  const [isDeleteGameModalOpen, setIsDeleteGameModalOpen] = useState(false);
   const [isOverviewExpanded, setIsOverviewExpanded] = useState(false);
 
   const handleToggleOverview = useCallback(() => {
     setIsOverviewExpanded((value) => !value);
   }, []);
-  const [isSeriesHistoryModalOpen, setIsSeriesHistoryModalOpen] =
-    useState(false);
+  const [isGameHistoryModalOpen, setIsGameHistoryModalOpen] = useState(false);
   const [isMonitorOptionsModalOpen, setIsMonitorOptionsModalOpen] =
     useState(false);
   const [expandedState, setExpandedState] = useState<ExpandedState>({
     allExpanded: false,
     allCollapsed: false,
-    seasons: {},
+    ports: {},
   });
   const wasRefreshing = usePrevious(isRefreshing);
   const wasRenaming = usePrevious(isRenaming);
@@ -240,37 +235,37 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
     setIsOrganizeModalOpen(false);
   }, []);
 
-  const handleManageEpisodesPress = useCallback(() => {
-    setIsManageEpisodesOpen(true);
+  const handleManageContentsPress = useCallback(() => {
+    setIsManageContentsOpen(true);
   }, []);
 
-  const handleManageEpisodesModalClose = useCallback(() => {
-    setIsManageEpisodesOpen(false);
+  const handleManageContentsModalClose = useCallback(() => {
+    setIsManageContentsOpen(false);
   }, []);
 
-  const handleEditSeriesPress = useCallback(() => {
-    setIsEditSeriesModalOpen(true);
+  const handleEditGamePress = useCallback(() => {
+    setIsEditGameModalOpen(true);
   }, []);
 
-  const handleEditSeriesModalClose = useCallback(() => {
-    setIsEditSeriesModalOpen(false);
+  const handleEditGameModalClose = useCallback(() => {
+    setIsEditGameModalOpen(false);
   }, []);
 
-  const handleDeleteSeriesPress = useCallback(() => {
-    setIsEditSeriesModalOpen(false);
-    setIsDeleteSeriesModalOpen(true);
+  const handleDeleteGamePress = useCallback(() => {
+    setIsEditGameModalOpen(false);
+    setIsDeleteGameModalOpen(true);
   }, []);
 
-  const handleDeleteSeriesModalClose = useCallback(() => {
-    setIsDeleteSeriesModalOpen(false);
+  const handleDeleteGameModalClose = useCallback(() => {
+    setIsDeleteGameModalOpen(false);
   }, []);
 
-  const handleSeriesHistoryPress = useCallback(() => {
-    setIsSeriesHistoryModalOpen(true);
+  const handleGameHistoryPress = useCallback(() => {
+    setIsGameHistoryModalOpen(true);
   }, []);
 
-  const handleSeriesHistoryModalClose = useCallback(() => {
-    setIsSeriesHistoryModalOpen(false);
+  const handleGameHistoryModalClose = useCallback(() => {
+    setIsGameHistoryModalOpen(false);
   }, []);
 
   const handleMonitorOptionsPress = useCallback(() => {
@@ -284,7 +279,7 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
   const handleExpandAllPress = useCallback(() => {
     const expandAll = !expandedState.allExpanded;
 
-    const newSeasons = Object.keys(expandedState.seasons).reduce<
+    const newPorts = Object.keys(expandedState.ports).reduce<
       Record<number | string, boolean>
     >((acc, item) => {
       acc[item] = expandAll;
@@ -294,26 +289,26 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
     setExpandedState({
       allExpanded: expandAll,
       allCollapsed: !expandAll,
-      seasons: newSeasons,
+      ports: newPorts,
     });
   }, [expandedState]);
 
   const handleExpandPress = useCallback(
-    (seasonNumber: number, isExpanded: boolean) => {
+    (platformId: number, isExpanded: boolean) => {
       setExpandedState((state) => {
         const { allExpanded, allCollapsed } = state;
 
         const convertedState = {
           allSelected: allExpanded,
           allUnselected: allCollapsed,
-          selectedState: state.seasons,
+          selectedState: state.ports,
           lastToggled: null,
         };
 
         const newState = toggleSelected(
           convertedState,
           [],
-          seasonNumber,
+          platformId,
           isExpanded,
           false
         );
@@ -321,7 +316,7 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
         return {
           allExpanded: newState.allSelected,
           allCollapsed: newState.allUnselected,
-          seasons: newState.selectedState,
+          ports: newState.selectedState,
         };
       });
     },
@@ -329,31 +324,31 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
   );
 
   const handleMonitorToggle = useCallback(() => {
-    toggleSeriesMonitored({
+    toggleGameMonitored({
       monitored: !monitored,
     });
-  }, [toggleSeriesMonitored, monitored]);
+  }, [toggleGameMonitored, monitored]);
 
   const handleRefreshPress = useCallback(() => {
     executeCommand({
       name: CommandNames.RefreshSeries,
-      gameId: seriesId,
+      gameId,
     });
-  }, [seriesId, executeCommand]);
+  }, [gameId, executeCommand]);
 
   const handleSearchPress = useCallback(() => {
     executeCommand({
       name: CommandNames.GameSearch,
-      gameId: seriesId,
+      gameId,
     });
-  }, [seriesId, executeCommand]);
+  }, [gameId, executeCommand]);
 
   const populate = useCallback(() => {
-    refetchEpisodes();
-    refetchEpisodeFiles();
-  }, [refetchEpisodes, refetchEpisodeFiles]);
+    refetchContents();
+    refetchContentFiles();
+  }, [refetchContents, refetchContentFiles]);
 
-  const originalCountryName = useCountryName(series?.originalCountry);
+  const originalCountryName = useCountryName(game?.originalCountry);
 
   useEffect(() => {
     populate();
@@ -394,7 +389,7 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
     observer.observe(element);
 
     return () => observer.disconnect();
-  }, [series?.overview, isOverviewExpanded]);
+  }, [game?.overview, isOverviewExpanded]);
 
   let expandIcon = icons.EXPAND_INDETERMINATE;
 
@@ -404,7 +399,7 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
     expandIcon = icons.EXPAND;
   }
 
-  if (!series) {
+  if (!game) {
     return null;
   }
 
@@ -431,29 +426,29 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
     tags,
     year,
     lastAired,
-  } = series;
+  } = game;
 
   const { contentCount = 0, contentFileCount = 0, sizeOnDisk = 0 } = statistics;
 
-  const statusDetails = getSeriesStatusDetails(status);
+  const statusDetails = getGameStatusDetails(status);
   const runningYears = getRunningYears(status, year, lastAired);
 
-  let episodeFilesCountMessage = translate('SeriesDetailsNoEpisodeFiles');
+  let contentFilesCountMessage = translate('SeriesDetailsNoEpisodeFiles');
 
   if (contentFileCount === 1) {
-    episodeFilesCountMessage = translate('SeriesDetailsOneEpisodeFile');
+    contentFilesCountMessage = translate('SeriesDetailsOneEpisodeFile');
   } else if (contentFileCount > 1) {
-    episodeFilesCountMessage = translate('SeriesDetailsCountEpisodeFiles', {
+    contentFilesCountMessage = translate('SeriesDetailsCountEpisodeFiles', {
       episodeFileCount: contentFileCount,
     });
   }
 
   const fanartUrl = getFanartUrl(images);
-  const isFetching = isEpisodesFetching || isEpisodeFilesFetching;
-  const isPopulated = isEpisodesFetched && isEpisodeFilesFetched;
+  const isFetching = isContentsFetching || isContentFilesFetching;
+  const isPopulated = isContentsFetched && isContentFilesFetched;
 
   return (
-    <SeriesDetailsProvider seriesId={seriesId}>
+    <GameDetailsProvider gameId={gameId}>
       <PageContent title={title}>
         <PageToolbar>
           <ToolbarItem
@@ -474,10 +469,10 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
             groupId="left-a"
             label={translate('SearchMonitored')}
             iconName={icons.SEARCH}
-            isDisabled={!monitored || !hasMonitoredEpisodes || !hasEpisodes}
+            isDisabled={!monitored || !hasMonitoredContents || !hasContents}
             isSpinning={isSearching}
             title={
-              hasMonitoredEpisodes
+              hasMonitoredContents
                 ? undefined
                 : translate('NoMonitoredEpisodes')
             }
@@ -504,7 +499,7 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
             groupId="left-b"
             label={translate('ManageEpisodes')}
             iconName={icons.EPISODE_FILE}
-            onPress={handleManageEpisodesPress}
+            onPress={handleManageContentsPress}
           />
 
           <ToolbarItem
@@ -513,8 +508,8 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
             groupId="left-b"
             label={translate('History')}
             iconName={icons.HISTORY}
-            isDisabled={!hasEpisodes}
-            onPress={handleSeriesHistoryPress}
+            isDisabled={!hasContents}
+            onPress={handleGameHistoryPress}
           />
 
           <OverflowDivider groupId="left-b">
@@ -536,7 +531,7 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
             groupId="left-c"
             label={translate('Edit')}
             iconName={icons.EDIT}
-            onPress={handleEditSeriesPress}
+            onPress={handleEditGamePress}
           />
 
           <ToolbarItem
@@ -545,7 +540,7 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
             groupId="left-c"
             label={translate('Delete')}
             iconName={icons.DELETE}
-            onPress={handleDeleteSeriesPress}
+            onPress={handleDeleteGamePress}
           />
 
           <PageToolbarSpacer />
@@ -576,7 +571,7 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
             </div>
 
             <div className={styles.headerContent}>
-              <SeriesPoster
+              <GamePoster
                 className={styles.poster}
                 images={images}
                 size={500}
@@ -590,34 +585,34 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
                     <div className={styles.title}>{title}</div>
                   </div>
 
-                  <div className={styles.seriesNavigationButtons}>
-                    {previousSeries ? (
+                  <div className={styles.gameNavigationButtons}>
+                    {previousGame ? (
                       <IconButton
-                        className={styles.seriesNavigationButton}
+                        className={styles.gameNavigationButton}
                         name={icons.ARROW_LEFT}
                         size={24}
                         title={translate('SeriesDetailsGoTo', {
-                          title: previousSeries.title,
+                          title: previousGame.title,
                         })}
                         aria-label={translate('SeriesDetailsGoTo', {
-                          title: previousSeries.title,
+                          title: previousGame.title,
                         })}
-                        to={getSeriesPath(previousSeries)}
+                        to={getSeriesPath(previousGame)}
                       />
                     ) : null}
 
-                    {nextSeries ? (
+                    {nextGame ? (
                       <IconButton
-                        className={styles.seriesNavigationButton}
+                        className={styles.gameNavigationButton}
                         name={icons.ARROW_RIGHT}
                         size={24}
                         title={translate('SeriesDetailsGoTo', {
-                          title: nextSeries.title,
+                          title: nextGame.title,
                         })}
                         aria-label={translate('SeriesDetailsGoTo', {
-                          title: nextSeries.title,
+                          title: nextGame.title,
                         })}
-                        to={getSeriesPath(nextSeries)}
+                        to={getSeriesPath(nextGame)}
                       />
                     ) : null}
                   </div>
@@ -635,7 +630,7 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
                   ) : null}
 
                   {genres.length ? (
-                    <SeriesGenres className={styles.genres} genres={genres} />
+                    <GameGenres className={styles.genres} genres={genres} />
                   ) : null}
 
                   {runningYears ? <span>{runningYears}</span> : null}
@@ -645,7 +640,7 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
                   <div className={styles.chipsRow}>
                     <Link
                       className={styles.monitoredToggle}
-                      isDisabled={isTogglingSeriesMonitored}
+                      isDisabled={isTogglingGameMonitored}
                       aria-pressed={monitored}
                       onPress={handleMonitorToggle}
                     >
@@ -679,7 +674,7 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
                       }
                       contentRole="dialog"
                       tooltip={
-                        <SeriesDetailsLinks
+                        <GameDetailsLinks
                           tvdbId={tvdbId}
                           tvMazeId={tvMazeId}
                           imdbId={imdbId}
@@ -704,7 +699,7 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
                             </span>
                           </Label>
                         }
-                        tooltip={<SeriesTags seriesId={seriesId} />}
+                        tooltip={<GameTags gameId={gameId} />}
                         kind={kinds.DEFAULT}
                         position={tooltipPositions.BOTTOM}
                       />
@@ -712,12 +707,12 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
                   </div>
 
                   <div className={styles.chipsRow}>
-                    <SeriesProgressLabel
-                      className={styles.seriesProgressLabel}
-                      seriesId={seriesId}
+                    <GameProgressLabel
+                      className={styles.gameProgressLabel}
+                      gameId={gameId}
                       monitored={monitored}
-                      episodeCount={contentCount}
-                      episodeFileCount={contentFileCount}
+                      contentCount={contentCount}
+                      contentFileCount={contentFileCount}
                     />
 
                     <Tooltip
@@ -733,7 +728,7 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
                           </span>
                         </Label>
                       }
-                      tooltip={<span>{episodeFilesCountMessage}</span>}
+                      tooltip={<span>{contentFilesCountMessage}</span>}
                       kind={kinds.DEFAULT}
                       position={tooltipPositions.BOTTOM}
                     />
@@ -814,7 +809,7 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
                 </div>
 
                 <div className={styles.heroFooter}>
-                  <SeriesDetailsPath path={path} pendingPath={pendingPath} />
+                  <GameDetailsPath path={path} pendingPath={pendingPath} />
 
                   <MetadataAttribution />
                 </div>
@@ -852,17 +847,17 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
               </section>
             ) : null}
 
-            {!isPopulated && !episodesError && !episodeFilesError ? (
+            {!isPopulated && !contentsError && !contentFilesError ? (
               <LoadingIndicator />
             ) : null}
 
-            {!isFetching && episodesError ? (
+            {!isFetching && contentsError ? (
               <Alert kind={kinds.DANGER}>
                 {translate('EpisodesLoadError')}
               </Alert>
             ) : null}
 
-            {!isFetching && episodeFilesError ? (
+            {!isFetching && contentFilesError ? (
               <Alert kind={kinds.DANGER}>
                 {translate('ContentFilesLoadError')}
               </Alert>
@@ -873,13 +868,13 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
                 {ports
                   .slice(0)
                   .reverse()
-                  .map((season) => {
+                  .map((port) => {
                     return (
-                      <SeriesDetailsSeason
-                        key={season.platformId}
-                        seriesId={seriesId}
-                        {...season}
-                        isExpanded={expandedState.seasons[season.platformId]}
+                      <GameDetailsPort
+                        key={port.platformId}
+                        gameId={gameId}
+                        {...port}
+                        isExpanded={expandedState.ports[port.platformId]}
                         onExpandPress={handleExpandPress}
                       />
                     );
@@ -896,13 +891,13 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
 
           <OrganizePreviewModal
             isOpen={isOrganizeModalOpen}
-            seriesId={seriesId}
+            seriesId={gameId}
             onModalClose={handleOrganizeModalClose}
           />
 
           <InteractiveImportModal
-            isOpen={isManageEpisodesOpen}
-            seriesId={seriesId}
+            isOpen={isManageContentsOpen}
+            seriesId={gameId}
             title={title}
             folder={path}
             optionsStore={manageEpisodesOptionsStore}
@@ -911,37 +906,37 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
             showDelete={true}
             showImportMode={false}
             modalTitle={translate('ManageEpisodes')}
-            onModalClose={handleManageEpisodesModalClose}
+            onModalClose={handleManageContentsModalClose}
           />
 
-          <SeriesHistoryModal
-            isOpen={isSeriesHistoryModalOpen}
-            seriesId={seriesId}
-            onModalClose={handleSeriesHistoryModalClose}
+          <GameHistoryModal
+            isOpen={isGameHistoryModalOpen}
+            gameId={gameId}
+            onModalClose={handleGameHistoryModalClose}
           />
 
-          <EditSeriesModal
-            isOpen={isEditSeriesModalOpen}
-            seriesId={seriesId}
-            onModalClose={handleEditSeriesModalClose}
-            onDeleteSeriesPress={handleDeleteSeriesPress}
+          <EditGameModal
+            isOpen={isEditGameModalOpen}
+            gameId={gameId}
+            onModalClose={handleEditGameModalClose}
+            onDeleteGamePress={handleDeleteGamePress}
           />
 
-          <DeleteSeriesModal
-            isOpen={isDeleteSeriesModalOpen}
-            seriesId={seriesId}
-            onModalClose={handleDeleteSeriesModalClose}
+          <DeleteGameModal
+            isOpen={isDeleteGameModalOpen}
+            gameId={gameId}
+            onModalClose={handleDeleteGameModalClose}
           />
 
           <MonitoringOptionsModal
             isOpen={isMonitorOptionsModalOpen}
-            seriesId={seriesId}
+            gameId={gameId}
             onModalClose={handleMonitorOptionsClose}
           />
         </PageContentBody>
       </PageContent>
-    </SeriesDetailsProvider>
+    </GameDetailsProvider>
   );
 }
 
-export default SeriesDetails;
+export default GameDetails;

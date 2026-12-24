@@ -10,7 +10,7 @@ import formatBytes from 'Utilities/Number/formatBytes';
 import translate from 'Utilities/String/translate';
 import styles from './GameIndexOverviewInfo.module.css';
 
-interface SeriesIndexOverviewInfoProps {
+interface GameIndexOverviewInfoProps {
   showNetwork: boolean;
   showMonitored: boolean;
   showQualityProfile: boolean;
@@ -26,16 +26,16 @@ interface SeriesIndexOverviewInfoProps {
   qualityProfile?: QualityProfileModel;
   previousAiring?: string;
   added?: string;
-  seasonCount: number;
+  portCount: number;
   path: string;
   sizeOnDisk?: number;
   tags: number[];
   sortKey: string;
 }
 
-const SeriesIndexOverviewInfo = forwardRef<
+const GameIndexOverviewInfo = forwardRef<
   HTMLDivElement,
-  SeriesIndexOverviewInfoProps
+  GameIndexOverviewInfoProps
 >((props, ref) => {
   const {
     showNetwork,
@@ -53,7 +53,7 @@ const SeriesIndexOverviewInfo = forwardRef<
     qualityProfile,
     previousAiring,
     added,
-    seasonCount,
+    portCount,
     path,
     sizeOnDisk = 0,
     tags,
@@ -151,17 +151,17 @@ const SeriesIndexOverviewInfo = forwardRef<
   }
 
   if (showSeasonCount || sortKey === 'seasonCount') {
-    let seasons = translate('OneSeason');
+    let ports = translate('OneSeason');
 
-    if (seasonCount === 0) {
-      seasons = translate('NoSeasons');
-    } else if (seasonCount > 1) {
-      seasons = translate('CountSeasons', { count: seasonCount });
+    if (portCount === 0) {
+      ports = translate('NoSeasons');
+    } else if (portCount > 1) {
+      ports = translate('CountSeasons', { count: portCount });
     }
 
     chips.push(
       <span key="seasonCount" className={styles.chip}>
-        {seasons}
+        {ports}
       </span>
     );
   }
@@ -210,4 +210,4 @@ const SeriesIndexOverviewInfo = forwardRef<
   );
 });
 
-export default SeriesIndexOverviewInfo;
+export default GameIndexOverviewInfo;

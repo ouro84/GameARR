@@ -92,7 +92,7 @@
   line-height: 1.2;
 }
 
-.seriesNavigationButtons {
+.gameNavigationButtons {
   position: absolute;
   top: 16px;
   right: 16px;
@@ -103,7 +103,7 @@
   white-space: nowrap;
 }
 
-.seriesNavigationButton {
+.gameNavigationButton {
   composes: link from 'Components/Link/Link.module.css';
 
   display: inline-flex;
@@ -322,7 +322,7 @@
   background-color: var(--pageBackground);
 }
 
-.seriesProgressLabel {
+.gameProgressLabel {
   composes: label from 'Components/Label.module.css';
 
   margin: 0;

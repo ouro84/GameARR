@@ -1,9 +1,9 @@
 import { useMemo } from 'react';
-import useSeries from 'Game/useGames';
+import useGames from 'Game/useGames';
 import { useImportListsData } from 'Settings/ImportLists/ImportLists/useImportLists';
 
 function useQualityProfileInUse(id: number | undefined) {
-  const { data: series = [] } = useSeries();
+  const { data: series = [] } = useGames();
   const importLists = useImportListsData();
 
   return useMemo(() => {

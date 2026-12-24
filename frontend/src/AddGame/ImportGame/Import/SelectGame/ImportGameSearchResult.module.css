@@ -28,13 +28,13 @@
   }
 }
 
-.seriesCell {
+.gameCell {
   flex: 1;
   overflow: hidden;
   min-width: 0;
 }
 
-.series {
+.game {
   display: block;
   overflow: hidden;
 }

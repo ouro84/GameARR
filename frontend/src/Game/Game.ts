@@ -3,7 +3,7 @@ import ReleaseType from 'InteractiveImport/ReleaseType';
 import Language from 'Language/Language';
 import Quality from 'Quality/Quality';
 
-export type SeriesMonitor =
+export type GameMonitor =
   | 'all'
   | 'future'
   | 'missing'
@@ -11,7 +11,7 @@ export type SeriesMonitor =
   | 'recent'
   | 'none';
 
-export type SeriesStatus = 'continuing' | 'ended' | 'upcoming' | 'deleted';
+export type GameStatus = 'continuing' | 'ended' | 'upcoming' | 'deleted';
 
 export type MonitorNewItems = 'all' | 'none';
 
@@ -37,7 +37,7 @@ export interface Statistics {
   monitoredContentCount: number;
 }
 
-export interface Season {
+export interface Port {
   monitored: boolean;
   platformId: number;
   statistics: Statistics;
@@ -49,8 +49,8 @@ export interface Ratings {
   value: number;
 }
 
-export interface SeriesAddOptions {
-  monitor: SeriesMonitor;
+export interface GameAddOptions {
+  monitor: GameMonitor;
   searchForMissingContents: boolean;
   searchForCutoffUnmetContents: boolean;
 }
@@ -61,7 +61,7 @@ export interface Translation {
   overview: string;
 }
 
-interface Series extends ModelBase {
+interface Game extends ModelBase {
   added: string;
   certification: string;
   cleanTitle: string;
@@ -87,10 +87,10 @@ interface Series extends ModelBase {
   rootFolderPath: string;
   runtime: number;
   seasonFolder: boolean;
-  ports: Season[];
+  ports: Port[];
   sortTitle: string;
   statistics?: Statistics;
-  status: SeriesStatus;
+  status: GameStatus;
   tags: number[];
   title: string;
   originalTitle?: string;
@@ -101,7 +101,7 @@ interface Series extends ModelBase {
   tmdbId: number;
   translations: Translation[];
   year: number;
-  addOptions: SeriesAddOptions;
+  addOptions: GameAddOptions;
 }
 
-export default Series;
+export default Game;

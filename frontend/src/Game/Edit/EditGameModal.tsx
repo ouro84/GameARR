@@ -1,23 +1,23 @@
 import React from 'react';
 import Modal from 'Components/Modal/Modal';
-import EditSeriesModalContent, {
-  EditSeriesModalContentProps,
+import EditGameModalContent, {
+  EditGameModalContentProps,
 } from './EditGameModalContent';
 
-interface EditSeriesModalProps extends EditSeriesModalContentProps {
+interface EditGameModalProps extends EditGameModalContentProps {
   isOpen: boolean;
 }
 
-function EditSeriesModal({
+function EditGameModal({
   isOpen,
   onModalClose,
   ...otherProps
-}: EditSeriesModalProps) {
+}: EditGameModalProps) {
   return (
     <Modal isOpen={isOpen} onModalClose={onModalClose}>
-      <EditSeriesModalContent {...otherProps} onModalClose={onModalClose} />
+      <EditGameModalContent {...otherProps} onModalClose={onModalClose} />
     </Modal>
   );
 }
 
-export default EditSeriesModal;
+export default EditGameModal;

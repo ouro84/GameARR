@@ -4,20 +4,20 @@ import CommandNames from 'Commands/CommandNames';
 import { useCommandExecuting } from 'Commands/useCommands';
 import SpinnerButton from 'Components/Link/SpinnerButton';
 import PageContentFooter from 'Components/Page/PageContentFooter';
-import Series from 'Game/Game';
+import Game from 'Game/Game';
 import {
-  useBulkDeleteSeries,
-  useSaveSeriesEditor,
-  useUpdateSeriesMonitor,
+  useBulkDeleteGames,
+  useSaveGameEditor,
+  useUpdateGameMonitor,
 } from 'Game/useGames';
 import usePrevious from 'Helpers/Hooks/usePrevious';
 import { kinds } from 'Helpers/Props';
 import translate from 'Utilities/String/translate';
-import DeleteSeriesModal from './Delete/DeleteGamesModal';
-import { DeleteSeriesPayload } from './Delete/DeleteGamesModalContent';
-import DeleteSeriesFilesModal from './Delete/Files/DeleteGameFilesModal';
-import EditSeriesModal from './Edit/EditGamesModal';
-import OrganizeSeriesModal from './Organize/OrganizeGamesModal';
+import DeleteGamesModal from './Delete/DeleteGamesModal';
+import { DeleteGamePayload } from './Delete/DeleteGamesModalContent';
+import DeleteGameFilesModal from './Delete/Files/DeleteGameFilesModal';
+import EditGamesModal from './Edit/EditGamesModal';
+import OrganizeGamesModal from './Organize/OrganizeGamesModal';
 import ChangeMonitoringModal from './PortPass/ChangeMonitoringModal';
 import TagsModal from './Tags/TagsModal';
 import styles from './GameIndexSelectFooter.module.css';
@@ -30,19 +30,18 @@ interface SavePayload {
   moveFiles?: boolean;
 }
 
-function SeriesIndexSelectFooter() {
-  const { saveSeriesEditor, isSavingSeriesEditor } = useSaveSeriesEditor();
-  const { updateSeriesMonitor, isUpdatingSeriesMonitor } =
-    useUpdateSeriesMonitor();
-  const { bulkDeleteSeries, isBulkDeleting, bulkDeleteError } =
-    useBulkDeleteSeries();
+function GameIndexSelectFooter() {
+  const { saveGameEditor, isSavingGameEditor } = useSaveGameEditor();
+  const { updateGameMonitor, isUpdatingGameMonitor } = useUpdateGameMonitor();
+  const { bulkDeleteGames, isBulkDeleting, bulkDeleteError } =
+    useBulkDeleteGames();
   const isDeleteFilesCommandExecuting = useCommandExecuting(
     CommandNames.DeleteGameFiles
   );
 
-  const isOrganizingSeries = useCommandExecuting(CommandNames.RenameGames);
+  const isOrganizingGames = useCommandExecuting(CommandNames.RenameGames);
 
-  const isSaving = isSavingSeriesEditor || isUpdatingSeriesMonitor;
+  const isSaving = isSavingGameEditor || isUpdatingGameMonitor;
   const isDeleting = isBulkDeleting;
   const deleteError = bulkDeleteError;
 
@@ -52,12 +51,12 @@ function SeriesIndexSelectFooter() {
   const [isMonitoringModalOpen, setIsMonitoringModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isDeleteFilesModalOpen, setIsDeleteFilesModalOpen] = useState(false);
-  const [isSavingSeries, setIsSavingSeries] = useState(false);
+  const [isSavingGames, setIsSavingGames] = useState(false);
   const [isSavingTags, setIsSavingTags] = useState(false);
   const [isSavingMonitoring, setIsSavingMonitoring] = useState(false);
   const previousIsDeleting = usePrevious(isDeleting);
-  const { selectedCount, unselectAll, useSelectedIds } = useSelect<Series>();
-  const seriesIds = useSelectedIds();
+  const { selectedCount, unselectAll, useSelectedIds } = useSelect<Game>();
+  const gameIds = useSelectedIds();
 
   const onEditPress = useCallback(() => {
     setIsEditModalOpen(true);
@@ -69,15 +68,15 @@ function SeriesIndexSelectFooter() {
 
   const onSavePress = useCallback(
     (payload: SavePayload) => {
-      setIsSavingSeries(true);
+      setIsSavingGames(true);
       setIsEditModalOpen(false);
 
-      saveSeriesEditor({
+      saveGameEditor({
         ...payload,
-        gameIds: seriesIds,
+        gameIds,
       });
     },
-    [seriesIds, saveSeriesEditor]
+    [gameIds, saveGameEditor]
   );
 
   const onOrganizePress = useCallback(() => {
@@ -101,13 +100,13 @@ function SeriesIndexSelectFooter() {
       setIsSavingTags(true);
       setIsTagsModalOpen(false);
 
-      saveSeriesEditor({
-        gameIds: seriesIds,
+      saveGameEditor({
+        gameIds,
         tags,
         applyTags,
       });
     },
-    [seriesIds, saveSeriesEditor]
+    [gameIds, saveGameEditor]
   );
 
   const onMonitoringPress = useCallback(() => {
@@ -123,12 +122,12 @@ function SeriesIndexSelectFooter() {
       setIsSavingMonitoring(true);
       setIsMonitoringModalOpen(false);
 
-      updateSeriesMonitor({
-        games: seriesIds.map((id) => ({ id })),
+      updateGameMonitor({
+        games: gameIds.map((id) => ({ id })),
         monitoringOptions: { monitor },
       });
     },
-    [seriesIds, updateSeriesMonitor]
+    [gameIds, updateGameMonitor]
   );
 
   const onDeletePress = useCallback(() => {
@@ -139,16 +138,16 @@ function SeriesIndexSelectFooter() {
     setIsDeleteModalOpen(false);
   }, []);
 
-  const onDeleteSeriesPress = useCallback(
-    (payload: DeleteSeriesPayload) => {
+  const onDeleteGamePress = useCallback(
+    (payload: DeleteGamePayload) => {
       setIsDeleteModalOpen(false);
 
-      bulkDeleteSeries({
+      bulkDeleteGames({
         ...payload,
-        gameIds: seriesIds,
+        gameIds,
       });
     },
-    [seriesIds, bulkDeleteSeries]
+    [gameIds, bulkDeleteGames]
   );
 
   const onDeleteFilesPress = useCallback(() => {
@@ -161,7 +160,7 @@ function SeriesIndexSelectFooter() {
 
   useEffect(() => {
     if (!isSaving) {
-      setIsSavingSeries(false);
+      setIsSavingGames(false);
       setIsSavingTags(false);
       setIsSavingMonitoring(false);
     }
@@ -180,8 +179,8 @@ function SeriesIndexSelectFooter() {
       <div className={styles.buttons}>
         <div className={styles.actionButtons}>
           <SpinnerButton
-            isSpinning={isSaving && isSavingSeries}
-            isDisabled={!anySelected || isOrganizingSeries}
+            isSpinning={isSaving && isSavingGames}
+            isDisabled={!anySelected || isOrganizingGames}
             onPress={onEditPress}
           >
             {translate('Edit')}
@@ -189,8 +188,8 @@ function SeriesIndexSelectFooter() {
 
           <SpinnerButton
             kind={kinds.WARNING}
-            isSpinning={isOrganizingSeries}
-            isDisabled={!anySelected || isOrganizingSeries}
+            isSpinning={isOrganizingGames}
+            isDisabled={!anySelected || isOrganizingGames}
             onPress={onOrganizePress}
           >
             {translate('RenameFiles')}
@@ -198,7 +197,7 @@ function SeriesIndexSelectFooter() {
 
           <SpinnerButton
             isSpinning={isSaving && isSavingTags}
-            isDisabled={!anySelected || isOrganizingSeries}
+            isDisabled={!anySelected || isOrganizingGames}
             onPress={onTagsPress}
           >
             {translate('SetTags')}
@@ -206,7 +205,7 @@ function SeriesIndexSelectFooter() {
 
           <SpinnerButton
             isSpinning={isSaving && isSavingMonitoring}
-            isDisabled={!anySelected || isOrganizingSeries}
+            isDisabled={!anySelected || isOrganizingGames}
             onPress={onMonitoringPress}
           >
             {translate('UpdateMonitoring')}
@@ -238,7 +237,7 @@ function SeriesIndexSelectFooter() {
         {translate('CountSeriesSelected', { count: selectedCount })}
       </div>
 
-      <EditSeriesModal
+      <EditGamesModal
         isOpen={isEditModalOpen}
         onSavePress={onSavePress}
         onModalClose={onEditModalClose}
@@ -256,18 +255,18 @@ function SeriesIndexSelectFooter() {
         onModalClose={onMonitoringClose}
       />
 
-      <OrganizeSeriesModal
+      <OrganizeGamesModal
         isOpen={isOrganizeModalOpen}
         onModalClose={onOrganizeModalClose}
       />
 
-      <DeleteSeriesModal
+      <DeleteGamesModal
         isOpen={isDeleteModalOpen}
-        onDeletePress={onDeleteSeriesPress}
+        onDeletePress={onDeleteGamePress}
         onModalClose={onDeleteModalClose}
       />
 
-      <DeleteSeriesFilesModal
+      <DeleteGameFilesModal
         isOpen={isDeleteFilesModalOpen}
         onModalClose={onDeleteFilesModalClose}
       />
@@ -275,4 +274,4 @@ function SeriesIndexSelectFooter() {
   );
 }
 
-export default SeriesIndexSelectFooter;
+export default GameIndexSelectFooter;

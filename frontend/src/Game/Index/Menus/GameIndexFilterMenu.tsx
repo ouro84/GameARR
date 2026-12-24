@@ -1,9 +1,9 @@
 import React from 'react';
 import FilterMenu from 'Components/Menu/FilterMenu';
 import { CustomFilter, Filter } from 'Filters/Filter';
-import SeriesIndexFilterModal from 'Game/Index/GameIndexFilterModal';
+import GameIndexFilterModal from 'Game/Index/GameIndexFilterModal';
 
-interface SeriesIndexFilterMenuProps {
+interface GameIndexFilterMenuProps {
   selectedFilterKey: string | number;
   filters: Filter[];
   customFilters: CustomFilter[];
@@ -11,7 +11,7 @@ interface SeriesIndexFilterMenuProps {
   onFilterSelect: (filter: number | string) => void;
 }
 
-function SeriesIndexFilterMenu(props: SeriesIndexFilterMenuProps) {
+function GameIndexFilterMenu(props: GameIndexFilterMenuProps) {
   const {
     selectedFilterKey,
     filters,
@@ -27,10 +27,10 @@ function SeriesIndexFilterMenu(props: SeriesIndexFilterMenuProps) {
       selectedFilterKey={selectedFilterKey}
       filters={filters}
       customFilters={customFilters}
-      filterModalConnectorComponent={SeriesIndexFilterModal}
+      filterModalConnectorComponent={GameIndexFilterModal}
       onFilterSelect={onFilterSelect}
     />
   );
 }
 
-export default SeriesIndexFilterMenu;
+export default GameIndexFilterMenu;

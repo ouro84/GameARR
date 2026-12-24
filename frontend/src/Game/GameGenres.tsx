@@ -3,12 +3,12 @@ import Label from 'Components/Label';
 import Tooltip from 'Components/Tooltip/Tooltip';
 import { kinds, sizes, tooltipPositions } from 'Helpers/Props';
 
-interface SeriesGenresProps {
+interface GameGenresProps {
   className?: string;
   genres: string[];
 }
 
-function SeriesGenres({ className, genres }: SeriesGenresProps) {
+function GameGenres({ className, genres }: GameGenresProps) {
   const [firstGenre, ...otherGenres] = genres;
 
   if (otherGenres.length) {
@@ -35,4 +35,4 @@ function SeriesGenres({ className, genres }: SeriesGenresProps) {
   return <span className={className}>{firstGenre}</span>;
 }
 
-export default SeriesGenres;
+export default GameGenres;

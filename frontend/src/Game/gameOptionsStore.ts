@@ -4,7 +4,7 @@ import translate from 'Utilities/String/translate';
 
 export type ShowStatusMode = 'deleted' | 'continuing' | 'upcoming' | 'ended';
 
-export interface SeriesOptions {
+export interface GameOptions {
   selectedFilterKey: string | number;
   sortKey: string;
   sortDirection: 'ascending' | 'descending';
@@ -44,7 +44,7 @@ export interface SeriesOptions {
 }
 
 const { useOptions, useOption, setOptions, setOption, setSort, getOptions } =
-  createOptionsStore<SeriesOptions>('series_options', () => {
+  createOptionsStore<GameOptions>('series_options', () => {
     return {
       selectedFilterKey: 'all',
       sortKey: 'sortTitle',
@@ -254,44 +254,44 @@ const { useOptions, useOption, setOptions, setOption, setSort, getOptions } =
     };
   });
 
-export const useSeriesOptions = useOptions;
-export const setSeriesOptions = setOptions;
-export const useSeriesOption = useOption;
-export const setSeriesOption = setOption;
-export const setSeriesSort = setSort;
+export const useGameOptions = useOptions;
+export const setGameOptions = setOptions;
+export const useGameOption = useOption;
+export const setGameOption = setOption;
+export const setGameSort = setSort;
 
-export const useSeriesPosterOptions = () => useOption('posterOptions');
+export const useGamePosterOptions = () => useOption('posterOptions');
 
-export const setSeriesPosterOptions = (
-  options: Partial<SeriesOptions['posterOptions']>
+export const setGamePosterOptions = (
+  options: Partial<GameOptions['posterOptions']>
 ) => {
   const currentOptions = getOptions().posterOptions;
-  setSeriesOption('posterOptions', { ...currentOptions, ...options });
+  setGameOption('posterOptions', { ...currentOptions, ...options });
 };
 
-export const useSeriesOverviewOptions = () => useOption('overviewOptions');
+export const useGameOverviewOptions = () => useOption('overviewOptions');
 
-export const setSeriesOverviewOptions = (
-  options: Partial<SeriesOptions['overviewOptions']>
+export const setGameOverviewOptions = (
+  options: Partial<GameOptions['overviewOptions']>
 ) => {
   const currentOptions = getOptions().overviewOptions;
-  setSeriesOption('overviewOptions', { ...currentOptions, ...options });
+  setGameOption('overviewOptions', { ...currentOptions, ...options });
 };
 
-export const useSeriesTableOptions = () => useOption('tableOptions');
+export const useGameTableOptions = () => useOption('tableOptions');
 
-export const setSeriesTableOptions = (
-  options: Partial<SeriesOptions['tableOptions']>
+export const setGameTableOptions = (
+  options: Partial<GameOptions['tableOptions']>
 ) => {
   const currentOptions = getOptions().tableOptions;
-  setSeriesOption('tableOptions', { ...currentOptions, ...options });
+  setGameOption('tableOptions', { ...currentOptions, ...options });
 };
 
-export const useSeriesDeleteOptions = () => useOption('deleteOptions');
+export const useGameDeleteOptions = () => useOption('deleteOptions');
 
-export const setSeriesDeleteOptions = (
-  options: Partial<SeriesOptions['deleteOptions']>
+export const setGameDeleteOptions = (
+  options: Partial<GameOptions['deleteOptions']>
 ) => {
   const currentOptions = getOptions().deleteOptions;
-  setSeriesOption('deleteOptions', { ...currentOptions, ...options });
+  setGameOption('deleteOptions', { ...currentOptions, ...options });
 };

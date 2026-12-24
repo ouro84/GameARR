@@ -1,8 +1,8 @@
 import { useQualityProfile } from 'Settings/Profiles/Quality/useQualityProfiles';
-import Series from './Game';
+import Game from './Game';
 
-const useSeriesQualityProfile = (series: Series | undefined) => {
-  return useQualityProfile(series?.qualityProfileId);
+const useGameQualityProfile = (game: Game | undefined) => {
+  return useQualityProfile(game?.qualityProfileId);
 };
 
-export default useSeriesQualityProfile;
+export default useGameQualityProfile;

@@ -2,22 +2,22 @@ import classNames from 'classnames';
 import React, { useCallback } from 'react';
 import MonitorToggleButton from 'Components/MonitorToggleButton';
 import { Statistics } from 'Game/Game';
-import { useToggleSeasonMonitored } from 'Game/useGames';
-import formatSeason from 'Port/formatPort';
+import { useTogglePortMonitored } from 'Game/useGames';
+import formatPort from 'Port/formatPort';
 import translate from 'Utilities/String/translate';
 import styles from './PortPassPort.module.css';
 
-interface SeasonPassSeasonProps {
-  seriesId: number;
-  seasonNumber: number;
+interface PortPassPortProps {
+  gameId: number;
+  platformId: number;
   monitored: boolean;
   statistics: Statistics;
 }
 
-function SeasonPassSeason(props: SeasonPassSeasonProps) {
+function PortPassPort(props: PortPassPortProps) {
   const {
-    seriesId,
-    seasonNumber,
+    gameId,
+    platformId,
     monitored,
     statistics = {
       contentFileCount: 0,
@@ -28,28 +28,28 @@ function SeasonPassSeason(props: SeasonPassSeasonProps) {
 
   const { contentFileCount, totalContentCount, percentOfContents } = statistics;
 
-  const { toggleSeasonMonitored, isTogglingSeasonMonitored } =
-    useToggleSeasonMonitored(seriesId);
-  const onSeasonMonitoredPress = useCallback(() => {
-    toggleSeasonMonitored({ platformId: seasonNumber, monitored: !monitored });
-  }, [seasonNumber, monitored, toggleSeasonMonitored]);
+  const { togglePortMonitored, isTogglingPortMonitored } =
+    useTogglePortMonitored(gameId);
+  const onPortMonitoredPress = useCallback(() => {
+    togglePortMonitored({ platformId, monitored: !monitored });
+  }, [platformId, monitored, togglePortMonitored]);
 
   return (
-    <div className={styles.season}>
+    <div className={styles.port}>
       <div className={styles.info}>
         <MonitorToggleButton
           monitored={monitored}
-          isSaving={isTogglingSeasonMonitored}
-          onPress={onSeasonMonitoredPress}
+          isSaving={isTogglingPortMonitored}
+          onPress={onPortMonitoredPress}
         />
 
-        <span>{formatSeason(seasonNumber, true)}</span>
+        <span>{formatPort(platformId, true)}</span>
       </div>
 
       <div
         className={classNames(
-          styles.episodes,
-          percentOfContents === 100 && styles.allEpisodes
+          styles.contents,
+          percentOfContents === 100 && styles.allContents
         )}
         title={translate('SeasonPassEpisodesDownloaded', {
           episodeFileCount: contentFileCount,
@@ -64,4 +64,4 @@ function SeasonPassSeason(props: SeasonPassSeasonProps) {
   );
 }
 
-export default SeasonPassSeason;
+export default PortPassPort;

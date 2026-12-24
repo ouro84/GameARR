@@ -16,7 +16,7 @@ import IndexerFlags from 'Episode/IndexerFlags';
 import EpisodeFileLanguages from 'EpisodeFile/EpisodeFileLanguages';
 import { useEpisodeFile } from 'EpisodeFile/EpisodeFileProvider';
 import MediaInfo from 'EpisodeFile/MediaInfo';
-import { useSingleSeries } from 'Game/useGames';
+import { useGame } from 'Game/useGames';
 import { icons } from 'Helpers/Props';
 import MediaInfoModel from 'typings/MediaInfo';
 import formatBytes from 'Utilities/Number/formatBytes';
@@ -25,7 +25,7 @@ import formatRuntime from 'Utilities/Number/formatRuntime';
 import translate from 'Utilities/String/translate';
 import styles from './ContentRow.module.css';
 
-interface EpisodeRowProps {
+interface ContentRowProps {
   id: number;
   gameId: number;
   contentFileId?: number;
@@ -36,23 +36,23 @@ interface EpisodeRowProps {
   runtime?: number;
   title: string;
   isSaving?: boolean;
-  // episodeFilePath?: string;
-  // episodeFileRelativePath?: string;
-  // episodeFileSize?: number;
+  // contentFilePath?: string;
+  // contentFileRelativePath?: string;
+  // contentFileSize?: number;
   // releaseGroup?: string;
   // customFormats?: CustomFormat[];
   // customFormatScore: number;
   // indexerFlags?: number;
   mediaInfo?: MediaInfoModel;
   columns: Column[];
-  onMonitorEpisodePress: (
-    episodeId: number,
+  onMonitorContentPress: (
+    contentId: number,
     value: boolean,
     { shiftKey }: { shiftKey: boolean }
   ) => void;
 }
 
-function EpisodeRow({
+function ContentRow({
   id,
   gameId,
   contentFileId,
@@ -63,28 +63,27 @@ function EpisodeRow({
   runtime,
   title,
   isSaving,
-  // episodeFilePath,
-  // episodeFileRelativePath,
-  // episodeFileSize,
+  // contentFilePath,
+  // contentFileRelativePath,
+  // contentFileSize,
   // releaseGroup,
   // customFormats = [],
   // customFormatScore,
   // indexerFlags = 0,
   columns,
-  onMonitorEpisodePress,
-}: EpisodeRowProps) {
-  const { title: seriesTitle, monitored: seriesMonitored } =
-    useSingleSeries(gameId)!;
-  const episodeFile = useEpisodeFile(contentFileId);
+  onMonitorContentPress,
+}: ContentRowProps) {
+  const { title: gameTitle, monitored: gameMonitored } = useGame(gameId)!;
+  const contentFile = useEpisodeFile(contentFileId);
 
-  const customFormats = episodeFile?.customFormats ?? [];
-  const customFormatScore = episodeFile?.customFormatScore ?? 0;
+  const customFormats = contentFile?.customFormats ?? [];
+  const customFormatScore = contentFile?.customFormatScore ?? 0;
 
-  const handleMonitorEpisodePress = useCallback(
+  const handleMonitorContentPress = useCallback(
     (monitored: boolean, options: { shiftKey: boolean }) => {
-      onMonitorEpisodePress(id, monitored, options);
+      onMonitorContentPress(id, monitored, options);
     },
-    [id, onMonitorEpisodePress]
+    [id, onMonitorContentPress]
   );
 
   return (
@@ -101,9 +100,9 @@ function EpisodeRow({
             <TableRowCell key={name} className={styles.monitored}>
               <MonitorToggleButton
                 monitored={monitored}
-                isDisabled={!seriesMonitored && !monitored}
+                isDisabled={!gameMonitored && !monitored}
                 isSaving={isSaving}
-                onPress={handleMonitorEpisodePress}
+                onPress={handleMonitorContentPress}
               />
             </TableRowCell>
           );
@@ -111,7 +110,7 @@ function EpisodeRow({
 
         if (name === 'contentNumber') {
           return (
-            <TableRowCell key={name} className={styles.episodeNumber}>
+            <TableRowCell key={name} className={styles.contentNumber}>
               <EpisodeNumber
                 seasonNumber={platformId}
                 episodeNumber={contentNumber}
@@ -134,12 +133,12 @@ function EpisodeRow({
         }
 
         if (name === 'path') {
-          return <TableRowCell key={name}>{episodeFile?.path}</TableRowCell>;
+          return <TableRowCell key={name}>{contentFile?.path}</TableRowCell>;
         }
 
         if (name === 'relativePath') {
           return (
-            <TableRowCell key={name}>{episodeFile?.relativePath}</TableRowCell>
+            <TableRowCell key={name}>{contentFile?.relativePath}</TableRowCell>
           );
         }
 
@@ -232,7 +231,7 @@ function EpisodeRow({
         if (name === 'size') {
           return (
             <TableRowCell key={name} className={styles.size}>
-              {!!episodeFile?.size && formatBytes(episodeFile?.size)}
+              {!!contentFile?.size && formatBytes(contentFile?.size)}
             </TableRowCell>
           );
         }
@@ -240,7 +239,7 @@ function EpisodeRow({
         if (name === 'releaseGroup') {
           return (
             <TableRowCell key={name} className={styles.releaseGroup}>
-              {episodeFile?.releaseGroup}
+              {contentFile?.releaseGroup}
             </TableRowCell>
           );
         }
@@ -248,12 +247,12 @@ function EpisodeRow({
         if (name === 'indexerFlags') {
           return (
             <TableRowCell key={name} className={styles.indexerFlags}>
-              {episodeFile?.indexerFlags ? (
+              {contentFile?.indexerFlags ? (
                 <Popover
                   anchor={<Icon name={icons.FLAG} kind="default" />}
                   title={translate('IndexerFlags')}
                   body={
-                    <IndexerFlags indexerFlags={episodeFile?.indexerFlags} />
+                    <IndexerFlags indexerFlags={contentFile?.indexerFlags} />
                   }
                   position="left"
                 />
@@ -277,7 +276,7 @@ function EpisodeRow({
               episodeId={id}
               episodeEntity="episodes"
               seriesId={gameId}
-              seriesTitle={seriesTitle}
+              seriesTitle={gameTitle}
               seasonNumber={platformId}
               episodeNumber={contentNumber}
               episodeTitle={title}
@@ -291,4 +290,4 @@ function EpisodeRow({
   );
 }
 
-export default EpisodeRow;
+export default ContentRow;

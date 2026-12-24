@@ -1,28 +1,28 @@
 import React from 'react';
 import Modal from 'Components/Modal/Modal';
 import { sizes } from 'Helpers/Props';
-import SeriesHistoryModalContent, {
-  SeriesHistoryModalContentProps,
+import GameHistoryModalContent, {
+  GameHistoryModalContentProps,
 } from './GameHistoryModalContent';
 
-interface SeriesHistoryModalProps extends SeriesHistoryModalContentProps {
+interface GameHistoryModalProps extends GameHistoryModalContentProps {
   isOpen: boolean;
 }
 
-function SeriesHistoryModal({
+function GameHistoryModal({
   isOpen,
   onModalClose,
   ...otherProps
-}: SeriesHistoryModalProps) {
+}: GameHistoryModalProps) {
   return (
     <Modal
       isOpen={isOpen}
       size={sizes.EXTRA_EXTRA_LARGE}
       onModalClose={onModalClose}
     >
-      <SeriesHistoryModalContent {...otherProps} onModalClose={onModalClose} />
+      <GameHistoryModalContent {...otherProps} onModalClose={onModalClose} />
     </Modal>
   );
 }
 
-export default SeriesHistoryModal;
+export default GameHistoryModal;

@@ -5,13 +5,13 @@ import ViewMenuItem from 'Components/Menu/ViewMenuItem';
 import { align } from 'Helpers/Props';
 import translate from 'Utilities/String/translate';
 
-interface SeriesIndexViewMenuProps {
+interface GameIndexViewMenuProps {
   view: string;
   isDisabled: boolean;
   onViewSelect(value: string): void;
 }
 
-function SeriesIndexViewMenu(props: SeriesIndexViewMenuProps) {
+function GameIndexViewMenu(props: GameIndexViewMenuProps) {
   const { view, isDisabled, onViewSelect } = props;
 
   return (
@@ -37,4 +37,4 @@ function SeriesIndexViewMenu(props: SeriesIndexViewMenuProps) {
   );
 }
 
-export default SeriesIndexViewMenu;
+export default GameIndexViewMenu;

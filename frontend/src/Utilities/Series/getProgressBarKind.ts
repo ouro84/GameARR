@@ -1,8 +1,8 @@
-import { SeriesStatus } from 'Game/Game';
+import { GameStatus } from 'Game/Game';
 import { kinds } from 'Helpers/Props';
 
 function getProgressBarKind(
-  status: SeriesStatus,
+  status: GameStatus,
   monitored: boolean,
   progress: number,
   isDownloading: boolean
