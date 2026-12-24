@@ -574,7 +574,6 @@ function GameDetails({ gameId }: GameDetailsProps) {
               <GamePoster
                 className={styles.poster}
                 images={images}
-                size={500}
                 lazy={false}
                 title={title}
               />

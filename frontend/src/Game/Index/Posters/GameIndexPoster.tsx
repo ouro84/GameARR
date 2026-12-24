@@ -189,7 +189,6 @@ function GameIndexPoster(props: GameIndexPosterProps) {
           <GamePoster
             style={elementStyle}
             images={images}
-            size={250}
             lazy={false}
             overflow={true}
             title={title}

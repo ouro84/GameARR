@@ -177,7 +177,6 @@ function GameIndexOverview(props: GameIndexOverviewProps) {
                 className={styles.posterImage}
                 style={elementStyle}
                 images={images}
-                size={250}
                 lazy={false}
                 overflow={true}
                 title={title}

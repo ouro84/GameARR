@@ -98,7 +98,6 @@ function AgendaEvent(props: AgendaEventProps) {
           className={styles.cover}
           images={series.images}
           title={series.title}
-          size={250}
           lazy={false}
         />
       ) : null}

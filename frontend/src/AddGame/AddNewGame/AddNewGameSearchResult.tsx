@@ -109,7 +109,6 @@ function AddNewGameSearchResult({ game }: AddNewGameSearchResultProps) {
           <GamePoster
             className={styles.poster}
             images={images}
-            size={250}
             overflow={true}
             lazy={false}
             title={title}
