@@ -52,7 +52,7 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Specifications
 
             var contents = localContent.Contents;
             var firstContent = contents.First();
-            var contentsInPort = _contentService.GetContentsByPort(firstContent.GameId, firstContent.ContentNumber);
+            var contentsInPort = _contentService.GetContentsByPort(firstContent.GameId, firstContent.PlatformId);
             var allContentsOnTheSameDay = firstContent.ReleaseDate.HasValue && contents.All(e =>
                                               !e.ReleaseDate.HasValue ||
                                               e.ReleaseDate.Value == firstContent.ReleaseDate.Value);
