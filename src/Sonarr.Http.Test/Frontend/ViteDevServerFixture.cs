@@ -44,7 +44,7 @@ namespace Sonarr.Http.Test.Frontend
         [TestCase("/assets/index-abc123.js")]
         [TestCase("/login")]
         [TestCase("/")]
-        [TestCase("/series/1")]
+        [TestCase("/game/1")]
         public void should_not_handle_application_paths(string resourceUrl)
         {
             ViteDevServer.IsViteDevPath(resourceUrl).Should().BeFalse();
