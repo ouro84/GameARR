@@ -126,7 +126,7 @@ namespace NzbDrone.Core.Indexers.Newznab
             }
         }
 
-        private bool SupportsSeasonSearch
+        private bool SupportsPortSearch
         {
             get
             {
@@ -137,7 +137,7 @@ namespace NzbDrone.Core.Indexers.Newznab
             }
         }
 
-        private bool SupportsEpisodeSearch
+        private bool SupportsContentSearch
         {
             get
             {
@@ -183,20 +183,20 @@ namespace NzbDrone.Core.Indexers.Newznab
             return pageableRequests;
         }
 
-        public virtual IndexerPageableRequestChain GetSearchRequests(SingleEpisodeSearchCriteria searchCriteria)
+        public virtual IndexerPageableRequestChain GetSearchRequests(SingleContentSearchCriteria searchCriteria)
         {
             var pageableRequests = new IndexerPageableRequestChain();
 
-            if (!SupportsEpisodeSearch)
+            if (!SupportsContentSearch)
             {
-                _logger.Debug("Indexer capabilities lacking season & ep query parameters, no Standard series search possible: {0}", Definition.Name);
+                _logger.Debug("Indexer capabilities lacking season & ep query parameters, no Standard game search possible: {0}", Definition.Name);
 
                 return pageableRequests;
             }
 
             if (!SupportsTvTextSearches && !SupportsTvIdSearches)
             {
-                _logger.Debug("Indexer capabilities lacking q, title, tvdbid, imdbid, rid and tvmazeid parameters, no Standard series search possible: {0}", Definition.Name);
+                _logger.Debug("Indexer capabilities lacking q, title, tvdbid, imdbid, rid and tvmazeid parameters, no Standard game search possible: {0}", Definition.Name);
 
                 return pageableRequests;
             }
@@ -204,32 +204,32 @@ namespace NzbDrone.Core.Indexers.Newznab
             AddTvIdPageableRequests(pageableRequests,
                 Settings.Categories,
                 searchCriteria,
-                $"&season={searchCriteria.SeasonNumber}&ep={searchCriteria.EpisodeNumber}");
+                $"&season={searchCriteria.PlatformId}&ep={searchCriteria.ContentNumber}");
 
             pageableRequests.AddTier();
 
             AddTitlePageableRequests(pageableRequests,
                 Settings.Categories,
                 searchCriteria,
-                $"&season={searchCriteria.SeasonNumber}&ep={searchCriteria.EpisodeNumber}");
+                $"&season={searchCriteria.PlatformId}&ep={searchCriteria.ContentNumber}");
 
             return pageableRequests;
         }
 
-        public virtual IndexerPageableRequestChain GetSearchRequests(SeasonSearchCriteria searchCriteria)
+        public virtual IndexerPageableRequestChain GetSearchRequests(PortSearchCriteria searchCriteria)
         {
             var pageableRequests = new IndexerPageableRequestChain();
 
-            if (!SupportsSeasonSearch)
+            if (!SupportsPortSearch)
             {
-                _logger.Debug("Indexer capabilities lacking season query parameter, no Standard series search possible: {0}", Definition.Name);
+                _logger.Debug("Indexer capabilities lacking season query parameter, no Standard game search possible: {0}", Definition.Name);
 
                 return pageableRequests;
             }
 
             if (!SupportsTvTextSearches && !SupportsTvIdSearches)
             {
-                _logger.Debug("Indexer capabilities lacking q, title, tvdbid, imdbid, rid and tvmazeid parameters, no Standard series search possible: {0}", Definition.Name);
+                _logger.Debug("Indexer capabilities lacking q, title, tvdbid, imdbid, rid and tvmazeid parameters, no Standard game search possible: {0}", Definition.Name);
 
                 return pageableRequests;
             }
@@ -237,25 +237,25 @@ namespace NzbDrone.Core.Indexers.Newznab
             AddTvIdPageableRequests(pageableRequests,
                 Settings.Categories,
                 searchCriteria,
-                $"&season={searchCriteria.SeasonNumber}");
+                $"&season={searchCriteria.PlatformId}");
 
             pageableRequests.AddTier();
 
             AddTitlePageableRequests(pageableRequests,
                 Settings.Categories,
                 searchCriteria,
-                $"&season={searchCriteria.SeasonNumber}");
+                $"&season={searchCriteria.PlatformId}");
 
             return pageableRequests;
         }
 
         private void AddTvIdPageableRequests(IndexerPageableRequestChain chain, IEnumerable<int> categories, SearchCriteriaBase searchCriteria, string parameters)
         {
-            var includeTvdbSearch = SupportsTvdbSearch && searchCriteria.Series.TvdbId > 0;
-            var includeImdbSearch = SupportsImdbSearch && searchCriteria.Series.ImdbId.IsNotNullOrWhiteSpace();
-            var includeTvRageSearch = SupportsTvRageSearch && searchCriteria.Series.TvRageId > 0;
-            var includeTvMazeSearch = SupportsTvMazeSearch && searchCriteria.Series.TvMazeId > 0;
-            var includeTmdbSearch = SupportsTmdbSearch && searchCriteria.Series.TmdbId > 0;
+            var includeTvdbSearch = SupportsTvdbSearch && searchCriteria.Game.TvdbId > 0;
+            var includeImdbSearch = SupportsImdbSearch && searchCriteria.Game.ImdbId.IsNotNullOrWhiteSpace();
+            var includeTvRageSearch = SupportsTvRageSearch && searchCriteria.Game.TvRageId > 0;
+            var includeTvMazeSearch = SupportsTvMazeSearch && searchCriteria.Game.TvMazeId > 0;
+            var includeTmdbSearch = SupportsTmdbSearch && searchCriteria.Game.TmdbId > 0;
 
             if (SupportsAggregatedIdSearch && (includeTvdbSearch || includeTvRageSearch || includeTvMazeSearch || includeTmdbSearch))
             {
@@ -263,27 +263,27 @@ namespace NzbDrone.Core.Indexers.Newznab
 
                 if (includeTvdbSearch)
                 {
-                    ids += "&tvdbid=" + searchCriteria.Series.TvdbId;
+                    ids += "&tvdbid=" + searchCriteria.Game.TvdbId;
                 }
 
                 if (includeImdbSearch)
                 {
-                    ids += "&imdbid=" + searchCriteria.Series.ImdbId;
+                    ids += "&imdbid=" + searchCriteria.Game.ImdbId;
                 }
 
                 if (includeTvRageSearch)
                 {
-                    ids += "&rid=" + searchCriteria.Series.TvRageId;
+                    ids += "&rid=" + searchCriteria.Game.TvRageId;
                 }
 
                 if (includeTvMazeSearch)
                 {
-                    ids += "&tvmazeid=" + searchCriteria.Series.TvMazeId;
+                    ids += "&tvmazeid=" + searchCriteria.Game.TvMazeId;
                 }
 
                 if (includeTmdbSearch)
                 {
-                    ids += "&tmdbid=" + searchCriteria.Series.TmdbId;
+                    ids += "&tmdbid=" + searchCriteria.Game.TmdbId;
                 }
 
                 chain.Add(GetPagedRequests(MaxPages, categories, "tvsearch", ids + parameters));
@@ -295,35 +295,35 @@ namespace NzbDrone.Core.Indexers.Newznab
                     chain.Add(GetPagedRequests(MaxPages,
                         categories,
                         "tvsearch",
-                        $"&tvdbid={searchCriteria.Series.TvdbId}{parameters}"));
+                        $"&tvdbid={searchCriteria.Game.TvdbId}{parameters}"));
                 }
                 else if (includeImdbSearch)
                 {
                     chain.Add(GetPagedRequests(MaxPages,
                         categories,
                         "tvsearch",
-                        $"&imdbid={searchCriteria.Series.ImdbId}{parameters}"));
+                        $"&imdbid={searchCriteria.Game.ImdbId}{parameters}"));
                 }
                 else if (includeTvRageSearch)
                 {
                     chain.Add(GetPagedRequests(MaxPages,
                         categories,
                         "tvsearch",
-                        $"&rid={searchCriteria.Series.TvRageId}{parameters}"));
+                        $"&rid={searchCriteria.Game.TvRageId}{parameters}"));
                 }
                 else if (includeTvMazeSearch)
                 {
                     chain.Add(GetPagedRequests(MaxPages,
                         categories,
                         "tvsearch",
-                        $"&tvmazeid={searchCriteria.Series.TvMazeId}{parameters}"));
+                        $"&tvmazeid={searchCriteria.Game.TvMazeId}{parameters}"));
                 }
                 else if (includeTmdbSearch)
                 {
                     chain.Add(GetPagedRequests(MaxPages,
                         categories,
                         "tvsearch",
-                        $"&tmdbid={searchCriteria.Series.TmdbId}{parameters}"));
+                        $"&tmdbid={searchCriteria.Game.TmdbId}{parameters}"));
                 }
             }
         }

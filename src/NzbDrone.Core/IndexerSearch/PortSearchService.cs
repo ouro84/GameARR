@@ -5,13 +5,13 @@ using NzbDrone.Core.Messaging.Commands;
 
 namespace NzbDrone.Core.IndexerSearch
 {
-    public class SeasonSearchService : IExecute<SeasonSearchCommand>
+    public class PortSearchService : IExecute<PortSearchCommand>
     {
         private readonly ISearchForReleases _releaseSearchService;
         private readonly IProcessDownloadDecisions _processDownloadDecisions;
         private readonly Logger _logger;
 
-        public SeasonSearchService(ISearchForReleases releaseSearchService,
+        public PortSearchService(ISearchForReleases releaseSearchService,
                                    IProcessDownloadDecisions processDownloadDecisions,
                                    Logger logger)
         {
@@ -20,12 +20,12 @@ namespace NzbDrone.Core.IndexerSearch
             _logger = logger;
         }
 
-        public void Execute(SeasonSearchCommand message)
+        public void Execute(PortSearchCommand message)
         {
-            var decisions = _releaseSearchService.SeasonSearch(message.SeriesId, message.SeasonNumber, false, true, message.Trigger == CommandTrigger.Manual, false).GetAwaiter().GetResult();
+            var decisions = _releaseSearchService.PortSearch(message.GameId, message.PlatformId, false, true, message.Trigger == CommandTrigger.Manual, false).GetAwaiter().GetResult();
             var processed = _processDownloadDecisions.ProcessDecisions(decisions).GetAwaiter().GetResult();
 
-            _logger.ProgressInfo("Season search completed. {0} reports downloaded.", processed.Grabbed.Count);
+            _logger.ProgressInfo("Port search completed. {0} reports downloaded.", processed.Grabbed.Count);
         }
     }
 }

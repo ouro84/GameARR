@@ -15,89 +15,89 @@ namespace NzbDrone.Core.IndexerSearch
 {
     public interface ISearchForReleases
     {
-        Task<List<DownloadDecision>> EpisodeSearch(int episodeId, bool userInvokedSearch, bool interactiveSearch);
-        Task<List<DownloadDecision>> EpisodeSearch(Content episode, bool userInvokedSearch, bool interactiveSearch);
-        Task<List<DownloadDecision>> SeasonSearch(int seriesId, int seasonNumber, bool missingOnly, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch);
-        Task<List<DownloadDecision>> SeasonSearch(int seriesId, int seasonNumber, List<Content> episodes, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch);
+        Task<List<DownloadDecision>> ContentSearch(int contentId, bool userInvokedSearch, bool interactiveSearch);
+        Task<List<DownloadDecision>> ContentSearch(Content content, bool userInvokedSearch, bool interactiveSearch);
+        Task<List<DownloadDecision>> PortSearch(int gameId, int platformId, bool missingOnly, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch);
+        Task<List<DownloadDecision>> PortSearch(int gameId, int platformId, List<Content> contents, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch);
     }
 
     public class ReleaseSearchService : ISearchForReleases
     {
         private readonly IIndexerFactory _indexerFactory;
-        private readonly IGameService _seriesService;
-        private readonly IContentService _episodeService;
+        private readonly IGameService _gameService;
+        private readonly IContentService _contentService;
         private readonly IMakeDownloadDecision _makeDownloadDecision;
         private readonly Logger _logger;
 
         public ReleaseSearchService(IIndexerFactory indexerFactory,
-                                IGameService seriesService,
-                                IContentService episodeService,
+                                IGameService gameService,
+                                IContentService contentService,
                                 IMakeDownloadDecision makeDownloadDecision,
                                 Logger logger)
         {
             _indexerFactory = indexerFactory;
-            _seriesService = seriesService;
-            _episodeService = episodeService;
+            _gameService = gameService;
+            _contentService = contentService;
             _makeDownloadDecision = makeDownloadDecision;
             _logger = logger;
         }
 
-        public async Task<List<DownloadDecision>> EpisodeSearch(int episodeId, bool userInvokedSearch, bool interactiveSearch)
+        public async Task<List<DownloadDecision>> ContentSearch(int contentId, bool userInvokedSearch, bool interactiveSearch)
         {
-            var episode = _episodeService.GetContent(episodeId);
+            var content = _contentService.GetContent(contentId);
 
-            return await EpisodeSearch(episode, userInvokedSearch, interactiveSearch);
+            return await ContentSearch(content, userInvokedSearch, interactiveSearch);
         }
 
-        public async Task<List<DownloadDecision>> EpisodeSearch(Content episode, bool userInvokedSearch, bool interactiveSearch)
+        public async Task<List<DownloadDecision>> ContentSearch(Content content, bool userInvokedSearch, bool interactiveSearch)
         {
-            var series = _seriesService.GetGame(episode.GameId);
+            var game = _gameService.GetGame(content.GameId);
 
-            return await SearchSingle(series, episode, false, userInvokedSearch, interactiveSearch);
+            return await SearchSingle(game, content, false, userInvokedSearch, interactiveSearch);
         }
 
-        public async Task<List<DownloadDecision>> SeasonSearch(int seriesId, int seasonNumber, bool missingOnly, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch)
+        public async Task<List<DownloadDecision>> PortSearch(int gameId, int platformId, bool missingOnly, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch)
         {
-            var episodes = _episodeService.GetContentsByPort(seriesId, seasonNumber);
+            var contents = _contentService.GetContentsByPort(gameId, platformId);
 
             if (missingOnly)
             {
-                episodes = episodes.Where(e => !e.HasFile).ToList();
+                contents = contents.Where(e => !e.HasFile).ToList();
             }
 
-            if (episodes.Count == 0)
+            if (contents.Count == 0)
             {
-                _logger.Debug("No wanted episodes found for season {0}", seasonNumber);
+                _logger.Debug("No wanted contents found for platform {0}", platformId);
                 return new List<DownloadDecision>();
             }
 
-            return await SeasonSearch(seriesId, seasonNumber, episodes, monitoredOnly, userInvokedSearch, interactiveSearch);
+            return await PortSearch(gameId, platformId, contents, monitoredOnly, userInvokedSearch, interactiveSearch);
         }
 
-        public async Task<List<DownloadDecision>> SeasonSearch(int seriesId, int seasonNumber, List<Content> episodes, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch)
+        public async Task<List<DownloadDecision>> PortSearch(int gameId, int platformId, List<Content> contents, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch)
         {
-            var series = _seriesService.GetGame(seriesId);
+            var game = _gameService.GetGame(gameId);
 
             var downloadDecisions = new List<DownloadDecision>();
 
-            // Group the episodes by season number, in 99% of cases this will result in 1 group
-            foreach (var episodesInSeason in GroupBySeasonNumber(episodes))
+            // Group the contents by platform, in 99% of cases this will result in 1 group
+            foreach (var contentsInPort in GroupByPlatformId(contents))
             {
-                var searchSeasonNumber = episodesInSeason.First().PlatformId;
+                var searchPlatformId = contentsInPort.First().PlatformId;
 
-                if (episodesInSeason.Count == 1)
+                if (contentsInPort.Count == 1)
                 {
-                    var searchSpec = Get<SingleEpisodeSearchCriteria>(series, episodesInSeason, monitoredOnly, userInvokedSearch, interactiveSearch);
-                    searchSpec.SeasonNumber = searchSeasonNumber;
-                    searchSpec.EpisodeNumber = episodesInSeason[0].ContentNumber;
+                    var searchSpec = Get<SingleContentSearchCriteria>(game, contentsInPort, monitoredOnly, userInvokedSearch, interactiveSearch);
+                    searchSpec.PlatformId = searchPlatformId;
+                    searchSpec.ContentNumber = contentsInPort[0].ContentNumber;
 
                     var decisions = await Dispatch(indexer => indexer.Fetch(searchSpec), searchSpec);
                     downloadDecisions.AddRange(decisions);
                 }
                 else
                 {
-                    var searchSpec = Get<SeasonSearchCriteria>(series, episodesInSeason, monitoredOnly, userInvokedSearch, interactiveSearch);
-                    searchSpec.SeasonNumber = searchSeasonNumber;
+                    var searchSpec = Get<PortSearchCriteria>(game, contentsInPort, monitoredOnly, userInvokedSearch, interactiveSearch);
+                    searchSpec.PlatformId = searchPlatformId;
 
                     var decisions = await Dispatch(indexer => indexer.Fetch(searchSpec), searchSpec);
                     downloadDecisions.AddRange(decisions);
@@ -107,33 +107,33 @@ namespace NzbDrone.Core.IndexerSearch
             return DeDupeDecisions(downloadDecisions);
         }
 
-        private static List<List<Content>> GroupBySeasonNumber(List<Content> episodes)
+        private static List<List<Content>> GroupByPlatformId(List<Content> contents)
         {
-            return episodes.GroupBy(e => e.PlatformId)
+            return contents.GroupBy(e => e.PlatformId)
                            .Select(g => g.Distinct().ToList())
                            .ToList();
         }
 
-        private async Task<List<DownloadDecision>> SearchSingle(Game series, Content episode, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch)
+        private async Task<List<DownloadDecision>> SearchSingle(Game game, Content content, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch)
         {
-            var searchSpec = Get<SingleEpisodeSearchCriteria>(series, new List<Content> { episode }, monitoredOnly, userInvokedSearch, interactiveSearch);
-            searchSpec.SeasonNumber = episode.PlatformId;
-            searchSpec.EpisodeNumber = episode.ContentNumber;
+            var searchSpec = Get<SingleContentSearchCriteria>(game, new List<Content> { content }, monitoredOnly, userInvokedSearch, interactiveSearch);
+            searchSpec.PlatformId = content.PlatformId;
+            searchSpec.ContentNumber = content.ContentNumber;
 
             var downloadDecisions = await Dispatch(indexer => indexer.Fetch(searchSpec), searchSpec);
 
             return DeDupeDecisions(downloadDecisions);
         }
 
-        private TSpec Get<TSpec>(Game series, List<Content> episodes, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch)
+        private TSpec Get<TSpec>(Game game, List<Content> contents, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch)
             where TSpec : SearchCriteriaBase, new()
         {
             var spec = new TSpec();
 
-            spec.Series = series;
-            spec.SceneTitles = new List<string> { series.Title };
-            spec.Episodes = episodes;
-            spec.MonitoredEpisodesOnly = monitoredOnly;
+            spec.Game = game;
+            spec.SceneTitles = new List<string> { game.Title };
+            spec.Contents = contents;
+            spec.MonitoredContentsOnly = monitoredOnly;
             spec.UserInvokedSearch = userInvokedSearch;
             spec.InteractiveSearch = interactiveSearch;
 
@@ -147,7 +147,7 @@ namespace NzbDrone.Core.IndexerSearch
                 _indexerFactory.AutomaticSearchEnabled();
 
             // Filter indexers to untagged indexers and indexers with intersecting tags
-            indexers = indexers.Where(i => i.Definition.Tags.Empty() || i.Definition.Tags.Intersect(criteriaBase.Series.Tags).Any()).ToList();
+            indexers = indexers.Where(i => i.Definition.Tags.Empty() || i.Definition.Tags.Intersect(criteriaBase.Game.Tags).Any()).ToList();
 
             _logger.ProgressInfo("Searching indexers for {0}. {1} active indexers", criteriaBase, indexers.Count);
 
@@ -159,14 +159,14 @@ namespace NzbDrone.Core.IndexerSearch
 
             _logger.ProgressDebug("Total of {0} reports were found for {1} from {2} indexers", reports.Count, criteriaBase, indexers.Count);
 
-            // Update the last search time for all episodes if at least 1 indexer was searched.
+            // Update the last search time for all contents if at least 1 indexer was searched.
             if (indexers.Any())
             {
                 var lastSearchTime = DateTime.UtcNow;
                 _logger.Debug("Setting last search time to: {0}", lastSearchTime);
 
-                criteriaBase.Episodes.ForEach(e => e.LastSearchTime = lastSearchTime);
-                _episodeService.UpdateLastSearchTime(criteriaBase.Episodes);
+                criteriaBase.Contents.ForEach(e => e.LastSearchTime = lastSearchTime);
+                _contentService.UpdateLastSearchTime(criteriaBase.Contents);
             }
 
             return _makeDownloadDecision.GetSearchDecision(reports, criteriaBase).ToList();

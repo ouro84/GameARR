@@ -18,8 +18,8 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
     public class ReleaseSearchServiceFixture : CoreTest<ReleaseSearchService>
     {
         private Mock<IIndexer> _mockIndexer;
-        private Game _series;
-        private List<Content> _episodes;
+        private Game _game;
+        private List<Content> _contents;
 
         [SetUp]
         public void SetUp()
@@ -36,75 +36,75 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                 .Setup(s => s.GetSearchDecision(It.IsAny<List<Parser.Model.ReleaseInfo>>(), It.IsAny<SearchCriteriaBase>()))
                 .Returns(new List<DownloadDecision>());
 
-            _series = Builder<Game>.CreateNew()
+            _game = Builder<Game>.CreateNew()
                 .With(v => v.Monitored = true)
                 .Build();
 
-            _episodes = new List<Content>();
+            _contents = new List<Content>();
 
             Mocker.GetMock<IGameService>()
-                .Setup(v => v.GetGame(_series.Id))
-                .Returns(_series);
+                .Setup(v => v.GetGame(_game.Id))
+                .Returns(_game);
 
             Mocker.GetMock<IContentService>()
-                .Setup(v => v.GetContentsByPort(_series.Id, It.IsAny<int>()))
-                .Returns<int, int>((i, j) => _episodes.Where(d => d.PlatformId == j).ToList());
+                .Setup(v => v.GetContentsByPort(_game.Id, It.IsAny<int>()))
+                .Returns<int, int>((i, j) => _contents.Where(d => d.PlatformId == j).ToList());
         }
 
-        private void WithEpisode(int seasonNumber, int episodeNumber)
+        private void WithContent(int platformId, int contentNumber)
         {
-            var episode = Builder<Content>.CreateNew()
-                .With(v => v.GameId == _series.Id)
-                .With(v => v.Game == _series)
-                .With(v => v.PlatformId, seasonNumber)
-                .With(v => v.ContentNumber, episodeNumber)
-                .With(v => v.ReleaseDate = new DateTime(2000 + seasonNumber, (episodeNumber % 12) + 1, 5, 0, 0, 0, DateTimeKind.Utc))
+            var content = Builder<Content>.CreateNew()
+                .With(v => v.GameId == _game.Id)
+                .With(v => v.Game == _game)
+                .With(v => v.PlatformId, platformId)
+                .With(v => v.ContentNumber, contentNumber)
+                .With(v => v.ReleaseDate = new DateTime(2000 + platformId, (contentNumber % 12) + 1, 5, 0, 0, 0, DateTimeKind.Utc))
                 .With(v => v.Monitored = true)
                 .Build();
 
-            _episodes.Add(episode);
+            _contents.Add(content);
         }
 
-        private void WithEpisodes()
+        private void WithContents()
         {
-            WithEpisode(1, 12);
-            WithEpisode(1, 13);
+            WithContent(1, 12);
+            WithContent(1, 13);
 
-            WithEpisode(2, 1);
-            WithEpisode(2, 2);
-            WithEpisode(2, 3);
-            WithEpisode(2, 4);
+            WithContent(2, 1);
+            WithContent(2, 2);
+            WithContent(2, 3);
+            WithContent(2, 4);
 
-            WithEpisode(3, 1);
-            WithEpisode(3, 2);
+            WithContent(3, 1);
+            WithContent(3, 2);
 
-            WithEpisode(4, 1);
-            WithEpisode(4, 2);
-            WithEpisode(4, 3);
+            WithContent(4, 1);
+            WithContent(4, 2);
+            WithContent(4, 3);
 
-            WithEpisode(5, 1);
+            WithContent(5, 1);
 
-            WithEpisode(7, 1);
-            WithEpisode(7, 2);
+            WithContent(7, 1);
+            WithContent(7, 2);
         }
 
         private List<SearchCriteriaBase> WatchForSearchCriteria()
         {
             var result = new List<SearchCriteriaBase>();
 
-            _mockIndexer.Setup(v => v.Fetch(It.IsAny<SingleEpisodeSearchCriteria>()))
-                .Callback<SingleEpisodeSearchCriteria>(s => result.Add(s))
+            _mockIndexer.Setup(v => v.Fetch(It.IsAny<SingleContentSearchCriteria>()))
+                .Callback<SingleContentSearchCriteria>(s => result.Add(s))
                 .ReturnsAsync(new List<Parser.Model.ReleaseInfo>());
 
-            _mockIndexer.Setup(v => v.Fetch(It.IsAny<SeasonSearchCriteria>()))
-                .Callback<SeasonSearchCriteria>(s => result.Add(s))
+            _mockIndexer.Setup(v => v.Fetch(It.IsAny<PortSearchCriteria>()))
+                .Callback<PortSearchCriteria>(s => result.Add(s))
                 .ReturnsAsync(new List<Parser.Model.ReleaseInfo>());
 
             return result;
         }
 
         [Test]
-        public async Task Tags_IndexerTags_SeriesNoTags_IndexerNotIncluded()
+        public async Task Tags_IndexerTags_GameNoTags_IndexerNotIncluded()
         {
             _mockIndexer.SetupGet(s => s.Definition).Returns(new IndexerDefinition
             {
@@ -112,47 +112,47 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                 Tags = new HashSet<int> { 3 }
             });
 
-            WithEpisodes();
+            WithContents();
 
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.EpisodeSearch(_episodes.First(), true, false);
+            await Subject.ContentSearch(_contents.First(), true, false);
 
-            var criteria = allCriteria.OfType<SingleEpisodeSearchCriteria>().ToList();
+            var criteria = allCriteria.OfType<SingleContentSearchCriteria>().ToList();
 
             criteria.Count.Should().Be(0);
         }
 
         [Test]
-        public async Task Tags_IndexerNoTags_SeriesTags_IndexerIncluded()
+        public async Task Tags_IndexerNoTags_GameTags_IndexerIncluded()
         {
             _mockIndexer.SetupGet(s => s.Definition).Returns(new IndexerDefinition
             {
                 Id = 1
             });
 
-            _series = Builder<Game>.CreateNew()
+            _game = Builder<Game>.CreateNew()
                 .With(v => v.Monitored = true)
                 .With(v => v.Tags = new HashSet<int> { 3 })
                 .Build();
 
             Mocker.GetMock<IGameService>()
-                .Setup(v => v.GetGame(_series.Id))
-                .Returns(_series);
+                .Setup(v => v.GetGame(_game.Id))
+                .Returns(_game);
 
-            WithEpisodes();
+            WithContents();
 
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.EpisodeSearch(_episodes.First(), true, false);
+            await Subject.ContentSearch(_contents.First(), true, false);
 
-            var criteria = allCriteria.OfType<SingleEpisodeSearchCriteria>().ToList();
+            var criteria = allCriteria.OfType<SingleContentSearchCriteria>().ToList();
 
             criteria.Count.Should().Be(1);
         }
 
         [Test]
-        public async Task Tags_IndexerAndSeriesTagsMatch_IndexerIncluded()
+        public async Task Tags_IndexerAndGameTagsMatch_IndexerIncluded()
         {
             _mockIndexer.SetupGet(s => s.Definition).Returns(new IndexerDefinition
             {
@@ -160,28 +160,28 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                 Tags = new HashSet<int> { 1, 2, 3 }
             });
 
-            _series = Builder<Game>.CreateNew()
+            _game = Builder<Game>.CreateNew()
                 .With(v => v.Monitored = true)
                 .With(v => v.Tags = new HashSet<int> { 3, 4, 5 })
                 .Build();
 
             Mocker.GetMock<IGameService>()
-                .Setup(v => v.GetGame(_series.Id))
-                .Returns(_series);
+                .Setup(v => v.GetGame(_game.Id))
+                .Returns(_game);
 
-            WithEpisodes();
+            WithContents();
 
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.EpisodeSearch(_episodes.First(), true, false);
+            await Subject.ContentSearch(_contents.First(), true, false);
 
-            var criteria = allCriteria.OfType<SingleEpisodeSearchCriteria>().ToList();
+            var criteria = allCriteria.OfType<SingleContentSearchCriteria>().ToList();
 
             criteria.Count.Should().Be(1);
         }
 
         [Test]
-        public async Task Tags_IndexerAndSeriesTagsMismatch_IndexerNotIncluded()
+        public async Task Tags_IndexerAndGameTagsMismatch_IndexerNotIncluded()
         {
             _mockIndexer.SetupGet(s => s.Definition).Returns(new IndexerDefinition
             {
@@ -189,118 +189,118 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                 Tags = new HashSet<int> { 1, 2, 3 }
             });
 
-            _series = Builder<Game>.CreateNew()
+            _game = Builder<Game>.CreateNew()
                 .With(v => v.Monitored = true)
                 .With(v => v.Tags = new HashSet<int> { 4, 5, 6 })
                 .Build();
 
             Mocker.GetMock<IGameService>()
-                .Setup(v => v.GetGame(_series.Id))
-                .Returns(_series);
+                .Setup(v => v.GetGame(_game.Id))
+                .Returns(_game);
 
-            WithEpisodes();
+            WithContents();
 
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.EpisodeSearch(_episodes.First(), true, false);
+            await Subject.ContentSearch(_contents.First(), true, false);
 
-            var criteria = allCriteria.OfType<SingleEpisodeSearchCriteria>().ToList();
+            var criteria = allCriteria.OfType<SingleContentSearchCriteria>().ToList();
 
             criteria.Count.Should().Be(0);
         }
 
         [Test]
-        public async Task episodesearch_should_search_by_season_and_episode_number()
+        public async Task contentsearch_should_search_by_port_and_content_number()
         {
-            WithEpisodes();
+            WithContents();
 
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.EpisodeSearch(_episodes.First(), true, false);
+            await Subject.ContentSearch(_contents.First(), true, false);
 
-            var criteria = allCriteria.OfType<SingleEpisodeSearchCriteria>().ToList();
+            var criteria = allCriteria.OfType<SingleContentSearchCriteria>().ToList();
 
             criteria.Count.Should().Be(1);
-            criteria[0].SeasonNumber.Should().Be(1);
-            criteria[0].EpisodeNumber.Should().Be(12);
+            criteria[0].PlatformId.Should().Be(1);
+            criteria[0].ContentNumber.Should().Be(12);
         }
 
         [Test]
-        public async Task episode_search_should_search_by_series_title()
+        public async Task content_search_should_search_by_game_title()
         {
-            WithEpisodes();
+            WithContents();
 
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.EpisodeSearch(_episodes.First(), true, false);
+            await Subject.ContentSearch(_contents.First(), true, false);
 
-            var criteria = allCriteria.OfType<SingleEpisodeSearchCriteria>().ToList();
+            var criteria = allCriteria.OfType<SingleContentSearchCriteria>().ToList();
 
             criteria.Should().ContainSingle();
-            criteria[0].SceneTitles.Should().Equal(_series.Title);
+            criteria[0].SceneTitles.Should().Equal(_game.Title);
         }
 
         [Test]
-        public async Task seasonsearch_should_search_season()
+        public async Task portsearch_should_search_port()
         {
-            WithEpisodes();
+            WithContents();
 
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.SeasonSearch(_series.Id, 2, false, false, true, false);
+            await Subject.PortSearch(_game.Id, 2, false, false, true, false);
 
-            var criteria = allCriteria.OfType<SeasonSearchCriteria>().ToList();
+            var criteria = allCriteria.OfType<PortSearchCriteria>().ToList();
 
             criteria.Count.Should().Be(1);
-            criteria[0].SeasonNumber.Should().Be(2);
+            criteria[0].PlatformId.Should().Be(2);
         }
 
         [Test]
-        public async Task seasonsearch_should_search_single_episode_if_season_has_only_one_episode()
+        public async Task portsearch_should_search_single_content_if_port_has_only_one_content()
         {
-            WithEpisodes();
+            WithContents();
 
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.SeasonSearch(_series.Id, 5, false, false, true, false);
+            await Subject.PortSearch(_game.Id, 5, false, false, true, false);
 
-            var seasonCriteria = allCriteria.OfType<SeasonSearchCriteria>().ToList();
-            var episodeCriteria = allCriteria.OfType<SingleEpisodeSearchCriteria>().ToList();
+            var portCriteria = allCriteria.OfType<PortSearchCriteria>().ToList();
+            var contentCriteria = allCriteria.OfType<SingleContentSearchCriteria>().ToList();
 
-            seasonCriteria.Should().BeEmpty();
-            episodeCriteria.Count.Should().Be(1);
-            episodeCriteria[0].SeasonNumber.Should().Be(5);
-            episodeCriteria[0].EpisodeNumber.Should().Be(1);
+            portCriteria.Should().BeEmpty();
+            contentCriteria.Count.Should().Be(1);
+            contentCriteria[0].PlatformId.Should().Be(5);
+            contentCriteria[0].ContentNumber.Should().Be(1);
         }
 
         [Test]
-        public async Task seasonsearch_should_search_platform_zero_like_any_other_port()
+        public async Task portsearch_should_search_platform_zero_like_any_other_port()
         {
-            WithEpisode(0, 1);
-            WithEpisode(0, 2);
+            WithContent(0, 1);
+            WithContent(0, 2);
 
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.SeasonSearch(_series.Id, 0, false, false, true, false);
+            await Subject.PortSearch(_game.Id, 0, false, false, true, false);
 
-            var criteria = allCriteria.OfType<SeasonSearchCriteria>().ToList();
+            var criteria = allCriteria.OfType<PortSearchCriteria>().ToList();
 
             allCriteria.Should().HaveCount(1);
             criteria.Count.Should().Be(1);
-            criteria[0].SeasonNumber.Should().Be(0);
+            criteria[0].PlatformId.Should().Be(0);
         }
 
         [Test]
-        public async Task seasonsearch_should_skip_search_if_no_episodes_after_filtering()
+        public async Task portsearch_should_skip_search_if_no_contents_after_filtering()
         {
-            WithEpisodes();
-            _episodes.ForEach(e => e.EpisodeFileId = 1);
+            WithContents();
+            _contents.ForEach(e => e.EpisodeFileId = 1);
 
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.SeasonSearch(_series.Id, 1, true, false, true, false);
+            await Subject.PortSearch(_game.Id, 1, true, false, true, false);
 
-            var criteria = allCriteria.OfType<SeasonSearchCriteria>().ToList();
+            var criteria = allCriteria.OfType<PortSearchCriteria>().ToList();
 
             criteria.Count.Should().Be(0);
         }

@@ -40,8 +40,8 @@ export default function CalendarMissingEpisodeSearchButton() {
   const searchMissingEpisodeIds = useCalendarSearchMissingEpisodeIds();
   const missingEpisodeIds = useMissingEpisodeIdsSelector();
 
-  const isSearchingEpisodes = useCommandExecuting(CommandNames.EpisodeSearch, {
-    episodeIds: searchMissingEpisodeIds,
+  const isSearchingEpisodes = useCommandExecuting(CommandNames.ContentSearch, {
+    contentIds: searchMissingEpisodeIds,
   });
 
   const isSearchingForMissing =
@@ -51,8 +51,8 @@ export default function CalendarMissingEpisodeSearchButton() {
     setCalendarSearchMissingEpisodeIds(missingEpisodeIds);
 
     executeCommand({
-      name: CommandNames.EpisodeSearch,
-      episodeIds: missingEpisodeIds,
+      name: CommandNames.ContentSearch,
+      contentIds: missingEpisodeIds,
     });
   }, [missingEpisodeIds, executeCommand]);
 

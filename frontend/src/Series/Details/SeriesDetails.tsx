@@ -154,8 +154,8 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
 
     const isSearchingExecuting = isCommandExecuting(
       findCommand(commands, {
-        name: CommandNames.SeriesSearch,
-        seriesId,
+        name: CommandNames.GameSearch,
+        gameId: seriesId,
       })
     );
 
@@ -343,8 +343,8 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
 
   const handleSearchPress = useCallback(() => {
     executeCommand({
-      name: CommandNames.SeriesSearch,
-      seriesId,
+      name: CommandNames.GameSearch,
+      gameId: seriesId,
     });
   }, [seriesId, executeCommand]);
 

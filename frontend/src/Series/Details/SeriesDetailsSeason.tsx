@@ -88,9 +88,9 @@ function useIsSearching(seriesId: number, seasonNumber: number) {
   const { data: commands } = useCommands();
   return isCommandExecuting(
     findCommand(commands, {
-      name: CommandNames.SeasonSearch,
-      seriesId,
-      seasonNumber,
+      name: CommandNames.PortSearch,
+      gameId: seriesId,
+      platformId: seasonNumber,
     })
   );
 }
@@ -228,9 +228,9 @@ function SeriesDetailsSeason({
 
   const handleSearchPress = useCallback(() => {
     executeCommand({
-      name: CommandNames.SeasonSearch,
-      seriesId,
-      seasonNumber: platformId,
+      name: CommandNames.PortSearch,
+      gameId: seriesId,
+      platformId,
     });
   }, [seriesId, platformId, executeCommand]);
 

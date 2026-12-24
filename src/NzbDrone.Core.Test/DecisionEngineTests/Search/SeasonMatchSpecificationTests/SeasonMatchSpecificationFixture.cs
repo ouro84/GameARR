@@ -12,7 +12,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.Search.SeasonMatchSpecification
     public class SeasonMatchSpecificationFixture : TestBase<SeasonMatchSpecification>
     {
         private readonly RemoteContent _remoteContent = new();
-        private readonly SeasonSearchCriteria _searchCriteria = new();
+        private readonly PortSearchCriteria _searchCriteria = new();
         private ReleaseDecisionInformation _information;
 
         [SetUp]
@@ -23,7 +23,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.Search.SeasonMatchSpecification
                 PlatformIds = [5]
             };
 
-            _searchCriteria.SeasonNumber = 5;
+            _searchCriteria.PlatformId = 5;
             _information = new ReleaseDecisionInformation(false, _searchCriteria);
         }
 
@@ -36,7 +36,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.Search.SeasonMatchSpecification
         [Test]
         public void should_return_false_if_season_does_not_match()
         {
-            _searchCriteria.SeasonNumber = 10;
+            _searchCriteria.PlatformId = 10;
 
             Subject.IsSatisfiedBy(_remoteContent, _information).Accepted.Should().BeFalse();
         }
@@ -45,7 +45,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.Search.SeasonMatchSpecification
         public void should_return_true_if_searched_season_is_within_multi_season_pack_range()
         {
             _remoteContent.ParsedContentInfo.PlatformIds = [1, 2, 3, 4, 5];
-            _searchCriteria.SeasonNumber = 3;
+            _searchCriteria.PlatformId = 3;
 
             Subject.IsSatisfiedBy(_remoteContent, _information).Accepted.Should().BeTrue();
         }
@@ -54,7 +54,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.Search.SeasonMatchSpecification
         public void should_return_false_if_searched_season_is_outside_multi_season_pack_range()
         {
             _remoteContent.ParsedContentInfo.PlatformIds = [1, 2, 3, 4, 5];
-            _searchCriteria.SeasonNumber = 7;
+            _searchCriteria.PlatformId = 7;
 
             Subject.IsSatisfiedBy(_remoteContent, _information).Accepted.Should().BeFalse();
         }

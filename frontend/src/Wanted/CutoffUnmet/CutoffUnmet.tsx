@@ -82,10 +82,10 @@ function CutoffUnmetContent() {
     useCutoffUnmetOptions();
 
   const isSearchingForAllEpisodes = useCommandExecuting(
-    CommandNames.CutoffUnmetEpisodeSearch
+    CommandNames.CutoffUnmetContentSearch
   );
   const isSearchingForSelectedEpisodes = useCommandExecuting(
-    CommandNames.EpisodeSearch
+    CommandNames.ContentSearch
   );
 
   const {
@@ -130,8 +130,8 @@ function CutoffUnmetContent() {
   const handleSearchSelectedPress = useCallback(() => {
     executeCommand(
       {
-        name: CommandNames.EpisodeSearch,
-        episodeIds: getSelectedIds(),
+        name: CommandNames.ContentSearch,
+        contentIds: getSelectedIds(),
       },
       () => {
         refetch();
@@ -150,7 +150,7 @@ function CutoffUnmetContent() {
   const handleSearchAllCutoffUnmetConfirmed = useCallback(() => {
     executeCommand(
       toWantedSearchCommandBody(
-        CommandNames.CutoffUnmetEpisodeSearch,
+        CommandNames.CutoffUnmetContentSearch,
         activeFilters
       ),
       () => {

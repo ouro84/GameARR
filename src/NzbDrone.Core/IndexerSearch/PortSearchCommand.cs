@@ -2,10 +2,10 @@
 
 namespace NzbDrone.Core.IndexerSearch
 {
-    public class SeasonSearchCommand : Command
+    public class PortSearchCommand : Command
     {
-        public int SeriesId { get; set; }
-        public int SeasonNumber { get; set; }
+        public int GameId { get; set; }
+        public int PlatformId { get; set; }
 
         public override bool SendUpdatesToClient => true;
     }

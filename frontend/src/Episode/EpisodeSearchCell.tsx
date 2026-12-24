@@ -31,8 +31,8 @@ function EpisodeSearchCell({
   episodeNumber,
   episodeTitle,
 }: EpisodeSearchCellProps) {
-  const isSearching = useCommandExecuting(CommandNames.EpisodeSearch, {
-    episodeIds: [episodeId],
+  const isSearching = useCommandExecuting(CommandNames.ContentSearch, {
+    contentIds: [episodeId],
   });
 
   const executeCommand = useExecuteCommand();
@@ -54,8 +54,8 @@ function EpisodeSearchCell({
 
   const handleSearchPress = useCallback(() => {
     executeCommand({
-      name: CommandNames.EpisodeSearch,
-      episodeIds: [episodeId],
+      name: CommandNames.ContentSearch,
+      contentIds: [episodeId],
     });
   }, [episodeId, executeCommand]);
 

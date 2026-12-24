@@ -23,7 +23,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.Search
                 return DownloadSpecDecision.Accept();
             }
 
-            var criteriaEpisodes = information.SearchCriteria.Episodes.Select(v => v.Id).ToList();
+            var criteriaEpisodes = information.SearchCriteria.Contents.Select(v => v.Id).ToList();
             var remoteContents = remoteContent.Contents.Select(v => v.Id).ToList();
 
             if (!criteriaEpisodes.Intersect(remoteContents).Any())

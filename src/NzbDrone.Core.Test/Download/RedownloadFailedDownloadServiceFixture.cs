@@ -48,7 +48,7 @@ namespace NzbDrone.Core.Test.Download
         private void VerifySeasonSearch(int platformId)
         {
             Mocker.GetMock<IManageCommandQueue>()
-                  .Verify(v => v.Push(It.Is<SeasonSearchCommand>(c => c.SeriesId == 1 && c.SeasonNumber == platformId), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Once());
+                  .Verify(v => v.Push(It.Is<PortSearchCommand>(c => c.GameId == 1 && c.PlatformId == platformId), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Once());
         }
 
         private void VerifyEpisodeSearch(IEnumerable<Content> contents)
@@ -56,19 +56,19 @@ namespace NzbDrone.Core.Test.Download
             var contentIds = contents.Select(e => e.Id).ToList();
 
             Mocker.GetMock<IManageCommandQueue>()
-                  .Verify(v => v.Push(It.Is<EpisodeSearchCommand>(c => c.EpisodeIds.SequenceEqual(contentIds)), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Once());
+                  .Verify(v => v.Push(It.Is<ContentSearchCommand>(c => c.ContentIds.SequenceEqual(contentIds)), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Once());
         }
 
         private void VerifyNoSeasonSearch()
         {
             Mocker.GetMock<IManageCommandQueue>()
-                  .Verify(v => v.Push(It.IsAny<SeasonSearchCommand>(), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Never());
+                  .Verify(v => v.Push(It.IsAny<PortSearchCommand>(), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Never());
         }
 
         private void VerifyNoEpisodeSearch()
         {
             Mocker.GetMock<IManageCommandQueue>()
-                  .Verify(v => v.Push(It.IsAny<EpisodeSearchCommand>(), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Never());
+                  .Verify(v => v.Push(It.IsAny<ContentSearchCommand>(), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Never());
         }
 
         [Test]

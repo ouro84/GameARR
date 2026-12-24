@@ -54,7 +54,7 @@ namespace NzbDrone.Core.Download
             {
                 _logger.Debug("Failed download only contains one content, searching again");
 
-                _commandQueueManager.Push(new EpisodeSearchCommand(message.ContentIds));
+                _commandQueueManager.Push(new ContentSearchCommand(message.ContentIds));
 
                 return;
             }
@@ -69,10 +69,10 @@ namespace NzbDrone.Core.Download
                 {
                     _logger.Debug("Failed download contains entire port {0}, searching again", port.Key);
 
-                    _commandQueueManager.Push(new SeasonSearchCommand
+                    _commandQueueManager.Push(new PortSearchCommand
                     {
-                        SeriesId = message.GameId,
-                        SeasonNumber = port.Key
+                        GameId = message.GameId,
+                        PlatformId = port.Key
                     });
 
                     continue;
@@ -85,7 +85,7 @@ namespace NzbDrone.Core.Download
             {
                 _logger.Debug("Failed download contains multiple contents, probably a double content, searching again");
 
-                _commandQueueManager.Push(new EpisodeSearchCommand(remainingContentIds));
+                _commandQueueManager.Push(new ContentSearchCommand(remainingContentIds));
             }
         }
     }

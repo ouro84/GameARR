@@ -211,7 +211,7 @@ public class ReleaseController : RestController<ReleaseResource>
     {
         try
         {
-            var decisions = await _releaseSearchService.EpisodeSearch(contentId, true, true);
+            var decisions = await _releaseSearchService.ContentSearch(contentId, true, true);
             var prioritizedDecisions = _prioritizeDownloadDecision.PrioritizeDecisions(decisions);
             var history = _historyService.FindByContentId(contentId);
 
@@ -228,7 +228,7 @@ public class ReleaseController : RestController<ReleaseResource>
     {
         try
         {
-            var decisions = await _releaseSearchService.SeasonSearch(gameId, platformId, false, false, true, true);
+            var decisions = await _releaseSearchService.PortSearch(gameId, platformId, false, false, true, true);
             var prioritizedDecisions = _prioritizeDownloadDecision.PrioritizeDecisions(decisions);
             var history = _historyService.GetByPort(gameId, platformId, null);
 

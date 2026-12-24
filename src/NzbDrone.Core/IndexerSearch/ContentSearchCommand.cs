@@ -3,19 +3,19 @@ using NzbDrone.Core.Messaging.Commands;
 
 namespace NzbDrone.Core.IndexerSearch
 {
-    public class EpisodeSearchCommand : Command
+    public class ContentSearchCommand : Command
     {
-        public List<int> EpisodeIds { get; set; }
+        public List<int> ContentIds { get; set; }
 
         public override bool SendUpdatesToClient => true;
 
-        public EpisodeSearchCommand()
+        public ContentSearchCommand()
         {
         }
 
-        public EpisodeSearchCommand(List<int> episodeIds)
+        public ContentSearchCommand(List<int> contentIds)
         {
-            EpisodeIds = episodeIds;
+            ContentIds = contentIds;
         }
     }
 }
