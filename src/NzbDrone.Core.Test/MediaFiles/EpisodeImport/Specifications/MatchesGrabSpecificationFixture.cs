@@ -53,14 +53,14 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
                 return;
             }
 
-            var grabbedHistories = Builder<EpisodeHistory>.CreateListOfSize(episodes.Length)
+            var grabbedHistories = Builder<ContentHistory>.CreateListOfSize(episodes.Length)
                 .All()
-                .With(h => h.EventType == EpisodeHistoryEventType.Grabbed)
+                .With(h => h.EventType == ContentHistoryEventType.Grabbed)
                 .BuildList();
 
             for (var i = 0; i < grabbedHistories.Count; i++)
             {
-                grabbedHistories[i].EpisodeId = episodes[i].Id;
+                grabbedHistories[i].ContentId = episodes[i].Id;
             }
 
             _localContent.Release = new GrabbedReleaseInfo(grabbedHistories);

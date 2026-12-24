@@ -15,10 +15,10 @@ namespace NzbDrone.Core.Parser.Model
 
         public List<int> ContentIds { get; set; }
 
-        public GrabbedReleaseInfo(List<EpisodeHistory> grabbedHistories)
+        public GrabbedReleaseInfo(List<ContentHistory> grabbedHistories)
         {
             var grabbedHistory = grabbedHistories.MaxBy(h => h.Date);
-            var contentIds = grabbedHistories.Select(h => h.EpisodeId).Distinct().ToList();
+            var contentIds = grabbedHistories.Select(h => h.ContentId).Distinct().ToList();
 
             grabbedHistory.Data.TryGetValue("indexer", out var indexer);
             grabbedHistory.Data.TryGetValue("size", out var sizeString);

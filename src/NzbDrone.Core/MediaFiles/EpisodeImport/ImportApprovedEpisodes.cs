@@ -84,7 +84,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
                     {
                         var grabHistory = _historyService.FindByDownloadId(downloadClientItem.DownloadId)
                             .OrderByDescending(h => h.Date)
-                            .FirstOrDefault(h => h.EventType == EpisodeHistoryEventType.Grabbed);
+                            .FirstOrDefault(h => h.EventType == ContentHistoryEventType.Grabbed);
 
                         if (Enum.TryParse(grabHistory?.Data.GetValueOrDefault("indexerFlags"), true, out IndexerFlags flags))
                         {

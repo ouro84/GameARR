@@ -38,12 +38,12 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Specifications
                     continue;
                 }
 
-                var episodeHistory = _historyService.FindByEpisodeId(episode.Id);
-                var lastImported = episodeHistory.FirstOrDefault(h =>
+                var contentHistory = _historyService.FindByContentId(episode.Id);
+                var lastImported = contentHistory.FirstOrDefault(h =>
                     h.DownloadId == downloadClientItem.DownloadId &&
-                    h.EventType == EpisodeHistoryEventType.DownloadFolderImported);
-                var lastGrabbed = episodeHistory.FirstOrDefault(h =>
-                    h.DownloadId == downloadClientItem.DownloadId && h.EventType == EpisodeHistoryEventType.Grabbed);
+                    h.EventType == ContentHistoryEventType.DownloadFolderImported);
+                var lastGrabbed = contentHistory.FirstOrDefault(h =>
+                    h.DownloadId == downloadClientItem.DownloadId && h.EventType == ContentHistoryEventType.Grabbed);
 
                 if (lastImported == null)
                 {

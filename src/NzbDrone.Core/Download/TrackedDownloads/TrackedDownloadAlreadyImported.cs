@@ -8,7 +8,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
 {
     public interface ITrackedDownloadAlreadyImported
     {
-        bool IsImported(TrackedDownload trackedDownload, List<EpisodeHistory> historyItems);
+        bool IsImported(TrackedDownload trackedDownload, List<ContentHistory> historyItems);
     }
 
     public class TrackedDownloadAlreadyImported : ITrackedDownloadAlreadyImported
@@ -20,7 +20,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
             _logger = logger;
         }
 
-        public bool IsImported(TrackedDownload trackedDownload, List<EpisodeHistory> historyItems)
+        public bool IsImported(TrackedDownload trackedDownload, List<ContentHistory> historyItems)
         {
             _logger.Trace("Checking if all contents for '{0}' have been imported", trackedDownload.DownloadItem.Title);
 
@@ -32,7 +32,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
 
             var allContentsImportedInHistory = trackedDownload.RemoteContent.Contents.All(e =>
             {
-                var lastHistoryItem = historyItems.FirstOrDefault(h => h.EpisodeId == e.Id);
+                var lastHistoryItem = historyItems.FirstOrDefault(h => h.ContentId == e.Id);
 
                 if (lastHistoryItem == null)
                 {
@@ -42,7 +42,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
 
                 _logger.Trace("Last event for content: S{0:00}E{1:00} [{2}] is: {3}", e.PlatformId, e.ContentNumber, e.Id, lastHistoryItem.EventType);
 
-                return lastHistoryItem.EventType == EpisodeHistoryEventType.DownloadFolderImported;
+                return lastHistoryItem.EventType == ContentHistoryEventType.DownloadFolderImported;
             });
 
             _logger.Trace("All contents for '{0}' have been imported: {1}", trackedDownload.DownloadItem.Title, allContentsImportedInHistory);

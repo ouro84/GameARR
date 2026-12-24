@@ -69,16 +69,16 @@ function SeriesHistoryRow({
     switch (eventType) {
       case 'grabbed':
         return 'Grabbed';
-      case 'seriesFolderImported':
-        return 'Series Folder Imported';
+      case 'gameFolderImported':
+        return 'Game Folder Imported';
       case 'downloadFolderImported':
         return 'Download Folder Imported';
       case 'downloadFailed':
         return 'Download Failed';
-      case 'episodeFileDeleted':
-        return 'Episode File Deleted';
-      case 'episodeFileRenamed':
-        return 'Episode File Renamed';
+      case 'contentFileDeleted':
+        return 'Content File Deleted';
+      case 'contentFileRenamed':
+        return 'Content File Renamed';
       default:
         return 'Unknown';
     }

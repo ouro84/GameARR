@@ -183,9 +183,9 @@ non vérifié s'écrit « À CONFIRMER ».
   `SignalRListener.tsx` compare à une chaîne. Renommer la classe sans
   cette chaîne coupe la mise à jour en direct sans aucune erreur
   (mesuré le 2026-12-22 sur `GameResource`).
-- Une clé de `EpisodeHistory.Data` s'écrit en PascalCase dans
+- Une clé de `ContentHistory.Data` s'écrit en PascalCase dans
   `HistoryService` (`GameMatchType`) et se relit en camelCase
-  (`gameMatchType` : constantes d'`EpisodeHistory`, frontend), car la
+  (`gameMatchType` : constantes de `ContentHistory`, frontend), car la
   sérialisation change la casse. Renommer un seul côté ne produit aucune
   erreur : cherche les deux graphies (mesuré le 2026-12-22 sur #4).
 - Le schéma de la base vit dans une seule migration,

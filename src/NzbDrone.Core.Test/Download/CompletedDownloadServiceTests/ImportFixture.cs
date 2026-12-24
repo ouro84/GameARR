@@ -58,7 +58,7 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
 
             Mocker.GetMock<IHistoryService>()
                   .Setup(s => s.MostRecentForDownloadId(_trackedDownload.DownloadItem.DownloadId))
-                  .Returns(new EpisodeHistory());
+                  .Returns(new ContentHistory());
 
             Mocker.GetMock<IParsingService>()
                   .Setup(s => s.GetGameMatch("Drone.S01E01.HDTV"))
@@ -66,7 +66,7 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
 
             Mocker.GetMock<IHistoryService>()
                   .Setup(s => s.FindByDownloadId(It.IsAny<string>()))
-                  .Returns(new List<EpisodeHistory>());
+                  .Returns(new List<ContentHistory>());
 
             Mocker.GetMock<IProvideImportItemService>()
                   .Setup(s => s.ProvideImportItem(It.IsAny<DownloadClientItem>(), It.IsAny<DownloadClientItem>()))
@@ -95,7 +95,7 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
             _trackedDownload.DownloadItem.Title = "Droned Pilot"; // Set a badly named download
             Mocker.GetMock<IHistoryService>()
                .Setup(s => s.MostRecentForDownloadId(It.Is<string>(i => i == "1234")))
-               .Returns(new EpisodeHistory() { SourceTitle = "Droned S01E01" });
+               .Returns(new ContentHistory() { SourceTitle = "Droned S01E01" });
 
             Mocker.GetMock<IParsingService>()
                .Setup(s => s.GetGameMatch(It.IsAny<string>()))
@@ -227,7 +227,7 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
 
             Mocker.GetMock<IHistoryService>()
                   .Setup(s => s.FindByDownloadId(It.IsAny<string>()))
-                  .Returns(new List<EpisodeHistory>());
+                  .Returns(new List<ContentHistory>());
 
             Subject.Import(_trackedDownload);
 
@@ -253,7 +253,7 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
                                new ImportResult(new ImportDecision(new LocalContent { Path = @"C:\TestPath\Droned.S01E01.mkv" }), "Test Failure")
                            });
 
-            var history = Builder<EpisodeHistory>.CreateListOfSize(2)
+            var history = Builder<ContentHistory>.CreateListOfSize(2)
                                                   .BuildList();
 
             Mocker.GetMock<IHistoryService>()
@@ -322,7 +322,7 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
                             "Test Failure")
                     });
 
-            var history = Builder<EpisodeHistory>.CreateListOfSize(2)
+            var history = Builder<ContentHistory>.CreateListOfSize(2)
                                                   .BuildList();
 
             Mocker.GetMock<IHistoryService>()
@@ -330,7 +330,7 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
                   .Returns(history);
 
             Mocker.GetMock<ITrackedDownloadAlreadyImported>()
-                  .Setup(s => s.IsImported(It.IsAny<TrackedDownload>(), It.IsAny<List<EpisodeHistory>>()))
+                  .Setup(s => s.IsImported(It.IsAny<TrackedDownload>(), It.IsAny<List<ContentHistory>>()))
                   .Returns(true);
 
             Subject.Import(_trackedDownload);

@@ -16,18 +16,18 @@ namespace NzbDrone.Core.History
 {
     public interface IHistoryService
     {
-        PagingSpec<EpisodeHistory> Paged(PagingSpec<EpisodeHistory> pagingSpec, int[] languages, int[] qualities);
-        EpisodeHistory MostRecentForEpisode(int episodeId);
-        List<EpisodeHistory> FindByEpisodeId(int episodeId);
-        EpisodeHistory MostRecentForDownloadId(string downloadId);
-        EpisodeHistory Get(int historyId);
-        List<EpisodeHistory> GetBySeries(int seriesId, EpisodeHistoryEventType? eventType);
-        List<EpisodeHistory> GetBySeason(int seriesId, int seasonNumber, EpisodeHistoryEventType? eventType);
-        List<EpisodeHistory> GetByEpisode(int episodeId, EpisodeHistoryEventType? eventType);
-        List<EpisodeHistory> Find(string downloadId, EpisodeHistoryEventType eventType);
-        List<EpisodeHistory> FindByDownloadId(string downloadId);
+        PagingSpec<ContentHistory> Paged(PagingSpec<ContentHistory> pagingSpec, int[] languages, int[] qualities);
+        ContentHistory MostRecentForContent(int contentId);
+        List<ContentHistory> FindByContentId(int contentId);
+        ContentHistory MostRecentForDownloadId(string downloadId);
+        ContentHistory Get(int historyId);
+        List<ContentHistory> GetByGame(int gameId, ContentHistoryEventType? eventType);
+        List<ContentHistory> GetByPort(int gameId, int platformId, ContentHistoryEventType? eventType);
+        List<ContentHistory> GetByContent(int contentId, ContentHistoryEventType? eventType);
+        List<ContentHistory> Find(string downloadId, ContentHistoryEventType eventType);
+        List<ContentHistory> FindByDownloadId(string downloadId);
         string FindDownloadId(EpisodeImportedEvent trackedDownload);
-        List<EpisodeHistory> Since(DateTime date, EpisodeHistoryEventType? eventType);
+        List<ContentHistory> Since(DateTime date, ContentHistoryEventType? eventType);
     }
 
     public class HistoryService : IHistoryService,
@@ -48,52 +48,52 @@ namespace NzbDrone.Core.History
             _logger = logger;
         }
 
-        public PagingSpec<EpisodeHistory> Paged(PagingSpec<EpisodeHistory> pagingSpec, int[] languages, int[] qualities)
+        public PagingSpec<ContentHistory> Paged(PagingSpec<ContentHistory> pagingSpec, int[] languages, int[] qualities)
         {
             return _historyRepository.GetPaged(pagingSpec, languages, qualities);
         }
 
-        public EpisodeHistory MostRecentForEpisode(int episodeId)
+        public ContentHistory MostRecentForContent(int contentId)
         {
-            return _historyRepository.MostRecentForEpisode(episodeId);
+            return _historyRepository.MostRecentForContent(contentId);
         }
 
-        public List<EpisodeHistory> FindByEpisodeId(int episodeId)
+        public List<ContentHistory> FindByContentId(int contentId)
         {
-            return _historyRepository.FindByEpisodeId(episodeId);
+            return _historyRepository.FindByContentId(contentId);
         }
 
-        public EpisodeHistory MostRecentForDownloadId(string downloadId)
+        public ContentHistory MostRecentForDownloadId(string downloadId)
         {
             return _historyRepository.MostRecentForDownloadId(downloadId);
         }
 
-        public EpisodeHistory Get(int historyId)
+        public ContentHistory Get(int historyId)
         {
             return _historyRepository.Get(historyId);
         }
 
-        public List<EpisodeHistory> GetBySeries(int seriesId, EpisodeHistoryEventType? eventType)
+        public List<ContentHistory> GetByGame(int gameId, ContentHistoryEventType? eventType)
         {
-            return _historyRepository.GetBySeries(seriesId, eventType);
+            return _historyRepository.GetByGame(gameId, eventType);
         }
 
-        public List<EpisodeHistory> GetBySeason(int seriesId, int seasonNumber, EpisodeHistoryEventType? eventType)
+        public List<ContentHistory> GetByPort(int gameId, int platformId, ContentHistoryEventType? eventType)
         {
-            return _historyRepository.GetBySeason(seriesId, seasonNumber, eventType);
+            return _historyRepository.GetByPort(gameId, platformId, eventType);
         }
 
-        public List<EpisodeHistory> GetByEpisode(int episodeId, EpisodeHistoryEventType? eventType)
+        public List<ContentHistory> GetByContent(int contentId, ContentHistoryEventType? eventType)
         {
-            return _historyRepository.GetByEpisode(episodeId, eventType);
+            return _historyRepository.GetByContent(contentId, eventType);
         }
 
-        public List<EpisodeHistory> Find(string downloadId, EpisodeHistoryEventType eventType)
+        public List<ContentHistory> Find(string downloadId, ContentHistoryEventType eventType)
         {
             return _historyRepository.FindByDownloadId(downloadId).Where(c => c.EventType == eventType).ToList();
         }
 
-        public List<EpisodeHistory> FindByDownloadId(string downloadId)
+        public List<ContentHistory> FindByDownloadId(string downloadId)
         {
             return _historyRepository.FindByDownloadId(downloadId);
         }
@@ -102,23 +102,23 @@ namespace NzbDrone.Core.History
         {
             _logger.Debug("Trying to find downloadId for {0} from history", trackedDownload.ImportedEpisode.Path);
 
-            var episodeIds = trackedDownload.ContentInfo.Contents.Select(c => c.Id).ToList();
+            var contentIds = trackedDownload.ContentInfo.Contents.Select(c => c.Id).ToList();
             var allHistory = _historyRepository.FindDownloadHistory(trackedDownload.ContentInfo.Game.Id, trackedDownload.ImportedEpisode.Quality);
 
-            // Find download related items for these episodes
-            var episodesHistory = allHistory.Where(h => episodeIds.Contains(h.EpisodeId)).ToList();
+            // Find download related items for these contents
+            var contentHistory = allHistory.Where(h => contentIds.Contains(h.ContentId)).ToList();
 
-            var processedDownloadId = episodesHistory
-                .Where(c => c.EventType != EpisodeHistoryEventType.Grabbed && c.DownloadId != null)
+            var processedDownloadId = contentHistory
+                .Where(c => c.EventType != ContentHistoryEventType.Grabbed && c.DownloadId != null)
                 .Select(c => c.DownloadId);
 
-            var stillDownloading = episodesHistory.Where(c => c.EventType == EpisodeHistoryEventType.Grabbed && !processedDownloadId.Contains(c.DownloadId)).ToList();
+            var stillDownloading = contentHistory.Where(c => c.EventType == ContentHistoryEventType.Grabbed && !processedDownloadId.Contains(c.DownloadId)).ToList();
 
             string downloadId = null;
 
             if (stillDownloading.Any())
             {
-                foreach (var matchingHistory in trackedDownload.ContentInfo.Contents.Select(e => stillDownloading.Where(c => c.EpisodeId == e.Id).ToList()))
+                foreach (var matchingHistory in trackedDownload.ContentInfo.Contents.Select(e => stillDownloading.Where(c => c.ContentId == e.Id).ToList()))
                 {
                     if (matchingHistory.Count != 1)
                     {
@@ -143,16 +143,16 @@ namespace NzbDrone.Core.History
 
         public void Handle(ContentGrabbedEvent message)
         {
-            foreach (var episode in message.RemoteContent.Contents)
+            foreach (var content in message.RemoteContent.Contents)
             {
-                var history = new EpisodeHistory
+                var history = new ContentHistory
                 {
-                    EventType = EpisodeHistoryEventType.Grabbed,
+                    EventType = ContentHistoryEventType.Grabbed,
                     Date = DateTime.UtcNow,
                     Quality = message.RemoteContent.ParsedContentInfo.Quality,
                     SourceTitle = message.RemoteContent.Release.Title,
-                    SeriesId = episode.GameId,
-                    EpisodeId = episode.Id,
+                    GameId = content.GameId,
+                    ContentId = content.Id,
                     DownloadId = message.DownloadId,
                     Languages = message.RemoteContent.Languages,
                 };
@@ -207,16 +207,16 @@ namespace NzbDrone.Core.History
                 downloadId = FindDownloadId(message);
             }
 
-            foreach (var episode in message.ContentInfo.Contents)
+            foreach (var content in message.ContentInfo.Contents)
             {
-                var history = new EpisodeHistory
+                var history = new ContentHistory
                 {
-                    EventType = EpisodeHistoryEventType.DownloadFolderImported,
+                    EventType = ContentHistoryEventType.DownloadFolderImported,
                     Date = DateTime.UtcNow,
                     Quality = message.ContentInfo.Quality,
                     SourceTitle = message.ImportedEpisode.SceneName ?? Path.GetFileNameWithoutExtension(message.ContentInfo.Path),
-                    SeriesId = message.ImportedEpisode.SeriesId,
-                    EpisodeId = episode.Id,
+                    GameId = message.ImportedEpisode.SeriesId,
+                    ContentId = content.Id,
                     DownloadId = downloadId,
                     Languages = message.ContentInfo.Languages
                 };
@@ -238,16 +238,16 @@ namespace NzbDrone.Core.History
 
         public void Handle(DownloadFailedEvent message)
         {
-            foreach (var episodeId in message.ContentIds)
+            foreach (var contentId in message.ContentIds)
             {
-                var history = new EpisodeHistory
+                var history = new ContentHistory
                 {
-                    EventType = EpisodeHistoryEventType.DownloadFailed,
+                    EventType = ContentHistoryEventType.DownloadFailed,
                     Date = DateTime.UtcNow,
                     Quality = message.Quality,
                     SourceTitle = message.SourceTitle,
-                    SeriesId = message.GameId,
-                    EpisodeId = episodeId,
+                    GameId = message.GameId,
+                    ContentId = contentId,
                     DownloadId = message.DownloadId,
                     Languages = message.Languages
                 };
@@ -256,9 +256,9 @@ namespace NzbDrone.Core.History
                 history.Data.Add("DownloadClientName", message.TrackedDownload?.DownloadItem.DownloadClientInfo.Name);
                 history.Data.Add("Message", message.Message);
                 history.Data.Add("Source", message.Source);
-                history.Data.Add("ReleaseGroup", message.TrackedDownload?.RemoteContent?.ParsedContentInfo?.ReleaseGroup ?? message.Data.GetValueOrDefault(EpisodeHistory.RELEASE_GROUP));
-                history.Data.Add("Size", message.TrackedDownload?.DownloadItem.TotalSize.ToString() ?? message.Data.GetValueOrDefault(EpisodeHistory.SIZE));
-                history.Data.Add("Indexer", message.TrackedDownload?.RemoteContent?.Release?.Indexer ?? message.Data.GetValueOrDefault(EpisodeHistory.INDEXER));
+                history.Data.Add("ReleaseGroup", message.TrackedDownload?.RemoteContent?.ParsedContentInfo?.ReleaseGroup ?? message.Data.GetValueOrDefault(ContentHistory.RELEASE_GROUP));
+                history.Data.Add("Size", message.TrackedDownload?.DownloadItem.TotalSize.ToString() ?? message.Data.GetValueOrDefault(ContentHistory.SIZE));
+                history.Data.Add("Indexer", message.TrackedDownload?.RemoteContent?.Release?.Indexer ?? message.Data.GetValueOrDefault(ContentHistory.INDEXER));
 
                 _historyRepository.Insert(history);
             }
@@ -268,25 +268,25 @@ namespace NzbDrone.Core.History
         {
             if (message.Reason == DeleteMediaFileReason.NoLinkedEpisodes)
             {
-                _logger.Debug("Removing episode file from DB as part of cleanup routine, not creating history event.");
+                _logger.Debug("Removing content file from DB as part of cleanup routine, not creating history event.");
                 return;
             }
             else if (message.Reason == DeleteMediaFileReason.ManualOverride)
             {
-                _logger.Debug("Removing episode file from DB as part of manual override of existing file, not creating history event.");
+                _logger.Debug("Removing content file from DB as part of manual override of existing file, not creating history event.");
                 return;
             }
 
-            foreach (var episode in message.EpisodeFile.Episodes.Value)
+            foreach (var content in message.EpisodeFile.Episodes.Value)
             {
-                var history = new EpisodeHistory
+                var history = new ContentHistory
                 {
-                    EventType = EpisodeHistoryEventType.EpisodeFileDeleted,
+                    EventType = ContentHistoryEventType.ContentFileDeleted,
                     Date = DateTime.UtcNow,
                     Quality = message.EpisodeFile.Quality,
                     SourceTitle = message.EpisodeFile.Path,
-                    SeriesId = message.EpisodeFile.SeriesId,
-                    EpisodeId = episode.Id,
+                    GameId = message.EpisodeFile.SeriesId,
+                    ContentId = content.Id,
                     Languages = message.EpisodeFile.Languages
                 };
 
@@ -307,16 +307,16 @@ namespace NzbDrone.Core.History
             var path = Path.Combine(message.Series.Path, message.EpisodeFile.RelativePath);
             var relativePath = message.EpisodeFile.RelativePath;
 
-            foreach (var episode in message.EpisodeFile.Episodes.Value)
+            foreach (var content in message.EpisodeFile.Episodes.Value)
             {
-                var history = new EpisodeHistory
+                var history = new ContentHistory
                 {
-                    EventType = EpisodeHistoryEventType.EpisodeFileRenamed,
+                    EventType = ContentHistoryEventType.ContentFileRenamed,
                     Date = DateTime.UtcNow,
                     Quality = message.EpisodeFile.Quality,
                     SourceTitle = message.OriginalPath,
-                    SeriesId = message.EpisodeFile.SeriesId,
-                    EpisodeId = episode.Id,
+                    GameId = message.EpisodeFile.SeriesId,
+                    ContentId = content.Id,
                     Languages = message.EpisodeFile.Languages
                 };
 
@@ -335,18 +335,18 @@ namespace NzbDrone.Core.History
 
         public void Handle(DownloadIgnoredEvent message)
         {
-            var historyToAdd = new List<EpisodeHistory>();
+            var historyToAdd = new List<ContentHistory>();
 
-            foreach (var episodeId in message.ContentIds)
+            foreach (var contentId in message.ContentIds)
             {
-                var history = new EpisodeHistory
+                var history = new ContentHistory
                 {
-                    EventType = EpisodeHistoryEventType.DownloadIgnored,
+                    EventType = ContentHistoryEventType.DownloadIgnored,
                     Date = DateTime.UtcNow,
                     Quality = message.Quality,
                     SourceTitle = message.SourceTitle,
-                    SeriesId = message.GameId,
-                    EpisodeId = episodeId,
+                    GameId = message.GameId,
+                    ContentId = contentId,
                     DownloadId = message.DownloadId,
                     Languages = message.Languages
                 };
@@ -367,10 +367,10 @@ namespace NzbDrone.Core.History
 
         public void Handle(GameDeletedEvent message)
         {
-            _historyRepository.DeleteForSeries(message.Games.Select(m => m.Id).ToList());
+            _historyRepository.DeleteForGames(message.Games.Select(m => m.Id).ToList());
         }
 
-        public List<EpisodeHistory> Since(DateTime date, EpisodeHistoryEventType? eventType)
+        public List<ContentHistory> Since(DateTime date, ContentHistoryEventType? eventType)
         {
             return _historyRepository.Since(date, eventType);
         }

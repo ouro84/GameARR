@@ -19,7 +19,7 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
         {
             var blocklist = Builder<Blocklist>.CreateNew()
                 .With(h => h.Languages = new List<Language> { Language.English })
-                .With(h => h.EpisodeIds = new List<int>())
+                .With(h => h.ContentIds = new List<int>())
                 .With(h => h.Quality = new QualityModel())
                 .BuildNew();
 
@@ -31,15 +31,15 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
         [Test]
         public void should_not_delete_unorphaned_blocklist_items()
         {
-            var series = Builder<Game>.CreateNew().BuildNew();
+            var game = Builder<Game>.CreateNew().BuildNew();
 
-            Db.Insert(series);
+            Db.Insert(game);
 
             var blocklist = Builder<Blocklist>.CreateNew()
                 .With(h => h.Languages = new List<Language> { Language.English })
-                .With(h => h.EpisodeIds = new List<int>())
+                .With(h => h.ContentIds = new List<int>())
                 .With(h => h.Quality = new QualityModel())
-                .With(b => b.SeriesId = series.Id)
+                .With(b => b.GameId = game.Id)
                 .BuildNew();
 
             Db.Insert(blocklist);

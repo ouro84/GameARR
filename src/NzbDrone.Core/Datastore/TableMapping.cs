@@ -101,7 +101,7 @@ namespace NzbDrone.Core.Datastore
                   .Ignore(x => x.ImplementationName)
                   .Ignore(d => d.Protocol);
 
-            Mapper.Entity<EpisodeHistory>("History").RegisterModel();
+            Mapper.Entity<ContentHistory>("History").RegisterModel();
 
             Mapper.Entity<Game>("Games").RegisterModel()
                   .Ignore(s => s.RootFolderPath)

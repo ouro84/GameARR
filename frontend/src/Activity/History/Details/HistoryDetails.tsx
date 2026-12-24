@@ -6,11 +6,11 @@ import DescriptionListItemTitle from 'Components/DescriptionList/DescriptionList
 import Link from 'Components/Link/Link';
 import { useUiSettingsValues } from 'Settings/UI/useUiSettings';
 import {
+  ContentFileDeletedHistory,
+  ContentFileRenamedHistory,
   DownloadFailedHistory,
   DownloadFolderImportedHistory,
   DownloadIgnoredHistory,
-  EpisodeFileDeletedHistory,
-  EpisodeFileRenamedHistory,
   GrabbedHistoryData,
   HistoryData,
   HistoryEventType,
@@ -245,9 +245,9 @@ function HistoryDetails(props: HistoryDetailsProps) {
     );
   }
 
-  if (eventType === 'episodeFileDeleted') {
+  if (eventType === 'contentFileDeleted') {
     const { reason, customFormatScore, size } =
-      data as EpisodeFileDeletedHistory;
+      data as ContentFileDeletedHistory;
 
     let reasonMessage = '';
 
@@ -288,9 +288,9 @@ function HistoryDetails(props: HistoryDetailsProps) {
     );
   }
 
-  if (eventType === 'episodeFileRenamed') {
+  if (eventType === 'contentFileRenamed') {
     const { sourcePath, sourceRelativePath, path, relativePath } =
-      data as EpisodeFileRenamedHistory;
+      data as ContentFileRenamedHistory;
 
     return (
       <DescriptionList>

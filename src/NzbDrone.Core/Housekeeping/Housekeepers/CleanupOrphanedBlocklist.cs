@@ -19,7 +19,7 @@ namespace NzbDrone.Core.Housekeeping.Housekeepers
                                      WHERE ""Id"" IN (
                                      SELECT ""Blocklist"".""Id"" FROM ""Blocklist""
                                      LEFT OUTER JOIN ""Games""
-                                     ON ""Blocklist"".""SeriesId"" = ""Games"".""Id""
+                                     ON ""Blocklist"".""GameId"" = ""Games"".""Id""
                                      WHERE ""Games"".""Id"" IS NULL)");
         }
     }

@@ -46,7 +46,7 @@ namespace NzbDrone.Core.Test.Qualities
             InsertHistory(seriesB.Id, episodeB1.Id, Quality.HDTV720p);
             InsertHistory(seriesB.Id, episodeB2.Id, Quality.Bluray1080p);
 
-            var spec = new PagingSpec<EpisodeHistory>
+            var spec = new PagingSpec<ContentHistory>
             {
                 Page = 1,
                 PageSize = 10,
@@ -57,7 +57,7 @@ namespace NzbDrone.Core.Test.Qualities
             var result = Mocker.Resolve<IHistoryRepository>().GetPaged(spec, null, null);
 
             var rows = result.Records
-                .Select(r => (seriesId: r.SeriesId, qualityId: r.Quality.Quality.Id))
+                .Select(r => (seriesId: r.GameId, qualityId: r.Quality.Quality.Id))
                 .ToList();
 
             rows.Should().HaveCount(3);
@@ -90,7 +90,7 @@ namespace NzbDrone.Core.Test.Qualities
             var result = Mocker.Resolve<BlocklistRepository>().GetPaged(spec);
 
             var rows = result.Records
-                .Select(b => (seriesId: b.SeriesId, qualityId: b.Quality.Quality.Id))
+                .Select(b => (seriesId: b.GameId, qualityId: b.Quality.Quality.Id))
                 .ToList();
 
             rows.Should().HaveCount(3);
@@ -194,14 +194,14 @@ namespace NzbDrone.Core.Test.Qualities
 
         private void InsertHistory(int seriesId, int episodeId, Quality quality)
         {
-            Mocker.Resolve<IHistoryRepository>().Insert(new EpisodeHistory
+            Mocker.Resolve<IHistoryRepository>().Insert(new ContentHistory
             {
-                SeriesId = seriesId,
-                EpisodeId = episodeId,
+                GameId = seriesId,
+                ContentId = episodeId,
                 SourceTitle = "test",
                 Date = DateTime.UtcNow,
                 Quality = new QualityModel(quality),
-                EventType = EpisodeHistoryEventType.Grabbed,
+                EventType = ContentHistoryEventType.Grabbed,
                 Languages = new List<Language> { Language.English }
             });
         }
@@ -210,8 +210,8 @@ namespace NzbDrone.Core.Test.Qualities
         {
             Mocker.Resolve<BlocklistRepository>().Insert(new Blocklist
             {
-                SeriesId = seriesId,
-                EpisodeIds = new List<int>(),
+                GameId = seriesId,
+                ContentIds = new List<int>(),
                 SourceTitle = "test",
                 Quality = new QualityModel(quality),
                 Date = DateTime.UtcNow,

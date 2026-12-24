@@ -18,8 +18,8 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("Tags").AsString().NotNullable().WithDefaultValue("[]");
 
             Create.TableForModel("Blocklist")
-                .WithColumn("SeriesId").AsInt32().NotNullable()
-                .WithColumn("EpisodeIds").AsString().NotNullable()
+                .WithColumn("GameId").AsInt32().NotNullable()
+                .WithColumn("ContentIds").AsString().NotNullable()
                 .WithColumn("SourceTitle").AsString().NotNullable()
                 .WithColumn("Quality").AsString().NotNullable()
                 .WithColumn("Date").AsDateTimeOffset().NotNullable()
@@ -34,8 +34,8 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("ReleaseType").AsInt32().NotNullable().WithDefaultValue(0)
                 .WithColumn("Source").AsString().Nullable();
 
-            Create.Index("IX_Blocklist_SeriesId").OnTable("Blocklist")
-                .OnColumn("SeriesId").Ascending();
+            Create.Index("IX_Blocklist_GameId").OnTable("Blocklist")
+                .OnColumn("GameId").Ascending();
 
             Create.TableForModel("Commands")
                 .WithColumn("Name").AsString().NotNullable()
@@ -161,8 +161,8 @@ namespace NzbDrone.Core.Datastore.Migration
                 .OnColumn("ContentNumber").Ascending();
 
             Create.TableForModel("History")
-                .WithColumn("EpisodeId").AsInt32().NotNullable()
-                .WithColumn("SeriesId").AsInt32().NotNullable()
+                .WithColumn("ContentId").AsInt32().NotNullable()
+                .WithColumn("GameId").AsInt32().NotNullable()
                 .WithColumn("SourceTitle").AsString().NotNullable()
                 .WithColumn("Date").AsDateTimeOffset().NotNullable()
                 .WithColumn("Quality").AsString().NotNullable()
@@ -178,15 +178,15 @@ namespace NzbDrone.Core.Datastore.Migration
                 .OnColumn("DownloadId").Ascending()
                 .OnColumn("Date").Descending();
 
-            Create.Index("IX_History_EpisodeId_Date").OnTable("History")
-                .OnColumn("EpisodeId").Ascending()
+            Create.Index("IX_History_ContentId_Date").OnTable("History")
+                .OnColumn("ContentId").Ascending()
                 .OnColumn("Date").Descending();
 
             Create.Index("IX_History_EventType").OnTable("History")
                 .OnColumn("EventType").Ascending();
 
-            Create.Index("IX_History_SeriesId").OnTable("History")
-                .OnColumn("SeriesId").Ascending();
+            Create.Index("IX_History_GameId").OnTable("History")
+                .OnColumn("GameId").Ascending();
 
             Create.TableForModel("ImportListExclusions")
                 .WithColumn("TvdbId").AsInt32().NotNullable()

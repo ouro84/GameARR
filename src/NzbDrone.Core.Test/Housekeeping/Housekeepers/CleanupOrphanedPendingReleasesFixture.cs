@@ -28,12 +28,12 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
         [Test]
         public void should_not_delete_unorphaned_pending_items()
         {
-            var series = Builder<Game>.CreateNew().BuildNew();
+            var game = Builder<Game>.CreateNew().BuildNew();
 
-            Db.Insert(series);
+            Db.Insert(game);
 
             var pendingRelease = Builder<PendingRelease>.CreateNew()
-                .With(h => h.GameId = series.Id)
+                .With(h => h.GameId = game.Id)
                 .With(h => h.ParsedContentInfo = new ParsedContentInfo())
                 .With(h => h.Release = new ReleaseInfo())
                 .BuildNew();

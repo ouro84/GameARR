@@ -26,12 +26,12 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             Mocker.GetMock<IHistoryService>()
                 .Setup(s => s.FindByDownloadId(It.Is<string>(sr => sr == "35238")))
                 .Returns([
-                    new EpisodeHistory()
+                    new ContentHistory()
                     {
                         DownloadId = "35238",
                         SourceTitle = "TV Series S01",
-                        SeriesId = 5,
-                        EpisodeId = 4
+                        GameId = 5,
+                        ContentId = 4
                     }
                 ]);
         }
@@ -87,19 +87,19 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
         [Test]
         public void should_set_indexer()
         {
-            var episodeHistory = new EpisodeHistory()
+            var contentHistory = new ContentHistory()
             {
                 DownloadId = "35238",
                 SourceTitle = "TV Series S01",
-                SeriesId = 5,
-                EpisodeId = 4,
-                EventType = EpisodeHistoryEventType.Grabbed,
+                GameId = 5,
+                ContentId = 4,
+                EventType = ContentHistoryEventType.Grabbed,
             };
-            episodeHistory.Data.Add("indexer", "MyIndexer (Prowlarr)");
+            contentHistory.Data.Add("indexer", "MyIndexer (Prowlarr)");
             Mocker.GetMock<IHistoryService>()
                 .Setup(s => s.FindByDownloadId(It.Is<string>(sr => sr == "35238")))
                 .Returns([
-                    episodeHistory
+                    contentHistory
                 ]);
 
             var indexerDefinition = new IndexerDefinition

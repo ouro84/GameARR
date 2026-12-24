@@ -16,7 +16,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
     {
         private List<Content> _contents;
         private TrackedDownload _trackedDownload;
-        private List<EpisodeHistory> _historyItems;
+        private List<ContentHistory> _historyItems;
 
         [SetUp]
         public void Setup()
@@ -35,7 +35,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                                                        .With(t => t.DownloadItem = downloadItem)
                                                        .Build();
 
-            _historyItems = new List<EpisodeHistory>();
+            _historyItems = new List<ContentHistory>();
         }
 
         public void GivenContents(int count)
@@ -44,13 +44,13 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                                                .BuildList());
         }
 
-        public void GivenHistoryForContent(Content content, params EpisodeHistoryEventType[] eventTypes)
+        public void GivenHistoryForContent(Content content, params ContentHistoryEventType[] eventTypes)
         {
             foreach (var eventType in eventTypes)
             {
                 _historyItems.Add(
-                    Builder<EpisodeHistory>.CreateNew()
-                                            .With(h => h.EpisodeId = content.Id)
+                    Builder<ContentHistory>.CreateNew()
+                                            .With(h => h.ContentId = content.Id)
                                             .With(h => h.EventType = eventType)
                                             .Build());
             }
@@ -71,7 +71,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
         {
             GivenContents(1);
 
-            GivenHistoryForContent(_contents[0], EpisodeHistoryEventType.Grabbed);
+            GivenHistoryForContent(_contents[0], ContentHistoryEventType.Grabbed);
 
             Subject.IsImported(_trackedDownload, _historyItems)
                    .Should()
@@ -83,8 +83,8 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
         {
             GivenContents(2);
 
-            GivenHistoryForContent(_contents[0], EpisodeHistoryEventType.Grabbed);
-            GivenHistoryForContent(_contents[1], EpisodeHistoryEventType.Grabbed);
+            GivenHistoryForContent(_contents[0], ContentHistoryEventType.Grabbed);
+            GivenHistoryForContent(_contents[1], ContentHistoryEventType.Grabbed);
 
             Subject.IsImported(_trackedDownload, _historyItems)
                    .Should()
@@ -96,8 +96,8 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
         {
             GivenContents(2);
 
-            GivenHistoryForContent(_contents[0], EpisodeHistoryEventType.DownloadFolderImported, EpisodeHistoryEventType.Grabbed);
-            GivenHistoryForContent(_contents[1], EpisodeHistoryEventType.Grabbed);
+            GivenHistoryForContent(_contents[0], ContentHistoryEventType.DownloadFolderImported, ContentHistoryEventType.Grabbed);
+            GivenHistoryForContent(_contents[1], ContentHistoryEventType.Grabbed);
 
             Subject.IsImported(_trackedDownload, _historyItems)
                    .Should()
@@ -109,7 +109,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
         {
             GivenContents(1);
 
-            GivenHistoryForContent(_contents[0], EpisodeHistoryEventType.DownloadFolderImported, EpisodeHistoryEventType.Grabbed);
+            GivenHistoryForContent(_contents[0], ContentHistoryEventType.DownloadFolderImported, ContentHistoryEventType.Grabbed);
 
             Subject.IsImported(_trackedDownload, _historyItems)
                    .Should()
@@ -121,8 +121,8 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
         {
             GivenContents(2);
 
-            GivenHistoryForContent(_contents[0], EpisodeHistoryEventType.DownloadFolderImported, EpisodeHistoryEventType.Grabbed);
-            GivenHistoryForContent(_contents[1], EpisodeHistoryEventType.DownloadFolderImported, EpisodeHistoryEventType.Grabbed);
+            GivenHistoryForContent(_contents[0], ContentHistoryEventType.DownloadFolderImported, ContentHistoryEventType.Grabbed);
+            GivenHistoryForContent(_contents[1], ContentHistoryEventType.DownloadFolderImported, ContentHistoryEventType.Grabbed);
 
             Subject.IsImported(_trackedDownload, _historyItems)
                    .Should()

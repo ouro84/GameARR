@@ -21,7 +21,7 @@ public class HistoryResource : RestResource
     public bool QualityCutoffNotMet { get; set; }
     public DateTime Date { get; set; }
     public string? DownloadId { get; set; }
-    public EpisodeHistoryEventType EventType { get; set; }
+    public ContentHistoryEventType EventType { get; set; }
     public required Dictionary<string, string> Data { get; set; }
     public ContentResource? Content { get; set; }
     public GameResource? Game { get; set; }
@@ -29,16 +29,16 @@ public class HistoryResource : RestResource
 
 public static class HistoryResourceMapper
 {
-    public static HistoryResource ToResource(this EpisodeHistory model, ICustomFormatCalculationService formatCalculator)
+    public static HistoryResource ToResource(this ContentHistory model, ICustomFormatCalculationService formatCalculator)
     {
-        var customFormats = formatCalculator.ParseCustomFormat(model, model.Series);
-        var customFormatScore = model.Series.QualityProfile.Value.CalculateCustomFormatScore(customFormats);
+        var customFormats = formatCalculator.ParseCustomFormat(model, model.Game);
+        var customFormatScore = model.Game.QualityProfile.Value.CalculateCustomFormatScore(customFormats);
 
         return new HistoryResource
         {
             Id = model.Id,
-            ContentId = model.EpisodeId,
-            GameId = model.SeriesId,
+            ContentId = model.ContentId,
+            GameId = model.GameId,
             SourceTitle = model.SourceTitle,
             Languages = model.Languages,
             Quality = model.Quality,

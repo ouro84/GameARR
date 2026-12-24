@@ -32,18 +32,18 @@ public static class BlocklistResourceMapper
         return new BlocklistResource
         {
             Id = model.Id,
-            GameId = model.SeriesId,
-            ContentIds = model.EpisodeIds,
+            GameId = model.GameId,
+            ContentIds = model.ContentIds,
             SourceTitle = model.SourceTitle,
             Languages = model.Languages,
             Quality = model.Quality,
-            CustomFormats = formatCalculator.ParseCustomFormat(model, model.Series).ToResource(false),
+            CustomFormats = formatCalculator.ParseCustomFormat(model, model.Game).ToResource(false),
             Date = model.Date,
             Protocol = model.Protocol,
             Indexer = model.Indexer,
             Message = model.Message,
             Source = model.Source,
-            Game = model.Series.ToResource()
+            Game = model.Game.ToResource()
         };
     }
 }

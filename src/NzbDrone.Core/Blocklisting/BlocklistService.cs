@@ -15,8 +15,8 @@ namespace NzbDrone.Core.Blocklisting
 {
     public interface IBlocklistService
     {
-        bool Blocklisted(int seriesId, ReleaseInfo release);
-        bool BlocklistedTorrentHash(int seriesId, string hash);
+        bool Blocklisted(int gameId, ReleaseInfo release);
+        bool BlocklistedTorrentHash(int gameId, string hash);
         PagingSpec<Blocklist> Paged(PagingSpec<Blocklist> pagingSpec);
         void Block(RemoteContent remoteContent, string message, string source);
         void Delete(int id);
@@ -35,7 +35,7 @@ namespace NzbDrone.Core.Blocklisting
             _blocklistRepository = blocklistRepository;
         }
 
-        public bool Blocklisted(int seriesId, ReleaseInfo release)
+        public bool Blocklisted(int gameId, ReleaseInfo release)
         {
             if (release.DownloadProtocol == DownloadProtocol.Torrent)
             {
@@ -46,24 +46,24 @@ namespace NzbDrone.Core.Blocklisting
 
                 if (torrentInfo.InfoHash.IsNotNullOrWhiteSpace())
                 {
-                    var blocklistedByTorrentInfohash = _blocklistRepository.BlocklistedByTorrentInfoHash(seriesId, torrentInfo.InfoHash);
+                    var blocklistedByTorrentInfohash = _blocklistRepository.BlocklistedByTorrentInfoHash(gameId, torrentInfo.InfoHash);
 
                     return blocklistedByTorrentInfohash.Any(b => SameTorrent(b, torrentInfo));
                 }
 
-                return _blocklistRepository.BlocklistedByTitle(seriesId, release.Title)
+                return _blocklistRepository.BlocklistedByTitle(gameId, release.Title)
                     .Where(b => b.Protocol == DownloadProtocol.Torrent)
                     .Any(b => SameTorrent(b, torrentInfo));
             }
 
-            return _blocklistRepository.BlocklistedByTitle(seriesId, release.Title)
+            return _blocklistRepository.BlocklistedByTitle(gameId, release.Title)
                 .Where(b => b.Protocol == DownloadProtocol.Usenet)
                 .Any(b => SameNzb(b, release));
         }
 
-        public bool BlocklistedTorrentHash(int seriesId, string hash)
+        public bool BlocklistedTorrentHash(int gameId, string hash)
         {
-            return _blocklistRepository.BlocklistedByTorrentInfoHash(seriesId, hash).Any(b =>
+            return _blocklistRepository.BlocklistedByTorrentInfoHash(gameId, hash).Any(b =>
                 b.TorrentInfoHash.Equals(hash, StringComparison.InvariantCultureIgnoreCase));
         }
 
@@ -76,8 +76,8 @@ namespace NzbDrone.Core.Blocklisting
         {
             var blocklist = new Blocklist
                             {
-                                SeriesId = remoteContent.Game.Id,
-                                EpisodeIds = remoteContent.Contents.Select(e => e.Id).ToList(),
+                                GameId = remoteContent.Game.Id,
+                                ContentIds = remoteContent.Contents.Select(e => e.Id).ToList(),
                                 SourceTitle =  remoteContent.Release.Title,
                                 Quality = remoteContent.ParsedContentInfo.Quality,
                                 Date = DateTime.UtcNow,
@@ -127,8 +127,8 @@ namespace NzbDrone.Core.Blocklisting
         {
             var blocklist = new Blocklist
             {
-                SeriesId = message.GameId,
-                EpisodeIds = message.ContentIds,
+                GameId = message.GameId,
+                ContentIds = message.ContentIds,
                 SourceTitle = message.SourceTitle,
                 Quality = message.Quality,
                 Date = DateTime.UtcNow,
@@ -159,7 +159,7 @@ namespace NzbDrone.Core.Blocklisting
 
         public void HandleAsync(GameDeletedEvent message)
         {
-            _blocklistRepository.DeleteForSeriesIds(message.Games.Select(m => m.Id).ToList());
+            _blocklistRepository.DeleteForGameIds(message.Games.Select(m => m.Id).ToList());
         }
     }
 }

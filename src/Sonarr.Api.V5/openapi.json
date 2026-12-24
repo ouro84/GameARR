@@ -3515,7 +3515,7 @@
             "name": "eventType",
             "in": "query",
             "schema": {
-              "$ref": "#/components/schemas/EpisodeHistoryEventType"
+              "$ref": "#/components/schemas/ContentHistoryEventType"
             }
           },
           {
@@ -3564,7 +3564,7 @@
             "name": "eventType",
             "in": "query",
             "schema": {
-              "$ref": "#/components/schemas/EpisodeHistoryEventType"
+              "$ref": "#/components/schemas/ContentHistoryEventType"
             }
           },
           {
@@ -3621,7 +3621,7 @@
             "name": "eventType",
             "in": "query",
             "schema": {
-              "$ref": "#/components/schemas/EpisodeHistoryEventType"
+              "$ref": "#/components/schemas/ContentHistoryEventType"
             }
           },
           {
@@ -3670,7 +3670,7 @@
             "name": "eventType",
             "in": "query",
             "schema": {
-              "$ref": "#/components/schemas/EpisodeHistoryEventType"
+              "$ref": "#/components/schemas/ContentHistoryEventType"
             }
           },
           {
@@ -8558,6 +8558,19 @@
         },
         "additionalProperties": false
       },
+      "ContentHistoryEventType": {
+        "enum": [
+          "unknown",
+          "grabbed",
+          "gameFolderImported",
+          "downloadFolderImported",
+          "downloadFailed",
+          "contentFileDeleted",
+          "contentFileRenamed",
+          "downloadIgnored"
+        ],
+        "type": "string"
+      },
       "ContentResource": {
         "type": "object",
         "properties": {
@@ -9147,19 +9160,6 @@
           }
         },
         "additionalProperties": false
-      },
-      "EpisodeHistoryEventType": {
-        "enum": [
-          "unknown",
-          "grabbed",
-          "seriesFolderImported",
-          "downloadFolderImported",
-          "downloadFailed",
-          "episodeFileDeleted",
-          "episodeFileRenamed",
-          "downloadIgnored"
-        ],
-        "type": "string"
       },
       "EpisodeTitleRequiredType": {
         "enum": [
@@ -10098,7 +10098,7 @@
             "nullable": true
           },
           "eventType": {
-            "$ref": "#/components/schemas/EpisodeHistoryEventType"
+            "$ref": "#/components/schemas/ContentHistoryEventType"
           },
           "data": {
             "type": "object",
