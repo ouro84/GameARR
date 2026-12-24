@@ -1,5 +1,5 @@
+import Series, { MonitorNewItems, SeriesMonitor } from 'Game/Game';
 import Language from 'Language/Language';
-import Series, { MonitorNewItems, SeriesMonitor } from 'Series/Series';
 
 interface NewSeriesPayload {
   rootFolderPath: string;

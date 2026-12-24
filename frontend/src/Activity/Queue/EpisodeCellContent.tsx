@@ -1,7 +1,7 @@
 import React from 'react';
 import Episode from 'Episode/Episode';
 import SeasonEpisodeNumber from 'Episode/SeasonEpisodeNumber';
-import formatSeasonNumbers from 'Season/formatSeasonNumbers';
+import formatSeasonNumbers from 'Port/formatPorts';
 
 interface EpisodeCellContentProps {
   episodes: Episode[];

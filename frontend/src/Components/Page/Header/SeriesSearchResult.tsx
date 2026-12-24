@@ -1,7 +1,7 @@
 import React from 'react';
 import Label from 'Components/Label';
+import SeriesPoster from 'Game/GamePoster';
 import { kinds } from 'Helpers/Props';
-import SeriesPoster from 'Series/SeriesPoster';
 import { Tag } from 'Tags/useTags';
 import { SuggestedSeries } from './SeriesSearchInput';
 import styles from './SeriesSearchResult.module.css';

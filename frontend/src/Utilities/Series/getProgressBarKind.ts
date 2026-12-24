@@ -1,5 +1,5 @@
+import { SeriesStatus } from 'Game/Game';
 import { kinds } from 'Helpers/Props';
-import { SeriesStatus } from 'Series/Series';
 
 function getProgressBarKind(
   status: SeriesStatus,

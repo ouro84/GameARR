@@ -4,9 +4,9 @@ import ModalBody from 'Components/Modal/ModalBody';
 import ModalContent from 'Components/Modal/ModalContent';
 import ModalFooter from 'Components/Modal/ModalFooter';
 import ModalHeader from 'Components/Modal/ModalHeader';
+import { Season } from 'Game/Game';
+import { useSingleSeries } from 'Game/useGames';
 import { kinds } from 'Helpers/Props';
-import { Season } from 'Series/Series';
-import { useSingleSeries } from 'Series/useSeries';
 import translate from 'Utilities/String/translate';
 import SelectSeasonRow from './SelectSeasonRow';
 

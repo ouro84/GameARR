@@ -10,8 +10,8 @@ import EpisodeSearchCell from 'Episode/EpisodeSearchCell';
 import EpisodeStatus from 'Episode/EpisodeStatus';
 import EpisodeTitleLink from 'Episode/EpisodeTitleLink';
 import SeasonEpisodeNumber from 'Episode/SeasonEpisodeNumber';
-import SeriesTitleLink from 'Series/SeriesTitleLink';
-import { useSingleSeries } from 'Series/useSeries';
+import SeriesTitleLink from 'Game/GameTitleLink';
+import { useSingleSeries } from 'Game/useGames';
 import { SelectStateInputProps } from 'typings/props';
 import styles from './MissingRow.module.css';
 

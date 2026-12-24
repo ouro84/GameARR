@@ -8,8 +8,8 @@ import {
   useEpisodeFile,
 } from 'EpisodeFile/EpisodeFileProvider';
 import { useDeleteEpisodeFile } from 'EpisodeFile/useEpisodeFiles';
-import Series from 'Series/Series';
-import { useSingleSeries } from 'Series/useSeries';
+import Series from 'Game/Game';
+import { useSingleSeries } from 'Game/useGames';
 import QualityProfileName from 'Settings/Profiles/Quality/QualityProfileName';
 import { useUiSettingsValues } from 'Settings/UI/useUiSettings';
 import formatDateTime from 'Utilities/Date/formatDateTime';

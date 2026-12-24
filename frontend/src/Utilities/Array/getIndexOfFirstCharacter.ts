@@ -1,4 +1,4 @@
-import Series from 'Series/Series';
+import Series from 'Game/Game';
 
 const STARTS_WITH_NUMBER_REGEX = /^\d/;
 

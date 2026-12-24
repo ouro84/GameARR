@@ -1,5 +1,5 @@
 import ModelBase from 'App/ModelBase';
-import Series from 'Series/Series';
+import Series from 'Game/Game';
 
 interface Episode extends ModelBase {
   gameId: number;

@@ -1,0 +1,68 @@
+import { useQueryClient } from '@tanstack/react-query';
+import AddSeries from 'AddGame/AddGame';
+import { AddSeriesOptions } from 'AddGame/addGameOptionsStore';
+import Series from 'Game/Game';
+import useApiMutation, {
+  addOrUpdateQueryClientItem,
+} from 'Helpers/Hooks/useApiMutation';
+import useApiQuery from 'Helpers/Hooks/useApiQuery';
+import Language from 'Language/Language';
+
+interface AddSeriesPayload
+  extends AddSeries,
+    Omit<
+      AddSeriesOptions,
+      'monitor' | 'searchForMissingEpisodes' | 'searchForCutoffUnmetEpisodes'
+    > {
+  language: Language;
+}
+
+const DEFAULT_SERIES: AddSeries[] = [];
+
+export const useLookupSeries = (
+  query: string,
+  language: Language,
+  isEnabled = true
+) => {
+  const result = useApiQuery<AddSeries[]>({
+    path: '/game/lookup',
+    queryParams: {
+      term: query,
+      language: language.id,
+    },
+    queryOptions: {
+      enabled: isEnabled && !!query,
+      // Disable refetch on window focus to prevent refetching when the user switch tabs
+      refetchOnWindowFocus: false,
+    },
+  });
+
+  return {
+    ...result,
+    data: result.data ?? DEFAULT_SERIES,
+  };
+};
+
+export const useAddSeries = () => {
+  const queryClient = useQueryClient();
+
+  const { isPending, error, mutate } = useApiMutation<Series, AddSeriesPayload>(
+    {
+      path: '/game',
+      method: 'POST',
+      mutationOptions: {
+        onSuccess: (newSeries) => {
+          queryClient.setQueryData<Series[]>(['/game'], (oldSeries = []) =>
+            addOrUpdateQueryClientItem(oldSeries, newSeries, 'id')
+          );
+        },
+      },
+    }
+  );
+
+  return {
+    isAdding: isPending,
+    addError: error,
+    addSeries: mutate,
+  };
+};

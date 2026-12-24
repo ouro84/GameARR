@@ -1,5 +1,5 @@
 import React from 'react';
-import useSeries from 'Series/useSeries';
+import useSeries from 'Game/useGames';
 import sortByProp from 'Utilities/Array/sortByProp';
 import FilterBuilderRowValue, {
   FilterBuilderRowValueProps,

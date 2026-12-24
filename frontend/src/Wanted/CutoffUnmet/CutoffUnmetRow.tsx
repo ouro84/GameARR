@@ -12,8 +12,8 @@ import EpisodeTitleLink from 'Episode/EpisodeTitleLink';
 import SeasonEpisodeNumber from 'Episode/SeasonEpisodeNumber';
 import EpisodeFileLanguages from 'EpisodeFile/EpisodeFileLanguages';
 import EpisodeFileQuality from 'EpisodeFile/EpisodeFileQuality';
-import SeriesTitleLink from 'Series/SeriesTitleLink';
-import { useSingleSeries } from 'Series/useSeries';
+import SeriesTitleLink from 'Game/GameTitleLink';
+import { useSingleSeries } from 'Game/useGames';
 import { SelectStateInputProps } from 'typings/props';
 import styles from './CutoffUnmetRow.module.css';
 

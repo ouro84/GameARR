@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import useSeries from 'Series/useSeries';
+import useSeries from 'Game/useGames';
 import { useImportListsData } from 'Settings/ImportLists/ImportLists/useImportLists';
 
 function useQualityProfileInUse(id: number | undefined) {
