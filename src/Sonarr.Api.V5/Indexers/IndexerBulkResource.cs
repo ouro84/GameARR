@@ -22,7 +22,7 @@ public class IndexerBulkResourceMapper : ProviderBulkResourceMapper<IndexerBulkR
             existing.EnableAutomaticSearch = resource.EnableAutomaticSearch ?? existing.EnableAutomaticSearch;
             existing.EnableInteractiveSearch = resource.EnableInteractiveSearch ?? existing.EnableInteractiveSearch;
             existing.Priority = resource.Priority ?? existing.Priority;
-            existing.SeasonSearchMaximumSingleEpisodeAge = resource.PortSearchMaximumSingleContentAge ?? existing.SeasonSearchMaximumSingleEpisodeAge;
+            existing.PortSearchMaximumSingleContentAge = resource.PortSearchMaximumSingleContentAge ?? existing.PortSearchMaximumSingleContentAge;
         });
 
         return existingDefinitions;

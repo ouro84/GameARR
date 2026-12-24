@@ -26,9 +26,9 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.Search
 
             _logger.Debug("Checking if series matches searched series");
 
-            if (remoteContent.Game.Id != searchCriteria.Series.Id)
+            if (remoteContent.Game.Id != searchCriteria.Game.Id)
             {
-                _logger.Debug("Series {0} does not match {1}", remoteContent.Game, searchCriteria.Series);
+                _logger.Debug("Series {0} does not match {1}", remoteContent.Game, searchCriteria.Game);
                 return DownloadSpecDecision.Reject(DownloadRejectionReason.WrongSeries, "Wrong series");
             }
 

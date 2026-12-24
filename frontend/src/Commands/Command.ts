@@ -30,8 +30,8 @@ export interface BaseCommandBody {
 }
 
 // Specific command body interfaces
-export interface SeriesCommandBody extends BaseCommandBody {
-  seriesId: number;
+export interface GameCommandBody extends BaseCommandBody {
+  gameId: number;
 }
 
 export interface MultipleSeriesCommandBody extends BaseCommandBody {
@@ -42,21 +42,21 @@ export interface MultipleGameCommandBody extends BaseCommandBody {
   gameIds: number[];
 }
 
-export interface SeasonCommandBody extends BaseCommandBody {
-  seriesId: number;
-  seasonNumber: number;
+export interface PortCommandBody extends BaseCommandBody {
+  gameId: number;
+  platformId: number;
 }
 
-export interface EpisodeCommandBody extends BaseCommandBody {
-  episodeIds: number[];
+export interface ContentCommandBody extends BaseCommandBody {
+  contentIds: number[];
 }
 
 export interface MissingSearchCommandBody extends BaseCommandBody {
-  seriesId?: number;
+  gameId?: number;
   monitored: boolean;
-  seriesIds: number[];
+  gameIds: number[];
   qualityProfileIds: number[];
-  seriesTags: number[];
+  gameTags: number[];
 }
 
 export interface CutoffUnmetSearchCommandBody extends MissingSearchCommandBody {
@@ -86,11 +86,11 @@ export interface ManualImportCommandBody extends BaseCommandBody {
 }
 
 export type CommandBody =
-  | SeriesCommandBody
+  | GameCommandBody
   | MultipleSeriesCommandBody
   | MultipleGameCommandBody
-  | SeasonCommandBody
-  | EpisodeCommandBody
+  | PortCommandBody
+  | ContentCommandBody
   | MissingSearchCommandBody
   | CutoffUnmetSearchCommandBody
   | RenameFilesCommandBody
@@ -103,10 +103,12 @@ export type CommandBody =
 export interface NewCommandBody {
   name: string;
   priority?: CommandPriority;
+  gameId?: number;
+  gameIds?: number[];
   seriesId?: number;
   seriesIds?: number[];
-  seasonNumber?: number;
-  episodeIds?: number[];
+  platformId?: number;
+  contentIds?: number[];
   files?: number[] | InteractiveImportCommandOptions[];
   destinationPath?: string;
   [key: string]: string | number | boolean | number[] | object | undefined;
@@ -114,11 +116,11 @@ export interface NewCommandBody {
 
 export interface CommandBodyMap {
   RefreshGame: MultipleGameCommandBody;
-  SeriesSearch: SeriesCommandBody;
-  SeasonSearch: SeasonCommandBody;
-  EpisodeSearch: EpisodeCommandBody;
-  MissingEpisodeSearch: MissingSearchCommandBody;
-  CutoffUnmetEpisodeSearch: CutoffUnmetSearchCommandBody;
+  GameSearch: GameCommandBody;
+  PortSearch: PortCommandBody;
+  ContentSearch: ContentCommandBody;
+  MissingContentSearch: MissingSearchCommandBody;
+  CutoffUnmetContentSearch: CutoffUnmetSearchCommandBody;
   RenameFiles: RenameFilesCommandBody;
   RenameSeries: MultipleSeriesCommandBody;
   MoveGame: MoveSeriesCommandBody;

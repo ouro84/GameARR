@@ -13,10 +13,10 @@ namespace NzbDrone.Core.IndexerSearch.Definitions
         private static readonly Regex NonWord = new Regex(@"[\W]", RegexOptions.IgnoreCase | RegexOptions.Compiled);
         private static readonly Regex BeginningThe = new Regex(@"^the\s", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
-        public Game Series { get; set; }
+        public Game Game { get; set; }
         public List<string> SceneTitles { get; set; }
-        public List<Content> Episodes { get; set; }
-        public virtual bool MonitoredEpisodesOnly { get; set; }
+        public List<Content> Contents { get; set; }
+        public virtual bool MonitoredContentsOnly { get; set; }
         public virtual bool UserInvokedSearch { get; set; }
         public virtual bool InteractiveSearch { get; set; }
 

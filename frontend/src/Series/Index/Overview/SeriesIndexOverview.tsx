@@ -78,8 +78,8 @@ function SeriesIndexOverview(props: SeriesIndexOverviewProps) {
 
   const onSearchPress = useCallback(() => {
     executeCommand({
-      name: CommandNames.SeriesSearch,
-      seriesId,
+      name: CommandNames.GameSearch,
+      gameId: seriesId,
     });
   }, [seriesId, executeCommand]);
 

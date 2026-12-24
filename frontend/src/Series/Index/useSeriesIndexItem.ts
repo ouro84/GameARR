@@ -11,8 +11,8 @@ export function useSeriesIndexItem(seriesId: number) {
     gameIds: [seriesId],
   });
 
-  const isSearchingSeries = useCommandExecuting(CommandNames.SeriesSearch, {
-    seriesId,
+  const isSearchingSeries = useCommandExecuting(CommandNames.GameSearch, {
+    gameId: seriesId,
   });
 
   return {

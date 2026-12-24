@@ -14,82 +14,82 @@ using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.IndexerSearch
 {
-    public class EpisodeSearchService : IExecute<EpisodeSearchCommand>,
-                                        IExecute<MissingEpisodeSearchCommand>,
-                                        IExecute<CutoffUnmetEpisodeSearchCommand>
+    public class ContentSearchService : IExecute<ContentSearchCommand>,
+                                        IExecute<MissingContentSearchCommand>,
+                                        IExecute<CutoffUnmetContentSearchCommand>
     {
         private readonly ISearchForReleases _releaseSearchService;
         private readonly IProcessDownloadDecisions _processDownloadDecisions;
-        private readonly IContentService _episodeService;
-        private readonly IContentCutoffService _episodeCutoffService;
+        private readonly IContentService _contentService;
+        private readonly IContentCutoffService _contentCutoffService;
         private readonly IQueueService _queueService;
         private readonly Logger _logger;
 
-        public EpisodeSearchService(ISearchForReleases releaseSearchService,
+        public ContentSearchService(ISearchForReleases releaseSearchService,
                                     IProcessDownloadDecisions processDownloadDecisions,
-                                    IContentService episodeService,
-                                    IContentCutoffService episodeCutoffService,
+                                    IContentService contentService,
+                                    IContentCutoffService contentCutoffService,
                                     IQueueService queueService,
                                     Logger logger)
         {
             _releaseSearchService = releaseSearchService;
             _processDownloadDecisions = processDownloadDecisions;
-            _episodeService = episodeService;
-            _episodeCutoffService = episodeCutoffService;
+            _contentService = contentService;
+            _contentCutoffService = contentCutoffService;
             _queueService = queueService;
             _logger = logger;
         }
 
-        private async Task SearchForBulkEpisodes(List<Content> episodes, bool monitoredOnly, bool userInvokedSearch)
+        private async Task SearchForBulkContents(List<Content> contents, bool monitoredOnly, bool userInvokedSearch)
         {
-            _logger.ProgressInfo("Performing search for {0} episodes", episodes.Count);
+            _logger.ProgressInfo("Performing search for {0} contents", contents.Count);
             var downloadedCount = 0;
-            var groups = new List<EpisodeSearchGroup>();
+            var groups = new List<ContentSearchGroup>();
 
-            foreach (var series in episodes.GroupBy(e => e.GameId))
+            foreach (var games in contents.GroupBy(e => e.GameId))
             {
-                foreach (var season in series.Select(e => e).GroupBy(e => e.PlatformId))
+                foreach (var port in games.Select(e => e).GroupBy(e => e.PlatformId))
                 {
-                    groups.Add(new EpisodeSearchGroup
+                    groups.Add(new ContentSearchGroup
                     {
-                        SeriesId = series.Key,
-                        SeasonNumber = season.Key,
-                        Episodes = season.ToList()
+                        GameId = games.Key,
+                        PlatformId = port.Key,
+                        Contents = port.ToList()
                     });
                 }
             }
 
-            foreach (var group in groups.OrderBy(g => g.Episodes.Min(e => e.LastSearchTime ?? DateTime.MinValue)))
+            foreach (var group in groups.OrderBy(g => g.Contents.Min(e => e.LastSearchTime ?? DateTime.MinValue)))
             {
                 List<DownloadDecision> decisions;
 
-                var seriesId = group.SeriesId;
-                var seasonNumber = group.SeasonNumber;
-                var groupEpisodes = group.Episodes;
+                var gameId = group.GameId;
+                var platformId = group.PlatformId;
+                var groupContents = group.Contents;
 
-                if (groupEpisodes.Count > 1)
+                if (groupContents.Count > 1)
                 {
                     try
                     {
-                        decisions = await _releaseSearchService.SeasonSearch(seriesId, seasonNumber, groupEpisodes, monitoredOnly, userInvokedSearch, false);
+                        decisions = await _releaseSearchService.PortSearch(gameId, platformId, groupContents, monitoredOnly, userInvokedSearch, false);
                     }
                     catch (Exception ex)
                     {
-                        _logger.Error(ex, "Unable to search for episodes in season {0} of [{1}]", seasonNumber, seriesId);
+                        _logger.Error(ex, "Unable to search for contents of platform {0} of [{1}]", platformId, gameId);
                         continue;
                     }
                 }
                 else
                 {
-                    var episode = groupEpisodes.First();
+                    var content = groupContents.First();
 
                     try
                     {
-                        decisions = await _releaseSearchService.EpisodeSearch(episode, userInvokedSearch, false);
+                        decisions = await _releaseSearchService.ContentSearch(content, userInvokedSearch, false);
                     }
                     catch (Exception ex)
                     {
-                        _logger.Error(ex, "Unable to search for episode: [{0}]", episode);
+                        _logger.Error(ex, "Unable to search for content: [{0}]", content);
                         continue;
                     }
                 }
@@ -99,33 +99,33 @@ namespace NzbDrone.Core.IndexerSearch
                 downloadedCount += processed.Grabbed.Count;
             }
 
-            _logger.ProgressInfo("Completed search for {0} episodes. {1} reports downloaded.", episodes.Count, downloadedCount);
+            _logger.ProgressInfo("Completed search for {0} contents. {1} reports downloaded.", contents.Count, downloadedCount);
         }
 
-        private bool IsMonitored(bool episodeMonitored, bool seriesMonitored)
+        private bool IsMonitored(bool contentMonitored, bool gameMonitored)
         {
-            return episodeMonitored && seriesMonitored;
+            return contentMonitored && gameMonitored;
         }
 
-        public void Execute(EpisodeSearchCommand message)
+        public void Execute(ContentSearchCommand message)
         {
-            foreach (var episodeId in message.EpisodeIds)
+            foreach (var contentId in message.ContentIds)
             {
-                var decisions = _releaseSearchService.EpisodeSearch(episodeId, message.Trigger == CommandTrigger.Manual, false).GetAwaiter().GetResult();
+                var decisions = _releaseSearchService.ContentSearch(contentId, message.Trigger == CommandTrigger.Manual, false).GetAwaiter().GetResult();
                 var processed = _processDownloadDecisions.ProcessDecisions(decisions).GetAwaiter().GetResult();
 
-                _logger.ProgressInfo("Episode search completed. {0} reports downloaded.", processed.Grabbed.Count);
+                _logger.ProgressInfo("Content search completed. {0} reports downloaded.", processed.Grabbed.Count);
             }
         }
 
-        public void Execute(MissingEpisodeSearchCommand message)
+        public void Execute(MissingContentSearchCommand message)
         {
             var monitored = message.Monitored;
-            List<Content> episodes;
+            List<Content> contents;
 
-            if (message.SeriesId.HasValue)
+            if (message.GameId.HasValue)
             {
-                episodes = _episodeService.GetContentByGame(message.SeriesId.Value)
+                contents = _contentService.GetContentByGame(message.GameId.Value)
                                           .Where(e => e.Monitored == monitored &&
                                                  !e.HasFile &&
                                                  e.ReleaseDate.HasValue &&
@@ -151,9 +151,9 @@ namespace NzbDrone.Core.IndexerSearch
                     pagingSpec.FilterExpressions.Add(v => v.Monitored == false || v.Game.Monitored == false);
                 }
 
-                if (message.SeriesIds?.Any() == true)
+                if (message.GameIds?.Any() == true)
                 {
-                    pagingSpec.FilterExpressions.Add(e => message.SeriesIds.Contains(e.GameId));
+                    pagingSpec.FilterExpressions.Add(e => message.GameIds.Contains(e.GameId));
                 }
 
                 if (message.QualityProfileIds?.Any() == true)
@@ -161,16 +161,16 @@ namespace NzbDrone.Core.IndexerSearch
                     pagingSpec.FilterExpressions.Add(e => message.QualityProfileIds.Contains(e.Game.QualityProfileId));
                 }
 
-                episodes = _episodeService.ContentsWithoutFiles(pagingSpec, message.SeriesTags).Records.ToList();
+                contents = _contentService.ContentsWithoutFiles(pagingSpec, message.GameTags).Records.ToList();
             }
 
-            var queue = GetQueuedEpisodeIds();
-            var missing = episodes.Where(e => !queue.Contains(e.Id)).ToList();
+            var queue = GetQueuedContentIds();
+            var missing = contents.Where(e => !queue.Contains(e.Id)).ToList();
 
-            SearchForBulkEpisodes(missing, monitored, message.Trigger == CommandTrigger.Manual).GetAwaiter().GetResult();
+            SearchForBulkContents(missing, monitored, message.Trigger == CommandTrigger.Manual).GetAwaiter().GetResult();
         }
 
-        public void Execute(CutoffUnmetEpisodeSearchCommand message)
+        public void Execute(CutoffUnmetContentSearchCommand message)
         {
             var monitored = message.Monitored;
 
@@ -182,10 +182,10 @@ namespace NzbDrone.Core.IndexerSearch
                                  SortKey = "Id"
                              };
 
-            if (message.SeriesId.HasValue)
+            if (message.GameId.HasValue)
             {
-                var seriesId = message.SeriesId.Value;
-                pagingSpec.FilterExpressions.Add(v => v.GameId == seriesId);
+                var gameId = message.GameId.Value;
+                pagingSpec.FilterExpressions.Add(v => v.GameId == gameId);
             }
 
             if (monitored)
@@ -197,9 +197,9 @@ namespace NzbDrone.Core.IndexerSearch
                 pagingSpec.FilterExpressions.Add(v => v.Monitored == false || v.Game.Monitored == false);
             }
 
-            if (message.SeriesIds?.Any() == true)
+            if (message.GameIds?.Any() == true)
             {
-                pagingSpec.FilterExpressions.Add(e => message.SeriesIds.Contains(e.GameId));
+                pagingSpec.FilterExpressions.Add(e => message.GameIds.Contains(e.GameId));
             }
 
             if (message.QualityProfileIds?.Any() == true)
@@ -207,14 +207,14 @@ namespace NzbDrone.Core.IndexerSearch
                 pagingSpec.FilterExpressions.Add(e => message.QualityProfileIds.Contains(e.Game.QualityProfileId));
             }
 
-            var episodes = _episodeCutoffService.ContentsWhereCutoffUnmet(pagingSpec, message.SeriesTags, message.Quality).Records.ToList();
-            var queue = GetQueuedEpisodeIds();
-            var cutoffUnmet = episodes.Where(e => !queue.Contains(e.Id)).ToList();
+            var contents = _contentCutoffService.ContentsWhereCutoffUnmet(pagingSpec, message.GameTags, message.Quality).Records.ToList();
+            var queue = GetQueuedContentIds();
+            var cutoffUnmet = contents.Where(e => !queue.Contains(e.Id)).ToList();
 
-            SearchForBulkEpisodes(cutoffUnmet, monitored, message.Trigger == CommandTrigger.Manual).GetAwaiter().GetResult();
+            SearchForBulkContents(cutoffUnmet, monitored, message.Trigger == CommandTrigger.Manual).GetAwaiter().GetResult();
         }
 
-        private List<int> GetQueuedEpisodeIds()
+        private List<int> GetQueuedContentIds()
         {
             return _queueService.GetQueue()
                 .Where(q => q.Contents.Any())

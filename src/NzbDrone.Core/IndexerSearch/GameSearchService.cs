@@ -9,69 +9,69 @@ using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.IndexerSearch
 {
-    public class SeriesSearchService : IExecute<SeriesSearchCommand>
+    public class GameSearchService : IExecute<GameSearchCommand>
     {
-        private readonly IGameService _seriesService;
-        private readonly IContentService _episodeService;
+        private readonly IGameService _gameService;
+        private readonly IContentService _contentService;
         private readonly ISearchForReleases _releaseSearchService;
         private readonly IProcessDownloadDecisions _processDownloadDecisions;
         private readonly Logger _logger;
 
-        public SeriesSearchService(IGameService seriesService,
-                                   IContentService episodeService,
+        public GameSearchService(IGameService gameService,
+                                   IContentService contentService,
                                    ISearchForReleases releaseSearchService,
                                    IProcessDownloadDecisions processDownloadDecisions,
                                    Logger logger)
         {
-            _seriesService = seriesService;
-            _episodeService = episodeService;
+            _gameService = gameService;
+            _contentService = contentService;
             _releaseSearchService = releaseSearchService;
             _processDownloadDecisions = processDownloadDecisions;
             _logger = logger;
         }
 
-        public void Execute(SeriesSearchCommand message)
+        public void Execute(GameSearchCommand message)
         {
-            var series = _seriesService.GetGame(message.SeriesId);
+            var game = _gameService.GetGame(message.GameId);
             var downloadedCount = 0;
             var userInvokedSearch = message.Trigger == CommandTrigger.Manual;
-            var profile = series.QualityProfile.Value;
+            var profile = game.QualityProfile.Value;
 
-            if (series.Ports.None(s => s.Monitored))
+            if (game.Ports.None(s => s.Monitored))
             {
-                _logger.Debug("No seasons of {0} are monitored, searching for all monitored episodes", series.Title);
+                _logger.Debug("No ports of {0} are monitored, searching for all monitored contents", game.Title);
 
-                var episodes = _episodeService.GetContentByGame(series.Id)
+                var contents = _contentService.GetContentByGame(game.Id)
                     .Where(e => e.Monitored &&
                                 !e.HasFile &&
                                 e.ReleaseDate.HasValue &&
                                 e.ReleaseDate.Value.Before(DateTime.UtcNow))
                     .ToList();
 
-                foreach (var episode in episodes)
+                foreach (var content in contents)
                 {
-                    var decisions = _releaseSearchService.EpisodeSearch(episode, userInvokedSearch, false).GetAwaiter().GetResult();
+                    var decisions = _releaseSearchService.ContentSearch(content, userInvokedSearch, false).GetAwaiter().GetResult();
                     var processDecisions = _processDownloadDecisions.ProcessDecisions(decisions).GetAwaiter().GetResult();
                     downloadedCount += processDecisions.Grabbed.Count;
                 }
             }
             else
             {
-                foreach (var season in series.Ports.OrderBy(s => s.PlatformId))
+                foreach (var port in game.Ports.OrderBy(s => s.PlatformId))
                 {
-                    if (!season.Monitored)
+                    if (!port.Monitored)
                     {
-                        _logger.Debug("Season {0} of {1} is not monitored, skipping search", season.PlatformId, series.Title);
+                        _logger.Debug("Platform {0} of {1} is not monitored, skipping search", port.PlatformId, game.Title);
                         continue;
                     }
 
-                    var decisions = _releaseSearchService.SeasonSearch(message.SeriesId, season.PlatformId, !profile.UpgradeAllowed, true, userInvokedSearch, false).GetAwaiter().GetResult();
+                    var decisions = _releaseSearchService.PortSearch(message.GameId, port.PlatformId, !profile.UpgradeAllowed, true, userInvokedSearch, false).GetAwaiter().GetResult();
                     var processDecisions = _processDownloadDecisions.ProcessDecisions(decisions).GetAwaiter().GetResult();
                     downloadedCount += processDecisions.Grabbed.Count;
                 }
             }
 
-            _logger.ProgressInfo("Series search completed. {0} reports downloaded.", downloadedCount);
+            _logger.ProgressInfo("Game search completed. {0} reports downloaded.", downloadedCount);
         }
     }
 }

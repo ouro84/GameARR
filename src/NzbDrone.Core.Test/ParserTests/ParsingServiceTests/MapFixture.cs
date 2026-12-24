@@ -19,7 +19,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         private Game _game;
         private List<Content> _contents;
         private ParsedContentInfo _parsedContentInfo;
-        private SingleEpisodeSearchCriteria _singleContentSearchCriteria;
+        private SingleContentSearchCriteria _singleContentSearchCriteria;
 
         [SetUp]
         public void Setup()
@@ -43,12 +43,12 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
                 Languages = [Language.English]
             };
 
-            _singleContentSearchCriteria = new SingleEpisodeSearchCriteria
+            _singleContentSearchCriteria = new SingleContentSearchCriteria
             {
-                Series = _game,
-                EpisodeNumber = _contents.First().ContentNumber,
-                SeasonNumber = _contents.First().PlatformId,
-                Episodes = _contents
+                Game = _game,
+                ContentNumber = _contents.First().ContentNumber,
+                PlatformId = _contents.First().PlatformId,
+                Contents = _contents
             };
 
             Mocker.GetMock<IContentService>()
@@ -261,11 +261,11 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         {
             GivenParseResultGameDoesntMatchSearchCriteria();
 
-            _singleContentSearchCriteria.Series.TmdbId = 12345;
+            _singleContentSearchCriteria.Game.TmdbId = 12345;
 
             var result = Subject.Map(_parsedContentInfo, 0, 0, null, 12345, _singleContentSearchCriteria);
 
-            result.Game.Should().Be(_singleContentSearchCriteria.Series);
+            result.Game.Should().Be(_singleContentSearchCriteria.Game);
             result.GameMatchType.Should().Be(GameMatchType.Id);
         }
 

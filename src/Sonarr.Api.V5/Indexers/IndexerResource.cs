@@ -29,7 +29,7 @@ public class IndexerResourceMapper : ProviderResourceMapper<IndexerResource, Ind
         resource.SupportsSearch = definition.SupportsSearch;
         resource.Protocol = definition.Protocol;
         resource.Priority = definition.Priority;
-        resource.PortSearchMaximumSingleContentAge = definition.SeasonSearchMaximumSingleEpisodeAge;
+        resource.PortSearchMaximumSingleContentAge = definition.PortSearchMaximumSingleContentAge;
         resource.DownloadClientId = definition.DownloadClientId;
 
         return resource;
@@ -43,7 +43,7 @@ public class IndexerResourceMapper : ProviderResourceMapper<IndexerResource, Ind
         definition.EnableAutomaticSearch = resource.EnableAutomaticSearch;
         definition.EnableInteractiveSearch = resource.EnableInteractiveSearch;
         definition.Priority = resource.Priority;
-        definition.SeasonSearchMaximumSingleEpisodeAge = resource.PortSearchMaximumSingleContentAge;
+        definition.PortSearchMaximumSingleContentAge = resource.PortSearchMaximumSingleContentAge;
         definition.DownloadClientId = resource.DownloadClientId;
 
         return definition;

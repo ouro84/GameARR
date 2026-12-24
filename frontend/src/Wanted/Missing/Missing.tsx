@@ -77,10 +77,10 @@ function MissingContent() {
   const customFilters = useCustomFiltersList('wanted.missing');
 
   const isSearchingForAllEpisodes = useCommandExecuting(
-    CommandNames.MissingEpisodeSearch
+    CommandNames.MissingContentSearch
   );
   const isSearchingForSelectedEpisodes = useCommandExecuting(
-    CommandNames.EpisodeSearch
+    CommandNames.ContentSearch
   );
 
   const {
@@ -124,8 +124,8 @@ function MissingContent() {
   const handleSearchSelectedPress = useCallback(() => {
     executeCommand(
       {
-        name: CommandNames.EpisodeSearch,
-        episodeIds: getSelectedIds(),
+        name: CommandNames.ContentSearch,
+        contentIds: getSelectedIds(),
       },
       () => {
         refetch();
@@ -144,7 +144,7 @@ function MissingContent() {
   const handleSearchAllMissingConfirmed = useCallback(() => {
     executeCommand(
       toWantedSearchCommandBody(
-        CommandNames.MissingEpisodeSearch,
+        CommandNames.MissingContentSearch,
         activeFilters
       ),
       () => {

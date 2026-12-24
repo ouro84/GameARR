@@ -51,7 +51,7 @@ namespace NzbDrone.Core.Indexers
             return FetchReleases(g => g.GetRecentRequests(), true);
         }
 
-        public override Task<IList<ReleaseInfo>> Fetch(SingleEpisodeSearchCriteria searchCriteria)
+        public override Task<IList<ReleaseInfo>> Fetch(SingleContentSearchCriteria searchCriteria)
         {
             if (!SupportsSearch)
             {
@@ -61,7 +61,7 @@ namespace NzbDrone.Core.Indexers
             return FetchReleases(g => g.GetSearchRequests(searchCriteria));
         }
 
-        public override Task<IList<ReleaseInfo>> Fetch(SeasonSearchCriteria searchCriteria)
+        public override Task<IList<ReleaseInfo>> Fetch(PortSearchCriteria searchCriteria)
         {
             if (!SupportsSearch)
             {
@@ -378,7 +378,7 @@ namespace NzbDrone.Core.Indexers
                     ex.Response.Content.Contains("not support the requested query"))
                 {
                     _logger.Warn(ex, "Indexer does not support the query");
-                    return new ValidationFailure(string.Empty, _localizationService.GetLocalizedString("IndexerValidationQuerySeasonEpisodesNotSupported"));
+                    return new ValidationFailure(string.Empty, _localizationService.GetLocalizedString("IndexerValidationQueryPortContentsNotSupported"));
                 }
 
                 _logger.Warn(ex, "Unable to connect to indexer");

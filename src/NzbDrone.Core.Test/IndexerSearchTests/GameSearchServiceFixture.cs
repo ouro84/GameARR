@@ -16,14 +16,14 @@ using NzbDrone.Core.Tv;
 namespace NzbDrone.Core.Test.IndexerSearchTests
 {
     [TestFixture]
-    public class SeriesSearchServiceFixture : CoreTest<SeriesSearchService>
+    public class GameSearchServiceFixture : CoreTest<GameSearchService>
     {
-        private Game _series;
+        private Game _game;
 
         [SetUp]
         public void Setup()
         {
-            _series = new Game
+            _game = new Game
                       {
                           Id = 1,
                           Title = "Title",
@@ -33,10 +33,10 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
 
             Mocker.GetMock<IGameService>()
                   .Setup(s => s.GetGame(It.IsAny<int>()))
-                  .Returns(_series);
+                  .Returns(_game);
 
             Mocker.GetMock<ISearchForReleases>()
-                  .Setup(s => s.SeasonSearch(_series.Id, It.IsAny<int>(), false, false, true, false))
+                  .Setup(s => s.PortSearch(_game.Id, It.IsAny<int>(), false, false, true, false))
                   .ReturnsAsync(new List<DownloadDecision>());
 
             Mocker.GetMock<IProcessDownloadDecisions>()
@@ -45,43 +45,43 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         }
 
         [Test]
-        public void should_only_include_monitored_seasons()
+        public void should_only_include_monitored_ports()
         {
-            _series.Ports = new List<Port>
+            _game.Ports = new List<Port>
                               {
                                   new Port { PlatformId = 0, Monitored = false },
                                   new Port { PlatformId = 1, Monitored = true }
                               };
 
-            Subject.Execute(new SeriesSearchCommand { SeriesId = _series.Id, Trigger = CommandTrigger.Manual });
+            Subject.Execute(new GameSearchCommand { GameId = _game.Id, Trigger = CommandTrigger.Manual });
 
             Mocker.GetMock<ISearchForReleases>()
-                .Verify(v => v.SeasonSearch(_series.Id, It.IsAny<int>(), false, true, true, false), Times.Exactly(_series.Ports.Count(s => s.Monitored)));
+                .Verify(v => v.PortSearch(_game.Id, It.IsAny<int>(), false, true, true, false), Times.Exactly(_game.Ports.Count(s => s.Monitored)));
         }
 
         [Test]
         public void should_only_search_missing_if_profile_does_not_allow_upgrades()
         {
-            _series.Ports = new List<Port>
+            _game.Ports = new List<Port>
             {
                 new Port { PlatformId = 0, Monitored = false },
                 new Port { PlatformId = 1, Monitored = true }
             };
 
-            _series.QualityProfile.Value.UpgradeAllowed = false;
+            _game.QualityProfile.Value.UpgradeAllowed = false;
 
-            Subject.Execute(new SeriesSearchCommand { SeriesId = _series.Id, Trigger = CommandTrigger.Manual });
+            Subject.Execute(new GameSearchCommand { GameId = _game.Id, Trigger = CommandTrigger.Manual });
 
             Mocker.GetMock<ISearchForReleases>()
-                .Verify(v => v.SeasonSearch(_series.Id, It.IsAny<int>(), true, true, true, false), Times.Exactly(_series.Ports.Count(s => s.Monitored)));
+                .Verify(v => v.PortSearch(_game.Id, It.IsAny<int>(), true, true, true, false), Times.Exactly(_game.Ports.Count(s => s.Monitored)));
         }
 
         [Test]
-        public void should_start_with_lower_seasons_first()
+        public void should_start_with_lower_ports_first()
         {
-            var seasonOrder = new List<int>();
+            var portOrder = new List<int>();
 
-            _series.Ports = new List<Port>
+            _game.Ports = new List<Port>
                               {
                                   new Port { PlatformId = 3, Monitored = true },
                                   new Port { PlatformId = 1, Monitored = true },
@@ -89,13 +89,13 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                               };
 
             Mocker.GetMock<ISearchForReleases>()
-                  .Setup(s => s.SeasonSearch(_series.Id, It.IsAny<int>(), false, true, true, false))
+                  .Setup(s => s.PortSearch(_game.Id, It.IsAny<int>(), false, true, true, false))
                   .ReturnsAsync(new List<DownloadDecision>())
-                  .Callback<int, int, bool, bool, bool, bool>((seriesId, seasonNumber, missingOnly, monitoredOnly, userInvokedSearch, interactiveSearch) => seasonOrder.Add(seasonNumber));
+                  .Callback<int, int, bool, bool, bool, bool>((gameId, platformId, missingOnly, monitoredOnly, userInvokedSearch, interactiveSearch) => portOrder.Add(platformId));
 
-            Subject.Execute(new SeriesSearchCommand { SeriesId = _series.Id, Trigger = CommandTrigger.Manual });
+            Subject.Execute(new GameSearchCommand { GameId = _game.Id, Trigger = CommandTrigger.Manual });
 
-            seasonOrder.First().Should().Be(_series.Ports.OrderBy(s => s.PlatformId).First().PlatformId);
+            portOrder.First().Should().Be(_game.Ports.OrderBy(s => s.PlatformId).First().PlatformId);
         }
     }
 }

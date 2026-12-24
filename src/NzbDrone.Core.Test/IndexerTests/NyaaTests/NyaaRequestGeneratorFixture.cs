@@ -10,8 +10,8 @@ namespace NzbDrone.Core.Test.IndexerTests.NyaaTests
 {
     public class NyaaRequestGeneratorFixture : CoreTest<NyaaRequestGenerator>
     {
-        private SeasonSearchCriteria _seasonSearchCriteria;
-        private SingleEpisodeSearchCriteria _singleEpisodeSearchCriteria;
+        private PortSearchCriteria _portSearchCriteria;
+        private SingleContentSearchCriteria _singleContentSearchCriteria;
 
         [SetUp]
         public void SetUp()
@@ -21,24 +21,24 @@ namespace NzbDrone.Core.Test.IndexerTests.NyaaTests
                 BaseUrl = "http://127.0.0.1:1234/",
             };
 
-            _seasonSearchCriteria = new SeasonSearchCriteria()
+            _portSearchCriteria = new PortSearchCriteria()
             {
                 SceneTitles = new List<string>() { "Naruto Shippuuden" },
-                SeasonNumber = 1,
+                PlatformId = 1,
             };
 
-            _singleEpisodeSearchCriteria = new SingleEpisodeSearchCriteria()
+            _singleContentSearchCriteria = new SingleContentSearchCriteria()
             {
                 SceneTitles = new List<string>() { "Naruto Shippuuden" },
-                SeasonNumber = 1,
-                EpisodeNumber = 9
+                PlatformId = 1,
+                ContentNumber = 9
             };
         }
 
         [Test]
-        public void should_search_season()
+        public void should_search_port()
         {
-            var results = Subject.GetSearchRequests(_seasonSearchCriteria);
+            var results = Subject.GetSearchRequests(_portSearchCriteria);
 
             results.GetAllTiers().Should().HaveCount(1);
 
@@ -48,9 +48,9 @@ namespace NzbDrone.Core.Test.IndexerTests.NyaaTests
         }
 
         [Test]
-        public void should_search_single_episode()
+        public void should_search_single_content()
         {
-            var results = Subject.GetSearchRequests(_singleEpisodeSearchCriteria);
+            var results = Subject.GetSearchRequests(_singleContentSearchCriteria);
 
             results.GetAllTiers().Should().HaveCount(1);
 

@@ -185,7 +185,7 @@ namespace NzbDrone.Core.Parser
 
             if (searchCriteria != null)
             {
-                var requestedContents = searchCriteria.Episodes.ToDictionaryIgnoreDuplicates(v => v.Id);
+                var requestedContents = searchCriteria.Contents.ToDictionaryIgnoreDuplicates(v => v.Id);
                 remoteContent.ContentRequested = remoteContent.Contents.Any(v => requestedContents.ContainsKey(v.Id));
             }
 
@@ -248,18 +248,18 @@ namespace NzbDrone.Core.Parser
 
             if (searchCriteria != null)
             {
-                if (searchCriteria.Series.CleanOriginalTitle.IsNotNullOrWhiteSpace() &&
-                    searchCriteria.Series.CleanOriginalTitle == parsedContentInfo.GameTitle.CleanGameTitle())
+                if (searchCriteria.Game.CleanOriginalTitle.IsNotNullOrWhiteSpace() &&
+                    searchCriteria.Game.CleanOriginalTitle == parsedContentInfo.GameTitle.CleanGameTitle())
                 {
-                    return new FindGameResult(searchCriteria.Series, GameMatchType.Title);
+                    return new FindGameResult(searchCriteria.Game, GameMatchType.Title);
                 }
 
-                if (searchCriteria.Series.CleanTitle == parsedContentInfo.GameTitle.CleanGameTitle())
+                if (searchCriteria.Game.CleanTitle == parsedContentInfo.GameTitle.CleanGameTitle())
                 {
-                    return new FindGameResult(searchCriteria.Series, GameMatchType.Title);
+                    return new FindGameResult(searchCriteria.Game, GameMatchType.Title);
                 }
 
-                if (tvdbId > 0 && tvdbId == searchCriteria.Series.TvdbId)
+                if (tvdbId > 0 && tvdbId == searchCriteria.Game.TvdbId)
                 {
                     _logger.ForDebugEvent()
                            .Message("Found matching game by TVDB ID {0}, an alias may be needed for: {1}", tvdbId, parsedContentInfo.GameTitle)
@@ -268,10 +268,10 @@ namespace NzbDrone.Core.Parser
                            .WriteSentryWarn("TvdbIdMatch", tvdbId.ToString(), parsedContentInfo.GameTitle)
                            .Log();
 
-                    return new FindGameResult(searchCriteria.Series, GameMatchType.Id);
+                    return new FindGameResult(searchCriteria.Game, GameMatchType.Id);
                 }
 
-                if (tvRageId > 0 && tvRageId == searchCriteria.Series.TvRageId && tvdbId <= 0)
+                if (tvRageId > 0 && tvRageId == searchCriteria.Game.TvRageId && tvdbId <= 0)
                 {
                     _logger.ForDebugEvent()
                            .Message("Found matching game by TVRage ID {0}, an alias may be needed for: {1}", tvRageId, parsedContentInfo.GameTitle)
@@ -280,10 +280,10 @@ namespace NzbDrone.Core.Parser
                            .WriteSentryWarn("TvRageIdMatch", tvRageId.ToString(), parsedContentInfo.GameTitle)
                            .Log();
 
-                    return new FindGameResult(searchCriteria.Series, GameMatchType.Id);
+                    return new FindGameResult(searchCriteria.Game, GameMatchType.Id);
                 }
 
-                if (imdbId.IsNotNullOrWhiteSpace() && imdbId.Equals(searchCriteria.Series.ImdbId, StringComparison.Ordinal) && tvdbId <= 0)
+                if (imdbId.IsNotNullOrWhiteSpace() && imdbId.Equals(searchCriteria.Game.ImdbId, StringComparison.Ordinal) && tvdbId <= 0)
                 {
                     _logger.ForDebugEvent()
                            .Message("Found matching game by IMDb ID {0}, an alias may be needed for: {1}", imdbId, parsedContentInfo.GameTitle)
@@ -292,10 +292,10 @@ namespace NzbDrone.Core.Parser
                            .WriteSentryWarn("ImdbIdMatch", imdbId, parsedContentInfo.GameTitle)
                            .Log();
 
-                    return new FindGameResult(searchCriteria.Series, GameMatchType.Id);
+                    return new FindGameResult(searchCriteria.Game, GameMatchType.Id);
                 }
 
-                if (tmdbId > 0 && tmdbId == searchCriteria.Series.TmdbId && tvdbId <= 0)
+                if (tmdbId > 0 && tmdbId == searchCriteria.Game.TmdbId && tvdbId <= 0)
                 {
                     _logger.ForDebugEvent()
                            .Message("Found matching game by TMDb ID {0}, an alias may be needed for: {1}", tmdbId, parsedContentInfo.GameTitle)
@@ -304,7 +304,7 @@ namespace NzbDrone.Core.Parser
                            .WriteSentryWarn("TmdbIdMatch", tmdbId.ToString(), parsedContentInfo.GameTitle)
                            .Log();
 
-                    return new FindGameResult(searchCriteria.Series, GameMatchType.Id);
+                    return new FindGameResult(searchCriteria.Game, GameMatchType.Id);
                 }
             }
 
@@ -485,7 +485,7 @@ namespace NzbDrone.Core.Parser
 
                 if (searchCriteria != null)
                 {
-                    contentInfo = searchCriteria.Episodes.SingleOrDefault(e => e.PlatformId == platformId && e.ContentNumber == contentNumber);
+                    contentInfo = searchCriteria.Contents.SingleOrDefault(e => e.PlatformId == platformId && e.ContentNumber == contentNumber);
                 }
 
                 if (contentInfo == null)

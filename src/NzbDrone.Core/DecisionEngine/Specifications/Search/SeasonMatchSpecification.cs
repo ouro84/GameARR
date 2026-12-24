@@ -23,14 +23,14 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.Search
                 return DownloadSpecDecision.Accept();
             }
 
-            var singleEpisodeSpec = information.SearchCriteria as SeasonSearchCriteria;
+            var singleContentSpec = information.SearchCriteria as PortSearchCriteria;
 
-            if (singleEpisodeSpec == null)
+            if (singleContentSpec == null)
             {
                 return DownloadSpecDecision.Accept();
             }
 
-            if (!remoteContent.ParsedContentInfo.PlatformIds.Contains(singleEpisodeSpec.SeasonNumber))
+            if (!remoteContent.ParsedContentInfo.PlatformIds.Contains(singleContentSpec.PlatformId))
             {
                 _logger.Debug("Season number does not match searched season number, skipping.");
                 return DownloadSpecDecision.Reject(DownloadRejectionReason.WrongSeason, "Wrong season");

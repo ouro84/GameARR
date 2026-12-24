@@ -56,11 +56,11 @@ namespace NzbDrone.Core.Test.IndexerTests
         }
 
         [Test]
-        public void should_return_season_time_for_season_packs()
+        public void should_return_port_time_for_port_packs()
         {
             var settings = new TorznabSettings();
-            settings.SeedCriteria.SeasonPackSeedGoal = (int)SeasonPackSeedGoal.UseSeasonPackSeedGoal;
-            settings.SeedCriteria.SeasonPackSeedTime = 10;
+            settings.SeedCriteria.PortPackSeedGoal = (int)PortPackSeedGoal.UsePortPackSeedGoal;
+            settings.SeedCriteria.PortPackSeedTime = 10;
 
             Mocker.GetMock<ICachedIndexerSettingsProvider>()
                      .Setup(v => v.GetSettings(It.IsAny<int>()))
@@ -88,12 +88,12 @@ namespace NzbDrone.Core.Test.IndexerTests
         }
 
         [Test]
-        public void should_return_season_ratio_for_season_packs_when_set()
+        public void should_return_port_ratio_for_port_packs_when_set()
         {
             var settings = new TorznabSettings();
-            settings.SeedCriteria.SeasonPackSeedGoal = (int)SeasonPackSeedGoal.UseSeasonPackSeedGoal;
+            settings.SeedCriteria.PortPackSeedGoal = (int)PortPackSeedGoal.UsePortPackSeedGoal;
             settings.SeedCriteria.SeedRatio = 1.0;
-            settings.SeedCriteria.SeasonPackSeedRatio = 10.0;
+            settings.SeedCriteria.PortPackSeedRatio = 10.0;
 
             Mocker.GetMock<ICachedIndexerSettingsProvider>()
                 .Setup(v => v.GetSettings(It.IsAny<int>()))
@@ -121,12 +121,12 @@ namespace NzbDrone.Core.Test.IndexerTests
         }
 
         [Test]
-        public void should_return_standard_ratio_for_season_packs_when_not_set()
+        public void should_return_standard_ratio_for_port_packs_when_not_set()
         {
             var settings = new TorznabSettings();
-            settings.SeedCriteria.SeasonPackSeedGoal = (int)SeasonPackSeedGoal.UseStandardSeedGoal;
+            settings.SeedCriteria.PortPackSeedGoal = (int)PortPackSeedGoal.UseStandardSeedGoal;
             settings.SeedCriteria.SeedRatio = 1.0;
-            settings.SeedCriteria.SeasonPackSeedRatio = 10.0;
+            settings.SeedCriteria.PortPackSeedRatio = 10.0;
 
             Mocker.GetMock<ICachedIndexerSettingsProvider>()
                 .Setup(v => v.GetSettings(It.IsAny<int>()))

@@ -21,7 +21,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         private RemoteContent _parseResultSingle;
         private Game _series;
         private List<Content> _episodes;
-        private SeasonSearchCriteria _multiSearch;
+        private PortSearchCriteria _multiSearch;
         private ReleaseDecisionInformation _multiInfo;
 
         [SetUp]
@@ -37,9 +37,9 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _episodes.Add(CreateEpisodeStub(3, 340));
             _episodes.Add(CreateEpisodeStub(4, 310));
 
-            _multiSearch = new SeasonSearchCriteria();
-            _multiSearch.Episodes = _episodes.ToList();
-            _multiSearch.SeasonNumber = 1;
+            _multiSearch = new PortSearchCriteria();
+            _multiSearch.Contents = _episodes.ToList();
+            _multiSearch.PlatformId = 1;
             _multiInfo = new ReleaseDecisionInformation(false, _multiSearch);
 
             _parseResultMulti = new RemoteContent
@@ -75,9 +75,9 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [TestCase(1, 365, true)]
         [TestCase(4, 365, true)]
         [TestCase(1, 0, true)]
-        public void single_episode_release(int episode, int seasonSearchMaximumSingleEpisodeAge, bool expectedResult)
+        public void single_episode_release(int episode, int portSearchMaximumSingleContentAge, bool expectedResult)
         {
-            _parseResultSingle.Release.SeasonSearchMaximumSingleEpisodeAge = seasonSearchMaximumSingleEpisodeAge;
+            _parseResultSingle.Release.PortSearchMaximumSingleContentAge = portSearchMaximumSingleContentAge;
             _parseResultSingle.Contents.Clear();
             _parseResultSingle.Contents.Add(_episodes.Find(e => e.ContentNumber == episode));
 
@@ -89,9 +89,9 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [TestCase(600, true)]
         [TestCase(365, true)]
         [TestCase(0, true)]
-        public void multi_episode_release(int seasonSearchMaximumSingleEpisodeAge, bool expectedResult)
+        public void multi_episode_release(int portSearchMaximumSingleContentAge, bool expectedResult)
         {
-            _parseResultMulti.Release.SeasonSearchMaximumSingleEpisodeAge = seasonSearchMaximumSingleEpisodeAge;
+            _parseResultMulti.Release.PortSearchMaximumSingleContentAge = portSearchMaximumSingleContentAge;
 
             Subject.IsSatisfiedBy(_parseResultMulti, _multiInfo).Accepted.Should().BeTrue();
         }

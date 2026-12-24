@@ -186,7 +186,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             GivenSpecifications(_pass1, _pass2, _pass3);
             _reports[0].Title = "1937 - Snow White and the Seven Dwarves";
 
-            Subject.GetSearchDecision(_reports, new SingleEpisodeSearchCriteria()).ToList();
+            Subject.GetSearchDecision(_reports, new SingleContentSearchCriteria()).ToList();
 
             Mocker.GetMock<IParsingService>().Verify(c => c.Map(It.IsAny<ParsedContentInfo>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), It.IsAny<SearchCriteriaBase>()), Times.Never());
 
@@ -255,7 +255,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 .With(v => v.PlatformId, 1)
                 .BuildList();
 
-            var criteria = new SeasonSearchCriteria { Episodes = episodes.Take(1).ToList(), SeasonNumber = 1 };
+            var criteria = new PortSearchCriteria { Contents = episodes.Take(1).ToList(), PlatformId = 1 };
 
             var reports = episodes.Select(v =>
                 new ReleaseInfo()

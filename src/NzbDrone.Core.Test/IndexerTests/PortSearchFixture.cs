@@ -14,14 +14,14 @@ using NzbDrone.Test.Common;
 namespace NzbDrone.Core.Test.IndexerTests
 {
     [TestFixture]
-    public class SeasonSearchFixture : TestBase<TestIndexer>
+    public class PortSearchFixture : TestBase<TestIndexer>
     {
-        private Game _series;
+        private Game _game;
 
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Game>.CreateNew().Build();
+            _game = Builder<Game>.CreateNew().Build();
 
             Mocker.GetMock<IHttpClient>()
                 .Setup(o => o.ExecuteAsync(It.Is<HttpRequest>(v => v.Method == HttpMethod.Get)))
@@ -48,7 +48,7 @@ namespace NzbDrone.Core.Test.IndexerTests
             var pageable = new IndexerPageableRequestChain();
             pageable.Add(requests);
 
-            requestGenerator.Setup(s => s.GetSearchRequests(It.IsAny<SeasonSearchCriteria>()))
+            requestGenerator.Setup(s => s.GetSearchRequests(It.IsAny<PortSearchCriteria>()))
                 .Returns(pageable);
 
             var parser = Mocker.GetMock<IParseIndexerResponse>();
@@ -66,7 +66,7 @@ namespace NzbDrone.Core.Test.IndexerTests
         {
             WithIndexer(true, 25);
 
-            Subject.Fetch(new SeasonSearchCriteria { Series = _series, SceneTitles = new List<string> { _series.Title } });
+            Subject.Fetch(new PortSearchCriteria { Game = _game, SceneTitles = new List<string> { _game.Title } });
 
             Mocker.GetMock<IHttpClient>().Verify(v => v.ExecuteAsync(It.IsAny<HttpRequest>()), Times.Once());
         }
@@ -76,7 +76,7 @@ namespace NzbDrone.Core.Test.IndexerTests
         {
             WithIndexer(false, 125);
 
-            Subject.Fetch(new SeasonSearchCriteria { Series = _series, SceneTitles = new List<string> { _series.Title } });
+            Subject.Fetch(new PortSearchCriteria { Game = _game, SceneTitles = new List<string> { _game.Title } });
 
             Mocker.GetMock<IHttpClient>().Verify(v => v.ExecuteAsync(It.IsAny<HttpRequest>()), Times.Once());
         }
@@ -86,7 +86,7 @@ namespace NzbDrone.Core.Test.IndexerTests
         {
             WithIndexer(true, 100);
 
-            Subject.Fetch(new SeasonSearchCriteria { Series = _series, SceneTitles = new List<string> { _series.Title } });
+            Subject.Fetch(new PortSearchCriteria { Game = _game, SceneTitles = new List<string> { _game.Title } });
 
             Mocker.GetMock<IHttpClient>().Verify(v => v.ExecuteAsync(It.IsAny<HttpRequest>()), Times.Exactly(10));
         }

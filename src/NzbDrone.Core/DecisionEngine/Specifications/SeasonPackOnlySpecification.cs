@@ -22,22 +22,22 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
         {
             var searchCriteria = information.SearchCriteria;
 
-            if (searchCriteria == null || searchCriteria.Episodes.Count == 1)
+            if (searchCriteria == null || searchCriteria.Contents.Count == 1)
             {
                 return DownloadSpecDecision.Accept();
             }
 
-            if (subject.Release.SeasonSearchMaximumSingleEpisodeAge > 0)
+            if (subject.Release.PortSearchMaximumSingleContentAge > 0)
             {
                 if (!subject.ParsedContentInfo.FullPort && subject.Contents.Count >= 1)
                 {
                     // test against episodes of the same season in the current search, and make sure they have an air date
-                    var subset = searchCriteria.Episodes.Where(e => e.ReleaseDate.HasValue && e.PlatformId == subject.Contents.First().PlatformId).ToList();
+                    var subset = searchCriteria.Contents.Where(e => e.ReleaseDate.HasValue && e.PlatformId == subject.Contents.First().PlatformId).ToList();
 
-                    if (subset.Count > 0 && subset.Max(e => e.ReleaseDate).Value.Before(DateTime.UtcNow - TimeSpan.FromDays(subject.Release.SeasonSearchMaximumSingleEpisodeAge)))
+                    if (subset.Count > 0 && subset.Max(e => e.ReleaseDate).Value.Before(DateTime.UtcNow - TimeSpan.FromDays(subject.Release.PortSearchMaximumSingleContentAge)))
                     {
-                        _logger.Debug("Release {0}: last episode in this season aired more than {1} days ago, season pack required.", subject.Release.Title, subject.Release.SeasonSearchMaximumSingleEpisodeAge);
-                        return DownloadSpecDecision.Reject(DownloadRejectionReason.NotSeasonPack, "Last episode in this season aired more than {0} days ago, season pack required.", subject.Release.SeasonSearchMaximumSingleEpisodeAge);
+                        _logger.Debug("Release {0}: last episode in this season aired more than {1} days ago, season pack required.", subject.Release.Title, subject.Release.PortSearchMaximumSingleContentAge);
+                        return DownloadSpecDecision.Reject(DownloadRejectionReason.NotSeasonPack, "Last episode in this season aired more than {0} days ago, season pack required.", subject.Release.PortSearchMaximumSingleContentAge);
                     }
                 }
             }

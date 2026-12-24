@@ -13,7 +13,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.Search.SingleEpisodeSearchMatch
     public class StandardEpisodeSearch : TestBase<SingleEpisodeSearchMatchSpecification>
     {
         private readonly RemoteContent _remoteContent = new();
-        private readonly SingleEpisodeSearchCriteria _searchCriteria = new();
+        private readonly SingleContentSearchCriteria _searchCriteria = new();
         private ReleaseDecisionInformation _information;
 
         [SetUp]
@@ -25,8 +25,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.Search.SingleEpisodeSearchMatch
                 ContentNumbers = [1]
             };
 
-            _searchCriteria.SeasonNumber = 5;
-            _searchCriteria.EpisodeNumber = 1;
+            _searchCriteria.PlatformId = 5;
+            _searchCriteria.ContentNumber = 1;
             _information = new ReleaseDecisionInformation(false, _searchCriteria);
         }
 
@@ -66,7 +66,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.Search.SingleEpisodeSearchMatch
             _remoteContent.ParsedContentInfo.PlatformIds = [1, 2, 3, 4, 5];
             _remoteContent.ParsedContentInfo.ContentNumbers = [];
             _remoteContent.ParsedContentInfo.FullPort = true;
-            _searchCriteria.SeasonNumber = 3;
+            _searchCriteria.PlatformId = 3;
 
             var decision = Subject.IsSatisfiedBy(_remoteContent, _information);
 
@@ -80,7 +80,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.Search.SingleEpisodeSearchMatch
             _remoteContent.ParsedContentInfo.PlatformIds = [1, 2, 3, 4, 5];
             _remoteContent.ParsedContentInfo.ContentNumbers = [];
             _remoteContent.ParsedContentInfo.FullPort = true;
-            _searchCriteria.SeasonNumber = 7;
+            _searchCriteria.PlatformId = 7;
 
             var decision = Subject.IsSatisfiedBy(_remoteContent, _information);
 

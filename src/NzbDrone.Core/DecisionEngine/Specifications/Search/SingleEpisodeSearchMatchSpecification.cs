@@ -26,17 +26,17 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.Search
                 return DownloadSpecDecision.Accept();
             }
 
-            if (searchCriteria is SingleEpisodeSearchCriteria singleEpisodeSpec)
+            if (searchCriteria is SingleContentSearchCriteria singleContentSpec)
             {
-                return IsSatisfiedBy(remoteContent, singleEpisodeSpec);
+                return IsSatisfiedBy(remoteContent, singleContentSpec);
             }
 
             return DownloadSpecDecision.Accept();
         }
 
-        private DownloadSpecDecision IsSatisfiedBy(RemoteContent remoteContent, SingleEpisodeSearchCriteria singleEpisodeSpec)
+        private DownloadSpecDecision IsSatisfiedBy(RemoteContent remoteContent, SingleContentSearchCriteria singleContentSpec)
         {
-            if (!remoteContent.ParsedContentInfo.PlatformIds.Contains(singleEpisodeSpec.SeasonNumber))
+            if (!remoteContent.ParsedContentInfo.PlatformIds.Contains(singleContentSpec.PlatformId))
             {
                 _logger.Debug("Season number does not match searched season number, skipping.");
                 return DownloadSpecDecision.Reject(DownloadRejectionReason.WrongSeason, "Wrong season");
@@ -48,7 +48,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.Search
                 return DownloadSpecDecision.Reject(DownloadRejectionReason.FullSeason, "Full season pack");
             }
 
-            if (!remoteContent.ParsedContentInfo.ContentNumbers.Contains(singleEpisodeSpec.EpisodeNumber))
+            if (!remoteContent.ParsedContentInfo.ContentNumbers.Contains(singleContentSpec.ContentNumber))
             {
                 _logger.Debug("Episode number does not match searched episode number, skipping.");
                 return DownloadSpecDecision.Reject(DownloadRejectionReason.WrongEpisode, "Wrong episode");

@@ -30,8 +30,8 @@ function EpisodeSearch({
 
   const handleQuickSearchPress = useCallback(() => {
     executeCommand({
-      name: CommandNames.EpisodeSearch,
-      episodeIds: [episodeId],
+      name: CommandNames.ContentSearch,
+      contentIds: [episodeId],
     });
 
     onModalClose();

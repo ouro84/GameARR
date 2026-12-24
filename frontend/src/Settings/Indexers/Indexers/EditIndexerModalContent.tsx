@@ -262,7 +262,7 @@ function EditIndexerModalContent({
           <FormRow>
             <FormLabel>{translate('Tags')}</FormLabel>
 
-            <FormInputHelpText text={translate('IndexerTagSeriesHelpText')} />
+            <FormInputHelpText text={translate('IndexerTagGameHelpText')} />
 
             <FormInput
               type={inputTypes.TAG}

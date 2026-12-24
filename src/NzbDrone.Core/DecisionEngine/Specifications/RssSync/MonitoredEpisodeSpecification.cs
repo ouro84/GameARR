@@ -18,7 +18,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
 
         public virtual DownloadSpecDecision IsSatisfiedBy(RemoteContent subject, ReleaseDecisionInformation information)
         {
-            if (information.SearchCriteria is { MonitoredEpisodesOnly: false })
+            if (information.SearchCriteria is { MonitoredContentsOnly: false })
             {
                 _logger.Debug("Skipping monitored check during search");
                 return DownloadSpecDecision.Accept();

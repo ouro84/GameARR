@@ -20,7 +20,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         private Game _game;
         private List<Content> _contents;
         private ParsedContentInfo _parsedContentInfo;
-        private SingleEpisodeSearchCriteria _singleContentSearchCriteria;
+        private SingleContentSearchCriteria _singleContentSearchCriteria;
 
         [SetUp]
         public void Setup()
@@ -43,12 +43,12 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
                 Languages = [Language.English]
             };
 
-            _singleContentSearchCriteria = new SingleEpisodeSearchCriteria
+            _singleContentSearchCriteria = new SingleContentSearchCriteria
             {
-                Series = _game,
-                EpisodeNumber = _contents.First().ContentNumber,
-                SeasonNumber = _contents.First().PlatformId,
-                Episodes = _contents
+                Game = _game,
+                ContentNumber = _contents.First().ContentNumber,
+                PlatformId = _contents.First().PlatformId,
+                Contents = _contents
             };
 
             Mocker.GetMock<IGameService>()

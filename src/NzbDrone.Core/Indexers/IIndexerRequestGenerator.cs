@@ -5,7 +5,7 @@ namespace NzbDrone.Core.Indexers
     public interface IIndexerRequestGenerator
     {
         IndexerPageableRequestChain GetRecentRequests();
-        IndexerPageableRequestChain GetSearchRequests(SingleEpisodeSearchCriteria searchCriteria);
-        IndexerPageableRequestChain GetSearchRequests(SeasonSearchCriteria searchCriteria);
+        IndexerPageableRequestChain GetSearchRequests(SingleContentSearchCriteria searchCriteria);
+        IndexerPageableRequestChain GetSearchRequests(PortSearchCriteria searchCriteria);
     }
 }

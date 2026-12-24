@@ -251,7 +251,7 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("Priority").AsInt32().NotNullable().WithDefaultValue(25)
                 .WithColumn("Tags").AsString().Nullable()
                 .WithColumn("DownloadClientId").AsInt32().NotNullable().WithDefaultValue(0)
-                .WithColumn("SeasonSearchMaximumSingleEpisodeAge").AsInt32().NotNullable().WithDefaultValue(0);
+                .WithColumn("PortSearchMaximumSingleContentAge").AsInt32().NotNullable().WithDefaultValue(0);
 
             Create.TableForModel("NamingConfig")
                 .WithColumn("MultiEpisodeStyle").AsInt32().NotNullable()

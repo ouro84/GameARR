@@ -52,18 +52,18 @@ namespace NzbDrone.Core.Tv
 
             if (addOptions.SearchForMissingContents && addOptions.SearchForCutoffUnmetContents)
             {
-                _commandQueueManager.Push(new SeriesSearchCommand(game.Id));
+                _commandQueueManager.Push(new GameSearchCommand(game.Id));
             }
             else
             {
                 if (addOptions.SearchForMissingContents)
                 {
-                    _commandQueueManager.Push(new MissingEpisodeSearchCommand(game.Id));
+                    _commandQueueManager.Push(new MissingContentSearchCommand(game.Id));
                 }
 
                 if (addOptions.SearchForCutoffUnmetContents)
                 {
-                    _commandQueueManager.Push(new CutoffUnmetEpisodeSearchCommand(game.Id));
+                    _commandQueueManager.Push(new CutoffUnmetContentSearchCommand(game.Id));
                 }
             }
 
