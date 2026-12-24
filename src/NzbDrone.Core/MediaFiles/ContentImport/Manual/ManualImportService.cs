@@ -230,7 +230,7 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
                     ReleaseType = releaseType
                 };
 
-                return MapItem(new ImportDecision(localContent, new ImportRejection(ImportRejectionReason.NoContents, "Episodes not selected")), rootFolder, downloadId, null);
+                return MapItem(new ImportDecision(localContent, new ImportRejection(ImportRejectionReason.NoContents, "Contents not selected")), rootFolder, downloadId, null);
             }
 
             return ProcessFile(rootFolder, rootFolder, path, downloadId, game);
@@ -354,7 +354,7 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
 
                     var rejection = ambiguousGames != null
                         ? new ImportRejection(ImportRejectionReason.MultipleGames, ambiguousGames.ToAmbiguousGamesMessage())
-                        : new ImportRejection(ImportRejectionReason.UnknownGame, "Unknown Series");
+                        : new ImportRejection(ImportRejectionReason.UnknownGame, "Unknown Game");
 
                     return MapItem(new ImportDecision(localContent, rejection),
                         rootFolder,

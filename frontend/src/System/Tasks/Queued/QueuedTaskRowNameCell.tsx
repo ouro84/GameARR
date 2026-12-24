@@ -32,18 +32,10 @@ export default function QueuedTaskRowNameCell(
   props: QueuedTaskRowNameCellProps
 ) {
   const { commandName, body, clientUserAgent } = props;
-  // The commands that are not renamed yet still carry seriesId and seriesIds
-  const gameIds = [
-    ...('gameIds' in body ? body.gameIds : []),
-    ...('seriesIds' in body ? body.seriesIds : []),
-  ];
+  const gameIds = 'gameIds' in body ? [...body.gameIds] : [];
 
   if ('gameId' in body && body.gameId) {
     gameIds.push(body.gameId);
-  }
-
-  if ('seriesId' in body && body.seriesId) {
-    gameIds.push(body.seriesId);
   }
 
   const series = useMultipleSeries(gameIds);

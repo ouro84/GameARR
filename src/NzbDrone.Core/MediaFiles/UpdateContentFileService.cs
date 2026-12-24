@@ -46,23 +46,23 @@ namespace NzbDrone.Core.MediaFiles
         private bool ChangeFileDate(ContentFile contentFile, Game game, List<Content> contents)
         {
             var contentFilePath = Path.Combine(game.Path, contentFile.RelativePath);
-            var airDateUtc = contents.First().ReleaseDate;
+            var releaseDate = contents.First().ReleaseDate;
 
-            if (!airDateUtc.HasValue)
+            if (!releaseDate.HasValue)
             {
                 return false;
             }
 
             return _configService.FileDate switch
             {
-                FileDateType.LocalAirDate =>
-                    ChangeFileDateToLocalDate(contentFilePath, airDateUtc.Value.ToLocalTime()),
+                FileDateType.LocalReleaseDate =>
+                    ChangeFileDateToLocalDate(contentFilePath, releaseDate.Value.ToLocalTime()),
 
                 // Intentionally pass UTC as local per user preference
-                FileDateType.UtcAirDate =>
+                FileDateType.UtcReleaseDate =>
                     ChangeFileDateToLocalDate(
                         contentFilePath,
-                        DateTime.SpecifyKind(airDateUtc.Value, DateTimeKind.Local)),
+                        DateTime.SpecifyKind(releaseDate.Value, DateTimeKind.Local)),
 
                 _ => false,
             };
@@ -75,7 +75,7 @@ namespace NzbDrone.Core.MediaFiles
 
             if (OsInfo.IsNotWindows && localDate.ToUniversalTime() < DateTimeExtensions.EpochTime)
             {
-                _logger.Debug("Setting date of file to 1970-01-01 as actual airdate is before that time and will not be set properly");
+                _logger.Debug("Setting date of file to 1970-01-01 as actual release date is before that time and will not be set properly");
                 localDate = DateTimeExtensions.EpochTime.ToLocalTime();
             }
 

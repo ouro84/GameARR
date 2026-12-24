@@ -259,7 +259,7 @@ namespace NzbDrone.Core.Download
             // Since imports should be relatively fast and these types of data changes are infrequent this should be quite
             // safe, but commenting for future benefit.
 
-            var atLeastOneEpisodeImported = importResults.Any(c => c.Result == ImportResultType.Imported);
+            var atLeastOneContentImported = importResults.Any(c => c.Result == ImportResultType.Imported);
             var allContentsImportedInHistory = _trackedDownloadAlreadyImported.IsImported(trackedDownload, historyItems);
 
             if (allContentsImportedInHistory)
@@ -267,7 +267,7 @@ namespace NzbDrone.Core.Download
                 // Log different error messages depending on the circumstances, but treat both as fully imported, because that's the reality.
                 // The second message shouldn't be logged in most cases, but continued reporting would indicate an ongoing issue.
 
-                if (atLeastOneEpisodeImported)
+                if (atLeastOneContentImported)
                 {
                     _logger.Debug("All contents were imported in history for {0}", trackedDownload.DownloadItem.Title);
                 }

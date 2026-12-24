@@ -99,7 +99,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Specifications
         {
             Mocker.GetMock<IConfigService>()
                   .Setup(s => s.ContentTitleRequired)
-                  .Returns(EpisodeTitleRequiredType.Never);
+                  .Returns(ContentTitleRequiredType.Never);
 
             Subject.IsSatisfiedBy(_localContent, null).Accepted.Should().BeTrue();
         }
@@ -109,7 +109,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Specifications
         {
             Mocker.GetMock<IConfigService>()
                   .Setup(s => s.ContentTitleRequired)
-                  .Returns(EpisodeTitleRequiredType.BulkSeasonReleases);
+                  .Returns(ContentTitleRequiredType.BulkPortReleases);
 
             Mocker.GetMock<IContentService>()
                   .Setup(s => s.GetContentsByPort(It.IsAny<int>(), It.IsAny<int>()))
@@ -123,7 +123,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Specifications
         {
             Mocker.GetMock<IConfigService>()
                   .Setup(s => s.ContentTitleRequired)
-                  .Returns(EpisodeTitleRequiredType.BulkSeasonReleases);
+                  .Returns(ContentTitleRequiredType.BulkPortReleases);
 
             Mocker.GetMock<IContentService>()
                   .Setup(s => s.GetContentsByPort(It.IsAny<int>(), It.IsAny<int>()))
@@ -142,7 +142,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Specifications
 
             Mocker.GetMock<IConfigService>()
                   .Setup(s => s.ContentTitleRequired)
-                  .Returns(EpisodeTitleRequiredType.BulkSeasonReleases);
+                  .Returns(ContentTitleRequiredType.BulkPortReleases);
 
             Mocker.GetMock<IContentService>()
                   .Setup(s => s.GetContentsByPort(It.IsAny<int>(), It.IsAny<int>()))
@@ -161,7 +161,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Specifications
 
             Mocker.GetMock<IConfigService>()
                   .Setup(s => s.ContentTitleRequired)
-                  .Returns(EpisodeTitleRequiredType.BulkSeasonReleases);
+                  .Returns(ContentTitleRequiredType.BulkPortReleases);
 
             Mocker.GetMock<IContentService>()
                   .Setup(s => s.GetContentsByPort(It.IsAny<int>(), It.IsAny<int>()))
@@ -187,7 +187,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Specifications
 
             Mocker.GetMock<IConfigService>()
                   .Setup(s => s.ContentTitleRequired)
-                  .Returns(EpisodeTitleRequiredType.BulkSeasonReleases);
+                  .Returns(ContentTitleRequiredType.BulkPortReleases);
 
             Mocker.GetMock<IContentService>()
                   .Setup(s => s.GetContentsByPort(It.IsAny<int>(), It.IsAny<int>()))

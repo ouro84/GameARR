@@ -67,7 +67,7 @@ public class MediaManagementSettingsController : SettingsController<MediaManagem
             }
         });
 
-        SharedValidator.RuleFor(c => c.SeasonPackUpgradeThreshold).Cascade(CascadeMode.Stop)
+        SharedValidator.RuleFor(c => c.PortPackUpgradeThreshold).Cascade(CascadeMode.Stop)
             .NotNull()
             .InclusiveBetween(0, 100);
     }

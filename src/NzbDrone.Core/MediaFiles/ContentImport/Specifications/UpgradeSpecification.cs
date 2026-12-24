@@ -45,7 +45,7 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Specifications
                 if (qualityCompare < 0)
                 {
                     _logger.Debug("This file isn't a quality upgrade for all contents. Existing quality: {0}. New Quality {1}. Skipping {2}", contentFile.Quality.Quality, localContent.Quality.Quality, localContent.Path);
-                    return ImportSpecDecision.Reject(ImportRejectionReason.NotQualityUpgrade, "Not an upgrade for existing episode file(s). Existing quality: {0}. New Quality {1}.", contentFile.Quality.Quality, localContent.Quality.Quality);
+                    return ImportSpecDecision.Reject(ImportRejectionReason.NotQualityUpgrade, "Not an upgrade for existing content file(s). Existing quality: {0}. New Quality {1}.", contentFile.Quality.Quality, localContent.Quality.Quality);
                 }
 
                 // Same quality, propers/repacks are preferred and it is not a revision update. Reject revision downgrade.
@@ -55,7 +55,7 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Specifications
                     localContent.Quality.Revision.CompareTo(contentFile.Quality.Revision) < 0)
                 {
                     _logger.Debug("This file isn't a quality revision upgrade for all contents. Skipping {0}", localContent.Path);
-                    return ImportSpecDecision.Reject(ImportRejectionReason.NotRevisionUpgrade, "Not a quality revision upgrade for existing episode file(s)");
+                    return ImportSpecDecision.Reject(ImportRejectionReason.NotRevisionUpgrade, "Not a quality revision upgrade for existing content file(s)");
                 }
 
                 var currentFormats = _formatService.ParseCustomFormat(contentFile);
@@ -76,7 +76,7 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Specifications
                     if (newFormatScoreBeforeRename > currentFormatScore)
                     {
                         return ImportSpecDecision.Reject(ImportRejectionReason.NotCustomFormatUpgradeAfterRename,
-                            "Not a Custom Format upgrade for existing episode file(s). AfterRename: [{0}] ({1}) do not improve on Existing: [{2}] ({3}) even though BeforeRename: [{4}] ({5}) did.",
+                            "Not a Custom Format upgrade for existing content file(s). AfterRename: [{0}] ({1}) do not improve on Existing: [{2}] ({3}) even though BeforeRename: [{4}] ({5}) did.",
                             newFormats != null ? newFormats.ConcatToString() : "",
                             newFormatScore,
                             currentFormats != null ? currentFormats.ConcatToString() : "",
@@ -86,7 +86,7 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Specifications
                     }
 
                     return ImportSpecDecision.Reject(ImportRejectionReason.NotCustomFormatUpgrade,
-                        "Not a Custom Format upgrade for existing episode file(s). New: [{0}] ({1}) do not improve on Existing: [{2}] ({3})",
+                        "Not a Custom Format upgrade for existing content file(s). New: [{0}] ({1}) do not improve on Existing: [{2}] ({3})",
                         newFormats != null ? newFormats.ConcatToString() : "",
                         newFormatScore,
                         currentFormats != null ? currentFormats.ConcatToString() : "",

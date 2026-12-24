@@ -1,9 +1,9 @@
 ﻿namespace NzbDrone.Core.MediaFiles.ContentImport
 {
-    public enum EpisodeTitleRequiredType
+    public enum ContentTitleRequiredType
     {
         Always = 0,
-        BulkSeasonReleases = 1,
+        BulkPortReleases = 1,
         Never = 2
     }
 }

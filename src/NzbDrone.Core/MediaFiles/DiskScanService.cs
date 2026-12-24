@@ -29,7 +29,7 @@ namespace NzbDrone.Core.MediaFiles
 
     public class DiskScanService :
         IDiskScanService,
-        IExecute<RescanSeriesCommand>
+        IExecute<RescanGameCommand>
     {
         private readonly IDiskProvider _diskProvider;
         private readonly IMakeImportDecision _importDecisionMaker;
@@ -252,11 +252,11 @@ namespace NzbDrone.Core.MediaFiles
             }
         }
 
-        public void Execute(RescanSeriesCommand message)
+        public void Execute(RescanGameCommand message)
         {
-            if (message.SeriesId.HasValue)
+            if (message.GameId.HasValue)
             {
-                var game = _gameService.GetGame(message.SeriesId.Value);
+                var game = _gameService.GetGame(message.GameId.Value);
                 Scan(game);
             }
             else

@@ -21,7 +21,7 @@ public class MediaManagementSettingsResource : RestResource
     public string? ChmodFolder { get; set; }
     public string? ChownGroup { get; set; }
 
-    public EpisodeTitleRequiredType ContentTitleRequired { get; set; }
+    public ContentTitleRequiredType ContentTitleRequired { get; set; }
     public bool SkipFreeSpaceCheckWhenGrabbing { get; set; }
     public bool SkipFreeSpaceCheckWhenImporting { get; set; }
     public int? MinimumFreeSpaceWhenImporting { get; set; }
@@ -30,8 +30,8 @@ public class MediaManagementSettingsResource : RestResource
     public string? ScriptImportPath { get; set; }
     public bool EnableMediaInfo { get; set; }
     public string? UserRejectedExtensions { get; set; }
-    public SeasonPackUpgradeType SeasonPackUpgrade { get; set; }
-    public double? SeasonPackUpgradeThreshold { get; set; }
+    public PortPackUpgradeType PortPackUpgrade { get; set; }
+    public double? PortPackUpgradeThreshold { get; set; }
 }
 
 public static class MediaManagementConfigResourceMapper
@@ -62,8 +62,8 @@ public static class MediaManagementConfigResourceMapper
             ScriptImportPath = model.ScriptImportPath,
             EnableMediaInfo = model.EnableMediaInfo,
             UserRejectedExtensions = model.UserRejectedExtensions,
-            SeasonPackUpgrade = model.SeasonPackUpgrade,
-            SeasonPackUpgradeThreshold = model.SeasonPackUpgradeThreshold
+            PortPackUpgrade = model.PortPackUpgrade,
+            PortPackUpgradeThreshold = model.PortPackUpgradeThreshold
         };
     }
 }

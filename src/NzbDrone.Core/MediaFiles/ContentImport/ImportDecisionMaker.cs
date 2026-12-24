@@ -127,7 +127,7 @@ namespace NzbDrone.Core.MediaFiles.ContentImport
                 {
                     if (IsPartialPort(localContent))
                     {
-                        decision = new ImportDecision(localContent, new ImportRejection(ImportRejectionReason.PartialPort, "Partial season packs are not supported"));
+                        decision = new ImportDecision(localContent, new ImportRejection(ImportRejectionReason.PartialPort, "Partial port packs are not supported"));
                     }
                     else if (IsPortExtra(localContent))
                     {
@@ -135,7 +135,7 @@ namespace NzbDrone.Core.MediaFiles.ContentImport
                     }
                     else
                     {
-                        decision = new ImportDecision(localContent, new ImportRejection(ImportRejectionReason.InvalidPortOrContent, "Invalid season or episode"));
+                        decision = new ImportDecision(localContent, new ImportRejection(ImportRejectionReason.InvalidPortOrContent, "Invalid port or content"));
                     }
                 }
                 else

@@ -37,10 +37,10 @@ function SeriesIndexSelectFooter() {
   const { bulkDeleteSeries, isBulkDeleting, bulkDeleteError } =
     useBulkDeleteSeries();
   const isDeleteFilesCommandExecuting = useCommandExecuting(
-    CommandNames.DeleteSeriesFiles
+    CommandNames.DeleteGameFiles
   );
 
-  const isOrganizingSeries = useCommandExecuting(CommandNames.RenameSeries);
+  const isOrganizingSeries = useCommandExecuting(CommandNames.RenameGames);
 
   const isSaving = isSavingSeriesEditor || isUpdatingSeriesMonitor;
   const isDeleting = isBulkDeleting;

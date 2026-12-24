@@ -33,7 +33,7 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Specifications
             {
                 _logger.Debug("File in multi-port pack has no platform id of its own, unable to tell which port it belongs to");
 
-                return ImportSpecDecision.Reject(ImportRejectionReason.MultiPort, "Unable to determine season of file in multi-season pack. Review file name or manually import");
+                return ImportSpecDecision.Reject(ImportRejectionReason.MultiPort, "Unable to determine port of file in multi-port pack. Review file name or manually import");
             }
 
             return ImportSpecDecision.Accept();

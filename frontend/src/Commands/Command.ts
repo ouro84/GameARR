@@ -34,10 +34,6 @@ export interface GameCommandBody extends BaseCommandBody {
   gameId: number;
 }
 
-export interface MultipleSeriesCommandBody extends BaseCommandBody {
-  seriesIds: number[];
-}
-
 export interface MultipleGameCommandBody extends BaseCommandBody {
   gameIds: number[];
 }
@@ -64,7 +60,7 @@ export interface CutoffUnmetSearchCommandBody extends MissingSearchCommandBody {
 }
 
 export interface RenameFilesCommandBody extends BaseCommandBody {
-  seriesId: number;
+  gameId: number;
   files: number[];
 }
 
@@ -87,7 +83,6 @@ export interface ManualImportCommandBody extends BaseCommandBody {
 
 export type CommandBody =
   | GameCommandBody
-  | MultipleSeriesCommandBody
   | MultipleGameCommandBody
   | PortCommandBody
   | ContentCommandBody
@@ -105,8 +100,6 @@ export interface NewCommandBody {
   priority?: CommandPriority;
   gameId?: number;
   gameIds?: number[];
-  seriesId?: number;
-  seriesIds?: number[];
   platformId?: number;
   contentIds?: number[];
   files?: number[] | InteractiveImportCommandOptions[];
@@ -122,10 +115,10 @@ export interface CommandBodyMap {
   MissingContentSearch: MissingSearchCommandBody;
   CutoffUnmetContentSearch: CutoffUnmetSearchCommandBody;
   RenameFiles: RenameFilesCommandBody;
-  RenameSeries: MultipleSeriesCommandBody;
+  RenameGames: MultipleGameCommandBody;
   MoveGame: MoveSeriesCommandBody;
   ManualImport: ManualImportCommandBody;
-  DownloadedEpisodesScan: DownloadsScanCommandBody;
+  DownloadedContentsScan: DownloadsScanCommandBody;
   RssSync: BaseCommandBody;
   ApplicationUpdate: BaseCommandBody;
   Backup: BaseCommandBody;

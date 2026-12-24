@@ -242,9 +242,9 @@ namespace NzbDrone.Core.Configuration
             set { SetValue("RescanAfterRefresh", value); }
         }
 
-        public EpisodeTitleRequiredType ContentTitleRequired
+        public ContentTitleRequiredType ContentTitleRequired
         {
-            get { return GetValueEnum("ContentTitleRequired", EpisodeTitleRequiredType.Always); }
+            get { return GetValueEnum("ContentTitleRequired", ContentTitleRequiredType.Always); }
 
             set { SetValue("ContentTitleRequired", value); }
         }
@@ -255,16 +255,16 @@ namespace NzbDrone.Core.Configuration
             set { SetValue("UserRejectedExtensions", value); }
         }
 
-        public SeasonPackUpgradeType SeasonPackUpgrade
+        public PortPackUpgradeType PortPackUpgrade
         {
-            get { return GetValueEnum("SeasonPackUpgrade", SeasonPackUpgradeType.All); }
-            set { SetValue("SeasonPackUpgrade", value); }
+            get { return GetValueEnum("PortPackUpgrade", PortPackUpgradeType.All); }
+            set { SetValue("PortPackUpgrade", value); }
         }
 
-        public double SeasonPackUpgradeThreshold
+        public double PortPackUpgradeThreshold
         {
-            get { return GetValueDouble("SeasonPackUpgradeThreshold", 100.0); }
-            set { SetValue("SeasonPackUpgradeThreshold", value); }
+            get { return GetValueDouble("PortPackUpgradeThreshold", 100.0); }
+            set { SetValue("PortPackUpgradeThreshold", value); }
         }
 
         public bool SetPermissionsLinux

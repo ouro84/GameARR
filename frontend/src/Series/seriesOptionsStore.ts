@@ -221,7 +221,7 @@ const { useOptions, useOption, setOptions, setOption, setSort, getOptions } =
         },
         {
           name: 'episodeFileQualities',
-          label: () => translate('EpisodeFileQualities'),
+          label: () => translate('ContentFileQualities'),
           isSortable: false,
           isVisible: false,
         },

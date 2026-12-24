@@ -251,8 +251,8 @@ function EpisodeFileCard({
       <ConfirmModal
         isOpen={isRemoveEpisodeFileModalOpen}
         kind={kinds.DANGER}
-        title={translate('DeleteEpisodeFile')}
-        message={translate('DeleteEpisodeFileMessage', { path })}
+        title={translate('DeleteContentFile')}
+        message={translate('DeleteContentFileMessage', { path })}
         confirmLabel={translate('Delete')}
         onConfirm={handleRemoveEpisodeFilePress}
         onCancel={setRemoveEpisodeFileModalClosed}

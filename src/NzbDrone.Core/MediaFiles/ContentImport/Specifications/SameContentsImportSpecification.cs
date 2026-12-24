@@ -27,7 +27,7 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Specifications
             }
 
             _logger.Debug("Content file on disk contains more contents than this file contains");
-            return ImportSpecDecision.Reject(ImportRejectionReason.ExistingFileHasMoreContents, "Episode file on disk contains more episodes than this file contains");
+            return ImportSpecDecision.Reject(ImportRejectionReason.ExistingFileHasMoreContents, "Content file on disk contains more contents than this file contains");
         }
     }
 }

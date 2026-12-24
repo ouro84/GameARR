@@ -39,10 +39,10 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Specifications
 
                 if (unexpected.Count == 1)
                 {
-                    return ImportSpecDecision.Reject(ImportRejectionReason.ContentNotFoundInRelease, "Episode {0} was not found in the grabbed release: {1}", FormatContent(unexpected), releaseInfo.Title);
+                    return ImportSpecDecision.Reject(ImportRejectionReason.ContentNotFoundInRelease, "Content {0} was not found in the grabbed release: {1}", FormatContent(unexpected), releaseInfo.Title);
                 }
 
-                return ImportSpecDecision.Reject(ImportRejectionReason.ContentNotFoundInRelease, "Episodes {0} were not found in the grabbed release: {1}", FormatContent(unexpected), releaseInfo.Title);
+                return ImportSpecDecision.Reject(ImportRejectionReason.ContentNotFoundInRelease, "Contents {0} were not found in the grabbed release: {1}", FormatContent(unexpected), releaseInfo.Title);
             }
 
             return ImportSpecDecision.Accept();

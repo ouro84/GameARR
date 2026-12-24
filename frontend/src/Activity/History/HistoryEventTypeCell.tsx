@@ -46,24 +46,24 @@ function getIconKind(eventType: HistoryEventType) {
 function getTooltip(eventType: HistoryEventType, data: HistoryData) {
   switch (eventType) {
     case 'grabbed':
-      return translate('EpisodeGrabbedTooltip', {
+      return translate('ContentGrabbedTooltip', {
         indexer: (data as GrabbedHistoryData).indexer,
         downloadClient: (data as GrabbedHistoryData).downloadClient,
       });
     case 'gameFolderImported':
-      return translate('SeriesFolderImportedTooltip');
+      return translate('GameFolderImportedTooltip');
     case 'downloadFolderImported':
-      return translate('EpisodeImportedTooltip');
+      return translate('ContentImportedTooltip');
     case 'downloadFailed':
-      return translate('DownloadFailedEpisodeTooltip');
+      return translate('DownloadFailedContentTooltip');
     case 'contentFileDeleted':
       return (data as ContentFileDeletedHistory).reason === 'MissingFromDisk'
-        ? translate('EpisodeFileMissingTooltip')
-        : translate('EpisodeFileDeletedTooltip');
+        ? translate('ContentFileMissingTooltip')
+        : translate('ContentFileDeletedTooltip');
     case 'contentFileRenamed':
-      return translate('EpisodeFileRenamedTooltip');
+      return translate('ContentFileRenamedTooltip');
     case 'downloadIgnored':
-      return translate('DownloadIgnoredEpisodeTooltip');
+      return translate('DownloadIgnoredContentTooltip');
     default:
       return translate('UnknownEventTooltip');
   }

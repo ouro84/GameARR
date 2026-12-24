@@ -88,11 +88,11 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                     }
                 }
 
-                var seasonPackUpgrade = _configService.SeasonPackUpgrade;
-                var seasonPackUpgradeThreshold = _configService.SeasonPackUpgradeThreshold;
-                _logger.Debug("Total upgradable episodes: {0} out of {1}. Season import setting: {2}, Threshold: {3}%", upgradedCount, totalEpisodesInPack, seasonPackUpgrade, seasonPackUpgradeThreshold);
+                var portPackUpgrade = _configService.PortPackUpgrade;
+                var portPackUpgradeThreshold = _configService.PortPackUpgradeThreshold;
+                _logger.Debug("Total upgradable episodes: {0} out of {1}. Season import setting: {2}, Threshold: {3}%", upgradedCount, totalEpisodesInPack, portPackUpgrade, portPackUpgradeThreshold);
                 var upgradablePercentage = (double)upgradedCount / totalEpisodesInPack * 100;
-                if (seasonPackUpgrade == SeasonPackUpgradeType.Any)
+                if (portPackUpgrade == PortPackUpgradeType.Any)
                 {
                     if (upgradedCount > 0)
                     {
@@ -101,16 +101,16 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                 }
                 else
                 {
-                    var threshold = seasonPackUpgrade == SeasonPackUpgradeType.All
+                    var threshold = portPackUpgrade == PortPackUpgradeType.All
                         ? 100.0
-                        : _configService.SeasonPackUpgradeThreshold;
+                        : _configService.PortPackUpgradeThreshold;
                     if (upgradablePercentage >= threshold)
                     {
                         return DownloadSpecDecision.Accept();
                     }
                 }
 
-                return DownloadSpecDecision.Reject(DownloadRejectionReason.DiskNotUpgrade, $"Season pack does not meet the upgrade criteria. Upgradable: {upgradedCount}/{totalEpisodesInPack} ({upgradablePercentage:0.##}%), Mode: {seasonPackUpgrade}, Threshold: {seasonPackUpgradeThreshold}%");
+                return DownloadSpecDecision.Reject(DownloadRejectionReason.DiskNotUpgrade, $"Season pack does not meet the upgrade criteria. Upgradable: {upgradedCount}/{totalEpisodesInPack} ({upgradablePercentage:0.##}%), Mode: {portPackUpgrade}, Threshold: {portPackUpgradeThreshold}%");
             }
 
             foreach (var file in subject.Contents.Where(c => c.ContentFileId != 0).Select(c => c.ContentFile.Value))
