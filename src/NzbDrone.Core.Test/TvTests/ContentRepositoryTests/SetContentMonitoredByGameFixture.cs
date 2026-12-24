@@ -33,7 +33,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
                                           .With(e => e.GameId = _game.Id)
                                           .With(e => e.PlatformId = platformId)
                                           .With(e => e.ContentNumber = contentNumber)
-                                          .With(e => e.EpisodeFileId = hasFile ? 1 : 0)
+                                          .With(e => e.ContentFileId = hasFile ? 1 : 0)
                                           .With(e => e.ReleaseDate = airDateUtc)
                                           .With(e => e.Monitored = monitored)
                                           .Build();

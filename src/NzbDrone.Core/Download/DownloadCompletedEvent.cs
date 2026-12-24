@@ -12,15 +12,15 @@ namespace NzbDrone.Core.Download
         public TrackedDownload TrackedDownload { get; private set; }
         public Game Game { get; private set; }
         public List<Content> Contents { get; private set; }
-        public List<EpisodeFile> EpisodeFiles { get; private set; }
+        public List<ContentFile> ContentFiles { get; private set; }
         public GrabbedReleaseInfo Release { get; private set; }
 
-        public DownloadCompletedEvent(TrackedDownload trackedDownload, Game game, List<Content> contents, List<EpisodeFile> episodeFiles, GrabbedReleaseInfo release)
+        public DownloadCompletedEvent(TrackedDownload trackedDownload, Game game, List<Content> contents, List<ContentFile> contentFiles, GrabbedReleaseInfo release)
         {
             TrackedDownload = trackedDownload;
             Game = game;
             Contents = contents;
-            EpisodeFiles = episodeFiles;
+            ContentFiles = contentFiles;
             Release = release;
         }
     }

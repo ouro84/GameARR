@@ -55,7 +55,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
 
             if (isPreferredProtocol && preferPropersAndRepacks)
             {
-                foreach (var file in subject.Contents.Where(c => c.EpisodeFileId != 0).Select(c => c.EpisodeFile.Value))
+                foreach (var file in subject.Contents.Where(c => c.ContentFileId != 0).Select(c => c.ContentFile.Value))
                 {
                     var currentQuality = file.Quality;
                     var newQuality = subject.ParsedContentInfo.Quality;

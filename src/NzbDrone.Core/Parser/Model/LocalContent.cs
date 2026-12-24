@@ -22,7 +22,7 @@ namespace NzbDrone.Core.Parser.Model
         public ParsedContentInfo FolderContentInfo { get; set; }
         public Game Game { get; set; }
         public List<Content> Contents { get; set; } = [];
-        public List<DeletedEpisodeFile> OldFiles { get; set; }
+        public List<DeletedContentFile> OldFiles { get; set; }
         public QualityModel Quality { get; set; }
         public List<Language> Languages { get; set; } = [];
         public IndexerFlags IndexerFlags { get; set; }
@@ -83,18 +83,18 @@ namespace NzbDrone.Core.Parser.Model
             return string.Empty;
         }
 
-        public EpisodeFile ToEpisodeFile()
+        public ContentFile ToContentFile()
         {
-            var episodeFile = new EpisodeFile
+            var contentFile = new ContentFile
             {
                 DateAdded = DateTime.UtcNow,
-                SeriesId = Game.Id,
+                GameId = Game.Id,
                 Path = Path.CleanFilePath(),
                 Quality = Quality,
                 MediaInfo = MediaInfo,
-                Series = Game,
-                SeasonNumber = PlatformId,
-                Episodes = Contents,
+                Game = Game,
+                PlatformId = PlatformId,
+                Contents = Contents,
                 ReleaseGroup = ReleaseGroup,
                 ReleaseHash = ReleaseHash,
                 Languages = Languages,
@@ -104,20 +104,20 @@ namespace NzbDrone.Core.Parser.Model
                 OriginalFilePath = GetOriginalFilePath()
             };
 
-            if (Game.Path.IsParentPath(episodeFile.Path))
+            if (Game.Path.IsParentPath(contentFile.Path))
             {
-                episodeFile.RelativePath = Game.Path.GetRelativePath(Path.CleanFilePath());
+                contentFile.RelativePath = Game.Path.GetRelativePath(Path.CleanFilePath());
             }
 
-            if (episodeFile.ReleaseType == ReleaseType.Unknown)
+            if (contentFile.ReleaseType == ReleaseType.Unknown)
             {
-                episodeFile.ReleaseType = DownloadClientContentInfo?.ReleaseType ??
+                contentFile.ReleaseType = DownloadClientContentInfo?.ReleaseType ??
                                           FolderContentInfo?.ReleaseType ??
                                           FileContentInfo?.ReleaseType ??
                                           ReleaseType.Unknown;
             }
 
-            return episodeFile;
+            return contentFile;
         }
 
         private string GetOriginalFilePath()

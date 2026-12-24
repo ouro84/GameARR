@@ -10,75 +10,66 @@ namespace NzbDrone.Core.MediaFiles
 {
     public interface IMediaFileTableCleanupService
     {
-        void Clean(Game series, List<string> filesOnDisk);
+        void Clean(Game game, List<string> filesOnDisk);
     }
 
     public class MediaFileTableCleanupService : IMediaFileTableCleanupService
     {
         private readonly IMediaFileService _mediaFileService;
-        private readonly IContentService _episodeService;
+        private readonly IContentService _contentService;
         private readonly Logger _logger;
 
         public MediaFileTableCleanupService(IMediaFileService mediaFileService,
-                                            IContentService episodeService,
+                                            IContentService contentService,
                                             Logger logger)
         {
             _mediaFileService = mediaFileService;
-            _episodeService = episodeService;
+            _contentService = contentService;
             _logger = logger;
         }
 
-        public void Clean(Game series, List<string> filesOnDisk)
+        public void Clean(Game game, List<string> filesOnDisk)
         {
-            var seriesFiles = _mediaFileService.GetFilesBySeries(series.Id);
-            var episodes = _episodeService.GetContentByGame(series.Id);
+            var gameFiles = _mediaFileService.GetFilesByGame(game.Id);
+            var contents = _contentService.GetContentByGame(game.Id);
 
             var filesOnDiskKeys = new HashSet<string>(filesOnDisk, PathEqualityComparer.Instance);
 
-            foreach (var seriesFile in seriesFiles)
+            foreach (var gameFile in gameFiles)
             {
-                var episodeFile = seriesFile;
-                var episodeFilePath = Path.Combine(series.Path, episodeFile.RelativePath);
+                var contentFile = gameFile;
+                var contentFilePath = Path.Combine(game.Path, contentFile.RelativePath);
 
                 try
                 {
-                    if (!filesOnDiskKeys.Contains(episodeFilePath))
+                    if (!filesOnDiskKeys.Contains(contentFilePath))
                     {
-                        _logger.Debug("File [{0}] no longer exists on disk, removing from db", episodeFilePath);
-                        _mediaFileService.Delete(seriesFile, DeleteMediaFileReason.MissingFromDisk);
+                        _logger.Debug("File [{0}] no longer exists on disk, removing from db", contentFilePath);
+                        _mediaFileService.Delete(gameFile, DeleteMediaFileReason.MissingFromDisk);
                         continue;
                     }
 
-                    if (episodes.None(e => e.EpisodeFileId == episodeFile.Id))
+                    if (contents.None(e => e.ContentFileId == contentFile.Id))
                     {
-                        _logger.Debug("File [{0}] is not assigned to any episodes, removing from db", episodeFilePath);
-                        _mediaFileService.Delete(episodeFile, DeleteMediaFileReason.NoLinkedEpisodes);
+                        _logger.Debug("File [{0}] is not assigned to any contents, removing from db", contentFilePath);
+                        _mediaFileService.Delete(contentFile, DeleteMediaFileReason.NoLinkedContents);
                         continue;
                     }
-
-// var localEpsiode = _parsingService.GetLocalContent(episodeFile.Path, series);
-//
-//                    if (localEpsiode == null || episodes.Count != localEpsiode.Episodes.Count)
-//                    {
-//                        _logger.Debug("File [{0}] parsed episodes has changed, removing from db", episodeFile.Path);
-//                        _mediaFileService.Delete(episodeFile);
-//                        continue;
-//                    }
                 }
                 catch (Exception ex)
                 {
-                    _logger.Error(ex, "Unable to cleanup EpisodeFile in DB: {0}", episodeFile.Id);
+                    _logger.Error(ex, "Unable to cleanup content file in DB: {0}", contentFile.Id);
                 }
             }
 
-            foreach (var e in episodes)
+            foreach (var e in contents)
             {
-                var episode = e;
+                var content = e;
 
-                if (episode.EpisodeFileId > 0 && seriesFiles.None(f => f.Id == episode.EpisodeFileId))
+                if (content.ContentFileId > 0 && gameFiles.None(f => f.Id == content.ContentFileId))
                 {
-                    episode.EpisodeFileId = 0;
-                    _episodeService.UpdateContent(episode);
+                    content.ContentFileId = 0;
+                    _contentService.UpdateContent(content);
                 }
             }
         }

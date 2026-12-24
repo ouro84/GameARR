@@ -38,12 +38,12 @@ namespace NzbDrone.Core.Test.NotificationTests
                 .With(g => g.Images = new List<MediaCover.MediaCover>())
                 .Build();
 
-            var contentFile = new EpisodeFile
+            var contentFile = new ContentFile
             {
                 RelativePath = "file.mkv",
                 Quality = new QualityModel(),
-                Series = game,
-                Episodes = new List<Content> { new() { GameId = game.Id, PlatformId = 2, ContentNumber = 3 } }
+                Game = game,
+                Contents = new List<Content> { new() { GameId = game.Id, PlatformId = 2, ContentNumber = 3 } }
             };
 
             Subject.OnContentFileDelete(new ContentFileDeleteMessage { Game = game, ContentFile = contentFile });

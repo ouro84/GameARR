@@ -20,18 +20,18 @@ namespace NzbDrone.Core.MediaFiles
 {
     public interface IDeleteMediaFiles
     {
-        void DeleteEpisodeFile(Game series, EpisodeFile episodeFile);
+        void DeleteContentFile(Game game, ContentFile contentFile);
     }
 
     public class MediaFileDeletionService : IDeleteMediaFiles,
                                             IExecute<DeleteSeriesFilesCommand>,
                                             IHandleAsync<GameDeletedEvent>,
-                                            IHandle<EpisodeFileDeletedEvent>
+                                            IHandle<ContentFileDeletedEvent>
     {
         private readonly IDiskProvider _diskProvider;
         private readonly IRecycleBinProvider _recycleBinProvider;
         private readonly IMediaFileService _mediaFileService;
-        private readonly IGameService _seriesService;
+        private readonly IGameService _gameService;
         private readonly IRootFolderService _rootFolderService;
         private readonly IConfigService _configService;
         private readonly ICommandResultReporter _commandResultReporter;
@@ -40,7 +40,7 @@ namespace NzbDrone.Core.MediaFiles
         public MediaFileDeletionService(IDiskProvider diskProvider,
                                         IRecycleBinProvider recycleBinProvider,
                                         IMediaFileService mediaFileService,
-                                        IGameService seriesService,
+                                        IGameService gameService,
                                         IRootFolderService rootFolderService,
                                         IConfigService configService,
                                         ICommandResultReporter commandResultReporter,
@@ -49,35 +49,35 @@ namespace NzbDrone.Core.MediaFiles
             _diskProvider = diskProvider;
             _recycleBinProvider = recycleBinProvider;
             _mediaFileService = mediaFileService;
-            _seriesService = seriesService;
+            _gameService = gameService;
             _rootFolderService = rootFolderService;
             _configService = configService;
             _commandResultReporter = commandResultReporter;
             _logger = logger;
         }
 
-        public void DeleteEpisodeFile(Game series, EpisodeFile episodeFile)
+        public void DeleteContentFile(Game game, ContentFile contentFile)
         {
-            var fullPath = Path.Combine(series.Path, episodeFile.RelativePath);
-            var rootFolder = _rootFolderService.GetBestRootFolderPath(series.Path);
+            var fullPath = Path.Combine(game.Path, contentFile.RelativePath);
+            var rootFolder = _rootFolderService.GetBestRootFolderPath(game.Path);
 
             if (!_diskProvider.FolderExists(rootFolder))
             {
-                _logger.Warn("Series' root folder ({0}) doesn't exist.", rootFolder);
-                throw new NzbDroneClientException(HttpStatusCode.Conflict, "Series' root folder ({0}) doesn't exist.", rootFolder);
+                _logger.Warn("Game's root folder ({0}) doesn't exist.", rootFolder);
+                throw new NzbDroneClientException(HttpStatusCode.Conflict, "Game's root folder ({0}) doesn't exist.", rootFolder);
             }
 
             if (_diskProvider.GetDirectories(rootFolder).Empty())
             {
-                _logger.Warn("Series' root folder ({0}) is empty.", rootFolder);
-                throw new NzbDroneClientException(HttpStatusCode.Conflict, "Series' root folder ({0}) is empty.", rootFolder);
+                _logger.Warn("Game's root folder ({0}) is empty.", rootFolder);
+                throw new NzbDroneClientException(HttpStatusCode.Conflict, "Game's root folder ({0}) is empty.", rootFolder);
             }
 
-            if (_diskProvider.FolderExists(series.Path) && _diskProvider.FileExists(fullPath))
+            if (_diskProvider.FolderExists(game.Path) && _diskProvider.FileExists(fullPath))
             {
-                _logger.Info("Deleting episode file: {0}", fullPath);
+                _logger.Info("Deleting content file: {0}", fullPath);
 
-                var subfolder = _diskProvider.GetParentFolder(series.Path).GetRelativePath(_diskProvider.GetParentFolder(fullPath));
+                var subfolder = _diskProvider.GetParentFolder(game.Path).GetRelativePath(_diskProvider.GetParentFolder(fullPath));
 
                 try
                 {
@@ -85,64 +85,64 @@ namespace NzbDrone.Core.MediaFiles
                 }
                 catch (Exception e)
                 {
-                    _logger.Error(e, "Unable to delete episode file");
-                    throw new NzbDroneClientException(HttpStatusCode.InternalServerError, "Unable to delete episode file");
+                    _logger.Error(e, "Unable to delete content file");
+                    throw new NzbDroneClientException(HttpStatusCode.InternalServerError, "Unable to delete content file");
                 }
             }
 
-            // Delete the episode file from the database to clean it up even if the file was already deleted
-            _mediaFileService.Delete(episodeFile, DeleteMediaFileReason.Manual);
+            // Delete the content file from the database to clean it up even if the file was already deleted
+            _mediaFileService.Delete(contentFile, DeleteMediaFileReason.Manual);
         }
 
         public void Execute(DeleteSeriesFilesCommand message)
         {
-            foreach (var seriesId in message.SeriesIds)
+            foreach (var gameId in message.SeriesIds)
             {
                 try
                 {
-                    var series = _seriesService.GetGame(seriesId);
-                    var mediaFiles = _mediaFileService.GetFilesBySeries(seriesId);
+                    var game = _gameService.GetGame(gameId);
+                    var mediaFiles = _mediaFileService.GetFilesByGame(gameId);
 
-                    _logger.ProgressDebug("{0}: Deleting episode files", series.Title);
+                    _logger.ProgressDebug("{0}: Deleting content files", game.Title);
 
                     if (mediaFiles.Count == 0)
                     {
-                        _logger.Debug("No files found for series: {0}", series.Title);
+                        _logger.Debug("No files found for game: {0}", game.Title);
                         continue;
                     }
 
-                    var rootFolder = _rootFolderService.GetBestRootFolderPath(series.Path);
+                    var rootFolder = _rootFolderService.GetBestRootFolderPath(game.Path);
 
                     if (!_diskProvider.FolderExists(rootFolder))
                     {
-                        _logger.Warn("Series' root folder ({0}) doesn't exist.", rootFolder);
+                        _logger.Warn("Game's root folder ({0}) doesn't exist.", rootFolder);
                         _commandResultReporter.Report(CommandResult.Indeterminate);
                         continue;
                     }
 
                     if (_diskProvider.GetDirectories(rootFolder).Empty())
                     {
-                        _logger.Warn("Series' root folder ({0}) is empty.", rootFolder);
+                        _logger.Warn("Game's root folder ({0}) is empty.", rootFolder);
                         _commandResultReporter.Report(CommandResult.Indeterminate);
                         continue;
                     }
 
-                    if (!_diskProvider.FolderExists(series.Path))
+                    if (!_diskProvider.FolderExists(game.Path))
                     {
-                        _logger.Warn("Series' folder ({0}) does not exist.", series.Path);
+                        _logger.Warn("Game's folder ({0}) does not exist.", game.Path);
                         _commandResultReporter.Report(CommandResult.Indeterminate);
                         continue;
                     }
 
-                    foreach (var episodeFile in mediaFiles)
+                    foreach (var contentFile in mediaFiles)
                     {
-                        var fullPath = Path.Combine(series.Path, episodeFile.RelativePath);
+                        var fullPath = Path.Combine(game.Path, contentFile.RelativePath);
 
                         if (_diskProvider.FileExists(fullPath))
                         {
-                            _logger.Info("Deleting episode file: {0}", fullPath);
+                            _logger.Info("Deleting content file: {0}", fullPath);
 
-                            var subfolder = _diskProvider.GetParentFolder(series.Path).GetRelativePath(_diskProvider.GetParentFolder(fullPath));
+                            var subfolder = _diskProvider.GetParentFolder(game.Path).GetRelativePath(_diskProvider.GetParentFolder(fullPath));
 
                             try
                             {
@@ -150,20 +150,20 @@ namespace NzbDrone.Core.MediaFiles
                             }
                             catch (Exception e)
                             {
-                                _logger.Error(e, "Unable to delete episode file");
+                                _logger.Error(e, "Unable to delete content file");
                                 _commandResultReporter.Report(CommandResult.Indeterminate);
                                 continue;
                             }
 
-                            _mediaFileService.Delete(episodeFile, DeleteMediaFileReason.Manual);
+                            _mediaFileService.Delete(contentFile, DeleteMediaFileReason.Manual);
                         }
                     }
 
-                    _logger.ProgressDebug("{0}: Deleted episode files", series.Title);
+                    _logger.ProgressDebug("{0}: Deleted content files", game.Title);
                 }
                 catch (Exception ex)
                 {
-                    _logger.Warn(ex, "Unable to delete files for series with ID: {0}", seriesId);
+                    _logger.Warn(ex, "Unable to delete files for game with ID: {0}", gameId);
                     _commandResultReporter.Report(CommandResult.Indeterminate);
                 }
             }
@@ -173,51 +173,51 @@ namespace NzbDrone.Core.MediaFiles
         {
             if (message.DeleteFiles)
             {
-                var allSeries = _seriesService.GetAllGamePaths();
+                var allGames = _gameService.GetAllGamePaths();
 
-                foreach (var series in message.Games)
+                foreach (var game in message.Games)
                 {
-                    foreach (var s in allSeries)
+                    foreach (var s in allGames)
                     {
-                        if (s.Key == series.Id)
+                        if (s.Key == game.Id)
                         {
                             continue;
                         }
 
-                        if (series.Path.IsParentPath(s.Value))
+                        if (game.Path.IsParentPath(s.Value))
                         {
-                            _logger.Error("Series path: '{0}' is a parent of another series, not deleting files.", series.Path);
+                            _logger.Error("Game path: '{0}' is a parent of another game, not deleting files.", game.Path);
                             return;
                         }
 
-                        if (series.Path.PathEquals(s.Value))
+                        if (game.Path.PathEquals(s.Value))
                         {
-                            _logger.Error("Series path: '{0}' is the same as another series, not deleting files.", series.Path);
+                            _logger.Error("Game path: '{0}' is the same as another game, not deleting files.", game.Path);
                             return;
                         }
                     }
 
-                    if (_diskProvider.FolderExists(series.Path))
+                    if (_diskProvider.FolderExists(game.Path))
                     {
-                        _recycleBinProvider.DeleteFolder(series.Path);
+                        _recycleBinProvider.DeleteFolder(game.Path);
                     }
                 }
             }
         }
 
         [EventHandleOrder(EventHandleOrder.Last)]
-        public void Handle(EpisodeFileDeletedEvent message)
+        public void Handle(ContentFileDeletedEvent message)
         {
             if (!_configService.DeleteEmptyFolders || message.Reason == DeleteMediaFileReason.MissingFromDisk)
             {
                 return;
             }
 
-            var series = message.EpisodeFile.Series.Value;
-            var seriesPath = series.Path;
-            var folder = message.EpisodeFile.Path.GetParentPath();
+            var game = message.ContentFile.Game.Value;
+            var gamePath = game.Path;
+            var folder = message.ContentFile.Path.GetParentPath();
 
-            while (seriesPath.IsParentPath(folder))
+            while (gamePath.IsParentPath(folder))
             {
                 if (_diskProvider.FolderExists(folder))
                 {
@@ -227,11 +227,11 @@ namespace NzbDrone.Core.MediaFiles
                 folder = folder.GetParentPath();
             }
 
-            _diskProvider.RemoveEmptySubfolders(seriesPath);
+            _diskProvider.RemoveEmptySubfolders(gamePath);
 
-            if (_diskProvider.FolderEmpty(seriesPath))
+            if (_diskProvider.FolderEmpty(gamePath))
             {
-                _diskProvider.DeleteFolder(seriesPath, true);
+                _diskProvider.DeleteFolder(gamePath, true);
             }
         }
     }

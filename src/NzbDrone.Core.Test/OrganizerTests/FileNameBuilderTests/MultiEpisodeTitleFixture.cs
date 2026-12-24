@@ -19,7 +19,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         private Game _series;
         private Content _episode1;
         private Content _episode2;
-        private EpisodeFile _episodeFile;
+        private ContentFile _contentFile;
         private NamingConfig _namingConfig;
 
         [SetUp]
@@ -48,7 +48,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                             .With(e => e.ContentNumber = 7)
                             .Build();
 
-            _episodeFile = new EpisodeFile { Quality = new QualityModel(Quality.HDTV720p), ReleaseGroup = "SonarrTest" };
+            _contentFile = new ContentFile { Quality = new QualityModel(Quality.HDTV720p), ReleaseGroup = "SonarrTest" };
 
             Mocker.GetMock<IQualityDefinitionService>()
                 .Setup(v => v.Get(Moq.It.IsAny<Quality>()))
@@ -61,7 +61,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
         private void GivenProper()
         {
-            _episodeFile.Quality.Revision.Version = 2;
+            _contentFile.Quality.Revision.Version = 2;
         }
 
         [TestCase("Episode Title (1)", "Episode Title (2)")]
@@ -74,7 +74,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
             _namingConfig.StandardEpisodeFormat = "{Episode Title} {Quality Full}";
 
-            Subject.BuildFileName(new List<Content> { _episode1, _episode2 }, _series, _episodeFile)
+            Subject.BuildFileName(new List<Content> { _episode1, _episode2 }, _series, _contentFile)
                    .Should().Be("Episode Title HDTV-720p");
         }
     }

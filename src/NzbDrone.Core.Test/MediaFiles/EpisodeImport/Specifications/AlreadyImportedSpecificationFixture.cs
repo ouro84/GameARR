@@ -62,7 +62,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Specifications
         [Test]
         public void should_accept_if_episode_does_not_have_file()
         {
-            _episode.EpisodeFileId = 0;
+            _episode.ContentFileId = 0;
 
             Subject.IsSatisfiedBy(_localContent, _downloadClientItem).Accepted.Should().BeTrue();
         }

@@ -33,18 +33,18 @@ namespace Sonarr.Api.V5.ContentFiles
 
     public static class ContentFileResourceMapper
     {
-        public static ContentFileResource ToResource(this EpisodeFile model, Game game, IUpgradableSpecification upgradableSpecification, ICustomFormatCalculationService formatCalculationService)
+        public static ContentFileResource ToResource(this ContentFile model, Game game, IUpgradableSpecification upgradableSpecification, ICustomFormatCalculationService formatCalculationService)
         {
-            model.Series = game;
-            var customFormats = formatCalculationService?.ParseCustomFormat(model, model.Series) ?? [];
+            model.Game = game;
+            var customFormats = formatCalculationService?.ParseCustomFormat(model, model.Game) ?? [];
             var customFormatScore = game.QualityProfile?.Value?.CalculateCustomFormatScore(customFormats) ?? 0;
 
             return new ContentFileResource
             {
                 Id = model.Id,
 
-                GameId = model.SeriesId,
-                PlatformId = model.SeasonNumber,
+                GameId = model.GameId,
+                PlatformId = model.PlatformId,
                 RelativePath = model.RelativePath,
                 Path = Path.Combine(game.Path, model.RelativePath),
                 Size = model.Size,

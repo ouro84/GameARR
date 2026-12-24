@@ -38,7 +38,7 @@ namespace NzbDrone.Core.Notifications.Webhook
             _proxy.SendWebhook(BuildOnImportCompletePayload(message), Settings);
         }
 
-        public override void OnRename(Game game, List<RenamedEpisodeFile> renamedFiles)
+        public override void OnRename(Game game, List<RenamedContentFile> renamedFiles)
         {
             _proxy.SendWebhook(BuildOnRenamePayload(game, renamedFiles), Settings);
         }

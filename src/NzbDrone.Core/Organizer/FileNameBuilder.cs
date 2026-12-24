@@ -20,8 +20,8 @@ namespace NzbDrone.Core.Organizer
 {
     public interface IBuildFileNames
     {
-        string BuildFileName(List<Content> episodes, Game series, EpisodeFile episodeFile, string extension = "", NamingConfig namingConfig = null, List<CustomFormat> customFormats = null);
-        string BuildFilePath(List<Content> episodes, Game series, EpisodeFile episodeFile, string extension, NamingConfig namingConfig = null, List<CustomFormat> customFormats = null);
+        string BuildFileName(List<Content> episodes, Game series, ContentFile contentFile, string extension = "", NamingConfig namingConfig = null, List<CustomFormat> customFormats = null);
+        string BuildFilePath(List<Content> episodes, Game series, ContentFile contentFile, string extension, NamingConfig namingConfig = null, List<CustomFormat> customFormats = null);
         string BuildSeasonPath(Game series, int seasonNumber);
         string GetSeriesFolder(Game series, NamingConfig namingConfig = null);
         string GetSeriesFolder(Game series, string title, NamingConfig namingConfig = null);
@@ -121,7 +121,7 @@ namespace NzbDrone.Core.Organizer
             _logger = logger;
         }
 
-        private string BuildFileName(List<Content> episodes, Game series, EpisodeFile episodeFile, string extension, int maxPath, NamingConfig namingConfig = null, List<CustomFormat> customFormats = null)
+        private string BuildFileName(List<Content> episodes, Game series, ContentFile contentFile, string extension, int maxPath, NamingConfig namingConfig = null, List<CustomFormat> customFormats = null)
         {
             if (namingConfig == null)
             {
@@ -130,7 +130,7 @@ namespace NzbDrone.Core.Organizer
 
             if (!namingConfig.RenameEpisodes)
             {
-                return GetOriginalTitle(episodeFile, true) + extension;
+                return GetOriginalTitle(contentFile, true) + extension;
             }
 
             if (namingConfig.StandardEpisodeFormat.IsNullOrWhiteSpace())
@@ -154,15 +154,15 @@ namespace NzbDrone.Core.Organizer
                 splitPattern = AddSeasonEpisodeNumberingTokens(splitPattern, tokenHandlers, episodes, namingConfig);
                 splitPattern = splitPattern.Replace("...", "{{ellipsis}}");
 
-                UpdateMediaInfoIfNeeded(splitPattern, episodeFile, series);
+                UpdateMediaInfoIfNeeded(splitPattern, contentFile, series);
 
                 AddSeriesTokens(tokenHandlers, series, series.Title);
                 AddIdTokens(tokenHandlers, series);
                 AddEpisodeTitlePlaceholderTokens(tokenHandlers);
-                AddEpisodeFileTokens(tokenHandlers, episodeFile, !patternHasEpisodeIdentifier || episodeFile.Id == 0);
-                AddQualityTokens(tokenHandlers, series, episodeFile);
-                AddMediaInfoTokens(tokenHandlers, episodeFile);
-                AddCustomFormats(tokenHandlers, series, episodeFile, customFormats);
+                AddContentFileTokens(tokenHandlers, contentFile, !patternHasEpisodeIdentifier || contentFile.Id == 0);
+                AddQualityTokens(tokenHandlers, series, contentFile);
+                AddMediaInfoTokens(tokenHandlers, contentFile);
+                AddCustomFormats(tokenHandlers, series, contentFile, customFormats);
 
                 var component = ReplaceTokens(splitPattern, tokenHandlers, namingConfig, true).Trim();
                 var maxPathSegmentLength = Math.Min(LongPathSupport.MaxFileNameLength, maxPath);
@@ -187,18 +187,18 @@ namespace NzbDrone.Core.Organizer
             return string.Join(Path.DirectorySeparatorChar.ToString(), components) + extension;
         }
 
-        public string BuildFileName(List<Content> episodes, Game series, EpisodeFile episodeFile, string extension = "", NamingConfig namingConfig = null, List<CustomFormat> customFormats = null)
+        public string BuildFileName(List<Content> episodes, Game series, ContentFile contentFile, string extension = "", NamingConfig namingConfig = null, List<CustomFormat> customFormats = null)
         {
-            return BuildFileName(episodes, series, episodeFile, extension, LongPathSupport.MaxFilePathLength, namingConfig, customFormats);
+            return BuildFileName(episodes, series, contentFile, extension, LongPathSupport.MaxFilePathLength, namingConfig, customFormats);
         }
 
-        public string BuildFilePath(List<Content> episodes, Game series, EpisodeFile episodeFile, string extension, NamingConfig namingConfig = null, List<CustomFormat> customFormats = null)
+        public string BuildFilePath(List<Content> episodes, Game series, ContentFile contentFile, string extension, NamingConfig namingConfig = null, List<CustomFormat> customFormats = null)
         {
             Ensure.That(extension, () => extension).IsNotNullOrWhiteSpace();
 
             var seasonPath = BuildSeasonPath(series, episodes.First().PlatformId);
             var remainingPathLength = LongPathSupport.MaxFilePathLength - seasonPath.GetByteCount() - 1;
-            var fileName = BuildFileName(episodes, series, episodeFile, extension, remainingPathLength, namingConfig, customFormats);
+            var fileName = BuildFileName(episodes, series, contentFile, extension, remainingPathLength, namingConfig, customFormats);
 
             return Path.Combine(seasonPath, fileName);
         }
@@ -499,19 +499,19 @@ namespace NzbDrone.Core.Organizer
             tokenHandlers["{Episode CleanTitle}"] = m => GetEpisodeTitle(GetEpisodeTitles(episodes).Select(CleanTitle).ToList(), "and", maxLength, m.CustomFormat);
         }
 
-        private void AddEpisodeFileTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, EpisodeFile episodeFile, bool useCurrentFilenameAsFallback)
+        private void AddContentFileTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, ContentFile contentFile, bool useCurrentFilenameAsFallback)
         {
-            tokenHandlers["{Original Title}"] = m => GetOriginalTitle(episodeFile, useCurrentFilenameAsFallback);
-            tokenHandlers["{Original Filename}"] = m => GetOriginalFileName(episodeFile, useCurrentFilenameAsFallback);
-            tokenHandlers["{Release Group}"] = m => episodeFile.ReleaseGroup.IsNullOrWhiteSpace() ? m.DefaultValue("Sonarr") : Truncate(episodeFile.ReleaseGroup, m.CustomFormat);
-            tokenHandlers["{Release Hash}"] = m => episodeFile.ReleaseHash ?? string.Empty;
+            tokenHandlers["{Original Title}"] = m => GetOriginalTitle(contentFile, useCurrentFilenameAsFallback);
+            tokenHandlers["{Original Filename}"] = m => GetOriginalFileName(contentFile, useCurrentFilenameAsFallback);
+            tokenHandlers["{Release Group}"] = m => contentFile.ReleaseGroup.IsNullOrWhiteSpace() ? m.DefaultValue("Sonarr") : Truncate(contentFile.ReleaseGroup, m.CustomFormat);
+            tokenHandlers["{Release Hash}"] = m => contentFile.ReleaseHash ?? string.Empty;
         }
 
-        private void AddQualityTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, Game series, EpisodeFile episodeFile)
+        private void AddQualityTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, Game series, ContentFile contentFile)
         {
-            var qualityTitle = _qualityDefinitionService.Get(episodeFile.Quality.Quality).Title;
-            var qualityProper = GetQualityProper(episodeFile.Quality);
-            var qualityReal = GetQualityReal(series, episodeFile.Quality);
+            var qualityTitle = _qualityDefinitionService.Get(contentFile.Quality.Quality).Title;
+            var qualityProper = GetQualityProper(contentFile.Quality);
+            var qualityReal = GetQualityReal(series, contentFile.Quality);
 
             tokenHandlers["{Quality Full}"] = m => string.Format("{0} {1} {2}", qualityTitle, qualityProper, qualityReal);
             tokenHandlers["{Quality Title}"] = m => qualityTitle;
@@ -526,24 +526,24 @@ namespace NzbDrone.Core.Organizer
             { MediaInfoVideoDynamicRangeTypeToken, 11 }
         };
 
-        private void AddMediaInfoTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, EpisodeFile episodeFile)
+        private void AddMediaInfoTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, ContentFile contentFile)
         {
-            if (episodeFile.MediaInfo == null)
+            if (contentFile.MediaInfo == null)
             {
-                _logger.Trace("Media info is unavailable for {0}", episodeFile);
+                _logger.Trace("Media info is unavailable for {0}", contentFile);
 
                 return;
             }
 
-            var sceneName = episodeFile.GetSceneOrFileName();
+            var sceneName = contentFile.GetSceneOrFileName();
 
-            var videoCodec = MediaInfoFormatter.FormatVideoCodec(episodeFile.MediaInfo, sceneName);
-            var audioCodec = MediaInfoFormatter.FormatAudioCodec(episodeFile.MediaInfo.PrimaryAudioStream, sceneName);
-            var audioChannels = MediaInfoFormatter.FormatAudioChannels(episodeFile.MediaInfo.PrimaryAudioStream);
-            var audioLanguages = episodeFile.MediaInfo.AudioStreams?.Select(l => l.Language).ToList() ?? [];
-            var subtitles = episodeFile.MediaInfo.SubtitleStreams?.Select(l => l.Language).ToList() ?? [];
+            var videoCodec = MediaInfoFormatter.FormatVideoCodec(contentFile.MediaInfo, sceneName);
+            var audioCodec = MediaInfoFormatter.FormatAudioCodec(contentFile.MediaInfo.PrimaryAudioStream, sceneName);
+            var audioChannels = MediaInfoFormatter.FormatAudioChannels(contentFile.MediaInfo.PrimaryAudioStream);
+            var audioLanguages = contentFile.MediaInfo.AudioStreams?.Select(l => l.Language).ToList() ?? [];
+            var subtitles = contentFile.MediaInfo.SubtitleStreams?.Select(l => l.Language).ToList() ?? [];
 
-            var videoBitDepth = episodeFile.MediaInfo.VideoBitDepth > 0 ? episodeFile.MediaInfo.VideoBitDepth.ToString() : 8.ToString();
+            var videoBitDepth = contentFile.MediaInfo.VideoBitDepth > 0 ? contentFile.MediaInfo.VideoBitDepth.ToString() : 8.ToString();
             var audioChannelsFormatted = audioChannels > 0 ?
                                 audioChannels.ToString("F1", CultureInfo.InvariantCulture) :
                                 string.Empty;
@@ -566,17 +566,17 @@ namespace NzbDrone.Core.Organizer
             tokenHandlers["{MediaInfo Full}"] = m => $"{videoCodec} {audioCodec}{GetLanguagesToken(audioLanguages, m.CustomFormat, true, true)} {GetLanguagesToken(subtitles, m.CustomFormat, false, true)}";
 
             tokenHandlers[MediaInfoVideoDynamicRangeToken] =
-                m => MediaInfoFormatter.FormatVideoDynamicRange(episodeFile.MediaInfo);
+                m => MediaInfoFormatter.FormatVideoDynamicRange(contentFile.MediaInfo);
             tokenHandlers[MediaInfoVideoDynamicRangeTypeToken] =
-                m => MediaInfoFormatter.FormatVideoDynamicRangeType(episodeFile.MediaInfo);
+                m => MediaInfoFormatter.FormatVideoDynamicRangeType(contentFile.MediaInfo);
         }
 
-        private void AddCustomFormats(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, Game series, EpisodeFile episodeFile, List<CustomFormat> customFormats = null)
+        private void AddCustomFormats(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, Game series, ContentFile contentFile, List<CustomFormat> customFormats = null)
         {
             if (customFormats == null)
             {
-                episodeFile.Series = series;
-                customFormats = _formatCalculator.ParseCustomFormat(episodeFile, series);
+                contentFile.Game = series;
+                customFormats = _formatCalculator.ParseCustomFormat(contentFile, series);
             }
 
             tokenHandlers["{Custom Formats}"] = m => GetCustomFormatsToken(customFormats, m.CustomFormat);
@@ -691,14 +691,14 @@ namespace NzbDrone.Core.Organizer
             }
         }
 
-        private void UpdateMediaInfoIfNeeded(string pattern, EpisodeFile episodeFile, Game series)
+        private void UpdateMediaInfoIfNeeded(string pattern, ContentFile contentFile, Game series)
         {
             if (series.Path.IsNullOrWhiteSpace())
             {
                 return;
             }
 
-            var schemaRevision = episodeFile.MediaInfo != null ? episodeFile.MediaInfo.SchemaRevision : 0;
+            var schemaRevision = contentFile.MediaInfo != null ? contentFile.MediaInfo.SchemaRevision : 0;
             var matches = TitleRegex.Matches(pattern);
 
             var shouldUpdateMediaInfo = matches.Cast<Match>()
@@ -707,7 +707,7 @@ namespace NzbDrone.Core.Organizer
 
             if (shouldUpdateMediaInfo)
             {
-                _mediaInfoUpdater.Update(episodeFile, series);
+                _mediaInfoUpdater.Update(contentFile, series);
             }
         }
 
@@ -944,29 +944,29 @@ namespace NzbDrone.Core.Organizer
             return string.Empty;
         }
 
-        private string GetOriginalTitle(EpisodeFile episodeFile, bool useCurrentFilenameAsFallback)
+        private string GetOriginalTitle(ContentFile contentFile, bool useCurrentFilenameAsFallback)
         {
-            if (episodeFile.SceneName.IsNullOrWhiteSpace())
+            if (contentFile.SceneName.IsNullOrWhiteSpace())
             {
-                return CleanFileName(GetOriginalFileName(episodeFile, useCurrentFilenameAsFallback));
+                return CleanFileName(GetOriginalFileName(contentFile, useCurrentFilenameAsFallback));
             }
 
-            return CleanFileName(episodeFile.SceneName);
+            return CleanFileName(contentFile.SceneName);
         }
 
-        private string GetOriginalFileName(EpisodeFile episodeFile, bool useCurrentFilenameAsFallback)
+        private string GetOriginalFileName(ContentFile contentFile, bool useCurrentFilenameAsFallback)
         {
             if (!useCurrentFilenameAsFallback)
             {
                 return string.Empty;
             }
 
-            if (episodeFile.RelativePath.IsNullOrWhiteSpace())
+            if (contentFile.RelativePath.IsNullOrWhiteSpace())
             {
-                return Path.GetFileNameWithoutExtension(episodeFile.Path);
+                return Path.GetFileNameWithoutExtension(contentFile.Path);
             }
 
-            return Path.GetFileNameWithoutExtension(episodeFile.RelativePath);
+            return Path.GetFileNameWithoutExtension(contentFile.RelativePath);
         }
 
         private int GetLengthWithoutEpisodeTitle(string pattern, NamingConfig namingConfig)

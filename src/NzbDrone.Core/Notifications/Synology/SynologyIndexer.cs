@@ -29,7 +29,7 @@ namespace NzbDrone.Core.Notifications.Synology
             {
                 foreach (var oldFile in message.OldFiles)
                 {
-                    var fullPath = Path.Combine(message.Game.Path, oldFile.EpisodeFile.RelativePath);
+                    var fullPath = Path.Combine(message.Game.Path, oldFile.ContentFile.RelativePath);
 
                     _indexerProxy.DeleteFile(fullPath);
                 }
@@ -50,7 +50,7 @@ namespace NzbDrone.Core.Notifications.Synology
             }
         }
 
-        public override void OnRename(Game game, List<RenamedEpisodeFile> renamedFiles)
+        public override void OnRename(Game game, List<RenamedContentFile> renamedFiles)
         {
             if (Settings.UpdateLibrary)
             {

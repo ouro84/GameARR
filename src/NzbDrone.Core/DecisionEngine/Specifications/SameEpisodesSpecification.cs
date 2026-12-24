@@ -17,11 +17,11 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
         public bool IsSatisfiedBy(List<Content> episodes)
         {
             var episodeIds = episodes.SelectList(e => e.Id);
-            var episodeFileIds = episodes.Where(c => c.EpisodeFileId != 0).Select(c => c.EpisodeFileId).Distinct();
+            var contentFileIds = episodes.Where(c => c.ContentFileId != 0).Select(c => c.ContentFileId).Distinct();
 
-            foreach (var episodeFileId in episodeFileIds)
+            foreach (var contentFileId in contentFileIds)
             {
-                var episodesInFile = _episodeService.GetContentsByFileId(episodeFileId);
+                var episodesInFile = _episodeService.GetContentsByFileId(contentFileId);
 
                 if (episodesInFile.Select(e => e.Id).Except(episodeIds).Any())
                 {

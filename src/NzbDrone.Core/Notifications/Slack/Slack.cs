@@ -77,7 +77,7 @@ namespace NzbDrone.Core.Notifications.Slack
             _proxy.SendPayload(payload, Settings);
         }
 
-        public override void OnRename(Game game, List<RenamedEpisodeFile> renamedFiles)
+        public override void OnRename(Game game, List<RenamedContentFile> renamedFiles)
         {
             var attachments = new List<Attachment>
             {
@@ -98,7 +98,7 @@ namespace NzbDrone.Core.Notifications.Slack
             {
                 new()
                 {
-                    Title = GetTitle(deleteMessage.Game, deleteMessage.ContentFile.Episodes),
+                    Title = GetTitle(deleteMessage.Game, deleteMessage.ContentFile.Contents),
                 }
             };
 

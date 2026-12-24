@@ -244,7 +244,7 @@ namespace NzbDrone.Core.Download
                 _eventAggregator.PublishEvent(new DownloadCompletedEvent(trackedDownload,
                     trackedDownload.RemoteContent.Game,
                     trackedDownload.RemoteContent.Contents,
-                    importResults.Where(c => c.Result == ImportResultType.Imported).Select(c => c.EpisodeFile).ToList(),
+                    importResults.Where(c => c.Result == ImportResultType.Imported).Select(c => c.ContentFile).ToList(),
                     releaseInfo));
 
                 return true;
@@ -284,7 +284,7 @@ namespace NzbDrone.Core.Download
                 }
 
                 var contents = _contentService.GetContents(trackedDownload.RemoteContent.Contents.Select(e => e.Id));
-                var files = _mediaFileService.GetFiles(contents.Select(e => e.EpisodeFileId).Where(i => i > 0).Distinct());
+                var files = _mediaFileService.GetFiles(contents.Select(e => e.ContentFileId).Where(i => i > 0).Distinct());
 
                 trackedDownload.State = TrackedDownloadState.Imported;
                 _eventAggregator.PublishEvent(new DownloadCompletedEvent(trackedDownload, trackedDownload.RemoteContent.Game, trackedDownload.RemoteContent.Contents, files, releaseInfo));

@@ -18,7 +18,7 @@ public class StatisticsRepository : IStatisticsRepository
 {
     private const string _selectGamesTemplate = "SELECT /**select**/ FROM \"Games\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
     private const string _selectContentsTemplate = "SELECT /**select**/ FROM \"Contents\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
-    private const string _selectContentFilesTemplate = "SELECT /**select**/ FROM \"EpisodeFiles\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
+    private const string _selectContentFilesTemplate = "SELECT /**select**/ FROM \"ContentFiles\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
     private const string _selectQualityProfilesTemplate = "SELECT /**select**/ FROM \"QualityProfiles\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
     private const string _selectTagsTemplate = "SELECT /**select**/ FROM \"Tags\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
 
@@ -237,8 +237,8 @@ public class StatisticsRepository : IStatisticsRepository
         parameters.Add("currentDate", currentDate, null);
 
         return new SqlBuilder()
-            .Select(@"SUM(CASE WHEN (""Contents"".""Monitored"" = 1 AND ""Contents"".""ReleaseDate"" <= @currentDate) OR ""Contents"".""EpisodeFileId"" > 0 THEN 1 ELSE 0 END) AS ""ContentCount"",
-                         SUM(CASE WHEN ""Contents"".""EpisodeFileId"" > 0 THEN 1 ELSE 0 END) AS ""ContentFileCount""",
+            .Select(@"SUM(CASE WHEN (""Contents"".""Monitored"" = 1 AND ""Contents"".""ReleaseDate"" <= @currentDate) OR ""Contents"".""ContentFileId"" > 0 THEN 1 ELSE 0 END) AS ""ContentCount"",
+                         SUM(CASE WHEN ""Contents"".""ContentFileId"" > 0 THEN 1 ELSE 0 END) AS ""ContentFileCount""",
                 parameters);
     }
 
@@ -303,9 +303,9 @@ public class StatisticsRepository : IStatisticsRepository
         var builder = new SqlBuilder()
             .Select(@"COUNT(*) AS TotalContentCount,
                          COALESCE(SUM(CASE WHEN ""Contents"".""Monitored"" = 1 THEN 1 ELSE 0 END), 0) AS MonitoredContentCount,
-                         COALESCE(SUM(CASE WHEN ""Contents"".""EpisodeFileId"" > 0 THEN 1 ELSE 0 END), 0) AS DownloadedContentCount,
-                         COALESCE(SUM(CASE WHEN ""Contents"".""EpisodeFileId"" = 0 AND ""Contents"".""Monitored"" = 1 AND ""Games"".""Monitored"" = 1 AND ""Contents"".""ReleaseDate"" <= @currentDate THEN 1 ELSE 0 END), 0) AS MissingContentCount,
-                         COALESCE(SUM(CASE WHEN ""Contents"".""EpisodeFileId"" = 0 AND (""Contents"".""ReleaseDate"" IS NULL OR ""Contents"".""ReleaseDate"" > @currentDate) THEN 1 ELSE 0 END), 0) AS UnreleasedContentCount",
+                         COALESCE(SUM(CASE WHEN ""Contents"".""ContentFileId"" > 0 THEN 1 ELSE 0 END), 0) AS DownloadedContentCount,
+                         COALESCE(SUM(CASE WHEN ""Contents"".""ContentFileId"" = 0 AND ""Contents"".""Monitored"" = 1 AND ""Games"".""Monitored"" = 1 AND ""Contents"".""ReleaseDate"" <= @currentDate THEN 1 ELSE 0 END), 0) AS MissingContentCount,
+                         COALESCE(SUM(CASE WHEN ""Contents"".""ContentFileId"" = 0 AND (""Contents"".""ReleaseDate"" IS NULL OR ""Contents"".""ReleaseDate"" > @currentDate) THEN 1 ELSE 0 END), 0) AS UnreleasedContentCount",
                 parameters)
             .Join<Content, Game>((e, s) => e.GameId == s.Id);
 
@@ -321,11 +321,11 @@ public class StatisticsRepository : IStatisticsRepository
     {
         var builder = new SqlBuilder()
             .Select(@"COUNT(*) AS ContentFileCount,
-                        COALESCE(SUM(COALESCE(""EpisodeFiles"".""Size"", 0)), 0) AS SizeOnDisk");
+                        COALESCE(SUM(COALESCE(""ContentFiles"".""Size"", 0)), 0) AS SizeOnDisk");
 
         if (gameFilter != null)
         {
-            builder.Join<EpisodeFile, Game>((f, s) => f.SeriesId == s.Id)
+            builder.Join<ContentFile, Game>((f, s) => f.GameId == s.Id)
                    .Where(gameFilter.Condition, gameFilter.Parameters);
         }
 
@@ -356,8 +356,8 @@ public class StatisticsRepository : IStatisticsRepository
         var builder = new SqlBuilder()
             .Select(@"""Games"".""QualityProfileId"" AS QualityProfileId,
                         COUNT(*) AS ContentFileCount,
-                        COALESCE(SUM(COALESCE(""EpisodeFiles"".""Size"", 0)), 0) AS SizeOnDisk")
-            .Join<EpisodeFile, Game>((f, s) => f.SeriesId == s.Id)
+                        COALESCE(SUM(COALESCE(""ContentFiles"".""Size"", 0)), 0) AS SizeOnDisk")
+            .Join<ContentFile, Game>((f, s) => f.GameId == s.Id)
             .GroupBy(@"""Games"".""QualityProfileId""");
 
         if (gameFilter != null)
@@ -397,8 +397,8 @@ public class StatisticsRepository : IStatisticsRepository
         var builder = new SqlBuilder()
             .Select(@"""Tags"".""Id"" AS TagId,
                         COUNT(*) AS ContentFileCount,
-                        COALESCE(SUM(COALESCE(""EpisodeFiles"".""Size"", 0)), 0) AS SizeOnDisk")
-            .Join<EpisodeFile, Game>((f, s) => f.SeriesId == s.Id)
+                        COALESCE(SUM(COALESCE(""ContentFiles"".""Size"", 0)), 0) AS SizeOnDisk")
+            .Join<ContentFile, Game>((f, s) => f.GameId == s.Id)
             .Join($@"""Tags"" ON {GameHasTagExpression(@"""Tags"".""Id""")}")
             .GroupBy(@"""Tags"".""Id""");
 
@@ -412,17 +412,17 @@ public class StatisticsRepository : IStatisticsRepository
 
     private SqlBuilder ContentFilesPerQualityBuilder(GameFilter gameFilter)
     {
-        const string qualityExpression = @"CAST(JSON_EXTRACT(""EpisodeFiles"".""Quality"", '$.quality') AS INTEGER)";
+        const string qualityExpression = @"CAST(JSON_EXTRACT(""ContentFiles"".""Quality"", '$.quality') AS INTEGER)";
 
         var builder = new SqlBuilder()
             .Select($@"{qualityExpression} AS QualityId,
                         COUNT(*) AS ContentFileCount,
-                        COALESCE(SUM(COALESCE(""EpisodeFiles"".""Size"", 0)), 0) AS SizeOnDisk")
+                        COALESCE(SUM(COALESCE(""ContentFiles"".""Size"", 0)), 0) AS SizeOnDisk")
             .GroupBy(qualityExpression);
 
         if (gameFilter != null)
         {
-            builder.Join<EpisodeFile, Game>((f, s) => f.SeriesId == s.Id)
+            builder.Join<ContentFile, Game>((f, s) => f.GameId == s.Id)
                    .Where(gameFilter.Condition, gameFilter.Parameters);
         }
 

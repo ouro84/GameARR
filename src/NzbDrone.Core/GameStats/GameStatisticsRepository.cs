@@ -17,7 +17,7 @@ namespace NzbDrone.Core.GameStats
     public class GameStatisticsRepository : IGameStatisticsRepository
     {
         private const string _selectContentsTemplate = "SELECT /**select**/ FROM \"Contents\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
-        private const string _selectContentFilesTemplate = "SELECT /**select**/ FROM \"EpisodeFiles\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
+        private const string _selectContentFilesTemplate = "SELECT /**select**/ FROM \"ContentFiles\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
 
         private readonly IMainDatabase _database;
 
@@ -38,7 +38,7 @@ namespace NzbDrone.Core.GameStats
             var time = DateTime.UtcNow;
 
             return MapResults(Query(ContentsBuilder(time).Where<Content>(x => x.GameId == gameId), _selectContentsTemplate),
-                Query(ContentFilesBuilder().Where<EpisodeFile>(x => x.SeriesId == gameId), _selectContentFilesTemplate));
+                Query(ContentFilesBuilder().Where<ContentFile>(x => x.GameId == gameId), _selectContentFilesTemplate));
         }
 
         private List<PortStatistics> MapResults(List<PortStatistics> contentsResult, List<PortStatistics> filesResult)
@@ -75,8 +75,8 @@ namespace NzbDrone.Core.GameStats
             .Select(@"""Contents"".""GameId"" AS GameId,
                              ""Contents"".""PlatformId"" AS PlatformId,
                              COUNT(*) AS TotalContentCount,
-                             SUM(CASE WHEN (""Monitored"" = 1 AND ""ReleaseDate"" <= @currentDate) OR ""EpisodeFileId"" > 0 THEN 1 ELSE 0 END) AS ContentCount,
-                             SUM(CASE WHEN ""EpisodeFileId"" > 0 THEN 1 ELSE 0 END) AS ContentFileCount,
+                             SUM(CASE WHEN (""Monitored"" = 1 AND ""ReleaseDate"" <= @currentDate) OR ""ContentFileId"" > 0 THEN 1 ELSE 0 END) AS ContentCount,
+                             SUM(CASE WHEN ""ContentFileId"" > 0 THEN 1 ELSE 0 END) AS ContentFileCount,
                              SUM(CASE WHEN ""Monitored"" = 1 THEN 1 ELSE 0 END) AS MonitoredContentCount,
                              MIN(CASE WHEN ""ReleaseDate"" < @currentDate OR ""Monitored"" = 0 THEN NULL ELSE ""ReleaseDate"" END) AS NextAiringString,
                              MAX(CASE WHEN ""ReleaseDate"" >= @currentDate OR ""Monitored"" = 0 THEN NULL ELSE ""ReleaseDate"" END) AS PreviousAiringString,
@@ -89,14 +89,14 @@ namespace NzbDrone.Core.GameStats
         private SqlBuilder ContentFilesBuilder()
         {
             return new SqlBuilder()
-                .Select(@"""SeriesId"" AS GameId,
-                            ""SeasonNumber"" AS PlatformId,
+                .Select(@"""GameId"",
+                            ""PlatformId"",
                             SUM(COALESCE(""Size"", 0)) AS SizeOnDisk,
                             GROUP_CONCAT(""ReleaseGroup"", '|') AS ReleaseGroupsString,
                             GROUP_CONCAT(""ReleaseType"", '|') AS ReleaseTypesString,
                             GROUP_CONCAT(JSON_EXTRACT(""Quality"", '$.quality'), '|') AS ContentFileQualitiesString")
-                .GroupBy<EpisodeFile>(x => x.SeriesId)
-                .GroupBy<EpisodeFile>(x => x.SeasonNumber);
+                .GroupBy<ContentFile>(x => x.GameId)
+                .GroupBy<ContentFile>(x => x.PlatformId);
         }
     }
 }

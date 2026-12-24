@@ -10,9 +10,9 @@ namespace Sonarr.Api.V5.Contents;
 [V5ApiController("rename")]
 public class RenameContentController : Controller
 {
-    private readonly IRenameEpisodeFileService _renameContentFileService;
+    private readonly IRenameContentFileService _renameContentFileService;
 
-    public RenameContentController(IRenameEpisodeFileService renameContentFileService)
+    public RenameContentController(IRenameContentFileService renameContentFileService)
     {
         _renameContentFileService = renameContentFileService;
     }

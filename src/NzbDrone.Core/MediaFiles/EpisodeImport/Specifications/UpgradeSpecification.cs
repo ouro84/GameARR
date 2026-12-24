@@ -30,35 +30,35 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Specifications
             var qualityProfile = localContent.Game.QualityProfile.Value;
             var qualityComparer = new QualityModelComparer(qualityProfile);
 
-            foreach (var episode in localContent.Contents.Where(e => e.EpisodeFileId > 0))
+            foreach (var episode in localContent.Contents.Where(e => e.ContentFileId > 0))
             {
-                var episodeFile = episode.EpisodeFile.Value;
+                var contentFile = episode.ContentFile.Value;
 
-                if (episodeFile == null)
+                if (contentFile == null)
                 {
-                    _logger.Trace("Unable to get episode file details from the DB. EpisodeId: {0} EpisodeFileId: {1}", episode.Id, episode.EpisodeFileId);
+                    _logger.Trace("Unable to get content file details from the DB. ContentId: {0} ContentFileId: {1}", episode.Id, episode.ContentFileId);
                     continue;
                 }
 
-                var qualityCompare = qualityComparer.Compare(localContent.Quality.Quality, episodeFile.Quality.Quality);
+                var qualityCompare = qualityComparer.Compare(localContent.Quality.Quality, contentFile.Quality.Quality);
 
                 if (qualityCompare < 0)
                 {
-                    _logger.Debug("This file isn't a quality upgrade for all episodes. Existing quality: {0}. New Quality {1}. Skipping {2}", episodeFile.Quality.Quality, localContent.Quality.Quality, localContent.Path);
-                    return ImportSpecDecision.Reject(ImportRejectionReason.NotQualityUpgrade, "Not an upgrade for existing episode file(s). Existing quality: {0}. New Quality {1}.", episodeFile.Quality.Quality, localContent.Quality.Quality);
+                    _logger.Debug("This file isn't a quality upgrade for all episodes. Existing quality: {0}. New Quality {1}. Skipping {2}", contentFile.Quality.Quality, localContent.Quality.Quality, localContent.Path);
+                    return ImportSpecDecision.Reject(ImportRejectionReason.NotQualityUpgrade, "Not an upgrade for existing episode file(s). Existing quality: {0}. New Quality {1}.", contentFile.Quality.Quality, localContent.Quality.Quality);
                 }
 
                 // Same quality, propers/repacks are preferred and it is not a revision update. Reject revision downgrade.
 
                 if (qualityCompare == 0 &&
                     downloadPropersAndRepacks != ProperDownloadTypes.DoNotPrefer &&
-                    localContent.Quality.Revision.CompareTo(episodeFile.Quality.Revision) < 0)
+                    localContent.Quality.Revision.CompareTo(contentFile.Quality.Revision) < 0)
                 {
                     _logger.Debug("This file isn't a quality revision upgrade for all episodes. Skipping {0}", localContent.Path);
                     return ImportSpecDecision.Reject(ImportRejectionReason.NotRevisionUpgrade, "Not a quality revision upgrade for existing episode file(s)");
                 }
 
-                var currentFormats = _formatService.ParseCustomFormat(episodeFile);
+                var currentFormats = _formatService.ParseCustomFormat(contentFile);
                 var currentFormatScore = qualityProfile.CalculateCustomFormatScore(currentFormats);
                 var newFormats = localContent.CustomFormats;
                 var newFormatScore = localContent.CustomFormatScore;

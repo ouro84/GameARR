@@ -1,8 +1,8 @@
 ﻿namespace NzbDrone.Core.MediaFiles
 {
-    public class RenamedEpisodeFile
+    public class RenamedContentFile
     {
-        public EpisodeFile EpisodeFile { get; set; }
+        public ContentFile ContentFile { get; set; }
         public string PreviousPath { get; set; }
         public string PreviousRelativePath { get; set; }
     }

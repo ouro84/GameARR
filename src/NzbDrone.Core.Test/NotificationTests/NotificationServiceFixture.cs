@@ -64,7 +64,7 @@ namespace NzbDrone.Core.Test.NotificationTests
                 }
             };
 
-            Subject.Handle(new DownloadCompletedEvent(trackedDownload, _game, remoteContent.Contents, [new EpisodeFile { RelativePath = "Platform 1/file.mkv" }], null));
+            Subject.Handle(new DownloadCompletedEvent(trackedDownload, _game, remoteContent.Contents, [new ContentFile { RelativePath = "Platform 1/file.mkv" }], null));
 
             return sent.Message;
         }

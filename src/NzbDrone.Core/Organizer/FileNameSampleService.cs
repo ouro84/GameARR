@@ -24,8 +24,8 @@ namespace NzbDrone.Core.Organizer
         private static Content _episode3;
         private static List<Content> _singleEpisode;
         private static List<Content> _multiEpisodes;
-        private static EpisodeFile _singleEpisodeFile;
-        private static EpisodeFile _multiEpisodeFile;
+        private static ContentFile _singleContentFile;
+        private static ContentFile _multiContentFile;
         private static List<CustomFormat> _customFormats;
 
         public FileNameSampleService(IBuildFileNames buildFileNames)
@@ -111,7 +111,7 @@ namespace NzbDrone.Core.Organizer
                 }
             };
 
-            _singleEpisodeFile = new EpisodeFile
+            _singleContentFile = new ContentFile
             {
                 Quality = new QualityModel(Quality.WEBDL1080p, new Revision(2)),
                 RelativePath = "The.Series.Title's!.S01E01.1080p.WEBDL.x264-EVOLVE.mkv",
@@ -120,7 +120,7 @@ namespace NzbDrone.Core.Organizer
                 MediaInfo = mediaInfo
             };
 
-            _multiEpisodeFile = new EpisodeFile
+            _multiContentFile = new ContentFile
             {
                 Quality = new QualityModel(Quality.WEBDL1080p, new Revision(2)),
                 RelativePath = "The.Series.Title's!.S01E01-E03.1080p.WEBDL.x264-EVOLVE.mkv",
@@ -134,10 +134,10 @@ namespace NzbDrone.Core.Organizer
         {
             var result = new SampleResult
             {
-                FileName = BuildSample(_singleEpisode, _standardSeries, _singleEpisodeFile, nameSpec, _customFormats),
+                FileName = BuildSample(_singleEpisode, _standardSeries, _singleContentFile, nameSpec, _customFormats),
                 Series = _standardSeries,
                 Episodes = _singleEpisode,
-                EpisodeFile = _singleEpisodeFile
+                ContentFile = _singleContentFile
             };
 
             return result;
@@ -147,10 +147,10 @@ namespace NzbDrone.Core.Organizer
         {
             var result = new SampleResult
             {
-                FileName = BuildSample(_multiEpisodes, _standardSeries, _multiEpisodeFile, nameSpec, _customFormats),
+                FileName = BuildSample(_multiEpisodes, _standardSeries, _multiContentFile, nameSpec, _customFormats),
                 Series = _standardSeries,
                 Episodes = _multiEpisodes,
-                EpisodeFile = _multiEpisodeFile
+                ContentFile = _multiContentFile
             };
 
             return result;
@@ -166,11 +166,11 @@ namespace NzbDrone.Core.Organizer
             return _buildFileNames.GetSeasonFolder(_standardSeries, _episode1.PlatformId, nameSpec);
         }
 
-        private string BuildSample(List<Content> episodes, Game series, EpisodeFile episodeFile, NamingConfig nameSpec, List<CustomFormat> customFormats)
+        private string BuildSample(List<Content> episodes, Game series, ContentFile contentFile, NamingConfig nameSpec, List<CustomFormat> customFormats)
         {
             try
             {
-                return _buildFileNames.BuildFileName(episodes, series, episodeFile, "", nameSpec, customFormats);
+                return _buildFileNames.BuildFileName(episodes, series, contentFile, "", nameSpec, customFormats);
             }
             catch (NamingFormatException)
             {

@@ -115,12 +115,12 @@ namespace NzbDrone.Core.Datastore.Migration
             Create.Index("IX_DownloadHistory_GameId").OnTable("DownloadHistory")
                 .OnColumn("GameId").Ascending();
 
-            Create.TableForModel("EpisodeFiles")
-                .WithColumn("SeriesId").AsInt32().NotNullable()
+            Create.TableForModel("ContentFiles")
+                .WithColumn("GameId").AsInt32().NotNullable()
                 .WithColumn("Quality").AsString().NotNullable()
                 .WithColumn("Size").AsInt64().NotNullable()
                 .WithColumn("DateAdded").AsDateTimeOffset().NotNullable()
-                .WithColumn("SeasonNumber").AsInt32().NotNullable()
+                .WithColumn("PlatformId").AsInt32().NotNullable()
                 .WithColumn("SceneName").AsString().Nullable()
                 .WithColumn("ReleaseGroup").AsString().Nullable()
                 .WithColumn("MediaInfo").AsString().Nullable()
@@ -131,8 +131,8 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("ReleaseType").AsInt32().NotNullable().WithDefaultValue(0)
                 .WithColumn("ReleaseHash").AsString().Nullable();
 
-            Create.Index("IX_EpisodeFiles_SeriesId").OnTable("EpisodeFiles")
-                .OnColumn("SeriesId").Ascending();
+            Create.Index("IX_ContentFiles_GameId").OnTable("ContentFiles")
+                .OnColumn("GameId").Ascending();
 
             Create.TableForModel("Contents")
                 .WithColumn("GameId").AsInt32().NotNullable()
@@ -140,7 +140,7 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("ContentNumber").AsInt32().NotNullable()
                 .WithColumn("Title").AsString().Nullable()
                 .WithColumn("Overview").AsString().Nullable()
-                .WithColumn("EpisodeFileId").AsInt32().Nullable()
+                .WithColumn("ContentFileId").AsInt32().Nullable()
                 .WithColumn("Monitored").AsBoolean().Nullable()
                 .WithColumn("ReleaseDate").AsDateTimeOffset().Nullable()
                 .WithColumn("Ratings").AsString().Nullable()
@@ -149,8 +149,8 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("TvdbId").AsInt32().Nullable()
                 .WithColumn("Runtime").AsInt32().NotNullable();
 
-            Create.Index("IX_Contents_EpisodeFileId").OnTable("Contents")
-                .OnColumn("EpisodeFileId").Ascending();
+            Create.Index("IX_Contents_ContentFileId").OnTable("Contents")
+                .OnColumn("ContentFileId").Ascending();
 
             Create.Index("IX_Contents_GameId").OnTable("Contents")
                 .OnColumn("GameId").Ascending();
@@ -442,7 +442,7 @@ namespace NzbDrone.Core.Datastore.Migration
                 "CREATE INDEX \"IX_History_QualityId\" ON \"History\" (json_extract(\"Quality\", '$.quality'));");
 
             Execute.Sql(
-                "CREATE INDEX \"IX_EpisodeFiles_QualityId\" ON \"EpisodeFiles\" (json_extract(\"Quality\", '$.quality'));");
+                "CREATE INDEX \"IX_ContentFiles_QualityId\" ON \"ContentFiles\" (json_extract(\"Quality\", '$.quality'));");
 
             Execute.Sql(
                 "CREATE INDEX \"IX_Blocklist_QualityId\" ON \"Blocklist\" (json_extract(\"Quality\", '$.quality'));");

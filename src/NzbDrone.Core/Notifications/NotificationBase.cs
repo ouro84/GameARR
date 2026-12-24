@@ -57,7 +57,7 @@ namespace NzbDrone.Core.Notifications
         {
         }
 
-        public virtual void OnRename(Game game, List<RenamedEpisodeFile> renamedFiles)
+        public virtual void OnRename(Game game, List<RenamedContentFile> renamedFiles)
         {
         }
 

@@ -55,7 +55,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Manual
             Mocker.GetMock<IImportApprovedEpisodes>()
                   .Setup(s => s.Import(It.IsAny<List<ImportDecision>>(), It.IsAny<bool>(), It.IsAny<DownloadClientItem>(), It.IsAny<ImportMode>()))
                   .Returns<List<ImportDecision>, bool, DownloadClientItem, ImportMode>((decisions, _, _, _) =>
-                      decisions.Select(d => new ImportResult(d, new EpisodeFile { SeriesId = d.LocalContent.Game.Id })).ToList());
+                      decisions.Select(d => new ImportResult(d, new ContentFile { GameId = d.LocalContent.Game.Id })).ToList());
 
             Mocker.GetMock<IDiskProvider>()
                   .Setup(s => s.FolderExists(It.IsAny<string>()))

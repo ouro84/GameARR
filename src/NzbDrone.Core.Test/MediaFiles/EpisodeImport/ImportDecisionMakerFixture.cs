@@ -155,7 +155,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
             var result = Subject.GetImportDecisions(_videoFiles, _series, new DownloadClientItem(), downloadClientItemInfo, null, true);
 
             result.Single().LocalContent.ReleaseType.Should().Be(ReleaseType.MultiPort);
-            result.Single().LocalContent.ToEpisodeFile().ReleaseType.Should().Be(ReleaseType.MultiPort);
+            result.Single().LocalContent.ToContentFile().ReleaseType.Should().Be(ReleaseType.MultiPort);
         }
 
         [Test]

@@ -5,52 +5,52 @@ using NzbDrone.Core.Messaging.Events;
 
 namespace NzbDrone.Core.MediaFiles
 {
-    public interface IMediaFileRepository : IBasicRepository<EpisodeFile>
+    public interface IMediaFileRepository : IBasicRepository<ContentFile>
     {
-        List<EpisodeFile> GetFilesBySeries(int seriesId);
-        List<EpisodeFile> GetFilesBySeriesIds(List<int> seriesIds);
-        List<EpisodeFile> GetFilesBySeason(int seriesId, int seasonNumber);
-        List<EpisodeFile> GetFilesWithoutMediaInfo();
-        List<EpisodeFile> GetFilesWithRelativePath(int seriesId, string relativePath);
-        void DeleteForSeries(List<int> seriesIds);
+        List<ContentFile> GetFilesByGame(int gameId);
+        List<ContentFile> GetFilesByGameIds(List<int> gameIds);
+        List<ContentFile> GetFilesByPort(int gameId, int platformId);
+        List<ContentFile> GetFilesWithoutMediaInfo();
+        List<ContentFile> GetFilesWithRelativePath(int gameId, string relativePath);
+        void DeleteForGames(List<int> gameIds);
     }
 
-    public class MediaFileRepository : BasicRepository<EpisodeFile>, IMediaFileRepository
+    public class MediaFileRepository : BasicRepository<ContentFile>, IMediaFileRepository
     {
         public MediaFileRepository(IMainDatabase database, IEventAggregator eventAggregator)
             : base(database, eventAggregator)
         {
         }
 
-        public List<EpisodeFile> GetFilesBySeries(int seriesId)
+        public List<ContentFile> GetFilesByGame(int gameId)
         {
-            return Query(c => c.SeriesId == seriesId).ToList();
+            return Query(c => c.GameId == gameId).ToList();
         }
 
-        public List<EpisodeFile> GetFilesBySeriesIds(List<int> seriesIds)
+        public List<ContentFile> GetFilesByGameIds(List<int> gameIds)
         {
-            return Query(c => seriesIds.Contains(c.SeriesId)).ToList();
+            return Query(c => gameIds.Contains(c.GameId)).ToList();
         }
 
-        public List<EpisodeFile> GetFilesBySeason(int seriesId, int seasonNumber)
+        public List<ContentFile> GetFilesByPort(int gameId, int platformId)
         {
-            return Query(c => c.SeriesId == seriesId && c.SeasonNumber == seasonNumber).ToList();
+            return Query(c => c.GameId == gameId && c.PlatformId == platformId).ToList();
         }
 
-        public List<EpisodeFile> GetFilesWithoutMediaInfo()
+        public List<ContentFile> GetFilesWithoutMediaInfo()
         {
             return Query(c => c.MediaInfo == null).ToList();
         }
 
-        public List<EpisodeFile> GetFilesWithRelativePath(int seriesId, string relativePath)
+        public List<ContentFile> GetFilesWithRelativePath(int gameId, string relativePath)
         {
-            return Query(c => c.SeriesId == seriesId && c.RelativePath == relativePath)
+            return Query(c => c.GameId == gameId && c.RelativePath == relativePath)
                         .ToList();
         }
 
-        public void DeleteForSeries(List<int> seriesIds)
+        public void DeleteForGames(List<int> gameIds)
         {
-            Delete(x => seriesIds.Contains(x.SeriesId));
+            Delete(x => gameIds.Contains(x.GameId));
         }
     }
 }

@@ -15,7 +15,7 @@ namespace NzbDrone.Core.Tv
 
         public int GameId { get; set; }
         public int TvdbId { get; set; }
-        public int EpisodeFileId { get; set; }
+        public int ContentFileId { get; set; }
         public int PlatformId { get; set; }
         public int ContentNumber { get; set; }
         public string Title { get; set; }
@@ -29,11 +29,11 @@ namespace NzbDrone.Core.Tv
 
         public string GameTitle { get; private set; }
 
-        public LazyLoaded<EpisodeFile> EpisodeFile { get; set; }
+        public LazyLoaded<ContentFile> ContentFile { get; set; }
 
         public Game Game { get; set; }
 
-        public bool HasFile => EpisodeFileId > 0;
+        public bool HasFile => ContentFileId > 0;
 
         public override string ToString()
         {

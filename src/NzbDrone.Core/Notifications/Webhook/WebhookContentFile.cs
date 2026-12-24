@@ -11,11 +11,11 @@ namespace NzbDrone.Core.Notifications.Webhook
         {
         }
 
-        public WebhookContentFile(EpisodeFile contentFile)
+        public WebhookContentFile(ContentFile contentFile)
         {
             Id = contentFile.Id;
             RelativePath = contentFile.RelativePath;
-            Path = System.IO.Path.Combine(contentFile.Series.Value.Path, contentFile.RelativePath);
+            Path = System.IO.Path.Combine(contentFile.Game.Value.Path, contentFile.RelativePath);
             Quality = contentFile.Quality.Quality.Name;
             QualityVersion = contentFile.Quality.Revision.Version;
             ReleaseGroup = contentFile.ReleaseGroup;

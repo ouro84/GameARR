@@ -34,8 +34,8 @@ namespace NzbDrone.Core.History
                                   IHandle<ContentGrabbedEvent>,
                                   IHandle<EpisodeImportedEvent>,
                                   IHandle<DownloadFailedEvent>,
-                                  IHandle<EpisodeFileDeletedEvent>,
-                                  IHandle<EpisodeFileRenamedEvent>,
+                                  IHandle<ContentFileDeletedEvent>,
+                                  IHandle<ContentFileRenamedEvent>,
                                   IHandle<GameDeletedEvent>,
                                   IHandle<DownloadIgnoredEvent>
     {
@@ -215,7 +215,7 @@ namespace NzbDrone.Core.History
                     Date = DateTime.UtcNow,
                     Quality = message.ContentInfo.Quality,
                     SourceTitle = message.ImportedEpisode.SceneName ?? Path.GetFileNameWithoutExtension(message.ContentInfo.Path),
-                    GameId = message.ImportedEpisode.SeriesId,
+                    GameId = message.ImportedEpisode.GameId,
                     ContentId = content.Id,
                     DownloadId = downloadId,
                     Languages = message.ContentInfo.Languages
@@ -264,9 +264,9 @@ namespace NzbDrone.Core.History
             }
         }
 
-        public void Handle(EpisodeFileDeletedEvent message)
+        public void Handle(ContentFileDeletedEvent message)
         {
-            if (message.Reason == DeleteMediaFileReason.NoLinkedEpisodes)
+            if (message.Reason == DeleteMediaFileReason.NoLinkedContents)
             {
                 _logger.Debug("Removing content file from DB as part of cleanup routine, not creating history event.");
                 return;
@@ -277,57 +277,57 @@ namespace NzbDrone.Core.History
                 return;
             }
 
-            foreach (var content in message.EpisodeFile.Episodes.Value)
+            foreach (var content in message.ContentFile.Contents.Value)
             {
                 var history = new ContentHistory
                 {
                     EventType = ContentHistoryEventType.ContentFileDeleted,
                     Date = DateTime.UtcNow,
-                    Quality = message.EpisodeFile.Quality,
-                    SourceTitle = message.EpisodeFile.Path,
-                    GameId = message.EpisodeFile.SeriesId,
+                    Quality = message.ContentFile.Quality,
+                    SourceTitle = message.ContentFile.Path,
+                    GameId = message.ContentFile.GameId,
                     ContentId = content.Id,
-                    Languages = message.EpisodeFile.Languages
+                    Languages = message.ContentFile.Languages
                 };
 
                 history.Data.Add("Reason", message.Reason.ToString());
-                history.Data.Add("ReleaseGroup", message.EpisodeFile.ReleaseGroup);
-                history.Data.Add("Size", message.EpisodeFile.Size.ToString());
-                history.Data.Add("IndexerFlags", message.EpisodeFile.IndexerFlags.ToString());
-                history.Data.Add("ReleaseType", message.EpisodeFile.ReleaseType.ToString());
+                history.Data.Add("ReleaseGroup", message.ContentFile.ReleaseGroup);
+                history.Data.Add("Size", message.ContentFile.Size.ToString());
+                history.Data.Add("IndexerFlags", message.ContentFile.IndexerFlags.ToString());
+                history.Data.Add("ReleaseType", message.ContentFile.ReleaseType.ToString());
 
                 _historyRepository.Insert(history);
             }
         }
 
-        public void Handle(EpisodeFileRenamedEvent message)
+        public void Handle(ContentFileRenamedEvent message)
         {
             var sourcePath = message.OriginalPath;
-            var sourceRelativePath = message.Series.Path.GetRelativePath(message.OriginalPath);
-            var path = Path.Combine(message.Series.Path, message.EpisodeFile.RelativePath);
-            var relativePath = message.EpisodeFile.RelativePath;
+            var sourceRelativePath = message.Game.Path.GetRelativePath(message.OriginalPath);
+            var path = Path.Combine(message.Game.Path, message.ContentFile.RelativePath);
+            var relativePath = message.ContentFile.RelativePath;
 
-            foreach (var content in message.EpisodeFile.Episodes.Value)
+            foreach (var content in message.ContentFile.Contents.Value)
             {
                 var history = new ContentHistory
                 {
                     EventType = ContentHistoryEventType.ContentFileRenamed,
                     Date = DateTime.UtcNow,
-                    Quality = message.EpisodeFile.Quality,
+                    Quality = message.ContentFile.Quality,
                     SourceTitle = message.OriginalPath,
-                    GameId = message.EpisodeFile.SeriesId,
+                    GameId = message.ContentFile.GameId,
                     ContentId = content.Id,
-                    Languages = message.EpisodeFile.Languages
+                    Languages = message.ContentFile.Languages
                 };
 
                 history.Data.Add("SourcePath", sourcePath);
                 history.Data.Add("SourceRelativePath", sourceRelativePath);
                 history.Data.Add("Path", path);
                 history.Data.Add("RelativePath", relativePath);
-                history.Data.Add("ReleaseGroup", message.EpisodeFile.ReleaseGroup);
-                history.Data.Add("Size", message.EpisodeFile.Size.ToString());
-                history.Data.Add("IndexerFlags", message.EpisodeFile.IndexerFlags.ToString());
-                history.Data.Add("ReleaseType", message.EpisodeFile.ReleaseType.ToString());
+                history.Data.Add("ReleaseGroup", message.ContentFile.ReleaseGroup);
+                history.Data.Add("Size", message.ContentFile.Size.ToString());
+                history.Data.Add("IndexerFlags", message.ContentFile.IndexerFlags.ToString());
+                history.Data.Add("ReleaseType", message.ContentFile.ReleaseType.ToString());
 
                 _historyRepository.Insert(history);
             }

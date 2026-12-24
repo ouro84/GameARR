@@ -12,108 +12,108 @@ using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.Test.MediaFiles
 {
-    public class RenameEpisodeFileServiceFixture : CoreTest<RenameEpisodeFileService>
+    public class RenameContentFileServiceFixture : CoreTest<RenameContentFileService>
     {
-        private Game _series;
-        private List<EpisodeFile> _episodeFiles;
+        private Game _game;
+        private List<ContentFile> _contentFiles;
 
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Game>.CreateNew()
+            _game = Builder<Game>.CreateNew()
                                      .Build();
 
-            _episodeFiles = Builder<EpisodeFile>.CreateListOfSize(2)
+            _contentFiles = Builder<ContentFile>.CreateListOfSize(2)
                                                 .All()
-                                                .With(e => e.SeriesId = _series.Id)
-                                                .With(e => e.SeasonNumber = 1)
+                                                .With(e => e.GameId = _game.Id)
+                                                .With(e => e.PlatformId = 1)
                                                 .Build()
                                                 .ToList();
 
             Mocker.GetMock<IGameService>()
-                  .Setup(s => s.GetGame(_series.Id))
-                  .Returns(_series);
+                  .Setup(s => s.GetGame(_game.Id))
+                  .Returns(_game);
         }
 
-        private void GivenNoEpisodeFiles()
+        private void GivenNoContentFiles()
         {
             Mocker.GetMock<IMediaFileService>()
                   .Setup(s => s.Get(It.IsAny<IEnumerable<int>>()))
-                  .Returns(new List<EpisodeFile>());
+                  .Returns(new List<ContentFile>());
         }
 
-        private void GivenEpisodeFiles()
+        private void GivenContentFiles()
         {
             Mocker.GetMock<IMediaFileService>()
                   .Setup(s => s.Get(It.IsAny<IEnumerable<int>>()))
-                  .Returns(_episodeFiles);
+                  .Returns(_contentFiles);
         }
 
         private void GivenMovedFiles()
         {
-            Mocker.GetMock<IMoveEpisodeFiles>()
-                  .Setup(s => s.MoveEpisodeFile(It.IsAny<EpisodeFile>(), _series));
+            Mocker.GetMock<IMoveContentFiles>()
+                  .Setup(s => s.MoveContentFile(It.IsAny<ContentFile>(), _game));
         }
 
         [Test]
         public void should_not_publish_event_if_no_files_to_rename()
         {
-            GivenNoEpisodeFiles();
+            GivenNoContentFiles();
 
-            Subject.Execute(new RenameFilesCommand(_series.Id, new List<int> { 1 }));
+            Subject.Execute(new RenameFilesCommand(_game.Id, new List<int> { 1 }));
 
             Mocker.GetMock<IEventAggregator>()
-                  .Verify(v => v.PublishEvent(It.IsAny<SeriesRenamedEvent>()), Times.Never());
+                  .Verify(v => v.PublishEvent(It.IsAny<GameRenamedEvent>()), Times.Never());
         }
 
         [Test]
         public void should_not_publish_event_if_no_files_are_renamed()
         {
-            GivenEpisodeFiles();
+            GivenContentFiles();
 
-            Mocker.GetMock<IMoveEpisodeFiles>()
-                  .Setup(s => s.MoveEpisodeFile(It.IsAny<EpisodeFile>(), It.IsAny<Game>()))
+            Mocker.GetMock<IMoveContentFiles>()
+                  .Setup(s => s.MoveContentFile(It.IsAny<ContentFile>(), It.IsAny<Game>()))
                   .Throws(new SameFilenameException("Same file name", "Filename"));
 
-            Subject.Execute(new RenameFilesCommand(_series.Id, new List<int> { 1 }));
+            Subject.Execute(new RenameFilesCommand(_game.Id, new List<int> { 1 }));
 
             Mocker.GetMock<IEventAggregator>()
-                  .Verify(v => v.PublishEvent(It.IsAny<SeriesRenamedEvent>()), Times.Never());
+                  .Verify(v => v.PublishEvent(It.IsAny<GameRenamedEvent>()), Times.Never());
         }
 
         [Test]
         public void should_publish_event_if_files_are_renamed()
         {
-            GivenEpisodeFiles();
+            GivenContentFiles();
             GivenMovedFiles();
 
-            Subject.Execute(new RenameFilesCommand(_series.Id, new List<int> { 1 }));
+            Subject.Execute(new RenameFilesCommand(_game.Id, new List<int> { 1 }));
 
             Mocker.GetMock<IEventAggregator>()
-                  .Verify(v => v.PublishEvent(It.IsAny<SeriesRenamedEvent>()), Times.Once());
+                  .Verify(v => v.PublishEvent(It.IsAny<GameRenamedEvent>()), Times.Once());
         }
 
         [Test]
         public void should_update_moved_files()
         {
-            GivenEpisodeFiles();
+            GivenContentFiles();
             GivenMovedFiles();
 
-            Subject.Execute(new RenameFilesCommand(_series.Id, new List<int> { 1 }));
+            Subject.Execute(new RenameFilesCommand(_game.Id, new List<int> { 1 }));
 
             Mocker.GetMock<IMediaFileService>()
-                  .Verify(v => v.Update(It.IsAny<EpisodeFile>()), Times.Exactly(2));
+                  .Verify(v => v.Update(It.IsAny<ContentFile>()), Times.Exactly(2));
         }
 
         [Test]
-        public void should_get_episodefiles_by_ids_only()
+        public void should_get_contentfiles_by_ids_only()
         {
-            GivenEpisodeFiles();
+            GivenContentFiles();
             GivenMovedFiles();
 
             var files = new List<int> { 1 };
 
-            Subject.Execute(new RenameFilesCommand(_series.Id, files));
+            Subject.Execute(new RenameFilesCommand(_game.Id, files));
 
             Mocker.GetMock<IMediaFileService>()
                   .Verify(v => v.Get(files), Times.Once());

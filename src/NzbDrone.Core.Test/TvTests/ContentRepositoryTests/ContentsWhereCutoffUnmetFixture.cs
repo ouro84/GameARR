@@ -72,15 +72,15 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
                                         new QualitiesBelowCutoff(profile.Id, new[] { Quality.SDTV.Id })
                                     };
 
-            var qualityMetLanguageUnmet = new EpisodeFile { RelativePath = "a", Quality = new QualityModel { Quality = Quality.WEBDL480p }, Languages = new List<Language> { Language.English } };
-            var qualityMetLanguageMet = new EpisodeFile { RelativePath = "b", Quality = new QualityModel { Quality = Quality.WEBDL480p }, Languages = new List<Language> { Language.Spanish } };
-            var qualityMetLanguageExceed = new EpisodeFile { RelativePath = "c", Quality = new QualityModel { Quality = Quality.WEBDL480p }, Languages = new List<Language> { Language.French } };
-            var qualityUnmetLanguageUnmet = new EpisodeFile { RelativePath = "d", Quality = new QualityModel { Quality = Quality.SDTV }, Languages = new List<Language> { Language.English } };
-            var qualityUnmetLanguageMet = new EpisodeFile { RelativePath = "e", Quality = new QualityModel { Quality = Quality.SDTV }, Languages = new List<Language> { Language.Spanish } };
-            var qualityUnmetLanguageExceed = new EpisodeFile { RelativePath = "f", Quality = new QualityModel { Quality = Quality.SDTV }, Languages = new List<Language> { Language.French } };
-            var qualityRawHDLanguageUnmet = new EpisodeFile { RelativePath = "g", Quality = new QualityModel { Quality = Quality.RAWHD }, Languages = new List<Language> { Language.English } };
-            var qualityRawHDLanguageMet = new EpisodeFile { RelativePath = "h", Quality = new QualityModel { Quality = Quality.RAWHD }, Languages = new List<Language> { Language.Spanish } };
-            var qualityRawHDLanguageExceed = new EpisodeFile { RelativePath = "i", Quality = new QualityModel { Quality = Quality.RAWHD }, Languages = new List<Language> { Language.French } };
+            var qualityMetLanguageUnmet = new ContentFile { RelativePath = "a", Quality = new QualityModel { Quality = Quality.WEBDL480p }, Languages = new List<Language> { Language.English } };
+            var qualityMetLanguageMet = new ContentFile { RelativePath = "b", Quality = new QualityModel { Quality = Quality.WEBDL480p }, Languages = new List<Language> { Language.Spanish } };
+            var qualityMetLanguageExceed = new ContentFile { RelativePath = "c", Quality = new QualityModel { Quality = Quality.WEBDL480p }, Languages = new List<Language> { Language.French } };
+            var qualityUnmetLanguageUnmet = new ContentFile { RelativePath = "d", Quality = new QualityModel { Quality = Quality.SDTV }, Languages = new List<Language> { Language.English } };
+            var qualityUnmetLanguageMet = new ContentFile { RelativePath = "e", Quality = new QualityModel { Quality = Quality.SDTV }, Languages = new List<Language> { Language.Spanish } };
+            var qualityUnmetLanguageExceed = new ContentFile { RelativePath = "f", Quality = new QualityModel { Quality = Quality.SDTV }, Languages = new List<Language> { Language.French } };
+            var qualityRawHDLanguageUnmet = new ContentFile { RelativePath = "g", Quality = new QualityModel { Quality = Quality.RAWHD }, Languages = new List<Language> { Language.English } };
+            var qualityRawHDLanguageMet = new ContentFile { RelativePath = "h", Quality = new QualityModel { Quality = Quality.RAWHD }, Languages = new List<Language> { Language.Spanish } };
+            var qualityRawHDLanguageExceed = new ContentFile { RelativePath = "i", Quality = new QualityModel { Quality = Quality.RAWHD }, Languages = new List<Language> { Language.French } };
 
             var fileRepository = Mocker.Resolve<MediaFileRepository>();
 
@@ -100,12 +100,12 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
                                            .With(e => e.GameId = _monitoredGame.Id)
                                            .With(e => e.ReleaseDate = DateTime.Now.AddDays(-5))
                                            .With(e => e.Monitored = true)
-                                           .With(e => e.EpisodeFileId = qualityUnmetLanguageUnmet.Id)
+                                           .With(e => e.ContentFileId = qualityUnmetLanguageUnmet.Id)
                                            .TheFirst(1)
                                            .With(e => e.Monitored = false)
-                                           .With(e => e.EpisodeFileId = qualityMetLanguageMet.Id)
+                                           .With(e => e.ContentFileId = qualityMetLanguageMet.Id)
                                            .TheNext(1)
-                                           .With(e => e.EpisodeFileId = qualityRawHDLanguageExceed.Id)
+                                           .With(e => e.ContentFileId = qualityRawHDLanguageExceed.Id)
                                            .TheLast(1)
                                            .With(e => e.PlatformId = 0)
                                            .Build();
@@ -116,10 +116,10 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
                                            .With(e => e.GameId = _unmonitoredGame.Id)
                                            .With(e => e.ReleaseDate = DateTime.Now.AddDays(-5))
                                            .With(e => e.Monitored = true)
-                                           .With(e => e.EpisodeFileId = qualityRawHDLanguageUnmet.Id)
+                                           .With(e => e.ContentFileId = qualityRawHDLanguageUnmet.Id)
                                            .TheFirst(1)
                                            .With(e => e.Monitored = false)
-                                           .With(e => e.EpisodeFileId = qualityMetLanguageMet.Id)
+                                           .With(e => e.ContentFileId = qualityMetLanguageMet.Id)
                                            .TheLast(1)
                                            .With(e => e.PlatformId = 0)
                                            .Build();
@@ -130,7 +130,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
                                            .With(e => e.GameId = _monitoredGame.Id)
                                            .With(e => e.ReleaseDate = DateTime.Now.AddDays(5))
                                            .With(e => e.Monitored = true)
-                                           .With(e => e.EpisodeFileId = qualityUnmetLanguageUnmet.Id)
+                                           .With(e => e.ContentFileId = qualityUnmetLanguageUnmet.Id)
                                            .Build()
                                            .ToList();
 
@@ -156,7 +156,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
             var spec = Subject.ContentsWhereCutoffUnmet(_pagingSpec, _qualitiesBelowCutoff);
 
             spec.Records.Should().HaveCount(2);
-            spec.Records.Should().OnlyContain(e => e.EpisodeFile.Value.Quality.Quality == Quality.SDTV);
+            spec.Records.Should().OnlyContain(e => e.ContentFile.Value.Quality.Quality == Quality.SDTV);
         }
 
         [Test]
@@ -213,7 +213,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
             var result = Subject.ContentsWhereCutoffUnmet(_pagingSpec, _qualitiesBelowCutoff, null, new List<int> { Quality.SDTV.Id });
 
             result.Records.Should().NotBeEmpty();
-            result.Records.Should().OnlyContain(e => e.EpisodeFile.Value.Quality.Quality == Quality.SDTV);
+            result.Records.Should().OnlyContain(e => e.ContentFile.Value.Quality.Quality == Quality.SDTV);
         }
 
         [Test]

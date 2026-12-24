@@ -38,18 +38,18 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
                 return DownloadSpecDecision.Accept();
             }
 
-            var missingEpisodeFiles = subject.Contents
-                                             .Where(v => v.EpisodeFileId != 0)
-                                             .Select(v => v.EpisodeFile.Value)
+            var missingContentFiles = subject.Contents
+                                             .Where(v => v.ContentFileId != 0)
+                                             .Select(v => v.ContentFile.Value)
                                              .DistinctBy(v => v.Id)
-                                             .Where(v => IsEpisodeFileMissing(subject.Game, v))
+                                             .Where(v => IsContentFileMissing(subject.Game, v))
                                              .ToArray();
 
-            if (missingEpisodeFiles.Any())
+            if (missingContentFiles.Any())
             {
-                foreach (var missingEpisodeFile in missingEpisodeFiles)
+                foreach (var missingContentFile in missingContentFiles)
                 {
-                    _logger.Trace("Episode file {0} is missing from disk.", missingEpisodeFile.RelativePath);
+                    _logger.Trace("Episode file {0} is missing from disk.", missingContentFile.RelativePath);
                 }
 
                 _logger.Debug("Files for this episode exist in the database but not on disk, will be unmonitored on next diskscan. skipping.");
@@ -59,9 +59,9 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
             return DownloadSpecDecision.Accept();
         }
 
-        private bool IsEpisodeFileMissing(Game series, EpisodeFile episodeFile)
+        private bool IsContentFileMissing(Game series, ContentFile contentFile)
         {
-            var fullPath = Path.Combine(series.Path, episodeFile.RelativePath);
+            var fullPath = Path.Combine(series.Path, contentFile.RelativePath);
 
             return !_diskProvider.FileExists(fullPath);
         }

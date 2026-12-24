@@ -146,7 +146,7 @@ namespace NzbDrone.Core.Download.History
             var history = new DownloadHistory
             {
                 EventType = DownloadHistoryEventType.FileImported,
-                GameId = message.ImportedEpisode.SeriesId,
+                GameId = message.ImportedEpisode.GameId,
                 DownloadId = downloadId,
                 SourceTitle = message.ContentInfo.Path,
                 Date = DateTime.UtcNow,

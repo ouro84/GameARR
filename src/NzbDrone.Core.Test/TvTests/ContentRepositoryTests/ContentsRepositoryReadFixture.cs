@@ -28,22 +28,22 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
         [Test]
         public void should_get_contents_by_file()
         {
-            var episodeFile = Builder<EpisodeFile>.CreateNew()
+            var contentFile = Builder<ContentFile>.CreateNew()
                 .With(h => h.Quality = new QualityModel())
                 .With(h => h.Languages = new List<Language> { Language.English })
                 .BuildNew();
 
-            Db.Insert(episodeFile);
+            Db.Insert(contentFile);
 
             var content = Builder<Content>.CreateListOfSize(2)
                                         .All()
                                         .With(e => e.GameId = _game.Id)
-                                        .With(e => e.EpisodeFileId = episodeFile.Id)
+                                        .With(e => e.ContentFileId = contentFile.Id)
                                         .BuildListOfNew();
 
             Db.InsertMany(content);
 
-            var contents = Subject.GetContentByFileId(episodeFile.Id);
+            var contents = Subject.GetContentByFileId(contentFile.Id);
             contents.Should().HaveCount(2);
         }
     }

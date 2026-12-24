@@ -10,10 +10,10 @@ using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.MediaFiles
 {
-    public class EpisodeFile : ModelBase
+    public class ContentFile : ModelBase
     {
-        public int SeriesId { get; set; }
-        public int SeasonNumber { get; set; }
+        public int GameId { get; set; }
+        public int PlatformId { get; set; }
         public string RelativePath { get; set; }
         public string Path { get; set; }
         public long Size { get; set; }
@@ -25,8 +25,8 @@ namespace NzbDrone.Core.MediaFiles
         public QualityModel Quality { get; set; }
         public IndexerFlags IndexerFlags { get; set; }
         public MediaInfoModel MediaInfo { get; set; }
-        public LazyLoaded<List<Content>> Episodes { get; set; }
-        public LazyLoaded<Game> Series { get; set; }
+        public LazyLoaded<List<Content>> Contents { get; set; }
+        public LazyLoaded<Game> Game { get; set; }
         public List<Language> Languages { get; set; }
         public ReleaseType ReleaseType { get; set; }
 

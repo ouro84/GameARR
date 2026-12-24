@@ -82,10 +82,10 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Manual
         {
             var series = _seriesService.GetGame(seriesId);
             var directoryInfo = new DirectoryInfo(series.Path);
-            var seriesFiles = seasonNumber.HasValue ? _mediaFileService.GetFilesBySeason(seriesId, seasonNumber.Value) : _mediaFileService.GetFilesBySeries(seriesId);
+            var seriesFiles = seasonNumber.HasValue ? _mediaFileService.GetFilesByPort(seriesId, seasonNumber.Value) : _mediaFileService.GetFilesByGame(seriesId);
             var episodes = _episodeService.GetContentByGame(series.Id);
 
-            var items = seriesFiles.Select(episodeFile => MapItem(episodeFile, series, directoryInfo.Name, episodes)).ToList();
+            var items = seriesFiles.Select(contentFile => MapItem(contentFile, series, directoryInfo.Name, episodes)).ToList();
 
             if (!seasonNumber.HasValue && directoryInfo.Exists)
             {
@@ -478,26 +478,26 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Manual
             return item;
         }
 
-        private ManualImportItem MapItem(EpisodeFile episodeFile, Game series, string folderName, List<Content> episodes)
+        private ManualImportItem MapItem(ContentFile contentFile, Game series, string folderName, List<Content> episodes)
         {
             var item = new ManualImportItem();
 
-            item.Path = Path.Combine(series.Path, episodeFile.RelativePath);
+            item.Path = Path.Combine(series.Path, contentFile.RelativePath);
             item.FolderName = folderName;
-            item.RelativePath = episodeFile.RelativePath;
-            item.Name = Path.GetFileNameWithoutExtension(episodeFile.Path);
+            item.RelativePath = contentFile.RelativePath;
+            item.Name = Path.GetFileNameWithoutExtension(contentFile.Path);
             item.Series = series;
-            item.SeasonNumber = episodeFile.SeasonNumber;
-            item.Episodes = episodes.Where(e => e.EpisodeFileId == episodeFile.Id).ToList();
-            item.ReleaseGroup = episodeFile.ReleaseGroup;
-            item.Quality = episodeFile.Quality;
-            item.Languages = episodeFile.Languages;
-            item.IndexerFlags = (int)episodeFile.IndexerFlags;
-            item.ReleaseType = episodeFile.ReleaseType;
+            item.SeasonNumber = contentFile.PlatformId;
+            item.Episodes = episodes.Where(e => e.ContentFileId == contentFile.Id).ToList();
+            item.ReleaseGroup = contentFile.ReleaseGroup;
+            item.Quality = contentFile.Quality;
+            item.Languages = contentFile.Languages;
+            item.IndexerFlags = (int)contentFile.IndexerFlags;
+            item.ReleaseType = contentFile.ReleaseType;
             item.Size = _diskProvider.GetFileSize(item.Path);
             item.Rejections = Enumerable.Empty<ImportRejection>();
-            item.EpisodeFileId = episodeFile.Id;
-            item.CustomFormats = _formatCalculator.ParseCustomFormat(episodeFile, series);
+            item.EpisodeFileId = contentFile.Id;
+            item.CustomFormats = _formatCalculator.ParseCustomFormat(contentFile, series);
 
             return item;
         }
@@ -602,17 +602,17 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Manual
 
             if (untrackedImports.Any())
             {
-                foreach (var groupedUntrackedImport in untrackedImports.GroupBy(i => new { i.EpisodeFile.SeriesId, i.EpisodeFile.SeasonNumber }))
+                foreach (var groupedUntrackedImport in untrackedImports.GroupBy(i => new { i.ContentFile.GameId, i.ContentFile.PlatformId }))
                 {
                     var localContents = groupedUntrackedImport.Select(u => u.ImportDecision.LocalContent).ToList();
-                    var episodeFiles = groupedUntrackedImport.Select(u => u.EpisodeFile).ToList();
+                    var contentFiles = groupedUntrackedImport.Select(u => u.ContentFile).ToList();
                     var localContent = localContents.First();
                     var series = localContent.Game;
                     var sourcePath = localContents.Select(l => l.Path).ToList().GetLongestCommonPath();
                     var episodes = localContents.SelectMany(l => l.Contents).ToList();
                     var parsedContentInfo = localContent.FolderContentInfo ?? localContent.FileContentInfo;
 
-                    _eventAggregator.PublishEvent(new UntrackedDownloadCompletedEvent(series, episodes, episodeFiles, parsedContentInfo, sourcePath));
+                    _eventAggregator.PublishEvent(new UntrackedDownloadCompletedEvent(series, episodes, contentFiles, parsedContentInfo, sourcePath));
                 }
             }
 
@@ -642,11 +642,11 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Manual
 
                 if (allEpisodesImported)
                 {
-                    var episodeFiles = importedResults.Select(i => i.EpisodeFile).ToList();
+                    var contentFiles = importedResults.Select(i => i.ContentFile).ToList();
                     var importedEpisodes = importedResults.SelectMany(i => i.ImportDecision.LocalContent.Contents).ToList();
 
                     trackedDownload.State = TrackedDownloadState.Imported;
-                    _eventAggregator.PublishEvent(new DownloadCompletedEvent(trackedDownload, importedSeries, importedEpisodes, episodeFiles, importedResults.First().ImportDecision.LocalContent.Release));
+                    _eventAggregator.PublishEvent(new DownloadCompletedEvent(trackedDownload, importedSeries, importedEpisodes, contentFiles, importedResults.First().ImportDecision.LocalContent.Release));
                 }
             }
         }

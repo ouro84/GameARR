@@ -24,20 +24,20 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
     {
         private RemoteContent _parseResultMulti;
         private RemoteContent _parseResultSingle;
-        private EpisodeFile _firstFile;
-        private EpisodeFile _secondFile;
+        private ContentFile _firstFile;
+        private ContentFile _secondFile;
 
         [SetUp]
         public void Setup()
         {
-            _firstFile = new EpisodeFile
+            _firstFile = new ContentFile
             {
                 Id = 1,
                 RelativePath = "My.Series.S01E01.mkv",
                 Quality = new QualityModel(Quality.Bluray1080p, new Revision(version: 1)),
                 DateAdded = DateTime.Now
             };
-            _secondFile = new EpisodeFile
+            _secondFile = new ContentFile
             {
                 Id = 2,
                 RelativePath = "My.Series.S01E02.mkv",
@@ -45,11 +45,11 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
                 DateAdded = DateTime.Now
             };
 
-            var singleEpisodeList = new List<Content> { new Content { EpisodeFile = _firstFile, EpisodeFileId = 1 } };
+            var singleEpisodeList = new List<Content> { new Content { ContentFile = _firstFile, ContentFileId = 1 } };
             var doubleEpisodeList = new List<Content>
             {
-                new Content { EpisodeFile = _firstFile, EpisodeFileId = 1 },
-                new Content { EpisodeFile = _secondFile, EpisodeFileId = 2 }
+                new Content { ContentFile = _firstFile, ContentFileId = 1 },
+                new Content { ContentFile = _secondFile, ContentFileId = 2 }
             };
 
             var fakeSeries = Builder<Game>.CreateNew()
@@ -81,9 +81,9 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
                   .Returns(enabled);
         }
 
-        private void WithExistingFile(EpisodeFile episodeFile)
+        private void WithExistingFile(ContentFile contentFile)
         {
-            var path = Path.Combine(@"C:\Series\My.Series".AsOsAgnostic(), episodeFile.RelativePath);
+            var path = Path.Combine(@"C:\Series\My.Series".AsOsAgnostic(), contentFile.RelativePath);
 
             Mocker.GetMock<IDiskProvider>()
                   .Setup(v => v.FileExists(path))

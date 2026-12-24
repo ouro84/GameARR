@@ -175,14 +175,14 @@ namespace NzbDrone.Core.Tv
             else if (rescanAfterRefresh == RescanAfterRefreshType.Never)
             {
                 _logger.Trace("Skipping rescan of {0}. Reason: never rescan after refresh", game);
-                _eventAggregator.PublishEvent(new SeriesScanSkippedEvent(game, SeriesScanSkippedReason.NeverRescanAfterRefresh));
+                _eventAggregator.PublishEvent(new GameScanSkippedEvent(game, GameScanSkippedReason.NeverRescanAfterRefresh));
 
                 return;
             }
             else if (rescanAfterRefresh == RescanAfterRefreshType.AfterManual && trigger != CommandTrigger.Manual)
             {
                 _logger.Trace("Skipping rescan of {0}. Reason: not after automatic scans", game);
-                _eventAggregator.PublishEvent(new SeriesScanSkippedEvent(game, SeriesScanSkippedReason.RescanAfterManualRefreshOnly));
+                _eventAggregator.PublishEvent(new GameScanSkippedEvent(game, GameScanSkippedReason.RescanAfterManualRefreshOnly));
 
                 return;
             }

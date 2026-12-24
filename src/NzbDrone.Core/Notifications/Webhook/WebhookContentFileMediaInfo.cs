@@ -11,7 +11,7 @@ namespace NzbDrone.Core.Notifications.Webhook
         {
         }
 
-        public WebhookContentFileMediaInfo(EpisodeFile contentFile)
+        public WebhookContentFileMediaInfo(ContentFile contentFile)
         {
             AudioChannels = MediaInfoFormatter.FormatAudioChannels(contentFile.MediaInfo.PrimaryAudioStream);
             AudioCodec = MediaInfoFormatter.FormatAudioCodec(contentFile.MediaInfo.PrimaryAudioStream, contentFile.SceneName);

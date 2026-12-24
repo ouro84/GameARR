@@ -13,41 +13,41 @@ using NzbDrone.Core.Tv;
 namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
 {
     [TestFixture]
-    public class CleanupOrphanedEpisodeFilesFixture : DbTest<CleanupOrphanedEpisodeFiles, EpisodeFile>
+    public class CleanupOrphanedContentFilesFixture : DbTest<CleanupOrphanedContentFiles, ContentFile>
     {
         [Test]
-        public void should_delete_orphaned_episode_files()
+        public void should_delete_orphaned_content_files()
         {
-            var episodeFile = Builder<EpisodeFile>.CreateNew()
+            var contentFile = Builder<ContentFile>.CreateNew()
                 .With(h => h.Languages = new List<Language> { Language.English })
                 .With(h => h.Quality = new QualityModel())
                 .BuildNew();
 
-            Db.Insert(episodeFile);
+            Db.Insert(contentFile);
             Subject.Clean();
             AllStoredModels.Should().BeEmpty();
         }
 
         [Test]
-        public void should_not_delete_unorphaned_episode_files()
+        public void should_not_delete_unorphaned_content_files()
         {
-            var episodeFiles = Builder<EpisodeFile>.CreateListOfSize(2)
+            var contentFiles = Builder<ContentFile>.CreateListOfSize(2)
                 .All()
                 .With(h => h.Languages = new List<Language> { Language.English })
                 .With(h => h.Quality = new QualityModel())
                 .BuildListOfNew();
 
-            Db.InsertMany(episodeFiles);
+            Db.InsertMany(contentFiles);
 
-            var episode = Builder<Content>.CreateNew()
-                .With(e => e.EpisodeFileId = episodeFiles.First().Id)
+            var content = Builder<Content>.CreateNew()
+                .With(e => e.ContentFileId = contentFiles.First().Id)
                 .BuildNew();
 
-            Db.Insert(episode);
+            Db.Insert(content);
 
             Subject.Clean();
             AllStoredModels.Should().HaveCount(1);
-            Db.All<Content>().Should().Contain(e => e.EpisodeFileId == AllStoredModels.First().Id);
+            Db.All<Content>().Should().Contain(e => e.ContentFileId == AllStoredModels.First().Id);
         }
     }
 }

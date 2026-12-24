@@ -15,18 +15,18 @@ namespace NzbDrone.Core.Test.MediaFiles
     public class MediaFileTableCleanupServiceFixture : CoreTest<MediaFileTableCleanupService>
     {
         private const string DELETED_PATH = "ANY FILE WITH THIS PATH IS CONSIDERED DELETED!";
-        private List<Content> _episodes;
-        private Game _series;
+        private List<Content> _contents;
+        private Game _game;
 
         [SetUp]
         public void SetUp()
         {
-            _episodes = Builder<Content>.CreateListOfSize(10)
+            _contents = Builder<Content>.CreateListOfSize(10)
                   .Build()
                   .ToList();
 
-            _series = Builder<Game>.CreateNew()
-                                     .With(s => s.Path = @"C:\Test\TV\Series".AsOsAgnostic())
+            _game = Builder<Game>.CreateNew()
+                                     .With(s => s.Path = @"C:\Test\TV\Game".AsOsAgnostic())
                                      .Build();
 
             Mocker.GetMock<IDiskProvider>()
@@ -35,39 +35,39 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             Mocker.GetMock<IContentService>()
                   .Setup(c => c.GetContentByGame(It.IsAny<int>()))
-                  .Returns(_episodes);
+                  .Returns(_contents);
         }
 
-        private void GivenEpisodeFiles(IEnumerable<EpisodeFile> episodeFiles)
+        private void GivenContentFiles(IEnumerable<ContentFile> contentFiles)
         {
             Mocker.GetMock<IMediaFileService>()
-                  .Setup(c => c.GetFilesBySeries(It.IsAny<int>()))
-                  .Returns(episodeFiles.ToList());
+                  .Setup(c => c.GetFilesByGame(It.IsAny<int>()))
+                  .Returns(contentFiles.ToList());
         }
 
-        private void GivenFilesAreNotAttachedToEpisode()
+        private void GivenFilesAreNotAttachedToContent()
         {
-            _episodes.ForEach(e => e.EpisodeFileId = 0);
+            _contents.ForEach(e => e.ContentFileId = 0);
 
             Mocker.GetMock<IContentService>()
                   .Setup(c => c.GetContentByGame(It.IsAny<int>()))
-                  .Returns(_episodes);
+                  .Returns(_contents);
         }
 
-        private List<string> FilesOnDisk(IEnumerable<EpisodeFile> episodeFiles)
+        private List<string> FilesOnDisk(IEnumerable<ContentFile> contentFiles)
         {
-            return episodeFiles.Select(e => Path.Combine(_series.Path, e.RelativePath)).ToList();
+            return contentFiles.Select(e => Path.Combine(_game.Path, e.RelativePath)).ToList();
         }
 
         [Test]
         public void should_skip_files_that_exist_in_disk()
         {
-            var episodeFiles = Builder<EpisodeFile>.CreateListOfSize(10)
+            var contentFiles = Builder<ContentFile>.CreateListOfSize(10)
                 .Build();
 
-            GivenEpisodeFiles(episodeFiles);
+            GivenContentFiles(contentFiles);
 
-            Subject.Clean(_series, FilesOnDisk(episodeFiles));
+            Subject.Clean(_game, FilesOnDisk(contentFiles));
 
             Mocker.GetMock<IContentService>().Verify(c => c.UpdateContent(It.IsAny<Content>()), Times.Never());
         }
@@ -75,55 +75,55 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_delete_non_existent_files()
         {
-            var episodeFiles = Builder<EpisodeFile>.CreateListOfSize(10)
+            var contentFiles = Builder<ContentFile>.CreateListOfSize(10)
                 .Random(2)
                 .With(c => c.RelativePath = DELETED_PATH)
                 .Build();
 
-            GivenEpisodeFiles(episodeFiles);
+            GivenContentFiles(contentFiles);
 
-            Subject.Clean(_series, FilesOnDisk(episodeFiles.Where(e => e.RelativePath != DELETED_PATH)));
+            Subject.Clean(_game, FilesOnDisk(contentFiles.Where(e => e.RelativePath != DELETED_PATH)));
 
-            Mocker.GetMock<IMediaFileService>().Verify(c => c.Delete(It.Is<EpisodeFile>(e => e.RelativePath == DELETED_PATH), DeleteMediaFileReason.MissingFromDisk), Times.Exactly(2));
+            Mocker.GetMock<IMediaFileService>().Verify(c => c.Delete(It.Is<ContentFile>(e => e.RelativePath == DELETED_PATH), DeleteMediaFileReason.MissingFromDisk), Times.Exactly(2));
         }
 
         [Test]
-        public void should_delete_files_that_dont_belong_to_any_episodes()
+        public void should_delete_files_that_dont_belong_to_any_contents()
         {
-            var episodeFiles = Builder<EpisodeFile>.CreateListOfSize(10)
+            var contentFiles = Builder<ContentFile>.CreateListOfSize(10)
                                 .Random(10)
                                 .With(c => c.RelativePath = "ExistingPath")
                                 .Build();
 
-            GivenEpisodeFiles(episodeFiles);
-            GivenFilesAreNotAttachedToEpisode();
+            GivenContentFiles(contentFiles);
+            GivenFilesAreNotAttachedToContent();
 
-            Subject.Clean(_series, FilesOnDisk(episodeFiles));
+            Subject.Clean(_game, FilesOnDisk(contentFiles));
 
-            Mocker.GetMock<IMediaFileService>().Verify(c => c.Delete(It.IsAny<EpisodeFile>(), DeleteMediaFileReason.NoLinkedEpisodes), Times.Exactly(10));
+            Mocker.GetMock<IMediaFileService>().Verify(c => c.Delete(It.IsAny<ContentFile>(), DeleteMediaFileReason.NoLinkedContents), Times.Exactly(10));
         }
 
         [Test]
-        public void should_unlink_episode_when_episodeFile_does_not_exist()
+        public void should_unlink_content_when_contentFile_does_not_exist()
         {
-            GivenEpisodeFiles(new List<EpisodeFile>());
+            GivenContentFiles(new List<ContentFile>());
 
-            Subject.Clean(_series, new List<string>());
+            Subject.Clean(_game, new List<string>());
 
-            Mocker.GetMock<IContentService>().Verify(c => c.UpdateContent(It.Is<Content>(e => e.EpisodeFileId == 0)), Times.Exactly(10));
+            Mocker.GetMock<IContentService>().Verify(c => c.UpdateContent(It.Is<Content>(e => e.ContentFileId == 0)), Times.Exactly(10));
         }
 
         [Test]
-        public void should_not_update_episode_when_episodeFile_exists()
+        public void should_not_update_content_when_contentFile_exists()
         {
-            var episodeFiles = Builder<EpisodeFile>.CreateListOfSize(10)
+            var contentFiles = Builder<ContentFile>.CreateListOfSize(10)
                                 .Random(10)
                                 .With(c => c.RelativePath = "ExistingPath")
                                 .Build();
 
-            GivenEpisodeFiles(episodeFiles);
+            GivenContentFiles(contentFiles);
 
-            Subject.Clean(_series, FilesOnDisk(episodeFiles));
+            Subject.Clean(_game, FilesOnDisk(contentFiles));
 
             Mocker.GetMock<IContentService>().Verify(c => c.UpdateContent(It.IsAny<Content>()), Times.Never());
         }

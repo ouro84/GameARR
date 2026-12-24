@@ -12,11 +12,11 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
 {
     public interface IUpdateMediaInfo
     {
-        bool Update(EpisodeFile episodeFile, Game series);
-        bool UpdateMediaInfo(EpisodeFile episodeFile, Game series);
+        bool Update(ContentFile contentFile, Game game);
+        bool UpdateMediaInfo(ContentFile contentFile, Game game);
     }
 
-    public class UpdateMediaInfoService : IUpdateMediaInfo, IHandle<SeriesScannedEvent>
+    public class UpdateMediaInfoService : IUpdateMediaInfo, IHandle<GameScannedEvent>
     {
         private readonly IDiskProvider _diskProvider;
         private readonly IMediaFileService _mediaFileService;
@@ -37,7 +37,7 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
             _logger = logger;
         }
 
-        public void Handle(SeriesScannedEvent message)
+        public void Handle(GameScannedEvent message)
         {
             if (!_configService.EnableMediaInfo)
             {
@@ -45,18 +45,18 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
                 return;
             }
 
-            var allMediaFiles = _mediaFileService.GetFilesBySeries(message.Series.Id);
+            var allMediaFiles = _mediaFileService.GetFilesByGame(message.Game.Id);
             var filteredMediaFiles = allMediaFiles.Where(c =>
                 c.MediaInfo == null ||
                 c.MediaInfo.SchemaRevision < VideoFileInfoReader.MINIMUM_MEDIA_INFO_SCHEMA_REVISION).ToList();
 
             foreach (var mediaFile in filteredMediaFiles)
             {
-                UpdateMediaInfo(mediaFile, message.Series);
+                UpdateMediaInfo(mediaFile, message.Game);
             }
         }
 
-        public bool Update(EpisodeFile episodeFile, Game series)
+        public bool Update(ContentFile contentFile, Game game)
         {
             if (!_configService.EnableMediaInfo)
             {
@@ -64,12 +64,12 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
                 return false;
             }
 
-            return UpdateMediaInfo(episodeFile, series);
+            return UpdateMediaInfo(contentFile, game);
         }
 
-        public bool UpdateMediaInfo(EpisodeFile episodeFile, Game series)
+        public bool UpdateMediaInfo(ContentFile contentFile, Game game)
         {
-            var path = episodeFile.Path.IsNotNullOrWhiteSpace() ? episodeFile.Path : Path.Combine(series.Path, episodeFile.RelativePath);
+            var path = contentFile.Path.IsNotNullOrWhiteSpace() ? contentFile.Path : Path.Combine(game.Path, contentFile.RelativePath);
 
             if (!_diskProvider.FileExists(path))
             {
@@ -84,11 +84,11 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
                 return false;
             }
 
-            episodeFile.MediaInfo = updatedMediaInfo;
+            contentFile.MediaInfo = updatedMediaInfo;
 
-            if (episodeFile.Id != 0)
+            if (contentFile.Id != 0)
             {
-                _mediaFileService.Update(episodeFile);
+                _mediaFileService.Update(contentFile);
             }
 
             _logger.Debug("Updated MediaInfo for '{0}'", path);

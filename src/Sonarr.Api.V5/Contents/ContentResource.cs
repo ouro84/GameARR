@@ -44,7 +44,7 @@ namespace Sonarr.Api.V5.Contents
 
                 GameId = model.GameId,
                 TvdbId = model.TvdbId,
-                ContentFileId = model.EpisodeFileId,
+                ContentFileId = model.ContentFileId,
                 PlatformId = model.PlatformId,
                 ContentNumber = model.ContentNumber,
                 Title = model.Title,

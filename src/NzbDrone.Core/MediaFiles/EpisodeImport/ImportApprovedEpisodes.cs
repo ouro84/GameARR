@@ -22,7 +22,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
 
     public class ImportApprovedEpisodes : IImportApprovedEpisodes
     {
-        private readonly IUpgradeMediaFiles _episodeFileUpgrader;
+        private readonly IUpgradeMediaFiles _contentFileUpgrader;
         private readonly IMediaFileService _mediaFileService;
         private readonly IDiskProvider _diskProvider;
         private readonly IHistoryService _historyService;
@@ -30,7 +30,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
         private readonly IManageCommandQueue _commandQueueManager;
         private readonly Logger _logger;
 
-        public ImportApprovedEpisodes(IUpgradeMediaFiles episodeFileUpgrader,
+        public ImportApprovedEpisodes(IUpgradeMediaFiles contentFileUpgrader,
                                       IMediaFileService mediaFileService,
                                       IDiskProvider diskProvider,
                                       IHistoryService historyService,
@@ -38,7 +38,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
                                       IManageCommandQueue commandQueueManager,
                                       Logger logger)
         {
-            _episodeFileUpgrader = episodeFileUpgrader;
+            _contentFileUpgrader = contentFileUpgrader;
             _mediaFileService = mediaFileService;
             _diskProvider = diskProvider;
             _historyService = historyService;
@@ -63,7 +63,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
                                                            .ThenByDescending(e => e.LocalContent.Size))
             {
                 var localContent = importDecision.LocalContent;
-                var oldFiles = new List<DeletedEpisodeFile>();
+                var oldFiles = new List<DeletedContentFile>();
 
                 try
                 {
@@ -77,8 +77,8 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
                         continue;
                     }
 
-                    var episodeFile = localContent.ToEpisodeFile();
-                    episodeFile.Size = _diskProvider.GetFileSize(localContent.Path);
+                    var contentFile = localContent.ToContentFile();
+                    contentFile.Size = _diskProvider.GetFileSize(localContent.Path);
 
                     if (downloadClientItem?.DownloadId.IsNotNullOrWhiteSpace() == true)
                     {
@@ -88,14 +88,14 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
 
                         if (Enum.TryParse(grabHistory?.Data.GetValueOrDefault("indexerFlags"), true, out IndexerFlags flags))
                         {
-                            episodeFile.IndexerFlags = flags;
+                            contentFile.IndexerFlags = flags;
                         }
 
                         // Prefer the release type from the grabbed history
                         if (Enum.TryParse(grabHistory?.Data.GetValueOrDefault("releaseType"), true, out ReleaseType releaseType) &&
                             releaseType != ReleaseType.Unknown)
                         {
-                            episodeFile.ReleaseType = releaseType;
+                            contentFile.ReleaseType = releaseType;
                         }
                     }
 
@@ -122,16 +122,16 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
 
                             if (outputDirectory.IsParentPath(localContent.Path))
                             {
-                                episodeFile.OriginalFilePath = outputDirectory.GetRelativePath(localContent.Path);
+                                contentFile.OriginalFilePath = outputDirectory.GetRelativePath(localContent.Path);
                             }
                         }
 
-                        oldFiles = _episodeFileUpgrader.UpgradeEpisodeFile(episodeFile, localContent, copyOnly).OldFiles;
+                        oldFiles = _contentFileUpgrader.UpgradeContentFile(contentFile, localContent, copyOnly).OldFiles;
                     }
                     else
                     {
                         // Delete existing files from the DB mapped to this path
-                        var previousFiles = _mediaFileService.GetFilesWithRelativePath(localContent.Game.Id, episodeFile.RelativePath);
+                        var previousFiles = _mediaFileService.GetFilesWithRelativePath(localContent.Game.Id, contentFile.RelativePath);
 
                         foreach (var previousFile in previousFiles)
                         {
@@ -139,10 +139,10 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
                         }
                     }
 
-                    episodeFile = _mediaFileService.Add(episodeFile);
-                    importResults.Add(new ImportResult(importDecision, episodeFile));
+                    contentFile = _mediaFileService.Add(contentFile);
+                    importResults.Add(new ImportResult(importDecision, contentFile));
 
-                    _eventAggregator.PublishEvent(new EpisodeImportedEvent(localContent, episodeFile, oldFiles, newDownload, downloadClientItem));
+                    _eventAggregator.PublishEvent(new EpisodeImportedEvent(localContent, contentFile, oldFiles, newDownload, downloadClientItem));
                 }
                 catch (RootFolderNotFoundException e)
                 {

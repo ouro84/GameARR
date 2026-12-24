@@ -294,7 +294,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         public async Task portsearch_should_skip_search_if_no_contents_after_filtering()
         {
             WithContents();
-            _contents.ForEach(e => e.EpisodeFileId = 1);
+            _contents.ForEach(e => e.ContentFileId = 1);
 
             var allCriteria = WatchForSearchCriteria();
 

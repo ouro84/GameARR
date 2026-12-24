@@ -7,8 +7,8 @@ using NzbDrone.Core.Tv.Events;
 
 namespace NzbDrone.Core.Tv
 {
-    public class GameScannedHandler : IHandle<SeriesScannedEvent>,
-                                        IHandle<SeriesScanSkippedEvent>
+    public class GameScannedHandler : IHandle<GameScannedEvent>,
+                                        IHandle<GameScanSkippedEvent>
     {
         private readonly IContentMonitoredService _contentMonitoredService;
         private readonly IGameService _gameService;
@@ -73,14 +73,14 @@ namespace NzbDrone.Core.Tv
             _eventAggregator.PublishEvent(new GameAddCompletedEvent(game));
         }
 
-        public void Handle(SeriesScannedEvent message)
+        public void Handle(GameScannedEvent message)
         {
-            HandleScanEvents(message.Series);
+            HandleScanEvents(message.Game);
         }
 
-        public void Handle(SeriesScanSkippedEvent message)
+        public void Handle(GameScanSkippedEvent message)
         {
-            HandleScanEvents(message.Series);
+            HandleScanEvents(message.Game);
         }
     }
 }
