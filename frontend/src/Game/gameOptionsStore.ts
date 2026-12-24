@@ -43,7 +43,7 @@ export interface GameOptions {
   };
 }
 
-const { useOptions, useOption, setOptions, setOption, setSort, getOptions } =
+const { useOptions, useOption, setOption, setSort, getOptions } =
   createOptionsStore<GameOptions>('game_options', () => {
     return {
       selectedFilterKey: 'all',
@@ -255,7 +255,6 @@ const { useOptions, useOption, setOptions, setOption, setSort, getOptions } =
   });
 
 export const useGameOptions = useOptions;
-export const setGameOptions = setOptions;
 export const useGameOption = useOption;
 export const setGameOption = setOption;
 export const setGameSort = setSort;
