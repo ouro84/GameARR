@@ -7,42 +7,42 @@ using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.History
 {
-    public class EpisodeHistory : ModelBase
+    public class ContentHistory : ModelBase
     {
         public const string DOWNLOAD_CLIENT = "downloadClient";
-        public const string SERIES_MATCH_TYPE = "gameMatchType";
+        public const string GAME_MATCH_TYPE = "gameMatchType";
         public const string RELEASE_SOURCE = "releaseSource";
         public const string RELEASE_GROUP = "releaseGroup";
         public const string SIZE = "size";
         public const string INDEXER = "indexer";
 
-        public EpisodeHistory()
+        public ContentHistory()
         {
             Data = new Dictionary<string, string>();
         }
 
-        public int EpisodeId { get; set; }
-        public int SeriesId { get; set; }
+        public int ContentId { get; set; }
+        public int GameId { get; set; }
         public string SourceTitle { get; set; }
         public QualityModel Quality { get; set; }
         public DateTime Date { get; set; }
-        public Content Episode { get; set; }
-        public Game Series { get; set; }
-        public EpisodeHistoryEventType EventType { get; set; }
+        public Content Content { get; set; }
+        public Game Game { get; set; }
+        public ContentHistoryEventType EventType { get; set; }
         public Dictionary<string, string> Data { get; set; }
         public List<Language> Languages { get; set; }
         public string DownloadId { get; set; }
     }
 
-    public enum EpisodeHistoryEventType
+    public enum ContentHistoryEventType
     {
         Unknown = 0,
         Grabbed = 1,
-        SeriesFolderImported = 2,
+        GameFolderImported = 2,
         DownloadFolderImported = 3,
         DownloadFailed = 4,
-        EpisodeFileDeleted = 5,
-        EpisodeFileRenamed = 6,
+        ContentFileDeleted = 5,
+        ContentFileRenamed = 6,
         DownloadIgnored = 7
     }
 }

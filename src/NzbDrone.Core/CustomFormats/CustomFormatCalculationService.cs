@@ -18,7 +18,7 @@ namespace NzbDrone.Core.CustomFormats
         List<CustomFormat> ParseCustomFormat(EpisodeFile episodeFile, Game series);
         List<CustomFormat> ParseCustomFormat(EpisodeFile episodeFile);
         List<CustomFormat> ParseCustomFormat(Blocklist blocklist, Game series);
-        List<CustomFormat> ParseCustomFormat(EpisodeHistory history, Game series);
+        List<CustomFormat> ParseCustomFormat(ContentHistory history, Game series);
         List<CustomFormat> ParseCustomFormat(LocalContent localContent, string fileName);
     }
 
@@ -84,7 +84,7 @@ namespace NzbDrone.Core.CustomFormats
             return ParseCustomFormat(input);
         }
 
-        public List<CustomFormat> ParseCustomFormat(EpisodeHistory history, Game series)
+        public List<CustomFormat> ParseCustomFormat(ContentHistory history, Game series)
         {
             var parsed = Parser.Parser.ParseTitle(history.SourceTitle);
 

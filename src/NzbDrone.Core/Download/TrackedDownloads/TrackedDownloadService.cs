@@ -144,7 +144,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
                 if (historyItems.Any())
                 {
                     var firstHistoryItem = historyItems.First();
-                    var grabbedEvent = historyItems.FirstOrDefault(v => v.EventType == EpisodeHistoryEventType.Grabbed);
+                    var grabbedEvent = historyItems.FirstOrDefault(v => v.EventType == ContentHistoryEventType.Grabbed);
 
                     trackedDownload.Indexer = grabbedEvent?.Data?.GetValueOrDefault("indexer");
                     trackedDownload.Added = grabbedEvent?.Date;
@@ -159,9 +159,9 @@ namespace NzbDrone.Core.Download.TrackedDownloads
                         if (parsedContentInfo != null)
                         {
                             trackedDownload.RemoteContent = _parsingService.Map(parsedContentInfo,
-                                firstHistoryItem.SeriesId,
-                                historyItems.Where(v => v.EventType == EpisodeHistoryEventType.Grabbed)
-                                    .Select(h => h.EpisodeId).Distinct());
+                                firstHistoryItem.GameId,
+                                historyItems.Where(v => v.EventType == ContentHistoryEventType.Grabbed)
+                                    .Select(h => h.ContentId).Distinct());
                         }
                     }
 

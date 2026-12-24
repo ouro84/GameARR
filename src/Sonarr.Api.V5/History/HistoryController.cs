@@ -40,23 +40,23 @@ public class HistoryController : Controller
         _contentService = contentService;
     }
 
-    protected HistoryResource MapToResource(EpisodeHistory model, bool includeGame, bool includeContent)
+    protected HistoryResource MapToResource(ContentHistory model, bool includeGame, bool includeContent)
     {
         var resource = model.ToResource(_formatCalculator);
 
         if (includeGame)
         {
-            resource.Game = model.Series.ToResource();
+            resource.Game = model.Game.ToResource();
         }
 
         if (includeContent)
         {
-            resource.Content = model.Episode.ToResource();
+            resource.Content = model.Content.ToResource();
         }
 
-        if (model.Series != null)
+        if (model.Game != null)
         {
-            resource.QualityCutoffNotMet = _upgradableSpecification.QualityCutoffNotMet(model.Series.QualityProfile.Value, model.Quality);
+            resource.QualityCutoffNotMet = _upgradableSpecification.QualityCutoffNotMet(model.Game.QualityProfile.Value, model.Quality);
         }
 
         return resource;
@@ -67,7 +67,7 @@ public class HistoryController : Controller
     public Ok<PagingResource<HistoryResource>> GetHistory([FromQuery] PagingRequestResource paging, [FromQuery(Name = "eventType")] int[]? eventTypes, int? contentId, string? downloadId, [FromQuery] int[]? gameIds = null, [FromQuery] int[]? languages = null, [FromQuery] int[]? quality = null, [FromQuery] HistorySubresource[]? includeSubresources = null)
     {
         var pagingResource = new PagingResource<HistoryResource>(paging);
-        var pagingSpec = pagingResource.MapToPagingSpec<HistoryResource, EpisodeHistory>(
+        var pagingSpec = pagingResource.MapToPagingSpec<HistoryResource, ContentHistory>(
             new HashSet<string>(StringComparer.OrdinalIgnoreCase)
             {
                 "date",
@@ -84,7 +84,7 @@ public class HistoryController : Controller
 
         if (contentId.HasValue)
         {
-            pagingSpec.FilterExpressions.Add(h => h.EpisodeId == contentId);
+            pagingSpec.FilterExpressions.Add(h => h.ContentId == contentId);
         }
 
         if (downloadId.IsNotNullOrWhiteSpace())
@@ -94,7 +94,7 @@ public class HistoryController : Controller
 
         if (gameIds != null && gameIds.Any())
         {
-            pagingSpec.FilterExpressions.Add(h => gameIds.Contains(h.SeriesId));
+            pagingSpec.FilterExpressions.Add(h => gameIds.Contains(h.GameId));
         }
 
         var includeGame = includeSubresources.Contains(HistorySubresource.Game);
@@ -105,7 +105,7 @@ public class HistoryController : Controller
 
     [HttpGet("since")]
     [Produces("application/json")]
-    public Ok<List<HistoryResource>> GetHistorySince(DateTime date, EpisodeHistoryEventType? eventType = null, [FromQuery] HistorySubresource[]? includeSubresources = null)
+    public Ok<List<HistoryResource>> GetHistorySince(DateTime date, ContentHistoryEventType? eventType = null, [FromQuery] HistorySubresource[]? includeSubresources = null)
     {
         var includeGame = includeSubresources.Contains(HistorySubresource.Game);
         var includeContent = includeSubresources.Contains(HistorySubresource.Content);
@@ -115,15 +115,15 @@ public class HistoryController : Controller
 
     [HttpGet("game")]
     [Produces("application/json")]
-    public Ok<List<HistoryResource>> GetGameHistory(int gameId, EpisodeHistoryEventType? eventType = null, [FromQuery] HistorySubresource[]? includeSubresources = null)
+    public Ok<List<HistoryResource>> GetGameHistory(int gameId, ContentHistoryEventType? eventType = null, [FromQuery] HistorySubresource[]? includeSubresources = null)
     {
         var game = _gameService.GetGame(gameId);
         var includeGame = includeSubresources.Contains(HistorySubresource.Game);
         var includeContent = includeSubresources.Contains(HistorySubresource.Content);
 
-        return TypedResults.Ok(_historyService.GetBySeries(gameId, eventType).Select(h =>
+        return TypedResults.Ok(_historyService.GetByGame(gameId, eventType).Select(h =>
         {
-            h.Series = game;
+            h.Game = game;
 
             return MapToResource(h, includeGame, includeContent);
         }).ToList());
@@ -131,15 +131,15 @@ public class HistoryController : Controller
 
     [HttpGet("port")]
     [Produces("application/json")]
-    public Ok<List<HistoryResource>> GetPortHistory(int gameId, int platformId, EpisodeHistoryEventType? eventType = null, [FromQuery] HistorySubresource[]? includeSubresources = null)
+    public Ok<List<HistoryResource>> GetPortHistory(int gameId, int platformId, ContentHistoryEventType? eventType = null, [FromQuery] HistorySubresource[]? includeSubresources = null)
     {
         var game = _gameService.GetGame(gameId);
         var includeGame = includeSubresources.Contains(HistorySubresource.Game);
         var includeContent = includeSubresources.Contains(HistorySubresource.Content);
 
-        return TypedResults.Ok(_historyService.GetBySeason(gameId, platformId, eventType).Select(h =>
+        return TypedResults.Ok(_historyService.GetByPort(gameId, platformId, eventType).Select(h =>
         {
-            h.Series = game;
+            h.Game = game;
 
             return MapToResource(h, includeGame, includeContent);
         }).ToList());
@@ -147,18 +147,18 @@ public class HistoryController : Controller
 
     [HttpGet("content")]
     [Produces("application/json")]
-    public Ok<List<HistoryResource>> GetContentHistory(int contentId, EpisodeHistoryEventType? eventType = null, [FromQuery] HistorySubresource[]? includeSubresources = null)
+    public Ok<List<HistoryResource>> GetContentHistory(int contentId, ContentHistoryEventType? eventType = null, [FromQuery] HistorySubresource[]? includeSubresources = null)
     {
         var content = _contentService.GetContent(contentId);
         var game = _gameService.GetGame(content.GameId);
         var includeGame = includeSubresources.Contains(HistorySubresource.Game);
         var includeContent = includeSubresources.Contains(HistorySubresource.Content);
 
-        return TypedResults.Ok(_historyService.GetByEpisode(contentId, eventType)
+        return TypedResults.Ok(_historyService.GetByContent(contentId, eventType)
             .Select(h =>
             {
-                h.Series = game;
-                h.Episode = content;
+                h.Game = game;
+                h.Content = content;
 
                 return MapToResource(h, includeGame, includeContent);
             }).ToList());

@@ -84,7 +84,7 @@ namespace NzbDrone.Core.Download
                 return;
             }
 
-            var grabbedHistories = _historyService.FindByDownloadId(trackedDownload.DownloadItem.DownloadId).Where(h => h.EventType == EpisodeHistoryEventType.Grabbed).ToList();
+            var grabbedHistories = _historyService.FindByDownloadId(trackedDownload.DownloadItem.DownloadId).Where(h => h.EventType == ContentHistoryEventType.Grabbed).ToList();
             var historyItem = grabbedHistories.MaxBy(h => h.Date);
 
             if (historyItem == null && trackedDownload.DownloadItem.Category.IsNullOrWhiteSpace())
@@ -105,7 +105,7 @@ namespace NzbDrone.Core.Download
             {
                 if (historyItem != null)
                 {
-                    game = _gameService.GetGame(historyItem.SeriesId);
+                    game = _gameService.GetGame(historyItem.GameId);
                 }
 
                 if (game == null && gameMatch.AmbiguousGames.IsAmbiguous())
@@ -124,8 +124,8 @@ namespace NzbDrone.Core.Download
                     return;
                 }
 
-                Enum.TryParse(historyItem.Data.GetValueOrDefault(EpisodeHistory.SERIES_MATCH_TYPE, GameMatchType.Unknown.ToString()), out GameMatchType gameMatchType);
-                Enum.TryParse(historyItem.Data.GetValueOrDefault(EpisodeHistory.RELEASE_SOURCE, ReleaseSourceType.Unknown.ToString()), out ReleaseSourceType releaseSource);
+                Enum.TryParse(historyItem.Data.GetValueOrDefault(ContentHistory.GAME_MATCH_TYPE, GameMatchType.Unknown.ToString()), out GameMatchType gameMatchType);
+                Enum.TryParse(historyItem.Data.GetValueOrDefault(ContentHistory.RELEASE_SOURCE, ReleaseSourceType.Unknown.ToString()), out ReleaseSourceType releaseSource);
 
                 // Show a warning if the release was matched by ID and the source is not interactive search
                 if (gameMatchType == GameMatchType.Id && releaseSource != ReleaseSourceType.InteractiveSearch)
@@ -233,7 +233,7 @@ namespace NzbDrone.Core.Download
                 .OrderByDescending(h => h.Date)
                 .ToList();
 
-            var grabbedHistory = historyItems.Where(h => h.EventType == EpisodeHistoryEventType.Grabbed).ToList();
+            var grabbedHistory = historyItems.Where(h => h.EventType == ContentHistoryEventType.Grabbed).ToList();
             var releaseInfo = grabbedHistory.Count > 0 ? new GrabbedReleaseInfo(grabbedHistory) : null;
 
             if (allContentsImported)
@@ -353,7 +353,7 @@ namespace NzbDrone.Core.Download
             {
                 _logger.Warn("Import blocked for '{0}': {1}", trackedDownload.DownloadItem.Title, trackedDownload.StatusMessages.SelectMany(m => m.Messages).ConcatToString("; "));
 
-                var grabbedHistories = _historyService.FindByDownloadId(trackedDownload.DownloadItem.DownloadId).Where(h => h.EventType == EpisodeHistoryEventType.Grabbed).ToList();
+                var grabbedHistories = _historyService.FindByDownloadId(trackedDownload.DownloadItem.DownloadId).Where(h => h.EventType == ContentHistoryEventType.Grabbed).ToList();
 
                 trackedDownload.HasNotifiedManualInteractionRequired = true;
 

@@ -9,8 +9,8 @@ import {
   DownloadFailedHistory,
   DownloadFolderImportedHistory,
   DownloadIgnoredHistory,
-  EpisodeFileDeletedHistory,
-  EpisodeFileRenamedHistory,
+  ContentFileDeletedHistory,
+  ContentFileRenamedHistory,
   GrabbedHistoryData,
   HistoryData,
   HistoryEventType,
@@ -245,9 +245,9 @@ function HistoryDetails(props: HistoryDetailsProps) {
     );
   }
 
-  if (eventType === 'episodeFileDeleted') {
+  if (eventType === 'contentFileDeleted') {
     const { reason, customFormatScore, size } =
-      data as EpisodeFileDeletedHistory;
+      data as ContentFileDeletedHistory;
 
     let reasonMessage = '';
 
@@ -288,9 +288,9 @@ function HistoryDetails(props: HistoryDetailsProps) {
     );
   }
 
-  if (eventType === 'episodeFileRenamed') {
+  if (eventType === 'contentFileRenamed') {
     const { sourcePath, sourceRelativePath, path, relativePath } =
-      data as EpisodeFileRenamedHistory;
+      data as ContentFileRenamedHistory;
 
     return (
       <DescriptionList>

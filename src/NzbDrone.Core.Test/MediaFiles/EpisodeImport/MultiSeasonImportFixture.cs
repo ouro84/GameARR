@@ -92,11 +92,11 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
 
             Mocker.GetMock<IHistoryService>()
                   .Setup(s => s.FindByDownloadId(It.IsAny<string>()))
-                  .Returns(new List<EpisodeHistory>());
+                  .Returns(new List<ContentHistory>());
 
             Mocker.GetMock<IHistoryService>()
-                  .Setup(s => s.FindByEpisodeId(It.IsAny<int>()))
-                  .Returns(new List<EpisodeHistory>());
+                  .Setup(s => s.FindByContentId(It.IsAny<int>()))
+                  .Returns(new List<ContentHistory>());
 
             Mocker.GetMock<IMediaFileService>()
                   .Setup(s => s.FilterExistingFiles(It.IsAny<List<string>>(), It.IsAny<Game>()))

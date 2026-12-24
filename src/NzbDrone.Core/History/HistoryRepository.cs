@@ -8,145 +8,145 @@ using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.History
 {
-    public interface IHistoryRepository : IBasicRepository<EpisodeHistory>
+    public interface IHistoryRepository : IBasicRepository<ContentHistory>
     {
-        EpisodeHistory MostRecentForEpisode(int episodeId);
-        List<EpisodeHistory> FindByEpisodeId(int episodeId);
-        EpisodeHistory MostRecentForDownloadId(string downloadId);
-        List<EpisodeHistory> FindByDownloadId(string downloadId);
-        List<EpisodeHistory> GetBySeries(int seriesId, EpisodeHistoryEventType? eventType);
-        List<EpisodeHistory> GetBySeason(int seriesId, int seasonNumber, EpisodeHistoryEventType? eventType);
-        List<EpisodeHistory> GetByEpisode(int episodeId, EpisodeHistoryEventType? eventType);
-        List<EpisodeHistory> FindDownloadHistory(int idSeriesId, QualityModel quality);
-        void DeleteForSeries(List<int> seriesIds);
-        List<EpisodeHistory> Since(DateTime date, EpisodeHistoryEventType? eventType);
-        PagingSpec<EpisodeHistory> GetPaged(PagingSpec<EpisodeHistory> pagingSpec, int[] languages, int[] qualities);
+        ContentHistory MostRecentForContent(int contentId);
+        List<ContentHistory> FindByContentId(int contentId);
+        ContentHistory MostRecentForDownloadId(string downloadId);
+        List<ContentHistory> FindByDownloadId(string downloadId);
+        List<ContentHistory> GetByGame(int gameId, ContentHistoryEventType? eventType);
+        List<ContentHistory> GetByPort(int gameId, int platformId, ContentHistoryEventType? eventType);
+        List<ContentHistory> GetByContent(int contentId, ContentHistoryEventType? eventType);
+        List<ContentHistory> FindDownloadHistory(int gameId, QualityModel quality);
+        void DeleteForGames(List<int> gameIds);
+        List<ContentHistory> Since(DateTime date, ContentHistoryEventType? eventType);
+        PagingSpec<ContentHistory> GetPaged(PagingSpec<ContentHistory> pagingSpec, int[] languages, int[] qualities);
     }
 
-    public class HistoryRepository : BasicRepository<EpisodeHistory>, IHistoryRepository
+    public class HistoryRepository : BasicRepository<ContentHistory>, IHistoryRepository
     {
         public HistoryRepository(IMainDatabase database, IEventAggregator eventAggregator)
             : base(database, eventAggregator)
         {
         }
 
-        public EpisodeHistory MostRecentForEpisode(int episodeId)
+        public ContentHistory MostRecentForContent(int contentId)
         {
-            return Query(h => h.EpisodeId == episodeId).MaxBy(h => h.Date);
+            return Query(h => h.ContentId == contentId).MaxBy(h => h.Date);
         }
 
-        public List<EpisodeHistory> FindByEpisodeId(int episodeId)
+        public List<ContentHistory> FindByContentId(int contentId)
         {
-            return Query(h => h.EpisodeId == episodeId)
+            return Query(h => h.ContentId == contentId)
                         .OrderByDescending(h => h.Date)
                         .ToList();
         }
 
-        public EpisodeHistory MostRecentForDownloadId(string downloadId)
+        public ContentHistory MostRecentForDownloadId(string downloadId)
         {
             return Query(h => h.DownloadId == downloadId).MaxBy(h => h.Date);
         }
 
-        public List<EpisodeHistory> FindByDownloadId(string downloadId)
+        public List<ContentHistory> FindByDownloadId(string downloadId)
         {
             return Query(h => h.DownloadId == downloadId);
         }
 
-        public List<EpisodeHistory> GetBySeries(int seriesId, EpisodeHistoryEventType? eventType)
+        public List<ContentHistory> GetByGame(int gameId, ContentHistoryEventType? eventType)
         {
-            var builder = Builder().Join<EpisodeHistory, Game>((h, a) => h.SeriesId == a.Id)
-                                   .Join<EpisodeHistory, Content>((h, a) => h.EpisodeId == a.Id)
-                                   .Where<EpisodeHistory>(h => h.SeriesId == seriesId);
+            var builder = Builder().Join<ContentHistory, Game>((h, a) => h.GameId == a.Id)
+                                   .Join<ContentHistory, Content>((h, a) => h.ContentId == a.Id)
+                                   .Where<ContentHistory>(h => h.GameId == gameId);
 
             if (eventType.HasValue)
             {
-                builder.Where<EpisodeHistory>(h => h.EventType == eventType);
+                builder.Where<ContentHistory>(h => h.EventType == eventType);
             }
 
             return Query(builder).OrderByDescending(h => h.Date).ToList();
         }
 
-        public List<EpisodeHistory> GetBySeason(int seriesId, int seasonNumber, EpisodeHistoryEventType? eventType)
+        public List<ContentHistory> GetByPort(int gameId, int platformId, ContentHistoryEventType? eventType)
         {
             var builder = Builder()
-                .Join<EpisodeHistory, Content>((h, a) => h.EpisodeId == a.Id)
-                .Join<EpisodeHistory, Game>((h, a) => h.SeriesId == a.Id)
-                .Where<EpisodeHistory>(h => h.SeriesId == seriesId && h.Episode.PlatformId == seasonNumber);
+                .Join<ContentHistory, Content>((h, a) => h.ContentId == a.Id)
+                .Join<ContentHistory, Game>((h, a) => h.GameId == a.Id)
+                .Where<ContentHistory>(h => h.GameId == gameId && h.Content.PlatformId == platformId);
 
             if (eventType.HasValue)
             {
-                builder.Where<EpisodeHistory>(h => h.EventType == eventType);
+                builder.Where<ContentHistory>(h => h.EventType == eventType);
             }
 
-            return _database.QueryJoined<EpisodeHistory, Content>(
+            return _database.QueryJoined<ContentHistory, Content>(
                 builder,
-                (history, episode) =>
+                (history, content) =>
                 {
-                    history.Episode = episode;
+                    history.Content = content;
                     return history;
                 }).OrderByDescending(h => h.Date).ToList();
         }
 
-        public List<EpisodeHistory> GetByEpisode(int episodeId, EpisodeHistoryEventType? eventType)
+        public List<ContentHistory> GetByContent(int contentId, ContentHistoryEventType? eventType)
         {
             var builder = Builder()
-                .Join<EpisodeHistory, Game>((h, a) => h.SeriesId == a.Id)
-                .Join<EpisodeHistory, Content>((h, a) => h.EpisodeId == a.Id)
-                .Where<EpisodeHistory>(h => h.EpisodeId == episodeId);
+                .Join<ContentHistory, Game>((h, a) => h.GameId == a.Id)
+                .Join<ContentHistory, Content>((h, a) => h.ContentId == a.Id)
+                .Where<ContentHistory>(h => h.ContentId == contentId);
 
             if (eventType.HasValue)
             {
-                builder.Where<EpisodeHistory>(h => h.EventType == eventType);
+                builder.Where<ContentHistory>(h => h.EventType == eventType);
             }
 
             return Query(builder).OrderByDescending(h => h.Date).ToList();
         }
 
-        public List<EpisodeHistory> FindDownloadHistory(int idSeriesId, QualityModel quality)
+        public List<ContentHistory> FindDownloadHistory(int gameId, QualityModel quality)
         {
             return Query(h =>
-                 h.SeriesId == idSeriesId &&
+                 h.GameId == gameId &&
                  h.Quality == quality &&
-                 (h.EventType == EpisodeHistoryEventType.Grabbed ||
-                 h.EventType == EpisodeHistoryEventType.DownloadFailed ||
-                 h.EventType == EpisodeHistoryEventType.DownloadFolderImported))
+                 (h.EventType == ContentHistoryEventType.Grabbed ||
+                 h.EventType == ContentHistoryEventType.DownloadFailed ||
+                 h.EventType == ContentHistoryEventType.DownloadFolderImported))
                  .ToList();
         }
 
-        public void DeleteForSeries(List<int> seriesIds)
+        public void DeleteForGames(List<int> gameIds)
         {
-            Delete(c => seriesIds.Contains(c.SeriesId));
+            Delete(c => gameIds.Contains(c.GameId));
         }
 
-        public List<EpisodeHistory> Since(DateTime date, EpisodeHistoryEventType? eventType)
+        public List<ContentHistory> Since(DateTime date, ContentHistoryEventType? eventType)
         {
             var builder = Builder()
-                .Join<EpisodeHistory, Game>((h, a) => h.SeriesId == a.Id)
-                .Join<EpisodeHistory, Content>((h, a) => h.EpisodeId == a.Id)
-                .Where<EpisodeHistory>(x => x.Date >= date);
+                .Join<ContentHistory, Game>((h, a) => h.GameId == a.Id)
+                .Join<ContentHistory, Content>((h, a) => h.ContentId == a.Id)
+                .Where<ContentHistory>(x => x.Date >= date);
 
             if (eventType.HasValue)
             {
-                builder.Where<EpisodeHistory>(h => h.EventType == eventType);
+                builder.Where<ContentHistory>(h => h.EventType == eventType);
             }
 
-            return _database.QueryJoined<EpisodeHistory, Game, Content>(builder, (history, series, episode) =>
+            return _database.QueryJoined<ContentHistory, Game, Content>(builder, (history, game, content) =>
             {
-                history.Series = series;
-                history.Episode = episode;
+                history.Game = game;
+                history.Content = content;
                 return history;
             }).OrderBy(h => h.Date).ToList();
         }
 
-        public PagingSpec<EpisodeHistory> GetPaged(PagingSpec<EpisodeHistory> pagingSpec, int[] languages, int[] qualities)
+        public PagingSpec<ContentHistory> GetPaged(PagingSpec<ContentHistory> pagingSpec, int[] languages, int[] qualities)
         {
             var sortingByQuality = string.Equals(pagingSpec.SortKey, "quality", StringComparison.OrdinalIgnoreCase);
             var customSortExpression = sortingByQuality ? "COALESCE(\"r\".\"Score\", -1)" : null;
 
             pagingSpec.Records = GetPagedRecords(PagedBuilder(languages, qualities, sortingByQuality), pagingSpec, PagedQuery, customSortExpression);
 
-            var countTemplate = $"SELECT COUNT(*) FROM (SELECT /**select**/ FROM \"{TableMapping.Mapper.TableNameMapping(typeof(EpisodeHistory))}\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/) AS \"Inner\"";
-            pagingSpec.TotalRecords = GetPagedRecordCount(PagedBuilder(languages, qualities, sortingByQuality).Select(typeof(EpisodeHistory)), pagingSpec, countTemplate);
+            var countTemplate = $"SELECT COUNT(*) FROM (SELECT /**select**/ FROM \"{TableMapping.Mapper.TableNameMapping(typeof(ContentHistory))}\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/) AS \"Inner\"";
+            pagingSpec.TotalRecords = GetPagedRecordCount(PagedBuilder(languages, qualities, sortingByQuality).Select(typeof(ContentHistory)), pagingSpec, countTemplate);
 
             return pagingSpec;
         }
@@ -154,8 +154,8 @@ namespace NzbDrone.Core.History
         private SqlBuilder PagedBuilder(int[] languages, int[] qualities, bool joinQualityRanks)
         {
             var builder = Builder()
-                .Join<EpisodeHistory, Game>((h, a) => h.SeriesId == a.Id)
-                .Join<EpisodeHistory, Content>((h, a) => h.EpisodeId == a.Id);
+                .Join<ContentHistory, Game>((h, a) => h.GameId == a.Id)
+                .Join<ContentHistory, Content>((h, a) => h.ContentId == a.Id);
 
             if (joinQualityRanks)
             {
@@ -178,11 +178,11 @@ namespace NzbDrone.Core.History
             return builder;
         }
 
-        protected override IEnumerable<EpisodeHistory> PagedQuery(SqlBuilder builder) =>
-            _database.QueryJoined<EpisodeHistory, Game, Content>(builder, (history, series, episode) =>
+        protected override IEnumerable<ContentHistory> PagedQuery(SqlBuilder builder) =>
+            _database.QueryJoined<ContentHistory, Game, Content>(builder, (history, game, content) =>
             {
-                history.Series = series;
-                history.Episode = episode;
+                history.Game = game;
+                history.Content = content;
                 return history;
             });
 
@@ -197,10 +197,10 @@ namespace NzbDrone.Core.History
                 // - When it's the last value in the array and on different OSes
                 // - When it was converted from a single language
 
-                clauses.Add($"\"{TableMapping.Mapper.TableNameMapping(typeof(EpisodeHistory))}\".\"Languages\" LIKE '[% {language},%]'");
-                clauses.Add($"\"{TableMapping.Mapper.TableNameMapping(typeof(EpisodeHistory))}\".\"Languages\" LIKE '[% {language}' || CHAR(13) || '%]'");
-                clauses.Add($"\"{TableMapping.Mapper.TableNameMapping(typeof(EpisodeHistory))}\".\"Languages\" LIKE '[% {language}' || CHAR(10) || '%]'");
-                clauses.Add($"\"{TableMapping.Mapper.TableNameMapping(typeof(EpisodeHistory))}\".\"Languages\" LIKE '[{language}]'");
+                clauses.Add($"\"{TableMapping.Mapper.TableNameMapping(typeof(ContentHistory))}\".\"Languages\" LIKE '[% {language},%]'");
+                clauses.Add($"\"{TableMapping.Mapper.TableNameMapping(typeof(ContentHistory))}\".\"Languages\" LIKE '[% {language}' || CHAR(13) || '%]'");
+                clauses.Add($"\"{TableMapping.Mapper.TableNameMapping(typeof(ContentHistory))}\".\"Languages\" LIKE '[% {language}' || CHAR(10) || '%]'");
+                clauses.Add($"\"{TableMapping.Mapper.TableNameMapping(typeof(ContentHistory))}\".\"Languages\" LIKE '[{language}]'");
             }
 
             return $"({string.Join(" OR ", clauses)})";
@@ -212,7 +212,7 @@ namespace NzbDrone.Core.History
 
             foreach (var quality in qualities)
             {
-                clauses.Add($"\"{TableMapping.Mapper.TableNameMapping(typeof(EpisodeHistory))}\".\"Quality\" LIKE '%_quality_: {quality},%'");
+                clauses.Add($"\"{TableMapping.Mapper.TableNameMapping(typeof(ContentHistory))}\".\"Quality\" LIKE '%_quality_: {quality},%'");
             }
 
             return $"({string.Join(" OR ", clauses)})";

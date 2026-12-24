@@ -40,7 +40,7 @@ namespace NzbDrone.Core.Test.Blocklisting
             Subject.Handle(_event);
 
             Mocker.GetMock<IBlocklistRepository>()
-                .Verify(v => v.Insert(It.Is<Blocklist>(b => b.EpisodeIds == _event.ContentIds)), Times.Once());
+                .Verify(v => v.Insert(It.Is<Blocklist>(b => b.ContentIds == _event.ContentIds)), Times.Once());
         }
 
         [Test]
@@ -52,7 +52,7 @@ namespace NzbDrone.Core.Test.Blocklisting
             _event.Data.Remove("protocol");
 
             Mocker.GetMock<IBlocklistRepository>()
-                .Verify(v => v.Insert(It.Is<Blocklist>(b => b.EpisodeIds == _event.ContentIds)), Times.Once());
+                .Verify(v => v.Insert(It.Is<Blocklist>(b => b.ContentIds == _event.ContentIds)), Times.Once());
         }
     }
 }

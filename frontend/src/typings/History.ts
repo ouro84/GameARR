@@ -4,11 +4,11 @@ import { CustomFormat } from 'Settings/CustomFormats/CustomFormats/useCustomForm
 
 export type HistoryEventType =
   | 'grabbed'
-  | 'seriesFolderImported'
+  | 'gameFolderImported'
   | 'downloadFolderImported'
   | 'downloadFailed'
-  | 'episodeFileDeleted'
-  | 'episodeFileRenamed'
+  | 'contentFileDeleted'
+  | 'contentFileRenamed'
   | 'downloadIgnored';
 
 export interface GrabbedHistoryData {
@@ -49,13 +49,13 @@ export interface DownloadFolderImportedHistory {
   size: string;
 }
 
-export interface EpisodeFileDeletedHistory {
+export interface ContentFileDeletedHistory {
   customFormatScore?: string;
   reason: 'Manual' | 'MissingFromDisk' | 'Upgrade';
   size: string;
 }
 
-export interface EpisodeFileRenamedHistory {
+export interface ContentFileRenamedHistory {
   sourcePath: string;
   sourceRelativePath: string;
   path: string;
@@ -70,8 +70,8 @@ export type HistoryData =
   | GrabbedHistoryData
   | DownloadFailedHistory
   | DownloadFolderImportedHistory
-  | EpisodeFileDeletedHistory
-  | EpisodeFileRenamedHistory
+  | ContentFileDeletedHistory
+  | ContentFileRenamedHistory
   | DownloadIgnoredHistory;
 
 export default interface History {

@@ -16,27 +16,27 @@ namespace NzbDrone.Core.Test.Blocklisting
     public class BlocklistRepositoryFixture : DbTest<BlocklistRepository, Blocklist>
     {
         private Blocklist _blocklist;
-        private Game _series1;
-        private Game _series2;
+        private Game _game1;
+        private Game _game2;
 
         [SetUp]
         public void Setup()
         {
             _blocklist = new Blocklist
                      {
-                         SeriesId = 12345,
-                         EpisodeIds = new List<int> { 1 },
+                         GameId = 12345,
+                         ContentIds = new List<int> { 1 },
                          Quality = new QualityModel(Quality.Bluray720p),
                          Languages = new List<Language> { Language.English },
                          SourceTitle = "series.title.s01e01",
                          Date = DateTime.UtcNow
                      };
 
-            _series1 = Builder<Game>.CreateNew()
+            _game1 = Builder<Game>.CreateNew()
                                       .With(s => s.Id = 7)
                                       .Build();
 
-            _series2 = Builder<Game>.CreateNew()
+            _game2 = Builder<Game>.CreateNew()
                                       .With(s => s.Id = 8)
                                       .Build();
         }
@@ -49,11 +49,19 @@ namespace NzbDrone.Core.Test.Blocklisting
         }
 
         [Test]
-        public void should_should_have_episode_ids()
+        public void should_should_have_content_ids()
         {
             Subject.Insert(_blocklist);
 
-            Subject.All().First().EpisodeIds.Should().Contain(_blocklist.EpisodeIds);
+            Subject.All().First().ContentIds.Should().Contain(_blocklist.ContentIds);
+        }
+
+        [Test]
+        public void should_read_back_the_game_id()
+        {
+            Subject.Insert(_blocklist);
+
+            Subject.All().Single().GameId.Should().Be(_blocklist.GameId);
         }
 
         [Test]
@@ -61,32 +69,32 @@ namespace NzbDrone.Core.Test.Blocklisting
         {
             Subject.Insert(_blocklist);
 
-            Subject.BlocklistedByTitle(_blocklist.SeriesId, _blocklist.SourceTitle.ToUpperInvariant()).Should().HaveCount(1);
+            Subject.BlocklistedByTitle(_blocklist.GameId, _blocklist.SourceTitle.ToUpperInvariant()).Should().HaveCount(1);
         }
 
         [Test]
-        public void should_delete_blocklists_by_seriesId()
+        public void should_delete_blocklists_by_gameId()
         {
             var blocklistItems = Builder<Blocklist>.CreateListOfSize(5)
                 .TheFirst(1)
-                .With(c => c.SeriesId = _series2.Id)
+                .With(c => c.GameId = _game2.Id)
                 .TheRest()
-                .With(c => c.SeriesId = _series1.Id)
+                .With(c => c.GameId = _game1.Id)
                 .All()
                 .With(c => c.Quality = new QualityModel())
                 .With(c => c.Languages = new List<Language>())
-                .With(c => c.EpisodeIds = new List<int> { 1 })
+                .With(c => c.ContentIds = new List<int> { 1 })
                 .BuildListOfNew();
 
             Db.InsertMany(blocklistItems);
 
-            Subject.DeleteForSeriesIds(new List<int> { _series1.Id });
+            Subject.DeleteForGameIds(new List<int> { _game1.Id });
 
-            var removedSeriesBlocklists = Subject.BlocklistedBySeries(_series1.Id);
-            var nonRemovedSeriesBlocklists = Subject.BlocklistedBySeries(_series2.Id);
+            var removedGameBlocklists = Subject.BlocklistedByGame(_game1.Id);
+            var nonRemovedGameBlocklists = Subject.BlocklistedByGame(_game2.Id);
 
-            removedSeriesBlocklists.Should().HaveCount(0);
-            nonRemovedSeriesBlocklists.Should().HaveCount(1);
+            removedGameBlocklists.Should().HaveCount(0);
+            nonRemovedGameBlocklists.Should().HaveCount(1);
         }
     }
 }

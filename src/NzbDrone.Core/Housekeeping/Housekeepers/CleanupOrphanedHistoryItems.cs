@@ -14,29 +14,29 @@ namespace NzbDrone.Core.Housekeeping.Housekeepers
 
         public void Clean()
         {
-            CleanupOrphanedBySeries();
-            CleanupOrphanedByEpisode();
+            CleanupOrphanedByGame();
+            CleanupOrphanedByContent();
         }
 
-        private void CleanupOrphanedBySeries()
+        private void CleanupOrphanedByGame()
         {
             using var mapper = _database.OpenConnection();
             mapper.Execute(@"DELETE FROM ""History""
                                      WHERE ""Id"" IN (
                                      SELECT ""History"".""Id"" FROM ""History""
                                      LEFT OUTER JOIN ""Games""
-                                     ON ""History"".""SeriesId"" = ""Games"".""Id""
+                                     ON ""History"".""GameId"" = ""Games"".""Id""
                                      WHERE ""Games"".""Id"" IS NULL)");
         }
 
-        private void CleanupOrphanedByEpisode()
+        private void CleanupOrphanedByContent()
         {
             using var mapper = _database.OpenConnection();
             mapper.Execute(@"DELETE FROM ""History""
                                      WHERE ""Id"" IN (
                                      SELECT ""History"".""Id"" FROM ""History""
                                      LEFT OUTER JOIN ""Contents""
-                                     ON ""History"".""EpisodeId"" = ""Contents"".""Id""
+                                     ON ""History"".""ContentId"" = ""Contents"".""Id""
                                      WHERE ""Contents"".""Id"" IS NULL)");
         }
     }

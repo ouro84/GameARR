@@ -42,16 +42,16 @@ namespace NzbDrone.Core.Test.HistoryTests
         [Test]
         public void should_use_file_name_for_source_title_if_scene_name_is_null()
         {
-            var series = Builder<Game>.CreateNew().Build();
-            var episodes = Builder<Content>.CreateListOfSize(1).Build().ToList();
+            var game = Builder<Game>.CreateNew().Build();
+            var contents = Builder<Content>.CreateListOfSize(1).Build().ToList();
             var episodeFile = Builder<EpisodeFile>.CreateNew()
                                                   .With(f => f.SceneName = null)
                                                   .Build();
 
             var localContent = new LocalContent
                                {
-                                   Game = series,
-                                   Contents = episodes,
+                                   Game = game,
+                                   Contents = contents,
                                    Path = @"C:\Test\Unsorted\Series.s01e01.mkv"
                                };
 
@@ -69,7 +69,7 @@ namespace NzbDrone.Core.Test.HistoryTests
             Subject.Handle(new EpisodeImportedEvent(localContent, episodeFile, new List<DeletedEpisodeFile>(), true, downloadClientItem));
 
             Mocker.GetMock<IHistoryRepository>()
-                .Verify(v => v.Insert(It.Is<EpisodeHistory>(h => h.SourceTitle == Path.GetFileNameWithoutExtension(localContent.Path))));
+                .Verify(v => v.Insert(It.Is<ContentHistory>(h => h.SourceTitle == Path.GetFileNameWithoutExtension(localContent.Path))));
         }
     }
 }

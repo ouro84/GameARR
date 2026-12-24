@@ -3,7 +3,7 @@ import Icon from 'Components/Icon';
 import TableRowCell from 'Components/Table/Cells/TableRowCell';
 import { icons, kinds } from 'Helpers/Props';
 import {
-  EpisodeFileDeletedHistory,
+  ContentFileDeletedHistory,
   GrabbedHistoryData,
   HistoryData,
   HistoryEventType,
@@ -15,17 +15,17 @@ function getIconName(eventType: HistoryEventType, data: HistoryData) {
   switch (eventType) {
     case 'grabbed':
       return icons.DOWNLOADING;
-    case 'seriesFolderImported':
+    case 'gameFolderImported':
       return icons.DRIVE;
     case 'downloadFolderImported':
       return icons.DOWNLOADED;
     case 'downloadFailed':
       return icons.DOWNLOADING;
-    case 'episodeFileDeleted':
-      return (data as EpisodeFileDeletedHistory).reason === 'MissingFromDisk'
+    case 'contentFileDeleted':
+      return (data as ContentFileDeletedHistory).reason === 'MissingFromDisk'
         ? icons.FILE_MISSING
         : icons.DELETE;
-    case 'episodeFileRenamed':
+    case 'contentFileRenamed':
       return icons.ORGANIZE;
     case 'downloadIgnored':
       return icons.IGNORE;
@@ -50,17 +50,17 @@ function getTooltip(eventType: HistoryEventType, data: HistoryData) {
         indexer: (data as GrabbedHistoryData).indexer,
         downloadClient: (data as GrabbedHistoryData).downloadClient,
       });
-    case 'seriesFolderImported':
+    case 'gameFolderImported':
       return translate('SeriesFolderImportedTooltip');
     case 'downloadFolderImported':
       return translate('EpisodeImportedTooltip');
     case 'downloadFailed':
       return translate('DownloadFailedEpisodeTooltip');
-    case 'episodeFileDeleted':
-      return (data as EpisodeFileDeletedHistory).reason === 'MissingFromDisk'
+    case 'contentFileDeleted':
+      return (data as ContentFileDeletedHistory).reason === 'MissingFromDisk'
         ? translate('EpisodeFileMissingTooltip')
         : translate('EpisodeFileDeletedTooltip');
-    case 'episodeFileRenamed':
+    case 'contentFileRenamed':
       return translate('EpisodeFileRenamedTooltip');
     case 'downloadIgnored':
       return translate('DownloadIgnoredEpisodeTooltip');

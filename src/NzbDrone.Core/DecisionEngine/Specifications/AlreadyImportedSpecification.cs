@@ -45,16 +45,16 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                     continue;
                 }
 
-                var historyForEpisode = _historyService.FindByEpisodeId(episode.Id);
-                var lastGrabbed = historyForEpisode.FirstOrDefault(h => h.EventType == EpisodeHistoryEventType.Grabbed);
+                var historyForContent = _historyService.FindByContentId(episode.Id);
+                var lastGrabbed = historyForContent.FirstOrDefault(h => h.EventType == ContentHistoryEventType.Grabbed);
 
                 if (lastGrabbed == null)
                 {
                     continue;
                 }
 
-                var imported = historyForEpisode.FirstOrDefault(h =>
-                    h.EventType == EpisodeHistoryEventType.DownloadFolderImported &&
+                var imported = historyForContent.FirstOrDefault(h =>
+                    h.EventType == ContentHistoryEventType.DownloadFolderImported &&
                     h.DownloadId == lastGrabbed.DownloadId);
 
                 if (imported == null)
