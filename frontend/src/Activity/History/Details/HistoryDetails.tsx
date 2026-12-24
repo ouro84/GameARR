@@ -6,11 +6,11 @@ import DescriptionListItemTitle from 'Components/DescriptionList/DescriptionList
 import Link from 'Components/Link/Link';
 import { useUiSettingsValues } from 'Settings/UI/useUiSettings';
 import {
+  ContentFileDeletedHistory,
+  ContentFileRenamedHistory,
   DownloadFailedHistory,
   DownloadFolderImportedHistory,
   DownloadIgnoredHistory,
-  ContentFileDeletedHistory,
-  ContentFileRenamedHistory,
   GrabbedHistoryData,
   HistoryData,
   HistoryEventType,
