@@ -10,15 +10,15 @@ import Rejection from 'typings/Rejection';
 export interface InteractiveImportCommandOptions {
   path: string;
   folderName: string;
-  seriesId: number;
-  episodeIds: number[];
+  gameId: number;
+  contentIds: number[];
   releaseGroup?: string;
   quality: QualityModel;
   languages: Language[];
   indexerFlags: number;
   releaseType: ReleaseType;
   downloadId?: string;
-  episodeFileId?: number;
+  contentFileId?: number;
 }
 
 interface InteractiveImport extends ModelBase {

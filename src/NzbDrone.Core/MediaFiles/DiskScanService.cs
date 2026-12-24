@@ -10,7 +10,7 @@ using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Instrumentation.Extensions;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.MediaFiles.Commands;
-using NzbDrone.Core.MediaFiles.EpisodeImport;
+using NzbDrone.Core.MediaFiles.ContentImport;
 using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.Messaging.Commands;
@@ -33,7 +33,7 @@ namespace NzbDrone.Core.MediaFiles
     {
         private readonly IDiskProvider _diskProvider;
         private readonly IMakeImportDecision _importDecisionMaker;
-        private readonly IImportApprovedEpisodes _importApprovedEpisodes;
+        private readonly IImportApprovedContents _importApprovedContents;
         private readonly IConfigService _configService;
         private readonly IGameService _gameService;
         private readonly IMediaFileService _mediaFileService;
@@ -45,7 +45,7 @@ namespace NzbDrone.Core.MediaFiles
 
         public DiskScanService(IDiskProvider diskProvider,
                                IMakeImportDecision importDecisionMaker,
-                               IImportApprovedEpisodes importApprovedEpisodes,
+                               IImportApprovedContents importApprovedContents,
                                IConfigService configService,
                                IGameService gameService,
                                IMediaFileService mediaFileService,
@@ -57,7 +57,7 @@ namespace NzbDrone.Core.MediaFiles
         {
             _diskProvider = diskProvider;
             _importDecisionMaker = importDecisionMaker;
-            _importApprovedEpisodes = importApprovedEpisodes;
+            _importApprovedContents = importApprovedContents;
             _configService = configService;
             _gameService = gameService;
             _mediaFileService = mediaFileService;
@@ -139,7 +139,7 @@ namespace NzbDrone.Core.MediaFiles
             var decisions = _importDecisionMaker.GetImportDecisions(unmappedFiles, game, false);
             decisionsStopwatch.Stop();
             _logger.Trace("Import decisions complete for: {0} [{1}]", game, decisionsStopwatch.Elapsed);
-            _importApprovedEpisodes.Import(decisions, false);
+            _importApprovedContents.Import(decisions, false);
 
             // Update existing files that have a different file size
 

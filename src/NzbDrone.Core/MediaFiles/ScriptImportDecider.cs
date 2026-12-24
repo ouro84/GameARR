@@ -114,29 +114,29 @@ namespace NzbDrone.Core.MediaFiles
             environmentVariables.Add("Sonarr_ApplicationUrl", _configService.ApplicationUrl);
             environmentVariables.Add("Sonarr_TransferMode", mode.ToString());
 
-            environmentVariables.Add("Sonarr_Series_Id", game.Id.ToString());
-            environmentVariables.Add("Sonarr_Series_Title", game.Title);
-            environmentVariables.Add("Sonarr_Series_TitleSlug", game.TitleSlug);
-            environmentVariables.Add("Sonarr_Series_Path", game.Path);
-            environmentVariables.Add("Sonarr_Series_TvdbId", game.TvdbId.ToString());
-            environmentVariables.Add("Sonarr_Series_TvMazeId", game.TvMazeId.ToString());
-            environmentVariables.Add("Sonarr_Series_TmdbId", game.TmdbId.ToString());
-            environmentVariables.Add("Sonarr_Series_ImdbId", game.ImdbId ?? string.Empty);
-            environmentVariables.Add("Sonarr_Series_OriginalLanguage", IsoLanguages.Get(game.OriginalLanguage).ThreeLetterCode);
-            environmentVariables.Add("Sonarr_Series_Genres", string.Join("|", game.Genres));
-            environmentVariables.Add("Sonarr_Series_Tags", string.Join("|", _tagRepository.GetTags(game.Tags).Select(t => t.Label)));
+            environmentVariables.Add("Sonarr_Game_Id", game.Id.ToString());
+            environmentVariables.Add("Sonarr_Game_Title", game.Title);
+            environmentVariables.Add("Sonarr_Game_TitleSlug", game.TitleSlug);
+            environmentVariables.Add("Sonarr_Game_Path", game.Path);
+            environmentVariables.Add("Sonarr_Game_TvdbId", game.TvdbId.ToString());
+            environmentVariables.Add("Sonarr_Game_TvMazeId", game.TvMazeId.ToString());
+            environmentVariables.Add("Sonarr_Game_TmdbId", game.TmdbId.ToString());
+            environmentVariables.Add("Sonarr_Game_ImdbId", game.ImdbId ?? string.Empty);
+            environmentVariables.Add("Sonarr_Game_OriginalLanguage", IsoLanguages.Get(game.OriginalLanguage).ThreeLetterCode);
+            environmentVariables.Add("Sonarr_Game_Genres", string.Join("|", game.Genres));
+            environmentVariables.Add("Sonarr_Game_Tags", string.Join("|", _tagRepository.GetTags(game.Tags).Select(t => t.Label)));
 
-            environmentVariables.Add("Sonarr_EpisodeFile_EpisodeCount", localContent.Contents.Count.ToString());
-            environmentVariables.Add("Sonarr_EpisodeFile_EpisodeIds", string.Join(",", localContent.Contents.Select(e => e.Id)));
-            environmentVariables.Add("Sonarr_EpisodeFile_SeasonNumber", localContent.PlatformId.ToString());
-            environmentVariables.Add("Sonarr_EpisodeFile_EpisodeNumbers", string.Join(",", localContent.Contents.Select(e => e.ContentNumber)));
-            environmentVariables.Add("Sonarr_EpisodeFile_EpisodeAirDatesUtc", string.Join(",", localContent.Contents.Select(e => e.ReleaseDate)));
-            environmentVariables.Add("Sonarr_EpisodeFile_EpisodeTitles", string.Join("|", localContent.Contents.Select(e => e.Title)));
-            environmentVariables.Add("Sonarr_EpisodeFile_EpisodeOverviews", string.Join("|", localContent.Contents.Select(e => e.Overview)));
-            environmentVariables.Add("Sonarr_EpisodeFile_Quality", localContent.Quality.Quality.Name);
-            environmentVariables.Add("Sonarr_EpisodeFile_QualityVersion", localContent.Quality.Revision.Version.ToString());
-            environmentVariables.Add("Sonarr_EpisodeFile_ReleaseGroup", localContent.ReleaseGroup ?? string.Empty);
-            environmentVariables.Add("Sonarr_EpisodeFile_SceneName", localContent.SceneName ?? string.Empty);
+            environmentVariables.Add("Sonarr_ContentFile_ContentCount", localContent.Contents.Count.ToString());
+            environmentVariables.Add("Sonarr_ContentFile_ContentIds", string.Join(",", localContent.Contents.Select(e => e.Id)));
+            environmentVariables.Add("Sonarr_ContentFile_PlatformId", localContent.PlatformId.ToString());
+            environmentVariables.Add("Sonarr_ContentFile_ContentNumbers", string.Join(",", localContent.Contents.Select(e => e.ContentNumber)));
+            environmentVariables.Add("Sonarr_ContentFile_ContentReleaseDates", string.Join(",", localContent.Contents.Select(e => e.ReleaseDate)));
+            environmentVariables.Add("Sonarr_ContentFile_ContentTitles", string.Join("|", localContent.Contents.Select(e => e.Title)));
+            environmentVariables.Add("Sonarr_ContentFile_ContentOverviews", string.Join("|", localContent.Contents.Select(e => e.Overview)));
+            environmentVariables.Add("Sonarr_ContentFile_Quality", localContent.Quality.Quality.Name);
+            environmentVariables.Add("Sonarr_ContentFile_QualityVersion", localContent.Quality.Revision.Version.ToString());
+            environmentVariables.Add("Sonarr_ContentFile_ReleaseGroup", localContent.ReleaseGroup ?? string.Empty);
+            environmentVariables.Add("Sonarr_ContentFile_SceneName", localContent.SceneName ?? string.Empty);
 
             environmentVariables.Add("Sonarr_Download_Client", downloadClientInfo?.Name ?? string.Empty);
             environmentVariables.Add("Sonarr_Download_Client_Type", downloadClientInfo?.Type ?? string.Empty);
@@ -148,27 +148,27 @@ namespace NzbDrone.Core.MediaFiles
             }
             else
             {
-                environmentVariables.Add("Sonarr_EpisodeFile_MediaInfo_AudioChannels",
+                environmentVariables.Add("Sonarr_ContentFile_MediaInfo_AudioChannels",
                     MediaInfoFormatter.FormatAudioChannels(localContent.MediaInfo.PrimaryAudioStream).ToString());
-                environmentVariables.Add("Sonarr_EpisodeFile_MediaInfo_AudioCodec",
+                environmentVariables.Add("Sonarr_ContentFile_MediaInfo_AudioCodec",
                     MediaInfoFormatter.FormatAudioCodec(localContent.MediaInfo.PrimaryAudioStream, null));
-                environmentVariables.Add("Sonarr_EpisodeFile_MediaInfo_AudioLanguages",
+                environmentVariables.Add("Sonarr_ContentFile_MediaInfo_AudioLanguages",
                     localContent.MediaInfo.AudioStreams?.Select(l => l.Language).Distinct().ConcatToString(" / "));
-                environmentVariables.Add("Sonarr_EpisodeFile_MediaInfo_Languages",
+                environmentVariables.Add("Sonarr_ContentFile_MediaInfo_Languages",
                     localContent.MediaInfo.AudioStreams?.Select(l => l.Language).ConcatToString(" / "));
-                environmentVariables.Add("Sonarr_EpisodeFile_MediaInfo_Height",
+                environmentVariables.Add("Sonarr_ContentFile_MediaInfo_Height",
                     localContent.MediaInfo.Height.ToString());
-                environmentVariables.Add("Sonarr_EpisodeFile_MediaInfo_Width", localContent.MediaInfo.Width.ToString());
-                environmentVariables.Add("Sonarr_EpisodeFile_MediaInfo_Subtitles",
+                environmentVariables.Add("Sonarr_ContentFile_MediaInfo_Width", localContent.MediaInfo.Width.ToString());
+                environmentVariables.Add("Sonarr_ContentFile_MediaInfo_Subtitles",
                     localContent.MediaInfo.SubtitleStreams?.Select(l => l.Language).ConcatToString(" / "));
-                environmentVariables.Add("Sonarr_EpisodeFile_MediaInfo_VideoCodec",
+                environmentVariables.Add("Sonarr_ContentFile_MediaInfo_VideoCodec",
                     MediaInfoFormatter.FormatVideoCodec(localContent.MediaInfo, null));
-                environmentVariables.Add("Sonarr_EpisodeFile_MediaInfo_VideoDynamicRangeType",
+                environmentVariables.Add("Sonarr_ContentFile_MediaInfo_VideoDynamicRangeType",
                     MediaInfoFormatter.FormatVideoDynamicRangeType(localContent.MediaInfo));
             }
 
-            environmentVariables.Add("Sonarr_EpisodeFile_CustomFormat", string.Join("|", localContent.CustomFormats));
-            environmentVariables.Add("Sonarr_EpisodeFile_CustomFormatScore", localContent.CustomFormatScore.ToString());
+            environmentVariables.Add("Sonarr_ContentFile_CustomFormat", string.Join("|", localContent.CustomFormats));
+            environmentVariables.Add("Sonarr_ContentFile_CustomFormatScore", localContent.CustomFormatScore.ToString());
 
             if (oldFiles.Any())
             {

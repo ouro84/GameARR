@@ -66,7 +66,7 @@ namespace NzbDrone.Core.Test.HistoryTests
                                          DownloadId = "abcd"
                                      };
 
-            Subject.Handle(new EpisodeImportedEvent(localContent, contentFile, new List<DeletedContentFile>(), true, downloadClientItem));
+            Subject.Handle(new ContentImportedEvent(localContent, contentFile, new List<DeletedContentFile>(), true, downloadClientItem));
 
             Mocker.GetMock<IHistoryRepository>()
                 .Verify(v => v.Insert(It.Is<ContentHistory>(h => h.SourceTitle == Path.GetFileNameWithoutExtension(localContent.Path))));

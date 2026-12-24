@@ -1,8 +1,8 @@
 using NzbDrone.Common.Crypto;
 using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.Languages;
-using NzbDrone.Core.MediaFiles.EpisodeImport;
-using NzbDrone.Core.MediaFiles.EpisodeImport.Manual;
+using NzbDrone.Core.MediaFiles.ContentImport;
+using NzbDrone.Core.MediaFiles.ContentImport.Manual;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
 using Sonarr.Api.V5.Contents;
@@ -40,7 +40,7 @@ public static class ManualImportResourceMapper
     public static ManualImportResource ToResource(this ManualImportItem model)
     {
         var customFormats = model.CustomFormats;
-        var customFormatScore = model.Series?.QualityProfile?.Value?.CalculateCustomFormatScore(customFormats) ?? 0;
+        var customFormatScore = model.Game?.QualityProfile?.Value?.CalculateCustomFormatScore(customFormats) ?? 0;
 
         return new ManualImportResource
         {
@@ -50,10 +50,10 @@ public static class ManualImportResourceMapper
             FolderName = model.FolderName,
             Name = model.Name,
             Size = model.Size,
-            Game = model.Series?.ToResource(),
-            PlatformId = model.SeasonNumber,
-            Contents = model.Episodes?.ToResource() ?? [],
-            ContentFileId = model.EpisodeFileId,
+            Game = model.Game?.ToResource(),
+            PlatformId = model.PlatformId,
+            Contents = model.Contents?.ToResource() ?? [],
+            ContentFileId = model.ContentFileId,
             ReleaseGroup = model.ReleaseGroup,
             Quality = model.Quality,
             Languages = model.Languages,

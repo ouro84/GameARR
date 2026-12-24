@@ -19,7 +19,7 @@ namespace NzbDrone.Core.Notifications
 {
     public class NotificationService
         : IHandle<ContentGrabbedEvent>,
-          IHandle<EpisodeImportedEvent>,
+          IHandle<ContentImportedEvent>,
           IHandle<DownloadCompletedEvent>,
           IHandle<UntrackedDownloadCompletedEvent>,
           IHandle<GameRenamedEvent>,
@@ -154,7 +154,7 @@ namespace NzbDrone.Core.Notifications
             }
         }
 
-        public void Handle(EpisodeImportedEvent message)
+        public void Handle(ContentImportedEvent message)
         {
             if (!message.NewDownload)
             {
@@ -166,7 +166,7 @@ namespace NzbDrone.Core.Notifications
                 Message = GetMessage(message.ContentInfo.Game, message.ContentInfo.Contents, message.ContentInfo.Quality),
                 Game = message.ContentInfo.Game,
                 ContentInfo = message.ContentInfo,
-                ContentFile = message.ImportedEpisode,
+                ContentFile = message.ImportedContent,
                 OldFiles = message.OldFiles,
                 SourcePath = message.ContentInfo.Path,
                 DownloadClientInfo = message.DownloadClientInfo,

@@ -18,7 +18,7 @@ namespace NzbDrone.Core.Download.History
 
     public class DownloadHistoryService : IDownloadHistoryService,
                                           IHandle<ContentGrabbedEvent>,
-                                          IHandle<EpisodeImportedEvent>,
+                                          IHandle<ContentImportedEvent>,
                                           IHandle<DownloadCompletedEvent>,
                                           IHandle<DownloadFailedEvent>,
                                           IHandle<DownloadIgnoredEvent>,
@@ -121,7 +121,7 @@ namespace NzbDrone.Core.Download.History
             _repository.Insert(history);
         }
 
-        public void Handle(EpisodeImportedEvent message)
+        public void Handle(ContentImportedEvent message)
         {
             if (!message.NewDownload)
             {
@@ -146,7 +146,7 @@ namespace NzbDrone.Core.Download.History
             var history = new DownloadHistory
             {
                 EventType = DownloadHistoryEventType.FileImported,
-                GameId = message.ImportedEpisode.GameId,
+                GameId = message.ImportedContent.GameId,
                 DownloadId = downloadId,
                 SourceTitle = message.ContentInfo.Path,
                 Date = DateTime.UtcNow,
@@ -157,7 +157,7 @@ namespace NzbDrone.Core.Download.History
             history.Data.Add("DownloadClient", message.DownloadClientInfo.Type);
             history.Data.Add("DownloadClientName", message.DownloadClientInfo.Name);
             history.Data.Add("SourcePath", message.ContentInfo.Path);
-            history.Data.Add("DestinationPath", Path.Combine(message.ContentInfo.Game.Path, message.ImportedEpisode.RelativePath));
+            history.Data.Add("DestinationPath", Path.Combine(message.ContentInfo.Game.Path, message.ImportedContent.RelativePath));
 
             _repository.Insert(history);
         }

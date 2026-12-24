@@ -9,7 +9,7 @@ using NzbDrone.Common.Instrumentation.Extensions;
 using NzbDrone.Core.Download.TrackedDownloads;
 using NzbDrone.Core.History;
 using NzbDrone.Core.MediaFiles;
-using NzbDrone.Core.MediaFiles.EpisodeImport;
+using NzbDrone.Core.MediaFiles.ContentImport;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
@@ -29,7 +29,7 @@ namespace NzbDrone.Core.Download
         private readonly IEventAggregator _eventAggregator;
         private readonly IHistoryService _historyService;
         private readonly IProvideImportItemService _provideImportItemService;
-        private readonly IDownloadedEpisodesImportService _downloadedEpisodesImportService;
+        private readonly IDownloadedContentsImportService _downloadedContentsImportService;
         private readonly IParsingService _parsingService;
         private readonly IGameService _gameService;
         private readonly ITrackedDownloadAlreadyImported _trackedDownloadAlreadyImported;
@@ -43,7 +43,7 @@ namespace NzbDrone.Core.Download
         public CompletedDownloadService(IEventAggregator eventAggregator,
                                         IHistoryService historyService,
                                         IProvideImportItemService provideImportItemService,
-                                        IDownloadedEpisodesImportService downloadedEpisodesImportService,
+                                        IDownloadedContentsImportService downloadedContentsImportService,
                                         IParsingService parsingService,
                                         IGameService gameService,
                                         ITrackedDownloadAlreadyImported trackedDownloadAlreadyImported,
@@ -57,7 +57,7 @@ namespace NzbDrone.Core.Download
             _eventAggregator = eventAggregator;
             _historyService = historyService;
             _provideImportItemService = provideImportItemService;
-            _downloadedEpisodesImportService = downloadedEpisodesImportService;
+            _downloadedContentsImportService = downloadedContentsImportService;
             _parsingService = parsingService;
             _gameService = gameService;
             _trackedDownloadAlreadyImported = trackedDownloadAlreadyImported;
@@ -160,7 +160,7 @@ namespace NzbDrone.Core.Download
             trackedDownload.State = TrackedDownloadState.Importing;
 
             var outputPath = trackedDownload.ImportItem.OutputPath.FullPath;
-            var importResults = _downloadedEpisodesImportService.ProcessPath(outputPath,
+            var importResults = _downloadedContentsImportService.ProcessPath(outputPath,
                 ImportMode.Auto,
                 trackedDownload.RemoteContent.Game,
                 trackedDownload.ImportItem);

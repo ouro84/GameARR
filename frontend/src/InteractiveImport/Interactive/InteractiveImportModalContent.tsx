@@ -592,15 +592,15 @@ function InteractiveImportModalContentInner(
         files.push({
           path: item.path,
           folderName: item.folderName,
-          seriesId: game.id,
-          episodeIds: contents.map((e) => e.id),
+          gameId: game.id,
+          contentIds: contents.map((e) => e.id),
           releaseGroup,
           quality,
           languages,
           indexerFlags,
           releaseType,
           downloadId,
-          episodeFileId: contentFileId,
+          contentFileId,
         });
       }
     });
