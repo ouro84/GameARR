@@ -1365,7 +1365,6 @@
   "NotificationsMailgunSettingsSenderDomain": "Sender Domain",
   "NotificationsMailgunSettingsUseEuEndpoint": "Use EU Endpoint",
   "NotificationsMailgunSettingsUseEuEndpointHelpText": "Enable to use the EU MailGun endpoint",
-  "NotificationsNotifiarrSettingsApiKeyHelpText": "Your API key from your profile",
   "NotificationsNtfySettingsAccessToken": "Access Token",
   "NotificationsNtfySettingsAccessTokenHelpText": "Optional token-based authorization. Takes priority over username/password",
   "NotificationsNtfySettingsClickUrl": "Click Url",

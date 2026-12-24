@@ -1320,7 +1320,6 @@
     "NotificationsMailgunSettingsSenderDomain": "Domaine de l'expéditeur",
     "NotificationsMailgunSettingsUseEuEndpoint": "Utiliser un point de terminaison européen",
     "NotificationsMailgunSettingsUseEuEndpointHelpText": "Activer pour utiliser le point de terminaison MailGun européen",
-    "NotificationsNotifiarrSettingsApiKeyHelpText": "La clé API de votre profil",
     "NotificationsNtfySettingsAccessToken": "Jeton d'accès",
     "NotificationsNtfySettingsAccessTokenHelpText": "Autorisation basée sur jeton facultative. A la priorité sur le couple nom d'utilisateur / mot de passe",
     "NotificationsNtfySettingsClickUrl": "URL de clic",
