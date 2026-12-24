@@ -22,7 +22,7 @@ namespace NzbDrone.Core.Test.Blocklisting
                          GameId = 12345,
                          ContentIds = new List<int> { 1 },
                          Quality = new QualityModel(Quality.Bluray720p),
-                         SourceTitle = "series.title.s01e01",
+                         SourceTitle = "game.title",
                          DownloadClient = "SabnzbdClient",
                          DownloadId = "Sabnzbd_nzo_2dfh73k"
                      };

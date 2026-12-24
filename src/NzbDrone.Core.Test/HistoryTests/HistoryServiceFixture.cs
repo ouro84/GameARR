@@ -52,7 +52,7 @@ namespace NzbDrone.Core.Test.HistoryTests
                                {
                                    Game = game,
                                    Contents = contents,
-                                   Path = @"C:\Test\Unsorted\Series.s01e01.mkv"
+                                   Path = @"C:\Test\Unsorted\Game.Title.mkv"
                                };
 
             var downloadClientItem = new DownloadClientItem

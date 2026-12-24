@@ -65,7 +65,7 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
     {
         var contentFile = Builder<EpisodeFile>.CreateNew()
                                               .With(f => f.SeriesId = gameId)
-                                              .With(f => f.RelativePath = $"Season 1\\Episode {_nextContentFileNumber++}.mkv")
+                                              .With(f => f.RelativePath = $"Disc\\Content {_nextContentFileNumber++}.mkv")
                                               .With(f => f.Size = size)
                                               .With(f => f.Quality = new QualityModel(quality ?? Quality.HDTV720p))
                                               .With(f => f.Languages = new List<Language> { Language.English })

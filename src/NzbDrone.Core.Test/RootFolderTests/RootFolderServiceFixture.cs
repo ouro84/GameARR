@@ -124,9 +124,9 @@ namespace NzbDrone.Core.Test.RootFolderTests
 
             var subFolders = new[]
                         {
-                            "Series1",
-                            "Series2",
-                            "Series3",
+                            "Game1",
+                            "Game2",
+                            "Game3",
                             subFolder
                         };
 
@@ -160,13 +160,13 @@ namespace NzbDrone.Core.Test.RootFolderTests
                 .With(r => r.Path = rootFolderPath)
                 .Build();
 
-            var subFolderPath = Path.Combine(rootFolderPath, "S");
+            var subFolderPath = Path.Combine(rootFolderPath, "G");
 
             var subFolders = new[]
             {
-                "Series1",
-                "Series2",
-                "Series3",
+                "Game1",
+                "Game2",
+                "Game3",
             };
 
             var folders = subFolders.Select(f => Path.Combine(subFolderPath, f)).ToArray();

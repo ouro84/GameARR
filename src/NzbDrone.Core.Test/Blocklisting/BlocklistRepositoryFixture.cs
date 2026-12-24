@@ -28,7 +28,7 @@ namespace NzbDrone.Core.Test.Blocklisting
                          ContentIds = new List<int> { 1 },
                          Quality = new QualityModel(Quality.Bluray720p),
                          Languages = new List<Language> { Language.English },
-                         SourceTitle = "series.title.s01e01",
+                         SourceTitle = "game.title",
                          Date = DateTime.UtcNow
                      };
 
