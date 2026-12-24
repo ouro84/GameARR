@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using FizzWare.NBuilder;
 using FluentAssertions;
 using NUnit.Framework;
@@ -46,6 +47,53 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             gameFiles.Should().HaveCount(4);
             gameFiles.Should().OnlyContain(c => c.GameId == 12);
+        }
+
+        [Test]
+        public void should_get_files_by_port()
+        {
+            var files = Builder<ContentFile>.CreateListOfSize(3)
+                .All()
+                .With(c => c.Languages = new List<Language> { Language.English })
+                .With(c => c.Quality = new QualityModel(Quality.Bluray720p))
+                .With(c => c.GameId = _game1.Id)
+                .With(c => c.PlatformId = 2)
+                .TheFirst(1)
+                .With(c => c.PlatformId = 3)
+                .TheNext(1)
+                .With(c => c.GameId = _game2.Id)
+                .BuildListOfNew();
+
+            Db.InsertMany(files);
+
+            Subject.GetFilesByPort(_game1.Id, 2).Should().ContainSingle().Which.Id.Should().Be(files[2].Id);
+        }
+
+        [Test]
+        public void should_load_the_game_and_the_contents_of_a_file()
+        {
+            var game = Db.Insert(Builder<Game>.CreateNew().BuildNew());
+
+            var file = Db.Insert(Builder<ContentFile>.CreateNew()
+                .With(c => c.Languages = new List<Language> { Language.English })
+                .With(c => c.Quality = new QualityModel(Quality.Bluray720p))
+                .With(c => c.GameId = game.Id)
+                .BuildNew());
+
+            var contents = Builder<Content>.CreateListOfSize(3)
+                .All()
+                .With(c => c.GameId = game.Id)
+                .With(c => c.ContentFileId = file.Id)
+                .TheLast(1)
+                .With(c => c.ContentFileId = 0)
+                .BuildListOfNew();
+
+            Db.InsertMany(contents);
+
+            var stored = Subject.Get(file.Id);
+
+            stored.Game.Value.Id.Should().Be(game.Id);
+            stored.Contents.Value.Select(c => c.Id).Should().BeEquivalentTo(new[] { contents[0].Id, contents[1].Id });
         }
 
         [Test]

@@ -79,5 +79,14 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
         {
             Subject.ContentsWithFiles(GAME_ID).Should().OnlyContain(e => e.ContentFile.IsLoaded);
         }
+
+        [Test]
+        public void should_load_the_file_linked_to_each_content()
+        {
+            var result = Subject.ContentsWithFiles(GAME_ID);
+
+            result.Select(e => e.ContentFile.Value.Id).Should().BeEquivalentTo(_contentFiles.Select(f => f.Id));
+            result.Should().OnlyContain(e => e.ContentFile.Value.Id == e.ContentFileId);
+        }
     }
 }
