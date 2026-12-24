@@ -24,7 +24,7 @@ namespace NzbDrone.Core.MediaFiles
     }
 
     public class MediaFileDeletionService : IDeleteMediaFiles,
-                                            IExecute<DeleteSeriesFilesCommand>,
+                                            IExecute<DeleteGameFilesCommand>,
                                             IHandleAsync<GameDeletedEvent>,
                                             IHandle<ContentFileDeletedEvent>
     {
@@ -94,9 +94,9 @@ namespace NzbDrone.Core.MediaFiles
             _mediaFileService.Delete(contentFile, DeleteMediaFileReason.Manual);
         }
 
-        public void Execute(DeleteSeriesFilesCommand message)
+        public void Execute(DeleteGameFilesCommand message)
         {
-            foreach (var gameId in message.SeriesIds)
+            foreach (var gameId in message.GameIds)
             {
                 try
                 {

@@ -87,7 +87,7 @@ function OrganizePreviewModalContentInner({
     executeCommand({
       name: CommandNames.RenameFiles,
       files,
-      seriesId,
+      gameId: seriesId,
     });
 
     onModalClose();

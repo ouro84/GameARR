@@ -170,7 +170,7 @@ namespace NzbDrone.Core.MediaFiles
 
                 return new List<ImportResult>
                        {
-                           UnknownGameResult("Unknown Series", gameMatch.AmbiguousGames)
+                           UnknownGameResult("Unknown Game", gameMatch.AmbiguousGames)
                        };
             }
 
@@ -184,7 +184,7 @@ namespace NzbDrone.Core.MediaFiles
                 _logger.Warn("Unable to process folder that is mapped to an existing game");
                 return new List<ImportResult>
                 {
-                    RejectionResult(ImportRejectionReason.GameFolder, "Import path is mapped to a series folder")
+                    RejectionResult(ImportRejectionReason.GameFolder, "Import path is mapped to a game folder")
                 };
             }
 
@@ -247,7 +247,7 @@ namespace NzbDrone.Core.MediaFiles
 
                 return new List<ImportResult>
                        {
-                           UnknownGameResult(string.Format("Unknown Series for file: {0}", fileInfo.Name), gameMatch.AmbiguousGames, fileInfo.FullName)
+                           UnknownGameResult(string.Format("Unknown Game for file: {0}", fileInfo.Name), gameMatch.AmbiguousGames, fileInfo.FullName)
                        };
             }
 
@@ -356,7 +356,7 @@ namespace NzbDrone.Core.MediaFiles
                 return new ImportResult(new ImportDecision(localContent, new ImportRejection(ImportRejectionReason.MultipleGames, multipleGamesMessage)), errorMessage);
             }
 
-            return new ImportResult(new ImportDecision(localContent, new ImportRejection(ImportRejectionReason.UnknownGame, "Unknown Series")), message);
+            return new ImportResult(new ImportDecision(localContent, new ImportRejection(ImportRejectionReason.UnknownGame, "Unknown Game")), message);
         }
 
         private ImportResult RejectionResult(ImportRejectionReason reason, string message)

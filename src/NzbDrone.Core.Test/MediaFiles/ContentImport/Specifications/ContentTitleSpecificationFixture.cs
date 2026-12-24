@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using FizzWare.NBuilder;
 using FluentAssertions;
@@ -98,7 +99,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Specifications
         {
             Mocker.GetMock<IConfigService>()
                   .Setup(s => s.ContentTitleRequired)
-                  .Returns(EpisodeTitleRequiredType.Never);
+                  .Returns(ContentTitleRequiredType.Never);
 
             Subject.IsSatisfiedBy(_localContent, null).Accepted.Should().BeTrue();
         }
@@ -108,7 +109,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Specifications
         {
             Mocker.GetMock<IConfigService>()
                   .Setup(s => s.ContentTitleRequired)
-                  .Returns(EpisodeTitleRequiredType.BulkSeasonReleases);
+                  .Returns(ContentTitleRequiredType.BulkPortReleases);
 
             Mocker.GetMock<IContentService>()
                   .Setup(s => s.GetContentsByPort(It.IsAny<int>(), It.IsAny<int>()))
@@ -122,7 +123,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Specifications
         {
             Mocker.GetMock<IConfigService>()
                   .Setup(s => s.ContentTitleRequired)
-                  .Returns(EpisodeTitleRequiredType.BulkSeasonReleases);
+                  .Returns(ContentTitleRequiredType.BulkPortReleases);
 
             Mocker.GetMock<IContentService>()
                   .Setup(s => s.GetContentsByPort(It.IsAny<int>(), It.IsAny<int>()))
@@ -141,7 +142,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Specifications
 
             Mocker.GetMock<IConfigService>()
                   .Setup(s => s.ContentTitleRequired)
-                  .Returns(EpisodeTitleRequiredType.BulkSeasonReleases);
+                  .Returns(ContentTitleRequiredType.BulkPortReleases);
 
             Mocker.GetMock<IContentService>()
                   .Setup(s => s.GetContentsByPort(It.IsAny<int>(), It.IsAny<int>()))
@@ -160,7 +161,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Specifications
 
             Mocker.GetMock<IConfigService>()
                   .Setup(s => s.ContentTitleRequired)
-                  .Returns(EpisodeTitleRequiredType.BulkSeasonReleases);
+                  .Returns(ContentTitleRequiredType.BulkPortReleases);
 
             Mocker.GetMock<IContentService>()
                   .Setup(s => s.GetContentsByPort(It.IsAny<int>(), It.IsAny<int>()))
@@ -170,6 +171,33 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Specifications
                                            .With(e => e.ReleaseDate = null)
                                            .TheFirst(1)
                                            .With(e => e.ReleaseDate = _localContent.Contents.First().ReleaseDate)
+                                           .BuildList());
+
+            Subject.IsSatisfiedBy(_localContent, null).Accepted.Should().BeFalse();
+        }
+
+        [Test]
+        public void should_count_the_contents_of_the_port_for_bulk_port_releases()
+        {
+            var content = _localContent.Contents.First();
+            content.GameId = 2;
+            content.PlatformId = 6;
+            content.ContentNumber = 1;
+            content.Title = "TBA";
+
+            Mocker.GetMock<IConfigService>()
+                  .Setup(s => s.ContentTitleRequired)
+                  .Returns(ContentTitleRequiredType.BulkPortReleases);
+
+            Mocker.GetMock<IContentService>()
+                  .Setup(s => s.GetContentsByPort(It.IsAny<int>(), It.IsAny<int>()))
+                  .Returns(new List<Content>());
+
+            Mocker.GetMock<IContentService>()
+                  .Setup(s => s.GetContentsByPort(content.GameId, content.PlatformId))
+                  .Returns(Builder<Content>.CreateListOfSize(5)
+                                           .All()
+                                           .With(e => e.ReleaseDate = content.ReleaseDate)
                                            .BuildList());
 
             Subject.IsSatisfiedBy(_localContent, null).Accepted.Should().BeFalse();

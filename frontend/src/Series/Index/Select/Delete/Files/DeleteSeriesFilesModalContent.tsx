@@ -25,8 +25,8 @@ function DeleteSeriesFilesModalContent({
 
   const onDeleteSeriesConfirmed = useCallback(() => {
     executeCommand({
-      name: CommandNames.DeleteSeriesFiles,
-      seriesIds,
+      name: CommandNames.DeleteGameFiles,
+      gameIds: seriesIds,
     });
 
     onModalClose();
@@ -34,11 +34,11 @@ function DeleteSeriesFilesModalContent({
 
   return (
     <ModalContent onModalClose={onModalClose}>
-      <ModalHeader>{translate('DeleteSelectedSeriesFiles')}</ModalHeader>
+      <ModalHeader>{translate('DeleteSelectedGameFiles')}</ModalHeader>
 
       <ModalBody>
         <div className={styles.message}>
-          {translate('DeleteSeriesFilesConfirmation', {
+          {translate('DeleteGameFilesConfirmation', {
             count: series.length,
           })}
         </div>

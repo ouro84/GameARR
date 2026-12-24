@@ -38,7 +38,7 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Specifications
 
             var contentTitleRequired = _configService.ContentTitleRequired;
 
-            if (contentTitleRequired == EpisodeTitleRequiredType.Never)
+            if (contentTitleRequired == ContentTitleRequiredType.Never)
             {
                 _logger.Debug("Content titles are never required, skipping check");
                 return ImportSpecDecision.Accept();
@@ -52,12 +52,12 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Specifications
 
             var contents = localContent.Contents;
             var firstContent = contents.First();
-            var contentsInPort = _contentService.GetContentsByPort(firstContent.GameId, firstContent.ContentNumber);
+            var contentsInPort = _contentService.GetContentsByPort(firstContent.GameId, firstContent.PlatformId);
             var allContentsOnTheSameDay = firstContent.ReleaseDate.HasValue && contents.All(e =>
                                               !e.ReleaseDate.HasValue ||
                                               e.ReleaseDate.Value == firstContent.ReleaseDate.Value);
 
-            if (contentTitleRequired == EpisodeTitleRequiredType.BulkSeasonReleases &&
+            if (contentTitleRequired == ContentTitleRequiredType.BulkPortReleases &&
                 allContentsOnTheSameDay &&
                 contentsInPort.Count(e => !e.ReleaseDate.HasValue ||
                                             e.ReleaseDate.Value == firstContent.ReleaseDate.Value) < 4)
@@ -81,14 +81,14 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Specifications
                 {
                     _logger.Debug("Content does not have a title and recently released");
 
-                    return ImportSpecDecision.Reject(ImportRejectionReason.TitleMissing, "Episode does not have a title and recently aired");
+                    return ImportSpecDecision.Reject(ImportRejectionReason.TitleMissing, "Content does not have a title and recently released");
                 }
 
                 if (title.Equals("TBA"))
                 {
                     _logger.Debug("Content has a TBA title and recently released");
 
-                    return ImportSpecDecision.Reject(ImportRejectionReason.TitleTba, "Episode has a TBA title and recently aired");
+                    return ImportSpecDecision.Reject(ImportRejectionReason.TitleTba, "Content has a TBA title and recently released");
                 }
             }
 

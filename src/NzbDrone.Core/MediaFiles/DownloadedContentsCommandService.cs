@@ -13,7 +13,7 @@ using NzbDrone.Core.Messaging.Commands;
 
 namespace NzbDrone.Core.MediaFiles
 {
-    public class DownloadedContentsCommandService : IExecute<DownloadedEpisodesScanCommand>
+    public class DownloadedContentsCommandService : IExecute<DownloadedContentsScanCommand>
     {
         private readonly IDownloadedContentsImportService _downloadedContentsImportService;
         private readonly ITrackedDownloadService _trackedDownloadService;
@@ -37,7 +37,7 @@ namespace NzbDrone.Core.MediaFiles
             _logger = logger;
         }
 
-        private List<ImportResult> ProcessPath(DownloadedEpisodesScanCommand message)
+        private List<ImportResult> ProcessPath(DownloadedContentsScanCommand message)
         {
             if (!_diskProvider.FolderExists(message.Path) && !_diskProvider.FileExists(message.Path))
             {
@@ -66,7 +66,7 @@ namespace NzbDrone.Core.MediaFiles
             return _downloadedContentsImportService.ProcessPath(message.Path, message.ImportMode);
         }
 
-        public void Execute(DownloadedEpisodesScanCommand message)
+        public void Execute(DownloadedContentsScanCommand message)
         {
             List<ImportResult> importResults;
 

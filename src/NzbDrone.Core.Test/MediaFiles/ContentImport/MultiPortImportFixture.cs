@@ -199,7 +199,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport
             ExceptionVerification.ExpectedWarns(1);
             _trackedDownload.StatusMessages
                             .Should().Contain(m => m.Title.StartsWith("Friends.E02") &&
-                                                   m.Messages.Any(x => x.Contains("multi-season pack")));
+                                                   m.Messages.Any(x => x.Contains("multi-port pack")));
         }
 
         [Test]

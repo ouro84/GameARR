@@ -35,9 +35,9 @@ const episodeTitleRequiredOptions: EnhancedSelectInputValue<string>[] = [
     },
   },
   {
-    key: 'bulkSeasonReleases',
+    key: 'bulkPortReleases',
     get value() {
-      return translate('OnlyForBulkSeasonReleases');
+      return translate('OnlyForBulkPortReleases');
     },
   },
   {
@@ -98,20 +98,20 @@ const fileDateOptions: EnhancedSelectInputValue<string>[] = [
     },
   },
   {
-    key: 'localAirDate',
+    key: 'localReleaseDate',
     get value() {
-      return translate('LocalAirDate');
+      return translate('LocalReleaseDate');
     },
   },
   {
-    key: 'utcAirDate',
+    key: 'utcReleaseDate',
     get value() {
-      return translate('UtcAirDate');
+      return translate('UtcReleaseDate');
     },
   },
 ];
 
-const seasonPackUpgradeOptions: EnhancedSelectInputValue<string>[] = [
+const portPackUpgradeOptions: EnhancedSelectInputValue<string>[] = [
   {
     key: 'all',
     get value() {
@@ -132,29 +132,29 @@ const seasonPackUpgradeOptions: EnhancedSelectInputValue<string>[] = [
   },
 ];
 
-const seasonPackUpgradeThresholdExampleTotals = [8, 12, 24];
+const portPackUpgradeThresholdExampleTotals = [8, 12, 24];
 
-function getSeasonPackUpgradeThresholdExamples(threshold: number) {
+function getPortPackUpgradeThresholdExamples(threshold: number) {
   if (typeof threshold !== 'number' || threshold < 0 || threshold > 100) {
     return undefined;
   }
 
-  const examples = seasonPackUpgradeThresholdExampleTotals.map(
-    (totalEpisodes) => {
-      let numberEpisodes = 0;
+  const examples = portPackUpgradeThresholdExampleTotals.map(
+    (totalContents) => {
+      let numberContents = 0;
 
-      while ((numberEpisodes / totalEpisodes) * 100 < threshold) {
-        numberEpisodes++;
+      while ((numberContents / totalContents) * 100 < threshold) {
+        numberContents++;
       }
 
-      return translate('SeasonPackUpgradeThresholdHelpTextExample', {
-        numberEpisodes,
-        totalEpisodes,
+      return translate('PortPackUpgradeThresholdHelpTextExample', {
+        numberContents,
+        totalContents,
       });
     }
   );
 
-  return translate('SeasonPackUpgradeThresholdHelpTextExamples', {
+  return translate('PortPackUpgradeThresholdHelpTextExamples', {
     examples: examples.join(', '),
   });
 }
@@ -282,9 +282,9 @@ function MediaManagement() {
                 caption={translate('ImportingCaption')}
               >
                 <FormRow size={sizes.SMALL}>
-                  <FormLabel>{translate('EpisodeTitleRequired')}</FormLabel>
+                  <FormLabel>{translate('ContentTitleRequired')}</FormLabel>
                   <FormInputHelpText
-                    text={translate('EpisodeTitleRequiredHelpText')}
+                    text={translate('ContentTitleRequiredHelpText')}
                   />
                   <FormInput
                     type={inputTypes.SELECT}
@@ -420,50 +420,50 @@ function MediaManagement() {
 
                 <FormRow size={sizes.MEDIUM}>
                   <FormLabel>
-                    {translate('SeasonPackUpgradeAllowLabel')}
+                    {translate('PortPackUpgradeAllowLabel')}
                   </FormLabel>
                   <FormInputHelpText
-                    text={translate('SeasonPackUpgradeAllowHelpText')}
+                    text={translate('PortPackUpgradeAllowHelpText')}
                   />
                   <FormInputHelpText
                     text={
-                      settings.seasonPackUpgrade.value === 'any'
-                        ? translate('SeasonPackUpgradeAllowAnyWarning')
+                      settings.portPackUpgrade.value === 'any'
+                        ? translate('PortPackUpgradeAllowAnyWarning')
                         : undefined
                     }
                     isWarning={true}
                   />
                   <FormInput
                     type={inputTypes.SELECT}
-                    name="seasonPackUpgrade"
-                    values={seasonPackUpgradeOptions}
+                    name="portPackUpgrade"
+                    values={portPackUpgradeOptions}
                     onChange={handleInputChange}
-                    {...settings.seasonPackUpgrade}
+                    {...settings.portPackUpgrade}
                   />
                 </FormRow>
 
-                {settings.seasonPackUpgrade.value === 'threshold' ? (
+                {settings.portPackUpgrade.value === 'threshold' ? (
                   <FormRow size={sizes.MEDIUM}>
                     <FormLabel>
-                      {translate('SeasonPackUpgradeThresholdLabel')}
+                      {translate('PortPackUpgradeThresholdLabel')}
                     </FormLabel>
                     <FormInputHelpText
-                      text={translate('SeasonPackUpgradeThresholdHelpText')}
+                      text={translate('PortPackUpgradeThresholdHelpText')}
                     />
                     <FormInputHelpText
-                      text={getSeasonPackUpgradeThresholdExamples(
-                        settings.seasonPackUpgradeThreshold.value
+                      text={getPortPackUpgradeThresholdExamples(
+                        settings.portPackUpgradeThreshold.value
                       )}
                     />
                     <FormInput
                       type={inputTypes.FLOAT}
-                      name="seasonPackUpgradeThreshold"
+                      name="portPackUpgradeThreshold"
                       unit="%"
                       step={0.01}
                       min={0}
                       max={100}
                       onChange={handleInputChange}
-                      {...settings.seasonPackUpgradeThreshold}
+                      {...settings.portPackUpgradeThreshold}
                     />
                   </FormRow>
                 ) : null}
@@ -537,10 +537,10 @@ function MediaManagement() {
                   isAdvanced={true}
                 >
                   <FormLabel>
-                    {translate('RescanSeriesFolderAfterRefresh')}
+                    {translate('RescanGameFolderAfterRefresh')}
                   </FormLabel>
                   <FormInputHelpText
-                    text={translate('RescanAfterRefreshSeriesHelpText')}
+                    text={translate('RescanAfterRefreshGameHelpText')}
                   />
                   <FormInputHelpText
                     text={translate('RescanAfterRefreshHelpTextWarning')}

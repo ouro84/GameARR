@@ -73,7 +73,7 @@ namespace NzbDrone.Core.MediaFiles.ContentImport
                                          .Intersect(localContent.Contents.Select(e => e.Id))
                                          .Any())
                     {
-                        importResults.Add(new ImportResult(importDecision, "Episode has already been imported"));
+                        importResults.Add(new ImportResult(importDecision, "Content has already been imported"));
                         continue;
                     }
 
@@ -149,33 +149,33 @@ namespace NzbDrone.Core.MediaFiles.ContentImport
                     _logger.Warn(e, "Couldn't import content " + localContent);
                     _eventAggregator.PublishEvent(new ContentImportFailedEvent(e, localContent, newDownload, downloadClientItem));
 
-                    importResults.Add(new ImportResult(importDecision, "Failed to import episode, Root folder missing."));
+                    importResults.Add(new ImportResult(importDecision, "Failed to import content, Root folder missing."));
                 }
                 catch (DestinationAlreadyExistsException e)
                 {
                     _logger.Warn(e, "Couldn't import content " + localContent);
-                    importResults.Add(new ImportResult(importDecision, "Failed to import episode, Destination already exists."));
+                    importResults.Add(new ImportResult(importDecision, "Failed to import content, Destination already exists."));
 
-                    _commandQueueManager.Push(new RescanSeriesCommand(localContent.Game.Id));
+                    _commandQueueManager.Push(new RescanGameCommand(localContent.Game.Id));
                 }
                 catch (RecycleBinException e)
                 {
                     _logger.Warn(e, "Couldn't import content " + localContent);
                     _eventAggregator.PublishEvent(new ContentImportFailedEvent(e, localContent, newDownload, downloadClientItem));
 
-                    importResults.Add(new ImportResult(importDecision, "Failed to import episode, unable to move existing file to the Recycle Bin."));
+                    importResults.Add(new ImportResult(importDecision, "Failed to import content, unable to move existing file to the Recycle Bin."));
                 }
                 catch (UnauthorizedAccessException e)
                 {
                     _logger.Warn(e, "Couldn't import content " + localContent);
                     _eventAggregator.PublishEvent(new ContentImportFailedEvent(e, localContent, newDownload, downloadClientItem));
 
-                    importResults.Add(new ImportResult(importDecision, "Failed to import episode due to permission issues.", e.Message));
+                    importResults.Add(new ImportResult(importDecision, "Failed to import content due to permission issues.", e.Message));
                 }
                 catch (Exception e)
                 {
                     _logger.Warn(e, "Couldn't import content " + localContent);
-                    importResults.Add(new ImportResult(importDecision, "Failed to import episode", e.Message));
+                    importResults.Add(new ImportResult(importDecision, "Failed to import content", e.Message));
                 }
             }
 

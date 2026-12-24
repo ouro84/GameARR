@@ -23,7 +23,7 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Specifications
             if (localContent.FileContentInfo.FullPort)
             {
                 _logger.Debug("Single content file detected as containing all contents in the port due to no content parsed from the file name.");
-                return ImportSpecDecision.Reject(ImportRejectionReason.FullPort, "Single episode file contains all episodes in seasons. Review file name or manually import");
+                return ImportSpecDecision.Reject(ImportRejectionReason.FullPort, "Single content file contains all contents in ports. Review file name or manually import");
             }
 
             return ImportSpecDecision.Accept();

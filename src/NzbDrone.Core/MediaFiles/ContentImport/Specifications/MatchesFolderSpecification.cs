@@ -59,10 +59,10 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Specifications
 
                 if (unexpected.Count == 1)
                 {
-                    return ImportSpecDecision.Reject(ImportRejectionReason.ContentUnexpected, "Episode {0} was unexpected considering the {1} folder name", FormatContent(unexpected), folderInfo.ReleaseTitle);
+                    return ImportSpecDecision.Reject(ImportRejectionReason.ContentUnexpected, "Content {0} was unexpected considering the {1} folder name", FormatContent(unexpected), folderInfo.ReleaseTitle);
                 }
 
-                return ImportSpecDecision.Reject(ImportRejectionReason.ContentUnexpected, "Episodes {0} were unexpected considering the {1} folder name", FormatContent(unexpected), folderInfo.ReleaseTitle);
+                return ImportSpecDecision.Reject(ImportRejectionReason.ContentUnexpected, "Contents {0} were unexpected considering the {1} folder name", FormatContent(unexpected), folderInfo.ReleaseTitle);
             }
 
             return ImportSpecDecision.Accept();

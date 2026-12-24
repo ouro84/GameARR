@@ -132,7 +132,7 @@ function NotificationEventItems({
           <div>
             <CheckInput
               name="onContentFileDelete"
-              helpText={translate('OnEpisodeFileDelete')}
+              helpText={translate('OnContentFileDelete')}
               isDisabled={!supportsOnContentFileDelete.value}
               {...onContentFileDelete}
               onChange={onInputChange}
@@ -143,7 +143,7 @@ function NotificationEventItems({
             <div>
               <CheckInput
                 name="onContentFileDeleteForUpgrade"
-                helpText={translate('OnEpisodeFileDeleteForUpgrade')}
+                helpText={translate('OnContentFileDeleteForUpgrade')}
                 isDisabled={!supportsOnContentFileDeleteForUpgrade.value}
                 {...onContentFileDeleteForUpgrade}
                 onChange={onInputChange}

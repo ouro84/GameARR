@@ -450,8 +450,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             });
 
             Mocker.GetMock<IConfigService>()
-                  .SetupGet(s => s.SeasonPackUpgrade)
-                  .Returns(SeasonPackUpgradeType.All);
+                  .SetupGet(s => s.PortPackUpgrade)
+                  .Returns(PortPackUpgradeType.All);
 
             _parseResultMulti.ParsedContentInfo.FullPort = true;
             _parseResultMulti.Contents = new List<Content>
@@ -478,11 +478,11 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             });
 
             Mocker.GetMock<IConfigService>()
-                .SetupGet(s => s.SeasonPackUpgrade)
-                .Returns(SeasonPackUpgradeType.Threshold);
+                .SetupGet(s => s.PortPackUpgrade)
+                .Returns(PortPackUpgradeType.Threshold);
 
             Mocker.GetMock<IConfigService>()
-                .SetupGet(s => s.SeasonPackUpgradeThreshold)
+                .SetupGet(s => s.PortPackUpgradeThreshold)
                 .Returns(90);
 
             _parseResultMulti.ParsedContentInfo.FullPort = true;
@@ -519,8 +519,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             });
 
             Mocker.GetMock<IConfigService>()
-                  .SetupGet(s => s.SeasonPackUpgrade)
-                  .Returns(SeasonPackUpgradeType.Any);
+                  .SetupGet(s => s.PortPackUpgrade)
+                  .Returns(PortPackUpgradeType.Any);
 
             _parseResultMulti.ParsedContentInfo.FullPort = true;
             _parseResultMulti.Contents = new List<Content>

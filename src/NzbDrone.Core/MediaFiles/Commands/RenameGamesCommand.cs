@@ -3,16 +3,16 @@ using NzbDrone.Core.Messaging.Commands;
 
 namespace NzbDrone.Core.MediaFiles.Commands
 {
-    public class RenameSeriesCommand : Command
+    public class RenameGamesCommand : Command
     {
-        public List<int> SeriesIds { get; set; }
+        public List<int> GameIds { get; set; }
 
         public override bool SendUpdatesToClient => true;
         public override bool RequiresDiskAccess => true;
 
-        public RenameSeriesCommand()
+        public RenameGamesCommand()
         {
-            SeriesIds = new List<int>();
+            GameIds = new List<int>();
         }
     }
 }

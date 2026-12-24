@@ -178,8 +178,8 @@ function SeriesDetailsSeason({
   const previewRenameLabel = translate('PreviewRenameForSeason', {
     season: seasonNumberTitle,
   });
-  const manageEpisodesLabel = translate('ManageEpisodeFilesForSeason', {
-    season: seasonNumberTitle,
+  const manageEpisodesLabel = translate('ManageContentFilesForPort', {
+    port: seasonNumberTitle,
   });
   const historyLabel = translate('ViewHistoryForSeason', {
     season: seasonNumberTitle,

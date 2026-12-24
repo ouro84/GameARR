@@ -45,8 +45,8 @@ function OrganizeSeriesModalContent({
 
   const onOrganizePress = useCallback(() => {
     executeCommand({
-      name: CommandNames.RenameSeries,
-      seriesIds,
+      name: CommandNames.RenameGames,
+      gameIds: seriesIds,
     });
 
     onModalClose();

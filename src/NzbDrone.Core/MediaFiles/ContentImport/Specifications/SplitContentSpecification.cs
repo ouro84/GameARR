@@ -23,7 +23,7 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Specifications
             if (localContent.FileContentInfo.IsSplitContent)
             {
                 _logger.Debug("Single content split into multiple files");
-                return ImportSpecDecision.Reject(ImportRejectionReason.SplitContent, "Single episode split into multiple files");
+                return ImportSpecDecision.Reject(ImportRejectionReason.SplitContent, "Single content split into multiple files");
             }
 
             return ImportSpecDecision.Accept();

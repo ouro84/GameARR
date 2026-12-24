@@ -158,7 +158,7 @@ function Notification({
 
         {supportsOnContentFileDelete && onContentFileDelete ? (
           <Label dot={false} kind={kinds.DEFAULT} size={sizes.MEDIUM}>
-            {translate('OnEpisodeFileDelete')}
+            {translate('OnContentFileDelete')}
           </Label>
         ) : null}
 
@@ -166,7 +166,7 @@ function Notification({
         onContentFileDelete &&
         onContentFileDeleteForUpgrade ? (
           <Label dot={false} kind={kinds.DEFAULT} size={sizes.MEDIUM}>
-            {translate('OnEpisodeFileDeleteForUpgrade')}
+            {translate('OnContentFileDeleteForUpgrade')}
           </Label>
         ) : null}
 

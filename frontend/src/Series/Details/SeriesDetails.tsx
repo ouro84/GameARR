@@ -162,19 +162,19 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
     const isRenamingFiles = isCommandExecuting(
       findCommand(commands, {
         name: CommandNames.RenameFiles,
-        seriesId,
+        gameId: seriesId,
       })
     );
 
     const isRenamingSeriesCommand = findCommand(commands, {
-      name: CommandNames.RenameSeries,
+      name: CommandNames.RenameGames,
     });
 
     const isRenamingSeries =
       isCommandExecuting(isRenamingSeriesCommand) &&
       isRenamingSeriesCommand &&
-      'seriesIds' in isRenamingSeriesCommand.body &&
-      isRenamingSeriesCommand.body.seriesIds.includes(seriesId);
+      'gameIds' in isRenamingSeriesCommand.body &&
+      isRenamingSeriesCommand.body.gameIds.includes(seriesId);
 
     return {
       isRefreshing: isSeriesRefreshing || allSeriesRefreshing,
@@ -864,7 +864,7 @@ function SeriesDetails({ seriesId }: SeriesDetailsProps) {
 
             {!isFetching && episodeFilesError ? (
               <Alert kind={kinds.DANGER}>
-                {translate('EpisodeFilesLoadError')}
+                {translate('ContentFilesLoadError')}
               </Alert>
             ) : null}
 

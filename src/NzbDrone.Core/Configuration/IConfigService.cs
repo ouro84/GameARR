@@ -39,12 +39,12 @@ namespace NzbDrone.Core.Configuration
         bool UseScriptImport { get; set; }
         string ScriptImportPath { get; set; }
         RescanAfterRefreshType RescanAfterRefresh { get; set; }
-        EpisodeTitleRequiredType ContentTitleRequired { get; set; }
+        ContentTitleRequiredType ContentTitleRequired { get; set; }
         string UserRejectedExtensions { get; set; }
 
         // Season Pack Upgrade (Media Management)
-        SeasonPackUpgradeType SeasonPackUpgrade { get; set; }
-        double SeasonPackUpgradeThreshold { get; set; }
+        PortPackUpgradeType PortPackUpgrade { get; set; }
+        double PortPackUpgradeThreshold { get; set; }
 
         // Permissions (Media Management)
         bool SetPermissionsLinux { get; set; }

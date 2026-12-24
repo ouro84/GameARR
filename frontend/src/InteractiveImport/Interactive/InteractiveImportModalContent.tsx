@@ -524,21 +524,21 @@ function InteractiveImportModalContentInner(
 
         if (!game) {
           setInteractiveImportErrorMessage(
-            translate('InteractiveImportNoSeries')
+            translate('InteractiveImportNoGame')
           );
           return;
         }
 
         if (isNaN(platformId)) {
           setInteractiveImportErrorMessage(
-            translate('InteractiveImportNoSeason')
+            translate('InteractiveImportNoPort')
           );
           return;
         }
 
         if (!contents || !contents.length) {
           setInteractiveImportErrorMessage(
-            translate('InteractiveImportNoEpisode')
+            translate('InteractiveImportNoContent')
           );
           return;
         }
@@ -607,7 +607,7 @@ function InteractiveImportModalContentInner(
 
     if (hasDuplicateEpisodes) {
       setInteractiveImportErrorMessage(
-        translate('InteractiveImportDuplicateEpisodes')
+        translate('InteractiveImportDuplicateContents')
       );
 
       return;
@@ -1071,14 +1071,14 @@ function InteractiveImportModalContentInner(
       <ConfirmModal
         isOpen={isConfirmDeleteModalOpen}
         kind={kinds.DANGER}
-        title={translate('DeleteSelectedEpisodeFiles')}
+        title={translate('DeleteSelectedContentFiles')}
         message={
           <>
-            <div>{translate('DeleteSelectedEpisodeFilesHelpText')}</div>
+            <div>{translate('DeleteSelectedContentFilesHelpText')}</div>
 
             <div className={styles.deleteFilesMessage}>
-              {translate('DeleteSelectedEpisodeFilesCount', {
-                episodeFileCount: totalDeleteEpisodeFileCount,
+              {translate('DeleteSelectedContentFilesCount', {
+                contentFileCount: totalDeleteEpisodeFileCount,
                 size: formatBytes(totalDeleteEpisodeFileSize),
               })}
             </div>

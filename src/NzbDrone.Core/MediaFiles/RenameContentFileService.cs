@@ -24,7 +24,7 @@ namespace NzbDrone.Core.MediaFiles
 
     public class RenameContentFileService : IRenameContentFileService,
                                             IExecute<RenameFilesCommand>,
-                                            IExecute<RenameSeriesCommand>
+                                            IExecute<RenameGamesCommand>
     {
         private readonly IGameService _gameService;
         private readonly IMediaFileService _mediaFileService;
@@ -180,7 +180,7 @@ namespace NzbDrone.Core.MediaFiles
 
         public void Execute(RenameFilesCommand message)
         {
-            var game = _gameService.GetGame(message.SeriesId);
+            var game = _gameService.GetGame(message.GameId);
             var contentFiles = _mediaFileService.Get(message.Files);
 
             _logger.ProgressInfo("Renaming {0} files for {1}", contentFiles.Count, game.Title);
@@ -188,10 +188,10 @@ namespace NzbDrone.Core.MediaFiles
             _logger.ProgressInfo("{0} selected content files renamed for {1}", renamedFiles.Count, game.Title);
         }
 
-        public void Execute(RenameSeriesCommand message)
+        public void Execute(RenameGamesCommand message)
         {
             _logger.Debug("Renaming all files for selected games");
-            var gamesToRename = _gameService.GetGames(message.SeriesIds);
+            var gamesToRename = _gameService.GetGames(message.GameIds);
 
             foreach (var game in gamesToRename)
             {

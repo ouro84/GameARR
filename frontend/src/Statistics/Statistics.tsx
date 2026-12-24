@@ -82,7 +82,7 @@ function Statistics() {
         )}`,
       },
       {
-        label: translate('EpisodeFiles'),
+        label: translate('ContentFiles'),
         value: data.contentFileCount.toLocaleString(),
         secondary: `${downloadedPercent}% ${translate('Downloaded')}`,
       },
@@ -178,7 +178,7 @@ function Statistics() {
         value: profile.gameCount,
         tooltipLines: [
           `${translate(
-            'EpisodeFiles'
+            'ContentFiles'
           )}: ${profile.contentFileCount.toLocaleString()}`,
           `${translate('SizeOnDisk')}: ${formatBytes(profile.sizeOnDisk)}`,
         ],
@@ -213,7 +213,7 @@ function Statistics() {
         value: tag.gameCount,
         tooltipLines: [
           `${translate(
-            'EpisodeFiles'
+            'ContentFiles'
           )}: ${tag.contentFileCount.toLocaleString()}`,
           `${translate('SizeOnDisk')}: ${formatBytes(tag.sizeOnDisk)}`,
         ],

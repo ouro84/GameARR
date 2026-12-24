@@ -8692,6 +8692,14 @@
         ],
         "type": "string"
       },
+      "ContentTitleRequiredType": {
+        "enum": [
+          "always",
+          "bulkPortReleases",
+          "never"
+        ],
+        "type": "string"
+      },
       "ContentsMonitoredResource": {
         "required": [
           "contentIds"
@@ -9161,14 +9169,6 @@
         },
         "additionalProperties": false
       },
-      "EpisodeTitleRequiredType": {
-        "enum": [
-          "always",
-          "bulkSeasonReleases",
-          "never"
-        ],
-        "type": "string"
-      },
       "Field": {
         "type": "object",
         "properties": {
@@ -9243,8 +9243,8 @@
       "FileDateType": {
         "enum": [
           "none",
-          "localAirDate",
-          "utcAirDate"
+          "localReleaseDate",
+          "utcReleaseDate"
         ],
         "type": "string"
       },
@@ -11170,7 +11170,7 @@
             "nullable": true
           },
           "contentTitleRequired": {
-            "$ref": "#/components/schemas/EpisodeTitleRequiredType"
+            "$ref": "#/components/schemas/ContentTitleRequiredType"
           },
           "skipFreeSpaceCheckWhenGrabbing": {
             "type": "boolean"
@@ -11200,10 +11200,10 @@
             "type": "string",
             "nullable": true
           },
-          "seasonPackUpgrade": {
-            "$ref": "#/components/schemas/SeasonPackUpgradeType"
+          "portPackUpgrade": {
+            "$ref": "#/components/schemas/PortPackUpgradeType"
           },
-          "seasonPackUpgradeThreshold": {
+          "portPackUpgradeThreshold": {
             "type": "number",
             "format": "double",
             "nullable": true
@@ -11565,6 +11565,14 @@
           }
         },
         "additionalProperties": false
+      },
+      "PortPackUpgradeType": {
+        "enum": [
+          "all",
+          "threshold",
+          "any"
+        ],
+        "type": "string"
       },
       "PortResource": {
         "type": "object",
@@ -12862,14 +12870,6 @@
           }
         },
         "additionalProperties": false
-      },
-      "SeasonPackUpgradeType": {
-        "enum": [
-          "all",
-          "threshold",
-          "any"
-        ],
-        "type": "string"
       },
       "SelectOption": {
         "type": "object",

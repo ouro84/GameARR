@@ -19,7 +19,7 @@ namespace NzbDrone.Core.Test.MediaFiles.UpdateContentFileServiceTests
     [TestFixture]
     public class ChangeFileDateForFileFixture : CoreTest<UpdateContentFileService>
     {
-        private readonly DateTime _veryOldAirDateUtc = new(1965, 01, 01, 0, 0, 0, 512, 512, DateTimeKind.Utc);
+        private readonly DateTime _veryOldReleaseDate = new(1965, 01, 01, 0, 0, 0, 512, 512, DateTimeKind.Utc);
         private DateTime _lastWrite = new(2025, 07, 27, 12, 0, 0, 512, 512, DateTimeKind.Utc);
         private Game _game;
         private ContentFile _contentFile;
@@ -61,7 +61,7 @@ namespace NzbDrone.Core.Test.MediaFiles.UpdateContentFileServiceTests
 
             Mocker.GetMock<IConfigService>()
                 .Setup(x => x.FileDate)
-                .Returns(FileDateType.LocalAirDate);
+                .Returns(FileDateType.LocalReleaseDate);
         }
 
         [Test]
@@ -85,7 +85,7 @@ namespace NzbDrone.Core.Test.MediaFiles.UpdateContentFileServiceTests
             PosixOnly();
 
             var previousWrite = new DateTime(_lastWrite.Ticks, _lastWrite.Kind);
-            _contents[0].ReleaseDate = _veryOldAirDateUtc;
+            _contents[0].ReleaseDate = _veryOldReleaseDate;
 
             Subject.ChangeFileDateForFile(_contentFile, _game, _contents);
             Subject.ChangeFileDateForFile(_contentFile, _game, _contents);
@@ -103,7 +103,7 @@ namespace NzbDrone.Core.Test.MediaFiles.UpdateContentFileServiceTests
             WindowsOnly();
 
             var previousWrite = new DateTime(_lastWrite.Ticks, _lastWrite.Kind);
-            _contents[0].ReleaseDate = _veryOldAirDateUtc;
+            _contents[0].ReleaseDate = _veryOldReleaseDate;
 
             Subject.ChangeFileDateForFile(_contentFile, _game, _contents);
             Subject.ChangeFileDateForFile(_contentFile, _game, _contents);

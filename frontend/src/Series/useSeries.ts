@@ -522,7 +522,7 @@ export const FILTER_BUILDER: FilterBuilderProp<Series>[] = [
   },
   {
     name: 'episodeFileQualities',
-    label: () => translate('EpisodeFileQualities'),
+    label: () => translate('ContentFileQualities'),
     type: filterBuilderTypes.ARRAY,
     valueType: filterBuilderValueTypes.QUALITY,
   },

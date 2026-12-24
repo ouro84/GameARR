@@ -61,7 +61,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Manual
         [Test]
         public void should_drop_multi_port_rejection_when_contents_were_picked()
         {
-            GivenRejections(new ImportRejection(ImportRejectionReason.MultiPort, "Unable to determine season"));
+            GivenRejections(new ImportRejection(ImportRejectionReason.MultiPort, "Unable to determine port"));
 
             Reprocess().Rejections.Should().BeEmpty();
         }
@@ -69,7 +69,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Manual
         [Test]
         public void should_keep_other_rejections_when_contents_were_picked()
         {
-            GivenRejections(new ImportRejection(ImportRejectionReason.MultiPort, "Unable to determine season"),
+            GivenRejections(new ImportRejection(ImportRejectionReason.MultiPort, "Unable to determine port"),
                             new ImportRejection(ImportRejectionReason.Sample, "Sample"));
 
             Reprocess().Rejections.Select(r => r.Reason).Should().Equal(ImportRejectionReason.Sample);

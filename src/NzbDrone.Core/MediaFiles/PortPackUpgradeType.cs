@@ -1,6 +1,6 @@
 namespace NzbDrone.Core.MediaFiles
 {
-    public enum SeasonPackUpgradeType
+    public enum PortPackUpgradeType
     {
         All = 0,
         Threshold = 1,
