@@ -23,19 +23,19 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
     {
         private RemoteContent _parseResultMulti;
         private RemoteContent _parseResultSingle;
-        private EpisodeFile _firstFile;
-        private EpisodeFile _secondFile;
+        private ContentFile _firstFile;
+        private ContentFile _secondFile;
 
         [SetUp]
         public void Setup()
         {
             Mocker.Resolve<UpgradableSpecification>();
 
-            _firstFile = new EpisodeFile { Quality = new QualityModel(Quality.Bluray1080p, new Revision(version: 1)), DateAdded = DateTime.Now };
-            _secondFile = new EpisodeFile { Quality = new QualityModel(Quality.Bluray1080p, new Revision(version: 1)), DateAdded = DateTime.Now };
+            _firstFile = new ContentFile { Quality = new QualityModel(Quality.Bluray1080p, new Revision(version: 1)), DateAdded = DateTime.Now };
+            _secondFile = new ContentFile { Quality = new QualityModel(Quality.Bluray1080p, new Revision(version: 1)), DateAdded = DateTime.Now };
 
-            var singleEpisodeList = new List<Content> { new Content { EpisodeFile = _firstFile, EpisodeFileId = 1 }, new Content { EpisodeFile = null } };
-            var doubleEpisodeList = new List<Content> { new Content { EpisodeFile = _firstFile, EpisodeFileId = 1 }, new Content { EpisodeFile = _secondFile, EpisodeFileId = 1 }, new Content { EpisodeFile = null } };
+            var singleEpisodeList = new List<Content> { new Content { ContentFile = _firstFile, ContentFileId = 1 }, new Content { ContentFile = null } };
+            var doubleEpisodeList = new List<Content> { new Content { ContentFile = _firstFile, ContentFileId = 1 }, new Content { ContentFile = _secondFile, ContentFileId = 1 }, new Content { ContentFile = null } };
 
             var fakeSeries = Builder<Game>.CreateNew()
                          .With(c => c.QualityProfile = new QualityProfile { Cutoff = Quality.Bluray1080p.Id })
@@ -62,7 +62,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         }
 
         [Test]
-        public void should_return_false_when_episodeFile_was_added_more_than_7_days_ago()
+        public void should_return_false_when_contentFile_was_added_more_than_7_days_ago()
         {
             _firstFile.Quality.Quality = Quality.DVD;
 
@@ -71,7 +71,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         }
 
         [Test]
-        public void should_return_false_when_first_episodeFile_was_added_more_than_7_days_ago()
+        public void should_return_false_when_first_contentFile_was_added_more_than_7_days_ago()
         {
             _firstFile.Quality.Quality = Quality.DVD;
             _secondFile.Quality.Quality = Quality.DVD;
@@ -81,7 +81,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         }
 
         [Test]
-        public void should_return_false_when_second_episodeFile_was_added_more_than_7_days_ago()
+        public void should_return_false_when_second_contentFile_was_added_more_than_7_days_ago()
         {
             _firstFile.Quality.Quality = Quality.DVD;
             _secondFile.Quality.Quality = Quality.DVD;
@@ -91,7 +91,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         }
 
         [Test]
-        public void should_return_true_when_episodeFile_was_added_more_than_7_days_ago_but_proper_is_for_better_quality()
+        public void should_return_true_when_contentFile_was_added_more_than_7_days_ago_but_proper_is_for_better_quality()
         {
             WithFirstFileUpgradable();
 
@@ -100,7 +100,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         }
 
         [Test]
-        public void should_return_true_when_episodeFile_was_added_more_than_7_days_ago_but_is_for_search()
+        public void should_return_true_when_contentFile_was_added_more_than_7_days_ago_but_is_for_search()
         {
             WithFirstFileUpgradable();
 
@@ -122,7 +122,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         }
 
         [Test]
-        public void should_return_true_when_episodeFile_was_added_today()
+        public void should_return_true_when_contentFile_was_added_today()
         {
             Mocker.GetMock<IConfigService>()
                   .Setup(s => s.DownloadPropersAndRepacks)

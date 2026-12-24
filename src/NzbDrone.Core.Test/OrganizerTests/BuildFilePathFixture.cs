@@ -45,13 +45,13 @@ namespace NzbDrone.Core.Test.OrganizerTests
                 .With(s => s.Path = @"C:\Test\30 Rock".AsOsAgnostic())
                 .With(s => s.SeasonFolder = useSeasonFolder)
                 .Build();
-            var fakeEpisodeFile = Builder<EpisodeFile>.CreateNew()
+            var fakeContentFile = Builder<ContentFile>.CreateNew()
                 .With(s => s.SceneName = filename)
                 .Build();
 
             _namingConfig.SeasonFolderFormat = seasonFolderFormat;
 
-            Subject.BuildFilePath(fakeEpisodes, fakeSeries, fakeEpisodeFile, ".mkv").Should().Be(expectedPath.AsOsAgnostic());
+            Subject.BuildFilePath(fakeEpisodes, fakeSeries, fakeContentFile, ".mkv").Should().Be(expectedPath.AsOsAgnostic());
         }
 
         [Test]
@@ -72,13 +72,13 @@ namespace NzbDrone.Core.Test.OrganizerTests
                 .With(s => s.Path = @"C:\Test\NCIS - Los Angeles".AsOsAgnostic())
                 .With(s => s.SeasonFolder = true)
                 .Build();
-            var fakeEpisodeFile = Builder<EpisodeFile>.CreateNew()
+            var fakeContentFile = Builder<ContentFile>.CreateNew()
                 .With(s => s.SceneName = filename)
                 .Build();
 
             _namingConfig.SeasonFolderFormat = "{Series Title} Season {season:0}";
 
-            Subject.BuildFilePath(fakeEpisodes, fakeSeries, fakeEpisodeFile, ".mkv").Should().Be(expectedPath.AsOsAgnostic());
+            Subject.BuildFilePath(fakeEpisodes, fakeSeries, fakeContentFile, ".mkv").Should().Be(expectedPath.AsOsAgnostic());
         }
     }
 }

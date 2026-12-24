@@ -14,39 +14,39 @@ using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.MediaFiles
 {
-    public interface IUpdateEpisodeFileService
+    public interface IUpdateContentFileService
     {
-        void ChangeFileDateForFile(EpisodeFile episodeFile, Game series, List<Content> episodes);
+        void ChangeFileDateForFile(ContentFile contentFile, Game game, List<Content> contents);
     }
 
-    public class UpdateEpisodeFileService : IUpdateEpisodeFileService,
-                                            IHandle<SeriesScannedEvent>
+    public class UpdateContentFileService : IUpdateContentFileService,
+                                            IHandle<GameScannedEvent>
     {
         private readonly IDiskProvider _diskProvider;
         private readonly IConfigService _configService;
-        private readonly IContentService _episodeService;
+        private readonly IContentService _contentService;
         private readonly Logger _logger;
 
-        public UpdateEpisodeFileService(IDiskProvider diskProvider,
+        public UpdateContentFileService(IDiskProvider diskProvider,
                                         IConfigService configService,
-                                        IContentService episodeService,
+                                        IContentService contentService,
                                         Logger logger)
         {
             _diskProvider = diskProvider;
             _configService = configService;
-            _episodeService = episodeService;
+            _contentService = contentService;
             _logger = logger;
         }
 
-        public void ChangeFileDateForFile(EpisodeFile episodeFile, Game series, List<Content> episodes)
+        public void ChangeFileDateForFile(ContentFile contentFile, Game game, List<Content> contents)
         {
-            ChangeFileDate(episodeFile, series, episodes);
+            ChangeFileDate(contentFile, game, contents);
         }
 
-        private bool ChangeFileDate(EpisodeFile episodeFile, Game series, List<Content> episodes)
+        private bool ChangeFileDate(ContentFile contentFile, Game game, List<Content> contents)
         {
-            var episodeFilePath = Path.Combine(series.Path, episodeFile.RelativePath);
-            var airDateUtc = episodes.First().ReleaseDate;
+            var contentFilePath = Path.Combine(game.Path, contentFile.RelativePath);
+            var airDateUtc = contents.First().ReleaseDate;
 
             if (!airDateUtc.HasValue)
             {
@@ -56,12 +56,12 @@ namespace NzbDrone.Core.MediaFiles
             return _configService.FileDate switch
             {
                 FileDateType.LocalAirDate =>
-                    ChangeFileDateToLocalDate(episodeFilePath, airDateUtc.Value.ToLocalTime()),
+                    ChangeFileDateToLocalDate(contentFilePath, airDateUtc.Value.ToLocalTime()),
 
                 // Intentionally pass UTC as local per user preference
                 FileDateType.UtcAirDate =>
                     ChangeFileDateToLocalDate(
-                        episodeFilePath,
+                        contentFilePath,
                         DateTime.SpecifyKind(airDateUtc.Value, DateTimeKind.Local)),
 
                 _ => false,
@@ -100,38 +100,38 @@ namespace NzbDrone.Core.MediaFiles
             return false;
         }
 
-        public void Handle(SeriesScannedEvent message)
+        public void Handle(GameScannedEvent message)
         {
             if (_configService.FileDate == FileDateType.None)
             {
                 return;
             }
 
-            var episodes = _episodeService.ContentsWithFiles(message.Series.Id);
+            var contents = _contentService.ContentsWithFiles(message.Game.Id);
 
-            var episodeFiles = new List<EpisodeFile>();
-            var updated = new List<EpisodeFile>();
+            var contentFiles = new List<ContentFile>();
+            var updated = new List<ContentFile>();
 
-            foreach (var group in episodes.GroupBy(e => e.EpisodeFileId))
+            foreach (var group in contents.GroupBy(e => e.ContentFileId))
             {
-                var episodesInFile = group.Select(e => e).ToList();
-                var episodeFile = episodesInFile.First().EpisodeFile;
+                var contentsInFile = group.Select(e => e).ToList();
+                var contentFile = contentsInFile.First().ContentFile;
 
-                episodeFiles.Add(episodeFile);
+                contentFiles.Add(contentFile);
 
-                if (ChangeFileDate(episodeFile, message.Series, episodesInFile))
+                if (ChangeFileDate(contentFile, message.Game, contentsInFile))
                 {
-                    updated.Add(episodeFile);
+                    updated.Add(contentFile);
                 }
             }
 
             if (updated.Any())
             {
-                _logger.ProgressDebug("Changed file date for {0} files of {1} in {2}", updated.Count, episodeFiles.Count, message.Series.Title);
+                _logger.ProgressDebug("Changed file date for {0} files of {1} in {2}", updated.Count, contentFiles.Count, message.Game.Title);
             }
             else
             {
-                _logger.ProgressDebug("No file dates changed for {0}", message.Series.Title);
+                _logger.ProgressDebug("No file dates changed for {0}", message.Game.Title);
             }
         }
     }

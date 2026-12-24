@@ -58,7 +58,7 @@ namespace NzbDrone.Core.Test.NotificationTests
                 TestLogger.Info("OnDownload was called");
             }
 
-            public override void OnRename(Game game, List<RenamedEpisodeFile> renamedFiles)
+            public override void OnRename(Game game, List<RenamedContentFile> renamedFiles)
             {
                 TestLogger.Info("OnRename was called");
             }

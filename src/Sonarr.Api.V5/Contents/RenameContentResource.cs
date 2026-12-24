@@ -14,21 +14,21 @@ public class RenameContentResource : RestResource
 
 public static class RenameContentResourceMapper
 {
-    public static RenameContentResource ToResource(this NzbDrone.Core.MediaFiles.RenameEpisodeFilePreview model)
+    public static RenameContentResource ToResource(this NzbDrone.Core.MediaFiles.RenameContentFilePreview model)
     {
         return new RenameContentResource
         {
-            Id = model.EpisodeFileId,
-            GameId = model.SeriesId,
-            PlatformId = model.SeasonNumber,
-            ContentNumbers = model.EpisodeNumbers.ToList(),
-            ContentFileId = model.EpisodeFileId,
+            Id = model.ContentFileId,
+            GameId = model.GameId,
+            PlatformId = model.PlatformId,
+            ContentNumbers = model.ContentNumbers.ToList(),
+            ContentFileId = model.ContentFileId,
             ExistingPath = model.ExistingPath,
             NewPath = model.NewPath
         };
     }
 
-    public static List<RenameContentResource> ToResource(this IEnumerable<NzbDrone.Core.MediaFiles.RenameEpisodeFilePreview> models)
+    public static List<RenameContentResource> ToResource(this IEnumerable<NzbDrone.Core.MediaFiles.RenameContentFilePreview> models)
     {
         return models.Select(ToResource).ToList();
     }

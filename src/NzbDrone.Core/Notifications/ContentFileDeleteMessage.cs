@@ -7,7 +7,7 @@ namespace NzbDrone.Core.Notifications
     {
         public string Message { get; set; }
         public Game Game { get; set; }
-        public EpisodeFile ContentFile { get; set; }
+        public ContentFile ContentFile { get; set; }
 
         public DeleteMediaFileReason Reason { get; set; }
 

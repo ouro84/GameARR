@@ -11,8 +11,8 @@ namespace NzbDrone.Core.Notifications
         public string Message { get; set; }
         public Game Game { get; set; }
         public LocalContent ContentInfo { get; set; }
-        public EpisodeFile ContentFile { get; set; }
-        public List<DeletedEpisodeFile> OldFiles { get; set; }
+        public ContentFile ContentFile { get; set; }
+        public List<DeletedContentFile> OldFiles { get; set; }
         public string SourcePath { get; set; }
         public DownloadClientItemClientInfo DownloadClientInfo { get; set; }
         public string DownloadId { get; set; }

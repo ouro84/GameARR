@@ -61,7 +61,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
             _remoteContent.Release.DownloadProtocol = DownloadProtocol.Usenet;
 
             _remoteContent.Contents = Builder<Content>.CreateListOfSize(1).Build().ToList();
-            _remoteContent.Contents.First().EpisodeFileId = 0;
+            _remoteContent.Contents.First().ContentFileId = 0;
 
             Mocker.GetMock<IDelayProfileService>()
                   .Setup(s => s.BestForTags(It.IsAny<HashSet<int>>()))
@@ -74,9 +74,9 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
 
         private void GivenExistingFile(QualityModel quality, Language language)
         {
-            _remoteContent.Contents.First().EpisodeFileId = 1;
+            _remoteContent.Contents.First().ContentFileId = 1;
 
-            _remoteContent.Contents.First().EpisodeFile = new EpisodeFile
+            _remoteContent.Contents.First().ContentFile = new ContentFile
             {
                 Quality = quality,
                 Languages = new List<Language> { language },

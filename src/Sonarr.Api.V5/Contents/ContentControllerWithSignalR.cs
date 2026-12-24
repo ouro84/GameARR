@@ -16,7 +16,7 @@ namespace Sonarr.Api.V5.Contents;
 public abstract class ContentControllerWithSignalR : RestControllerWithSignalR<ContentResource, Content>,
                                                      IHandle<ContentGrabbedEvent>,
                                                      IHandle<EpisodeImportedEvent>,
-                                                     IHandle<EpisodeFileDeletedEvent>
+                                                     IHandle<ContentFileDeletedEvent>
 {
     protected readonly IContentService _contentService;
     protected readonly IGameService _gameService;
@@ -70,9 +70,9 @@ public abstract class ContentControllerWithSignalR : RestControllerWithSignalR<C
                 resource.Game = game.ToResource();
             }
 
-            if (includeContentFile && content.EpisodeFileId != 0)
+            if (includeContentFile && content.ContentFileId != 0)
             {
-                resource.ContentFile = content.EpisodeFile.Value?.ToResource(game, _upgradableSpecification, _formatCalculator);
+                resource.ContentFile = content.ContentFile.Value?.ToResource(game, _upgradableSpecification, _formatCalculator);
             }
 
             if (includeImages)
@@ -104,9 +104,9 @@ public abstract class ContentControllerWithSignalR : RestControllerWithSignalR<C
                     resource.Game = game.ToResource();
                 }
 
-                if (includeContentFile && content.EpisodeFileId != 0)
+                if (includeContentFile && content.ContentFileId != 0)
                 {
-                    resource.ContentFile = content.EpisodeFile.Value?.ToResource(game, _upgradableSpecification, _formatCalculator);
+                    resource.ContentFile = content.ContentFile.Value?.ToResource(game, _upgradableSpecification, _formatCalculator);
                 }
 
                 if (includeImages)
@@ -141,9 +141,9 @@ public abstract class ContentControllerWithSignalR : RestControllerWithSignalR<C
     }
 
     [NonAction]
-    public void Handle(EpisodeFileDeletedEvent message)
+    public void Handle(ContentFileDeletedEvent message)
     {
-        foreach (var content in message.EpisodeFile.Episodes.Value)
+        foreach (var content in message.ContentFile.Contents.Value)
         {
             BroadcastResourceChange(ModelAction.Updated, content.Id);
         }

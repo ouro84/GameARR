@@ -55,7 +55,7 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
                                       .With(e => e.ContentNumber = _nextContentNumber++)
                                       .With(e => e.Monitored = monitored)
                                       .With(e => e.ReleaseDate = releaseDate)
-                                      .With(e => e.EpisodeFileId = contentFileId)
+                                      .With(e => e.ContentFileId = contentFileId)
                                       .BuildNew();
 
         Db.Insert(content);
@@ -63,8 +63,8 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
 
     private void GivenContentFile(int gameId, long size, Quality quality = null)
     {
-        var contentFile = Builder<EpisodeFile>.CreateNew()
-                                              .With(f => f.SeriesId = gameId)
+        var contentFile = Builder<ContentFile>.CreateNew()
+                                              .With(f => f.GameId = gameId)
                                               .With(f => f.RelativePath = $"Disc\\Content {_nextContentFileNumber++}.mkv")
                                               .With(f => f.Size = size)
                                               .With(f => f.Quality = new QualityModel(quality ?? Quality.HDTV720p))

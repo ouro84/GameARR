@@ -30,8 +30,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
         private RemoteContent _parseResultMulti;
         private RemoteContent _parseResultSingle;
-        private EpisodeFile _firstFile;
-        private EpisodeFile _secondFile;
+        private ContentFile _firstFile;
+        private ContentFile _secondFile;
 
         [SetUp]
         public void Setup()
@@ -41,11 +41,11 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             CustomFormatsTestHelpers.GivenCustomFormats();
 
-            _firstFile = new EpisodeFile { Quality = new QualityModel(Quality.Bluray1080p, new Revision(version: 2)), DateAdded = DateTime.Now, Languages = new List<Language> { Language.English } };
-            _secondFile = new EpisodeFile { Quality = new QualityModel(Quality.Bluray1080p, new Revision(version: 2)), DateAdded = DateTime.Now, Languages = new List<Language> { Language.English } };
+            _firstFile = new ContentFile { Quality = new QualityModel(Quality.Bluray1080p, new Revision(version: 2)), DateAdded = DateTime.Now, Languages = new List<Language> { Language.English } };
+            _secondFile = new ContentFile { Quality = new QualityModel(Quality.Bluray1080p, new Revision(version: 2)), DateAdded = DateTime.Now, Languages = new List<Language> { Language.English } };
 
-            var singleEpisodeList = new List<Content> { new Content { EpisodeFile = _firstFile, EpisodeFileId = 1 }, new Content { EpisodeFile = null } };
-            var doubleEpisodeList = new List<Content> { new Content { EpisodeFile = _firstFile, EpisodeFileId = 1 }, new Content { EpisodeFile = _secondFile, EpisodeFileId = 1 }, new Content { EpisodeFile = null } };
+            var singleEpisodeList = new List<Content> { new Content { ContentFile = _firstFile, ContentFileId = 1 }, new Content { ContentFile = null } };
+            var doubleEpisodeList = new List<Content> { new Content { ContentFile = _firstFile, ContentFileId = 1 }, new Content { ContentFile = _secondFile, ContentFileId = 1 }, new Content { ContentFile = null } };
 
             var fakeSeries = Builder<Game>.CreateNew()
                 .With(c => c.QualityProfile = new QualityProfile
@@ -75,7 +75,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             };
 
             Mocker.GetMock<ICustomFormatCalculationService>()
-                  .Setup(x => x.ParseCustomFormat(It.IsAny<EpisodeFile>()))
+                  .Setup(x => x.ParseCustomFormat(It.IsAny<ContentFile>()))
                   .Returns(new List<CustomFormat>());
         }
 
@@ -105,7 +105,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         private void GivenOldCustomFormats(List<CustomFormat> formats)
         {
             Mocker.GetMock<ICustomFormatCalculationService>()
-                .Setup(x => x.ParseCustomFormat(It.IsAny<EpisodeFile>()))
+                .Setup(x => x.ParseCustomFormat(It.IsAny<ContentFile>()))
                 .Returns(formats);
         }
 
@@ -128,7 +128,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_return_true_if_episode_has_no_existing_file()
         {
-            _parseResultSingle.Contents.ForEach(c => c.EpisodeFileId = 0);
+            _parseResultSingle.Contents.ForEach(c => c.ContentFileId = 0);
             _upgradeDisk.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeTrue();
         }
 
@@ -187,7 +187,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_not_be_upgradable_if_revision_downgrade_and_preferred_word_upgrade_if_propers_are_preferred()
         {
             Mocker.GetMock<ICustomFormatCalculationService>()
-                  .Setup(s => s.ParseCustomFormat(It.IsAny<EpisodeFile>()))
+                  .Setup(s => s.ParseCustomFormat(It.IsAny<ContentFile>()))
                   .Returns(new List<CustomFormat>());
 
             _parseResultSingle.CustomFormatScore = 10;
@@ -456,8 +456,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _parseResultMulti.ParsedContentInfo.FullPort = true;
             _parseResultMulti.Contents = new List<Content>
                                          {
-                                             new Content { EpisodeFile = new EpisodeFile { Quality = new QualityModel(Quality.SDTV) }, EpisodeFileId = 1 },
-                                             new Content { EpisodeFile = new EpisodeFile { Quality = new QualityModel(Quality.Bluray1080p) }, EpisodeFileId = 2 }
+                                             new Content { ContentFile = new ContentFile { Quality = new QualityModel(Quality.SDTV) }, ContentFileId = 1 },
+                                             new Content { ContentFile = new ContentFile { Quality = new QualityModel(Quality.Bluray1080p) }, ContentFileId = 2 }
                                          };
 
             _parseResultMulti.ParsedContentInfo.Quality = new QualityModel(Quality.Bluray1080p);
@@ -488,16 +488,16 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _parseResultMulti.ParsedContentInfo.FullPort = true;
             _parseResultMulti.Contents = new List<Content>
                                          {
-                                             new Content { EpisodeFile = new EpisodeFile { Quality = new QualityModel(Quality.SDTV) }, EpisodeFileId = 1 },
-                                             new Content { EpisodeFile = new EpisodeFile { Quality = new QualityModel(Quality.SDTV) }, EpisodeFileId = 2 },
-                                             new Content { EpisodeFile = new EpisodeFile { Quality = new QualityModel(Quality.SDTV) }, EpisodeFileId = 3 },
-                                             new Content { EpisodeFile = new EpisodeFile { Quality = new QualityModel(Quality.SDTV) }, EpisodeFileId = 4 },
-                                             new Content { EpisodeFile = new EpisodeFile { Quality = new QualityModel(Quality.SDTV) }, EpisodeFileId = 5 },
-                                             new Content { EpisodeFile = new EpisodeFile { Quality = new QualityModel(Quality.SDTV) }, EpisodeFileId = 6 },
-                                             new Content { EpisodeFile = new EpisodeFile { Quality = new QualityModel(Quality.SDTV) }, EpisodeFileId = 7 },
-                                             new Content { EpisodeFile = new EpisodeFile { Quality = new QualityModel(Quality.Bluray1080p) }, EpisodeFileId = 8 },
-                                             new Content { EpisodeFile = new EpisodeFile { Quality = new QualityModel(Quality.Bluray1080p) }, EpisodeFileId = 9 },
-                                             new Content { EpisodeFile = null, EpisodeFileId = 0 }
+                                             new Content { ContentFile = new ContentFile { Quality = new QualityModel(Quality.SDTV) }, ContentFileId = 1 },
+                                             new Content { ContentFile = new ContentFile { Quality = new QualityModel(Quality.SDTV) }, ContentFileId = 2 },
+                                             new Content { ContentFile = new ContentFile { Quality = new QualityModel(Quality.SDTV) }, ContentFileId = 3 },
+                                             new Content { ContentFile = new ContentFile { Quality = new QualityModel(Quality.SDTV) }, ContentFileId = 4 },
+                                             new Content { ContentFile = new ContentFile { Quality = new QualityModel(Quality.SDTV) }, ContentFileId = 5 },
+                                             new Content { ContentFile = new ContentFile { Quality = new QualityModel(Quality.SDTV) }, ContentFileId = 6 },
+                                             new Content { ContentFile = new ContentFile { Quality = new QualityModel(Quality.SDTV) }, ContentFileId = 7 },
+                                             new Content { ContentFile = new ContentFile { Quality = new QualityModel(Quality.Bluray1080p) }, ContentFileId = 8 },
+                                             new Content { ContentFile = new ContentFile { Quality = new QualityModel(Quality.Bluray1080p) }, ContentFileId = 9 },
+                                             new Content { ContentFile = null, ContentFileId = 0 }
                                          };
 
             _parseResultMulti.ParsedContentInfo.Quality = new QualityModel(Quality.Bluray1080p);
@@ -525,8 +525,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _parseResultMulti.ParsedContentInfo.FullPort = true;
             _parseResultMulti.Contents = new List<Content>
                                          {
-                                             new Content { EpisodeFile = new EpisodeFile { Quality = new QualityModel(Quality.SDTV) }, EpisodeFileId = 1 },
-                                             new Content { EpisodeFile = new EpisodeFile { Quality = new QualityModel(Quality.Bluray1080p) }, EpisodeFileId = 2 }
+                                             new Content { ContentFile = new ContentFile { Quality = new QualityModel(Quality.SDTV) }, ContentFileId = 1 },
+                                             new Content { ContentFile = new ContentFile { Quality = new QualityModel(Quality.Bluray1080p) }, ContentFileId = 2 }
                                          };
 
             _parseResultMulti.ParsedContentInfo.Quality = new QualityModel(Quality.Bluray1080p);

@@ -19,7 +19,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         private Content _episode1;
         private Content _episode2;
         private Content _episode3;
-        private EpisodeFile _episodeFile;
+        private ContentFile _contentFile;
         private NamingConfig _namingConfig;
 
         [SetUp]
@@ -54,7 +54,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                             .With(e => e.ContentNumber = 8)
                             .Build();
 
-            _episodeFile = new EpisodeFile { Quality = new QualityModel(Quality.HDTV720p), ReleaseGroup = "SonarrTest" };
+            _contentFile = new ContentFile { Quality = new QualityModel(Quality.HDTV720p), ReleaseGroup = "SonarrTest" };
 
             Mocker.GetMock<IQualityDefinitionService>()
                 .Setup(v => v.Get(Moq.It.IsAny<Quality>()))
@@ -80,7 +80,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _episode1.Title = title1;
             _episode2.Title = title2;
 
-            Subject.BuildFileName(new List<Content> { _episode1, _episode2 }, _series, _episodeFile)
+            Subject.BuildFileName(new List<Content> { _episode1, _episode2 }, _series, _contentFile)
                    .Should().Be(expected);
         }
 
@@ -93,7 +93,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _episode1.Title = "Hello";
             _episode2.Title = "World";
 
-            Subject.BuildFileName(new List<Content> { _episode1, _episode2 }, _series, _episodeFile)
+            Subject.BuildFileName(new List<Content> { _episode1, _episode2 }, _series, _contentFile)
                    .Should().Be("South Park - S15E06-E07 - Hello + World");
         }
 
@@ -105,7 +105,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _episode1.Title = "Part 1";
             _episode2.Title = "Part 2";
 
-            Subject.BuildFileName(new List<Content> { _episode1, _episode2 }, _series, _episodeFile)
+            Subject.BuildFileName(new List<Content> { _episode1, _episode2 }, _series, _contentFile)
                    .Should().Be("Part 1 + Part 2");
         }
     }

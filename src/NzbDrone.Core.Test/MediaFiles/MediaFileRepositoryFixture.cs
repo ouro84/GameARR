@@ -11,51 +11,51 @@ using NzbDrone.Core.Tv;
 namespace NzbDrone.Core.Test.MediaFiles
 {
     [TestFixture]
-    public class MediaFileRepositoryFixture : DbTest<MediaFileRepository, EpisodeFile>
+    public class MediaFileRepositoryFixture : DbTest<MediaFileRepository, ContentFile>
     {
-        private Game _series1;
-        private Game _series2;
+        private Game _game1;
+        private Game _game2;
 
         [SetUp]
         public void Setup()
         {
-            _series1 = Builder<Game>.CreateNew()
+            _game1 = Builder<Game>.CreateNew()
                                       .With(s => s.Id = 7)
                                       .Build();
 
-            _series2 = Builder<Game>.CreateNew()
+            _game2 = Builder<Game>.CreateNew()
                                       .With(s => s.Id = 8)
                                       .Build();
         }
 
         [Test]
-        public void get_files_by_series()
+        public void get_files_by_game()
         {
-            var files = Builder<EpisodeFile>.CreateListOfSize(10)
+            var files = Builder<ContentFile>.CreateListOfSize(10)
                 .All()
                 .With(c => c.Id = 0)
                 .With(c => c.Languages = new List<Language> { Language.English })
                 .With(c => c.Quality = new QualityModel(Quality.Bluray720p))
                 .Random(4)
-                .With(s => s.SeriesId = 12)
+                .With(s => s.GameId = 12)
                 .BuildListOfNew();
 
             Db.InsertMany(files);
 
-            var seriesFiles = Subject.GetFilesBySeries(12);
+            var gameFiles = Subject.GetFilesByGame(12);
 
-            seriesFiles.Should().HaveCount(4);
-            seriesFiles.Should().OnlyContain(c => c.SeriesId == 12);
+            gameFiles.Should().HaveCount(4);
+            gameFiles.Should().OnlyContain(c => c.GameId == 12);
         }
 
         [Test]
-        public void should_delete_files_by_seriesId()
+        public void should_delete_files_by_gameId()
         {
-            var items = Builder<EpisodeFile>.CreateListOfSize(5)
+            var items = Builder<ContentFile>.CreateListOfSize(5)
                 .TheFirst(1)
-                .With(c => c.SeriesId = _series2.Id)
+                .With(c => c.GameId = _game2.Id)
                 .TheRest()
-                .With(c => c.SeriesId = _series1.Id)
+                .With(c => c.GameId = _game1.Id)
                 .All()
                 .With(c => c.Id = 0)
                 .With(c => c.Quality = new QualityModel(Quality.Bluray1080p))
@@ -64,10 +64,10 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             Db.InsertMany(items);
 
-            Subject.DeleteForSeries(new List<int> { _series1.Id });
+            Subject.DeleteForGames(new List<int> { _game1.Id });
 
-            var removedItems = Subject.GetFilesBySeries(_series1.Id);
-            var nonRemovedItems = Subject.GetFilesBySeries(_series2.Id);
+            var removedItems = Subject.GetFilesByGame(_game1.Id);
+            var nonRemovedItems = Subject.GetFilesByGame(_game2.Id);
 
             removedItems.Should().HaveCount(0);
             nonRemovedItems.Should().HaveCount(1);

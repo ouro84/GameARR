@@ -11,7 +11,7 @@ namespace NzbDrone.Core.Notifications
 
         void OnGrab(GrabMessage grabMessage);
         void OnDownload(DownloadMessage message);
-        void OnRename(Game game, List<RenamedEpisodeFile> renamedFiles);
+        void OnRename(Game game, List<RenamedContentFile> renamedFiles);
         void OnImportComplete(ImportCompleteMessage message);
         void OnContentFileDelete(ContentFileDeleteMessage deleteMessage);
         void OnGameAdd(GameAddMessage message);

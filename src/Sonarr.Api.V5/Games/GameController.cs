@@ -27,11 +27,11 @@ namespace Sonarr.Api.V5.Games;
 [V5ApiController]
 public class GameController : RestControllerWithSignalR<GameResource, Game>,
                             IHandle<EpisodeImportedEvent>,
-                            IHandle<EpisodeFileDeletedEvent>,
+                            IHandle<ContentFileDeletedEvent>,
                             IHandle<GameUpdatedEvent>,
                             IHandle<GameEditedEvent>,
                             IHandle<GameDeletedEvent>,
-                            IHandle<SeriesRenamedEvent>,
+                            IHandle<GameRenamedEvent>,
                             IHandle<GameBulkEditedEvent>,
                             IHandle<MediaCoversUpdatedEvent>,
                             IHandle<GameContentsMonitoredChangedEvent>
@@ -332,18 +332,18 @@ public class GameController : RestControllerWithSignalR<GameResource, Game>,
     [NonAction]
     public void Handle(EpisodeImportedEvent message)
     {
-        BroadcastResourceChange(ModelAction.Updated, message.ImportedEpisode.SeriesId);
+        BroadcastResourceChange(ModelAction.Updated, message.ImportedEpisode.GameId);
     }
 
     [NonAction]
-    public void Handle(EpisodeFileDeletedEvent message)
+    public void Handle(ContentFileDeletedEvent message)
     {
         if (message.Reason == DeleteMediaFileReason.Upgrade)
         {
             return;
         }
 
-        BroadcastResourceChange(ModelAction.Updated, message.EpisodeFile.SeriesId);
+        BroadcastResourceChange(ModelAction.Updated, message.ContentFile.GameId);
     }
 
     [NonAction]
@@ -383,9 +383,9 @@ public class GameController : RestControllerWithSignalR<GameResource, Game>,
     }
 
     [NonAction]
-    public void Handle(SeriesRenamedEvent message)
+    public void Handle(GameRenamedEvent message)
     {
-        BroadcastResourceChange(ModelAction.Updated, message.Series.Id);
+        BroadcastResourceChange(ModelAction.Updated, message.Game.Id);
     }
 
     [NonAction]

@@ -12,19 +12,19 @@ namespace NzbDrone.Core.MediaFiles
 {
     public interface IMediaFileService
     {
-        EpisodeFile Add(EpisodeFile episodeFile);
-        void Update(EpisodeFile episodeFile);
-        void Update(List<EpisodeFile> episodeFiles);
-        void Delete(EpisodeFile episodeFile, DeleteMediaFileReason reason);
-        List<EpisodeFile> GetFilesBySeries(int seriesId);
-        List<EpisodeFile> GetFilesBySeriesIds(List<int> seriesIds);
-        List<EpisodeFile> GetFilesBySeason(int seriesId, int seasonNumber);
-        List<EpisodeFile> GetFiles(IEnumerable<int> ids);
-        List<EpisodeFile> GetFilesWithoutMediaInfo();
-        List<string> FilterExistingFiles(List<string> files, Game series);
-        EpisodeFile Get(int id);
-        List<EpisodeFile> Get(IEnumerable<int> ids);
-        List<EpisodeFile> GetFilesWithRelativePath(int seriesId, string relativePath);
+        ContentFile Add(ContentFile contentFile);
+        void Update(ContentFile contentFile);
+        void Update(List<ContentFile> contentFiles);
+        void Delete(ContentFile contentFile, DeleteMediaFileReason reason);
+        List<ContentFile> GetFilesByGame(int gameId);
+        List<ContentFile> GetFilesByGameIds(List<int> gameIds);
+        List<ContentFile> GetFilesByPort(int gameId, int platformId);
+        List<ContentFile> GetFiles(IEnumerable<int> ids);
+        List<ContentFile> GetFilesWithoutMediaInfo();
+        List<string> FilterExistingFiles(List<string> files, Game game);
+        ContentFile Get(int id);
+        List<ContentFile> Get(IEnumerable<int> ids);
+        List<ContentFile> GetFilesWithRelativePath(int gameId, string relativePath);
     }
 
     public class MediaFileService : IMediaFileService, IHandleAsync<GameDeletedEvent>
@@ -40,95 +40,95 @@ namespace NzbDrone.Core.MediaFiles
             _logger = logger;
         }
 
-        public EpisodeFile Add(EpisodeFile episodeFile)
+        public ContentFile Add(ContentFile contentFile)
         {
-            var addedFile = _mediaFileRepository.Insert(episodeFile);
-            _eventAggregator.PublishEvent(new EpisodeFileAddedEvent(addedFile));
+            var addedFile = _mediaFileRepository.Insert(contentFile);
+            _eventAggregator.PublishEvent(new ContentFileAddedEvent(addedFile));
             return addedFile;
         }
 
-        public void Update(EpisodeFile episodeFile)
+        public void Update(ContentFile contentFile)
         {
-            _mediaFileRepository.Update(episodeFile);
+            _mediaFileRepository.Update(contentFile);
         }
 
-        public void Update(List<EpisodeFile> episodeFiles)
+        public void Update(List<ContentFile> contentFiles)
         {
-            _mediaFileRepository.UpdateMany(episodeFiles);
+            _mediaFileRepository.UpdateMany(contentFiles);
         }
 
-        public void Delete(EpisodeFile episodeFile, DeleteMediaFileReason reason)
+        public void Delete(ContentFile contentFile, DeleteMediaFileReason reason)
         {
-            // Little hack so we have the episodes and series attached for the event consumers
-            episodeFile.Episodes.LazyLoad();
-            episodeFile.Path = Path.Combine(episodeFile.Series.Value.Path, episodeFile.RelativePath);
+            // Little hack so we have the contents and game attached for the event consumers
+            contentFile.Contents.LazyLoad();
+            contentFile.Path = Path.Combine(contentFile.Game.Value.Path, contentFile.RelativePath);
 
-            _mediaFileRepository.Delete(episodeFile);
-            _eventAggregator.PublishEvent(new EpisodeFileDeletedEvent(episodeFile, reason));
+            _mediaFileRepository.Delete(contentFile);
+            _eventAggregator.PublishEvent(new ContentFileDeletedEvent(contentFile, reason));
         }
 
-        public List<EpisodeFile> GetFilesBySeries(int seriesId)
+        public List<ContentFile> GetFilesByGame(int gameId)
         {
-            return _mediaFileRepository.GetFilesBySeries(seriesId);
+            return _mediaFileRepository.GetFilesByGame(gameId);
         }
 
-        public List<EpisodeFile> GetFilesBySeriesIds(List<int> seriesIds)
+        public List<ContentFile> GetFilesByGameIds(List<int> gameIds)
         {
-            return _mediaFileRepository.GetFilesBySeriesIds(seriesIds);
+            return _mediaFileRepository.GetFilesByGameIds(gameIds);
         }
 
-        public List<EpisodeFile> GetFilesBySeason(int seriesId, int seasonNumber)
+        public List<ContentFile> GetFilesByPort(int gameId, int platformId)
         {
-            return _mediaFileRepository.GetFilesBySeason(seriesId, seasonNumber);
+            return _mediaFileRepository.GetFilesByPort(gameId, platformId);
         }
 
-        public List<EpisodeFile> GetFiles(IEnumerable<int> ids)
+        public List<ContentFile> GetFiles(IEnumerable<int> ids)
         {
             return _mediaFileRepository.Get(ids).ToList();
         }
 
-        public List<EpisodeFile> GetFilesWithoutMediaInfo()
+        public List<ContentFile> GetFilesWithoutMediaInfo()
         {
             return _mediaFileRepository.GetFilesWithoutMediaInfo();
         }
 
-        public List<string> FilterExistingFiles(List<string> files, Game series)
+        public List<string> FilterExistingFiles(List<string> files, Game game)
         {
-            var seriesFiles = GetFilesBySeries(series.Id);
+            var gameFiles = GetFilesByGame(game.Id);
 
-            return FilterExistingFiles(files, seriesFiles, series);
+            return FilterExistingFiles(files, gameFiles, game);
         }
 
-        public EpisodeFile Get(int id)
+        public ContentFile Get(int id)
         {
             return _mediaFileRepository.Get(id);
         }
 
-        public List<EpisodeFile> Get(IEnumerable<int> ids)
+        public List<ContentFile> Get(IEnumerable<int> ids)
         {
             return _mediaFileRepository.Get(ids).ToList();
         }
 
-        public List<EpisodeFile> GetFilesWithRelativePath(int seriesId, string relativePath)
+        public List<ContentFile> GetFilesWithRelativePath(int gameId, string relativePath)
         {
-            return _mediaFileRepository.GetFilesWithRelativePath(seriesId, relativePath);
+            return _mediaFileRepository.GetFilesWithRelativePath(gameId, relativePath);
         }
 
         public void HandleAsync(GameDeletedEvent message)
         {
-            _mediaFileRepository.DeleteForSeries(message.Games.Select(s => s.Id).ToList());
+            _mediaFileRepository.DeleteForGames(message.Games.Select(s => s.Id).ToList());
         }
 
-        public static List<string> FilterExistingFiles(List<string> files, List<EpisodeFile> seriesFiles, Game series)
+        public static List<string> FilterExistingFiles(List<string> files, List<ContentFile> gameFiles, Game game)
         {
-            var seriesFilePaths = seriesFiles.Select(f => Path.Combine(series.Path, f.RelativePath)).ToList();
+            var gameFilePaths = gameFiles.Select(f => Path.Combine(game.Path, f.RelativePath)).ToList();
 
-            if (!seriesFilePaths.Any())
+            if (!gameFilePaths.Any())
             {
                 return files;
             }
 
-            return files.Except(seriesFilePaths, PathEqualityComparer.Instance).ToList();
+            return files.Except(gameFilePaths, PathEqualityComparer.Instance).ToList();
         }
     }
 }

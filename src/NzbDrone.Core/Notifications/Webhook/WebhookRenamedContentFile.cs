@@ -4,8 +4,8 @@ namespace NzbDrone.Core.Notifications.Webhook
 {
     public class WebhookRenamedContentFile : WebhookContentFile
     {
-        public WebhookRenamedContentFile(RenamedEpisodeFile renamedContent)
-            : base(renamedContent.EpisodeFile)
+        public WebhookRenamedContentFile(RenamedContentFile renamedContent)
+            : base(renamedContent.ContentFile)
         {
             PreviousRelativePath = renamedContent.PreviousRelativePath;
             PreviousPath = renamedContent.PreviousPath;

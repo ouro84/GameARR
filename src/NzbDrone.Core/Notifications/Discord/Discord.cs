@@ -137,7 +137,7 @@ namespace NzbDrone.Core.Notifications.Discord
         public override void OnDownload(DownloadMessage message)
         {
             var game = message.Game;
-            var contents = message.ContentFile.Episodes.Value;
+            var contents = message.ContentFile.Contents.Value;
             var isUpgrade = message.OldFiles.Count > 0;
 
             var embed = new Embed
@@ -339,7 +339,7 @@ namespace NzbDrone.Core.Notifications.Discord
             _proxy.SendPayload(payload, Settings);
         }
 
-        public override void OnRename(Game game, List<RenamedEpisodeFile> renamedFiles)
+        public override void OnRename(Game game, List<RenamedContentFile> renamedFiles)
         {
             var attachments = new List<Embed>
             {
@@ -357,7 +357,7 @@ namespace NzbDrone.Core.Notifications.Discord
         public override void OnContentFileDelete(ContentFileDeleteMessage deleteMessage)
         {
             var game = deleteMessage.Game;
-            var contents = deleteMessage.ContentFile.Episodes;
+            var contents = deleteMessage.ContentFile.Contents;
             var deletedFile = deleteMessage.ContentFile.Path;
             var reason = deleteMessage.Reason;
 

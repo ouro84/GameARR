@@ -22,7 +22,7 @@ namespace NzbDrone.Core.Tv
         List<Content> GetContentsByPort(int gameId, int platformId);
         List<Content> ContentsWithFiles(int gameId);
         PagingSpec<Content> ContentsWithoutFiles(PagingSpec<Content> pagingSpec, HashSet<int> gameTags = null);
-        List<Content> GetContentsByFileId(int episodeFileId);
+        List<Content> GetContentsByFileId(int contentFileId);
         void UpdateContent(Content content);
         void SetContentMonitored(int contentId, bool monitored);
         void SetMonitored(IEnumerable<int> ids, bool monitored);
@@ -36,10 +36,10 @@ namespace NzbDrone.Core.Tv
     }
 
     public class ContentService : IContentService,
-                                  IHandle<EpisodeFileDeletedEvent>,
-                                  IHandle<EpisodeFileAddedEvent>,
+                                  IHandle<ContentFileDeletedEvent>,
+                                  IHandle<ContentFileAddedEvent>,
                                   IHandleAsync<GameDeletedEvent>,
-                                  IHandleAsync<SeriesScannedEvent>
+                                  IHandleAsync<GameScannedEvent>
     {
         private readonly IContentRepository _contentRepository;
         private readonly IConfigService _configService;
@@ -96,9 +96,9 @@ namespace NzbDrone.Core.Tv
             return _contentRepository.ContentsWithoutFiles(pagingSpec, gameTags);
         }
 
-        public List<Content> GetContentsByFileId(int episodeFileId)
+        public List<Content> GetContentsByFileId(int contentFileId)
         {
-            return _contentRepository.GetContentByFileId(episodeFileId);
+            return _contentRepository.GetContentByFileId(contentFileId);
         }
 
         public void UpdateContent(Content content)
@@ -164,9 +164,9 @@ namespace NzbDrone.Core.Tv
             _contentRepository.DeleteMany(contents);
         }
 
-        public void Handle(EpisodeFileDeletedEvent message)
+        public void Handle(ContentFileDeletedEvent message)
         {
-            foreach (var content in GetContentsByFileId(message.EpisodeFile.Id))
+            foreach (var content in GetContentsByFileId(message.ContentFile.Id))
             {
                 _logger.Debug("Detaching content {0} from file.", content.Id);
 
@@ -191,11 +191,11 @@ namespace NzbDrone.Core.Tv
             }
         }
 
-        public void Handle(EpisodeFileAddedEvent message)
+        public void Handle(ContentFileAddedEvent message)
         {
-            foreach (var content in message.EpisodeFile.Episodes.Value)
+            foreach (var content in message.ContentFile.Contents.Value)
             {
-                _contentRepository.SetFileId(content, message.EpisodeFile.Id);
+                _contentRepository.SetFileId(content, message.ContentFile.Id);
 
                 lock (_cache)
                 {
@@ -207,7 +207,7 @@ namespace NzbDrone.Core.Tv
                     }
                 }
 
-                _logger.Debug("Linking [{0}] > [{1}]", message.EpisodeFile.RelativePath, content);
+                _logger.Debug("Linking [{0}] > [{1}]", message.ContentFile.RelativePath, content);
             }
         }
 
@@ -217,18 +217,18 @@ namespace NzbDrone.Core.Tv
             _contentRepository.DeleteMany(contents);
         }
 
-        public void HandleAsync(SeriesScannedEvent message)
+        public void HandleAsync(GameScannedEvent message)
         {
             lock (_cache)
             {
-                var ids = _cache.Find(message.Series.Id.ToString());
+                var ids = _cache.Find(message.Game.Id.ToString());
 
                 if (ids?.Any() == true)
                 {
                     _contentRepository.SetMonitored(ids, false);
                 }
 
-                _cache.Remove(message.Series.Id.ToString());
+                _cache.Remove(message.Game.Id.ToString());
             }
         }
     }

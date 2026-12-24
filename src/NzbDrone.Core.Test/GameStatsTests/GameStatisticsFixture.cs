@@ -20,7 +20,7 @@ namespace NzbDrone.Core.Test.GameStatsTests
     {
         private Game _game;
         private Content _content;
-        private EpisodeFile _contentFile;
+        private ContentFile _contentFile;
 
         [SetUp]
         public void Setup()
@@ -32,14 +32,14 @@ namespace NzbDrone.Core.Test.GameStatsTests
             _game.Id = Db.Insert(_game).Id;
 
             _content = Builder<Content>.CreateNew()
-                                          .With(e => e.EpisodeFileId = 0)
+                                          .With(e => e.ContentFileId = 0)
                                           .With(e => e.Monitored = false)
                                           .With(e => e.GameId = _game.Id)
                                           .With(e => e.ReleaseDate = DateTime.Today.AddDays(5))
                                           .BuildNew();
 
-            _contentFile = Builder<EpisodeFile>.CreateNew()
-                                           .With(e => e.SeriesId = _game.Id)
+            _contentFile = Builder<ContentFile>.CreateNew()
+                                           .With(e => e.GameId = _game.Id)
                                            .With(e => e.Quality = new QualityModel(Quality.HDTV720p))
                                            .With(e => e.Languages = new List<Language> { Language.English })
                                            .BuildNew();
@@ -47,7 +47,7 @@ namespace NzbDrone.Core.Test.GameStatsTests
 
         private void GivenContentWithFile()
         {
-            _content.EpisodeFileId = 1;
+            _content.ContentFileId = 1;
         }
 
         private void GivenOldContent()
@@ -198,7 +198,7 @@ namespace NzbDrone.Core.Test.GameStatsTests
             _content.PlatformId = 3;
             GivenContent();
 
-            _contentFile.SeasonNumber = 3;
+            _contentFile.PlatformId = 3;
             _contentFile.Size = 100;
             _contentFile.ReleaseGroup = "GROUP";
             _contentFile.ReleaseType = ReleaseType.FullPort;

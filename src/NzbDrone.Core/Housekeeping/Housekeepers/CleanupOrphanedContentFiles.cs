@@ -3,11 +3,11 @@ using NzbDrone.Core.Datastore;
 
 namespace NzbDrone.Core.Housekeeping.Housekeepers
 {
-    public class CleanupOrphanedEpisodeFiles : IHousekeepingTask
+    public class CleanupOrphanedContentFiles : IHousekeepingTask
     {
         private readonly IMainDatabase _database;
 
-        public CleanupOrphanedEpisodeFiles(IMainDatabase database)
+        public CleanupOrphanedContentFiles(IMainDatabase database)
         {
             _database = database;
         }
@@ -15,11 +15,11 @@ namespace NzbDrone.Core.Housekeeping.Housekeepers
         public void Clean()
         {
             using var mapper = _database.OpenConnection();
-            mapper.Execute(@"DELETE FROM ""EpisodeFiles""
+            mapper.Execute(@"DELETE FROM ""ContentFiles""
                                      WHERE ""Id"" IN (
-                                     SELECT ""EpisodeFiles"".""Id"" FROM ""EpisodeFiles""
+                                     SELECT ""ContentFiles"".""Id"" FROM ""ContentFiles""
                                      LEFT OUTER JOIN ""Contents""
-                                     ON ""EpisodeFiles"".""Id"" = ""Contents"".""EpisodeFileId""
+                                     ON ""ContentFiles"".""Id"" = ""Contents"".""ContentFileId""
                                      WHERE ""Contents"".""Id"" IS NULL)");
         }
     }

@@ -17,7 +17,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
     {
         private Game _series;
         private Content _episode;
-        private EpisodeFile _episodeFile;
+        private ContentFile _contentFile;
         private NamingConfig _namingConfig;
 
         [SetUp]
@@ -34,7 +34,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                             .With(e => e.ContentNumber = 6)
                             .Build();
 
-            _episodeFile = new EpisodeFile { Quality = new QualityModel(Quality.HDTV720p), ReleaseGroup = "SonarrTest" };
+            _contentFile = new ContentFile { Quality = new QualityModel(Quality.HDTV720p), ReleaseGroup = "SonarrTest" };
 
             _namingConfig = NamingConfig.Default;
             _namingConfig.RenameEpisodes = true;
@@ -85,7 +85,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _series.Title = title;
             _namingConfig.StandardEpisodeFormat = "{Series CleanTitle}";
 
-            Subject.BuildFileName(new List<Content> { _episode }, _series, _episodeFile)
+            Subject.BuildFileName(new List<Content> { _episode }, _series, _contentFile)
                    .Should().Be(expected);
         }
 
@@ -102,7 +102,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
             _namingConfig.StandardEpisodeFormat = "{Episode CleanTitle}";
 
-            Subject.BuildFileName(episodes, _series, _episodeFile)
+            Subject.BuildFileName(episodes, _series, _contentFile)
                    .Should().Be(episodes.First().Title + " and " + episodes.Last().Title);
         }
     }

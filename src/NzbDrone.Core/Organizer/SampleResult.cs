@@ -9,6 +9,6 @@ namespace NzbDrone.Core.Organizer
         public string FileName { get; set; }
         public Game Series { get; set; }
         public List<Content> Episodes { get; set; }
-        public EpisodeFile EpisodeFile { get; set; }
+        public ContentFile ContentFile { get; set; }
     }
 }

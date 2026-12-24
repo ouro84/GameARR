@@ -22,10 +22,10 @@ namespace NzbDrone.Core.Notifications
           IHandle<EpisodeImportedEvent>,
           IHandle<DownloadCompletedEvent>,
           IHandle<UntrackedDownloadCompletedEvent>,
-          IHandle<SeriesRenamedEvent>,
+          IHandle<GameRenamedEvent>,
           IHandle<GameAddCompletedEvent>,
           IHandle<GameDeletedEvent>,
-          IHandle<EpisodeFileDeletedEvent>,
+          IHandle<ContentFileDeletedEvent>,
           IHandle<HealthCheckFailedEvent>,
           IHandle<HealthCheckRestoredEvent>,
           IHandle<UpdateInstalledEvent>,
@@ -208,12 +208,12 @@ namespace NzbDrone.Core.Notifications
                     : GetMessage(game, contents, parsedContentInfo.Quality),
                 Game = game,
                 Contents = contents,
-                ContentFiles = message.EpisodeFiles,
+                ContentFiles = message.ContentFiles,
                 DownloadClientInfo = message.TrackedDownload.DownloadItem.DownloadClientInfo,
                 DownloadId = message.TrackedDownload.DownloadItem.DownloadId,
                 Release = message.Release,
                 SourcePath = message.TrackedDownload.DownloadItem.OutputPath.FullPath,
-                DestinationPath = message.EpisodeFiles.Select(e => Path.Join(game.Path, e.RelativePath)).ToList().GetLongestCommonPath(),
+                DestinationPath = message.ContentFiles.Select(e => Path.Join(game.Path, e.RelativePath)).ToList().GetLongestCommonPath(),
                 ReleaseGroup = parsedContentInfo.ReleaseGroup,
                 ReleaseQuality = parsedContentInfo.Quality
             };
@@ -252,10 +252,10 @@ namespace NzbDrone.Core.Notifications
                     : GetMessage(game, contents, parsedContentInfo.Quality),
                 Game = game,
                 Contents = contents,
-                ContentFiles = message.EpisodeFiles,
+                ContentFiles = message.ContentFiles,
                 SourcePath = message.SourcePath,
                 SourceTitle = parsedContentInfo.ReleaseTitle,
-                DestinationPath = message.EpisodeFiles.Select(e => Path.Join(game.Path, e.RelativePath)).ToList().GetLongestCommonPath(),
+                DestinationPath = message.ContentFiles.Select(e => Path.Join(game.Path, e.RelativePath)).ToList().GetLongestCommonPath(),
                 ReleaseGroup = parsedContentInfo.ReleaseGroup,
                 ReleaseQuality = parsedContentInfo.Quality
             };
@@ -281,15 +281,15 @@ namespace NzbDrone.Core.Notifications
             }
         }
 
-        public void Handle(SeriesRenamedEvent message)
+        public void Handle(GameRenamedEvent message)
         {
             foreach (var notification in _notificationFactory.OnRenameEnabled())
             {
                 try
                 {
-                    if (ShouldHandleGame(notification.Definition, message.Series))
+                    if (ShouldHandleGame(notification.Definition, message.Game))
                     {
-                        notification.OnRename(message.Series, message.RenamedFiles);
+                        notification.OnRename(message.Game, message.RenamedFiles);
                         _notificationStatusService.RecordSuccess(notification.Definition.Id);
                     }
                 }
@@ -375,9 +375,9 @@ namespace NzbDrone.Core.Notifications
             }
         }
 
-        public void Handle(EpisodeFileDeletedEvent message)
+        public void Handle(ContentFileDeletedEvent message)
         {
-            if (message.EpisodeFile.Episodes.Value.Empty())
+            if (message.ContentFile.Contents.Value.Empty())
             {
                 _logger.Trace("Skipping notification for deleted file without a content (content metadata was removed)");
 
@@ -385,9 +385,9 @@ namespace NzbDrone.Core.Notifications
             }
 
             var deleteMessage = new ContentFileDeleteMessage();
-            deleteMessage.Message = GetMessage(message.EpisodeFile.Series, message.EpisodeFile.Episodes, message.EpisodeFile.Quality);
-            deleteMessage.Game = message.EpisodeFile.Series;
-            deleteMessage.ContentFile = message.EpisodeFile;
+            deleteMessage.Message = GetMessage(message.ContentFile.Game, message.ContentFile.Contents, message.ContentFile.Quality);
+            deleteMessage.Game = message.ContentFile.Game;
+            deleteMessage.ContentFile = message.ContentFile;
             deleteMessage.Reason = message.Reason;
 
             foreach (var notification in _notificationFactory.OnContentFileDeleteEnabled())
@@ -396,7 +396,7 @@ namespace NzbDrone.Core.Notifications
                 {
                     if (message.Reason != MediaFiles.DeleteMediaFileReason.Upgrade || ((NotificationDefinition)notification.Definition).OnContentFileDeleteForUpgrade)
                     {
-                        if (ShouldHandleGame(notification.Definition, deleteMessage.ContentFile.Series))
+                        if (ShouldHandleGame(notification.Definition, deleteMessage.ContentFile.Game))
                         {
                             notification.OnContentFileDelete(deleteMessage);
                             _notificationStatusService.RecordSuccess(notification.Definition.Id);

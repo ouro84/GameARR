@@ -10,43 +10,43 @@ namespace NzbDrone.Core.MediaFiles
 {
     public interface IUpgradeMediaFiles
     {
-        EpisodeFileMoveResult UpgradeEpisodeFile(EpisodeFile episodeFile, LocalContent localContent, bool copyOnly = false);
+        ContentFileMoveResult UpgradeContentFile(ContentFile contentFile, LocalContent localContent, bool copyOnly = false);
     }
 
     public class UpgradeMediaFileService : IUpgradeMediaFiles
     {
         private readonly IRecycleBinProvider _recycleBinProvider;
         private readonly IMediaFileService _mediaFileService;
-        private readonly IMoveEpisodeFiles _episodeFileMover;
+        private readonly IMoveContentFiles _contentFileMover;
         private readonly IDiskProvider _diskProvider;
         private readonly Logger _logger;
 
         public UpgradeMediaFileService(IRecycleBinProvider recycleBinProvider,
                                        IMediaFileService mediaFileService,
-                                       IMoveEpisodeFiles episodeFileMover,
+                                       IMoveContentFiles contentFileMover,
                                        IDiskProvider diskProvider,
                                        Logger logger)
         {
             _recycleBinProvider = recycleBinProvider;
             _mediaFileService = mediaFileService;
-            _episodeFileMover = episodeFileMover;
+            _contentFileMover = contentFileMover;
             _diskProvider = diskProvider;
             _logger = logger;
         }
 
-        public EpisodeFileMoveResult UpgradeEpisodeFile(EpisodeFile episodeFile, LocalContent localContent, bool copyOnly = false)
+        public ContentFileMoveResult UpgradeContentFile(ContentFile contentFile, LocalContent localContent, bool copyOnly = false)
         {
-            var moveFileResult = new EpisodeFileMoveResult();
+            var moveFileResult = new ContentFileMoveResult();
             var existingFiles = localContent.Contents
-                                            .Where(e => e.EpisodeFileId > 0)
-                                            .Select(e => e.EpisodeFile.Value)
+                                            .Where(e => e.ContentFileId > 0)
+                                            .Select(e => e.ContentFile.Value)
                                             .Where(e => e != null)
                                             .GroupBy(e => e.Id)
                                             .ToList();
 
             var rootFolder = _diskProvider.GetParentFolder(localContent.Game.Path);
 
-            // If there are existing episode files and the root folder is missing, throw, so the old file isn't left behind during the import process.
+            // If there are existing content files and the root folder is missing, throw, so the old file isn't left behind during the import process.
             if (existingFiles.Any() && !_diskProvider.FolderExists(rootFolder))
             {
                 throw new RootFolderNotFoundException($"Root folder '{rootFolder}' was not found.");
@@ -55,21 +55,21 @@ namespace NzbDrone.Core.MediaFiles
             foreach (var existingFile in existingFiles)
             {
                 var file = existingFile.First();
-                var episodeFilePath = Path.Combine(localContent.Game.Path, file.RelativePath);
-                var subfolder = rootFolder.GetRelativePath(_diskProvider.GetParentFolder(episodeFilePath));
+                var contentFilePath = Path.Combine(localContent.Game.Path, file.RelativePath);
+                var subfolder = rootFolder.GetRelativePath(_diskProvider.GetParentFolder(contentFilePath));
                 string recycleBinPath = null;
 
-                if (_diskProvider.FileExists(episodeFilePath))
+                if (_diskProvider.FileExists(contentFilePath))
                 {
-                    _logger.Debug("Removing existing episode file: {0}", file);
-                    recycleBinPath = _recycleBinProvider.DeleteFile(episodeFilePath, subfolder);
+                    _logger.Debug("Removing existing content file: {0}", file);
+                    recycleBinPath = _recycleBinProvider.DeleteFile(contentFilePath, subfolder);
                 }
                 else
                 {
-                    _logger.Warn("Existing episode file missing from disk: {0}", episodeFilePath);
+                    _logger.Warn("Existing content file missing from disk: {0}", contentFilePath);
                 }
 
-                moveFileResult.OldFiles.Add(new DeletedEpisodeFile(file, recycleBinPath));
+                moveFileResult.OldFiles.Add(new DeletedContentFile(file, recycleBinPath));
                 _mediaFileService.Delete(file, DeleteMediaFileReason.Upgrade);
             }
 
@@ -77,11 +77,11 @@ namespace NzbDrone.Core.MediaFiles
 
             if (copyOnly)
             {
-                moveFileResult.EpisodeFile = _episodeFileMover.CopyEpisodeFile(episodeFile, localContent);
+                moveFileResult.ContentFile = _contentFileMover.CopyContentFile(contentFile, localContent);
             }
             else
             {
-                moveFileResult.EpisodeFile = _episodeFileMover.MoveEpisodeFile(episodeFile, localContent);
+                moveFileResult.ContentFile = _contentFileMover.MoveContentFile(contentFile, localContent);
             }
 
             return moveFileResult;

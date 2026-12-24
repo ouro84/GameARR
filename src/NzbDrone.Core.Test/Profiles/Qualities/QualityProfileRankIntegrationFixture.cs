@@ -105,9 +105,9 @@ namespace NzbDrone.Core.Test.Qualities
             var profile = AddProfile("A", Quality.Bluray1080p, Quality.SDTV, Quality.HDTV720p, Quality.WEBDL1080p, Quality.Bluray1080p);
             var series = AddSeries("a", profile.Id);
 
-            var sdFile = InsertEpisodeFile(Quality.SDTV);
-            var hdFile = InsertEpisodeFile(Quality.HDTV720p);
-            var webFile = InsertEpisodeFile(Quality.WEBDL1080p);
+            var sdFile = InsertContentFile(Quality.SDTV);
+            var hdFile = InsertContentFile(Quality.HDTV720p);
+            var webFile = InsertContentFile(Quality.WEBDL1080p);
 
             AddEpisode(series.Id, 1, 1, sdFile.Id);
             AddEpisode(series.Id, 1, 2, hdFile.Id);
@@ -128,7 +128,7 @@ namespace NzbDrone.Core.Test.Qualities
 
             var result = Mocker.Resolve<ContentRepository>().ContentsWhereCutoffUnmet(spec, qualitiesBelowCutoff);
 
-            result.Records.Select(e => e.EpisodeFileId)
+            result.Records.Select(e => e.ContentFileId)
                   .Should().Equal(sdFile.Id, hdFile.Id, webFile.Id);
         }
 
@@ -164,7 +164,7 @@ namespace NzbDrone.Core.Test.Qualities
             return series;
         }
 
-        private Content AddEpisode(int seriesId, int seasonNumber, int episodeNumber, int episodeFileId = 0)
+        private Content AddEpisode(int seriesId, int seasonNumber, int episodeNumber, int contentFileId = 0)
         {
             var episode = new Content
             {
@@ -172,7 +172,7 @@ namespace NzbDrone.Core.Test.Qualities
                 PlatformId = seasonNumber,
                 ContentNumber = episodeNumber,
                 Title = $"s{seasonNumber}e{episodeNumber}",
-                EpisodeFileId = episodeFileId,
+                ContentFileId = contentFileId,
                 Monitored = true,
                 ReleaseDate = DateTime.UtcNow.AddDays(-1)
             };
@@ -182,9 +182,9 @@ namespace NzbDrone.Core.Test.Qualities
             return episode;
         }
 
-        private EpisodeFile InsertEpisodeFile(Quality quality)
+        private ContentFile InsertContentFile(Quality quality)
         {
-            return Mocker.Resolve<MediaFileRepository>().Insert(new EpisodeFile
+            return Mocker.Resolve<MediaFileRepository>().Insert(new ContentFile
             {
                 RelativePath = $"file-{quality.Id}",
                 Quality = new QualityModel(quality),

@@ -17,7 +17,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
     {
         private Game _series;
         private Content _episode1;
-        private EpisodeFile _episodeFile;
+        private ContentFile _contentFile;
         private NamingConfig _namingConfig;
 
         [SetUp]
@@ -40,7 +40,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                             .With(e => e.ContentNumber = 6)
                             .Build();
 
-            _episodeFile = new EpisodeFile { Quality = new QualityModel(Quality.HDTV720p), ReleaseGroup = "SonarrTest" };
+            _contentFile = new ContentFile { Quality = new QualityModel(Quality.HDTV720p), ReleaseGroup = "SonarrTest" };
 
             Mocker.GetMock<IQualityDefinitionService>()
                 .Setup(v => v.Get(Moq.It.IsAny<Quality>()))
@@ -56,7 +56,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _namingConfig.StandardEpisodeFormat = "{Series Title}";
 
-            Subject.BuildFileName(new List<Content> { _episode1 }, _series, _episodeFile)
+            Subject.BuildFileName(new List<Content> { _episode1 }, _series, _contentFile)
                    .Should().Be("CSI - Vegas");
         }
 
@@ -71,7 +71,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.StandardEpisodeFormat = "{Series Title}";
             _namingConfig.ColonReplacementFormat = replacementFormat;
 
-            Subject.BuildFileName(new List<Content> { _episode1 }, _series, _episodeFile)
+            Subject.BuildFileName(new List<Content> { _episode1 }, _series, _contentFile)
                 .Should().Be(expected);
         }
 
@@ -86,7 +86,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.StandardEpisodeFormat = "{Series Title}";
             _namingConfig.ColonReplacementFormat = replacementFormat;
 
-            Subject.BuildFileName(new List<Content> { _episode1 }, _series, _episodeFile)
+            Subject.BuildFileName(new List<Content> { _episode1 }, _series, _contentFile)
                 .Should().Be(expected);
         }
 
@@ -99,7 +99,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.ColonReplacementFormat = replacementFormat;
             _namingConfig.CustomColonReplacementFormat = customFormat;
 
-            Subject.BuildFileName(new List<Content> { _episode1 }, _series, _episodeFile)
+            Subject.BuildFileName(new List<Content> { _episode1 }, _series, _contentFile)
                 .Should().Be(expected);
         }
     }

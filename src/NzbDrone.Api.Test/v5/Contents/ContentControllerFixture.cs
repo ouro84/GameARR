@@ -22,8 +22,8 @@ namespace NzbDrone.Api.Test.v5.Contents
             {
                 Id = 1,
                 GameId = 1,
-                EpisodeFileId = 2,
-                EpisodeFile = new LazyLoaded<EpisodeFile>(null),
+                ContentFileId = 2,
+                ContentFile = new LazyLoaded<ContentFile>(null),
                 Game = new Game { Id = 1 }
             };
         }

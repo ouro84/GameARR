@@ -20,7 +20,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             _episodes = Builder<Content>.CreateListOfSize(2)
                                         .All()
-                                        .With(e => e.EpisodeFileId = 1)
+                                        .With(e => e.ContentFileId = 1)
                                         .BuildList();
         }
 
@@ -62,11 +62,11 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                            .BuildList();
 
             Mocker.GetMock<IContentService>()
-                  .Setup(s => s.GetContentsByFileId(episodes.First().EpisodeFileId))
+                  .Setup(s => s.GetContentsByFileId(episodes.First().ContentFileId))
                   .Returns(new List<Content> { episodes.First() });
 
             Mocker.GetMock<IContentService>()
-                  .Setup(s => s.GetContentsByFileId(episodes.Last().EpisodeFileId))
+                  .Setup(s => s.GetContentsByFileId(episodes.Last().ContentFileId))
                   .Returns(new List<Content> { episodes.Last() });
 
             Subject.IsSatisfiedBy(episodes).Should().BeTrue();

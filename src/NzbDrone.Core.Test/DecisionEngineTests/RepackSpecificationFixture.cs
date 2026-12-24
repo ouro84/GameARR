@@ -32,7 +32,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             _episodes = Builder<Content>.CreateListOfSize(1)
                                         .All()
-                                        .With(e => e.EpisodeFileId = 0)
+                                        .With(e => e.ContentFileId = 0)
                                         .BuildList();
         }
 
@@ -64,8 +64,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_return_true_if_is_a_repack_for_a_different_quality()
         {
             _parsedContentInfo.Quality.Revision.IsRepack = true;
-            _episodes.First().EpisodeFileId = 1;
-            _episodes.First().EpisodeFile = Builder<EpisodeFile>.CreateNew()
+            _episodes.First().ContentFileId = 1;
+            _episodes.First().ContentFile = Builder<ContentFile>.CreateNew()
                                                                 .With(e => e.Quality = new QualityModel(Quality.DVD))
                                                                 .With(e => e.ReleaseGroup = "Sonarr")
                                                                 .Build();
@@ -82,8 +82,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_return_true_if_is_a_repack_for_existing_file()
         {
             _parsedContentInfo.Quality.Revision.IsRepack = true;
-            _episodes.First().EpisodeFileId = 1;
-            _episodes.First().EpisodeFile = Builder<EpisodeFile>.CreateNew()
+            _episodes.First().ContentFileId = 1;
+            _episodes.First().ContentFile = Builder<ContentFile>.CreateNew()
                                                                 .With(e => e.Quality = new QualityModel(Quality.SDTV))
                                                                 .With(e => e.ReleaseGroup = "Sonarr")
                                                                 .Build();
@@ -100,8 +100,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_return_false_if_is_a_repack_for_a_different_file()
         {
             _parsedContentInfo.Quality.Revision.IsRepack = true;
-            _episodes.First().EpisodeFileId = 1;
-            _episodes.First().EpisodeFile = Builder<EpisodeFile>.CreateNew()
+            _episodes.First().ContentFileId = 1;
+            _episodes.First().ContentFile = Builder<ContentFile>.CreateNew()
                                                                 .With(e => e.Quality = new QualityModel(Quality.SDTV))
                                                                 .With(e => e.ReleaseGroup = "NotSonarr")
                                                                 .Build();
@@ -118,8 +118,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_return_false_if_release_group_for_existing_file_is_unknown()
         {
             _parsedContentInfo.Quality.Revision.IsRepack = true;
-            _episodes.First().EpisodeFileId = 1;
-            _episodes.First().EpisodeFile = Builder<EpisodeFile>.CreateNew()
+            _episodes.First().ContentFileId = 1;
+            _episodes.First().ContentFile = Builder<ContentFile>.CreateNew()
                                                                 .With(e => e.Quality = new QualityModel(Quality.SDTV))
                                                                 .With(e => e.ReleaseGroup = "")
                                                                 .Build();
@@ -138,8 +138,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _parsedContentInfo.Quality.Revision.IsRepack = true;
             _parsedContentInfo.ReleaseGroup = null;
 
-            _episodes.First().EpisodeFileId = 1;
-            _episodes.First().EpisodeFile = Builder<EpisodeFile>.CreateNew()
+            _episodes.First().ContentFileId = 1;
+            _episodes.First().ContentFile = Builder<ContentFile>.CreateNew()
                                                                 .With(e => e.Quality = new QualityModel(Quality.SDTV))
                                                                 .With(e => e.ReleaseGroup = "Sonarr")
                                                                 .Build();
@@ -160,8 +160,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             .Returns(ProperDownloadTypes.DoNotPrefer);
 
             _parsedContentInfo.Quality.Revision.IsRepack = true;
-            _episodes.First().EpisodeFileId = 1;
-            _episodes.First().EpisodeFile = Builder<EpisodeFile>.CreateNew()
+            _episodes.First().ContentFileId = 1;
+            _episodes.First().ContentFile = Builder<ContentFile>.CreateNew()
                                                                 .With(e => e.Quality = new QualityModel(Quality.SDTV))
                                                                 .With(e => e.ReleaseGroup = "Sonarr")
                                                                 .Build();
@@ -182,8 +182,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             .Returns(ProperDownloadTypes.PreferAndUpgrade);
 
             _parsedContentInfo.Quality.Revision.IsRepack = true;
-            _episodes.First().EpisodeFileId = 1;
-            _episodes.First().EpisodeFile = Builder<EpisodeFile>.CreateNew()
+            _episodes.First().ContentFileId = 1;
+            _episodes.First().ContentFile = Builder<ContentFile>.CreateNew()
                                                                 .With(e => e.Quality = new QualityModel(Quality.SDTV))
                                                                 .With(e => e.ReleaseGroup = "Sonarr")
                                                                 .Build();
@@ -204,8 +204,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             .Returns(ProperDownloadTypes.DoNotUpgrade);
 
             _parsedContentInfo.Quality.Revision.IsRepack = true;
-            _episodes.First().EpisodeFileId = 1;
-            _episodes.First().EpisodeFile = Builder<EpisodeFile>.CreateNew()
+            _episodes.First().ContentFileId = 1;
+            _episodes.First().ContentFile = Builder<ContentFile>.CreateNew()
                                                                 .With(e => e.Quality = new QualityModel(Quality.SDTV))
                                                                 .With(e => e.ReleaseGroup = "Sonarr")
                                                                 .Build();

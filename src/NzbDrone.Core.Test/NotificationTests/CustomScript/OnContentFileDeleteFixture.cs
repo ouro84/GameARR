@@ -41,13 +41,13 @@ namespace NzbDrone.Core.Test.NotificationTests.CustomScript
 
             var content = new Content { Id = 5, PlatformId = 2, ContentNumber = 3, Title = "Content Title" };
 
-            var contentFile = new EpisodeFile
+            var contentFile = new ContentFile
             {
                 Id = 7,
-                SeasonNumber = 2,
+                PlatformId = 2,
                 RelativePath = "file.mkv",
                 Quality = new QualityModel(),
-                Episodes = new List<Content> { content }
+                Contents = new List<Content> { content }
             };
 
             Subject.OnContentFileDelete(new ContentFileDeleteMessage { Game = game, ContentFile = contentFile });

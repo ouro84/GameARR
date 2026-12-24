@@ -20,7 +20,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         private Content _episode1;
         private Content _episode2;
         private Content _episode3;
-        private EpisodeFile _episodeFile;
+        private ContentFile _contentFile;
         private NamingConfig _namingConfig;
 
         [SetUp]
@@ -55,7 +55,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                             .With(e => e.ContentNumber = 8)
                             .Build();
 
-            _episodeFile = new EpisodeFile { Quality = new QualityModel(Quality.HDTV720p), ReleaseGroup = "SonarrTest" };
+            _contentFile = new ContentFile { Quality = new QualityModel(Quality.HDTV720p), ReleaseGroup = "SonarrTest" };
 
             Mocker.GetMock<IQualityDefinitionService>()
                 .Setup(v => v.Get(Moq.It.IsAny<Quality>()))
@@ -68,7 +68,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
         private void GivenProper()
         {
-            _episodeFile.Quality.Revision.Version = 2;
+            _contentFile.Quality.Revision.Version = 2;
         }
 
         [Test]
@@ -76,7 +76,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _namingConfig.StandardEpisodeFormat = "{Series Title}";
 
-            Subject.BuildFileName(new List<Content> { _episode1 }, _series, _episodeFile)
+            Subject.BuildFileName(new List<Content> { _episode1 }, _series, _contentFile)
                    .Should().Be("South Park");
         }
 
@@ -86,7 +86,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.StandardEpisodeFormat = "{Series Title} - S{season:00}E{episode:00} - {Episode Title}";
             _namingConfig.MultiEpisodeStyle = 0;
 
-            Subject.BuildFileName(new List<Content> { _episode1, _episode2 }, _series, _episodeFile)
+            Subject.BuildFileName(new List<Content> { _episode1, _episode2 }, _series, _contentFile)
                 .Should().Be("South Park - S15E06-07 - City Sushi");
         }
 
@@ -96,7 +96,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.StandardEpisodeFormat = "{Series Title} - S{season:00}E{episode:00} - {Episode Title}";
             _namingConfig.MultiEpisodeStyle = MultiEpisodeStyle.Duplicate;
 
-            Subject.BuildFileName(new List<Content> { _episode1, _episode2 }, _series, _episodeFile)
+            Subject.BuildFileName(new List<Content> { _episode1, _episode2 }, _series, _contentFile)
                 .Should().Be("South Park - S15E06 - S15E07 - City Sushi");
         }
 
@@ -106,7 +106,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.StandardEpisodeFormat = "{Series Title} - S{season:00}E{episode:00} - {Episode Title}";
             _namingConfig.MultiEpisodeStyle = MultiEpisodeStyle.Repeat;
 
-            Subject.BuildFileName(new List<Content> { _episode1, _episode2 }, _series, _episodeFile)
+            Subject.BuildFileName(new List<Content> { _episode1, _episode2 }, _series, _contentFile)
                 .Should().Be("South Park - S15E06E07 - City Sushi");
         }
 
@@ -116,7 +116,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.StandardEpisodeFormat = "{Series Title} - S{season:00}E{episode:00} - {Episode Title}";
             _namingConfig.MultiEpisodeStyle = MultiEpisodeStyle.Scene;
 
-            Subject.BuildFileName(new List<Content> { _episode1, _episode2 }, _series, _episodeFile)
+            Subject.BuildFileName(new List<Content> { _episode1, _episode2 }, _series, _contentFile)
                 .Should().Be("South Park - S15E06-E07 - City Sushi");
         }
 
@@ -127,7 +127,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                 "{Series Title} - S{season:00}E{episode:00} - ({Quality Title}, {MediaInfo Full}, {Release Group}) - {Episode Title}";
             _namingConfig.MultiEpisodeStyle = MultiEpisodeStyle.Duplicate;
 
-            Subject.BuildFileName(new List<Content> { _episode1, _episode2 }, _series, _episodeFile)
+            Subject.BuildFileName(new List<Content> { _episode1, _episode2 }, _series, _contentFile)
                    .Should().Be("South Park - S15E06 - S15E07 - (HDTV-720p, , SonarrTest) - City Sushi");
         }
 
@@ -137,7 +137,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.StandardEpisodeFormat = "{Series Title} - S{season:00}E{episode:00} - {Episode Title}";
             _namingConfig.MultiEpisodeStyle = MultiEpisodeStyle.Range;
 
-            Subject.BuildFileName(new List<Content> { _episode1, _episode2, _episode3 }, _series, _episodeFile)
+            Subject.BuildFileName(new List<Content> { _episode1, _episode2, _episode3 }, _series, _contentFile)
                 .Should().Be("South Park - S15E06-08 - City Sushi");
         }
 
@@ -147,7 +147,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.StandardEpisodeFormat = "{Series Title} - S{season:00}E{episode:00} - {Episode Title}";
             _namingConfig.MultiEpisodeStyle = MultiEpisodeStyle.Range;
 
-            Subject.BuildFileName(new List<Content> { _episode1 }, _series, _episodeFile)
+            Subject.BuildFileName(new List<Content> { _episode1 }, _series, _contentFile)
                 .Should().Be("South Park - S15E06 - City Sushi");
         }
 
@@ -157,7 +157,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.StandardEpisodeFormat = "{Series Title} - S{season:00}E{episode:00} - {Episode Title}";
             _namingConfig.MultiEpisodeStyle = MultiEpisodeStyle.PrefixedRange;
 
-            Subject.BuildFileName(new List<Content> { _episode1, _episode2, _episode3 }, _series, _episodeFile)
+            Subject.BuildFileName(new List<Content> { _episode1, _episode2, _episode3 }, _series, _contentFile)
                 .Should().Be("South Park - S15E06-E08 - City Sushi");
         }
 
@@ -167,7 +167,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.StandardEpisodeFormat = "{Series Title} - S{season:00}E{episode:00} - {Episode Title}";
             _namingConfig.MultiEpisodeStyle = MultiEpisodeStyle.PrefixedRange;
 
-            Subject.BuildFileName(new List<Content> { _episode1 }, _series, _episodeFile)
+            Subject.BuildFileName(new List<Content> { _episode1 }, _series, _contentFile)
                 .Should().Be("South Park - S15E06 - City Sushi");
         }
 
@@ -177,7 +177,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.StandardEpisodeFormat = "{Series Title} - {season:0}x{episode:00} - {Episode Title}";
             _namingConfig.MultiEpisodeStyle = MultiEpisodeStyle.PrefixedRange;
 
-            Subject.BuildFileName(new List<Content> { _episode1, _episode2, _episode3 }, _series, _episodeFile)
+            Subject.BuildFileName(new List<Content> { _episode1, _episode2, _episode3 }, _series, _contentFile)
                 .Should().Be("South Park - 15x06-x08 - City Sushi");
         }
 
@@ -187,7 +187,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.StandardEpisodeFormat = "{Series Title} (S{season:00}E{episode:00}) {Episode Title}";
             _namingConfig.MultiEpisodeStyle = MultiEpisodeStyle.Range;
 
-            Subject.BuildFileName(new List<Content> { _episode1, _episode2, _episode3 }, _series, _episodeFile)
+            Subject.BuildFileName(new List<Content> { _episode1, _episode2, _episode3 }, _series, _contentFile)
                 .Should().Be("South Park (S15E06-08) City Sushi");
         }
     }

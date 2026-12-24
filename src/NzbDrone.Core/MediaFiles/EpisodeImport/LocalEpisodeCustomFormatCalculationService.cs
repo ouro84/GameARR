@@ -25,13 +25,13 @@ public class LocalEpisodeCustomFormatCalculationService : ILocalEpisodeCustomFor
 
     public List<CustomFormat> ParseEpisodeCustomFormats(LocalContent localContent)
     {
-        var fileNameUsedForCustomFormatCalculation = _fileNameBuilder.BuildFileName(localContent.Contents, localContent.Game, localContent.ToEpisodeFile());
+        var fileNameUsedForCustomFormatCalculation = _fileNameBuilder.BuildFileName(localContent.Contents, localContent.Game, localContent.ToContentFile());
         return _formatCalculator.ParseCustomFormat(localContent, fileNameUsedForCustomFormatCalculation);
     }
 
     public void UpdateEpisodeCustomFormats(LocalContent localContent)
     {
-        var fileNameUsedForCustomFormatCalculation = _fileNameBuilder.BuildFileName(localContent.Contents, localContent.Game, localContent.ToEpisodeFile());
+        var fileNameUsedForCustomFormatCalculation = _fileNameBuilder.BuildFileName(localContent.Contents, localContent.Game, localContent.ToContentFile());
         localContent.CustomFormats = _formatCalculator.ParseCustomFormat(localContent, fileNameUsedForCustomFormatCalculation);
         localContent.FileNameUsedForCustomFormatCalculation = fileNameUsedForCustomFormatCalculation;
         localContent.CustomFormatScore = localContent.Game.QualityProfile?.Value.CalculateCustomFormatScore(localContent.CustomFormats) ?? 0;

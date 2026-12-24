@@ -59,7 +59,7 @@ namespace NzbDrone.Core.Notifications.Webhook
                 InstanceName = _configFileProvider.InstanceName,
                 ApplicationUrl = _configService.ApplicationUrl,
                 Game = GetGame(message.Game),
-                Contents = contentFile.Episodes.Value.ConvertAll(x => new WebhookContent(x)),
+                Contents = contentFile.Contents.Value.ConvertAll(x => new WebhookContent(x)),
                 ContentFile = new WebhookContentFile(contentFile)
                 {
                     SourcePath = message.SourcePath
@@ -74,9 +74,9 @@ namespace NzbDrone.Core.Notifications.Webhook
 
             if (message.OldFiles.Any())
             {
-                payload.DeletedFiles = message.OldFiles.ConvertAll(x => new WebhookContentFile(x.EpisodeFile)
+                payload.DeletedFiles = message.OldFiles.ConvertAll(x => new WebhookContentFile(x.ContentFile)
                 {
-                    Path = Path.Combine(message.Game.Path, x.EpisodeFile.RelativePath),
+                    Path = Path.Combine(message.Game.Path, x.ContentFile.RelativePath),
                     RecycleBinPath = x.RecycleBinPath
                 });
             }
@@ -115,7 +115,7 @@ namespace NzbDrone.Core.Notifications.Webhook
                 InstanceName = _configFileProvider.InstanceName,
                 ApplicationUrl = _configService.ApplicationUrl,
                 Game = GetGame(deleteMessage.Game),
-                Contents = deleteMessage.ContentFile.Episodes.Value.ConvertAll(x => new WebhookContent(x)),
+                Contents = deleteMessage.ContentFile.Contents.Value.ConvertAll(x => new WebhookContent(x)),
                 ContentFile = new WebhookContentFile(deleteMessage.ContentFile),
                 DeleteReason = deleteMessage.Reason
             };
@@ -144,7 +144,7 @@ namespace NzbDrone.Core.Notifications.Webhook
             };
         }
 
-        protected WebhookRenamePayload BuildOnRenamePayload(Game game, List<RenamedEpisodeFile> renamedFiles)
+        protected WebhookRenamePayload BuildOnRenamePayload(Game game, List<RenamedContentFile> renamedFiles)
         {
             return new WebhookRenamePayload
             {

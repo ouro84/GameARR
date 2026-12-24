@@ -22,9 +22,9 @@ using BadRequestException = Sonarr.Http.REST.BadRequestException;
 namespace Sonarr.Api.V5.ContentFiles;
 
 [V5ApiController]
-public class ContentFileController : RestControllerWithSignalR<ContentFileResource, EpisodeFile>,
-                             IHandle<EpisodeFileAddedEvent>,
-                             IHandle<EpisodeFileDeletedEvent>
+public class ContentFileController : RestControllerWithSignalR<ContentFileResource, ContentFile>,
+                             IHandle<ContentFileAddedEvent>,
+                             IHandle<ContentFileDeletedEvent>
 {
     private readonly IMediaFileService _mediaFileService;
     private readonly IDeleteMediaFiles _mediaFileDeletionService;
@@ -50,7 +50,7 @@ public class ContentFileController : RestControllerWithSignalR<ContentFileResour
     protected override ContentFileResource GetResourceById(int id)
     {
         var contentFile = _mediaFileService.Get(id);
-        var game = _gameService.GetGame(contentFile.SeriesId);
+        var game = _gameService.GetGame(contentFile.GameId);
 
         var resource = contentFile.ToResource(game, _upgradableSpecification, _formatCalculator);
 
@@ -69,7 +69,7 @@ public class ContentFileController : RestControllerWithSignalR<ContentFileResour
         if (gameId.HasValue)
         {
             var game = _gameService.GetGame(gameId.Value);
-            var files = _mediaFileService.GetFilesBySeries(gameId.Value);
+            var files = _mediaFileService.GetFilesByGame(gameId.Value);
 
             if (files == null)
             {
@@ -82,7 +82,7 @@ public class ContentFileController : RestControllerWithSignalR<ContentFileResour
         {
             var contentFiles = _mediaFileService.Get(contentFileIds);
 
-            return TypedResults.Ok(contentFiles.GroupBy(e => e.SeriesId)
+            return TypedResults.Ok(contentFiles.GroupBy(e => e.GameId)
                                .SelectMany(f => f.ToList()
                                                  .ConvertAll(e => e.ToResource(_gameService.GetGame(f.Key), _upgradableSpecification, _formatCalculator)))
                                .ToList());
@@ -120,9 +120,9 @@ public class ContentFileController : RestControllerWithSignalR<ContentFileResour
             throw new NzbDroneClientException(HttpStatusCode.NotFound, "Content file not found");
         }
 
-        var game = _gameService.GetGame(contentFile.SeriesId);
+        var game = _gameService.GetGame(contentFile.GameId);
 
-        _mediaFileDeletionService.DeleteEpisodeFile(game, contentFile);
+        _mediaFileDeletionService.DeleteContentFile(game, contentFile);
 
         return TypedResults.NoContent();
     }
@@ -132,11 +132,11 @@ public class ContentFileController : RestControllerWithSignalR<ContentFileResour
     public NoContent DeleteContentFiles([FromBody] ContentFileListResource resource)
     {
         var contentFiles = _mediaFileService.GetFiles(resource.ContentFileIds);
-        var game = _gameService.GetGame(contentFiles.First().SeriesId);
+        var game = _gameService.GetGame(contentFiles.First().GameId);
 
         foreach (var contentFile in contentFiles)
         {
-            _mediaFileDeletionService.DeleteEpisodeFile(game, contentFile);
+            _mediaFileDeletionService.DeleteContentFile(game, contentFile);
         }
 
         return TypedResults.NoContent();
@@ -186,20 +186,20 @@ public class ContentFileController : RestControllerWithSignalR<ContentFileResour
 
         _mediaFileService.Update(contentFiles);
 
-        var game = _gameService.GetGame(contentFiles.First().SeriesId);
+        var game = _gameService.GetGame(contentFiles.First().GameId);
 
         return TypedResults.Ok(contentFiles.ConvertAll(f => f.ToResource(game, _upgradableSpecification, _formatCalculator)));
     }
 
     [NonAction]
-    public void Handle(EpisodeFileAddedEvent message)
+    public void Handle(ContentFileAddedEvent message)
     {
-        BroadcastResourceChange(ModelAction.Updated, message.EpisodeFile.Id);
+        BroadcastResourceChange(ModelAction.Updated, message.ContentFile.Id);
     }
 
     [NonAction]
-    public void Handle(EpisodeFileDeletedEvent message)
+    public void Handle(ContentFileDeletedEvent message)
     {
-        BroadcastResourceChange(ModelAction.Deleted, message.EpisodeFile.Id);
+        BroadcastResourceChange(ModelAction.Deleted, message.ContentFile.Id);
     }
 }

@@ -38,7 +38,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                             Id = FIRST_EPISODE_ID,
                                             PlatformId = 12,
                                             ContentNumber = 3,
-                                            EpisodeFileId = 1
+                                            ContentFileId = 1
                                         }
                                     };
 
@@ -98,7 +98,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_be_accepted_if_episode_does_not_have_a_file()
         {
-            _remoteContent.Contents.First().EpisodeFileId = 0;
+            _remoteContent.Contents.First().ContentFileId = 0;
 
             Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeTrue();
         }

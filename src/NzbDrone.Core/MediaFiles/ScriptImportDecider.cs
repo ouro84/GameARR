@@ -17,7 +17,7 @@ namespace NzbDrone.Core.MediaFiles
 {
     public interface IImportScript
     {
-        public ScriptImportDecision TryImport(string sourcePath, string destinationFilePath, LocalContent localContent, EpisodeFile episodeFile, TransferMode mode);
+        public ScriptImportDecision TryImport(string sourcePath, string destinationFilePath, LocalContent localContent, ContentFile contentFile, TransferMode mode);
     }
 
     public class ImportScriptService : IImportScript
@@ -93,9 +93,9 @@ namespace NzbDrone.Core.MediaFiles
             return new ScriptImportInfo(mediaFile, decision);
         }
 
-        public ScriptImportDecision TryImport(string sourcePath, string destinationFilePath, LocalContent localContent, EpisodeFile episodeFile, TransferMode mode)
+        public ScriptImportDecision TryImport(string sourcePath, string destinationFilePath, LocalContent localContent, ContentFile contentFile, TransferMode mode)
         {
-            var series = localContent.Game;
+            var game = localContent.Game;
             var oldFiles = localContent.OldFiles;
             var downloadClientInfo = localContent.DownloadItem?.DownloadClientInfo;
             var downloadId = localContent.DownloadItem?.DownloadId;
@@ -114,17 +114,17 @@ namespace NzbDrone.Core.MediaFiles
             environmentVariables.Add("Sonarr_ApplicationUrl", _configService.ApplicationUrl);
             environmentVariables.Add("Sonarr_TransferMode", mode.ToString());
 
-            environmentVariables.Add("Sonarr_Series_Id", series.Id.ToString());
-            environmentVariables.Add("Sonarr_Series_Title", series.Title);
-            environmentVariables.Add("Sonarr_Series_TitleSlug", series.TitleSlug);
-            environmentVariables.Add("Sonarr_Series_Path", series.Path);
-            environmentVariables.Add("Sonarr_Series_TvdbId", series.TvdbId.ToString());
-            environmentVariables.Add("Sonarr_Series_TvMazeId", series.TvMazeId.ToString());
-            environmentVariables.Add("Sonarr_Series_TmdbId", series.TmdbId.ToString());
-            environmentVariables.Add("Sonarr_Series_ImdbId", series.ImdbId ?? string.Empty);
-            environmentVariables.Add("Sonarr_Series_OriginalLanguage", IsoLanguages.Get(series.OriginalLanguage).ThreeLetterCode);
-            environmentVariables.Add("Sonarr_Series_Genres", string.Join("|", series.Genres));
-            environmentVariables.Add("Sonarr_Series_Tags", string.Join("|", _tagRepository.GetTags(series.Tags).Select(t => t.Label)));
+            environmentVariables.Add("Sonarr_Series_Id", game.Id.ToString());
+            environmentVariables.Add("Sonarr_Series_Title", game.Title);
+            environmentVariables.Add("Sonarr_Series_TitleSlug", game.TitleSlug);
+            environmentVariables.Add("Sonarr_Series_Path", game.Path);
+            environmentVariables.Add("Sonarr_Series_TvdbId", game.TvdbId.ToString());
+            environmentVariables.Add("Sonarr_Series_TvMazeId", game.TvMazeId.ToString());
+            environmentVariables.Add("Sonarr_Series_TmdbId", game.TmdbId.ToString());
+            environmentVariables.Add("Sonarr_Series_ImdbId", game.ImdbId ?? string.Empty);
+            environmentVariables.Add("Sonarr_Series_OriginalLanguage", IsoLanguages.Get(game.OriginalLanguage).ThreeLetterCode);
+            environmentVariables.Add("Sonarr_Series_Genres", string.Join("|", game.Genres));
+            environmentVariables.Add("Sonarr_Series_Tags", string.Join("|", _tagRepository.GetTags(game.Tags).Select(t => t.Label)));
 
             environmentVariables.Add("Sonarr_EpisodeFile_EpisodeCount", localContent.Contents.Count.ToString());
             environmentVariables.Add("Sonarr_EpisodeFile_EpisodeIds", string.Join(",", localContent.Contents.Select(e => e.Id)));
@@ -144,7 +144,7 @@ namespace NzbDrone.Core.MediaFiles
 
             if (localContent.MediaInfo == null)
             {
-                _logger.Trace("MediaInfo is null for episode file import. This may cause issues with the import script.");
+                _logger.Trace("MediaInfo is null for content file import. This may cause issues with the import script.");
             }
             else
             {
@@ -172,9 +172,9 @@ namespace NzbDrone.Core.MediaFiles
 
             if (oldFiles.Any())
             {
-                environmentVariables.Add("Sonarr_DeletedRelativePaths", string.Join("|", oldFiles.Select(e => e.EpisodeFile.RelativePath)));
-                environmentVariables.Add("Sonarr_DeletedPaths", string.Join("|", oldFiles.Select(e => Path.Combine(series.Path, e.EpisodeFile.RelativePath))));
-                environmentVariables.Add("Sonarr_DeletedDateAdded", string.Join("|", oldFiles.Select(e => e.EpisodeFile.DateAdded)));
+                environmentVariables.Add("Sonarr_DeletedRelativePaths", string.Join("|", oldFiles.Select(e => e.ContentFile.RelativePath)));
+                environmentVariables.Add("Sonarr_DeletedPaths", string.Join("|", oldFiles.Select(e => Path.Combine(game.Path, e.ContentFile.RelativePath))));
+                environmentVariables.Add("Sonarr_DeletedDateAdded", string.Join("|", oldFiles.Select(e => e.ContentFile.DateAdded)));
                 environmentVariables.Add("Sonarr_DeletedRecycleBinPaths", string.Join("|", oldFiles.Select(e => e.RecycleBinPath ?? string.Empty)));
             }
 
@@ -193,8 +193,8 @@ namespace NzbDrone.Core.MediaFiles
 
             var mediaFile = scriptImportInfo.MediaFile ?? destinationFilePath;
 
-            episodeFile.RelativePath = series.Path.GetRelativePath(mediaFile);
-            episodeFile.Path = mediaFile;
+            contentFile.RelativePath = game.Path.GetRelativePath(mediaFile);
+            contentFile.Path = mediaFile;
 
             var exitCode = processOutput.ExitCode;
 
@@ -205,8 +205,8 @@ namespace NzbDrone.Core.MediaFiles
 
             if (scriptImportInfo.Decision == ScriptImportDecision.RenameRequested)
             {
-                episodeFile.MediaInfo = _videoFileInfoReader.GetMediaInfo(mediaFile);
-                episodeFile.Path = null;
+                contentFile.MediaInfo = _videoFileInfoReader.GetMediaInfo(mediaFile);
+                contentFile.Path = null;
             }
 
             return scriptImportInfo.Decision;

@@ -110,10 +110,10 @@ namespace NzbDrone.Core.Datastore
 
             Mapper.Entity<GameTranslation>("GameTranslations").RegisterModel();
 
-            Mapper.Entity<EpisodeFile>("EpisodeFiles").RegisterModel()
-                  .HasOne(f => f.Series, f => f.SeriesId)
-                  .LazyLoad(x => x.Episodes,
-                            (db, parent) => db.Query<Content>(new SqlBuilder().Where<Content>(c => c.EpisodeFileId == parent.Id)).ToList(),
+            Mapper.Entity<ContentFile>("ContentFiles").RegisterModel()
+                  .HasOne(f => f.Game, f => f.GameId)
+                  .LazyLoad(x => x.Contents,
+                            (db, parent) => db.Query<Content>(new SqlBuilder().Where<Content>(c => c.ContentFileId == parent.Id)).ToList(),
                             t => t.Id > 0)
                   .Ignore(f => f.Path);
 
@@ -121,7 +121,7 @@ namespace NzbDrone.Core.Datastore
                   .Ignore(e => e.GameTitle)
                   .Ignore(e => e.Game)
                   .Ignore(e => e.HasFile)
-                  .HasOne(s => s.EpisodeFile, s => s.EpisodeFileId);
+                  .HasOne(s => s.ContentFile, s => s.ContentFileId);
 
             Mapper.Entity<QualityDefinition>("QualityDefinitions").RegisterModel()
                   .Ignore(d => d.GroupName)

@@ -44,7 +44,7 @@ namespace NzbDrone.Core.Test.HistoryTests
         {
             var game = Builder<Game>.CreateNew().Build();
             var contents = Builder<Content>.CreateListOfSize(1).Build().ToList();
-            var episodeFile = Builder<EpisodeFile>.CreateNew()
+            var contentFile = Builder<ContentFile>.CreateNew()
                                                   .With(f => f.SceneName = null)
                                                   .Build();
 
@@ -66,7 +66,7 @@ namespace NzbDrone.Core.Test.HistoryTests
                                          DownloadId = "abcd"
                                      };
 
-            Subject.Handle(new EpisodeImportedEvent(localContent, episodeFile, new List<DeletedEpisodeFile>(), true, downloadClientItem));
+            Subject.Handle(new EpisodeImportedEvent(localContent, contentFile, new List<DeletedContentFile>(), true, downloadClientItem));
 
             Mocker.GetMock<IHistoryRepository>()
                 .Verify(v => v.Insert(It.Is<ContentHistory>(h => h.SourceTitle == Path.GetFileNameWithoutExtension(localContent.Path))));

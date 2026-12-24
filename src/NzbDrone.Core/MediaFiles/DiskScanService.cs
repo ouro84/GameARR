@@ -22,7 +22,7 @@ namespace NzbDrone.Core.MediaFiles
 {
     public interface IDiskScanService
     {
-        void Scan(Game series);
+        void Scan(Game game);
         string[] GetVideoFiles(string path, bool allDirectories = true);
         List<string> FilterPaths(string basePath, IEnumerable<string> files, bool filterExtras = true);
     }
@@ -35,7 +35,7 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IMakeImportDecision _importDecisionMaker;
         private readonly IImportApprovedEpisodes _importApprovedEpisodes;
         private readonly IConfigService _configService;
-        private readonly IGameService _seriesService;
+        private readonly IGameService _gameService;
         private readonly IMediaFileService _mediaFileService;
         private readonly IMediaFileTableCleanupService _mediaFileTableCleanupService;
         private readonly IRootFolderService _rootFolderService;
@@ -47,7 +47,7 @@ namespace NzbDrone.Core.MediaFiles
                                IMakeImportDecision importDecisionMaker,
                                IImportApprovedEpisodes importApprovedEpisodes,
                                IConfigService configService,
-                               IGameService seriesService,
+                               IGameService gameService,
                                IMediaFileService mediaFileService,
                                IMediaFileTableCleanupService mediaFileTableCleanupService,
                                IRootFolderService rootFolderService,
@@ -59,7 +59,7 @@ namespace NzbDrone.Core.MediaFiles
             _importDecisionMaker = importDecisionMaker;
             _importApprovedEpisodes = importApprovedEpisodes;
             _configService = configService;
-            _seriesService = seriesService;
+            _gameService = gameService;
             _mediaFileService = mediaFileService;
             _mediaFileTableCleanupService = mediaFileTableCleanupService;
             _rootFolderService = rootFolderService;
@@ -73,82 +73,82 @@ namespace NzbDrone.Core.MediaFiles
         private static readonly Regex ExcludedExtraFilesRegex = new Regex(@"(-(trailer|other|behindthescenes|deleted|featurette|interview|scene|short)\.[^.]+$)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
         private static readonly Regex ExcludedFilesRegex = new Regex(@"^\.(_|unmanic|DS_Store$)|^Thumbs\.db$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
-        public void Scan(Game series)
+        public void Scan(Game game)
         {
-            var rootFolder = _rootFolderService.GetBestRootFolderPath(series.Path);
+            var rootFolder = _rootFolderService.GetBestRootFolderPath(game.Path);
 
-            var seriesFolderExists = _diskProvider.FolderExists(series.Path);
+            var gameFolderExists = _diskProvider.FolderExists(game.Path);
 
-            if (!seriesFolderExists)
+            if (!gameFolderExists)
             {
                 if (!_diskProvider.FolderExists(rootFolder))
                 {
-                    _logger.Warn("Series' root folder ({0}) doesn't exist.", rootFolder);
-                    _eventAggregator.PublishEvent(new SeriesScanSkippedEvent(series, SeriesScanSkippedReason.RootFolderDoesNotExist));
+                    _logger.Warn("Game's root folder ({0}) doesn't exist.", rootFolder);
+                    _eventAggregator.PublishEvent(new GameScanSkippedEvent(game, GameScanSkippedReason.RootFolderDoesNotExist));
                     return;
                 }
 
                 if (_diskProvider.FolderEmpty(rootFolder))
                 {
-                    _logger.Warn("Series' root folder ({0}) is empty.", rootFolder);
-                    _eventAggregator.PublishEvent(new SeriesScanSkippedEvent(series, SeriesScanSkippedReason.RootFolderIsEmpty));
+                    _logger.Warn("Game's root folder ({0}) is empty.", rootFolder);
+                    _eventAggregator.PublishEvent(new GameScanSkippedEvent(game, GameScanSkippedReason.RootFolderIsEmpty));
                     return;
                 }
             }
 
-            _logger.ProgressInfo("Scanning {0}", series.Title);
+            _logger.ProgressInfo("Scanning {0}", game.Title);
 
-            if (!seriesFolderExists)
+            if (!gameFolderExists)
             {
                 if (_configService.CreateEmptyGameFolders)
                 {
                     if (_configService.DeleteEmptyFolders)
                     {
-                        _logger.Debug("Not creating missing series folder: {0} because delete empty series folders is enabled", series.Path);
+                        _logger.Debug("Not creating missing game folder: {0} because delete empty game folders is enabled", game.Path);
                     }
                     else
                     {
-                        _logger.Debug("Creating missing series folder: {0}", series.Path);
+                        _logger.Debug("Creating missing game folder: {0}", game.Path);
 
-                        _diskProvider.CreateFolder(series.Path);
-                        SetPermissions(series.Path);
+                        _diskProvider.CreateFolder(game.Path);
+                        SetPermissions(game.Path);
                     }
                 }
                 else
                 {
-                    _logger.Debug("Series folder doesn't exist: {0}", series.Path);
+                    _logger.Debug("Game folder doesn't exist: {0}", game.Path);
                 }
 
-                CleanMediaFiles(series, new List<string>());
-                CompletedScanning(series);
+                CleanMediaFiles(game, new List<string>());
+                CompletedScanning(game);
 
                 return;
             }
 
             var videoFilesStopwatch = Stopwatch.StartNew();
-            var mediaFileList = FilterPaths(series.Path, GetVideoFiles(series.Path)).ToList();
+            var mediaFileList = FilterPaths(game.Path, GetVideoFiles(game.Path)).ToList();
             videoFilesStopwatch.Stop();
-            _logger.Trace("Finished getting episode files for: {0} [{1}]", series, videoFilesStopwatch.Elapsed);
+            _logger.Trace("Finished getting content files for: {0} [{1}]", game, videoFilesStopwatch.Elapsed);
 
-            CleanMediaFiles(series, mediaFileList);
+            CleanMediaFiles(game, mediaFileList);
 
-            var seriesFiles = _mediaFileService.GetFilesBySeries(series.Id);
-            var unmappedFiles = MediaFileService.FilterExistingFiles(mediaFileList, seriesFiles, series);
+            var gameFiles = _mediaFileService.GetFilesByGame(game.Id);
+            var unmappedFiles = MediaFileService.FilterExistingFiles(mediaFileList, gameFiles, game);
 
             var decisionsStopwatch = Stopwatch.StartNew();
-            var decisions = _importDecisionMaker.GetImportDecisions(unmappedFiles, series, false);
+            var decisions = _importDecisionMaker.GetImportDecisions(unmappedFiles, game, false);
             decisionsStopwatch.Stop();
-            _logger.Trace("Import decisions complete for: {0} [{1}]", series, decisionsStopwatch.Elapsed);
+            _logger.Trace("Import decisions complete for: {0} [{1}]", game, decisionsStopwatch.Elapsed);
             _importApprovedEpisodes.Import(decisions, false);
 
             // Update existing files that have a different file size
 
             var fileInfoStopwatch = Stopwatch.StartNew();
-            var filesToUpdate = new List<EpisodeFile>();
+            var filesToUpdate = new List<ContentFile>();
 
-            foreach (var file in seriesFiles)
+            foreach (var file in gameFiles)
             {
-                var path = Path.Combine(series.Path, file.RelativePath);
+                var path = Path.Combine(game.Path, file.RelativePath);
                 var fileSize = _diskProvider.GetFileSize(path);
 
                 if (file.Size == fileSize)
@@ -158,7 +158,7 @@ namespace NzbDrone.Core.MediaFiles
 
                 file.Size = fileSize;
 
-                if (!_updateMediaInfoService.Update(file, series))
+                if (!_updateMediaInfoService.Update(file, game))
                 {
                     filesToUpdate.Add(file);
                 }
@@ -171,23 +171,23 @@ namespace NzbDrone.Core.MediaFiles
             }
 
             fileInfoStopwatch.Stop();
-            _logger.Trace("Reprocessing existing files complete for: {0} [{1}]", series, decisionsStopwatch.Elapsed);
+            _logger.Trace("Reprocessing existing files complete for: {0} [{1}]", game, decisionsStopwatch.Elapsed);
 
-            RemoveEmptySeriesFolder(series.Path);
+            RemoveEmptyGameFolder(game.Path);
 
-            CompletedScanning(series);
+            CompletedScanning(game);
         }
 
-        private void CleanMediaFiles(Game series, List<string> mediaFileList)
+        private void CleanMediaFiles(Game game, List<string> mediaFileList)
         {
-            _logger.Debug("{0} Cleaning up media files in DB", series);
-            _mediaFileTableCleanupService.Clean(series, mediaFileList);
+            _logger.Debug("{0} Cleaning up media files in DB", game);
+            _mediaFileTableCleanupService.Clean(game, mediaFileList);
         }
 
-        private void CompletedScanning(Game series)
+        private void CompletedScanning(Game game)
         {
-            _logger.Info("Completed scanning disk for {0}", series.Title);
-            _eventAggregator.PublishEvent(new SeriesScannedEvent(series));
+            _logger.Info("Completed scanning disk for {0}", game.Title);
+            _eventAggregator.PublishEvent(new GameScannedEvent(game));
         }
 
         public string[] GetVideoFiles(string path, bool allDirectories = true)
@@ -239,7 +239,7 @@ namespace NzbDrone.Core.MediaFiles
             }
         }
 
-        private void RemoveEmptySeriesFolder(string path)
+        private void RemoveEmptyGameFolder(string path)
         {
             if (_configService.DeleteEmptyFolders)
             {
@@ -256,16 +256,16 @@ namespace NzbDrone.Core.MediaFiles
         {
             if (message.SeriesId.HasValue)
             {
-                var series = _seriesService.GetGame(message.SeriesId.Value);
-                Scan(series);
+                var game = _gameService.GetGame(message.SeriesId.Value);
+                Scan(game);
             }
             else
             {
-                var allSeries = _seriesService.GetAllGames();
+                var allGames = _gameService.GetAllGames();
 
-                foreach (var series in allSeries)
+                foreach (var game in allGames)
                 {
-                    Scan(series);
+                    Scan(game);
                 }
             }
         }

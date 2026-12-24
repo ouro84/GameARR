@@ -12,7 +12,7 @@ namespace NzbDrone.Core.Notifications
         public string Message { get; set; }
         public Game Game { get; set; }
         public List<Content> Contents { get; set; }
-        public List<EpisodeFile> ContentFiles { get; set; }
+        public List<ContentFile> ContentFiles { get; set; }
         public string SourcePath { get; set; }
         public string SourceTitle { get; set; }
         public DownloadClientItemClientInfo DownloadClientInfo { get; set; }

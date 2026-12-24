@@ -66,20 +66,20 @@ namespace NzbDrone.Core.Tv
 
         public List<Content> GetContentByFileId(int fileId)
         {
-            return Query(e => e.EpisodeFileId == fileId).ToList();
+            return Query(e => e.ContentFileId == fileId).ToList();
         }
 
         public List<Content> ContentsWithFiles(int gameId)
         {
             var builder = Builder()
-                .Join<Content, EpisodeFile>((e, ef) => e.EpisodeFileId == ef.Id)
+                .Join<Content, ContentFile>((e, ef) => e.ContentFileId == ef.Id)
                 .Where<Content>(e => e.GameId == gameId);
 
-            return _database.QueryJoined<Content, EpisodeFile>(
+            return _database.QueryJoined<Content, ContentFile>(
                 builder,
-                (content, episodeFile) =>
+                (content, contentFile) =>
                 {
-                    content.EpisodeFile = episodeFile;
+                    content.ContentFile = contentFile;
                     return content;
                 }).ToList();
         }
@@ -174,11 +174,11 @@ namespace NzbDrone.Core.Tv
             }
             else if (monitor == MonitorTypes.Missing)
             {
-                predicate = "\"EpisodeFileId\" = 0";
+                predicate = "\"ContentFileId\" = 0";
             }
             else if (monitor == MonitorTypes.Existing)
             {
-                predicate = "\"EpisodeFileId\" <> 0";
+                predicate = "\"ContentFileId\" <> 0";
             }
             else if (monitor == MonitorTypes.Recent)
             {
@@ -202,19 +202,19 @@ namespace NzbDrone.Core.Tv
 
         public void SetFileId(Content content, int fileId)
         {
-            content.EpisodeFileId = fileId;
+            content.ContentFileId = fileId;
 
-            SetFields(content, ep => ep.EpisodeFileId);
+            SetFields(content, ep => ep.ContentFileId);
 
             ModelUpdated(content, true);
         }
 
         public void ClearFileId(Content content, bool unmonitor)
         {
-            content.EpisodeFileId = 0;
+            content.ContentFileId = 0;
             content.Monitored &= !unmonitor;
 
-            SetFields(content, ep => ep.EpisodeFileId, ep => ep.Monitored);
+            SetFields(content, ep => ep.ContentFileId, ep => ep.Monitored);
 
             ModelUpdated(content, true);
         }
@@ -223,7 +223,7 @@ namespace NzbDrone.Core.Tv
         {
             var builder = Builder()
                 .Join<Content, Game>((l, r) => l.GameId == r.Id)
-                .Where<Content>(f => f.EpisodeFileId == 0)
+                .Where<Content>(f => f.ContentFileId == 0)
                 .Where(BuildAirDateUtcCutoffWhereClause(currentTime));
 
             if (gameTags is { Count: > 0 })
@@ -244,8 +244,8 @@ namespace NzbDrone.Core.Tv
         {
             var builder = Builder()
                 .Join<Content, Game>((e, s) => e.GameId == s.Id)
-                .LeftJoin<Content, EpisodeFile>((e, ef) => e.EpisodeFileId == ef.Id)
-                .Where<Content>(e => e.EpisodeFileId != 0)
+                .LeftJoin<Content, ContentFile>((e, ef) => e.ContentFileId == ef.Id)
+                .Where<Content>(e => e.ContentFileId != 0)
                 .Where(
                     string.Format("({0})",
                         BuildQualityCutoffWhereClause(qualitiesBelowCutoff)));
@@ -269,7 +269,7 @@ namespace NzbDrone.Core.Tv
                 builder.LeftJoin(
                     $"\"QualityProfileQualityRanks\" AS \"r\" " +
                     $"ON \"r\".\"ProfileId\" = \"Games\".\"QualityProfileId\" " +
-                    $"AND \"r\".\"QualityId\" = json_extract(\"EpisodeFiles\".\"Quality\", '$.quality')");
+                    $"AND \"r\".\"QualityId\" = json_extract(\"ContentFiles\".\"Quality\", '$.quality')");
             }
 
             return builder;
@@ -283,7 +283,7 @@ namespace NzbDrone.Core.Tv
             {
                 foreach (var belowCutoff in profile.QualityIds)
                 {
-                    clauses.Add(string.Format("(\"Games\".\"QualityProfileId\" = {0} AND \"EpisodeFiles\".\"Quality\" LIKE '%_quality_: {1},%')", profile.ProfileId, belowCutoff));
+                    clauses.Add(string.Format("(\"Games\".\"QualityProfileId\" = {0} AND \"ContentFiles\".\"Quality\" LIKE '%_quality_: {1},%')", profile.ProfileId, belowCutoff));
                 }
             }
 
@@ -302,7 +302,7 @@ namespace NzbDrone.Core.Tv
         private string BuildQualityFilterWhereClause(List<int> qualityIds)
         {
             var clauses = qualityIds
-                .Select(id => string.Format("\"EpisodeFiles\".\"Quality\" LIKE '%_quality_: {0},%'", id))
+                .Select(id => string.Format("\"ContentFiles\".\"Quality\" LIKE '%_quality_: {0},%'", id))
                 .ToList();
 
             return string.Format("({0})", string.Join(" OR ", clauses));

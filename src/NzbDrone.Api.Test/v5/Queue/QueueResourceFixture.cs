@@ -16,7 +16,7 @@ namespace NzbDrone.Api.Test.v5.Queue
             {
                 Contents =
                 [
-                    new Content { Id = 1, PlatformId = 1, EpisodeFileId = 1 },
+                    new Content { Id = 1, PlatformId = 1, ContentFileId = 1 },
                     new Content { Id = 2, PlatformId = 1 },
                     new Content { Id = 3, PlatformId = 2 }
                 ]
