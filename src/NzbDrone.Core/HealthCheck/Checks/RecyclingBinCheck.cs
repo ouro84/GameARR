@@ -7,8 +7,8 @@ using NzbDrone.Core.MediaFiles.Events;
 
 namespace NzbDrone.Core.HealthCheck.Checks
 {
-    [CheckOn(typeof(EpisodeImportedEvent), CheckOnCondition.FailedOnly)]
-    [CheckOn(typeof(EpisodeImportFailedEvent), CheckOnCondition.SuccessfulOnly)]
+    [CheckOn(typeof(ContentImportedEvent), CheckOnCondition.FailedOnly)]
+    [CheckOn(typeof(ContentImportFailedEvent), CheckOnCondition.SuccessfulOnly)]
     public class RecyclingBinCheck : HealthCheckBase
     {
         private readonly IConfigService _configService;

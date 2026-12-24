@@ -21,7 +21,7 @@ namespace NzbDrone.Core.HealthCheck.Checks
     [CheckOn(typeof(ProviderUpdatedEvent<IDownloadClient>))]
     [CheckOn(typeof(ProviderDeletedEvent<IDownloadClient>))]
     [CheckOn(typeof(ModelEvent<RemotePathMapping>))]
-    [CheckOn(typeof(EpisodeImportFailedEvent), CheckOnCondition.SuccessfulOnly)]
+    [CheckOn(typeof(ContentImportFailedEvent), CheckOnCondition.SuccessfulOnly)]
     public class RemotePathMappingCheck : HealthCheckBase, IProvideHealthCheck
     {
         private readonly IDiskProvider _diskProvider;
@@ -189,7 +189,7 @@ namespace NzbDrone.Core.HealthCheck.Checks
                 return new HealthCheck(GetType());
             }
 
-            if (message is EpisodeImportFailedEvent failureMessage)
+            if (message is ContentImportFailedEvent failureMessage)
             {
                 // if we can see the file exists but the import failed then likely a permissions issue
                 if (failureMessage.ContentInfo != null)
@@ -211,7 +211,7 @@ namespace NzbDrone.Core.HealthCheck.Checks
                     }
 
                     // If the file doesn't exist but ContentInfo is not null then the message is coming from
-                    // ImportApprovedEpisodes and the file must have been removed part way through processing
+                    // ImportApprovedContents and the file must have been removed part way through processing
                     return new HealthCheck(GetType(),
                         HealthCheckResult.Error,
                         HealthCheckReason.RemotePathMappingFileRemoved,
@@ -224,7 +224,7 @@ namespace NzbDrone.Core.HealthCheck.Checks
                         "#remote-path-file-removed");
                 }
 
-                // If the previous case did not match then the failure occurred in DownloadedEpisodeImportService,
+                // If the previous case did not match then the failure occurred in DownloadedContentsImportService,
                 // while trying to locate the files reported by the download client
                 // Only check clients not in failure status, those get another message
                 var client = _downloadClientProvider.GetDownloadClients(true).FirstOrDefault(x => x.Definition.Name == failureMessage.DownloadClientInfo.Name);

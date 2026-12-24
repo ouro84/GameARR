@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Languages;
-using NzbDrone.Core.MediaFiles.EpisodeImport.Manual;
+using NzbDrone.Core.MediaFiles.ContentImport.Manual;
 using NzbDrone.Core.Qualities;
 using Sonarr.Http;
 using Sonarr.Http.REST;
@@ -84,9 +84,9 @@ public class ManualImportController : Controller
                 processedItem.ReleaseGroup = item.ReleaseGroup;
             }
 
-            if (item.PlatformId.HasValue && !processedItem.SeasonNumber.HasValue)
+            if (item.PlatformId.HasValue && !processedItem.PlatformId.HasValue)
             {
-                processedItem.SeasonNumber = item.PlatformId;
+                processedItem.PlatformId = item.PlatformId;
             }
 
             if (item.RelativePath.IsNotNullOrWhiteSpace())

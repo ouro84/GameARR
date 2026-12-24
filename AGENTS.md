@@ -173,8 +173,8 @@ non vérifié s'écrit « À CONFIRMER ».
   oubliée dans un corps de commande est ignorée sans erreur (relevé le
   2026-12-24 sur #10).
   Un objet imbriqué dans une commande suit la même règle : les
-  propriétés de `ManualImportFile` (`seriesId`, `episodeIds`,
-  `episodeFileId`) sont les clés écrites par
+  propriétés de `ManualImportFile` (`gameId`, `contentIds`,
+  `contentFileId`) sont les clés écrites par
   `InteractiveImportModalContent.tsx` (relevé le 2026-12-24 sur #6).
 - Une clé de tri inconnue ne produit pas d'erreur : l'API répond 200 et
   trie par la clé par défaut (`/queue?sortKey=episodes.title` trie par

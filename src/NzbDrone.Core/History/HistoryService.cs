@@ -26,13 +26,13 @@ namespace NzbDrone.Core.History
         List<ContentHistory> GetByContent(int contentId, ContentHistoryEventType? eventType);
         List<ContentHistory> Find(string downloadId, ContentHistoryEventType eventType);
         List<ContentHistory> FindByDownloadId(string downloadId);
-        string FindDownloadId(EpisodeImportedEvent trackedDownload);
+        string FindDownloadId(ContentImportedEvent trackedDownload);
         List<ContentHistory> Since(DateTime date, ContentHistoryEventType? eventType);
     }
 
     public class HistoryService : IHistoryService,
                                   IHandle<ContentGrabbedEvent>,
-                                  IHandle<EpisodeImportedEvent>,
+                                  IHandle<ContentImportedEvent>,
                                   IHandle<DownloadFailedEvent>,
                                   IHandle<ContentFileDeletedEvent>,
                                   IHandle<ContentFileRenamedEvent>,
@@ -98,12 +98,12 @@ namespace NzbDrone.Core.History
             return _historyRepository.FindByDownloadId(downloadId);
         }
 
-        public string FindDownloadId(EpisodeImportedEvent trackedDownload)
+        public string FindDownloadId(ContentImportedEvent trackedDownload)
         {
-            _logger.Debug("Trying to find downloadId for {0} from history", trackedDownload.ImportedEpisode.Path);
+            _logger.Debug("Trying to find downloadId for {0} from history", trackedDownload.ImportedContent.Path);
 
             var contentIds = trackedDownload.ContentInfo.Contents.Select(c => c.Id).ToList();
-            var allHistory = _historyRepository.FindDownloadHistory(trackedDownload.ContentInfo.Game.Id, trackedDownload.ImportedEpisode.Quality);
+            var allHistory = _historyRepository.FindDownloadHistory(trackedDownload.ContentInfo.Game.Id, trackedDownload.ImportedContent.Quality);
 
             // Find download related items for these contents
             var contentHistory = allHistory.Where(h => contentIds.Contains(h.ContentId)).ToList();
@@ -193,7 +193,7 @@ namespace NzbDrone.Core.History
             }
         }
 
-        public void Handle(EpisodeImportedEvent message)
+        public void Handle(ContentImportedEvent message)
         {
             if (!message.NewDownload)
             {
@@ -214,23 +214,23 @@ namespace NzbDrone.Core.History
                     EventType = ContentHistoryEventType.DownloadFolderImported,
                     Date = DateTime.UtcNow,
                     Quality = message.ContentInfo.Quality,
-                    SourceTitle = message.ImportedEpisode.SceneName ?? Path.GetFileNameWithoutExtension(message.ContentInfo.Path),
-                    GameId = message.ImportedEpisode.GameId,
+                    SourceTitle = message.ImportedContent.SceneName ?? Path.GetFileNameWithoutExtension(message.ContentInfo.Path),
+                    GameId = message.ImportedContent.GameId,
                     ContentId = content.Id,
                     DownloadId = downloadId,
                     Languages = message.ContentInfo.Languages
                 };
 
-                history.Data.Add("FileId", message.ImportedEpisode.Id.ToString());
+                history.Data.Add("FileId", message.ImportedContent.Id.ToString());
                 history.Data.Add("DroppedPath", message.ContentInfo.Path);
-                history.Data.Add("ImportedPath", Path.Combine(message.ContentInfo.Game.Path, message.ImportedEpisode.RelativePath));
+                history.Data.Add("ImportedPath", Path.Combine(message.ContentInfo.Game.Path, message.ImportedContent.RelativePath));
                 history.Data.Add("DownloadClient", message.DownloadClientInfo?.Type);
                 history.Data.Add("DownloadClientName", message.DownloadClientInfo?.Name);
                 history.Data.Add("ReleaseGroup", message.ContentInfo.ReleaseGroup);
                 history.Data.Add("CustomFormatScore", message.ContentInfo.CustomFormatScore.ToString());
                 history.Data.Add("Size", message.ContentInfo.Size.ToString());
-                history.Data.Add("IndexerFlags", message.ImportedEpisode.IndexerFlags.ToString());
-                history.Data.Add("ReleaseType", message.ImportedEpisode.ReleaseType.ToString());
+                history.Data.Add("IndexerFlags", message.ImportedContent.IndexerFlags.ToString());
+                history.Data.Add("ReleaseType", message.ImportedContent.ReleaseType.ToString());
 
                 _historyRepository.Insert(history);
             }

@@ -15,7 +15,7 @@ namespace Sonarr.Api.V5.Contents;
 
 public abstract class ContentControllerWithSignalR : RestControllerWithSignalR<ContentResource, Content>,
                                                      IHandle<ContentGrabbedEvent>,
-                                                     IHandle<EpisodeImportedEvent>,
+                                                     IHandle<ContentImportedEvent>,
                                                      IHandle<ContentFileDeletedEvent>
 {
     protected readonly IContentService _contentService;
@@ -132,7 +132,7 @@ public abstract class ContentControllerWithSignalR : RestControllerWithSignalR<C
     }
 
     [NonAction]
-    public void Handle(EpisodeImportedEvent message)
+    public void Handle(ContentImportedEvent message)
     {
         foreach (var content in message.ContentInfo.Contents)
         {

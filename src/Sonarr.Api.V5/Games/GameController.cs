@@ -26,7 +26,7 @@ namespace Sonarr.Api.V5.Games;
 
 [V5ApiController]
 public class GameController : RestControllerWithSignalR<GameResource, Game>,
-                            IHandle<EpisodeImportedEvent>,
+                            IHandle<ContentImportedEvent>,
                             IHandle<ContentFileDeletedEvent>,
                             IHandle<GameUpdatedEvent>,
                             IHandle<GameEditedEvent>,
@@ -330,9 +330,9 @@ public class GameController : RestControllerWithSignalR<GameResource, Game>,
     }
 
     [NonAction]
-    public void Handle(EpisodeImportedEvent message)
+    public void Handle(ContentImportedEvent message)
     {
-        BroadcastResourceChange(ModelAction.Updated, message.ImportedEpisode.GameId);
+        BroadcastResourceChange(ModelAction.Updated, message.ImportedContent.GameId);
     }
 
     [NonAction]

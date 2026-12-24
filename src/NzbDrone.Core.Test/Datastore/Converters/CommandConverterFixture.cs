@@ -2,6 +2,7 @@ using System.Data.SQLite;
 using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.Datastore.Converters;
+using NzbDrone.Core.MediaFiles.ContentImport.Manual;
 using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv.Commands;
@@ -49,6 +50,18 @@ namespace NzbDrone.Core.Test.Datastore.Converters
             var data = "{\"name\": \"EnsureMediaCovers\"}";
 
             Subject.Parse(data).Should().BeOfType<UnknownCommand>();
+        }
+
+        [Test]
+        public void should_read_manual_import_files_and_ignore_unknown_keys()
+        {
+            var data = "{\"name\": \"ManualImport\", \"files\": [{\"path\": \"file.mkv\", \"gameId\": 3, \"contentIds\": [5, 6], \"contentFileId\": 7, \"unknownId\": 8}]}";
+
+            var file = Subject.Parse(data).Should().BeOfType<ManualImportCommand>().Which.Files.Should().ContainSingle().Subject;
+
+            file.GameId.Should().Be(3);
+            file.ContentIds.Should().Equal(5, 6);
+            file.ContentFileId.Should().Be(7);
         }
 
         [Test]
