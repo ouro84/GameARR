@@ -1,10 +1,10 @@
+import Game, { GameMonitor, MonitorNewItems } from 'Game/Game';
 import Language from 'Language/Language';
-import Series, { MonitorNewItems, SeriesMonitor } from 'Series/Series';
 
 interface NewSeriesPayload {
   rootFolderPath: string;
   language: Language;
-  monitor: SeriesMonitor;
+  monitor: GameMonitor;
   monitorNewItems: MonitorNewItems;
   qualityProfileId: number;
   seasonFolder: boolean;
@@ -13,7 +13,7 @@ interface NewSeriesPayload {
   searchForCutoffUnmetEpisodes?: boolean;
 }
 
-function getNewSeries(series: Series, payload: NewSeriesPayload) {
+function getNewSeries(series: Game, payload: NewSeriesPayload) {
   const {
     rootFolderPath,
     monitor,

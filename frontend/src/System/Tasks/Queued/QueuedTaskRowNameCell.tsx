@@ -1,7 +1,7 @@
 import React from 'react';
 import { CommandBody } from 'Commands/Command';
 import TableRowCell from 'Components/Table/Cells/TableRowCell';
-import { useMultipleSeries } from 'Series/useSeries';
+import { useMultipleGames } from 'Game/useGames';
 import sortByProp from 'Utilities/Array/sortByProp';
 import translate from 'Utilities/String/translate';
 import styles from './QueuedTaskRowNameCell.module.css';
@@ -38,7 +38,7 @@ export default function QueuedTaskRowNameCell(
     gameIds.push(body.gameId);
   }
 
-  const series = useMultipleSeries(gameIds);
+  const series = useMultipleGames(gameIds);
   const sortedSeries = series.sort(sortByProp('sortTitle'));
 
   return (

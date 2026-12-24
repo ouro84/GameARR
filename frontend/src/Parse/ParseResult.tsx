@@ -1,7 +1,7 @@
 import React from 'react';
 import FieldSet from 'Components/FieldSet';
 import EpisodeFormats from 'Episode/EpisodeFormats';
-import SeriesTitleLink from 'Series/SeriesTitleLink';
+import GameTitleLink from 'Game/GameTitleLink';
 import padNumber from 'Utilities/Number/padNumber';
 import translate from 'Utilities/String/translate';
 import { ParseModel } from './ParseModel';
@@ -161,8 +161,8 @@ function ParseResult(props: ParseResultProps) {
           title={translate('MatchedToSeries')}
           data={
             game ? (
-              <SeriesTitleLink
-                seriesId={game.id}
+              <GameTitleLink
+                gameId={game.id}
                 titleSlug={game.titleSlug}
                 title={game.title}
               />

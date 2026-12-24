@@ -190,6 +190,13 @@ non vérifié s'écrit « À CONFIRMER ».
   (`FileNameValidationService`) suit le nom du champ de la ressource,
   sinon l'erreur ne s'affiche sous aucun champ (mesuré le 2026-12-22
   sur #16).
+- Le nom d'un fichier `*.module.css` sort du frontend : Vite en tire le
+  nom de la classe (`[name]_[local]_[hash]`), que `MainPagesTest.cs`
+  (`Automation.Test`) cherche par `div[class*='GameIndex']`. Une classe
+  peut aussi porter le nom d'une colonne enregistrée (`styles[name]` dans
+  `GameIndexRow.tsx` et `GameIndexTableHeader.tsx`) : renomme-la avec la
+  colonne, car ni le typecheck ni le lint ne signalent l'écart (relevé le
+  2026-12-24 sur #19).
 - Le nom d'une classe `*Resource` diffusée par SignalR est un contrat :
   `RestResource.ResourceName` en tire le nom du message, que
   `SignalRListener.tsx` compare à une chaîne. Renommer la classe sans

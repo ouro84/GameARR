@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect } from 'react';
-import SeriesMonitoringOptionsPopoverContent from 'AddSeries/SeriesMonitoringOptionsPopoverContent';
-import SeriesMonitorNewItemsOptionsPopoverContent from 'AddSeries/SeriesMonitorNewItemsOptionsPopoverContent';
+import GameMonitoringOptionsPopoverContent from 'AddGame/GameMonitoringOptionsPopoverContent';
+import GameMonitorNewItemsOptionsPopoverContent from 'AddGame/GameMonitorNewItemsOptionsPopoverContent';
 import Alert from 'Components/Alert';
 import Form from 'Components/Form/Form';
 import FormInput from 'Components/Form/FormInput';
@@ -178,7 +178,7 @@ function EditImportListModalContent({
                     <Icon className={styles.labelIcon} name={icons.INFO} />
                   }
                   title={translate('MonitoringOptions')}
-                  body={<SeriesMonitoringOptionsPopoverContent />}
+                  body={<GameMonitoringOptionsPopoverContent />}
                   position={tooltipPositions.RIGHT}
                 />
               </FormLabel>
@@ -199,7 +199,7 @@ function EditImportListModalContent({
                     <Icon className={styles.labelIcon} name={icons.INFO} />
                   }
                   title={translate('MonitorNewSeasons')}
-                  body={<SeriesMonitorNewItemsOptionsPopoverContent />}
+                  body={<GameMonitorNewItemsOptionsPopoverContent />}
                   position={tooltipPositions.RIGHT}
                 />
               </FormLabel>

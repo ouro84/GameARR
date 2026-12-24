@@ -4,9 +4,9 @@ import ModalBody from 'Components/Modal/ModalBody';
 import ModalContent from 'Components/Modal/ModalContent';
 import ModalFooter from 'Components/Modal/ModalFooter';
 import ModalHeader from 'Components/Modal/ModalHeader';
+import { Port } from 'Game/Game';
+import { useGame } from 'Game/useGames';
 import { kinds } from 'Helpers/Props';
-import { Season } from 'Series/Series';
-import { useSingleSeries } from 'Series/useSeries';
 import translate from 'Utilities/String/translate';
 import SelectSeasonRow from './SelectSeasonRow';
 
@@ -28,9 +28,9 @@ function SelectSeasonModalContent(props: SelectSeasonModalContentProps) {
     onSeasonsSelect,
     onModalClose,
   } = props;
-  const series = useSingleSeries(seriesId);
+  const series = useGame(seriesId);
   const [selected, setSelected] = useState(selectedSeasonNumbers);
-  const seasons = useMemo<Season[]>(() => {
+  const seasons = useMemo<Port[]>(() => {
     return series?.ports.slice(0).reverse() || [];
   }, [series]);
 

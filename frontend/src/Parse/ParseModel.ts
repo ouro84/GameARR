@@ -1,8 +1,8 @@
 import ModelBase from 'App/ModelBase';
 import Episode from 'Episode/Episode';
+import Game from 'Game/Game';
 import Language from 'Language/Language';
 import { QualityModel } from 'Quality/Quality';
-import Series from 'Series/Series';
 import { CustomFormat } from 'Settings/CustomFormats/CustomFormats/useCustomFormats';
 
 export interface GameTitleInfo {
@@ -32,7 +32,7 @@ export interface ParsedContentInfo {
 export interface ParseModel extends ModelBase {
   title: string;
   parsedContentInfo: ParsedContentInfo;
-  game?: Series;
+  game?: Game;
   contents: Episode[];
   languages?: Language[];
   customFormats?: CustomFormat[];

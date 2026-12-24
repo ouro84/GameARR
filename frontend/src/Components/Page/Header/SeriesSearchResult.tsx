@@ -1,7 +1,7 @@
 import React from 'react';
 import Label from 'Components/Label';
+import GamePoster from 'Game/GamePoster';
 import { kinds } from 'Helpers/Props';
-import SeriesPoster from 'Series/SeriesPoster';
 import { Tag } from 'Tags/useTags';
 import { SuggestedSeries } from './SeriesSearchInput';
 import styles from './SeriesSearchResult.module.css';
@@ -27,7 +27,7 @@ function SeriesSearchResult(props: SeriesSearchResultProps) {
 
   return (
     <div className={styles.result}>
-      <SeriesPoster
+      <GamePoster
         className={styles.poster}
         images={images}
         size={250}

@@ -1,7 +1,7 @@
 import React from 'react';
 import Episode from 'Episode/Episode';
 import SeasonEpisodeNumber from 'Episode/SeasonEpisodeNumber';
-import formatSeasonNumbers from 'Season/formatSeasonNumbers';
+import formatPorts from 'Port/formatPorts';
 
 interface EpisodeCellContentProps {
   episodes: Episode[];
@@ -19,7 +19,7 @@ export default function EpisodeCellContent({
   }
 
   if (isFullPort && seasonNumbers.length) {
-    return formatSeasonNumbers(seasonNumbers);
+    return formatPorts(seasonNumbers);
   }
 
   if (episodes.length === 1) {

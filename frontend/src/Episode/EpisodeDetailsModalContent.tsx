@@ -17,14 +17,14 @@ import useEpisode, {
   getQueryKey,
   useToggleEpisodesMonitored,
 } from 'Episode/useEpisode';
+import Game from 'Game/Game';
+import { useGame } from 'Game/useGames';
 import { icons, kinds, sizes } from 'Helpers/Props';
 import InteractiveSearchFilters from 'InteractiveSearch/InteractiveSearchFilters';
 import {
   hasFetchedReleases,
   useClearReleasesOnUnmount,
 } from 'InteractiveSearch/useReleases';
-import Series from 'Series/Series';
-import { useSingleSeries } from 'Series/useSeries';
 import getSeriesPath from 'Utilities/Series/getSeriesPath';
 import translate from 'Utilities/String/translate';
 import EpisodeHistory from './History/EpisodeHistory';
@@ -73,7 +73,7 @@ function EpisodeDetailsModalContent({
     titleSlug,
     monitored: seriesMonitored,
     runtime,
-  } = useSingleSeries(seriesId) as Series;
+  } = useGame(seriesId) as Game;
 
   const episode = useEpisode(episodeId, episodeEntity) as Episode;
 

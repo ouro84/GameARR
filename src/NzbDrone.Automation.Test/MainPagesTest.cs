@@ -26,7 +26,7 @@ namespace NzbDrone.Automation.Test
             var imageName = MethodBase.GetCurrentMethod().Name;
             TakeScreenshot(imageName);
 
-            _page.Find(By.CssSelector("div[class*='SeriesIndex']")).Should().NotBeNull();
+            _page.Find(By.CssSelector("div[class*='GameIndex']")).Should().NotBeNull();
         }
 
         [Test]
@@ -88,7 +88,7 @@ namespace NzbDrone.Automation.Test
             var imageName = MethodBase.GetCurrentMethod().Name;
             TakeScreenshot(imageName);
 
-            _page.Find(By.CssSelector("input[class*='AddNewSeries-searchInput']")).Should().NotBeNull();
+            _page.Find(By.CssSelector("input[class*='AddNewGame'][class*='searchInput']")).Should().NotBeNull();
         }
     }
 }

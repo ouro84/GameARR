@@ -10,6 +10,8 @@ import ModalHeader from 'Components/Modal/ModalHeader';
 import DownloadProtocol from 'DownloadClient/DownloadProtocol';
 import EpisodeLanguages from 'Episode/EpisodeLanguages';
 import EpisodeQuality from 'Episode/EpisodeQuality';
+import Game from 'Game/Game';
+import { useGame } from 'Game/useGames';
 import usePrevious from 'Helpers/Hooks/usePrevious';
 import SelectEpisodeModal from 'InteractiveImport/Episode/SelectEpisodeModal';
 import { SelectedEpisode } from 'InteractiveImport/Episode/SelectEpisodeModalContent';
@@ -19,10 +21,8 @@ import SelectSeasonModal from 'InteractiveImport/Season/SelectSeasonModal';
 import SelectSeriesModal from 'InteractiveImport/Series/SelectSeriesModal';
 import { ReleaseEpisode, useGrabRelease } from 'InteractiveSearch/useReleases';
 import Language from 'Language/Language';
+import formatPorts from 'Port/formatPorts';
 import { QualityModel } from 'Quality/Quality';
-import formatSeasonNumbers from 'Season/formatSeasonNumbers';
-import Series from 'Series/Series';
-import { useSingleSeries } from 'Series/useSeries';
 import { useEnabledDownloadClients } from 'Settings/DownloadClients/DownloadClients/useDownloadClients';
 import padNumber from 'Utilities/Number/padNumber';
 import translate from 'Utilities/String/translate';
@@ -81,7 +81,7 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
   );
   const previousIsGrabbing = usePrevious(isGrabbing);
 
-  const series: Series | undefined = useSingleSeries(seriesId);
+  const series: Game | undefined = useGame(seriesId);
   const { data: downloadClients } = useEnabledDownloadClients(protocol);
 
   const episodeInfo = useMemo(() => {
@@ -104,7 +104,7 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
   }, [setSelectModalOpen]);
 
   const onSeriesSelect = useCallback(
-    (s: Series) => {
+    (s: Game) => {
       setSeriesId(s.id);
       setSeasonNumbers([]);
       setEpisodes([]);
@@ -244,7 +244,7 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
               <OverrideMatchData
                 value={
                   seasonNumbers.length > 1
-                    ? formatSeasonNumbers(seasonNumbers)
+                    ? formatPorts(seasonNumbers)
                     : seasonNumbers[0]
                 }
                 isDisabled={!series}

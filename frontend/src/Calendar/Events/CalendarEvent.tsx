@@ -9,8 +9,8 @@ import Link from 'Components/Link/Link';
 import EpisodeDetailsModal from 'Episode/EpisodeDetailsModal';
 import episodeEntities from 'Episode/episodeEntities';
 import { useEpisodeFile } from 'EpisodeFile/EpisodeFileProvider';
+import { useGame } from 'Game/useGames';
 import { icons, kinds } from 'Helpers/Props';
-import { useSingleSeries } from 'Series/useSeries';
 import { useUiSettingsValues } from 'Settings/UI/useUiSettings';
 import formatDateTime from 'Utilities/Date/formatDateTime';
 import formatTime from 'Utilities/Date/formatTime';
@@ -50,7 +50,7 @@ function CalendarEvent(props: CalendarEventProps) {
     onEventModalOpenToggle,
   } = props;
 
-  const series = useSingleSeries(gameId);
+  const series = useGame(gameId);
   const episodeFile = useEpisodeFile(contentFileId);
   const queueItem = useQueueItemForEpisode(id);
 

@@ -1,9 +1,9 @@
-import Series from 'Series/Series';
+import Game from 'Game/Game';
 
 const STARTS_WITH_NUMBER_REGEX = /^\d/;
 
 export default function getIndexOfFirstCharacter(
-  items: Series[],
+  items: Game[],
   character: string
 ) {
   return items.findIndex((item) => {
