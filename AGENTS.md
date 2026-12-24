@@ -192,7 +192,7 @@ non vérifié s'écrit « À CONFIRMER ».
   sur #16).
 - Le nom d'un fichier `*.module.css` sort du frontend : Vite en tire le
   nom de la classe (`[name]_[local]_[hash]`), que `MainPagesTest.cs`
-  (`Automation.Test`) cherche par `div[class*='SeriesIndex']`. Une classe
+  (`Automation.Test`) cherche par `div[class*='GameIndex']`. Une classe
   peut aussi porter le nom d'une colonne enregistrée (`styles[name]` dans
   `GameIndexRow.tsx` et `GameIndexTableHeader.tsx`) : renomme-la avec la
   colonne, car ni le typecheck ni le lint ne signalent l'écart (relevé le
