@@ -164,6 +164,14 @@ non vérifié s'écrit « À CONFIRMER ».
   (`useEpisodes.ts`, `useSeriesHistory.ts`) et l'objet rangé dans une
   constante sans type avant d'être passé à un `Partial<…>` (`updates`
   dans `InteractiveImportModalContent.tsx`).
+- Le nom d'une commande est un contrat : c'est le nom de la classe sans
+  `Command`, et les noms des propriétés font le corps JSON. Renommer
+  l'une ou l'autre touche `CommandNames.ts`, `Command.ts`, chaque
+  `executeCommand`, les filtres `findCommand` et `useCommandExecuting`
+  (`isSameCommand` compare clé par clé), `toWantedSearchCommandBody.ts`,
+  les icônes de `Message.tsx` et `QueuedTaskRowNameCell.tsx`. Une clé
+  oubliée dans un corps de commande est ignorée sans erreur (relevé le
+  2026-12-24 sur #10).
 - Une clé de tri inconnue ne produit pas d'erreur : l'API répond 200 et
   trie par la clé par défaut (`/queue?sortKey=episodes.title` trie par
   `timeleft`). Une ancienne route répond 404 en `GET` mais 405 en
@@ -240,6 +248,12 @@ produisent un autre encodage.
   message timed out » quand le poste est chargé : chaque expression a
   un délai de 1 s. Relance `Sonarr.Common.Test.dll` en entier, au
   calme (mesuré le 2026-12-22).
+- Un build peut échouer sur MSB3491 « Access to the path is denied » en
+  écrivant un `*.txt` sous `_temp/obj` (`PublishOutputs`,
+  `FileListAbsolute`), sur des projets différents à chaque passage,
+  alors que le code compile. Cause À CONFIRMER (antivirus probable) :
+  relance le build, qui finit par passer (mesuré le 2026-12-24 sur
+  #10).
 - `jq` n'est pas installé : filtre le JSON de `gh` avec son option
   `--jq`.
 - Builde toujours `src/Sonarr.sln`. Un `.csproj` seul produit environ
