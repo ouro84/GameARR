@@ -132,13 +132,13 @@ function GameIndexPosterInfo(props: GameIndexPosterInfoProps) {
     );
   }
 
-  if (sortKey === 'seasonCount') {
-    let ports = translate('OneSeason');
+  if (sortKey === 'portCount') {
+    let ports = translate('OnePort');
 
     if (portCount === 0) {
-      ports = translate('NoSeasons');
+      ports = translate('NoPorts');
     } else if (portCount > 1) {
-      ports = translate('CountSeasons', { count: portCount });
+      ports = translate('CountPorts', { count: portCount });
     }
 
     return <div className={styles.info}>{ports}</div>;

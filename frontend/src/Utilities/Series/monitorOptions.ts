@@ -10,37 +10,37 @@ const monitorOptions: MonitorOption[] = [
   {
     key: 'all',
     get value() {
-      return translate('MonitorAllEpisodes');
+      return translate('MonitorAllContents');
     },
   },
   {
     key: 'future',
     get value() {
-      return translate('MonitorFutureEpisodes');
+      return translate('MonitorFutureContents');
     },
   },
   {
     key: 'missing',
     get value() {
-      return translate('MonitorMissingEpisodes');
+      return translate('MonitorMissingContents');
     },
   },
   {
     key: 'existing',
     get value() {
-      return translate('MonitorExistingEpisodes');
+      return translate('MonitorExistingContents');
     },
   },
   {
     key: 'recent',
     get value() {
-      return translate('MonitorRecentEpisodes');
+      return translate('MonitorRecentContents');
     },
   },
   {
     key: 'none',
     get value() {
-      return translate('MonitorNoEpisodes');
+      return translate('MonitorNoContents');
     },
   },
 ];

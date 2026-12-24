@@ -66,7 +66,7 @@ function GameImage({
         type = translate('ImageFanart');
         break;
       case 'season':
-        type = translate('ImageSeason');
+        type = translate('ImagePort');
         break;
       default:
         break;

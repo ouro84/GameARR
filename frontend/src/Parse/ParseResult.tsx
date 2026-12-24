@@ -47,7 +47,7 @@ function ParseResult(props: ParseResultProps) {
           data={releaseTitle}
         />
 
-        <ParseResultItem title={translate('SeriesTitle')} data={gameTitle} />
+        <ParseResultItem title={translate('GameTitle')} data={gameTitle} />
 
         <ParseResultItem
           title={translate('Year')}

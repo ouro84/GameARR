@@ -260,7 +260,7 @@ function SignalRListener() {
 
         updateQueryClientItem(queryClient, ['/game'], updatedItem, true);
 
-        repopulatePage('seriesUpdated');
+        repopulatePage('gameUpdated');
       } else if (body.action === 'deleted') {
         removeQueryClientItem(queryClient, ['/game'], body.resource.id);
       }

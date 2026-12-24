@@ -14,13 +14,13 @@ const { useOptions, useOption, setOptions, setOption, setSort } =
       columns: [
         {
           name: 'games.sortTitle',
-          label: () => translate('SeriesTitle'),
+          label: () => translate('GameTitle'),
           isSortable: true,
           isVisible: true,
         },
         {
           name: 'contents.contentNumber',
-          label: () => translate('Episode'),
+          label: () => translate('Content'),
           isVisible: true,
         },
         {

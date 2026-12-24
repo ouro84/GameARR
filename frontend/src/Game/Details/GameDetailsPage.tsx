@@ -9,8 +9,8 @@ import GameDetails from './GameDetails';
 
 function GameDetailsPage() {
   const { data: allGames } = useGames();
-  const { seriesId: gameIdParam, titleSlug } = useParams<{
-    seriesId?: string;
+  const { gameId: gameIdParam, titleSlug } = useParams<{
+    gameId?: string;
     titleSlug: string;
   }>();
   const navigate = useNavigate();
@@ -45,7 +45,7 @@ function GameDetailsPage() {
   ]);
 
   if (!game) {
-    return <NotFound message={translate('SeriesCannotBeFound')} />;
+    return <NotFound message={translate('GameCannotBeFound')} />;
   }
 
   return <GameDetails gameId={game.id} />;

@@ -54,18 +54,16 @@ function OrganizeGamesModalContent({
 
   return (
     <ModalContent onModalClose={onModalClose}>
-      <ModalHeader>
-        {translate('OrganizeSelectedSeriesModalHeader')}
-      </ModalHeader>
+      <ModalHeader>{translate('OrganizeSelectedGamesModalHeader')}</ModalHeader>
 
       <ModalBody>
         <p className={styles.intro}>
-          {translate('OrganizeSelectedSeriesModalAlert')}
+          {translate('OrganizeSelectedGamesModalAlert')}
           <Icon className={styles.renameIcon} name={icons.ORGANIZE} />
         </p>
 
         <div className={styles.message}>
-          {translate('OrganizeSelectedSeriesModalConfirmation', {
+          {translate('OrganizeSelectedGamesModalConfirmation', {
             count: gameTitles.length,
           })}
         </div>

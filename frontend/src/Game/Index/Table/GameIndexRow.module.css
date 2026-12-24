@@ -90,7 +90,7 @@
   flex: 0 0 180px;
 }
 
-.episodeFileQualities {
+.contentFileQualities {
   composes: cell;
 
   flex: 0 0 220px;
@@ -104,7 +104,7 @@
   flex: 0 0 160px;
 }
 
-.seasonCount {
+.portCount {
   composes: cell;
 
   flex: 0 0 80px;
@@ -122,7 +122,7 @@
   flex: 0 0 150px;
 }
 
-.episodeProgress {
+.contentProgress {
   composes: cell;
 
   display: flex;
@@ -131,7 +131,7 @@
   flex-direction: column;
 }
 
-.episodeCount {
+.contentCount {
   composes: cell;
 
   display: flex;
@@ -183,7 +183,7 @@
   flex: 0 0 120px;
 }
 
-.averageSizePerEpisode {
+.averageSizePerContent {
   composes: cell;
 
   flex: 0 0 160px;

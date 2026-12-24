@@ -70,8 +70,8 @@ function ImportGameSearchResult({
           name={icons.EXTERNAL_LINK}
           size={16}
           to={`https://www.thetvdb.com/?tab=series&id=${tvdbId}`}
-          title={translate('ViewSeriesOnTvdb', { title })}
-          aria-label={translate('ViewSeriesOnTvdb', { title })}
+          title={translate('ViewGameOnTvdb', { title })}
+          aria-label={translate('ViewGameOnTvdb', { title })}
         />
       </div>
     </div>

@@ -39,8 +39,8 @@ function PortInteractiveSearchModalContent({
       <ModalHeader>
         {platformId === null
           ? translate('InteractiveSearchModalHeader')
-          : translate('InteractiveSearchModalHeaderSeason', {
-              season: formatPort(platformId),
+          : translate('InteractiveSearchModalHeaderPort', {
+              port: formatPort(platformId),
             })}
       </ModalHeader>
 
@@ -62,8 +62,8 @@ function PortInteractiveSearchModalContent({
 
       <ModalFooter className={styles.modalFooter}>
         <div>
-          {translate('EpisodesInSeason', {
-            episodeCount: contentCount,
+          {translate('ContentsInPort', {
+            contentCount,
           })}
         </div>
 

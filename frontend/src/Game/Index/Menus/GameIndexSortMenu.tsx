@@ -101,30 +101,30 @@ function GameIndexSortMenu(props: GameIndexSortMenuProps) {
         </SortMenuItem>
 
         <SortMenuItem
-          name="seasonCount"
+          name="portCount"
           sortKey={sortKey}
           sortDirection={sortDirection}
           onPress={onSortSelect}
         >
-          {translate('Seasons')}
+          {translate('Ports')}
         </SortMenuItem>
 
         <SortMenuItem
-          name="episodeProgress"
+          name="contentProgress"
           sortKey={sortKey}
           sortDirection={sortDirection}
           onPress={onSortSelect}
         >
-          {translate('Episodes')}
+          {translate('Contents')}
         </SortMenuItem>
 
         <SortMenuItem
-          name="episodeCount"
+          name="contentCount"
           sortKey={sortKey}
           sortDirection={sortDirection}
           onPress={onSortSelect}
         >
-          {translate('EpisodeCount')}
+          {translate('ContentCount')}
         </SortMenuItem>
 
         <SortMenuItem
@@ -146,12 +146,12 @@ function GameIndexSortMenu(props: GameIndexSortMenuProps) {
         </SortMenuItem>
 
         <SortMenuItem
-          name="averageSizePerEpisode"
+          name="averageSizePerContent"
           sortKey={sortKey}
           sortDirection={sortDirection}
           onPress={onSortSelect}
         >
-          {translate('AverageSizePerEpisode')}
+          {translate('AverageSizePerContent')}
         </SortMenuItem>
 
         <SortMenuItem

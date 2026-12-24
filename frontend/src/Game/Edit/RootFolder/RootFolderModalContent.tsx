@@ -59,12 +59,12 @@ function RootFolderModalContent(props: RootFolderModalContentProps) {
 
   return (
     <ModalContent onModalClose={onModalClose}>
-      <ModalHeader>{translate('UpdateSeriesPath')}</ModalHeader>
+      <ModalHeader>{translate('UpdateGamePath')}</ModalHeader>
 
       <ModalBody>
         <FormRow>
           <FormLabel>{translate('RootFolder')}</FormLabel>
-          <FormInputHelpText text={translate('SeriesEditRootFolderHelpText')} />
+          <FormInputHelpText text={translate('GameEditRootFolderHelpText')} />
           <FormInput
             type={inputTypes.ROOT_FOLDER_SELECT}
             name="rootFolderPath"

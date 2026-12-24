@@ -21,7 +21,7 @@ export default function GameIndexFilterModal(props: GameIndexFilterModalProps) {
       {...props}
       sectionItems={sectionItems}
       filterBuilderProps={FILTER_BUILDER}
-      customFilterType="series"
+      customFilterType="game"
       dispatchSetFilter={dispatchSetFilter}
     />
   );

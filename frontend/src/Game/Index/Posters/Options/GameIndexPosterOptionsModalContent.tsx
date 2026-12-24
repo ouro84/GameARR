@@ -122,7 +122,7 @@ function GameIndexPosterOptionsModalContent({
 
           <FormRow>
             <FormLabel>{translate('ShowTitle')}</FormLabel>
-            <FormInputHelpText text={translate('ShowSeriesTitleHelpText')} />
+            <FormInputHelpText text={translate('ShowGameTitleHelpText')} />
             <FormInput
               type={inputTypes.CHECK}
               name="showTitle"

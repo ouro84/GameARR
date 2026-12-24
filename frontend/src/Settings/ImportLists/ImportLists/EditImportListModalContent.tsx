@@ -168,7 +168,7 @@ function EditImportListModalContent({
             />
           </FormRow>
 
-          <ModalSection title={translate('Series')}>
+          <ModalSection title={translate('Game')}>
             <FormRow>
               <FormLabel>
                 {translate('Monitor')}
@@ -193,19 +193,17 @@ function EditImportListModalContent({
 
             <FormRow>
               <FormLabel>
-                {translate('MonitorNewSeasons')}
+                {translate('MonitorNewPorts')}
                 <Popover
                   anchor={
                     <Icon className={styles.labelIcon} name={icons.INFO} />
                   }
-                  title={translate('MonitorNewSeasons')}
+                  title={translate('MonitorNewPorts')}
                   body={<GameMonitorNewItemsOptionsPopoverContent />}
                   position={tooltipPositions.RIGHT}
                 />
               </FormLabel>
-              <FormInputHelpText
-                text={translate('MonitorNewSeasonsHelpText')}
-              />
+              <FormInputHelpText text={translate('MonitorNewPortsHelpText')} />
               <FormInput
                 type={inputTypes.MONITOR_NEW_ITEMS_SELECT}
                 name="monitorNewItems"

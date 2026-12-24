@@ -65,13 +65,13 @@ function DeleteGamesModalContent({
 
   return (
     <ModalContent onModalClose={onModalClose}>
-      <ModalHeader>{translate('DeleteSelectedSeries')}</ModalHeader>
+      <ModalHeader>{translate('DeleteSelectedGames')}</ModalHeader>
       <ModalBody>
         <div>
           <FormRow>
             <FormLabel>{translate('AddListExclusion')}</FormLabel>
             <FormInputHelpText
-              text={translate('AddListExclusionSeriesHelpText')}
+              text={translate('AddListExclusionGamesHelpText')}
             />
             <FormInput
               type={inputTypes.CHECK}
@@ -84,14 +84,14 @@ function DeleteGamesModalContent({
           <FormRow>
             <FormLabel>
               {games.length > 1
-                ? translate('DeleteSeriesFolders')
-                : translate('DeleteSeriesFolder')}
+                ? translate('DeleteGameFolders')
+                : translate('DeleteGameFolder')}
             </FormLabel>
             <FormInputHelpText
               text={
                 games.length > 1
-                  ? translate('DeleteSeriesFoldersHelpText')
-                  : translate('DeleteSeriesFolderHelpText')
+                  ? translate('DeleteGameFoldersHelpText')
+                  : translate('DeleteGameFolderHelpText')
               }
             />
             <FormInput
@@ -106,10 +106,10 @@ function DeleteGamesModalContent({
 
         <div className={styles.message}>
           {deleteFiles
-            ? translate('DeleteSeriesFolderCountWithFilesConfirmation', {
+            ? translate('DeleteGameFolderCountWithFilesConfirmation', {
                 count: games.length,
               })
-            : translate('DeleteSeriesFolderCountConfirmation', {
+            : translate('DeleteGameFolderCountConfirmation', {
                 count: games.length,
               })}
         </div>

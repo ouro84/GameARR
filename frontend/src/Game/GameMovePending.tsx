@@ -13,7 +13,7 @@ function GameMovePending({ className, pendingPath }: GameMovePendingProps) {
     <Icon
       className={className}
       name={icons.PENDING}
-      title={translate('SeriesMovePending', { path: pendingPath })}
+      title={translate('GameMovePending', { path: pendingPath })}
     />
   );
 }

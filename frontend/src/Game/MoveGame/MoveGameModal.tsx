@@ -46,13 +46,13 @@ function MoveGameModal({
 
         <ModalBody>
           {destinationRootFolder
-            ? translate('MoveSeriesFoldersToRootFolder', {
+            ? translate('MoveGameFoldersToRootFolder', {
                 destinationRootFolder,
               })
             : null}
 
           {originalPath && destinationPath
-            ? translate('MoveSeriesFoldersToNewPath', {
+            ? translate('MoveGameFoldersToNewPath', {
                 originalPath,
                 destinationPath,
               })
@@ -61,11 +61,11 @@ function MoveGameModal({
 
         <ModalFooter>
           <Button className={styles.doNotMoveButton} onPress={onSavePress}>
-            {translate('MoveSeriesFoldersDontMoveFiles')}
+            {translate('MoveGameFoldersDontMoveFiles')}
           </Button>
 
           <Button kind={kinds.DANGER} onPress={onMoveGamePress}>
-            {translate('MoveSeriesFoldersMoveFiles')}
+            {translate('MoveGameFoldersMoveFiles')}
           </Button>
         </ModalFooter>
       </ModalContent>

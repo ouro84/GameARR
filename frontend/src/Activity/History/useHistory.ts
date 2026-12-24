@@ -94,7 +94,7 @@ export const FILTER_BUILDER: FilterBuilderProp<History>[] = [
   },
   {
     name: 'gameIds',
-    label: () => translate('Series'),
+    label: () => translate('Game'),
     type: 'equal',
     valueType: filterBuilderValueTypes.SERIES,
   },

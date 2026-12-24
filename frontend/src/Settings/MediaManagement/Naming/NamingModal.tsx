@@ -308,7 +308,7 @@ function getNamingTokenGroups({
   }
 
   if (episode) {
-    groups.push({ legend: translate('Episode'), tokens: episodeTokens });
+    groups.push({ legend: translate('Content'), tokens: episodeTokens });
   }
 
   if (additional) {

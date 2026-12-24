@@ -51,9 +51,9 @@ function PortPassPort(props: PortPassPortProps) {
           styles.contents,
           percentOfContents === 100 && styles.allContents
         )}
-        title={translate('SeasonPassEpisodesDownloaded', {
-          episodeFileCount: contentFileCount,
-          totalEpisodeCount: totalContentCount,
+        title={translate('PortContentsDownloaded', {
+          contentFileCount,
+          totalContentCount,
         })}
       >
         {totalContentCount === 0

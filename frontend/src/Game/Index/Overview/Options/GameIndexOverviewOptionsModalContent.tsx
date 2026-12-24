@@ -53,7 +53,7 @@ function GameIndexOverviewOptionsModalContent({
     showQualityProfile,
     showPreviousAiring,
     showAdded,
-    showSeasonCount,
+    showPortCount,
     showPath,
     showSizeOnDisk,
     showTags,
@@ -153,12 +153,12 @@ function GameIndexOverviewOptionsModalContent({
           </FormRow>
 
           <FormRow>
-            <FormLabel>{translate('ShowSeasonCount')}</FormLabel>
-            <FormInputHelpText text={translate('ShowSeasonCountHelpText')} />
+            <FormLabel>{translate('ShowPortCount')}</FormLabel>
+            <FormInputHelpText text={translate('ShowPortCountHelpText')} />
             <FormInput
               type={inputTypes.CHECK}
-              name="showSeasonCount"
-              value={showSeasonCount}
+              name="showPortCount"
+              value={showPortCount}
               onChange={onOverviewOptionChange}
             />
           </FormRow>

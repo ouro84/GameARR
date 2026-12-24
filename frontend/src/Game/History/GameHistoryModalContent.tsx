@@ -23,8 +23,8 @@ const columns: Column[] = [
     isVisible: true,
   },
   {
-    name: 'episode',
-    label: () => translate('Episode'),
+    name: 'content',
+    label: () => translate('Content'),
     isVisible: true,
   },
   {
@@ -93,8 +93,8 @@ function GameHistoryModalContent({
       <ModalHeader>
         {platformId == null
           ? translate('History')
-          : translate('HistoryModalHeaderSeason', {
-              season: formatPort(platformId),
+          : translate('HistoryModalHeaderPort', {
+              port: formatPort(platformId),
             })}
       </ModalHeader>
 

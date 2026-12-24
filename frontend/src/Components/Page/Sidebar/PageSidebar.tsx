@@ -33,7 +33,6 @@ interface SidebarItem {
   iconName?: IconName;
   title: string | (() => string);
   to: string;
-  alias?: string;
   isActive?: boolean;
   isActiveParent?: boolean;
   isParentItem?: boolean;
@@ -64,9 +63,8 @@ const GROUPS: SidebarGroup[] = [
       },
       {
         iconName: icons.SERIES_CONTINUING,
-        title: () => translate('Series'),
-        to: '/series',
-        alias: '/serieseditor',
+        title: () => translate('Games'),
+        to: '/game',
         children: [
           {
             title: () => translate('AddNew'),
@@ -227,10 +225,7 @@ function PageSidebar() {
           }
         }
 
-        if (
-          (link.to !== '/' && pathname.startsWith(link.to)) ||
-          (link.alias && pathname.startsWith(link.alias))
-        ) {
+        if (link.to !== '/' && pathname.startsWith(link.to)) {
           return true;
         }
 

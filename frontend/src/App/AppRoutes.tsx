@@ -42,13 +42,13 @@ export function appRouteElements() {
         Until then, "/" redirects to GameIndex and the sidebar's "Home" nav is hidden.
       */}
 
-      <Route path="/" element={<Navigate to="/series" replace={true} />} />
+      <Route path="/" element={<Navigate to="/game" replace={true} />} />
 
       {/*
         Series
       */}
 
-      <Route path="/series" element={<GameIndex />} />
+      <Route path="/game" element={<GameIndex />} />
 
       <Route path="/add/new" element={<AddNewGame />} />
 
@@ -56,22 +56,9 @@ export function appRouteElements() {
 
       <Route path="/add/import/:rootFolderId" element={<ImportGame />} />
 
-      <Route
-        path="/serieseditor"
-        element={<Navigate to="/series" replace={true} />}
-      />
+      <Route path="/game/:titleSlug/:gameId" element={<GameDetailsPage />} />
 
-      <Route
-        path="/seasonpass"
-        element={<Navigate to="/series" replace={true} />}
-      />
-
-      <Route
-        path="/series/:titleSlug/:seriesId"
-        element={<GameDetailsPage />}
-      />
-
-      <Route path="/series/:titleSlug" element={<GameDetailsPage />} />
+      <Route path="/game/:titleSlug" element={<GameDetailsPage />} />
 
       <Route path="/statistics" element={<Statistics />} />
 

@@ -46,7 +46,7 @@ namespace NzbDrone.Automation.Test.PageModel
             });
         }
 
-        public IWebElement SeriesNavIcon => Find(By.LinkText("Series"));
+        public IWebElement GamesNavIcon => Find(By.LinkText("Games"));
 
         public IWebElement CalendarNavIcon => Find(By.LinkText("Calendar"));
 

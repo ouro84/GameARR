@@ -7,13 +7,13 @@ function GameMonitorNewItemsOptionsPopoverContent() {
   return (
     <DescriptionList>
       <DescriptionListItem
-        title={translate('MonitorAllSeasons')}
-        data={translate('MonitorAllSeasonsDescription')}
+        title={translate('MonitorAllPorts')}
+        data={translate('MonitorAllPortsDescription')}
       />
 
       <DescriptionListItem
-        title={translate('MonitorNoNewSeasons')}
-        data={translate('MonitorNoNewSeasonsDescription')}
+        title={translate('MonitorNoNewPorts')}
+        data={translate('MonitorNoNewPortsDescription')}
       />
     </DescriptionList>
   );

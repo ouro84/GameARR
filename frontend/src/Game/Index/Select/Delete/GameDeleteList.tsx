@@ -44,8 +44,8 @@ function GameDeleteList({
                   {contentFileCount ? (
                     <span className={styles.statistics}>
                       (
-                      {translate('DeleteSeriesFolderEpisodeCount', {
-                        episodeFileCount: contentFileCount,
+                      {translate('DeleteGameFolderContentCount', {
+                        contentFileCount,
                         size: formatBytes(sizeOnDisk),
                       })}
                       )
@@ -60,8 +60,8 @@ function GameDeleteList({
 
       {showFileDetails && totalContentFileCount ? (
         <div className={styles.deleteFilesMessage}>
-          {translate('DeleteSeriesFolderEpisodeCount', {
-            episodeFileCount: totalContentFileCount,
+          {translate('DeleteGameFolderContentCount', {
+            contentFileCount: totalContentFileCount,
             size: formatBytes(totalSizeOnDisk),
           })}
         </div>

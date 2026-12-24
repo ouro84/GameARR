@@ -68,10 +68,10 @@ function GameIndexProgressBar(props: GameIndexProgressBarProps) {
       size={detailedProgressBar ? sizes.MEDIUM : sizes.SMALL}
       showText={detailedProgressBar}
       text={text}
-      title={translate('SeriesProgressBarText', {
-        episodeFileCount: contentFileCount,
-        episodeCount: contentCount,
-        totalEpisodeCount: totalContentCount,
+      title={translate('GameProgressBarText', {
+        contentFileCount,
+        contentCount,
+        totalContentCount,
         downloadingCount: queueDetails.count,
       })}
       width={width}

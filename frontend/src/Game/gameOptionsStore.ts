@@ -28,7 +28,7 @@ export interface GameOptions {
     showQualityProfile: boolean;
     showPreviousAiring: boolean;
     showAdded: boolean;
-    showSeasonCount: boolean;
+    showPortCount: boolean;
     showPath: boolean;
     showSizeOnDisk: boolean;
     showTags: boolean;
@@ -44,7 +44,7 @@ export interface GameOptions {
 }
 
 const { useOptions, useOption, setOptions, setOption, setSort, getOptions } =
-  createOptionsStore<GameOptions>('series_options', () => {
+  createOptionsStore<GameOptions>('game_options', () => {
     return {
       selectedFilterKey: 'all',
       sortKey: 'sortTitle',
@@ -70,7 +70,7 @@ const { useOptions, useOption, setOptions, setOption, setSort, getOptions } =
         showQualityProfile: true,
         showPreviousAiring: false,
         showAdded: false,
-        showSeasonCount: true,
+        showPortCount: true,
         showPath: false,
         showSizeOnDisk: false,
         showTags: false,
@@ -94,7 +94,7 @@ const { useOptions, useOption, setOptions, setOption, setSort, getOptions } =
         },
         {
           name: 'sortTitle',
-          label: () => translate('SeriesTitle'),
+          label: () => translate('GameTitle'),
           isSortable: true,
           isVisible: true,
           isModifiable: 'disabled',
@@ -142,8 +142,8 @@ const { useOptions, useOption, setOptions, setOption, setSort, getOptions } =
           isVisible: false,
         },
         {
-          name: 'seasonCount',
-          label: () => translate('Seasons'),
+          name: 'portCount',
+          label: () => translate('Ports'),
           isSortable: true,
           isVisible: true,
         },
@@ -154,14 +154,14 @@ const { useOptions, useOption, setOptions, setOption, setSort, getOptions } =
           isVisible: false,
         },
         {
-          name: 'episodeProgress',
-          label: () => translate('Episodes'),
+          name: 'contentProgress',
+          label: () => translate('Contents'),
           isSortable: true,
           isVisible: true,
         },
         {
-          name: 'episodeCount',
-          label: () => translate('EpisodeCount'),
+          name: 'contentCount',
+          label: () => translate('ContentCount'),
           isSortable: true,
           isVisible: false,
         },
@@ -184,7 +184,7 @@ const { useOptions, useOption, setOptions, setOption, setSort, getOptions } =
           isVisible: false,
         },
         {
-          name: 'averageSizePerEpisode',
+          name: 'averageSizePerContent',
           label: () => translate('AverageSize'),
           isSortable: true,
           isVisible: false,
@@ -220,7 +220,7 @@ const { useOptions, useOption, setOptions, setOption, setSort, getOptions } =
           isVisible: false,
         },
         {
-          name: 'episodeFileQualities',
+          name: 'contentFileQualities',
           label: () => translate('ContentFileQualities'),
           isSortable: false,
           isVisible: false,
@@ -233,7 +233,7 @@ const { useOptions, useOption, setOptions, setOption, setSort, getOptions } =
         },
         {
           name: 'monitorNewItems',
-          label: () => translate('MonitorNewSeasons'),
+          label: () => translate('MonitorNewPorts'),
           isSortable: true,
           isVisible: false,
         },

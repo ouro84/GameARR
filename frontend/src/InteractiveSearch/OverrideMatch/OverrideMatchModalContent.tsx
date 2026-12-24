@@ -255,7 +255,7 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
 
           <DescriptionListItem
             className={styles.item}
-            title={translate('Episodes')}
+            title={translate('Contents')}
             data={
               <OverrideMatchData
                 value={episodeInfo}

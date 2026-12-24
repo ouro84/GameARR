@@ -16,7 +16,7 @@ interface GameIndexOverviewInfoProps {
   showQualityProfile: boolean;
   showPreviousAiring: boolean;
   showAdded: boolean;
-  showSeasonCount: boolean;
+  showPortCount: boolean;
   showPath: boolean;
   showSizeOnDisk: boolean;
   showTags: boolean;
@@ -43,7 +43,7 @@ const GameIndexOverviewInfo = forwardRef<
     showQualityProfile,
     showPreviousAiring,
     showAdded,
-    showSeasonCount,
+    showPortCount,
     showPath,
     showSizeOnDisk,
     showTags,
@@ -119,7 +119,7 @@ const GameIndexOverviewInfo = forwardRef<
         className={styles.chip}
         title={formatDateTime(previousAiring, longDateFormat, timeFormat)}
       >
-        <span className={styles.dateLabel}>{translate('Aired')}</span>
+        <span className={styles.dateLabel}>{translate('Released')}</span>
         {getRelativeDate({
           date: previousAiring,
           shortDateFormat,
@@ -150,17 +150,17 @@ const GameIndexOverviewInfo = forwardRef<
     );
   }
 
-  if (showSeasonCount || sortKey === 'seasonCount') {
-    let ports = translate('OneSeason');
+  if (showPortCount || sortKey === 'portCount') {
+    let ports = translate('OnePort');
 
     if (portCount === 0) {
-      ports = translate('NoSeasons');
+      ports = translate('NoPorts');
     } else if (portCount > 1) {
-      ports = translate('CountSeasons', { count: portCount });
+      ports = translate('CountPorts', { count: portCount });
     }
 
     chips.push(
-      <span key="seasonCount" className={styles.chip}>
+      <span key="portCount" className={styles.chip}>
         {ports}
       </span>
     );

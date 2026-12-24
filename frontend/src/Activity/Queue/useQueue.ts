@@ -38,7 +38,7 @@ export const FILTERS: Filter[] = [
 export const FILTER_BUILDER: FilterBuilderProp<Queue>[] = [
   {
     name: 'gameIds',
-    label: () => translate('Series'),
+    label: () => translate('Game'),
     type: 'equal',
     valueType: filterBuilderValueTypes.SERIES,
   },

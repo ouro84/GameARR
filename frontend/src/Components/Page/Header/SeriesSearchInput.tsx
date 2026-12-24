@@ -175,7 +175,7 @@ function SeriesSearchInput() {
     }
 
     result.push({
-      title: translate('AddNewSeries'),
+      title: translate('AddNewGame'),
       suggestions: [
         {
           type: ADD_NEW_TYPE,

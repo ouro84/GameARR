@@ -243,7 +243,7 @@ function GameIndexOverview(props: GameIndexOverviewProps) {
             showQualityProfile={overviewOptions.showQualityProfile}
             showPreviousAiring={overviewOptions.showPreviousAiring}
             showAdded={overviewOptions.showAdded}
-            showSeasonCount={overviewOptions.showSeasonCount}
+            showPortCount={overviewOptions.showPortCount}
             showPath={overviewOptions.showPath}
             showSizeOnDisk={overviewOptions.showSizeOnDisk}
             showTags={overviewOptions.showTags}

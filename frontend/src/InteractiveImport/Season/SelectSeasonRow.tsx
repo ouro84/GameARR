@@ -30,7 +30,7 @@ function SelectSeasonRow(props: SelectSeasonRowProps) {
           name={isSelected ? icons.CHECK_SQUARE : icons.SQUARE}
         />
       )}
-      {translate('SeasonNumberToken', { seasonNumber })}
+      {translate('PortNumberToken', { platformId: seasonNumber })}
     </Link>
   );
 }

@@ -209,7 +209,7 @@ function CutoffUnmetContent() {
     };
 
     registerPagePopulator(repopulate, [
-      'seriesUpdated',
+      'gameUpdated',
       'episodeFileUpdated',
       'episodeFileDeleted',
     ]);

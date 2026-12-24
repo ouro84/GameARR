@@ -45,9 +45,9 @@ function ChangeMonitoringModalContent({
 
   return (
     <ModalContent onModalClose={onModalClose}>
-      <ModalHeader>{translate('MonitorEpisodes')}</ModalHeader>
+      <ModalHeader>{translate('MonitorContents')}</ModalHeader>
       <ModalBody>
-        <p className={styles.intro}>{translate('MonitorEpisodesModalInfo')}</p>
+        <p className={styles.intro}>{translate('MonitorContentsModalInfo')}</p>
 
         <Form {...otherProps}>
           <FormRow>
@@ -74,7 +74,7 @@ function ChangeMonitoringModalContent({
       </ModalBody>
       <ModalFooter className={styles.modalFooter}>
         <div className={styles.selected}>
-          {translate('CountSeriesSelected', { count: selectedCount })}
+          {translate('CountGamesSelected', { count: selectedCount })}
         </div>
 
         <div className={styles.buttons}>
