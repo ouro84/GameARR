@@ -5,13 +5,13 @@ import TableRowCell from 'Components/Table/Cells/TableRowCell';
 import TableSelectCell from 'Components/Table/Cells/TableSelectCell';
 import Column from 'Components/Table/Column';
 import TableRow from 'Components/Table/TableRow';
-import Episode from 'Content/Content';
-import EpisodeSearchCell from 'Content/ContentSearchCell';
-import EpisodeStatus from 'Content/ContentStatus';
-import EpisodeTitleLink from 'Content/ContentTitleLink';
-import SeasonEpisodeNumber from 'Content/PortContentNumber';
-import EpisodeFileLanguages from 'ContentFile/ContentFileLanguages';
-import EpisodeFileQuality from 'ContentFile/ContentFileQuality';
+import Content from 'Content/Content';
+import ContentSearchCell from 'Content/ContentSearchCell';
+import ContentStatus from 'Content/ContentStatus';
+import ContentTitleLink from 'Content/ContentTitleLink';
+import PortContentNumber from 'Content/PortContentNumber';
+import ContentFileLanguages from 'ContentFile/ContentFileLanguages';
+import ContentFileQuality from 'ContentFile/ContentFileQuality';
 import GameTitleLink from 'Game/GameTitleLink';
 import { useGame } from 'Game/useGames';
 import { SelectStateInputProps } from 'typings/props';
@@ -41,7 +41,7 @@ function CutoffUnmetRow({
   columns,
 }: CutoffUnmetRowProps) {
   const series = useGame(gameId);
-  const { toggleSelected, useIsSelected } = useSelect<Episode>();
+  const { toggleSelected, useIsSelected } = useSelect<Content>();
   const isSelected = useIsSelected(id);
 
   const handleSelectedChange = useCallback(
@@ -89,9 +89,9 @@ function CutoffUnmetRow({
         if (name === 'contents.contentNumber') {
           return (
             <TableRowCell key={name} className={styles.episode}>
-              <SeasonEpisodeNumber
-                seasonNumber={platformId}
-                episodeNumber={contentNumber}
+              <PortContentNumber
+                platformId={platformId}
+                contentNumber={contentNumber}
               />
             </TableRowCell>
           );
@@ -100,11 +100,11 @@ function CutoffUnmetRow({
         if (name === 'contents.title') {
           return (
             <TableRowCell key={name}>
-              <EpisodeTitleLink
-                episodeId={id}
-                seriesId={series.id}
-                episodeEntity="wanted.cutoffUnmet"
-                episodeTitle={title}
+              <ContentTitleLink
+                contentId={id}
+                gameId={series.id}
+                contentEntity="wanted.cutoffUnmet"
+                contentTitle={title}
               />
             </TableRowCell>
           );
@@ -127,7 +127,7 @@ function CutoffUnmetRow({
         if (name === 'languages') {
           return (
             <TableRowCell key={name} className={styles.languages}>
-              <EpisodeFileLanguages episodeFileId={contentFileId} />
+              <ContentFileLanguages contentFileId={contentFileId} />
             </TableRowCell>
           );
         }
@@ -135,7 +135,7 @@ function CutoffUnmetRow({
         if (name === 'quality') {
           return (
             <TableRowCell key={name}>
-              <EpisodeFileQuality episodeFileId={contentFileId} />
+              <ContentFileQuality contentFileId={contentFileId} />
             </TableRowCell>
           );
         }
@@ -143,10 +143,10 @@ function CutoffUnmetRow({
         if (name === 'status') {
           return (
             <TableRowCell key={name} className={styles.status}>
-              <EpisodeStatus
-                episodeId={id}
-                episodeFileId={contentFileId}
-                episodeEntity="wanted.cutoffUnmet"
+              <ContentStatus
+                contentId={id}
+                contentFileId={contentFileId}
+                contentEntity="wanted.cutoffUnmet"
               />
             </TableRowCell>
           );
@@ -154,15 +154,15 @@ function CutoffUnmetRow({
 
         if (name === 'actions') {
           return (
-            <EpisodeSearchCell
+            <ContentSearchCell
               key={name}
-              episodeId={id}
-              seriesId={series.id}
-              seriesTitle={series.title}
-              seasonNumber={platformId}
-              episodeNumber={contentNumber}
-              episodeTitle={title}
-              episodeEntity="wanted.cutoffUnmet"
+              contentId={id}
+              gameId={series.id}
+              gameTitle={series.title}
+              platformId={platformId}
+              contentNumber={contentNumber}
+              contentTitle={title}
+              contentEntity="wanted.cutoffUnmet"
             />
           );
         }

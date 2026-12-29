@@ -20,8 +20,8 @@ import Table from 'Components/Table/Table';
 import TableBody from 'Components/Table/TableBody';
 import TableOptionsModal from 'Components/Table/TableOptions/TableOptionsModal';
 import TablePager from 'Components/Table/TablePager';
-import Episode from 'Content/Content';
-import { useToggleEpisodesMonitored } from 'Content/useContent';
+import Content from 'Content/Content';
+import { useToggleContentsMonitored } from 'Content/useContent';
 import { Filter } from 'Filters/Filter';
 import { useCustomFiltersList } from 'Filters/useCustomFilters';
 import { align, icons, kinds } from 'Helpers/Props';
@@ -90,7 +90,7 @@ function MissingContent() {
     getSelectedIds,
     selectAll,
     unselectAll,
-  } = useSelect<Episode>();
+  } = useSelect<Content>();
 
   const [isConfirmSearchAllModalOpen, setIsConfirmSearchAllModalOpen] =
     useState(false);
@@ -98,16 +98,15 @@ function MissingContent() {
   const [isInteractiveImportModalOpen, setIsInteractiveImportModalOpen] =
     useState(false);
 
-  const { toggleEpisodesMonitored, isToggling } = useToggleEpisodesMonitored([
-    '/wanted/missing',
-  ]);
+  const { toggleContentsMonitored: toggleEpisodesMonitored, isToggling } =
+    useToggleContentsMonitored(['/wanted/missing']);
 
   const isShowingMonitored = getMonitoredValue(FILTERS, selectedFilterKey);
   const isSearchingForEpisodes =
     isSearchingForAllEpisodes || isSearchingForSelectedEpisodes;
 
   const episodeIds = useMemo(() => {
-    return selectUniqueIds<Episode, number>(records, 'id');
+    return selectUniqueIds<Content, number>(records, 'id');
   }, [records]);
 
   const handleSelectAllChange = useCallback(
@@ -388,7 +387,7 @@ function Missing() {
   const { records } = useMissing();
 
   return (
-    <SelectProvider<Episode> items={records}>
+    <SelectProvider<Content> items={records}>
       <MissingContent />
     </SelectProvider>
   );

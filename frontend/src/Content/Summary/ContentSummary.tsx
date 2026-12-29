@@ -1,13 +1,13 @@
 import { useQueryClient } from '@tanstack/react-query';
 import moment from 'moment-timezone';
 import React, { useCallback, useContext, useEffect } from 'react';
-import Episode from 'Content/Content';
-import useEpisode, { EpisodeEntity } from 'Content/useContent';
+import Content from 'Content/Content';
+import useContent, { ContentEntity } from 'Content/useContent';
 import {
-  EpisodeFileContext,
-  useEpisodeFile,
+  ContentFileContext,
+  useContentFile,
 } from 'ContentFile/ContentFileProvider';
-import { useDeleteEpisodeFile } from 'ContentFile/useContentFiles';
+import { useDeleteContentFile } from 'ContentFile/useContentFiles';
 import Game from 'Game/Game';
 import { useGame } from 'Game/useGames';
 import QualityProfileName from 'Settings/Profiles/Quality/QualityProfileName';
@@ -15,52 +15,52 @@ import { useUiSettingsValues } from 'Settings/UI/useUiSettings';
 import formatDateTime from 'Utilities/Date/formatDateTime';
 import isBefore from 'Utilities/Date/isBefore';
 import translate from 'Utilities/String/translate';
-import EpisodeFileCard from './ContentFileCard';
+import ContentFileCard from './ContentFileCard';
 import styles from './ContentSummary.module.css';
 
-interface EpisodeSummaryProps {
-  seriesId: number;
-  episodeId: number;
-  episodeEntity: EpisodeEntity;
-  episodeFileId?: number;
+interface ContentSummaryProps {
+  gameId: number;
+  contentId: number;
+  contentEntity: ContentEntity;
+  contentFileId?: number;
 }
 
-function EpisodeSummary({
-  seriesId,
-  episodeId,
-  episodeEntity,
-  episodeFileId,
-}: EpisodeSummaryProps) {
+function ContentSummary({
+  gameId,
+  contentId,
+  contentEntity,
+  contentFileId,
+}: ContentSummaryProps) {
   const queryClient = useQueryClient();
-  const { qualityProfileId, network } = useGame(seriesId) as Game;
+  const { qualityProfileId, network } = useGame(gameId) as Game;
 
-  const { releaseDate, overview } = useEpisode(
-    episodeId,
-    episodeEntity
-  ) as Episode;
+  const { releaseDate, overview } = useContent(
+    contentId,
+    contentEntity
+  ) as Content;
 
   const { shortDateFormat, showRelativeDates, timeFormat } =
     useUiSettingsValues();
 
-  const hasEpisodeFileContext = !!useContext(EpisodeFileContext);
-  const episodeFile = useEpisodeFile(episodeFileId);
+  const hasContentFileContext = !!useContext(ContentFileContext);
+  const contentFile = useContentFile(contentFileId);
 
-  const { deleteEpisodeFile } = useDeleteEpisodeFile(
-    episodeFileId!,
-    episodeEntity
+  const { deleteContentFile } = useDeleteContentFile(
+    contentFileId!,
+    contentEntity
   );
 
-  const handleDeleteEpisodeFile = useCallback(() => {
-    deleteEpisodeFile();
-  }, [deleteEpisodeFile]);
+  const handleDeleteContentFile = useCallback(() => {
+    deleteContentFile();
+  }, [deleteContentFile]);
 
-  const episodeFilePath = episodeFile?.path;
+  const contentFilePath = contentFile?.path;
 
   useEffect(() => {
-    if (hasEpisodeFileContext && episodeFileId && !episodeFilePath) {
+    if (hasContentFileContext && contentFileId && !contentFilePath) {
       queryClient.invalidateQueries({ queryKey: ['/contentFile'] });
     }
-  }, [hasEpisodeFileContext, episodeFileId, episodeFilePath, queryClient]);
+  }, [hasContentFileContext, contentFileId, contentFilePath, queryClient]);
 
   return (
     <div>
@@ -112,14 +112,14 @@ function EpisodeSummary({
         {overview || translate('NoEpisodeOverview')}
       </div>
 
-      {episodeFile?.path ? (
-        <EpisodeFileCard
-          episodeFile={episodeFile}
-          onDeleteEpisodeFile={handleDeleteEpisodeFile}
+      {contentFile?.path ? (
+        <ContentFileCard
+          contentFile={contentFile}
+          onDeleteContentFile={handleDeleteContentFile}
         />
       ) : null}
     </div>
   );
 }
 
-export default EpisodeSummary;
+export default ContentSummary;

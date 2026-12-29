@@ -3,11 +3,11 @@ import Label from 'Components/Label';
 import { kinds } from 'Helpers/Props';
 import { CustomFormat } from 'Settings/CustomFormats/CustomFormats/useCustomFormats';
 
-interface EpisodeFormatsProps {
+interface ContentFormatsProps {
   formats: CustomFormat[];
 }
 
-function EpisodeFormats({ formats }: EpisodeFormatsProps) {
+function ContentFormats({ formats }: ContentFormatsProps) {
   return (
     <div>
       {formats.map(({ id, name }) => (
@@ -19,4 +19,4 @@ function EpisodeFormats({ formats }: EpisodeFormatsProps) {
   );
 }
 
-export default EpisodeFormats;
+export default ContentFormats;

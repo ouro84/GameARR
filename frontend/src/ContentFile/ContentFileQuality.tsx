@@ -1,21 +1,21 @@
 import React from 'react';
 import Label from 'Components/Label';
-import EpisodeQuality from 'Content/ContentQuality';
+import ContentQuality from 'Content/ContentQuality';
 import translate from 'Utilities/String/translate';
-import { useEpisodeFile } from './ContentFileProvider';
+import { useContentFile } from './ContentFileProvider';
 
-interface EpisodeFileQualityProps {
-  episodeFileId: number | undefined;
+interface ContentFileQualityProps {
+  contentFileId: number | undefined;
 }
 
-function EpisodeFileQuality({ episodeFileId }: EpisodeFileQualityProps) {
-  const episodeFile = useEpisodeFile(episodeFileId);
+function ContentFileQuality({ contentFileId }: ContentFileQualityProps) {
+  const contentFile = useContentFile(contentFileId);
 
-  if (!episodeFile?.quality) {
+  if (!contentFile?.quality) {
     return <Label>{translate('Unknown')}</Label>;
   }
 
-  return <EpisodeQuality quality={episodeFile.quality} />;
+  return <ContentQuality quality={contentFile.quality} />;
 }
 
-export default EpisodeFileQuality;
+export default ContentFileQuality;

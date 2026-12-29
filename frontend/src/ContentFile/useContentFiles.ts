@@ -1,23 +1,23 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { EpisodeEntity, getQueryKey } from 'Content/useContent';
+import { ContentEntity, getQueryKey } from 'Content/useContent';
 import useApiMutation from 'Helpers/Hooks/useApiMutation';
 import useApiQuery from 'Helpers/Hooks/useApiQuery';
-import { EpisodeFile } from './ContentFile';
+import { ContentFile } from './ContentFile';
 
-const DEFAULT_EPISODE_FILES: EpisodeFile[] = [];
+const DEFAULT_CONTENT_FILES: ContentFile[] = [];
 
-interface SeriesEpisodeFiles {
+interface GameContentFiles {
   gameId: number;
 }
 
-interface EpisodeFileIds {
+interface ContentFileIds {
   contentFileIds: number[];
 }
 
-export type EpisodeFileFilter = SeriesEpisodeFiles | EpisodeFileIds;
+export type ContentFileFilter = GameContentFiles | ContentFileIds;
 
-const useEpisodeFiles = (params: EpisodeFileFilter) => {
-  const result = useApiQuery<EpisodeFile[]>({
+const useContentFiles = (params: ContentFileFilter) => {
+  const result = useApiQuery<ContentFile[]>({
     path: '/contentFile',
     queryParams: { ...params },
     queryOptions: {
@@ -29,16 +29,16 @@ const useEpisodeFiles = (params: EpisodeFileFilter) => {
 
   return {
     ...result,
-    data: result.data ?? DEFAULT_EPISODE_FILES,
-    hasEpisodeFiles: !!result.data?.length,
+    data: result.data ?? DEFAULT_CONTENT_FILES,
+    hasContentFiles: !!result.data?.length,
   };
 };
 
-export default useEpisodeFiles;
+export default useContentFiles;
 
-export const useDeleteEpisodeFile = (
+export const useDeleteContentFile = (
   id: number,
-  episodeEntity: EpisodeEntity
+  contentEntity: ContentEntity
 ) => {
   const queryClient = useQueryClient();
 
@@ -49,23 +49,23 @@ export const useDeleteEpisodeFile = (
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: ['/contentFile'] });
         queryClient.invalidateQueries({
-          queryKey: [getQueryKey(episodeEntity)],
+          queryKey: [getQueryKey(contentEntity)],
         });
       },
     },
   });
 
   return {
-    deleteEpisodeFile: mutate,
+    deleteContentFile: mutate,
     isDeleting: isPending,
     deleteError: error,
   };
 };
 
-export const useDeleteEpisodeFiles = () => {
+export const useDeleteContentFiles = () => {
   const queryClient = useQueryClient();
 
-  const { mutate, error, isPending } = useApiMutation<unknown, EpisodeFileIds>({
+  const { mutate, error, isPending } = useApiMutation<unknown, ContentFileIds>({
     path: '/contentFile/bulk',
     method: 'DELETE',
     mutationOptions: {
@@ -77,18 +77,18 @@ export const useDeleteEpisodeFiles = () => {
   });
 
   return {
-    deleteEpisodeFiles: mutate,
+    deleteContentFiles: mutate,
     isDeleting: isPending,
     deleteError: error,
   };
 };
 
-export const useUpdateEpisodeFiles = () => {
+export const useUpdateContentFiles = () => {
   const queryClient = useQueryClient();
 
   const { mutate, isPending, error } = useApiMutation<
     unknown,
-    Partial<EpisodeFile>[]
+    Partial<ContentFile>[]
   >({
     path: '/contentFile/bulk',
     method: 'PUT',
@@ -100,7 +100,7 @@ export const useUpdateEpisodeFiles = () => {
   });
 
   return {
-    updateEpisodeFiles: mutate,
+    updateContentFiles: mutate,
     isUpdating: isPending,
     updateError: error,
   };

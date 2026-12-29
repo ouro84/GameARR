@@ -3,123 +3,123 @@ import { create } from 'zustand';
 import useApiMutation from 'Helpers/Hooks/useApiMutation';
 import { PagedQueryResponse } from 'Helpers/Hooks/usePagedApiQuery';
 import { CalendarItem } from 'typings/Calendar';
-import Episode from './Content';
+import Content from './Content';
 
-export type EpisodeEntity =
+export type ContentEntity =
   | 'calendar'
   | 'episodes'
   | 'interactiveImport.episodes'
   | 'wanted.cutoffUnmet'
   | 'wanted.missing';
 
-interface EpisodeQueryKeyStore {
+interface ContentQueryKeyStore {
   calendar: QueryKey | null;
-  episodes: QueryKey | null;
+  contents: QueryKey | null;
   cutoffUnmet: QueryKey | null;
   missing: QueryKey | null;
 }
 
-const episodeQueryKeyStore = create<EpisodeQueryKeyStore>(() => ({
+const contentQueryKeyStore = create<ContentQueryKeyStore>(() => ({
   calendar: null,
-  episodes: null,
+  contents: null,
   cutoffUnmet: null,
   missing: null,
 }));
 
-export const getQueryKey = (episodeEntity: EpisodeEntity) => {
-  switch (episodeEntity) {
+export const getQueryKey = (contentEntity: ContentEntity) => {
+  switch (contentEntity) {
     case 'calendar':
-      return episodeQueryKeyStore.getState().calendar;
+      return contentQueryKeyStore.getState().calendar;
     case 'episodes':
-      return episodeQueryKeyStore.getState().episodes;
+      return contentQueryKeyStore.getState().contents;
     case 'wanted.cutoffUnmet':
-      return episodeQueryKeyStore.getState().cutoffUnmet;
+      return contentQueryKeyStore.getState().cutoffUnmet;
     case 'wanted.missing':
-      return episodeQueryKeyStore.getState().missing;
+      return contentQueryKeyStore.getState().missing;
     default:
       return null;
   }
 };
 
-export const setEpisodeQueryKey = (
-  episodeEntity: EpisodeEntity,
+export const setContentQueryKey = (
+  contentEntity: ContentEntity,
   queryKey: QueryKey | null
 ) => {
-  switch (episodeEntity) {
+  switch (contentEntity) {
     case 'calendar':
-      episodeQueryKeyStore.setState({ calendar: queryKey });
+      contentQueryKeyStore.setState({ calendar: queryKey });
       break;
     case 'episodes':
-      episodeQueryKeyStore.setState({ episodes: queryKey });
+      contentQueryKeyStore.setState({ contents: queryKey });
       break;
     case 'wanted.cutoffUnmet':
-      episodeQueryKeyStore.setState({ cutoffUnmet: queryKey });
+      contentQueryKeyStore.setState({ cutoffUnmet: queryKey });
       break;
     case 'wanted.missing':
-      episodeQueryKeyStore.setState({ missing: queryKey });
+      contentQueryKeyStore.setState({ missing: queryKey });
       break;
     default:
       break;
   }
 };
 
-const useEpisode = (
-  episodeId: number | undefined,
-  episodeEntity: EpisodeEntity
+const useContent = (
+  contentId: number | undefined,
+  contentEntity: ContentEntity
 ) => {
   const queryClient = useQueryClient();
-  const queryKey = getQueryKey(episodeEntity);
+  const queryKey = getQueryKey(contentEntity);
 
-  if (episodeEntity === 'calendar') {
+  if (contentEntity === 'calendar') {
     return queryKey
       ? queryClient
           .getQueryData<CalendarItem[]>(queryKey)
-          ?.find((e) => e.id === episodeId)
+          ?.find((e) => e.id === contentId)
       : undefined;
   }
 
-  if (episodeEntity === 'episodes') {
+  if (contentEntity === 'episodes') {
     return queryKey
       ? queryClient
-          .getQueryData<Episode[]>(queryKey)
-          ?.find((e) => e.id === episodeId)
+          .getQueryData<Content[]>(queryKey)
+          ?.find((e) => e.id === contentId)
       : undefined;
   }
 
   if (
-    episodeEntity === 'wanted.cutoffUnmet' ||
-    episodeEntity === 'wanted.missing'
+    contentEntity === 'wanted.cutoffUnmet' ||
+    contentEntity === 'wanted.missing'
   ) {
     return queryKey
       ? queryClient
-          .getQueryData<PagedQueryResponse<Episode>>(queryKey)
-          ?.records?.find((e) => e.id === episodeId)
+          .getQueryData<PagedQueryResponse<Content>>(queryKey)
+          ?.records?.find((e) => e.id === contentId)
       : undefined;
   }
 
   return undefined;
 };
 
-export default useEpisode;
+export default useContent;
 
-interface ToggleEpisodesMonitored {
+interface ToggleContentsMonitored {
   contentIds: number[];
   monitored: boolean;
 }
 
-export const useToggleEpisodesMonitored = (queryKey: QueryKey) => {
+export const useToggleContentsMonitored = (queryKey: QueryKey) => {
   const queryClient = useQueryClient();
 
   const { mutate, isPending, variables } = useApiMutation<
     unknown,
-    ToggleEpisodesMonitored
+    ToggleContentsMonitored
   >({
     path: '/content/monitor',
     method: 'PUT',
     mutationOptions: {
       onSuccess: (_data, variables) => {
         queryClient.setQueryData<
-          Episode[] | PagedQueryResponse<Episode> | undefined
+          Content[] | PagedQueryResponse<Content> | undefined
         >(queryKey, (oldData) => {
           if (!oldData) {
             return oldData;
@@ -141,15 +141,15 @@ export const useToggleEpisodesMonitored = (queryKey: QueryKey) => {
             };
           }
 
-          return oldData.map((oldEpisode) => {
-            if (variables.contentIds.includes(oldEpisode.id)) {
+          return oldData.map((oldContent) => {
+            if (variables.contentIds.includes(oldContent.id)) {
               return {
-                ...oldEpisode,
+                ...oldContent,
                 monitored: variables.monitored,
               };
             }
 
-            return oldEpisode;
+            return oldContent;
           });
         });
 
@@ -159,22 +159,22 @@ export const useToggleEpisodesMonitored = (queryKey: QueryKey) => {
   });
 
   return {
-    toggleEpisodesMonitored: mutate,
+    toggleContentsMonitored: mutate,
     isToggling: isPending,
-    togglingEpisodeIds: variables?.contentIds ?? [],
+    togglingContentIds: variables?.contentIds ?? [],
     togglingMonitored: variables?.monitored,
   };
 };
 
-const DEFAULT_EPISODES: Episode[] = [];
+const DEFAULT_CONTENTS: Content[] = [];
 
-export const useEpisodesWithIds = (episodeIds: number[]) => {
+export const useContentsWithIds = (contentIds: number[]) => {
   const queryClient = useQueryClient();
-  const queryKey = episodeQueryKeyStore((state) => state.episodes);
+  const queryKey = contentQueryKeyStore((state) => state.contents);
 
   return queryKey
     ? queryClient
-        .getQueryData<Episode[]>(queryKey)
-        ?.filter((e) => episodeIds.includes(e.id)) ?? DEFAULT_EPISODES
-    : DEFAULT_EPISODES;
+        .getQueryData<Content[]>(queryKey)
+        ?.filter((e) => contentIds.includes(e.id)) ?? DEFAULT_CONTENTS
+    : DEFAULT_CONTENTS;
 };

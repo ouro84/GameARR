@@ -5,8 +5,8 @@ import Button from 'Components/Link/Button';
 import ClipboardButton from 'Components/Link/ClipboardButton';
 import ConfirmModal from 'Components/Modal/ConfirmModal';
 import Popover from 'Components/Tooltip/Popover';
-import EpisodeFormats from 'Content/ContentFormats';
-import { EpisodeFile } from 'ContentFile/ContentFile';
+import ContentFormats from 'Content/ContentFormats';
+import { ContentFile } from 'ContentFile/ContentFile';
 import useModalOpenState from 'Helpers/Hooks/useModalOpenState';
 import { icons, kinds, sizes, tooltipPositions } from 'Helpers/Props';
 import getMediaLanguageNames from 'Language/getMediaLanguageNames';
@@ -17,9 +17,9 @@ import translate from 'Utilities/String/translate';
 import MediaInfo from './MediaInfo';
 import styles from './ContentFileCard.module.css';
 
-interface EpisodeFileCardProps {
-  episodeFile: EpisodeFile;
-  onDeleteEpisodeFile(): void;
+interface ContentFileCardProps {
+  contentFile: ContentFile;
+  onDeleteContentFile(): void;
 }
 
 function getSeparatorIndex(path: string) {
@@ -58,10 +58,10 @@ function FileChip({ label, className, title, children }: FileChipProps) {
   );
 }
 
-function EpisodeFileCard({
-  episodeFile,
-  onDeleteEpisodeFile,
-}: EpisodeFileCardProps) {
+function ContentFileCard({
+  contentFile,
+  onDeleteContentFile,
+}: ContentFileCardProps) {
   const {
     path,
     size,
@@ -72,20 +72,20 @@ function EpisodeFileCard({
     customFormatScore,
     releaseGroup,
     mediaInfo,
-  } = episodeFile;
+  } = contentFile;
 
   const getLanguageName = useLanguageName();
 
   const [
-    isRemoveEpisodeFileModalOpen,
-    setRemoveEpisodeFileModalOpen,
-    setRemoveEpisodeFileModalClosed,
+    isRemoveContentFileModalOpen,
+    setRemoveContentFileModalOpen,
+    setRemoveContentFileModalClosed,
   ] = useModalOpenState(false);
 
-  const handleRemoveEpisodeFilePress = useCallback(() => {
-    onDeleteEpisodeFile();
-    setRemoveEpisodeFileModalClosed();
-  }, [onDeleteEpisodeFile, setRemoveEpisodeFileModalClosed]);
+  const handleRemoveContentFilePress = useCallback(() => {
+    onDeleteContentFile();
+    setRemoveContentFileModalClosed();
+  }, [onDeleteContentFile, setRemoveContentFileModalClosed]);
 
   const folder = getFolder(path);
 
@@ -172,7 +172,7 @@ function EpisodeFileCard({
             outline={true}
             title={translate('DeleteEpisodeFromDisk')}
             aria-label={translate('DeleteEpisodeFromDisk')}
-            onPress={setRemoveEpisodeFileModalOpen}
+            onPress={setRemoveContentFileModalOpen}
           >
             <Icon name={icons.DELETE} size={13} />
           </Button>
@@ -243,22 +243,22 @@ function EpisodeFileCard({
           </span>
 
           <div className={styles.formatList}>
-            <EpisodeFormats formats={customFormats} />
+            <ContentFormats formats={customFormats} />
           </div>
         </div>
       ) : null}
 
       <ConfirmModal
-        isOpen={isRemoveEpisodeFileModalOpen}
+        isOpen={isRemoveContentFileModalOpen}
         kind={kinds.DANGER}
         title={translate('DeleteContentFile')}
         message={translate('DeleteContentFileMessage', { path })}
         confirmLabel={translate('Delete')}
-        onConfirm={handleRemoveEpisodeFilePress}
-        onCancel={setRemoveEpisodeFileModalClosed}
+        onConfirm={handleRemoveContentFilePress}
+        onCancel={setRemoveContentFileModalClosed}
       />
     </div>
   );
 }
 
-export default EpisodeFileCard;
+export default ContentFileCard;

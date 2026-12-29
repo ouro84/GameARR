@@ -25,8 +25,8 @@ import PageToolbarSeparator from 'Components/Page/Toolbar/PageToolbarSeparator';
 import PageToolbarSpacer from 'Components/Page/Toolbar/PageToolbarSpacer';
 import ToolbarItem from 'Components/Page/Toolbar/ToolbarItem';
 import Tooltip from 'Components/Tooltip/Tooltip';
-import useEpisodes from 'Content/useContents';
-import useEpisodeFiles from 'ContentFile/useContentFiles';
+import useContents from 'Content/useContents';
+import useContentFiles from 'ContentFile/useContentFiles';
 import DeleteGameModal from 'Game/Delete/DeleteGameModal';
 import EditGameModal from 'Game/Edit/EditGameModal';
 import { GameStatus, Image, Statistics } from 'Game/Game';
@@ -108,7 +108,7 @@ function GameDetails({ gameId }: GameDetailsProps) {
     error: contentsError,
     data,
     refetch: refetchContents,
-  } = useEpisodes({ gameId });
+  } = useContents({ gameId });
 
   const { hasContents, hasMonitoredContents } = useMemo(() => {
     return {
@@ -121,9 +121,9 @@ function GameDetails({ gameId }: GameDetailsProps) {
     isFetching: isContentFilesFetching,
     isFetched: isContentFilesFetched,
     error: contentFilesError,
-    hasEpisodeFiles,
+    hasContentFiles,
     refetch: refetchContentFiles,
-  } = useEpisodeFiles({ gameId });
+  } = useContentFiles({ gameId });
 
   const { data: commands } = useCommands();
 
@@ -489,7 +489,7 @@ function GameDetails({ gameId }: GameDetailsProps) {
             groupId="left-b"
             label={translate('PreviewRename')}
             iconName={icons.ORGANIZE}
-            isDisabled={!hasEpisodeFiles}
+            isDisabled={!hasContentFiles}
             onPress={handleOrganizePress}
           />
 

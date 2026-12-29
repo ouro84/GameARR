@@ -68,7 +68,7 @@ function revisionLabel(
   return null;
 }
 
-interface EpisodeQualityProps {
+interface ContentQualityProps {
   className?: string;
   title?: string;
   quality: QualityModel;
@@ -77,7 +77,7 @@ interface EpisodeQualityProps {
   showRevision?: boolean;
 }
 
-function EpisodeQuality(props: EpisodeQualityProps) {
+function ContentQuality(props: ContentQualityProps) {
   const {
     className,
     title = '',
@@ -105,4 +105,4 @@ function EpisodeQuality(props: EpisodeQualityProps) {
   );
 }
 
-export default EpisodeQuality;
+export default ContentQuality;

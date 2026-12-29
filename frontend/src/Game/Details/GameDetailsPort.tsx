@@ -16,14 +16,14 @@ import SpinnerIcon from 'Components/SpinnerIcon';
 import Table from 'Components/Table/Table';
 import TableBody from 'Components/Table/TableBody';
 import Popover from 'Components/Tooltip/Popover';
-import Episode from 'Content/Content';
+import Content from 'Content/Content';
 import {
-  setEpisodeOptions,
-  setEpisodeSort,
-  useEpisodeOptions,
+  setContentOptions,
+  setContentSort,
+  useContentOptions,
 } from 'Content/contentOptionsStore';
-import { getQueryKey, useToggleEpisodesMonitored } from 'Content/useContent';
-import { useSeasonEpisodes } from 'Content/useContents';
+import { getQueryKey, useToggleContentsMonitored } from 'Content/useContent';
+import { usePortContents } from 'Content/useContents';
 import { Statistics } from 'Game/Game';
 import GameHistoryModal from 'Game/History/GameHistoryModal';
 import PortInteractiveSearchModal from 'Game/Search/PortInteractiveSearchModal';
@@ -46,7 +46,7 @@ import PortInfo from './PortInfo';
 import PortProgressLabel from './PortProgressLabel';
 import styles from './GameDetailsPort.module.css';
 
-function getPortStatistics(contents: Episode[]) {
+function getPortStatistics(contents: Content[]) {
   let contentCount = 0;
   let contentFileCount = 0;
   let totalContentCount = 0;
@@ -116,9 +116,9 @@ function GameDetailsPort({
 }: GameDetailsPortProps) {
   const executeCommand = useExecuteCommand();
   const { monitored: gameMonitored, path } = useGame(gameId)!;
-  const { data: items } = useSeasonEpisodes(gameId, platformId);
+  const { data: items } = usePortContents(gameId, platformId);
 
-  const { columns, sortKey, sortDirection } = useEpisodeOptions();
+  const { columns, sortKey, sortDirection } = useContentOptions();
 
   const isSmallScreen = useAppDimension('isSmallScreen');
   const isSearching = useIsSearching(gameId, platformId);
@@ -141,8 +141,8 @@ function GameDetailsPort({
   const [isInteractiveSearchModalOpen, setIsInteractiveSearchModalOpen] =
     useState(false);
 
-  const { toggleEpisodesMonitored, isToggling, togglingEpisodeIds } =
-    useToggleEpisodesMonitored(getQueryKey('episodes')!);
+  const { toggleContentsMonitored, isToggling, togglingContentIds } =
+    useToggleContentsMonitored(getQueryKey('episodes')!);
 
   const { togglePortMonitored, isTogglingPortMonitored } =
     useTogglePortMonitored(gameId);
@@ -218,12 +218,12 @@ function GameDetailsPort({
 
       lastToggledContent.current = contentId;
 
-      toggleEpisodesMonitored({
+      toggleContentsMonitored({
         contentIds: Array.from(contentIds),
         monitored: value,
       });
     },
-    [items, toggleEpisodesMonitored]
+    [items, toggleContentsMonitored]
   );
 
   const handleSearchPress = useCallback(() => {
@@ -268,7 +268,7 @@ function GameDetailsPort({
 
   const handleSortPress = useCallback(
     (sortKey: string, sortDirection?: SortDirection) => {
-      setEpisodeSort({
+      setContentSort({
         sortKey,
         sortDirection,
       });
@@ -278,7 +278,7 @@ function GameDetailsPort({
 
   const handleTableOptionChange = useCallback(
     (payload: TableOptionsChangePayload) => {
-      setEpisodeOptions(payload);
+      setContentOptions(payload);
     },
     []
   );
@@ -548,7 +548,7 @@ function GameDetailsPort({
                         columns={columns}
                         {...item}
                         isSaving={
-                          isToggling && togglingEpisodeIds.includes(item.id)
+                          isToggling && togglingContentIds.includes(item.id)
                         }
                         onMonitorContentPress={handleMonitorContentPress}
                       />

@@ -9,9 +9,9 @@ import RelativeDateCell from 'Components/Table/Cells/RelativeDateCell';
 import TableRowCell from 'Components/Table/Cells/TableRowCell';
 import TableRow from 'Components/Table/TableRow';
 import Popover from 'Components/Tooltip/Popover';
-import EpisodeFormats from 'Content/ContentFormats';
-import EpisodeLanguages from 'Content/ContentLanguages';
-import EpisodeQuality from 'Content/ContentQuality';
+import ContentFormats from 'Content/ContentFormats';
+import ContentLanguages from 'Content/ContentLanguages';
+import ContentQuality from 'Content/ContentQuality';
 import { icons, kinds, tooltipPositions } from 'Helpers/Props';
 import Language from 'Language/Language';
 import { QualityModel } from 'Quality/Quality';
@@ -40,7 +40,7 @@ function getTitle(eventType: HistoryEventType) {
   }
 }
 
-interface EpisodeHistoryRowProps {
+interface ContentHistoryRowProps {
   id: number;
   eventType: HistoryEventType;
   sourceTitle: string;
@@ -54,7 +54,7 @@ interface EpisodeHistoryRowProps {
   downloadId?: string;
 }
 
-function EpisodeHistoryRow({
+function ContentHistoryRow({
   id,
   eventType,
   sourceTitle,
@@ -66,7 +66,7 @@ function EpisodeHistoryRow({
   date,
   data,
   downloadId,
-}: EpisodeHistoryRowProps) {
+}: ContentHistoryRowProps) {
   const [isMarkAsFailedModalOpen, setIsMarkAsFailedModalOpen] = useState(false);
   const { markAsFailed } = useMarkAsFailed(id, 'content');
 
@@ -95,18 +95,18 @@ function EpisodeHistoryRow({
       <TableRowCell>{sourceTitle}</TableRowCell>
 
       <TableRowCell>
-        <EpisodeLanguages languages={languages} />
+        <ContentLanguages languages={languages} />
       </TableRowCell>
 
       <TableRowCell>
-        <EpisodeQuality
+        <ContentQuality
           quality={quality}
           isCutoffNotMet={qualityCutoffNotMet}
         />
       </TableRowCell>
 
       <TableRowCell>
-        <EpisodeFormats formats={customFormats} />
+        <ContentFormats formats={customFormats} />
       </TableRowCell>
 
       <TableRowCell>
@@ -154,4 +154,4 @@ function EpisodeHistoryRow({
   );
 }
 
-export default EpisodeHistoryRow;
+export default ContentHistoryRow;

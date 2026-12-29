@@ -8,14 +8,14 @@ import ModalBody from 'Components/Modal/ModalBody';
 import ModalContent from 'Components/Modal/ModalContent';
 import ModalHeader from 'Components/Modal/ModalHeader';
 import SpinnerIcon from 'Components/SpinnerIcon';
-import Episode from 'Content/Content';
-import EpisodeDetailsTab from 'Content/ContentDetailsTab';
-import episodeEntities from 'Content/contentEntities';
-import EpisodeStatusLabel from 'Content/ContentStatusLabel';
-import useEpisode, {
-  EpisodeEntity,
+import Content from 'Content/Content';
+import ContentDetailsTab from 'Content/ContentDetailsTab';
+import contentEntities from 'Content/contentEntities';
+import ContentStatusLabel from 'Content/ContentStatusLabel';
+import useContent, {
+  ContentEntity,
   getQueryKey,
-  useToggleEpisodesMonitored,
+  useToggleContentsMonitored,
 } from 'Content/useContent';
 import Game from 'Game/Game';
 import { useGame } from 'Game/useGames';
@@ -27,35 +27,35 @@ import {
 } from 'InteractiveSearch/useReleases';
 import getSeriesPath from 'Utilities/Series/getSeriesPath';
 import translate from 'Utilities/String/translate';
-import EpisodeHistory from './History/ContentHistory';
-import SeasonEpisodeNumber from './PortContentNumber';
-import EpisodeSearch from './Search/ContentSearch';
-import EpisodeSummary from './Summary/ContentSummary';
+import ContentHistory from './History/ContentHistory';
+import PortContentNumber from './PortContentNumber';
+import ContentSearch from './Search/ContentSearch';
+import ContentSummary from './Summary/ContentSummary';
 import styles from './ContentDetailsModalContent.module.css';
 
-const TABS: EpisodeDetailsTab[] = ['details', 'history', 'search'];
+const TABS: ContentDetailsTab[] = ['details', 'history', 'search'];
 
-export interface EpisodeDetailsModalContentProps {
-  episodeId: number;
-  episodeEntity: EpisodeEntity;
-  seriesId: number;
-  episodeTitle: string;
-  selectedTab?: EpisodeDetailsTab;
+export interface ContentDetailsModalContentProps {
+  contentId: number;
+  contentEntity: ContentEntity;
+  gameId: number;
+  contentTitle: string;
+  selectedTab?: ContentDetailsTab;
   startInteractiveSearch?: boolean;
   onTabChange(isSearch: boolean): void;
   onModalClose(): void;
 }
 
-function EpisodeDetailsModalContent({
-  episodeId,
-  episodeEntity = episodeEntities.EPISODES,
-  seriesId,
-  episodeTitle,
+function ContentDetailsModalContent({
+  contentId,
+  contentEntity = contentEntities.CONTENTS,
+  gameId,
+  contentTitle,
   startInteractiveSearch = false,
   selectedTab = 'details',
   onTabChange,
   onModalClose,
-}: EpisodeDetailsModalContentProps) {
+}: ContentDetailsModalContentProps) {
   const [currentlySelectedTab, setCurrentlySelectedTab] = useState(selectedTab);
   const modalBodyRef = useRef<HTMLDivElement>(null);
   const [filter, setFilter] = useState('');
@@ -64,26 +64,25 @@ function EpisodeDetailsModalContent({
 
   const [isInteractiveSearchOpen, setIsInteractiveSearchOpen] = useState(
     () =>
-      startInteractiveSearch ||
-      hasFetchedReleases(queryClient, { contentId: episodeId })
+      startInteractiveSearch || hasFetchedReleases(queryClient, { contentId })
   );
 
   const {
-    title: seriesTitle,
+    title: gameTitle,
     titleSlug,
-    monitored: seriesMonitored,
+    monitored: gameMonitored,
     runtime,
-  } = useGame(seriesId) as Game;
+  } = useGame(gameId) as Game;
 
-  const episode = useEpisode(episodeId, episodeEntity) as Episode;
+  const content = useContent(contentId, contentEntity) as Content;
 
-  const { contentFileId, platformId, contentNumber, monitored } = episode;
+  const { contentFileId, platformId, contentNumber, monitored } = content;
 
-  const { toggleEpisodesMonitored, isToggling } = useToggleEpisodesMonitored(
-    getQueryKey(episodeEntity)!
+  const { toggleContentsMonitored, isToggling } = useToggleContentsMonitored(
+    getQueryKey(contentEntity)!
   );
 
-  useClearReleasesOnUnmount({ contentId: episodeId });
+  useClearReleasesOnUnmount({ contentId });
 
   const handleTabSelect = useCallback(
     (selectedIndex: number) => {
@@ -94,14 +93,14 @@ function EpisodeDetailsModalContent({
     [onTabChange]
   );
 
-  const handleMonitorEpisodePress = useCallback(() => {
-    toggleEpisodesMonitored({
-      contentIds: [episodeId],
+  const handleMonitorContentPress = useCallback(() => {
+    toggleContentsMonitored({
+      contentIds: [contentId],
       monitored: !monitored,
     });
-  }, [episodeId, monitored, toggleEpisodesMonitored]);
+  }, [contentId, monitored, toggleContentsMonitored]);
 
-  const canToggleMonitored = seriesMonitored || monitored;
+  const canToggleMonitored = gameMonitored || monitored;
 
   let monitorTitle = translate('ToggleMonitoredSeriesUnmonitored');
 
@@ -111,39 +110,39 @@ function EpisodeDetailsModalContent({
       : translate('ToggleUnmonitoredToMonitored');
   }
 
-  const queueEpisodeIds = useMemo(() => [episodeId], [episodeId]);
+  const queueContentIds = useMemo(() => [contentId], [contentId]);
 
-  const searchPayload = useMemo(() => ({ contentId: episodeId }), [episodeId]);
+  const searchPayload = useMemo(() => ({ contentId }), [contentId]);
 
   const handleInteractiveSearchPress = useCallback(() => {
     setIsInteractiveSearchOpen(true);
   }, []);
 
-  const seriesLink = getSeriesPath({ id: seriesId, titleSlug });
+  const gameLink = getSeriesPath({ id: gameId, titleSlug });
 
   return (
     <ModalContent onModalClose={onModalClose}>
       <ModalHeader className={styles.header}>
         <div className={styles.scope}>
           <Link
-            className={styles.scopeSeries}
-            to={seriesLink}
+            className={styles.scopeGame}
+            to={gameLink}
             onPress={onModalClose}
           >
-            {seriesTitle}
+            {gameTitle}
           </Link>
 
           <span className={styles.scopeSeparator}>/</span>
 
-          <span className={styles.scopeEpisode}>
-            <SeasonEpisodeNumber
-              seasonNumber={platformId}
-              episodeNumber={contentNumber}
+          <span className={styles.scopeContent}>
+            <PortContentNumber
+              platformId={platformId}
+              contentNumber={contentNumber}
             />
           </span>
         </div>
 
-        <div className={styles.episodeTitle}>{episodeTitle}</div>
+        <div className={styles.contentTitle}>{contentTitle}</div>
 
         <div className={styles.labels}>
           <Link
@@ -151,7 +150,7 @@ function EpisodeDetailsModalContent({
             title={monitorTitle}
             aria-label={monitorTitle}
             isDisabled={!canToggleMonitored || isToggling}
-            onPress={handleMonitorEpisodePress}
+            onPress={handleMonitorContentPress}
           >
             <Label
               kind={monitored ? kinds.DEFAULT : kinds.DISABLED}
@@ -169,12 +168,12 @@ function EpisodeDetailsModalContent({
             </Label>
           </Link>
 
-          <EpisodeQueueDetailsProvider contentIds={queueEpisodeIds}>
-            <EpisodeStatusLabel
-              episode={episode}
+          <EpisodeQueueDetailsProvider contentIds={queueContentIds}>
+            <ContentStatusLabel
+              content={content}
               hasFile={!!contentFileId}
-              seriesMonitored={seriesMonitored}
-              seriesRuntime={runtime}
+              gameMonitored={gameMonitored}
+              gameRuntime={runtime}
             />
           </EpisodeQueueDetailsProvider>
         </div>
@@ -222,18 +221,18 @@ function EpisodeDetailsModalContent({
 
           <TabPanel>
             <div className={styles.tabContent}>
-              <EpisodeSummary
-                episodeId={episodeId}
-                episodeEntity={episodeEntity}
-                episodeFileId={contentFileId}
-                seriesId={seriesId}
+              <ContentSummary
+                contentId={contentId}
+                contentEntity={contentEntity}
+                contentFileId={contentFileId}
+                gameId={gameId}
               />
             </div>
           </TabPanel>
 
           <TabPanel>
             <div className={styles.tabContent}>
-              <EpisodeHistory episodeId={episodeId} />
+              <ContentHistory contentId={contentId} />
             </div>
           </TabPanel>
 
@@ -243,8 +242,8 @@ function EpisodeDetailsModalContent({
                 isInteractiveSearchOpen ? styles.tabContent : undefined
               }
             >
-              <EpisodeSearch
-                episodeId={episodeId}
+              <ContentSearch
+                contentId={contentId}
                 isInteractiveSearchOpen={isInteractiveSearchOpen}
                 filter={filter}
                 scrollerRef={modalBodyRef}
@@ -259,4 +258,4 @@ function EpisodeDetailsModalContent({
   );
 }
 
-export default EpisodeDetailsModalContent;
+export default ContentDetailsModalContent;

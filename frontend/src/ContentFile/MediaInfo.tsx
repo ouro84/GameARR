@@ -1,7 +1,7 @@
 import React from 'react';
 import getMediaLanguageNames from 'Language/getMediaLanguageNames';
 import useLanguageName from 'Language/useLanguageName';
-import { useEpisodeFile } from './ContentFileProvider';
+import { useContentFile } from './ContentFileProvider';
 
 function formatLanguages(
   languages: string[] | undefined,
@@ -33,15 +33,15 @@ export type MediaInfoType =
   | 'videoDynamicRangeType';
 
 interface MediaInfoProps {
-  episodeFileId?: number;
+  contentFileId?: number;
   type: MediaInfoType;
 }
 
-function MediaInfo({ episodeFileId, type }: MediaInfoProps) {
+function MediaInfo({ contentFileId, type }: MediaInfoProps) {
   const getLanguageName = useLanguageName();
-  const episodeFile = useEpisodeFile(episodeFileId);
+  const contentFile = useContentFile(contentFileId);
 
-  if (!episodeFile?.mediaInfo) {
+  if (!contentFile?.mediaInfo) {
     return null;
   }
 
@@ -50,7 +50,7 @@ function MediaInfo({ episodeFileId, type }: MediaInfoProps) {
     subtitleStreams = [],
     videoCodec,
     videoDynamicRangeType,
-  } = episodeFile.mediaInfo;
+  } = contentFile.mediaInfo;
 
   if (type === 'audio') {
     const [

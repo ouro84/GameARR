@@ -1,18 +1,18 @@
 import React, { useCallback, useState } from 'react';
 import Link from 'Components/Link/Link';
-import EpisodeDetailsModal from 'Content/ContentDetailsModal';
-import { EpisodeEntity } from 'Content/useContent';
+import ContentDetailsModal from 'Content/ContentDetailsModal';
+import { ContentEntity } from 'Content/useContent';
 import styles from './ContentTitleLink.module.css';
 
-interface EpisodeTitleLinkProps {
-  episodeId: number;
-  seriesId: number;
-  episodeEntity: EpisodeEntity;
-  episodeTitle: string;
+interface ContentTitleLinkProps {
+  contentId: number;
+  gameId: number;
+  contentEntity: ContentEntity;
+  contentTitle: string;
 }
 
-function EpisodeTitleLink(props: EpisodeTitleLinkProps) {
-  const { episodeTitle, ...otherProps } = props;
+function ContentTitleLink(props: ContentTitleLinkProps) {
+  const { contentTitle, ...otherProps } = props;
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
   const handleLinkPress = useCallback(() => {
     setIsDetailsModalOpen(true);
@@ -24,12 +24,12 @@ function EpisodeTitleLink(props: EpisodeTitleLinkProps) {
   return (
     <div className={styles.container}>
       <Link className={styles.link} onPress={handleLinkPress}>
-        {episodeTitle}
+        {contentTitle}
       </Link>
 
-      <EpisodeDetailsModal
+      <ContentDetailsModal
         isOpen={isDetailsModalOpen}
-        episodeTitle={episodeTitle}
+        contentTitle={contentTitle}
         {...otherProps}
         onModalClose={handleModalClose}
       />
@@ -37,4 +37,4 @@ function EpisodeTitleLink(props: EpisodeTitleLinkProps) {
   );
 }
 
-export default EpisodeTitleLink;
+export default ContentTitleLink;

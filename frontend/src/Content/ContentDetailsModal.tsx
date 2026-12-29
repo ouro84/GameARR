@@ -1,23 +1,23 @@
 import React, { useCallback, useState } from 'react';
 import Modal from 'Components/Modal/Modal';
-import EpisodeDetailsTab from 'Content/ContentDetailsTab';
-import { EpisodeEntity } from 'Content/useContent';
+import ContentDetailsTab from 'Content/ContentDetailsTab';
+import { ContentEntity } from 'Content/useContent';
 import { sizes } from 'Helpers/Props';
-import EpisodeDetailsModalContent from './ContentDetailsModalContent';
+import ContentDetailsModalContent from './ContentDetailsModalContent';
 
-interface EpisodeDetailsModalProps {
+interface ContentDetailsModalProps {
   isOpen: boolean;
-  episodeId: number;
-  episodeEntity: EpisodeEntity;
-  seriesId: number;
-  episodeTitle: string;
+  contentId: number;
+  contentEntity: ContentEntity;
+  gameId: number;
+  contentTitle: string;
   isSaving?: boolean;
-  selectedTab?: EpisodeDetailsTab;
+  selectedTab?: ContentDetailsTab;
   startInteractiveSearch?: boolean;
   onModalClose(): void;
 }
 
-function EpisodeDetailsModal(props: EpisodeDetailsModalProps) {
+function ContentDetailsModal(props: ContentDetailsModalProps) {
   const { selectedTab, isOpen, onModalClose, ...otherProps } = props;
 
   const [closeOnBackgroundClick, setCloseOnBackgroundClick] = useState(
@@ -38,7 +38,7 @@ function EpisodeDetailsModal(props: EpisodeDetailsModalProps) {
       closeOnBackgroundClick={closeOnBackgroundClick}
       onModalClose={onModalClose}
     >
-      <EpisodeDetailsModalContent
+      <ContentDetailsModalContent
         {...otherProps}
         selectedTab={selectedTab}
         onTabChange={handleTabChange}
@@ -48,4 +48,4 @@ function EpisodeDetailsModal(props: EpisodeDetailsModalProps) {
   );
 }
 
-export default EpisodeDetailsModal;
+export default ContentDetailsModal;

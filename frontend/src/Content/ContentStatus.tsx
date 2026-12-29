@@ -4,35 +4,35 @@ import QueueDetails from 'Activity/Queue/QueueDetails';
 import Icon from 'Components/Icon';
 import ProgressBar from 'Components/ProgressBar';
 import StatusIndicator from 'Components/StatusIndicator';
-import useEpisode, { EpisodeEntity } from 'Content/useContent';
-import { useEpisodeFile } from 'ContentFile/ContentFileProvider';
+import useContent, { ContentEntity } from 'Content/useContent';
+import { useContentFile } from 'ContentFile/ContentFileProvider';
 import { icons, kinds, sizes } from 'Helpers/Props';
 import isBefore from 'Utilities/Date/isBefore';
 import translate from 'Utilities/String/translate';
-import EpisodeQuality from './ContentQuality';
+import ContentQuality from './ContentQuality';
 import styles from './ContentStatus.module.css';
 
-interface EpisodeStatusProps {
-  episodeId: number;
-  episodeEntity?: EpisodeEntity;
-  episodeFileId: number | undefined;
+interface ContentStatusProps {
+  contentId: number;
+  contentEntity?: ContentEntity;
+  contentFileId: number | undefined;
 }
 
-function EpisodeStatus({
-  episodeId,
-  episodeEntity = 'episodes',
-  episodeFileId,
-}: EpisodeStatusProps) {
-  const episode = useEpisode(episodeId, episodeEntity);
-  const queueItem = useQueueItemForEpisode(episodeId);
-  const episodeFile = useEpisodeFile(episodeFileId);
+function ContentStatus({
+  contentId,
+  contentEntity = 'episodes',
+  contentFileId,
+}: ContentStatusProps) {
+  const content = useContent(contentId, contentEntity);
+  const queueItem = useQueueItemForEpisode(contentId);
+  const contentFile = useContentFile(contentFileId);
 
-  const { releaseDate, grabbed, monitored } = episode || {};
-  const hasEpisodeFile = !!episodeFile;
+  const { releaseDate, grabbed, monitored } = content || {};
+  const hasContentFile = !!contentFile;
   const isQueued = !!queueItem;
   const hasAired = isBefore(releaseDate);
 
-  if (!episode) {
+  if (!content) {
     return null;
   }
 
@@ -70,16 +70,16 @@ function EpisodeStatus({
     );
   }
 
-  if (hasEpisodeFile) {
-    const quality = episodeFile.quality;
-    const isCutoffNotMet = episodeFile.qualityCutoffNotMet;
+  if (hasContentFile) {
+    const quality = contentFile.quality;
+    const isCutoffNotMet = contentFile.qualityCutoffNotMet;
     const label = translate('EpisodeDownloaded');
 
     return (
       <StatusIndicator className={styles.center} label={label}>
-        <EpisodeQuality
+        <ContentQuality
           quality={quality}
-          size={episodeFile.size}
+          size={contentFile.size}
           isCutoffNotMet={isCutoffNotMet}
           title={label}
         />
@@ -126,4 +126,4 @@ function EpisodeStatus({
   );
 }
 
-export default EpisodeStatus;
+export default ContentStatus;

@@ -5,7 +5,7 @@ import { QualityModel } from 'Quality/Quality';
 import { CustomFormat } from 'Settings/CustomFormats/CustomFormats/useCustomFormats';
 import MediaInfo from 'typings/MediaInfo';
 
-export interface EpisodeFile extends ModelBase {
+export interface ContentFile extends ModelBase {
   gameId: number;
   platformId: number;
   relativePath: string;

@@ -1,3 +1,3 @@
-type EpisodeDetailsTab = 'details' | 'history' | 'search';
+type ContentDetailsTab = 'details' | 'history' | 'search';
 
-export default EpisodeDetailsTab;
+export default ContentDetailsTab;

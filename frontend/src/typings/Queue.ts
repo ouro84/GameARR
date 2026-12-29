@@ -1,5 +1,5 @@
 import ModelBase from 'App/ModelBase';
-import Episode from 'Content/Content';
+import Content from 'Content/Content';
 import DownloadProtocol from 'DownloadClient/DownloadProtocol';
 import Language from 'Language/Language';
 import { QualityModel } from 'Quality/Quality';
@@ -54,7 +54,7 @@ interface Queue extends ModelBase {
   ports: QueueSeason[];
   downloadClientHasPostImportCategory: boolean;
   isFullPort: boolean;
-  contents?: Episode[];
+  contents?: Content[];
 }
 
 export default Queue;

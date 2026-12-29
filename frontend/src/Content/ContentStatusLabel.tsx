@@ -11,18 +11,18 @@ import CircularProgressBar from 'Components/CircularProgressBar';
 import Icon from 'Components/Icon';
 import Label from 'Components/Label';
 import Popover from 'Components/Tooltip/Popover';
-import Episode from 'Content/Content';
+import Content from 'Content/Content';
 import { sizes, tooltipPositions } from 'Helpers/Props';
 import { CalendarStatus } from 'typings/Calendar';
 import Queue from 'typings/Queue';
 import translate from 'Utilities/String/translate';
 import styles from './ContentStatusLabel.module.css';
 
-interface EpisodeStatusLabelProps {
-  episode: Episode;
+interface ContentStatusLabelProps {
+  content: Content;
   hasFile: boolean;
-  seriesMonitored: boolean;
-  seriesRuntime: number;
+  gameMonitored: boolean;
+  gameRuntime: number;
 }
 
 function getStatus(
@@ -121,27 +121,27 @@ function QueueLabel({
   );
 }
 
-function EpisodeStatusLabel({
-  episode,
+function ContentStatusLabel({
+  content,
   hasFile,
-  seriesMonitored,
-  seriesRuntime,
-}: EpisodeStatusLabelProps) {
-  const queueItemForEpisode = useQueueItemForEpisode(episode.id);
+  gameMonitored,
+  gameRuntime,
+}: ContentStatusLabelProps) {
+  const queueItemForContent = useQueueItemForEpisode(content.id);
   const isQueueLoaded = useIsQueueDetailsLoaded();
-  const { releaseDate, grabbed, runtime: episodeRuntime } = episode;
+  const { releaseDate, grabbed, runtime: contentRuntime } = content;
 
   const queueItem =
-    queueItemForEpisode?.trackedDownloadState === 'imported'
+    queueItemForContent?.trackedDownloadState === 'imported'
       ? undefined
-      : queueItemForEpisode;
+      : queueItemForContent;
 
   if (grabbed && !hasFile && !isQueueLoaded) {
     return null;
   }
 
-  const monitored = episode.monitored && seriesMonitored;
-  const runtime = episodeRuntime || seriesRuntime;
+  const monitored = content.monitored && gameMonitored;
+  const runtime = contentRuntime || gameRuntime;
   const isDownloading = !!grabbed && !queueItem;
 
   const status = getStatus(
@@ -170,4 +170,4 @@ function EpisodeStatusLabel({
   );
 }
 
-export default EpisodeStatusLabel;
+export default ContentStatusLabel;

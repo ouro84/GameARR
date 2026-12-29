@@ -1,7 +1,7 @@
 import ModelBase from 'App/ModelBase';
 import Game from 'Game/Game';
 
-interface Episode extends ModelBase {
+interface Content extends ModelBase {
   gameId: number;
   tvdbId: number;
   contentFileId: number;
@@ -19,4 +19,4 @@ interface Episode extends ModelBase {
   game?: Game;
 }
 
-export default Episode;
+export default Content;

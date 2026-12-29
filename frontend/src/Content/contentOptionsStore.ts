@@ -6,14 +6,14 @@ import { icons } from 'Helpers/Props';
 import { SortDirection } from 'Helpers/Props/sortDirections';
 import translate from 'Utilities/String/translate';
 
-interface EpisodeSelectOptions {
+interface ContentSelectOptions {
   sortKey: string;
   sortDirection: SortDirection;
   columns: Column[];
 }
 
 const { useOptions, useOption, setOptions, setOption, setSort } =
-  createOptionsStore<EpisodeSelectOptions>('episode_options', () => {
+  createOptionsStore<ContentSelectOptions>('episode_options', () => {
     return {
       sortKey: 'contentNumber',
       sortDirection: 'descending',
@@ -142,8 +142,8 @@ const { useOptions, useOption, setOptions, setOption, setSort } =
     };
   });
 
-export const useEpisodeOptions = useOptions;
-export const setEpisodeOptions = setOptions;
-export const useEpisodeOption = useOption;
-export const setEpisodeOption = setOption;
-export const setEpisodeSort = setSort;
+export const useContentOptions = useOptions;
+export const setContentOptions = setOptions;
+export const useContentOption = useOption;
+export const setContentOption = setOption;
+export const setContentSort = setSort;

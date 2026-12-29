@@ -8,7 +8,7 @@ import Table from 'Components/Table/Table';
 import TableBody from 'Components/Table/TableBody';
 import { icons, kinds } from 'Helpers/Props';
 import translate from 'Utilities/String/translate';
-import EpisodeHistoryRow from './ContentHistoryRow';
+import ContentHistoryRow from './ContentHistoryRow';
 
 const columns: Column[] = [
   {
@@ -58,12 +58,12 @@ const columns: Column[] = [
   },
 ];
 
-interface EpisodeHistoryProps {
-  episodeId: number;
+interface ContentHistoryProps {
+  contentId: number;
 }
 
-function EpisodeHistory({ episodeId }: EpisodeHistoryProps) {
-  const { data, isFetching, isFetched, error } = useEpisodeHistory(episodeId);
+function ContentHistory({ contentId }: ContentHistoryProps) {
+  const { data, isFetching, isFetched, error } = useEpisodeHistory(contentId);
 
   const hasItems = !!data.length;
 
@@ -86,7 +86,7 @@ function EpisodeHistory({ episodeId }: EpisodeHistoryProps) {
       <Table columns={columns}>
         <TableBody>
           {data.map((item) => {
-            return <EpisodeHistoryRow key={item.id} {...item} />;
+            return <ContentHistoryRow key={item.id} {...item} />;
           })}
         </TableBody>
       </Table>
@@ -96,4 +96,4 @@ function EpisodeHistory({ episodeId }: EpisodeHistoryProps) {
   return null;
 }
 
-export default EpisodeHistory;
+export default ContentHistory;

@@ -1,8 +1,8 @@
 import React from 'react';
-import EpisodeNumber, { EpisodeNumberProps } from './ContentNumber';
+import ContentNumber, { ContentNumberProps } from './ContentNumber';
 
-function SeasonEpisodeNumber(props: EpisodeNumberProps) {
-  return <EpisodeNumber showSeasonNumber={true} {...props} />;
+function PortContentNumber(props: ContentNumberProps) {
+  return <ContentNumber showPlatformId={true} {...props} />;
 }
 
-export default SeasonEpisodeNumber;
+export default PortContentNumber;

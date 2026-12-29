@@ -2,47 +2,47 @@ import { keepPreviousData } from '@tanstack/react-query';
 import { useEffect, useMemo } from 'react';
 import useApiQuery from 'Helpers/Hooks/useApiQuery';
 import clientSideFilterAndSort from 'Utilities/Filter/clientSideFilterAndSort';
-import Episode from './Content';
-import { useEpisodeOptions } from './contentOptionsStore';
-import { setEpisodeQueryKey } from './useContent';
+import Content from './Content';
+import { useContentOptions } from './contentOptionsStore';
+import { setContentQueryKey } from './useContent';
 
-const DEFAULT_EPISODES: Episode[] = [];
+const DEFAULT_CONTENTS: Content[] = [];
 
-interface SeriesEpisodes {
+interface GameContents {
   gameId: number;
 }
 
-interface SeasonEpisodes {
+interface PortContents {
   gameId: number | undefined;
   platformId: number | undefined;
   isSelection: boolean;
 }
 
-interface EpisodeIds {
+interface ContentIds {
   contentIds: number[];
 }
 
-interface EpisodeFileId {
+interface ContentFileId {
   contentFileId: number;
 }
 
-export type EpisodeFilter =
-  | SeriesEpisodes
-  | SeasonEpisodes
-  | EpisodeIds
-  | EpisodeFileId;
+export type ContentFilter =
+  | GameContents
+  | PortContents
+  | ContentIds
+  | ContentFileId;
 
-interface UseEpisodesOptions {
+interface UseContentsOptions {
   keepPreviousData?: boolean;
 }
 
-const useEpisodes = (
-  params: EpisodeFilter,
-  options: UseEpisodesOptions = {}
+const useContents = (
+  params: ContentFilter,
+  options: UseContentsOptions = {}
 ) => {
   const setQueryKey = !('isSelection' in params);
 
-  const { isPlaceholderData, queryKey, ...result } = useApiQuery<Episode[]>({
+  const { isPlaceholderData, queryKey, ...result } = useApiQuery<Content[]>({
     path: '/content',
     queryParams:
       'isSelection' in params
@@ -62,7 +62,7 @@ const useEpisodes = (
 
   useEffect(() => {
     if (setQueryKey && !isPlaceholderData) {
-      setEpisodeQueryKey('episodes', queryKey);
+      setContentQueryKey('episodes', queryKey);
     }
   }, [setQueryKey, isPlaceholderData, queryKey]);
 
@@ -70,30 +70,30 @@ const useEpisodes = (
     ...result,
     isPlaceholderData,
     queryKey,
-    data: result.data ?? DEFAULT_EPISODES,
+    data: result.data ?? DEFAULT_CONTENTS,
   };
 };
 
-export default useEpisodes;
+export default useContents;
 
-export const useSeasonEpisodes = (seriesId: number, seasonNumber: number) => {
-  const { data, ...result } = useEpisodes({ gameId: seriesId });
-  const { sortKey, sortDirection } = useEpisodeOptions();
+export const usePortContents = (gameId: number, platformId: number) => {
+  const { data, ...result } = useContents({ gameId });
+  const { sortKey, sortDirection } = useContentOptions();
 
-  const seasonEpisodes = useMemo(() => {
-    const { data: seasonEpisodes } = clientSideFilterAndSort(
-      data.filter((episode) => episode.platformId === seasonNumber),
+  const portContents = useMemo(() => {
+    const { data: portContents } = clientSideFilterAndSort(
+      data.filter((content) => content.platformId === platformId),
       {
         sortKey,
         sortDirection,
       }
     );
 
-    return seasonEpisodes;
-  }, [data, seasonNumber, sortKey, sortDirection]);
+    return portContents;
+  }, [data, platformId, sortKey, sortDirection]);
 
   return {
     ...result,
-    data: seasonEpisodes,
+    data: portContents,
   };
 };

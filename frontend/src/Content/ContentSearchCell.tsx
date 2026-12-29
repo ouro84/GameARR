@@ -4,35 +4,35 @@ import { useCommandExecuting, useExecuteCommand } from 'Commands/useCommands';
 import IconButton from 'Components/Link/IconButton';
 import SpinnerIconButton from 'Components/Link/SpinnerIconButton';
 import TableRowCell from 'Components/Table/Cells/TableRowCell';
-import { EpisodeEntity } from 'Content/useContent';
+import { ContentEntity } from 'Content/useContent';
 import useModalOpenState from 'Helpers/Hooks/useModalOpenState';
 import { icons } from 'Helpers/Props';
 import padNumber from 'Utilities/Number/padNumber';
 import translate from 'Utilities/String/translate';
-import EpisodeDetailsModal from './ContentDetailsModal';
+import ContentDetailsModal from './ContentDetailsModal';
 import styles from './ContentSearchCell.module.css';
 
-interface EpisodeSearchCellProps {
-  episodeId: number;
-  episodeEntity: EpisodeEntity;
-  seriesId: number;
-  seriesTitle: string;
-  seasonNumber: number;
-  episodeNumber: number;
-  episodeTitle: string;
+interface ContentSearchCellProps {
+  contentId: number;
+  contentEntity: ContentEntity;
+  gameId: number;
+  gameTitle: string;
+  platformId: number;
+  contentNumber: number;
+  contentTitle: string;
 }
 
-function EpisodeSearchCell({
-  episodeId,
-  episodeEntity,
-  seriesId,
-  seriesTitle,
-  seasonNumber,
-  episodeNumber,
-  episodeTitle,
-}: EpisodeSearchCellProps) {
+function ContentSearchCell({
+  contentId,
+  contentEntity,
+  gameId,
+  gameTitle,
+  platformId,
+  contentNumber,
+  contentTitle,
+}: ContentSearchCellProps) {
   const isSearching = useCommandExecuting(CommandNames.ContentSearch, {
-    contentIds: [episodeId],
+    contentIds: [contentId],
   });
 
   const executeCommand = useExecuteCommand();
@@ -40,27 +40,27 @@ function EpisodeSearchCell({
   const [isDetailsModalOpen, setDetailsModalOpen, setDetailsModalClosed] =
     useModalOpenState(false);
 
-  const episode = `${seasonNumber}x${padNumber(episodeNumber, 2)}`;
+  const content = `${platformId}x${padNumber(contentNumber, 2)}`;
   const automaticSearchLabel = translate('AutomaticSearchForEpisode', {
-    seriesTitle,
-    episode,
-    episodeTitle,
+    seriesTitle: gameTitle,
+    episode: content,
+    episodeTitle: contentTitle,
   });
   const interactiveSearchLabel = translate('InteractiveSearchForEpisode', {
-    seriesTitle,
-    episode,
-    episodeTitle,
+    seriesTitle: gameTitle,
+    episode: content,
+    episodeTitle: contentTitle,
   });
 
   const handleSearchPress = useCallback(() => {
     executeCommand({
       name: CommandNames.ContentSearch,
-      contentIds: [episodeId],
+      contentIds: [contentId],
     });
-  }, [episodeId, executeCommand]);
+  }, [contentId, executeCommand]);
 
   return (
-    <TableRowCell className={styles.episodeSearchCell}>
+    <TableRowCell className={styles.contentSearchCell}>
       <SpinnerIconButton
         name={icons.SEARCH}
         isSpinning={isSearching}
@@ -76,12 +76,12 @@ function EpisodeSearchCell({
         onPress={setDetailsModalOpen}
       />
 
-      <EpisodeDetailsModal
+      <ContentDetailsModal
         isOpen={isDetailsModalOpen}
-        episodeId={episodeId}
-        episodeEntity={episodeEntity}
-        seriesId={seriesId}
-        episodeTitle={episodeTitle}
+        contentId={contentId}
+        contentEntity={contentEntity}
+        gameId={gameId}
+        contentTitle={contentTitle}
         selectedTab="search"
         startInteractiveSearch={true}
         onModalClose={setDetailsModalClosed}
@@ -90,4 +90,4 @@ function EpisodeSearchCell({
   );
 }
 
-export default EpisodeSearchCell;
+export default ContentSearchCell;

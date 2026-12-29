@@ -14,7 +14,7 @@
   font-size: 15px;
 }
 
-.scopeSeries {
+.scopeGame {
   overflow: hidden;
   min-width: 0;
   color: var(--accentDeep);
@@ -32,13 +32,13 @@
   color: var(--inkFaint);
 }
 
-.scopeEpisode {
+.scopeContent {
   flex-shrink: 0;
   color: var(--inkSoft);
   font-family: var(--monoSpaceFontFamily);
 }
 
-.episodeTitle {
+.contentTitle {
   margin-top: 6px;
   color: var(--ink);
   letter-spacing: -0.02em;

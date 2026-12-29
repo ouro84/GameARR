@@ -6,9 +6,9 @@ import TableRowCell from 'Components/Table/Cells/TableRowCell';
 import TableSelectCell from 'Components/Table/Cells/TableSelectCell';
 import Column from 'Components/Table/Column';
 import TableRow from 'Components/Table/TableRow';
-import EpisodeFormats from 'Content/ContentFormats';
-import EpisodeLanguages from 'Content/ContentLanguages';
-import EpisodeQuality from 'Content/ContentQuality';
+import ContentFormats from 'Content/ContentFormats';
+import ContentLanguages from 'Content/ContentLanguages';
+import ContentQuality from 'Content/ContentQuality';
 import GameTitleLink from 'Game/GameTitleLink';
 import { useGame } from 'Game/useGames';
 import { icons, kinds } from 'Helpers/Props';
@@ -105,7 +105,7 @@ function BlocklistRow({
         if (name === 'languages') {
           return (
             <TableRowCell key={name} className={styles.languages}>
-              <EpisodeLanguages languages={languages} />
+              <ContentLanguages languages={languages} />
             </TableRowCell>
           );
         }
@@ -113,7 +113,7 @@ function BlocklistRow({
         if (name === 'quality') {
           return (
             <TableRowCell key={name} className={styles.quality}>
-              <EpisodeQuality quality={quality} />
+              <ContentQuality quality={quality} />
             </TableRowCell>
           );
         }
@@ -121,7 +121,7 @@ function BlocklistRow({
         if (name === 'customFormats') {
           return (
             <TableRowCell key={name}>
-              <EpisodeFormats formats={customFormats} />
+              <ContentFormats formats={customFormats} />
             </TableRowCell>
           );
         }

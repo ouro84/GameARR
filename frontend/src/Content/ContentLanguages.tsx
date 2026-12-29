@@ -5,13 +5,13 @@ import { kinds, tooltipPositions } from 'Helpers/Props';
 import Language from 'Language/Language';
 import translate from 'Utilities/String/translate';
 
-interface EpisodeLanguagesProps {
+interface ContentLanguagesProps {
   className?: string;
   languages: Language[];
   isCutoffNotMet?: boolean;
 }
 
-function EpisodeLanguages(props: EpisodeLanguagesProps) {
+function ContentLanguages(props: ContentLanguagesProps) {
   const { className, languages, isCutoffNotMet = true } = props;
 
   // TODO: Typescript - Remove once everything is converted
@@ -53,4 +53,4 @@ function EpisodeLanguages(props: EpisodeLanguagesProps) {
   );
 }
 
-export default EpisodeLanguages;
+export default ContentLanguages;

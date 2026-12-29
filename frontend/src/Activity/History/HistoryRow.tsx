@@ -5,13 +5,13 @@ import TableRowCell from 'Components/Table/Cells/TableRowCell';
 import Column from 'Components/Table/Column';
 import TableRow from 'Components/Table/TableRow';
 import Tooltip from 'Components/Tooltip/Tooltip';
-import episodeEntities from 'Content/contentEntities';
-import EpisodeFormats from 'Content/ContentFormats';
-import EpisodeLanguages from 'Content/ContentLanguages';
-import EpisodeQuality from 'Content/ContentQuality';
-import EpisodeTitleLink from 'Content/ContentTitleLink';
-import SeasonEpisodeNumber from 'Content/PortContentNumber';
-import useEpisode from 'Content/useContent';
+import contentEntities from 'Content/contentEntities';
+import ContentFormats from 'Content/ContentFormats';
+import ContentLanguages from 'Content/ContentLanguages';
+import ContentQuality from 'Content/ContentQuality';
+import ContentTitleLink from 'Content/ContentTitleLink';
+import PortContentNumber from 'Content/PortContentNumber';
+import useContent from 'Content/useContent';
 import GameTitleLink from 'Game/GameTitleLink';
 import { useGame } from 'Game/useGames';
 import { icons, tooltipPositions } from 'Helpers/Props';
@@ -63,7 +63,7 @@ function HistoryRow(props: HistoryRowProps) {
   } = props;
 
   const series = useGame(gameId);
-  const episode = useEpisode(contentId, 'episodes');
+  const episode = useContent(contentId, 'episodes');
 
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
 
@@ -115,9 +115,9 @@ function HistoryRow(props: HistoryRowProps) {
         if (name === 'contents.contentNumber') {
           return (
             <TableRowCell key={name}>
-              <SeasonEpisodeNumber
-                seasonNumber={episode.platformId}
-                episodeNumber={episode.contentNumber}
+              <PortContentNumber
+                platformId={episode.platformId}
+                contentNumber={episode.contentNumber}
               />
             </TableRowCell>
           );
@@ -126,11 +126,11 @@ function HistoryRow(props: HistoryRowProps) {
         if (name === 'contents.title') {
           return (
             <TableRowCell key={name}>
-              <EpisodeTitleLink
-                episodeId={contentId}
-                episodeEntity={episodeEntities.EPISODES}
-                seriesId={series.id}
-                episodeTitle={episode.title}
+              <ContentTitleLink
+                contentId={contentId}
+                contentEntity={contentEntities.CONTENTS}
+                gameId={series.id}
+                contentTitle={episode.title}
               />
             </TableRowCell>
           );
@@ -139,7 +139,7 @@ function HistoryRow(props: HistoryRowProps) {
         if (name === 'languages') {
           return (
             <TableRowCell key={name}>
-              <EpisodeLanguages languages={languages} />
+              <ContentLanguages languages={languages} />
             </TableRowCell>
           );
         }
@@ -147,7 +147,7 @@ function HistoryRow(props: HistoryRowProps) {
         if (name === 'quality') {
           return (
             <TableRowCell key={name}>
-              <EpisodeQuality
+              <ContentQuality
                 quality={quality}
                 isCutoffNotMet={qualityCutoffNotMet}
               />
@@ -158,7 +158,7 @@ function HistoryRow(props: HistoryRowProps) {
         if (name === 'customFormats') {
           return (
             <TableRowCell key={name}>
-              <EpisodeFormats formats={customFormats} />
+              <ContentFormats formats={customFormats} />
             </TableRowCell>
           );
         }
@@ -196,7 +196,7 @@ function HistoryRow(props: HistoryRowProps) {
                   customFormatScore,
                   customFormats.length
                 )}
-                tooltip={<EpisodeFormats formats={customFormats} />}
+                tooltip={<ContentFormats formats={customFormats} />}
                 position={tooltipPositions.BOTTOM}
               />
             </TableRowCell>

@@ -2,29 +2,29 @@ import React from 'react';
 import padNumber from 'Utilities/Number/padNumber';
 import styles from './ContentNumber.module.css';
 
-export interface EpisodeNumberProps {
-  seasonNumber: number;
-  episodeNumber: number;
-  showSeasonNumber?: boolean;
+export interface ContentNumberProps {
+  platformId: number;
+  contentNumber: number;
+  showPlatformId?: boolean;
 }
 
-function EpisodeNumber(props: EpisodeNumberProps) {
-  const { seasonNumber, episodeNumber, showSeasonNumber = false } = props;
+function ContentNumber(props: ContentNumberProps) {
+  const { platformId, contentNumber, showPlatformId = false } = props;
 
   return (
-    <span className={styles.episodeNumber}>
+    <span className={styles.contentNumber}>
       <span>
-        {showSeasonNumber && seasonNumber != null && (
+        {showPlatformId && platformId != null && (
           <>
-            {seasonNumber}
+            {platformId}
             <span className={styles.separator}>x</span>
           </>
         )}
 
-        {showSeasonNumber ? padNumber(episodeNumber, 2) : episodeNumber}
+        {showPlatformId ? padNumber(contentNumber, 2) : contentNumber}
       </span>
     </span>
   );
 }
 
-export default EpisodeNumber;
+export default ContentNumber;

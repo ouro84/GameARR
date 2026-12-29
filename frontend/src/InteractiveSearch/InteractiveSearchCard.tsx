@@ -3,9 +3,9 @@ import ProtocolLabel from 'Activity/Queue/ProtocolLabel';
 import Label from 'Components/Label';
 import Link from 'Components/Link/Link';
 import Tooltip from 'Components/Tooltip/Tooltip';
-import EpisodeFormats from 'Content/ContentFormats';
-import EpisodeLanguages from 'Content/ContentLanguages';
-import EpisodeQuality from 'Content/ContentQuality';
+import ContentFormats from 'Content/ContentFormats';
+import ContentLanguages from 'Content/ContentLanguages';
+import ContentQuality from 'Content/ContentQuality';
 import { kinds, tooltipPositions } from 'Helpers/Props';
 import { useUiSettingsValues } from 'Settings/UI/useUiSettings';
 import formatDateTime from 'Utilities/Date/formatDateTime';
@@ -79,12 +79,12 @@ function InteractiveSearchCard(props: InteractiveSearchCardProps) {
 
       <div className={styles.details}>
         <div className={styles.group}>
-          <EpisodeQuality
+          <ContentQuality
             className={styles.qualityLabel}
             quality={quality}
             showRevision={true}
           />
-          <EpisodeLanguages languages={languages} />
+          <ContentLanguages languages={languages} />
 
           {customFormatScoreText ? (
             <Tooltip
@@ -94,7 +94,7 @@ function InteractiveSearchCard(props: InteractiveSearchCardProps) {
                   {customFormatScoreText}
                 </Label>
               }
-              tooltip={<EpisodeFormats formats={customFormats} />}
+              tooltip={<ContentFormats formats={customFormats} />}
               position={tooltipPositions.BOTTOM}
             />
           ) : null}

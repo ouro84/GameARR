@@ -1,6 +1,6 @@
-import Episode from 'Content/Content';
+import Content from 'Content/Content';
 
-export interface CalendarItem extends Omit<Episode, 'releaseDate'> {
+export interface CalendarItem extends Omit<Content, 'releaseDate'> {
   releaseDate: string;
 }
 

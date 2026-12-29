@@ -1,5 +1,5 @@
 import ModelBase from 'App/ModelBase';
-import Episode from 'Content/Content';
+import Content from 'Content/Content';
 import Game from 'Game/Game';
 import Language from 'Language/Language';
 import { QualityModel } from 'Quality/Quality';
@@ -33,7 +33,7 @@ export interface ParseModel extends ModelBase {
   title: string;
   parsedContentInfo: ParsedContentInfo;
   game?: Game;
-  contents: Episode[];
+  contents: Content[];
   languages?: Language[];
   customFormats?: CustomFormat[];
   customFormatScore?: number;

@@ -1,15 +1,15 @@
 import React from 'react';
-import EpisodeLanguages from 'Content/ContentLanguages';
-import { useEpisodeFile } from './ContentFileProvider';
+import ContentLanguages from 'Content/ContentLanguages';
+import { useContentFile } from './ContentFileProvider';
 
-interface EpisodeFileLanguagesProps {
-  episodeFileId: number | undefined;
+interface ContentFileLanguagesProps {
+  contentFileId: number | undefined;
 }
 
-function EpisodeFileLanguages({ episodeFileId }: EpisodeFileLanguagesProps) {
-  const episodeFile = useEpisodeFile(episodeFileId);
+function ContentFileLanguages({ contentFileId }: ContentFileLanguagesProps) {
+  const contentFile = useContentFile(contentFileId);
 
-  return <EpisodeLanguages languages={episodeFile?.languages ?? []} />;
+  return <ContentLanguages languages={contentFile?.languages ?? []} />;
 }
 
-export default EpisodeFileLanguages;
+export default ContentFileLanguages;

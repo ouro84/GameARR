@@ -4,50 +4,50 @@ import React, {
   useContext,
   useMemo,
 } from 'react';
-import { EpisodeFile } from './ContentFile';
-import useEpisodeFiles, { EpisodeFileFilter } from './useContentFiles';
+import { ContentFile } from './ContentFile';
+import useContentFiles, { ContentFileFilter } from './useContentFiles';
 
-export const EpisodeFileContext = createContext<
-  ReadonlyArray<EpisodeFile> | undefined
+export const ContentFileContext = createContext<
+  ReadonlyArray<ContentFile> | undefined
 >(undefined);
 
-export default function EpisodeFileProvider({
+export default function ContentFileProvider({
   children,
   ...filter
-}: PropsWithChildren<EpisodeFileFilter>) {
-  const { data } = useEpisodeFiles(filter);
+}: PropsWithChildren<ContentFileFilter>) {
+  const { data } = useContentFiles(filter);
 
   return (
-    <EpisodeFileContext.Provider value={data}>
+    <ContentFileContext.Provider value={data}>
       {children}
-    </EpisodeFileContext.Provider>
+    </ContentFileContext.Provider>
   );
 }
 
-function useEpisodeFileFromContext(id: number | undefined) {
-  const episodeFiles = useContext(EpisodeFileContext);
+function useContentFileFromContext(id: number | undefined) {
+  const contentFiles = useContext(ContentFileContext);
 
   return useMemo(() => {
     if (id === undefined) {
       return undefined;
     }
 
-    return episodeFiles?.find((item) => item.id === id);
-  }, [id, episodeFiles]);
+    return contentFiles?.find((item) => item.id === id);
+  }, [id, contentFiles]);
 }
 
-export function useEpisodeFile(id: number | undefined) {
-  const hasEpisodeFileContext = !!useContext(EpisodeFileContext);
-  const contextEpisodeFile = useEpisodeFileFromContext(id);
+export function useContentFile(id: number | undefined) {
+  const hasContentFileContext = !!useContext(ContentFileContext);
+  const contextContentFile = useContentFileFromContext(id);
 
-  const { data } = useEpisodeFiles({
-    contentFileIds: id && !hasEpisodeFileContext ? [id] : [],
+  const { data } = useContentFiles({
+    contentFileIds: id && !hasContentFileContext ? [id] : [],
   });
 
-  return contextEpisodeFile ?? data.find((item) => item.id === id);
+  return contextContentFile ?? data.find((item) => item.id === id);
 }
 
-export interface SeriesEpisodeFile {
+export interface GameContentFile {
   count: number;
-  episodesWithFiles: number;
+  contentsWithFiles: number;
 }

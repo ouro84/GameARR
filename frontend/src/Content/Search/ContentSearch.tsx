@@ -8,8 +8,8 @@ import InteractiveSearch from 'InteractiveSearch/InteractiveSearch';
 import translate from 'Utilities/String/translate';
 import styles from './ContentSearch.module.css';
 
-interface EpisodeSearchProps {
-  episodeId: number;
+interface ContentSearchProps {
+  contentId: number;
   isInteractiveSearchOpen: boolean;
   filter: string;
   scrollerRef: RefObject<HTMLDivElement>;
@@ -17,25 +17,25 @@ interface EpisodeSearchProps {
   onModalClose: () => void;
 }
 
-function EpisodeSearch({
-  episodeId,
+function ContentSearch({
+  contentId,
   isInteractiveSearchOpen,
   filter,
   scrollerRef,
   onInteractiveSearchPress,
   onModalClose,
-}: EpisodeSearchProps) {
+}: ContentSearchProps) {
   const executeCommand = useExecuteCommand();
-  const searchPayload = useMemo(() => ({ contentId: episodeId }), [episodeId]);
+  const searchPayload = useMemo(() => ({ contentId }), [contentId]);
 
   const handleQuickSearchPress = useCallback(() => {
     executeCommand({
       name: CommandNames.ContentSearch,
-      contentIds: [episodeId],
+      contentIds: [contentId],
     });
 
     onModalClose();
-  }, [episodeId, executeCommand, onModalClose]);
+  }, [contentId, executeCommand, onModalClose]);
 
   if (isInteractiveSearchOpen) {
     return (
@@ -77,4 +77,4 @@ function EpisodeSearch({
   );
 }
 
-export default EpisodeSearch;
+export default ContentSearch;

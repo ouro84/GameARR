@@ -1,21 +1,21 @@
 import { createOptionsStore } from 'Helpers/Hooks/useOptionsStore';
 import { SortDirection } from 'Helpers/Props/sortDirections';
 
-interface EpisodeSelectOptions {
+interface ContentSelectOptions {
   sortKey: string;
   sortDirection: SortDirection;
 }
 
 const { useOptions, useOption, setOptions, setOption, setSort } =
-  createOptionsStore<EpisodeSelectOptions>('episode_selection_options', () => {
+  createOptionsStore<ContentSelectOptions>('episode_selection_options', () => {
     return {
       sortKey: 'contentNumber',
       sortDirection: 'ascending',
     };
   });
 
-export const useEpisodeSelectionOptions = useOptions;
-export const setEpisodeSelectionOptions = setOptions;
-export const useEpisodeSelectionOption = useOption;
-export const setEpisodeSelectionOption = setOption;
-export const setEpisodeSelectionSort = setSort;
+export const useContentSelectionOptions = useOptions;
+export const setContentSelectionOptions = setOptions;
+export const useContentSelectionOption = useOption;
+export const setContentSelectionOption = setOption;
+export const setContentSelectionSort = setSort;

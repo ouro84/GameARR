@@ -10,10 +10,10 @@ import TableSelectCell from 'Components/Table/Cells/TableSelectCell';
 import Column from 'Components/Table/Column';
 import TableRow from 'Components/Table/TableRow';
 import Tooltip from 'Components/Tooltip/Tooltip';
-import EpisodeFormats from 'Content/ContentFormats';
-import EpisodeLanguages from 'Content/ContentLanguages';
-import EpisodeQuality from 'Content/ContentQuality';
-import { useEpisodesWithIds } from 'Content/useContent';
+import ContentFormats from 'Content/ContentFormats';
+import ContentLanguages from 'Content/ContentLanguages';
+import ContentQuality from 'Content/ContentQuality';
+import { useContentsWithIds } from 'Content/useContent';
 import DownloadProtocol from 'DownloadClient/DownloadProtocol';
 import GameTitleLink from 'Game/GameTitleLink';
 import { useGame } from 'Game/useGames';
@@ -108,7 +108,7 @@ function QueueRow(props: QueueRowProps) {
   } = props;
 
   const series = useGame(gameId);
-  const episodes = useEpisodesWithIds(contentIds);
+  const episodes = useContentsWithIds(contentIds);
   const { showRelativeDates, shortDateFormat, longDateFormat, timeFormat } =
     useUiSettingsValues();
   const { removeQueueItem, isRemoving } = useRemoveQueueItem(id);
@@ -300,7 +300,7 @@ function QueueRow(props: QueueRowProps) {
         if (name === 'languages') {
           return (
             <TableRowCell key={name}>
-              <EpisodeLanguages languages={languages} />
+              <ContentLanguages languages={languages} />
             </TableRowCell>
           );
         }
@@ -308,7 +308,7 @@ function QueueRow(props: QueueRowProps) {
         if (name === 'quality') {
           return (
             <TableRowCell key={name}>
-              {quality ? <EpisodeQuality quality={quality} /> : null}
+              {quality ? <ContentQuality quality={quality} /> : null}
             </TableRowCell>
           );
         }
@@ -316,7 +316,7 @@ function QueueRow(props: QueueRowProps) {
         if (name === 'customFormats') {
           return (
             <TableRowCell key={name}>
-              <EpisodeFormats formats={customFormats} />
+              <ContentFormats formats={customFormats} />
             </TableRowCell>
           );
         }
@@ -329,7 +329,7 @@ function QueueRow(props: QueueRowProps) {
                   customFormatScore,
                   customFormats.length
                 )}
-                tooltip={<EpisodeFormats formats={customFormats} />}
+                tooltip={<ContentFormats formats={customFormats} />}
                 position={tooltipPositions.BOTTOM}
               />
             </TableRowCell>

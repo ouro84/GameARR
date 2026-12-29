@@ -4,7 +4,7 @@ import RelativeDateCell from 'Components/Table/Cells/RelativeDateCell';
 import TableRowCell from 'Components/Table/Cells/TableRowCell';
 import TableSelectCell from 'Components/Table/Cells/TableSelectCell';
 import TableRowButton from 'Components/Table/TableRowButton';
-import Episode from 'Content/Content';
+import Content from 'Content/Content';
 import { SelectStateInputProps } from 'typings/props';
 import padNumber from 'Utilities/Number/padNumber';
 
@@ -24,7 +24,7 @@ function SelectEpisodeRow({
   title,
   releaseDate,
 }: SelectEpisodeRowProps) {
-  const { toggleSelected, useIsSelected } = useSelect<Episode>();
+  const { toggleSelected, useIsSelected } = useSelect<Content>();
   const isSelected = useIsSelected(id);
 
   const handleSelectedChange = useCallback(
