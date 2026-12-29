@@ -1,5 +1,5 @@
 import React from 'react';
-import useSeriesHistory from 'Activity/History/useSeriesHistory';
+import useSeriesHistory from 'Activity/History/useGameHistory';
 import Icon from 'Components/Icon';
 import Button from 'Components/Link/Button';
 import LoadingIndicator from 'Components/Loading/LoadingIndicator';

@@ -5,7 +5,7 @@ import ContentTitleLink from 'Content/ContentTitleLink';
 import Game from 'Game/Game';
 import padNumber from 'Utilities/Number/padNumber';
 import translate from 'Utilities/String/translate';
-import styles from './EpisodeTitleCellContent.module.css';
+import styles from './ContentTitleCellContent.module.css';
 
 interface EpisodeTitleCellContentProps {
   episodes: Content[];

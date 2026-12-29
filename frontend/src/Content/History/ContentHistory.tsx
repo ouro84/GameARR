@@ -1,5 +1,5 @@
 import React from 'react';
-import useEpisodeHistory from 'Activity/History/useEpisodeHistory';
+import useEpisodeHistory from 'Activity/History/useContentHistory';
 import Alert from 'Components/Alert';
 import Icon from 'Components/Icon';
 import LoadingIndicator from 'Components/Loading/LoadingIndicator';
