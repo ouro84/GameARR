@@ -161,7 +161,6 @@ export const useToggleContentsMonitored = (queryKey: QueryKey) => {
     toggleContentsMonitored: mutate,
     isToggling: isPending,
     togglingContentIds: variables?.contentIds ?? [],
-    togglingMonitored: variables?.monitored,
   };
 };
 

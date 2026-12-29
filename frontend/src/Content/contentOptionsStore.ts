@@ -12,7 +12,7 @@ interface ContentSelectOptions {
   columns: Column[];
 }
 
-const { useOptions, useOption, setOptions, setOption, setSort } =
+const { useOptions, setOptions, setSort } =
   createOptionsStore<ContentSelectOptions>('content_options', () => {
     return {
       sortKey: 'contentNumber',
@@ -144,6 +144,4 @@ const { useOptions, useOption, setOptions, setOption, setSort } =
 
 export const useContentOptions = useOptions;
 export const setContentOptions = setOptions;
-export const useContentOption = useOption;
-export const setContentOption = setOption;
 export const setContentSort = setSort;

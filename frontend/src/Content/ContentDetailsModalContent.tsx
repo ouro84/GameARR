@@ -10,7 +10,6 @@ import ModalHeader from 'Components/Modal/ModalHeader';
 import SpinnerIcon from 'Components/SpinnerIcon';
 import Content from 'Content/Content';
 import ContentDetailsTab from 'Content/ContentDetailsTab';
-import contentEntities from 'Content/contentEntities';
 import ContentStatusLabel from 'Content/ContentStatusLabel';
 import useContent, {
   ContentEntity,
@@ -35,7 +34,7 @@ import styles from './ContentDetailsModalContent.module.css';
 
 const TABS: ContentDetailsTab[] = ['details', 'history', 'search'];
 
-export interface ContentDetailsModalContentProps {
+interface ContentDetailsModalContentProps {
   contentId: number;
   contentEntity: ContentEntity;
   gameId: number;
@@ -48,7 +47,7 @@ export interface ContentDetailsModalContentProps {
 
 function ContentDetailsModalContent({
   contentId,
-  contentEntity = contentEntities.CONTENTS,
+  contentEntity,
   gameId,
   contentTitle,
   startInteractiveSearch = false,
