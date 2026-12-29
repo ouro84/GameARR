@@ -199,7 +199,7 @@ function SelectContentModalContentInner(props: SelectContentModalContentProps) {
   return (
     <ModalContent onModalClose={onModalClose}>
       <ModalHeader>
-        {translate('SelectEpisodesModalTitle', { modalTitle })}
+        {translate('SelectContentsModalTitle', { modalTitle })}
       </ModalHeader>
 
       <ModalBody
@@ -208,7 +208,7 @@ function SelectContentModalContentInner(props: SelectContentModalContentProps) {
       >
         <TextInput
           className={styles.filterInput}
-          placeholder={translate('FilterEpisodesPlaceholder')}
+          placeholder={translate('FilterContentsPlaceholder')}
           name="filter"
           value={filter}
           autoFocus={true}
@@ -250,7 +250,7 @@ function SelectContentModalContentInner(props: SelectContentModalContentProps) {
           ) : null}
 
           {isFetched && !data.length
-            ? translate('NoEpisodesFoundForSelectedSeason')
+            ? translate('NoContentsFoundForSelectedPort')
             : null}
         </Scroller>
       </ModalBody>
@@ -266,7 +266,7 @@ function SelectContentModalContentInner(props: SelectContentModalContentProps) {
             isDisabled={!selectionIsValid}
             onPress={onContentsSelectWrapper}
           >
-            {translate('SelectEpisodes')}
+            {translate('SelectContents')}
           </Button>
         </div>
       </ModalFooter>

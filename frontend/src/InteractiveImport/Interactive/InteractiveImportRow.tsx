@@ -408,7 +408,7 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
       {isGameColumnVisible ? (
         <TableRowCellButton
           isDisabled={!allowGameChange}
-          title={allowGameChange ? translate('ClickToChangeSeries') : undefined}
+          title={allowGameChange ? translate('ClickToChangeGame') : undefined}
           onPress={onSelectGamePress}
         >
           {showGamePlaceholder ? (
@@ -421,7 +421,7 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
 
       <TableRowCellButton
         isDisabled={!game}
-        title={game ? translate('ClickToChangeSeason') : undefined}
+        title={game ? translate('ClickToChangePort') : undefined}
         onPress={onSelectPortPress}
       >
         {showPlatformIdPlaceholder ? (
@@ -439,7 +439,7 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
         isDisabled={!game || requiresPlatformId}
         title={
           game && !requiresPlatformId
-            ? translate('ClickToChangeEpisode')
+            ? translate('ClickToChangeContent')
             : undefined
         }
         onPress={onSelectContentPress}

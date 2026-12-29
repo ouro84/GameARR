@@ -179,7 +179,9 @@ function SelectGameModalContent(props: SelectGameModalContentProps) {
 
   return (
     <ModalContent onModalClose={onModalClose}>
-      <ModalHeader>{modalTitle} - Select Series</ModalHeader>
+      <ModalHeader>
+        {translate('SelectGameModalTitle', { modalTitle })}
+      </ModalHeader>
 
       <ModalBody
         className={styles.modalBody}
@@ -187,7 +189,7 @@ function SelectGameModalContent(props: SelectGameModalContentProps) {
       >
         <TextInput
           className={styles.filterInput}
-          placeholder={translate('FilterSeriesPlaceholder')}
+          placeholder={translate('FilterGamesPlaceholder')}
           name="filter"
           value={filter}
           autoFocus={true}

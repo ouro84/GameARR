@@ -88,13 +88,13 @@ const COLUMNS = [
   },
   {
     name: 'game',
-    label: () => translate('SeriesSingular'),
+    label: () => translate('Game'),
     isSortable: true,
     isVisible: true,
   },
   {
     name: 'platformId',
-    label: () => translate('Season'),
+    label: () => translate('PortSingular'),
     isVisible: true,
   },
   {
@@ -359,12 +359,12 @@ function InteractiveImportModalContentInner(
       },
       {
         key: 'port',
-        value: translate('SelectSeason'),
+        value: translate('SelectPort'),
         disabled: portSelectDisabled,
       },
       {
         key: 'content',
-        value: translate('SelectEpisodes'),
+        value: translate('SelectContents'),
         disabled: contentSelectDisabled,
       },
       {
@@ -392,7 +392,7 @@ function InteractiveImportModalContentInner(
     if (allowGameChange) {
       options.splice(1, 0, {
         key: 'game',
-        value: translate('SelectSeries'),
+        value: translate('SelectGame'),
       });
     }
 

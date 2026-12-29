@@ -176,10 +176,10 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
 
   const onGrabPress = useCallback(() => {
     if (!gameId) {
-      setError(translate('OverrideGrabNoSeries'));
+      setError(translate('OverrideGrabNoGame'));
       return;
     } else if (!contents.length) {
-      setError(translate('OverrideGrabNoEpisode'));
+      setError(translate('OverrideGrabNoContent'));
       return;
     } else if (!quality) {
       setError(translate('OverrideGrabNoQuality'));
@@ -228,7 +228,7 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
         <DescriptionList>
           <DescriptionListItem
             className={styles.item}
-            title={translate('SeriesSingular')}
+            title={translate('Game')}
             data={
               <OverrideMatchData
                 value={game?.title}
@@ -239,7 +239,7 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
 
           <DescriptionListItem
             className={styles.item}
-            title={translate('SeasonNumber')}
+            title={translate('PortSingular')}
             data={
               <OverrideMatchData
                 value={
