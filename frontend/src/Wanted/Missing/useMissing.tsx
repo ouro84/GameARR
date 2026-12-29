@@ -1,7 +1,7 @@
 import { keepPreviousData } from '@tanstack/react-query';
 import { useEffect, useMemo } from 'react';
-import Episode from 'Episode/Episode';
-import { setEpisodeQueryKey } from 'Episode/useEpisode';
+import Content from 'Content/Content';
+import { setContentQueryKey } from 'Content/useContent';
 import { Filter, FilterBuilderProp } from 'Filters/Filter';
 import { useCustomFiltersList } from 'Filters/useCustomFilters';
 import usePage from 'Helpers/Hooks/usePage';
@@ -36,7 +36,7 @@ export const FILTERS: Filter[] = [
   },
 ];
 
-export const FILTER_BUILDER: FilterBuilderProp<Episode>[] = [
+export const FILTER_BUILDER: FilterBuilderProp<Content>[] = [
   {
     name: 'monitored',
     label: () => translate('Monitored'),
@@ -73,7 +73,7 @@ const useMissing = () => {
     return findSelectedFilters(selectedFilterKey, FILTERS, customFilters);
   }, [selectedFilterKey, customFilters]);
 
-  const { isPlaceholderData, queryKey, ...query } = usePagedApiQuery<Episode>({
+  const { isPlaceholderData, queryKey, ...query } = usePagedApiQuery<Content>({
     path: '/wanted/missing',
     page,
     pageSize,
@@ -87,7 +87,7 @@ const useMissing = () => {
 
   useEffect(() => {
     if (!isPlaceholderData) {
-      setEpisodeQueryKey('wanted.missing', queryKey);
+      setContentQueryKey('wanted.missing', queryKey);
     }
   }, [isPlaceholderData, queryKey]);
 

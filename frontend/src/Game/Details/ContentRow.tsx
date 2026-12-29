@@ -7,15 +7,15 @@ import Column from 'Components/Table/Column';
 import TableRow from 'Components/Table/TableRow';
 import Popover from 'Components/Tooltip/Popover';
 import Tooltip from 'Components/Tooltip/Tooltip';
-import EpisodeFormats from 'Episode/EpisodeFormats';
-import EpisodeNumber from 'Episode/EpisodeNumber';
-import EpisodeSearchCell from 'Episode/EpisodeSearchCell';
-import EpisodeStatus from 'Episode/EpisodeStatus';
-import EpisodeTitleLink from 'Episode/EpisodeTitleLink';
-import IndexerFlags from 'Episode/IndexerFlags';
-import EpisodeFileLanguages from 'EpisodeFile/EpisodeFileLanguages';
-import { useEpisodeFile } from 'EpisodeFile/EpisodeFileProvider';
-import MediaInfo from 'EpisodeFile/MediaInfo';
+import ContentFormats from 'Content/ContentFormats';
+import ContentNumber from 'Content/ContentNumber';
+import ContentSearchCell from 'Content/ContentSearchCell';
+import ContentStatus from 'Content/ContentStatus';
+import ContentTitleLink from 'Content/ContentTitleLink';
+import IndexerFlags from 'Content/IndexerFlags';
+import ContentFileLanguages from 'ContentFile/ContentFileLanguages';
+import { useContentFile } from 'ContentFile/ContentFileProvider';
+import MediaInfo from 'ContentFile/MediaInfo';
 import { useGame } from 'Game/useGames';
 import { icons } from 'Helpers/Props';
 import MediaInfoModel from 'typings/MediaInfo';
@@ -74,7 +74,7 @@ function ContentRow({
   onMonitorContentPress,
 }: ContentRowProps) {
   const { title: gameTitle, monitored: gameMonitored } = useGame(gameId)!;
-  const contentFile = useEpisodeFile(contentFileId);
+  const contentFile = useContentFile(contentFileId);
 
   const customFormats = contentFile?.customFormats ?? [];
   const customFormatScore = contentFile?.customFormatScore ?? 0;
@@ -111,9 +111,9 @@ function ContentRow({
         if (name === 'contentNumber') {
           return (
             <TableRowCell key={name} className={styles.contentNumber}>
-              <EpisodeNumber
-                seasonNumber={platformId}
-                episodeNumber={contentNumber}
+              <ContentNumber
+                platformId={platformId}
+                contentNumber={contentNumber}
               />
             </TableRowCell>
           );
@@ -122,11 +122,11 @@ function ContentRow({
         if (name === 'title') {
           return (
             <TableRowCell key={name} className={styles.title}>
-              <EpisodeTitleLink
-                episodeId={id}
-                seriesId={gameId}
-                episodeTitle={title}
-                episodeEntity="episodes"
+              <ContentTitleLink
+                contentId={id}
+                gameId={gameId}
+                contentTitle={title}
+                contentEntity="episodes"
               />
             </TableRowCell>
           );
@@ -157,7 +157,7 @@ function ContentRow({
         if (name === 'customFormats') {
           return (
             <TableRowCell key={name}>
-              <EpisodeFormats formats={customFormats} />
+              <ContentFormats formats={customFormats} />
             </TableRowCell>
           );
         }
@@ -170,7 +170,7 @@ function ContentRow({
                   customFormatScore,
                   customFormats.length
                 )}
-                tooltip={<EpisodeFormats formats={customFormats} />}
+                tooltip={<ContentFormats formats={customFormats} />}
                 position="left"
               />
             </TableRowCell>
@@ -180,7 +180,7 @@ function ContentRow({
         if (name === 'languages') {
           return (
             <TableRowCell key={name} className={styles.languages}>
-              <EpisodeFileLanguages episodeFileId={contentFileId} />
+              <ContentFileLanguages contentFileId={contentFileId} />
             </TableRowCell>
           );
         }
@@ -188,7 +188,7 @@ function ContentRow({
         if (name === 'audioInfo') {
           return (
             <TableRowCell key={name} className={styles.audio}>
-              <MediaInfo type="audio" episodeFileId={contentFileId} />
+              <MediaInfo type="audio" contentFileId={contentFileId} />
             </TableRowCell>
           );
         }
@@ -196,7 +196,7 @@ function ContentRow({
         if (name === 'audioLanguages') {
           return (
             <TableRowCell key={name} className={styles.audioLanguages}>
-              <MediaInfo type="audioLanguages" episodeFileId={contentFileId} />
+              <MediaInfo type="audioLanguages" contentFileId={contentFileId} />
             </TableRowCell>
           );
         }
@@ -204,7 +204,7 @@ function ContentRow({
         if (name === 'subtitleLanguages') {
           return (
             <TableRowCell key={name} className={styles.subtitles}>
-              <MediaInfo type="subtitles" episodeFileId={contentFileId} />
+              <MediaInfo type="subtitles" contentFileId={contentFileId} />
             </TableRowCell>
           );
         }
@@ -212,7 +212,7 @@ function ContentRow({
         if (name === 'videoCodec') {
           return (
             <TableRowCell key={name} className={styles.video}>
-              <MediaInfo type="video" episodeFileId={contentFileId} />
+              <MediaInfo type="video" contentFileId={contentFileId} />
             </TableRowCell>
           );
         }
@@ -222,7 +222,7 @@ function ContentRow({
             <TableRowCell key={name} className={styles.videoDynamicRangeType}>
               <MediaInfo
                 type="videoDynamicRangeType"
-                episodeFileId={contentFileId}
+                contentFileId={contentFileId}
               />
             </TableRowCell>
           );
@@ -264,22 +264,22 @@ function ContentRow({
         if (name === 'status') {
           return (
             <TableRowCell key={name} className={styles.status}>
-              <EpisodeStatus episodeId={id} episodeFileId={contentFileId} />
+              <ContentStatus contentId={id} contentFileId={contentFileId} />
             </TableRowCell>
           );
         }
 
         if (name === 'actions') {
           return (
-            <EpisodeSearchCell
+            <ContentSearchCell
               key={name}
-              episodeId={id}
-              episodeEntity="episodes"
-              seriesId={gameId}
-              seriesTitle={gameTitle}
-              seasonNumber={platformId}
-              episodeNumber={contentNumber}
-              episodeTitle={title}
+              contentId={id}
+              contentEntity="episodes"
+              gameId={gameId}
+              gameTitle={gameTitle}
+              platformId={platformId}
+              contentNumber={contentNumber}
+              contentTitle={title}
             />
           );
         }

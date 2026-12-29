@@ -1,19 +1,19 @@
 import React, { PropsWithChildren } from 'react';
 import QueueDetailsProvider from 'Activity/Queue/Details/QueueDetailsProvider';
-import { EpisodeFileContext } from 'EpisodeFile/EpisodeFileProvider';
-import useEpisodeFiles from 'EpisodeFile/useEpisodeFiles';
+import { ContentFileContext } from 'ContentFile/ContentFileProvider';
+import useContentFiles from 'ContentFile/useContentFiles';
 
 function GameDetailsProvider({
   gameId,
   children,
 }: PropsWithChildren<{ gameId: number }>) {
-  const { data } = useEpisodeFiles({ gameId });
+  const { data } = useContentFiles({ gameId });
 
   return (
     <QueueDetailsProvider gameId={gameId}>
-      <EpisodeFileContext.Provider value={data}>
+      <ContentFileContext.Provider value={data}>
         {children}
-      </EpisodeFileContext.Provider>
+      </ContentFileContext.Provider>
     </QueueDetailsProvider>
   );
 }

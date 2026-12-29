@@ -1,10 +1,10 @@
 import React from 'react';
-import Episode from 'Episode/Episode';
-import SeasonEpisodeNumber from 'Episode/SeasonEpisodeNumber';
+import Content from 'Content/Content';
+import PortContentNumber from 'Content/PortContentNumber';
 import formatPorts from 'Port/formatPorts';
 
 interface EpisodeCellContentProps {
-  episodes: Episode[];
+  episodes: Content[];
   isFullPort: boolean;
   seasonNumbers: number[];
 }
@@ -26,9 +26,9 @@ export default function EpisodeCellContent({
     const episode = episodes[0];
 
     return (
-      <SeasonEpisodeNumber
-        seasonNumber={episode.platformId}
-        episodeNumber={episode.contentNumber}
+      <PortContentNumber
+        platformId={episode.platformId}
+        contentNumber={episode.contentNumber}
       />
     );
   }
@@ -38,14 +38,14 @@ export default function EpisodeCellContent({
 
   return (
     <>
-      <SeasonEpisodeNumber
-        seasonNumber={firstEpisode.platformId}
-        episodeNumber={firstEpisode.contentNumber}
+      <PortContentNumber
+        platformId={firstEpisode.platformId}
+        contentNumber={firstEpisode.contentNumber}
       />
       {' - '}
-      <SeasonEpisodeNumber
-        seasonNumber={lastEpisode.platformId}
-        episodeNumber={lastEpisode.contentNumber}
+      <PortContentNumber
+        platformId={lastEpisode.platformId}
+        contentNumber={lastEpisode.contentNumber}
       />
     </>
   );

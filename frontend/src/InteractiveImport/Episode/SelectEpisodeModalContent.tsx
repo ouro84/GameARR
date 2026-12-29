@@ -10,12 +10,12 @@ import ModalHeader from 'Components/Modal/ModalHeader';
 import Scroller from 'Components/Scroller/Scroller';
 import Table from 'Components/Table/Table';
 import TableBody from 'Components/Table/TableBody';
-import Episode from 'Episode/Episode';
+import Content from 'Content/Content';
 import {
-  setEpisodeSelectionSort,
-  useEpisodeSelectionOptions,
-} from 'Episode/episodeSelectionOptionsStore';
-import useEpisodes from 'Episode/useEpisodes';
+  setContentSelectionSort,
+  useContentSelectionOptions,
+} from 'Content/contentSelectionOptionsStore';
+import useContents from 'Content/useContents';
 import { kinds, scrollDirections } from 'Helpers/Props';
 import { SortDirection } from 'Helpers/Props/sortDirections';
 import { CheckInputChanged, InputChanged } from 'typings/inputs';
@@ -46,7 +46,7 @@ const columns = [
 
 export interface SelectedEpisode {
   id: number;
-  episodes: Episode[];
+  episodes: Content[];
 }
 
 interface SelectEpisodeModalContentProps {
@@ -65,7 +65,7 @@ function useSelectableEpisodes(
 ) {
   const isMultiSeason = seasonNumbers.length > 1;
 
-  const result = useEpisodes({
+  const result = useContents({
     gameId: seriesId,
     platformId: isMultiSeason ? undefined : seasonNumbers[0],
     isSelection: true,
@@ -99,7 +99,7 @@ function SelectEpisodeModalContentInner(props: SelectEpisodeModalContentProps) {
   );
   const isMultiSeason = (seasonNumbers?.length ?? 0) > 1;
 
-  const { sortKey, sortDirection } = useEpisodeSelectionOptions();
+  const { sortKey, sortDirection } = useContentSelectionOptions();
 
   const {
     allSelected,
@@ -108,7 +108,7 @@ function SelectEpisodeModalContentInner(props: SelectEpisodeModalContentProps) {
     getSelectedIds,
     selectAll,
     unselectAll,
-  } = useSelect<Episode>();
+  } = useSelect<Content>();
 
   const filterEpisodeNumber = parseInt(filter);
   const errorMessage = getErrorMessage(error, translate('ContentsLoadError'));
@@ -136,7 +136,7 @@ function SelectEpisodeModalContentInner(props: SelectEpisodeModalContentProps) {
 
   const onSortPress = useCallback(
     (newSortKey: string, newSortDirection?: SortDirection) => {
-      setEpisodeSelectionSort({
+      setContentSelectionSort({
         sortKey: newSortKey,
         sortDirection: newSortDirection,
       });
@@ -147,7 +147,7 @@ function SelectEpisodeModalContentInner(props: SelectEpisodeModalContentProps) {
   const onEpisodesSelectWrapper = useCallback(() => {
     const episodeIds: number[] = getSelectedIds();
 
-    const selectedEpisodes = data.reduce((acc: Episode[], item) => {
+    const selectedEpisodes = data.reduce((acc: Content[], item) => {
       if (episodeIds.indexOf(item.id) > -1) {
         acc.push(item);
       }
@@ -186,7 +186,7 @@ function SelectEpisodeModalContentInner(props: SelectEpisodeModalContentProps) {
   }
 
   const items = useMemo(() => {
-    const { data: sorted } = clientSideFilterAndSort<Episode>(data, {
+    const { data: sorted } = clientSideFilterAndSort<Content>(data, {
       sortKey,
       sortDirection,
     });

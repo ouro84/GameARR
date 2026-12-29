@@ -13,7 +13,7 @@ import Table from 'Components/Table/Table';
 import TableBody from 'Components/Table/TableBody';
 import TableOptionsModal from 'Components/Table/TableOptions/TableOptionsModal';
 import TablePager from 'Components/Table/TablePager';
-import useEpisodes from 'Episode/useEpisodes';
+import useContents from 'Content/useContents';
 import { useCustomFiltersList } from 'Filters/useCustomFilters';
 import { align, icons, kinds } from 'Helpers/Props';
 import { SortDirection } from 'Helpers/Props/sortDirections';
@@ -60,7 +60,7 @@ function History() {
     isFetching: isEpisodesFetching,
     isFetched: isEpisodesFetched,
     error: episodesError,
-  } = useEpisodes({ contentIds: episodeIds });
+  } = useContents({ contentIds: episodeIds });
 
   const filters = useFilters();
 

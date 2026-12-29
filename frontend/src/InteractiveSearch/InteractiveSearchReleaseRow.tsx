@@ -2,9 +2,9 @@ import React from 'react';
 import ProtocolLabel from 'Activity/Queue/ProtocolLabel';
 import Link from 'Components/Link/Link';
 import Tooltip from 'Components/Tooltip/Tooltip';
-import EpisodeFormats from 'Episode/EpisodeFormats';
-import EpisodeLanguages from 'Episode/EpisodeLanguages';
-import EpisodeQuality from 'Episode/EpisodeQuality';
+import ContentFormats from 'Content/ContentFormats';
+import ContentLanguages from 'Content/ContentLanguages';
+import ContentQuality from 'Content/ContentQuality';
 import { tooltipPositions } from 'Helpers/Props';
 import { useUiSettingsValues } from 'Settings/UI/useUiSettings';
 import formatDateTime from 'Utilities/Date/formatDateTime';
@@ -66,7 +66,7 @@ function InteractiveSearchReleaseRow(props: InteractiveSearchReleaseRowProps) {
         </div>
 
         <div className={styles.details}>
-          <EpisodeLanguages languages={languages} />
+          <ContentLanguages languages={languages} />
           <ProtocolLabel protocol={protocol} />
           <span className={styles.indexer} title={indexer}>
             {indexer}
@@ -98,7 +98,7 @@ function InteractiveSearchReleaseRow(props: InteractiveSearchReleaseRowProps) {
       </div>
 
       <div className={styles.quality}>
-        <EpisodeQuality
+        <ContentQuality
           className={styles.qualityLabel}
           quality={quality}
           showRevision={true}
@@ -109,7 +109,7 @@ function InteractiveSearchReleaseRow(props: InteractiveSearchReleaseRowProps) {
         {customFormatScoreText ? (
           <Tooltip
             anchor={customFormatScoreText}
-            tooltip={<EpisodeFormats formats={customFormats} />}
+            tooltip={<ContentFormats formats={customFormats} />}
             position={tooltipPositions.BOTTOM}
           />
         ) : null}

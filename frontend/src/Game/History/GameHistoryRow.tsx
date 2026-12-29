@@ -9,12 +9,12 @@ import RelativeDateCell from 'Components/Table/Cells/RelativeDateCell';
 import TableRowCell from 'Components/Table/Cells/TableRowCell';
 import TableRow from 'Components/Table/TableRow';
 import Popover from 'Components/Tooltip/Popover';
-import EpisodeFormats from 'Episode/EpisodeFormats';
-import EpisodeLanguages from 'Episode/EpisodeLanguages';
-import EpisodeNumber from 'Episode/EpisodeNumber';
-import EpisodeQuality from 'Episode/EpisodeQuality';
-import SeasonEpisodeNumber from 'Episode/SeasonEpisodeNumber';
-import useEpisode from 'Episode/useEpisode';
+import ContentFormats from 'Content/ContentFormats';
+import ContentLanguages from 'Content/ContentLanguages';
+import ContentNumber from 'Content/ContentNumber';
+import ContentQuality from 'Content/ContentQuality';
+import PortContentNumber from 'Content/PortContentNumber';
+import useContent from 'Content/useContent';
 import { useGame } from 'Game/useGames';
 import { icons, kinds, tooltipPositions } from 'Helpers/Props';
 import Language from 'Language/Language';
@@ -59,11 +59,11 @@ function GameHistoryRow({
   customFormatScore,
 }: GameHistoryRowProps) {
   const game = useGame(gameId);
-  const content = useEpisode(contentId, 'episodes');
+  const content = useContent(contentId, 'episodes');
   const { markAsFailed } = useMarkAsFailed(id, 'game');
   const [isMarkAsFailedModalOpen, setIsMarkAsFailedModalOpen] = useState(false);
 
-  const ContentComponent = fullGame ? SeasonEpisodeNumber : EpisodeNumber;
+  const ContentComponent = fullGame ? PortContentNumber : ContentNumber;
 
   const title = useMemo(() => {
     switch (eventType) {
@@ -112,26 +112,26 @@ function GameHistoryRow({
 
       <TableRowCell>
         <ContentComponent
-          seasonNumber={content.platformId}
-          episodeNumber={content.contentNumber}
+          platformId={content.platformId}
+          contentNumber={content.contentNumber}
         />
       </TableRowCell>
 
       <TableRowCell className={styles.sourceTitle}>{sourceTitle}</TableRowCell>
 
       <TableRowCell>
-        <EpisodeLanguages languages={languages} />
+        <ContentLanguages languages={languages} />
       </TableRowCell>
 
       <TableRowCell>
-        <EpisodeQuality
+        <ContentQuality
           quality={quality}
           isCutoffNotMet={qualityCutoffNotMet}
         />
       </TableRowCell>
 
       <TableRowCell>
-        <EpisodeFormats formats={customFormats} />
+        <ContentFormats formats={customFormats} />
       </TableRowCell>
 
       <TableRowCell>

@@ -6,9 +6,9 @@ import { useCalendarOptions } from 'Calendar/calendarOptionsStore';
 import getStatusStyle from 'Calendar/getStatusStyle';
 import Icon from 'Components/Icon';
 import Link from 'Components/Link/Link';
-import EpisodeDetailsModal from 'Episode/EpisodeDetailsModal';
-import episodeEntities from 'Episode/episodeEntities';
-import { useEpisodeFile } from 'EpisodeFile/EpisodeFileProvider';
+import ContentDetailsModal from 'Content/ContentDetailsModal';
+import contentEntities from 'Content/contentEntities';
+import { useContentFile } from 'ContentFile/ContentFileProvider';
 import { useGame } from 'Game/useGames';
 import { icons, kinds } from 'Helpers/Props';
 import { useUiSettingsValues } from 'Settings/UI/useUiSettings';
@@ -51,7 +51,7 @@ function CalendarEvent(props: CalendarEventProps) {
   } = props;
 
   const series = useGame(gameId);
-  const episodeFile = useEpisodeFile(contentFileId);
+  const episodeFile = useContentFile(contentFileId);
   const queueItem = useQueueItemForEpisode(id);
 
   const { longDateFormat, timeFormat } = useUiSettingsValues();
@@ -163,12 +163,12 @@ function CalendarEvent(props: CalendarEventProps) {
         </div>
       </div>
 
-      <EpisodeDetailsModal
+      <ContentDetailsModal
         isOpen={isDetailsModalOpen}
-        episodeId={id}
-        episodeEntity={episodeEntities.CALENDAR}
-        seriesId={series.id}
-        episodeTitle={title}
+        contentId={id}
+        contentEntity={contentEntities.CALENDAR}
+        gameId={series.id}
+        contentTitle={title}
         onModalClose={handleDetailsModalClose}
       />
     </div>

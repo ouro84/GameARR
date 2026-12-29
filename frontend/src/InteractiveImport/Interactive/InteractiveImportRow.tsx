@@ -8,12 +8,12 @@ import TableSelectCell from 'Components/Table/Cells/TableSelectCell';
 import Column from 'Components/Table/Column';
 import TableRow from 'Components/Table/TableRow';
 import Popover from 'Components/Tooltip/Popover';
-import Episode from 'Episode/Episode';
-import EpisodeFormats from 'Episode/EpisodeFormats';
-import EpisodeLanguages from 'Episode/EpisodeLanguages';
-import EpisodeQuality from 'Episode/EpisodeQuality';
-import getReleaseTypeName from 'Episode/getReleaseTypeName';
-import IndexerFlags from 'Episode/IndexerFlags';
+import Content from 'Content/Content';
+import ContentFormats from 'Content/ContentFormats';
+import ContentLanguages from 'Content/ContentLanguages';
+import ContentQuality from 'Content/ContentQuality';
+import getReleaseTypeName from 'Content/getReleaseTypeName';
+import IndexerFlags from 'Content/IndexerFlags';
 import Game from 'Game/Game';
 import { icons, kinds, tooltipPositions } from 'Helpers/Props';
 import SelectEpisodeModal from 'InteractiveImport/Episode/SelectEpisodeModal';
@@ -59,7 +59,7 @@ interface InteractiveImportRowProps {
   relativePath: string;
   game?: Game;
   platformId?: number;
-  contents?: Episode[];
+  contents?: Content[];
   releaseGroup?: string;
   quality?: QualityModel;
   languages?: Language[];
@@ -472,7 +472,7 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
         {showQualityPlaceholder && <InteractiveImportRowCellPlaceholder />}
 
         {!showQualityPlaceholder && !!quality && (
-          <EpisodeQuality className={styles.label} quality={quality} />
+          <ContentQuality className={styles.label} quality={quality} />
         )}
       </TableRowCellButton>
 
@@ -484,7 +484,7 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
         {showLanguagePlaceholder && <InteractiveImportRowCellPlaceholder />}
 
         {!showLanguagePlaceholder && !!languages && (
-          <EpisodeLanguages className={styles.label} languages={languages} />
+          <ContentLanguages className={styles.label} languages={languages} />
         )}
       </TableRowCellButton>
 
@@ -507,7 +507,7 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
             title={translate('CustomFormats')}
             body={
               <div className={styles.customFormatTooltip}>
-                <EpisodeFormats formats={customFormats} />
+                <ContentFormats formats={customFormats} />
               </div>
             }
             position={tooltipPositions.LEFT}

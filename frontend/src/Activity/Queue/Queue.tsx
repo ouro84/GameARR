@@ -24,7 +24,7 @@ import Table from 'Components/Table/Table';
 import TableBody from 'Components/Table/TableBody';
 import TableOptionsModal from 'Components/Table/TableOptions/TableOptionsModal';
 import TablePager from 'Components/Table/TablePager';
-import useEpisodes from 'Episode/useEpisodes';
+import useContents from 'Content/useContents';
 import { useCustomFiltersList } from 'Filters/useCustomFilters';
 import { align, icons, kinds } from 'Helpers/Props';
 import { SortDirection } from 'Helpers/Props/sortDirections';
@@ -93,7 +93,7 @@ function QueueContent() {
     isFetched: isEpisodesFetched,
     isPlaceholderData: isEpisodesPlaceholderData,
     error: episodesError,
-  } = useEpisodes({ contentIds: episodeIds }, { keepPreviousData: true });
+  } = useContents({ contentIds: episodeIds }, { keepPreviousData: true });
 
   const customFilters = useCustomFiltersList('queue');
 

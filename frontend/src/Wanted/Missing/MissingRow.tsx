@@ -5,11 +5,11 @@ import TableRowCell from 'Components/Table/Cells/TableRowCell';
 import TableSelectCell from 'Components/Table/Cells/TableSelectCell';
 import Column from 'Components/Table/Column';
 import TableRow from 'Components/Table/TableRow';
-import Episode from 'Episode/Episode';
-import EpisodeSearchCell from 'Episode/EpisodeSearchCell';
-import EpisodeStatus from 'Episode/EpisodeStatus';
-import EpisodeTitleLink from 'Episode/EpisodeTitleLink';
-import SeasonEpisodeNumber from 'Episode/SeasonEpisodeNumber';
+import Content from 'Content/Content';
+import ContentSearchCell from 'Content/ContentSearchCell';
+import ContentStatus from 'Content/ContentStatus';
+import ContentTitleLink from 'Content/ContentTitleLink';
+import PortContentNumber from 'Content/PortContentNumber';
 import GameTitleLink from 'Game/GameTitleLink';
 import { useGame } from 'Game/useGames';
 import { SelectStateInputProps } from 'typings/props';
@@ -39,7 +39,7 @@ function MissingRow({
   columns,
 }: MissingRowProps) {
   const series = useGame(gameId);
-  const { toggleSelected, useIsSelected } = useSelect<Episode>();
+  const { toggleSelected, useIsSelected } = useSelect<Content>();
   const isSelected = useIsSelected(id);
 
   const handleSelectedChange = useCallback(
@@ -87,9 +87,9 @@ function MissingRow({
         if (name === 'contents.contentNumber') {
           return (
             <TableRowCell key={name} className={styles.episode}>
-              <SeasonEpisodeNumber
-                seasonNumber={platformId}
-                episodeNumber={contentNumber}
+              <PortContentNumber
+                platformId={platformId}
+                contentNumber={contentNumber}
               />
             </TableRowCell>
           );
@@ -98,11 +98,11 @@ function MissingRow({
         if (name === 'contents.title') {
           return (
             <TableRowCell key={name}>
-              <EpisodeTitleLink
-                episodeId={id}
-                seriesId={series.id}
-                episodeEntity="wanted.missing"
-                episodeTitle={title}
+              <ContentTitleLink
+                contentId={id}
+                gameId={series.id}
+                contentEntity="wanted.missing"
+                contentTitle={title}
               />
             </TableRowCell>
           );
@@ -125,10 +125,10 @@ function MissingRow({
         if (name === 'status') {
           return (
             <TableRowCell key={name} className={styles.status}>
-              <EpisodeStatus
-                episodeId={id}
-                episodeFileId={contentFileId}
-                episodeEntity="wanted.missing"
+              <ContentStatus
+                contentId={id}
+                contentFileId={contentFileId}
+                contentEntity="wanted.missing"
               />
             </TableRowCell>
           );
@@ -136,15 +136,15 @@ function MissingRow({
 
         if (name === 'actions') {
           return (
-            <EpisodeSearchCell
+            <ContentSearchCell
               key={name}
-              episodeId={id}
-              seriesId={series.id}
-              seriesTitle={series.title}
-              seasonNumber={platformId}
-              episodeNumber={contentNumber}
-              episodeTitle={title}
-              episodeEntity="wanted.missing"
+              contentId={id}
+              gameId={series.id}
+              gameTitle={series.title}
+              platformId={platformId}
+              contentNumber={contentNumber}
+              contentTitle={title}
+              contentEntity="wanted.missing"
             />
           );
         }

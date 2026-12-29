@@ -7,9 +7,9 @@ import ModalBody from 'Components/Modal/ModalBody';
 import ModalContent from 'Components/Modal/ModalContent';
 import ModalFooter from 'Components/Modal/ModalFooter';
 import ModalHeader from 'Components/Modal/ModalHeader';
+import ContentLanguages from 'Content/ContentLanguages';
+import ContentQuality from 'Content/ContentQuality';
 import DownloadProtocol from 'DownloadClient/DownloadProtocol';
-import EpisodeLanguages from 'Episode/EpisodeLanguages';
-import EpisodeQuality from 'Episode/EpisodeQuality';
 import Game from 'Game/Game';
 import { useGame } from 'Game/useGames';
 import usePrevious from 'Helpers/Hooks/usePrevious';
@@ -271,7 +271,7 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
             data={
               <OverrideMatchData
                 value={
-                  <EpisodeQuality className={styles.label} quality={quality} />
+                  <ContentQuality className={styles.label} quality={quality} />
                 }
                 onPress={onSelectQualityPress}
               />
@@ -284,7 +284,7 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
             data={
               <OverrideMatchData
                 value={
-                  <EpisodeLanguages
+                  <ContentLanguages
                     className={styles.label}
                     languages={languages}
                   />

@@ -8,7 +8,7 @@ import { patchCssModules } from 'vite-css-modules';
 const src = path.resolve(import.meta.dirname, 'frontend/src');
 const outDir = path.resolve(import.meta.dirname, '_output/UI');
 
-const contentDir = path.join(src, 'Content');
+const contentDir = path.resolve(import.meta.dirname, 'frontend/static');
 const themeCss = path.join(src, 'Styles/Themes/themes.css');
 
 function htmlFiles() {

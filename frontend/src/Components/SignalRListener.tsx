@@ -10,8 +10,8 @@ import { setAppValue, setVersion } from 'App/appStore';
 import ModelBase from 'App/ModelBase';
 import Command from 'Commands/Command';
 import { useUpdateCommand } from 'Commands/useCommands';
-import Episode from 'Episode/Episode';
-import { EpisodeFile } from 'EpisodeFile/EpisodeFile';
+import Content from 'Content/Content';
+import { ContentFile } from 'ContentFile/ContentFile';
 import Game from 'Game/Game';
 import { PagedQueryResponse } from 'Helpers/Hooks/usePagedApiQuery';
 import { DownloadClientModel } from 'Settings/DownloadClients/DownloadClients/useDownloadClients';
@@ -106,7 +106,7 @@ function SignalRListener() {
 
     if (name === 'calendar') {
       if (body.action === 'updated') {
-        const updatedItem = body.resource as Episode;
+        const updatedItem = body.resource as Content;
         updateQueryClientItem(queryClient, ['/calendar'], updatedItem, true);
 
         return;
@@ -149,7 +149,7 @@ function SignalRListener() {
 
     if (name === 'content') {
       if (body.action === 'updated') {
-        const updatedItem = body.resource as Episode;
+        const updatedItem = body.resource as Content;
 
         updateQueryClientItem(queryClient, ['/content'], updatedItem, false);
       }
@@ -159,7 +159,7 @@ function SignalRListener() {
 
     if (name === 'contentfile') {
       if (body.action === 'updated') {
-        const updatedItem = body.resource as EpisodeFile;
+        const updatedItem = body.resource as ContentFile;
 
         updateQueryClientItem(queryClient, ['/contentFile'], updatedItem, true);
 
@@ -289,10 +289,10 @@ function SignalRListener() {
         return;
       }
 
-      updatePagedItem<Episode>(
+      updatePagedItem<Content>(
         queryClient,
         ['/wanted/cutoff'],
-        body.resource as Episode
+        body.resource as Content
       );
 
       return;
@@ -303,10 +303,10 @@ function SignalRListener() {
         return;
       }
 
-      updatePagedItem<Episode>(
+      updatePagedItem<Content>(
         queryClient,
         ['/wanted/missing'],
-        body.resource as Episode
+        body.resource as Content
       );
 
       return;

@@ -1,14 +1,14 @@
 import React from 'react';
 import Popover from 'Components/Tooltip/Popover';
-import Episode from 'Episode/Episode';
-import EpisodeTitleLink from 'Episode/EpisodeTitleLink';
+import Content from 'Content/Content';
+import ContentTitleLink from 'Content/ContentTitleLink';
 import Game from 'Game/Game';
 import padNumber from 'Utilities/Number/padNumber';
 import translate from 'Utilities/String/translate';
 import styles from './EpisodeTitleCellContent.module.css';
 
 interface EpisodeTitleCellContentProps {
-  episodes: Episode[];
+  episodes: Content[];
   isMultiSeason: boolean;
   series?: Game;
 }
@@ -26,11 +26,11 @@ export default function EpisodeTitleCellContent({
     const episode = episodes[0];
 
     return (
-      <EpisodeTitleLink
-        episodeId={episode.id}
-        seriesId={series.id}
-        episodeTitle={episode.title}
-        episodeEntity="episodes"
+      <ContentTitleLink
+        contentId={episode.id}
+        gameId={series.id}
+        contentTitle={episode.title}
+        contentEntity="episodes"
       />
     );
   }
@@ -55,11 +55,11 @@ export default function EpisodeTitleCellContent({
                     : episode.contentNumber}
                 </div>
 
-                <EpisodeTitleLink
-                  episodeId={episode.id}
-                  seriesId={series.id}
-                  episodeTitle={episode.title}
-                  episodeEntity="episodes"
+                <ContentTitleLink
+                  contentId={episode.id}
+                  gameId={series.id}
+                  contentTitle={episode.title}
+                  contentEntity="episodes"
                 />
               </div>
             );

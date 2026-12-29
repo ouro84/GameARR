@@ -1,5 +1,5 @@
 import ModelBase from 'App/ModelBase';
-import Episode from 'Episode/Episode';
+import Content from 'Content/Content';
 import Game from 'Game/Game';
 import ReleaseType from 'InteractiveImport/ReleaseType';
 import Language from 'Language/Language';
@@ -32,7 +32,7 @@ interface InteractiveImport extends ModelBase {
   languages: Language[];
   game?: Game;
   platformId: number;
-  contents: Episode[];
+  contents: Content[];
   qualityWeight: number;
   customFormats: CustomFormat[];
   indexerFlags: number;

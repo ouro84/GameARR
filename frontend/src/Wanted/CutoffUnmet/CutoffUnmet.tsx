@@ -26,9 +26,9 @@ import Table from 'Components/Table/Table';
 import TableBody from 'Components/Table/TableBody';
 import TableOptionsModal from 'Components/Table/TableOptions/TableOptionsModal';
 import TablePager from 'Components/Table/TablePager';
-import Episode from 'Episode/Episode';
-import { useToggleEpisodesMonitored } from 'Episode/useEpisode';
-import EpisodeFileProvider from 'EpisodeFile/EpisodeFileProvider';
+import Content from 'Content/Content';
+import { useToggleContentsMonitored } from 'Content/useContent';
+import ContentFileProvider from 'ContentFile/ContentFileProvider';
 import { Filter } from 'Filters/Filter';
 import { useCustomFiltersList } from 'Filters/useCustomFilters';
 import { align, icons, kinds } from 'Helpers/Props';
@@ -95,25 +95,24 @@ function CutoffUnmetContent() {
     getSelectedIds,
     selectAll,
     unselectAll,
-  } = useSelect<Episode>();
+  } = useSelect<Content>();
 
   const [isConfirmSearchAllModalOpen, setIsConfirmSearchAllModalOpen] =
     useState(false);
 
-  const { toggleEpisodesMonitored, isToggling } = useToggleEpisodesMonitored([
-    '/wanted/cutoff',
-  ]);
+  const { toggleContentsMonitored: toggleEpisodesMonitored, isToggling } =
+    useToggleContentsMonitored(['/wanted/cutoff']);
 
   const isShowingMonitored = getMonitoredValue(FILTERS, selectedFilterKey);
   const isSearchingForEpisodes =
     isSearchingForAllEpisodes || isSearchingForSelectedEpisodes;
 
   const episodeIds = useMemo(() => {
-    return selectUniqueIds<Episode, number>(records, 'id');
+    return selectUniqueIds<Content, number>(records, 'id');
   }, [records]);
 
   const episodeFileIds = useMemo(() => {
-    return selectUniqueIds<Episode, number>(records, 'contentFileId');
+    return selectUniqueIds<Content, number>(records, 'contentFileId');
   }, [records]);
 
   const handleSelectAllChange = useCallback(
@@ -375,7 +374,7 @@ export default function CutoffUnmet() {
   const { records } = useCutoffUnmet();
 
   return (
-    <SelectProvider<Episode> items={records}>
+    <SelectProvider<Content> items={records}>
       <CutoffUnmetContent />
     </SelectProvider>
   );
@@ -388,9 +387,9 @@ function CutoffUnmetProvider({
 }: PropsWithChildren<{ episodeIds: number[]; episodeFileIds: number[] }>) {
   return (
     <QueueDetailsProvider contentIds={episodeIds}>
-      <EpisodeFileProvider contentFileIds={episodeFileIds}>
+      <ContentFileProvider contentFileIds={episodeFileIds}>
         {children}
-      </EpisodeFileProvider>
+      </ContentFileProvider>
     </QueueDetailsProvider>
   );
 }

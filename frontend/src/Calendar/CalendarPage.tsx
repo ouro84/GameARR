@@ -16,8 +16,8 @@ import PageToolbar from 'Components/Page/Toolbar/PageToolbar';
 import PageToolbarSeparator from 'Components/Page/Toolbar/PageToolbarSeparator';
 import PageToolbarSpacer from 'Components/Page/Toolbar/PageToolbarSpacer';
 import ToolbarItem from 'Components/Page/Toolbar/ToolbarItem';
-import Episode from 'Episode/Episode';
-import EpisodeFileProvider from 'EpisodeFile/EpisodeFileProvider';
+import Content from 'Content/Content';
+import ContentFileProvider from 'ContentFile/ContentFileProvider';
 import { useCustomFiltersList } from 'Filters/useCustomFilters';
 import NoGames from 'Game/NoGames';
 import { useHasGames } from 'Game/useGames';
@@ -87,11 +87,11 @@ function CalendarPage() {
   }, []);
 
   const episodeIds = useMemo(() => {
-    return selectUniqueIds<Episode, number>(data, 'id');
+    return selectUniqueIds<Content, number>(data, 'id');
   }, [data]);
 
   const episodeFileIds = useMemo(() => {
-    return selectUniqueIds<Episode, number>(data, 'contentFileId');
+    return selectUniqueIds<Content, number>(data, 'contentFileId');
   }, [data]);
 
   useEffect(() => {
@@ -197,9 +197,9 @@ function CalendarPageProvider({
 }: PropsWithChildren<{ episodeIds: number[]; episodeFileIds: number[] }>) {
   return (
     <QueueDetailsProvider contentIds={episodeIds}>
-      <EpisodeFileProvider contentFileIds={episodeFileIds}>
+      <ContentFileProvider contentFileIds={episodeFileIds}>
         {children}
-      </EpisodeFileProvider>
+      </ContentFileProvider>
     </QueueDetailsProvider>
   );
 }

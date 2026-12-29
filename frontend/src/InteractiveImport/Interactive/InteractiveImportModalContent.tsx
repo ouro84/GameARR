@@ -21,11 +21,11 @@ import ModalHeader from 'Components/Modal/ModalHeader';
 import Column from 'Components/Table/Column';
 import Table from 'Components/Table/Table';
 import TableBody from 'Components/Table/TableBody';
-import { EpisodeFile } from 'EpisodeFile/EpisodeFile';
+import { ContentFile } from 'ContentFile/ContentFile';
 import {
-  useDeleteEpisodeFiles,
-  useUpdateEpisodeFiles,
-} from 'EpisodeFile/useEpisodeFiles';
+  useDeleteContentFiles,
+  useUpdateContentFiles,
+} from 'ContentFile/useContentFiles';
 import Game from 'Game/Game';
 import usePrevious from 'Helpers/Hooks/usePrevious';
 import { align, icons, kinds, scrollDirections } from 'Helpers/Props';
@@ -271,10 +271,13 @@ function InteractiveImportModalContentInner(
 
   const items = data;
 
-  const { isDeleting, deleteEpisodeFiles, deleteError } =
-    useDeleteEpisodeFiles();
+  const {
+    isDeleting,
+    deleteContentFiles: deleteEpisodeFiles,
+    deleteError,
+  } = useDeleteContentFiles();
 
-  const { updateEpisodeFiles } = useUpdateEpisodeFiles();
+  const { updateContentFiles: updateEpisodeFiles } = useUpdateContentFiles();
 
   const [invalidRowsSelected, setInvalidRowsSelected] = useState<number[]>([]);
   const [
@@ -491,7 +494,7 @@ function InteractiveImportModalContentInner(
     const finalImportMode =
       downloadIds || !showImportMode ? 'auto' : importMode;
 
-    const existingFiles: Partial<EpisodeFile>[] = [];
+    const existingFiles: Partial<ContentFile>[] = [];
     const files: InteractiveImportCommandOptions[] = [];
 
     if (finalImportMode === 'chooseImportMode') {
