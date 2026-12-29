@@ -39,7 +39,7 @@ import { useGame, useGameIndex, useToggleGameMonitored } from 'Game/useGames';
 import usePrevious from 'Helpers/Hooks/usePrevious';
 import { icons, kinds, sizes, tooltipPositions } from 'Helpers/Props';
 import InteractiveImportModal from 'InteractiveImport/InteractiveImportModal';
-import { manageEpisodesOptionsStore } from 'InteractiveImport/interactiveImportOptionsStore';
+import { manageContentsOptionsStore } from 'InteractiveImport/interactiveImportOptionsStore';
 import useCountryName from 'Internationalization/useCountryName';
 import OrganizePreviewModal from 'Organize/OrganizePreviewModal';
 import QualityProfileName from 'Settings/Profiles/Quality/QualityProfileName';
@@ -896,12 +896,12 @@ function GameDetails({ gameId }: GameDetailsProps) {
 
           <InteractiveImportModal
             isOpen={isManageContentsOpen}
-            seriesId={gameId}
+            gameId={gameId}
             title={title}
             folder={path}
-            optionsStore={manageEpisodesOptionsStore}
-            showSeries={false}
-            allowSeriesChange={false}
+            optionsStore={manageContentsOptionsStore}
+            showGame={false}
+            allowGameChange={false}
             showDelete={true}
             showImportMode={false}
             modalTitle={translate('ManageContents')}

@@ -107,7 +107,7 @@ export const interactiveImportOptionsStore =
     'ascending'
   );
 
-export const manageEpisodesOptionsStore = createInteractiveImportOptionsStore(
+export const manageContentsOptionsStore = createInteractiveImportOptionsStore(
   'manage_episodes_options',
   'descending'
 );

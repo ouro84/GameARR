@@ -1,45 +1,45 @@
 import React from 'react';
 import Modal from 'Components/Modal/Modal';
-import SelectEpisodeModalContent, {
-  SelectedEpisode,
-} from './SelectEpisodeModalContent';
+import SelectContentModalContent, {
+  SelectedContent,
+} from './SelectContentModalContent';
 
-interface SelectEpisodeModalProps {
+interface SelectContentModalProps {
   isOpen: boolean;
   selectedIds: number[] | string[];
-  seriesId?: number;
-  seasonNumbers?: number[];
+  gameId?: number;
+  platformIds?: number[];
   selectedDetails?: string;
   modalTitle: string;
-  onEpisodesSelect(selectedEpisodes: SelectedEpisode[]): void;
+  onContentsSelect(selectedContents: SelectedContent[]): void;
   onModalClose(): void;
 }
 
-function SelectEpisodeModal(props: SelectEpisodeModalProps) {
+function SelectContentModal(props: SelectContentModalProps) {
   const {
     isOpen,
     selectedIds,
-    seriesId,
-    seasonNumbers,
+    gameId,
+    platformIds,
     selectedDetails,
     modalTitle,
-    onEpisodesSelect,
+    onContentsSelect,
     onModalClose,
   } = props;
 
   return (
     <Modal isOpen={isOpen} onModalClose={onModalClose}>
-      <SelectEpisodeModalContent
+      <SelectContentModalContent
         selectedIds={selectedIds}
-        seriesId={seriesId}
-        seasonNumbers={seasonNumbers}
+        gameId={gameId}
+        platformIds={platformIds}
         selectedDetails={selectedDetails}
         modalTitle={modalTitle}
-        onEpisodesSelect={onEpisodesSelect}
+        onContentsSelect={onContentsSelect}
         onModalClose={onModalClose}
       />
     </Modal>
   );
 }
 
-export default SelectEpisodeModal;
+export default SelectContentModal;

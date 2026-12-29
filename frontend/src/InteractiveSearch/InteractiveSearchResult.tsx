@@ -132,8 +132,8 @@ function InteractiveSearchResult({
         title={title}
         indexerId={indexerId}
         guid={guid}
-        seriesId={mappedGameId}
-        episodes={mappedContentInfo}
+        gameId={mappedGameId}
+        contents={mappedContentInfo}
         languages={languages}
         quality={parsedInfo.quality}
         protocol={protocol}

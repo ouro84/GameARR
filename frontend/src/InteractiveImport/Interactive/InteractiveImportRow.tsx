@@ -16,17 +16,17 @@ import getReleaseTypeName from 'Content/getReleaseTypeName';
 import IndexerFlags from 'Content/IndexerFlags';
 import Game from 'Game/Game';
 import { icons, kinds, tooltipPositions } from 'Helpers/Props';
-import SelectEpisodeModal from 'InteractiveImport/Episode/SelectEpisodeModal';
-import { SelectedEpisode } from 'InteractiveImport/Episode/SelectEpisodeModalContent';
+import SelectContentModal from 'InteractiveImport/Content/SelectContentModal';
+import { SelectedContent } from 'InteractiveImport/Content/SelectContentModalContent';
+import SelectGameModal from 'InteractiveImport/Game/SelectGameModal';
 import SelectIndexerFlagsModal from 'InteractiveImport/IndexerFlags/SelectIndexerFlagsModal';
 import InteractiveImport from 'InteractiveImport/InteractiveImport';
 import SelectLanguageModal from 'InteractiveImport/Language/SelectLanguageModal';
+import SelectPortModal from 'InteractiveImport/Port/SelectPortModal';
 import SelectQualityModal from 'InteractiveImport/Quality/SelectQualityModal';
 import SelectReleaseGroupModal from 'InteractiveImport/ReleaseGroup/SelectReleaseGroupModal';
 import ReleaseType from 'InteractiveImport/ReleaseType';
 import SelectReleaseTypeModal from 'InteractiveImport/ReleaseType/SelectReleaseTypeModal';
-import SelectSeasonModal from 'InteractiveImport/Season/SelectSeasonModal';
-import SelectSeriesModal from 'InteractiveImport/Series/SelectSeriesModal';
 import { useUpdateInteractiveImportItem } from 'InteractiveImport/useInteractiveImport';
 import Language from 'Language/Language';
 import { QualityModel } from 'Quality/Quality';
@@ -50,12 +50,12 @@ type SelectType =
   | 'releaseType';
 
 type SelectedChangeProps = SelectStateInputProps & {
-  hasEpisodeFileId: boolean;
+  hasContentFileId: boolean;
 };
 
 interface InteractiveImportRowProps {
   id: number;
-  allowSeriesChange: boolean;
+  allowGameChange: boolean;
   relativePath: string;
   game?: Game;
   platformId?: number;
@@ -81,7 +81,7 @@ interface InteractiveImportRowProps {
 function InteractiveImportRow(props: InteractiveImportRowProps) {
   const {
     id,
-    allowSeriesChange,
+    allowGameChange,
     relativePath,
     game,
     platformId,
@@ -108,7 +108,7 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
   const isSelected = useIsSelected(id);
   const { updateInteractiveImportItem } = useUpdateInteractiveImportItem();
 
-  const isSeriesColumnVisible = useMemo(
+  const isGameColumnVisible = useMemo(
     () => columns.find((c) => c.name === 'series')?.isVisible ?? false,
     [columns]
   );
@@ -124,7 +124,7 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
   useEffect(
     () => {
       if (
-        allowSeriesChange &&
+        allowGameChange &&
         game &&
         platformId != null &&
         contents.length &&
@@ -134,7 +134,7 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
       ) {
         onSelectedChange({
           id,
-          hasEpisodeFileId: !!contentFileId,
+          hasContentFileId: !!contentFileId,
           value: true,
           shiftKey: false,
         });
@@ -173,7 +173,7 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
     (result: SelectStateInputProps) => {
       onSelectedChange({
         ...result,
-        hasEpisodeFileId: !!contentFileId,
+        hasContentFileId: !!contentFileId,
       });
     },
     [contentFileId, onSelectedChange]
@@ -183,7 +183,7 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
     if (!isSelected) {
       onSelectedChange({
         id,
-        hasEpisodeFileId: !!contentFileId,
+        hasContentFileId: !!contentFileId,
         value: true,
         shiftKey: false,
       });
@@ -194,14 +194,14 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
     setSelectModalOpen(null);
   }, [setSelectModalOpen]);
 
-  const onSelectSeriesPress = useCallback(() => {
+  const onSelectGamePress = useCallback(() => {
     setSelectModalOpen('series');
   }, [setSelectModalOpen]);
 
-  const onSeriesSelect = useCallback(
-    (series: Game) => {
+  const onGameSelect = useCallback(
+    (game: Game) => {
       updateInteractiveImportItem(id, {
-        game: series,
+        game,
         platformId: undefined,
         contents: [],
       });
@@ -219,14 +219,14 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
     ]
   );
 
-  const onSelectSeasonPress = useCallback(() => {
+  const onSelectPortPress = useCallback(() => {
     setSelectModalOpen('season');
   }, [setSelectModalOpen]);
 
-  const onSeasonSelect = useCallback(
-    (seasonNumber: number) => {
+  const onPortSelect = useCallback(
+    (platformId: number) => {
       updateInteractiveImportItem(id, {
-        platformId: seasonNumber,
+        platformId,
         contents: [],
       });
 
@@ -243,14 +243,14 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
     ]
   );
 
-  const onSelectEpisodePress = useCallback(() => {
+  const onSelectContentPress = useCallback(() => {
     setSelectModalOpen('episode');
   }, [setSelectModalOpen]);
 
-  const onEpisodesSelect = useCallback(
-    (selectedEpisodes: SelectedEpisode[]) => {
-      const episodes = selectedEpisodes[0].episodes;
-      updateInteractiveImportItem(id, { contents: episodes });
+  const onContentsSelect = useCallback(
+    (selectedContents: SelectedContent[]) => {
+      const contents = selectedContents[0].contents;
+      updateInteractiveImportItem(id, { contents });
       onReprocessItems([id]);
 
       setSelectModalOpen(null);
@@ -370,23 +370,23 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
     ]
   );
 
-  const seriesTitle = game ? game.title : '';
+  const gameTitle = game ? game.title : '';
 
-  const episodeInfo = contents.map((episode) => {
+  const contentInfo = contents.map((content) => {
     return (
-      <div key={episode.id}>
-        {episode.contentNumber}
+      <div key={content.id}>
+        {content.contentNumber}
 
-        {` - ${episode.title}`}
+        {` - ${content.title}`}
       </div>
     );
   });
 
-  const requiresSeasonNumber = isNaN(Number(platformId));
-  const showSeriesPlaceholder = isSelected && !game;
-  const showSeasonNumberPlaceholder =
-    isSelected && !!game && requiresSeasonNumber && !isReprocessing;
-  const showEpisodeNumbersPlaceholder =
+  const requiresPlatformId = isNaN(Number(platformId));
+  const showGamePlaceholder = isSelected && !game;
+  const showPlatformIdPlaceholder =
+    isSelected && !!game && requiresPlatformId && !isReprocessing;
+  const showContentNumbersPlaceholder =
     isSelected && Number.isInteger(platformId) && !contents.length;
   const showReleaseGroupPlaceholder = isSelected && !releaseGroup;
   const showQualityPlaceholder = isSelected && !quality;
@@ -405,18 +405,16 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
         {relativePath}
       </TableRowCell>
 
-      {isSeriesColumnVisible ? (
+      {isGameColumnVisible ? (
         <TableRowCellButton
-          isDisabled={!allowSeriesChange}
-          title={
-            allowSeriesChange ? translate('ClickToChangeSeries') : undefined
-          }
-          onPress={onSelectSeriesPress}
+          isDisabled={!allowGameChange}
+          title={allowGameChange ? translate('ClickToChangeSeries') : undefined}
+          onPress={onSelectGamePress}
         >
-          {showSeriesPlaceholder ? (
+          {showGamePlaceholder ? (
             <InteractiveImportRowCellPlaceholder />
           ) : (
-            seriesTitle
+            gameTitle
           )}
         </TableRowCellButton>
       ) : null}
@@ -424,9 +422,9 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
       <TableRowCellButton
         isDisabled={!game}
         title={game ? translate('ClickToChangeSeason') : undefined}
-        onPress={onSelectSeasonPress}
+        onPress={onSelectPortPress}
       >
-        {showSeasonNumberPlaceholder ? (
+        {showPlatformIdPlaceholder ? (
           <InteractiveImportRowCellPlaceholder />
         ) : (
           platformId
@@ -438,18 +436,18 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
       </TableRowCellButton>
 
       <TableRowCellButton
-        isDisabled={!game || requiresSeasonNumber}
+        isDisabled={!game || requiresPlatformId}
         title={
-          game && !requiresSeasonNumber
+          game && !requiresPlatformId
             ? translate('ClickToChangeEpisode')
             : undefined
         }
-        onPress={onSelectEpisodePress}
+        onPress={onSelectContentPress}
       >
-        {showEpisodeNumbersPlaceholder ? (
+        {showContentNumbersPlaceholder ? (
           <InteractiveImportRowCellPlaceholder />
         ) : (
-          episodeInfo
+          contentInfo
         )}
       </TableRowCellButton>
 
@@ -556,29 +554,29 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
         ) : null}
       </TableRowCell>
 
-      <SelectSeriesModal
+      <SelectGameModal
         isOpen={selectModalOpen === 'series'}
         modalTitle={modalTitle}
-        onSeriesSelect={onSeriesSelect}
+        onGameSelect={onGameSelect}
         onModalClose={onSelectModalClose}
       />
 
-      <SelectSeasonModal
+      <SelectPortModal
         isOpen={selectModalOpen === 'season'}
-        seriesId={game?.id}
+        gameId={game?.id}
         modalTitle={modalTitle}
-        onSeasonSelect={onSeasonSelect}
+        onPortSelect={onPortSelect}
         onModalClose={onSelectModalClose}
       />
 
-      <SelectEpisodeModal
+      <SelectContentModal
         isOpen={selectModalOpen === 'episode'}
         selectedIds={[id]}
-        seriesId={game?.id}
-        seasonNumbers={platformId == null ? undefined : [platformId]}
+        gameId={game?.id}
+        platformIds={platformId == null ? undefined : [platformId]}
         selectedDetails={relativePath}
         modalTitle={modalTitle}
-        onEpisodesSelect={onEpisodesSelect}
+        onContentsSelect={onContentsSelect}
         onModalClose={onSelectModalClose}
       />
 

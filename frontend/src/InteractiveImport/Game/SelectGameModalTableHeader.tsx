@@ -2,15 +2,13 @@ import React from 'react';
 import Column from 'Components/Table/Column';
 import VirtualTableHeader from 'Components/Table/VirtualTableHeader';
 import VirtualTableHeaderCell from 'Components/Table/VirtualTableHeaderCell';
-import styles from './SelectSeriesModalTableHeader.module.css';
+import styles from './SelectGameModalTableHeader.module.css';
 
-interface SelectSeriesModalTableHeaderProps {
+interface SelectGameModalTableHeaderProps {
   columns: Column[];
 }
 
-function SelectSeriesModalTableHeader(
-  props: SelectSeriesModalTableHeaderProps
-) {
+function SelectGameModalTableHeader(props: SelectGameModalTableHeaderProps) {
   const { columns } = props;
 
   return (
@@ -40,4 +38,4 @@ function SelectSeriesModalTableHeader(
   );
 }
 
-export default SelectSeriesModalTableHeader;
+export default SelectGameModalTableHeader;
