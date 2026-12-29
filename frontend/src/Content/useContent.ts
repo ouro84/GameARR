@@ -3,7 +3,7 @@ import { create } from 'zustand';
 import useApiMutation from 'Helpers/Hooks/useApiMutation';
 import { PagedQueryResponse } from 'Helpers/Hooks/usePagedApiQuery';
 import { CalendarItem } from 'typings/Calendar';
-import Episode from './Episode';
+import Episode from './Content';
 
 export type EpisodeEntity =
   | 'calendar'

@@ -11,12 +11,12 @@ import CircularProgressBar from 'Components/CircularProgressBar';
 import Icon from 'Components/Icon';
 import Label from 'Components/Label';
 import Popover from 'Components/Tooltip/Popover';
-import Episode from 'Episode/Episode';
+import Episode from 'Content/Content';
 import { sizes, tooltipPositions } from 'Helpers/Props';
 import { CalendarStatus } from 'typings/Calendar';
 import Queue from 'typings/Queue';
 import translate from 'Utilities/String/translate';
-import styles from './EpisodeStatusLabel.module.css';
+import styles from './ContentStatusLabel.module.css';
 
 interface EpisodeStatusLabelProps {
   episode: Episode;

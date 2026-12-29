@@ -16,14 +16,14 @@ import SpinnerIcon from 'Components/SpinnerIcon';
 import Table from 'Components/Table/Table';
 import TableBody from 'Components/Table/TableBody';
 import Popover from 'Components/Tooltip/Popover';
-import Episode from 'Episode/Episode';
+import Episode from 'Content/Content';
 import {
   setEpisodeOptions,
   setEpisodeSort,
   useEpisodeOptions,
-} from 'Episode/episodeOptionsStore';
-import { getQueryKey, useToggleEpisodesMonitored } from 'Episode/useEpisode';
-import { useSeasonEpisodes } from 'Episode/useEpisodes';
+} from 'Content/contentOptionsStore';
+import { getQueryKey, useToggleEpisodesMonitored } from 'Content/useContent';
+import { useSeasonEpisodes } from 'Content/useContents';
 import { Statistics } from 'Game/Game';
 import GameHistoryModal from 'Game/History/GameHistoryModal';
 import PortInteractiveSearchModal from 'Game/Search/PortInteractiveSearchModal';

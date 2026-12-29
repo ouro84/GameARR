@@ -8,7 +8,7 @@ import Table from 'Components/Table/Table';
 import TableBody from 'Components/Table/TableBody';
 import { icons, kinds } from 'Helpers/Props';
 import translate from 'Utilities/String/translate';
-import EpisodeHistoryRow from './EpisodeHistoryRow';
+import EpisodeHistoryRow from './ContentHistoryRow';
 
 const columns: Column[] = [
   {

@@ -4,7 +4,7 @@ import { kinds } from 'Helpers/Props';
 import { QualityModel } from 'Quality/Quality';
 import formatBytes from 'Utilities/Number/formatBytes';
 import translate from 'Utilities/String/translate';
-import styles from './EpisodeQuality.module.css';
+import styles from './ContentQuality.module.css';
 
 function getTooltip(
   title: string,

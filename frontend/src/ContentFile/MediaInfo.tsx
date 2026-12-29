@@ -1,7 +1,7 @@
 import React from 'react';
 import getMediaLanguageNames from 'Language/getMediaLanguageNames';
 import useLanguageName from 'Language/useLanguageName';
-import { useEpisodeFile } from './EpisodeFileProvider';
+import { useEpisodeFile } from './ContentFileProvider';
 
 function formatLanguages(
   languages: string[] | undefined,

@@ -1,7 +1,7 @@
 import { keepPreviousData } from '@tanstack/react-query';
 import { useEffect, useMemo } from 'react';
-import Episode from 'Episode/Episode';
-import { setEpisodeQueryKey } from 'Episode/useEpisode';
+import Episode from 'Content/Content';
+import { setEpisodeQueryKey } from 'Content/useContent';
 import { Filter, FilterBuilderProp } from 'Filters/Filter';
 import { useCustomFiltersList } from 'Filters/useCustomFilters';
 import usePage from 'Helpers/Hooks/usePage';

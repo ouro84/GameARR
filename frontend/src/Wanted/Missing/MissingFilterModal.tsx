@@ -1,7 +1,7 @@
 import React, { useCallback } from 'react';
 import { SetFilter } from 'Components/Filter/Filter';
 import FilterModal, { FilterModalProps } from 'Components/Filter/FilterModal';
-import Episode from 'Episode/Episode';
+import Episode from 'Content/Content';
 import { setMissingOption } from './missingOptionsStore';
 import useMissing, { FILTER_BUILDER } from './useMissing';
 

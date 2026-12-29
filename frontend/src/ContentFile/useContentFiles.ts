@@ -1,8 +1,8 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { EpisodeEntity, getQueryKey } from 'Episode/useEpisode';
+import { EpisodeEntity, getQueryKey } from 'Content/useContent';
 import useApiMutation from 'Helpers/Hooks/useApiMutation';
 import useApiQuery from 'Helpers/Hooks/useApiQuery';
-import { EpisodeFile } from './EpisodeFile';
+import { EpisodeFile } from './ContentFile';
 
 const DEFAULT_EPISODE_FILES: EpisodeFile[] = [];
 

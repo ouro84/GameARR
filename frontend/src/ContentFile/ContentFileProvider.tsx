@@ -4,8 +4,8 @@ import React, {
   useContext,
   useMemo,
 } from 'react';
-import { EpisodeFile } from './EpisodeFile';
-import useEpisodeFiles, { EpisodeFileFilter } from './useEpisodeFiles';
+import { EpisodeFile } from './ContentFile';
+import useEpisodeFiles, { EpisodeFileFilter } from './useContentFiles';
 
 export const EpisodeFileContext = createContext<
   ReadonlyArray<EpisodeFile> | undefined

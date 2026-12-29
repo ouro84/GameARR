@@ -1,6 +1,6 @@
 import React from 'react';
 import padNumber from 'Utilities/Number/padNumber';
-import styles from './EpisodeNumber.module.css';
+import styles from './ContentNumber.module.css';
 
 export interface EpisodeNumberProps {
   seasonNumber: number;

@@ -1,7 +1,7 @@
 import React, { useCallback } from 'react';
 import { SetFilter } from 'Components/Filter/Filter';
 import FilterModal, { FilterModalProps } from 'Components/Filter/FilterModal';
-import Episode from 'Episode/Episode';
+import Episode from 'Content/Content';
 import { setCutoffUnmetOption } from './cutoffUnmetOptionsStore';
 import useCutoffUnmet, { FILTER_BUILDER } from './useCutoffUnmet';
 

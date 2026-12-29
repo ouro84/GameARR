@@ -1,8 +1,8 @@
 import React, { useCallback, useState } from 'react';
 import Link from 'Components/Link/Link';
-import EpisodeDetailsModal from 'Episode/EpisodeDetailsModal';
-import { EpisodeEntity } from 'Episode/useEpisode';
-import styles from './EpisodeTitleLink.module.css';
+import EpisodeDetailsModal from 'Content/ContentDetailsModal';
+import { EpisodeEntity } from 'Content/useContent';
+import styles from './ContentTitleLink.module.css';
 
 interface EpisodeTitleLinkProps {
   episodeId: number;

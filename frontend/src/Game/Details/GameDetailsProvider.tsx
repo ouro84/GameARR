@@ -1,7 +1,7 @@
 import React, { PropsWithChildren } from 'react';
 import QueueDetailsProvider from 'Activity/Queue/Details/QueueDetailsProvider';
-import { EpisodeFileContext } from 'EpisodeFile/EpisodeFileProvider';
-import useEpisodeFiles from 'EpisodeFile/useEpisodeFiles';
+import { EpisodeFileContext } from 'ContentFile/ContentFileProvider';
+import useEpisodeFiles from 'ContentFile/useContentFiles';
 
 function GameDetailsProvider({
   gameId,

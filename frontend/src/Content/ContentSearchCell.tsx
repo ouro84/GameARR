@@ -4,13 +4,13 @@ import { useCommandExecuting, useExecuteCommand } from 'Commands/useCommands';
 import IconButton from 'Components/Link/IconButton';
 import SpinnerIconButton from 'Components/Link/SpinnerIconButton';
 import TableRowCell from 'Components/Table/Cells/TableRowCell';
-import { EpisodeEntity } from 'Episode/useEpisode';
+import { EpisodeEntity } from 'Content/useContent';
 import useModalOpenState from 'Helpers/Hooks/useModalOpenState';
 import { icons } from 'Helpers/Props';
 import padNumber from 'Utilities/Number/padNumber';
 import translate from 'Utilities/String/translate';
-import EpisodeDetailsModal from './EpisodeDetailsModal';
-import styles from './EpisodeSearchCell.module.css';
+import EpisodeDetailsModal from './ContentDetailsModal';
+import styles from './ContentSearchCell.module.css';
 
 interface EpisodeSearchCellProps {
   episodeId: number;

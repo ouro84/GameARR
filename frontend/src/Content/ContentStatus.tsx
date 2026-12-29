@@ -4,13 +4,13 @@ import QueueDetails from 'Activity/Queue/QueueDetails';
 import Icon from 'Components/Icon';
 import ProgressBar from 'Components/ProgressBar';
 import StatusIndicator from 'Components/StatusIndicator';
-import useEpisode, { EpisodeEntity } from 'Episode/useEpisode';
-import { useEpisodeFile } from 'EpisodeFile/EpisodeFileProvider';
+import useEpisode, { EpisodeEntity } from 'Content/useContent';
+import { useEpisodeFile } from 'ContentFile/ContentFileProvider';
 import { icons, kinds, sizes } from 'Helpers/Props';
 import isBefore from 'Utilities/Date/isBefore';
 import translate from 'Utilities/String/translate';
-import EpisodeQuality from './EpisodeQuality';
-import styles from './EpisodeStatus.module.css';
+import EpisodeQuality from './ContentQuality';
+import styles from './ContentStatus.module.css';
 
 interface EpisodeStatusProps {
   episodeId: number;

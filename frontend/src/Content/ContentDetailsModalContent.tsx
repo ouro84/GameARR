@@ -8,15 +8,15 @@ import ModalBody from 'Components/Modal/ModalBody';
 import ModalContent from 'Components/Modal/ModalContent';
 import ModalHeader from 'Components/Modal/ModalHeader';
 import SpinnerIcon from 'Components/SpinnerIcon';
-import Episode from 'Episode/Episode';
-import EpisodeDetailsTab from 'Episode/EpisodeDetailsTab';
-import episodeEntities from 'Episode/episodeEntities';
-import EpisodeStatusLabel from 'Episode/EpisodeStatusLabel';
+import Episode from 'Content/Content';
+import EpisodeDetailsTab from 'Content/ContentDetailsTab';
+import episodeEntities from 'Content/contentEntities';
+import EpisodeStatusLabel from 'Content/ContentStatusLabel';
 import useEpisode, {
   EpisodeEntity,
   getQueryKey,
   useToggleEpisodesMonitored,
-} from 'Episode/useEpisode';
+} from 'Content/useContent';
 import Game from 'Game/Game';
 import { useGame } from 'Game/useGames';
 import { icons, kinds, sizes } from 'Helpers/Props';
@@ -27,11 +27,11 @@ import {
 } from 'InteractiveSearch/useReleases';
 import getSeriesPath from 'Utilities/Series/getSeriesPath';
 import translate from 'Utilities/String/translate';
-import EpisodeHistory from './History/EpisodeHistory';
-import EpisodeSearch from './Search/EpisodeSearch';
-import SeasonEpisodeNumber from './SeasonEpisodeNumber';
-import EpisodeSummary from './Summary/EpisodeSummary';
-import styles from './EpisodeDetailsModalContent.module.css';
+import EpisodeHistory from './History/ContentHistory';
+import SeasonEpisodeNumber from './PortContentNumber';
+import EpisodeSearch from './Search/ContentSearch';
+import EpisodeSummary from './Summary/ContentSummary';
+import styles from './ContentDetailsModalContent.module.css';
 
 const TABS: EpisodeDetailsTab[] = ['details', 'history', 'search'];
 

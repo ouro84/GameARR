@@ -6,7 +6,7 @@ import Button from 'Components/Link/Button';
 import { icons, kinds, sizes } from 'Helpers/Props';
 import InteractiveSearch from 'InteractiveSearch/InteractiveSearch';
 import translate from 'Utilities/String/translate';
-import styles from './EpisodeSearch.module.css';
+import styles from './ContentSearch.module.css';
 
 interface EpisodeSearchProps {
   episodeId: number;

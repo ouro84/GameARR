@@ -1,9 +1,9 @@
 import React, { useCallback, useState } from 'react';
 import Modal from 'Components/Modal/Modal';
-import EpisodeDetailsTab from 'Episode/EpisodeDetailsTab';
-import { EpisodeEntity } from 'Episode/useEpisode';
+import EpisodeDetailsTab from 'Content/ContentDetailsTab';
+import { EpisodeEntity } from 'Content/useContent';
 import { sizes } from 'Helpers/Props';
-import EpisodeDetailsModalContent from './EpisodeDetailsModalContent';
+import EpisodeDetailsModalContent from './ContentDetailsModalContent';
 
 interface EpisodeDetailsModalProps {
   isOpen: boolean;

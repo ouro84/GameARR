@@ -1,6 +1,6 @@
 import React from 'react';
 import FieldSet from 'Components/FieldSet';
-import EpisodeFormats from 'Episode/EpisodeFormats';
+import EpisodeFormats from 'Content/ContentFormats';
 import GameTitleLink from 'Game/GameTitleLink';
 import padNumber from 'Utilities/Number/padNumber';
 import translate from 'Utilities/String/translate';

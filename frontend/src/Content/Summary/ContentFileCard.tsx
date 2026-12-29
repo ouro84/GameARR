@@ -5,8 +5,8 @@ import Button from 'Components/Link/Button';
 import ClipboardButton from 'Components/Link/ClipboardButton';
 import ConfirmModal from 'Components/Modal/ConfirmModal';
 import Popover from 'Components/Tooltip/Popover';
-import EpisodeFormats from 'Episode/EpisodeFormats';
-import { EpisodeFile } from 'EpisodeFile/EpisodeFile';
+import EpisodeFormats from 'Content/ContentFormats';
+import { EpisodeFile } from 'ContentFile/ContentFile';
 import useModalOpenState from 'Helpers/Hooks/useModalOpenState';
 import { icons, kinds, sizes, tooltipPositions } from 'Helpers/Props';
 import getMediaLanguageNames from 'Language/getMediaLanguageNames';
@@ -15,7 +15,7 @@ import formatBytes from 'Utilities/Number/formatBytes';
 import formatCustomFormatScore from 'Utilities/Number/formatCustomFormatScore';
 import translate from 'Utilities/String/translate';
 import MediaInfo from './MediaInfo';
-import styles from './EpisodeFileCard.module.css';
+import styles from './ContentFileCard.module.css';
 
 interface EpisodeFileCardProps {
   episodeFile: EpisodeFile;

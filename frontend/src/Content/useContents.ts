@@ -2,9 +2,9 @@ import { keepPreviousData } from '@tanstack/react-query';
 import { useEffect, useMemo } from 'react';
 import useApiQuery from 'Helpers/Hooks/useApiQuery';
 import clientSideFilterAndSort from 'Utilities/Filter/clientSideFilterAndSort';
-import Episode from './Episode';
-import { useEpisodeOptions } from './episodeOptionsStore';
-import { setEpisodeQueryKey } from './useEpisode';
+import Episode from './Content';
+import { useEpisodeOptions } from './contentOptionsStore';
+import { setEpisodeQueryKey } from './useContent';
 
 const DEFAULT_EPISODES: Episode[] = [];
 

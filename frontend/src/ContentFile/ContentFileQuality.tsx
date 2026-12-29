@@ -1,8 +1,8 @@
 import React from 'react';
 import Label from 'Components/Label';
-import EpisodeQuality from 'Episode/EpisodeQuality';
+import EpisodeQuality from 'Content/ContentQuality';
 import translate from 'Utilities/String/translate';
-import { useEpisodeFile } from './EpisodeFileProvider';
+import { useEpisodeFile } from './ContentFileProvider';
 
 interface EpisodeFileQualityProps {
   episodeFileId: number | undefined;

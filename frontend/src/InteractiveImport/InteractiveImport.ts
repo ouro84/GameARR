@@ -1,5 +1,5 @@
 import ModelBase from 'App/ModelBase';
-import Episode from 'Episode/Episode';
+import Episode from 'Content/Content';
 import Game from 'Game/Game';
 import ReleaseType from 'InteractiveImport/ReleaseType';
 import Language from 'Language/Language';

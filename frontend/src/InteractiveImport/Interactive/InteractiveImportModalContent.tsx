@@ -21,11 +21,11 @@ import ModalHeader from 'Components/Modal/ModalHeader';
 import Column from 'Components/Table/Column';
 import Table from 'Components/Table/Table';
 import TableBody from 'Components/Table/TableBody';
-import { EpisodeFile } from 'EpisodeFile/EpisodeFile';
+import { EpisodeFile } from 'ContentFile/ContentFile';
 import {
   useDeleteEpisodeFiles,
   useUpdateEpisodeFiles,
-} from 'EpisodeFile/useEpisodeFiles';
+} from 'ContentFile/useContentFiles';
 import Game from 'Game/Game';
 import usePrevious from 'Helpers/Hooks/usePrevious';
 import { align, icons, kinds, scrollDirections } from 'Helpers/Props';

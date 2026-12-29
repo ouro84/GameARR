@@ -1,13 +1,13 @@
 import { useQueryClient } from '@tanstack/react-query';
 import moment from 'moment-timezone';
 import React, { useCallback, useContext, useEffect } from 'react';
-import Episode from 'Episode/Episode';
-import useEpisode, { EpisodeEntity } from 'Episode/useEpisode';
+import Episode from 'Content/Content';
+import useEpisode, { EpisodeEntity } from 'Content/useContent';
 import {
   EpisodeFileContext,
   useEpisodeFile,
-} from 'EpisodeFile/EpisodeFileProvider';
-import { useDeleteEpisodeFile } from 'EpisodeFile/useEpisodeFiles';
+} from 'ContentFile/ContentFileProvider';
+import { useDeleteEpisodeFile } from 'ContentFile/useContentFiles';
 import Game from 'Game/Game';
 import { useGame } from 'Game/useGames';
 import QualityProfileName from 'Settings/Profiles/Quality/QualityProfileName';
@@ -15,8 +15,8 @@ import { useUiSettingsValues } from 'Settings/UI/useUiSettings';
 import formatDateTime from 'Utilities/Date/formatDateTime';
 import isBefore from 'Utilities/Date/isBefore';
 import translate from 'Utilities/String/translate';
-import EpisodeFileCard from './EpisodeFileCard';
-import styles from './EpisodeSummary.module.css';
+import EpisodeFileCard from './ContentFileCard';
+import styles from './ContentSummary.module.css';
 
 interface EpisodeSummaryProps {
   seriesId: number;

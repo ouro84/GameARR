@@ -10,12 +10,12 @@ import ModalHeader from 'Components/Modal/ModalHeader';
 import Scroller from 'Components/Scroller/Scroller';
 import Table from 'Components/Table/Table';
 import TableBody from 'Components/Table/TableBody';
-import Episode from 'Episode/Episode';
+import Episode from 'Content/Content';
 import {
   setEpisodeSelectionSort,
   useEpisodeSelectionOptions,
-} from 'Episode/episodeSelectionOptionsStore';
-import useEpisodes from 'Episode/useEpisodes';
+} from 'Content/contentSelectionOptionsStore';
+import useEpisodes from 'Content/useContents';
 import { kinds, scrollDirections } from 'Helpers/Props';
 import { SortDirection } from 'Helpers/Props/sortDirections';
 import { CheckInputChanged, InputChanged } from 'typings/inputs';
