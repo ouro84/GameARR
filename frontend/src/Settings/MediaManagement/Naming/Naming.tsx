@@ -129,7 +129,7 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
   if (examplesPopulated) {
     if (examples.singleContentExample) {
       standardContentFormatHelpTexts.push(
-        `${translate('SingleEpisode')}: ${examples.singleContentExample}`
+        `${translate('SingleContent')}: ${examples.singleContentExample}`
       );
     } else {
       standardContentFormatErrors.push({
@@ -139,7 +139,7 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
 
     if (examples.multiContentExample) {
       standardContentFormatHelpTexts.push(
-        `${translate('MultiEpisode')}: ${examples.multiContentExample}`
+        `${translate('MultiContent')}: ${examples.multiContentExample}`
       );
     } else {
       standardContentFormatErrors.push({

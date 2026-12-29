@@ -67,7 +67,9 @@ function ContentSummary({
       <div className={styles.meta}>
         <div className={styles.metaItem}>
           <span className={styles.metaLabel}>
-            {isBefore(releaseDate) ? translate('Released') : translate('Airs')}
+            {isBefore(releaseDate)
+              ? translate('Released')
+              : translate('ReleaseDate')}
           </span>
 
           <span className={styles.metaValue}>
@@ -109,7 +111,7 @@ function ContentSummary({
       </div>
 
       <div className={styles.overview}>
-        {overview || translate('NoEpisodeOverview')}
+        {overview || translate('NoContentOverview')}
       </div>
 
       {contentFile?.path ? (

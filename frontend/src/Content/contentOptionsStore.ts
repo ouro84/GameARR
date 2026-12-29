@@ -12,8 +12,8 @@ interface ContentSelectOptions {
   columns: Column[];
 }
 
-const { useOptions, useOption, setOptions, setOption, setSort } =
-  createOptionsStore<ContentSelectOptions>('episode_options', () => {
+const { useOptions, setOptions, setSort } =
+  createOptionsStore<ContentSelectOptions>('content_options', () => {
     return {
       sortKey: 'contentNumber',
       sortDirection: 'descending',
@@ -51,7 +51,7 @@ const { useOptions, useOption, setOptions, setOption, setSort } =
         },
         {
           name: 'releaseDate',
-          label: () => translate('AirDate'),
+          label: () => translate('ReleaseDate'),
           isVisible: true,
           isSortable: true,
         },
@@ -144,6 +144,4 @@ const { useOptions, useOption, setOptions, setOption, setSort } =
 
 export const useContentOptions = useOptions;
 export const setContentOptions = setOptions;
-export const useContentOption = useOption;
-export const setContentOption = setOption;
 export const setContentSort = setSort;

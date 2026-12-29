@@ -30,7 +30,7 @@ const { useOptions, useOption, setOptions, setOption, setSort } =
         },
         {
           name: 'contents.releaseDate',
-          label: () => translate('AirDate'),
+          label: () => translate('ReleaseDate'),
           isSortable: true,
           isVisible: true,
         },

@@ -128,7 +128,7 @@ function CalendarEvent(props: CalendarEventProps) {
               <Icon
                 className={styles.statusIcon}
                 name={icons.DOWNLOADING}
-                title={translate('EpisodeIsDownloading')}
+                title={translate('ContentIsDownloading')}
               />
             ) : null}
 

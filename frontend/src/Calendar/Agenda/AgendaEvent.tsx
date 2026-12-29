@@ -134,7 +134,7 @@ function AgendaEvent(props: AgendaEventProps) {
             <Icon
               className={styles.statusIcon}
               name={icons.DOWNLOADING}
-              title={translate('EpisodeIsDownloading')}
+              title={translate('ContentIsDownloading')}
             />
           ) : null}
 

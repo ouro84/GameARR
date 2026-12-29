@@ -142,7 +142,7 @@ function GameDetailsPort({
     useState(false);
 
   const { toggleContentsMonitored, isToggling, togglingContentIds } =
-    useToggleContentsMonitored(getQueryKey('episodes')!);
+    useToggleContentsMonitored(getQueryKey('contents')!);
 
   const { togglePortMonitored, isTogglingPortMonitored } =
     useTogglePortMonitored(gameId);

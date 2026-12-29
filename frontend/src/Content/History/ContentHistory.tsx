@@ -73,12 +73,12 @@ function ContentHistory({ contentId }: ContentHistoryProps) {
 
   if (!isFetching && !!error) {
     return (
-      <Alert kind={kinds.DANGER}>{translate('EpisodeHistoryLoadError')}</Alert>
+      <Alert kind={kinds.DANGER}>{translate('ContentHistoryLoadError')}</Alert>
     );
   }
 
   if (isFetched && !hasItems && !error) {
-    return <Alert kind={kinds.INFO}>{translate('NoEpisodeHistory')}</Alert>;
+    return <Alert kind={kinds.INFO}>{translate('NoContentHistory')}</Alert>;
   }
 
   if (isFetched && hasItems && !error) {

@@ -48,9 +48,13 @@ export const useDeleteContentFile = (
     mutationOptions: {
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: ['/contentFile'] });
-        queryClient.invalidateQueries({
-          queryKey: [getQueryKey(contentEntity)],
-        });
+
+        const contentQueryKey = getQueryKey(contentEntity);
+
+        // Without a key every query in the cache would be invalidated
+        if (contentQueryKey) {
+          queryClient.invalidateQueries({ queryKey: contentQueryKey });
+        }
       },
     },
   });

@@ -7,8 +7,7 @@ import Content from './Content';
 
 export type ContentEntity =
   | 'calendar'
-  | 'episodes'
-  | 'interactiveImport.episodes'
+  | 'contents'
   | 'wanted.cutoffUnmet'
   | 'wanted.missing';
 
@@ -30,7 +29,7 @@ export const getQueryKey = (contentEntity: ContentEntity) => {
   switch (contentEntity) {
     case 'calendar':
       return contentQueryKeyStore.getState().calendar;
-    case 'episodes':
+    case 'contents':
       return contentQueryKeyStore.getState().contents;
     case 'wanted.cutoffUnmet':
       return contentQueryKeyStore.getState().cutoffUnmet;
@@ -49,7 +48,7 @@ export const setContentQueryKey = (
     case 'calendar':
       contentQueryKeyStore.setState({ calendar: queryKey });
       break;
-    case 'episodes':
+    case 'contents':
       contentQueryKeyStore.setState({ contents: queryKey });
       break;
     case 'wanted.cutoffUnmet':
@@ -78,7 +77,7 @@ const useContent = (
       : undefined;
   }
 
-  if (contentEntity === 'episodes') {
+  if (contentEntity === 'contents') {
     return queryKey
       ? queryClient
           .getQueryData<Content[]>(queryKey)
@@ -162,7 +161,6 @@ export const useToggleContentsMonitored = (queryKey: QueryKey) => {
     toggleContentsMonitored: mutate,
     isToggling: isPending,
     togglingContentIds: variables?.contentIds ?? [],
-    togglingMonitored: variables?.monitored,
   };
 };
 

@@ -6,16 +6,15 @@ interface ContentSelectOptions {
   sortDirection: SortDirection;
 }
 
-const { useOptions, useOption, setOptions, setOption, setSort } =
-  createOptionsStore<ContentSelectOptions>('episode_selection_options', () => {
+const { useOptions, setSort } = createOptionsStore<ContentSelectOptions>(
+  'content_selection_options',
+  () => {
     return {
       sortKey: 'contentNumber',
       sortDirection: 'ascending',
     };
-  });
+  }
+);
 
 export const useContentSelectionOptions = useOptions;
-export const setContentSelectionOptions = setOptions;
-export const useContentSelectionOption = useOption;
-export const setContentSelectionOption = setOption;
 export const setContentSelectionSort = setSort;

@@ -46,8 +46,3 @@ export function useContentFile(id: number | undefined) {
 
   return contextContentFile ?? data.find((item) => item.id === id);
 }
-
-export interface GameContentFile {
-  count: number;
-  contentsWithFiles: number;
-}

@@ -11,7 +11,6 @@ interface ContentDetailsModalProps {
   contentEntity: ContentEntity;
   gameId: number;
   contentTitle: string;
-  isSaving?: boolean;
   selectedTab?: ContentDetailsTab;
   startInteractiveSearch?: boolean;
   onModalClose(): void;

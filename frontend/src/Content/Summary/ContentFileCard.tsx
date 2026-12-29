@@ -170,8 +170,8 @@ function ContentFileCard({
             kind={kinds.DANGER}
             size={sizes.SMALL}
             outline={true}
-            title={translate('DeleteEpisodeFromDisk')}
-            aria-label={translate('DeleteEpisodeFromDisk')}
+            title={translate('DeleteContentFromDisk')}
+            aria-label={translate('DeleteContentFromDisk')}
             onPress={setRemoveContentFileModalOpen}
           >
             <Icon name={icons.DELETE} size={13} />

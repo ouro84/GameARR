@@ -30,7 +30,7 @@ export default function EpisodeTitleCellContent({
         contentId={episode.id}
         gameId={series.id}
         contentTitle={episode.title}
-        contentEntity="episodes"
+        contentEntity="contents"
       />
     );
   }
@@ -59,7 +59,7 @@ export default function EpisodeTitleCellContent({
                   contentId={episode.id}
                   gameId={series.id}
                   contentTitle={episode.title}
-                  contentEntity="episodes"
+                  contentEntity="contents"
                 />
               </div>
             );

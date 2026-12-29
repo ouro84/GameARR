@@ -8,11 +8,10 @@ import translate from 'Utilities/String/translate';
 interface ContentLanguagesProps {
   className?: string;
   languages: Language[];
-  isCutoffNotMet?: boolean;
 }
 
 function ContentLanguages(props: ContentLanguagesProps) {
-  const { className, languages, isCutoffNotMet = true } = props;
+  const { className, languages } = props;
 
   // TODO: Typescript - Remove once everything is converted
   if (!languages || languages.length === 0) {
@@ -21,10 +20,7 @@ function ContentLanguages(props: ContentLanguagesProps) {
 
   if (languages.length === 1) {
     return (
-      <Label
-        className={className}
-        kind={isCutoffNotMet ? kinds.INVERSE : kinds.DEFAULT}
-      >
+      <Label className={className} kind={kinds.INVERSE}>
         {languages[0].name}
       </Label>
     );
@@ -33,10 +29,7 @@ function ContentLanguages(props: ContentLanguagesProps) {
   return (
     <Popover
       anchor={
-        <Label
-          className={className}
-          kind={isCutoffNotMet ? kinds.INVERSE : kinds.DEFAULT}
-        >
+        <Label className={className} kind={kinds.INVERSE}>
           {translate('MultiLanguages')}
         </Label>
       }

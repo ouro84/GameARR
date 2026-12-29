@@ -155,7 +155,7 @@ function Statistics() {
         color: colors.dangerColor,
       },
       {
-        label: translate('Unaired'),
+        label: translate('Unreleased'),
         value: data.unreleasedContentCount,
         color: colors.palette[6],
       },

@@ -25,7 +25,7 @@ function formatLanguages(
   return <span>{splitLanguages.join(', ')}</span>;
 }
 
-export type MediaInfoType =
+type MediaInfoType =
   | 'audio'
   | 'audioLanguages'
   | 'subtitles'
