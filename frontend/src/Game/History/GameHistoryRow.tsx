@@ -59,7 +59,7 @@ function GameHistoryRow({
   customFormatScore,
 }: GameHistoryRowProps) {
   const game = useGame(gameId);
-  const content = useContent(contentId, 'episodes');
+  const content = useContent(contentId, 'contents');
   const { markAsFailed } = useMarkAsFailed(id, 'game');
   const [isMarkAsFailedModalOpen, setIsMarkAsFailedModalOpen] = useState(false);
 

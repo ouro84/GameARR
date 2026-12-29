@@ -126,7 +126,7 @@ function ContentRow({
                 contentId={id}
                 gameId={gameId}
                 contentTitle={title}
-                contentEntity="episodes"
+                contentEntity="contents"
               />
             </TableRowCell>
           );
@@ -274,7 +274,7 @@ function ContentRow({
             <ContentSearchCell
               key={name}
               contentId={id}
-              contentEntity="episodes"
+              contentEntity="contents"
               gameId={gameId}
               gameTitle={gameTitle}
               platformId={platformId}

@@ -63,7 +63,7 @@ function HistoryRow(props: HistoryRowProps) {
   } = props;
 
   const series = useGame(gameId);
-  const episode = useContent(contentId, 'episodes');
+  const episode = useContent(contentId, 'contents');
 
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
 

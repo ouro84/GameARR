@@ -62,7 +62,7 @@ const useContents = (
 
   useEffect(() => {
     if (setQueryKey && !isPlaceholderData) {
-      setContentQueryKey('episodes', queryKey);
+      setContentQueryKey('contents', queryKey);
     }
   }, [setQueryKey, isPlaceholderData, queryKey]);
 

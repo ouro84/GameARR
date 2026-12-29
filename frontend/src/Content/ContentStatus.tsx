@@ -20,7 +20,7 @@ interface ContentStatusProps {
 
 function ContentStatus({
   contentId,
-  contentEntity = 'episodes',
+  contentEntity = 'contents',
   contentFileId,
 }: ContentStatusProps) {
   const content = useContent(contentId, contentEntity);

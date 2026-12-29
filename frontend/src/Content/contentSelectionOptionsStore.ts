@@ -7,7 +7,7 @@ interface ContentSelectOptions {
 }
 
 const { useOptions, useOption, setOptions, setOption, setSort } =
-  createOptionsStore<ContentSelectOptions>('episode_selection_options', () => {
+  createOptionsStore<ContentSelectOptions>('content_selection_options', () => {
     return {
       sortKey: 'contentNumber',
       sortDirection: 'ascending',
