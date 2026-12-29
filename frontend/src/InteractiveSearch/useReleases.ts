@@ -107,7 +107,7 @@ export const FILTERS: Filter[] = [
     filters: [],
   },
   {
-    key: 'season-pack',
+    key: 'port-pack',
     label: () => translate('PortPack'),
     filters: [
       {
@@ -118,7 +118,7 @@ export const FILTERS: Filter[] = [
     ],
   },
   {
-    key: 'not-season-pack',
+    key: 'not-port-pack',
     label: () => translate('NotSeasonPack'),
     filters: [
       {

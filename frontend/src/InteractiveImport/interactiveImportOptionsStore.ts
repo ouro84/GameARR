@@ -108,6 +108,6 @@ export const interactiveImportOptionsStore =
   );
 
 export const manageContentsOptionsStore = createInteractiveImportOptionsStore(
-  'manage_episodes_options',
+  'manage_contents_options',
   'descending'
 );

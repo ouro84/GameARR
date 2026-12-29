@@ -32,9 +32,9 @@ import styles from './OverrideMatchModalContent.module.css';
 
 type SelectType =
   | 'select'
-  | 'series'
-  | 'season'
-  | 'episode'
+  | 'game'
+  | 'port'
+  | 'content'
   | 'quality'
   | 'language'
   | 'downloadClient';
@@ -100,7 +100,7 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
   }, [setSelectModalOpen]);
 
   const onSelectGamePress = useCallback(() => {
-    setSelectModalOpen('series');
+    setSelectModalOpen('game');
   }, [setSelectModalOpen]);
 
   const onGameSelect = useCallback(
@@ -114,7 +114,7 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
   );
 
   const onSelectPortPress = useCallback(() => {
-    setSelectModalOpen('season');
+    setSelectModalOpen('port');
   }, [setSelectModalOpen]);
 
   const onPortsSelect = useCallback(
@@ -127,7 +127,7 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
   );
 
   const onSelectContentPress = useCallback(() => {
-    setSelectModalOpen('episode');
+    setSelectModalOpen('content');
   }, [setSelectModalOpen]);
 
   const onContentsSelect = useCallback(
@@ -330,14 +330,14 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
       </ModalFooter>
 
       <SelectGameModal
-        isOpen={selectModalOpen === 'series'}
+        isOpen={selectModalOpen === 'game'}
         modalTitle={modalTitle}
         onGameSelect={onGameSelect}
         onModalClose={onSelectModalClose}
       />
 
       <SelectPortModal
-        isOpen={selectModalOpen === 'season'}
+        isOpen={selectModalOpen === 'port'}
         modalTitle={modalTitle}
         gameId={gameId}
         selectedPlatformIds={platformIds}
@@ -346,7 +346,7 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
       />
 
       <SelectContentModal
-        isOpen={selectModalOpen === 'episode'}
+        isOpen={selectModalOpen === 'content'}
         selectedIds={[guid]}
         gameId={gameId}
         platformIds={platformIds}

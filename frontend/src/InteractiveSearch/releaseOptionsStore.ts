@@ -4,8 +4,8 @@ import { createOptionsStore } from 'Helpers/Hooks/useOptionsStore';
 import InteractiveSearchPayload from './InteractiveSearchPayload';
 
 export interface ReleaseOptions {
-  episodeSelectedFilterKey: SelectedFilterKey;
-  seasonSelectedFilterKey: SelectedFilterKey;
+  contentSelectedFilterKey: SelectedFilterKey;
+  portSelectedFilterKey: SelectedFilterKey;
   rejectionFilterTags: FilterBuilderTag<string, string>[];
 }
 
@@ -14,19 +14,15 @@ const { useOption, getOptions, getOption, setOptions, setOption } =
     'release_options',
     () => {
       return {
-        episodeSelectedFilterKey: 'all',
-        seasonSelectedFilterKey: 'season-pack',
+        contentSelectedFilterKey: 'all',
+        portSelectedFilterKey: 'port-pack',
         rejectionFilterTags: [],
       };
     },
     {
-      version: 1,
-      migrate: (persistedState) => {
-        const { columns: _columns, ...options } =
-          persistedState as ReleaseOptions & { columns?: unknown };
-
-        return options;
-      },
+      version: 2,
+      // Options stored by an earlier version fall back to the defaults
+      migrate: () => ({} as ReleaseOptions),
     }
   );
 
@@ -38,5 +34,5 @@ export const setReleaseOption = setOption;
 
 export const getSelectedFilterKeyOption = (payload: InteractiveSearchPayload) =>
   'gameId' in payload
-    ? ('seasonSelectedFilterKey' as const)
-    : ('episodeSelectedFilterKey' as const);
+    ? ('portSelectedFilterKey' as const)
+    : ('contentSelectedFilterKey' as const);
