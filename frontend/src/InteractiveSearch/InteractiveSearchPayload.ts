@@ -1,12 +1,12 @@
-interface EpisodeSearchPayload {
+interface ContentSearchPayload {
   contentId: number;
 }
 
-interface SeasonSearchPayload {
+interface PortSearchPayload {
   gameId: number;
   platformId: number;
 }
 
-type InteractiveSearchPayload = EpisodeSearchPayload | SeasonSearchPayload;
+type InteractiveSearchPayload = ContentSearchPayload | PortSearchPayload;
 
 export default InteractiveSearchPayload;

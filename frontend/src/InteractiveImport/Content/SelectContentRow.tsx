@@ -8,22 +8,22 @@ import Content from 'Content/Content';
 import { SelectStateInputProps } from 'typings/props';
 import padNumber from 'Utilities/Number/padNumber';
 
-interface SelectEpisodeRowProps {
+interface SelectContentRowProps {
   id: number;
-  seasonNumber?: number;
-  episodeNumber: number;
+  platformId?: number;
+  contentNumber: number;
   title: string;
   releaseDate?: string;
   isSelected?: boolean;
 }
 
-function SelectEpisodeRow({
+function SelectContentRow({
   id,
-  seasonNumber,
-  episodeNumber,
+  platformId,
+  contentNumber,
   title,
   releaseDate,
-}: SelectEpisodeRowProps) {
+}: SelectContentRowProps) {
   const { toggleSelected, useIsSelected } = useSelect<Content>();
   const isSelected = useIsSelected(id);
 
@@ -51,9 +51,9 @@ function SelectEpisodeRow({
       />
 
       <TableRowCell>
-        {seasonNumber === undefined
-          ? episodeNumber
-          : `${seasonNumber}x${padNumber(episodeNumber, 2)}`}
+        {platformId === undefined
+          ? contentNumber
+          : `${platformId}x${padNumber(contentNumber, 2)}`}
       </TableRowCell>
 
       <TableRowCell>{title}</TableRowCell>
@@ -63,4 +63,4 @@ function SelectEpisodeRow({
   );
 }
 
-export default SelectEpisodeRow;
+export default SelectContentRow;

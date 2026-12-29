@@ -29,7 +29,7 @@ import {
   useReleaseOption,
 } from './releaseOptionsStore';
 
-export interface ReleaseEpisode {
+export interface ReleaseContent {
   id: number;
   contentFileId: number;
   platformId: number;
@@ -47,7 +47,7 @@ export interface Release extends ModelBase {
   mappedGameId?: number;
   mappedPlatformId?: number;
   mappedContentNumbers?: number[];
-  mappedContentInfo: ReleaseEpisode[];
+  mappedContentInfo: ReleaseContent[];
   contentRequested: boolean;
   downloadAllowed: boolean;
   releaseWeight: number;

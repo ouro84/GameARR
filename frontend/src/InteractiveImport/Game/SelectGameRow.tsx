@@ -3,19 +3,14 @@ import Label from 'Components/Label';
 import VirtualTableRowCell from 'Components/Table/Cells/VirtualTableRowCell';
 import styles from './SelectGameRow.module.css';
 
-interface SelectSeriesRowProps {
+interface SelectGameRowProps {
   title: string;
   tvdbId: number;
   imdbId?: string;
   year: number;
 }
 
-function SelectSeriesRow({
-  title,
-  year,
-  tvdbId,
-  imdbId,
-}: SelectSeriesRowProps) {
+function SelectGameRow({ title, year, tvdbId, imdbId }: SelectGameRowProps) {
   return (
     <>
       <VirtualTableRowCell className={styles.title}>
@@ -35,4 +30,4 @@ function SelectSeriesRow({
   );
 }
 
-export default SelectSeriesRow;
+export default SelectGameRow;

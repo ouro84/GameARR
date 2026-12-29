@@ -8,73 +8,71 @@ import { Port } from 'Game/Game';
 import { useGame } from 'Game/useGames';
 import { kinds } from 'Helpers/Props';
 import translate from 'Utilities/String/translate';
-import SelectSeasonRow from './SelectPortRow';
+import SelectPortRow from './SelectPortRow';
 
-interface SelectSeasonModalContentProps {
-  seriesId?: number;
+interface SelectPortModalContentProps {
+  gameId?: number;
   modalTitle: string;
-  selectedSeasonNumbers?: number[];
-  onSeasonSelect?(seasonNumber: number): void;
-  onSeasonsSelect?(seasonNumbers: number[]): void;
+  selectedPlatformIds?: number[];
+  onPortSelect?(platformId: number): void;
+  onPortsSelect?(platformIds: number[]): void;
   onModalClose(): void;
 }
 
-function SelectSeasonModalContent(props: SelectSeasonModalContentProps) {
+function SelectPortModalContent(props: SelectPortModalContentProps) {
   const {
-    seriesId,
+    gameId,
     modalTitle,
-    selectedSeasonNumbers = [],
-    onSeasonSelect,
-    onSeasonsSelect,
+    selectedPlatformIds = [],
+    onPortSelect,
+    onPortsSelect,
     onModalClose,
   } = props;
-  const series = useGame(seriesId);
-  const [selected, setSelected] = useState(selectedSeasonNumbers);
-  const seasons = useMemo<Port[]>(() => {
-    return series?.ports.slice(0).reverse() || [];
-  }, [series]);
+  const game = useGame(gameId);
+  const [selected, setSelected] = useState(selectedPlatformIds);
+  const ports = useMemo<Port[]>(() => {
+    return game?.ports.slice(0).reverse() || [];
+  }, [game]);
 
-  const handleSeasonPress = useCallback(
-    (seasonNumber: number) => {
-      if (!onSeasonsSelect) {
-        onSeasonSelect?.(seasonNumber);
+  const handlePortPress = useCallback(
+    (platformId: number) => {
+      if (!onPortsSelect) {
+        onPortSelect?.(platformId);
         return;
       }
 
       setSelected((current) =>
-        current.includes(seasonNumber)
-          ? current.filter((s) => s !== seasonNumber)
-          : [...current, seasonNumber]
+        current.includes(platformId)
+          ? current.filter((s) => s !== platformId)
+          : [...current, platformId]
       );
     },
-    [onSeasonSelect, onSeasonsSelect]
+    [onPortSelect, onPortsSelect]
   );
 
-  const handleSeasonsSelectPress = useCallback(() => {
-    onSeasonsSelect?.([...selected].sort((a, b) => a - b));
-  }, [selected, onSeasonsSelect]);
+  const handlePortsSelectPress = useCallback(() => {
+    onPortsSelect?.([...selected].sort((a, b) => a - b));
+  }, [selected, onPortsSelect]);
 
   return (
     <ModalContent onModalClose={onModalClose}>
       <ModalHeader>
         {translate(
-          onSeasonsSelect
-            ? 'SelectSeasonsModalTitle'
-            : 'SelectSeasonModalTitle',
+          onPortsSelect ? 'SelectSeasonsModalTitle' : 'SelectSeasonModalTitle',
           { modalTitle }
         )}
       </ModalHeader>
 
       <ModalBody>
-        {seasons.map((item) => {
+        {ports.map((item) => {
           return (
-            <SelectSeasonRow
+            <SelectPortRow
               key={item.platformId}
-              seasonNumber={item.platformId}
+              platformId={item.platformId}
               isSelected={
-                onSeasonsSelect ? selected.includes(item.platformId) : undefined
+                onPortsSelect ? selected.includes(item.platformId) : undefined
               }
-              onSeasonSelect={handleSeasonPress}
+              onPortSelect={handlePortPress}
             />
           );
         })}
@@ -83,11 +81,11 @@ function SelectSeasonModalContent(props: SelectSeasonModalContentProps) {
       <ModalFooter>
         <Button onPress={onModalClose}>{translate('Cancel')}</Button>
 
-        {onSeasonsSelect ? (
+        {onPortsSelect ? (
           <Button
             kind={kinds.SUCCESS}
             isDisabled={!selected.length}
-            onPress={handleSeasonsSelectPress}
+            onPress={handlePortsSelectPress}
           >
             {translate('SelectSeasons')}
           </Button>
@@ -97,4 +95,4 @@ function SelectSeasonModalContent(props: SelectSeasonModalContentProps) {
   );
 }
 
-export default SelectSeasonModalContent;
+export default SelectPortModalContent;

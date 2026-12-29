@@ -1,27 +1,27 @@
 import React from 'react';
 import Modal from 'Components/Modal/Modal';
 import Game from 'Game/Game';
-import SelectSeriesModalContent from './SelectGameModalContent';
+import SelectGameModalContent from './SelectGameModalContent';
 
-interface SelectSeriesModalProps {
+interface SelectGameModalProps {
   isOpen: boolean;
   modalTitle: string;
-  onSeriesSelect(series: Game): void;
+  onGameSelect(game: Game): void;
   onModalClose(): void;
 }
 
-function SelectSeriesModal(props: SelectSeriesModalProps) {
-  const { isOpen, modalTitle, onSeriesSelect, onModalClose } = props;
+function SelectGameModal(props: SelectGameModalProps) {
+  const { isOpen, modalTitle, onGameSelect, onModalClose } = props;
 
   return (
     <Modal isOpen={isOpen} onModalClose={onModalClose}>
-      <SelectSeriesModalContent
+      <SelectGameModalContent
         modalTitle={modalTitle}
-        onSeriesSelect={onSeriesSelect}
+        onGameSelect={onGameSelect}
         onModalClose={onModalClose}
       />
     </Modal>
   );
 }
 
-export default SelectSeriesModal;
+export default SelectGameModal;

@@ -22,7 +22,7 @@ import { CheckInputChanged, InputChanged } from 'typings/inputs';
 import clientSideFilterAndSort from 'Utilities/Filter/clientSideFilterAndSort';
 import getErrorMessage from 'Utilities/Object/getErrorMessage';
 import translate from 'Utilities/String/translate';
-import SelectEpisodeRow from './SelectContentRow';
+import SelectContentRow from './SelectContentRow';
 import styles from './SelectContentModalContent.module.css';
 
 const columns = [
@@ -44,77 +44,77 @@ const columns = [
   },
 ];
 
-export interface SelectedEpisode {
+export interface SelectedContent {
   id: number;
-  episodes: Content[];
+  contents: Content[];
 }
 
-interface SelectEpisodeModalContentProps {
+interface SelectContentModalContentProps {
   selectedIds: number[] | string[];
-  seriesId?: number;
-  seasonNumbers?: number[];
+  gameId?: number;
+  platformIds?: number[];
   selectedDetails?: string;
   modalTitle: string;
-  onEpisodesSelect(selectedEpisodes: SelectedEpisode[]): unknown;
+  onContentsSelect(selectedContents: SelectedContent[]): unknown;
   onModalClose(): unknown;
 }
 
-function useSelectableEpisodes(
-  seriesId: number | undefined,
-  seasonNumbers: number[] = []
+function useSelectableContents(
+  gameId: number | undefined,
+  platformIds: number[] = []
 ) {
-  const isMultiSeason = seasonNumbers.length > 1;
+  const isMultiPort = platformIds.length > 1;
 
   const result = useContents({
-    gameId: seriesId,
-    platformId: isMultiSeason ? undefined : seasonNumbers[0],
+    gameId,
+    platformId: isMultiPort ? undefined : platformIds[0],
     isSelection: true,
   });
 
   const data = useMemo(() => {
-    return isMultiSeason
-      ? result.data.filter((e) => seasonNumbers.includes(e.platformId))
+    return isMultiPort
+      ? result.data.filter((e) => platformIds.includes(e.platformId))
       : result.data;
-  }, [result.data, isMultiSeason, seasonNumbers]);
+  }, [result.data, isMultiPort, platformIds]);
 
   return { ...result, data };
 }
 
-function SelectEpisodeModalContentInner(props: SelectEpisodeModalContentProps) {
+function SelectContentModalContentInner(props: SelectContentModalContentProps) {
   const {
     selectedIds,
-    seriesId,
-    seasonNumbers,
+    gameId,
+    platformIds,
     selectedDetails,
     modalTitle,
-    onEpisodesSelect,
+    onContentsSelect,
     onModalClose,
   } = props;
 
   const [filter, setFilter] = useState('');
 
-  const { isFetching, isFetched, data, error } = useSelectableEpisodes(
-    seriesId,
-    seasonNumbers
+  const { isFetching, isFetched, data, error } = useSelectableContents(
+    gameId,
+    platformIds
   );
-  const isMultiSeason = (seasonNumbers?.length ?? 0) > 1;
+  const isMultiPort = (platformIds?.length ?? 0) > 1;
 
   const { sortKey, sortDirection } = useContentSelectionOptions();
 
   const {
     allSelected,
     allUnselected,
-    selectedCount: selectedEpisodesCount,
+    selectedCount: selectedContentsCount,
     getSelectedIds,
     selectAll,
     unselectAll,
   } = useSelect<Content>();
 
-  const filterEpisodeNumber = parseInt(filter);
+  const filterContentNumber = parseInt(filter);
   const errorMessage = getErrorMessage(error, translate('ContentsLoadError'));
   const selectedCount = selectedIds.length;
   const selectionIsValid =
-    selectedEpisodesCount > 0 && selectedEpisodesCount % selectedCount === 0;
+    selectedContentsCount > 0 && selectedContentsCount % selectedCount === 0;
 
   const onFilterChange = useCallback(
     ({ value }: InputChanged<string>) => {
@@ -144,37 +144,37 @@ function SelectEpisodeModalContentInner(props: SelectEpisodeModalContentProps) {
     []
   );
 
-  const onEpisodesSelectWrapper = useCallback(() => {
-    const episodeIds: number[] = getSelectedIds();
+  const onContentsSelectWrapper = useCallback(() => {
+    const contentIds: number[] = getSelectedIds();
 
-    const selectedEpisodes = data.reduce((acc: Content[], item) => {
-      if (episodeIds.indexOf(item.id) > -1) {
+    const selectedContents = data.reduce((acc: Content[], item) => {
+      if (contentIds.indexOf(item.id) > -1) {
         acc.push(item);
       }
 
       return acc;
     }, []);
 
-    const episodesPerFile = selectedEpisodes.length / selectedIds.length;
-    const sortedEpisodes = selectedEpisodes.sort((a, b) => {
+    const contentsPerFile = selectedContents.length / selectedIds.length;
+    const sortedContents = selectedContents.sort((a, b) => {
       return a.platformId - b.platformId;
     });
 
-    const mappedEpisodes = selectedIds.map((id, index): SelectedEpisode => {
-      const startingIndex = index * episodesPerFile;
-      const episodes = sortedEpisodes.slice(
+    const mappedContents = selectedIds.map((id, index): SelectedContent => {
+      const startingIndex = index * contentsPerFile;
+      const contents = sortedContents.slice(
         startingIndex,
-        startingIndex + episodesPerFile
+        startingIndex + contentsPerFile
       );
 
       return {
         id: id as number,
-        episodes,
+        contents,
       };
     });
 
-    onEpisodesSelect(mappedEpisodes);
-  }, [selectedIds, data, getSelectedIds, onEpisodesSelect]);
+    onContentsSelect(mappedContents);
+  }, [selectedIds, data, getSelectedIds, onContentsSelect]);
 
   let details = selectedDetails;
 
@@ -191,10 +191,10 @@ function SelectEpisodeModalContentInner(props: SelectEpisodeModalContentProps) {
       sortDirection,
     });
 
-    return isMultiSeason
+    return isMultiPort
       ? [...sorted].sort((a, b) => a.platformId - b.platformId)
       : sorted;
-  }, [data, sortKey, sortDirection, isMultiSeason]);
+  }, [data, sortKey, sortDirection, isMultiPort]);
 
   return (
     <ModalContent onModalClose={onModalClose}>
@@ -234,12 +234,12 @@ function SelectEpisodeModalContentInner(props: SelectEpisodeModalContentProps) {
               <TableBody>
                 {items.map((item) => {
                   return item.title.toLowerCase().includes(filter) ||
-                    item.contentNumber === filterEpisodeNumber ? (
-                    <SelectEpisodeRow
+                    item.contentNumber === filterContentNumber ? (
+                    <SelectContentRow
                       key={item.id}
                       id={item.id}
-                      seasonNumber={isMultiSeason ? item.platformId : undefined}
-                      episodeNumber={item.contentNumber}
+                      platformId={isMultiPort ? item.platformId : undefined}
+                      contentNumber={item.contentNumber}
                       title={item.title}
                       releaseDate={item.releaseDate}
                     />
@@ -264,7 +264,7 @@ function SelectEpisodeModalContentInner(props: SelectEpisodeModalContentProps) {
           <Button
             kind={kinds.SUCCESS}
             isDisabled={!selectionIsValid}
-            onPress={onEpisodesSelectWrapper}
+            onPress={onContentsSelectWrapper}
           >
             {translate('SelectEpisodes')}
           </Button>
@@ -274,14 +274,14 @@ function SelectEpisodeModalContentInner(props: SelectEpisodeModalContentProps) {
   );
 }
 
-function SelectEpisodeModalContent(props: SelectEpisodeModalContentProps) {
-  const { data } = useSelectableEpisodes(props.seriesId, props.seasonNumbers);
+function SelectContentModalContent(props: SelectContentModalContentProps) {
+  const { data } = useSelectableContents(props.gameId, props.platformIds);
 
   return (
     <SelectProvider items={data}>
-      <SelectEpisodeModalContentInner {...props} />
+      <SelectContentModalContentInner {...props} />
     </SelectProvider>
   );
 }
 
-export default SelectEpisodeModalContent;
+export default SelectContentModalContent;

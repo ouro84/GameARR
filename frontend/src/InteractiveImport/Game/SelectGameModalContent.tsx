@@ -23,8 +23,8 @@ import dimensions from 'Styles/Variables/dimensions';
 import { InputChanged } from 'typings/inputs';
 import sortByProp from 'Utilities/Array/sortByProp';
 import translate from 'Utilities/String/translate';
-import SelectSeriesModalTableHeader from './SelectGameModalTableHeader';
-import SelectSeriesRow from './SelectGameRow';
+import SelectGameModalTableHeader from './SelectGameModalTableHeader';
+import SelectGameRow from './SelectGameRow';
 import styles from './SelectGameModalContent.module.css';
 
 const columns = [
@@ -52,29 +52,29 @@ const columns = [
 
 const bodyPadding = dimensions.pageContentBodyPadding;
 
-interface SelectSeriesModalContentProps {
+interface SelectGameModalContentProps {
   modalTitle: string;
-  onSeriesSelect(series: Game): void;
+  onGameSelect(game: Game): void;
   onModalClose(): void;
 }
 
 interface RowItemData {
   items: Game[];
   columns: Column[];
-  onSeriesSelect(seriesId: number): void;
+  onGameSelect(gameId: number): void;
 }
 
 function Row({ index, style, data }: ListChildComponentProps<RowItemData>) {
-  const { items, onSeriesSelect } = data;
-  const series = index >= items.length ? null : items[index];
+  const { items, onGameSelect } = data;
+  const game = index >= items.length ? null : items[index];
 
   const handlePress = useCallback(() => {
-    if (series?.id) {
-      onSeriesSelect(series.id);
+    if (game?.id) {
+      onGameSelect(game.id);
     }
-  }, [series?.id, onSeriesSelect]);
+  }, [game?.id, onGameSelect]);
 
-  if (series == null) {
+  if (game == null) {
     return null;
   }
 
@@ -87,23 +87,23 @@ function Row({ index, style, data }: ListChildComponentProps<RowItemData>) {
       }}
       onPress={handlePress}
     >
-      <SelectSeriesRow
-        key={series.id}
-        title={series.title}
-        tvdbId={series.tvdbId}
-        imdbId={series.imdbId}
-        year={series.year}
+      <SelectGameRow
+        key={game.id}
+        title={game.title}
+        tvdbId={game.tvdbId}
+        imdbId={game.imdbId}
+        year={game.year}
       />
     </VirtualTableRowButton>
   );
 }
 
-function SelectSeriesModalContent(props: SelectSeriesModalContentProps) {
-  const { modalTitle, onSeriesSelect, onModalClose } = props;
+function SelectGameModalContent(props: SelectGameModalContentProps) {
+  const { modalTitle, onGameSelect, onModalClose } = props;
 
   const listRef = useRef<List<RowItemData>>(null);
   const scrollerRef = useRef<HTMLDivElement>(null);
-  const { data: allSeries = [] } = useGames();
+  const { data: allGames = [] } = useGames();
   const [filter, setFilter] = useState('');
   const [size, setSize] = useState({ width: 0, height: 0 });
   const windowHeight = window.innerHeight;
@@ -152,29 +152,29 @@ function SelectSeriesModalContent(props: SelectSeriesModalContentProps) {
     [setFilter]
   );
 
-  const onSeriesSelectWrapper = useCallback(
-    (seriesId: number) => {
-      const series = allSeries.find((s) => s.id === seriesId) as Game;
+  const onGameSelectWrapper = useCallback(
+    (gameId: number) => {
+      const game = allGames.find((s) => s.id === gameId) as Game;
 
-      onSeriesSelect(series);
+      onGameSelect(game);
     },
-    [allSeries, onSeriesSelect]
+    [allGames, onGameSelect]
   );
 
-  const sortedSeries = useMemo(
-    () => [...allSeries].sort(sortByProp('sortTitle')),
-    [allSeries]
+  const sortedGames = useMemo(
+    () => [...allGames].sort(sortByProp('sortTitle')),
+    [allGames]
   );
 
   const items = useMemo(
     () =>
-      sortedSeries.filter(
+      sortedGames.filter(
         (item) =>
           item.title.toLowerCase().includes(filter.toLowerCase()) ||
           item.tvdbId.toString().includes(filter) ||
           item.imdbId?.includes(filter)
       ),
-    [sortedSeries, filter]
+    [sortedGames, filter]
   );
 
   return (
@@ -199,7 +199,7 @@ function SelectSeriesModalContent(props: SelectSeriesModalContentProps) {
           className={styles.scroller}
           autoFocus={false}
         >
-          <SelectSeriesModalTableHeader columns={columns} />
+          <SelectGameModalTableHeader columns={columns} />
           <List<RowItemData>
             ref={listRef}
             style={{
@@ -214,7 +214,7 @@ function SelectSeriesModalContent(props: SelectSeriesModalContentProps) {
             itemData={{
               items,
               columns,
-              onSeriesSelect: onSeriesSelectWrapper,
+              onGameSelect: onGameSelectWrapper,
             }}
           >
             {Row}
@@ -229,4 +229,4 @@ function SelectSeriesModalContent(props: SelectSeriesModalContentProps) {
   );
 }
 
-export default SelectSeriesModalContent;
+export default SelectGameModalContent;

@@ -32,7 +32,7 @@ import usePrevious from 'Helpers/Hooks/usePrevious';
 import { align, icons, tooltipPositions } from 'Helpers/Props';
 import { SortDirection } from 'Helpers/Props/sortDirections';
 import InteractiveImportModal from 'InteractiveImport/InteractiveImportModal';
-import { manageEpisodesOptionsStore } from 'InteractiveImport/interactiveImportOptionsStore';
+import { manageContentsOptionsStore } from 'InteractiveImport/interactiveImportOptionsStore';
 import OrganizePreviewModal from 'Organize/OrganizePreviewModal';
 import { TableOptionsChangePayload } from 'typings/Table';
 import { findCommand, isCommandExecuting } from 'Utilities/Command';
@@ -585,13 +585,13 @@ function GameDetailsPort({
 
       <InteractiveImportModal
         isOpen={isManageContentsOpen}
-        seriesId={gameId}
-        seasonNumber={platformId}
+        gameId={gameId}
+        platformId={platformId}
         title={portTitle}
         folder={path}
-        optionsStore={manageEpisodesOptionsStore}
-        showSeries={false}
-        allowSeriesChange={false}
+        optionsStore={manageContentsOptionsStore}
+        showGame={false}
+        allowGameChange={false}
         showDelete={true}
         showImportMode={false}
         modalTitle={translate('ManageContents')}

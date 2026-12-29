@@ -5,34 +5,30 @@ import { icons } from 'Helpers/Props';
 import translate from 'Utilities/String/translate';
 import styles from './SelectPortRow.module.css';
 
-interface SelectSeasonRowProps {
-  seasonNumber: number;
+interface SelectPortRowProps {
+  platformId: number;
   isSelected?: boolean;
-  onSeasonSelect(season: number): unknown;
+  onPortSelect(platformId: number): unknown;
 }
 
-function SelectSeasonRow(props: SelectSeasonRowProps) {
-  const { seasonNumber, isSelected, onSeasonSelect } = props;
+function SelectPortRow(props: SelectPortRowProps) {
+  const { platformId, isSelected, onPortSelect } = props;
 
-  const onSeasonSelectWrapper = useCallback(() => {
-    onSeasonSelect(seasonNumber);
-  }, [seasonNumber, onSeasonSelect]);
+  const onPortSelectWrapper = useCallback(() => {
+    onPortSelect(platformId);
+  }, [platformId, onPortSelect]);
 
   return (
-    <Link
-      className={styles.season}
-      component="div"
-      onPress={onSeasonSelectWrapper}
-    >
+    <Link className={styles.port} component="div" onPress={onPortSelectWrapper}>
       {isSelected === undefined ? null : (
         <Icon
           className={styles.selectIcon}
           name={isSelected ? icons.CHECK_SQUARE : icons.SQUARE}
         />
       )}
-      {translate('PortNumberToken', { platformId: seasonNumber })}
+      {translate('PortNumberToken', { platformId })}
     </Link>
   );
 }
 
-export default SelectSeasonRow;
+export default SelectPortRow;

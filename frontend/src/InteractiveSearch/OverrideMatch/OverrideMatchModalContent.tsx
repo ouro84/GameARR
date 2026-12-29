@@ -13,13 +13,13 @@ import DownloadProtocol from 'DownloadClient/DownloadProtocol';
 import Game from 'Game/Game';
 import { useGame } from 'Game/useGames';
 import usePrevious from 'Helpers/Hooks/usePrevious';
-import SelectEpisodeModal from 'InteractiveImport/Content/SelectContentModal';
-import { SelectedEpisode } from 'InteractiveImport/Content/SelectContentModalContent';
-import SelectSeriesModal from 'InteractiveImport/Game/SelectGameModal';
+import SelectContentModal from 'InteractiveImport/Content/SelectContentModal';
+import { SelectedContent } from 'InteractiveImport/Content/SelectContentModalContent';
+import SelectGameModal from 'InteractiveImport/Game/SelectGameModal';
 import SelectLanguageModal from 'InteractiveImport/Language/SelectLanguageModal';
-import SelectSeasonModal from 'InteractiveImport/Port/SelectPortModal';
+import SelectPortModal from 'InteractiveImport/Port/SelectPortModal';
 import SelectQualityModal from 'InteractiveImport/Quality/SelectQualityModal';
-import { ReleaseEpisode, useGrabRelease } from 'InteractiveSearch/useReleases';
+import { ReleaseContent, useGrabRelease } from 'InteractiveSearch/useReleases';
 import Language from 'Language/Language';
 import formatPorts from 'Port/formatPorts';
 import { QualityModel } from 'Quality/Quality';
@@ -43,8 +43,8 @@ export interface OverrideMatchModalContentProps {
   indexerId: number;
   title: string;
   guid: string;
-  seriesId?: number;
-  episodes: ReleaseEpisode[];
+  gameId?: number;
+  contents: ReleaseContent[];
   languages: Language[];
   quality: QualityModel;
   protocol: DownloadProtocol;
@@ -67,11 +67,11 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
     onModalClose,
   } = props;
 
-  const [seriesId, setSeriesId] = useState(props.seriesId);
-  const [seasonNumbers, setSeasonNumbers] = useState(() =>
-    [...new Set(props.episodes.map((e) => e.platformId))].sort((a, b) => a - b)
+  const [gameId, setGameId] = useState(props.gameId);
+  const [platformIds, setPlatformIds] = useState(() =>
+    [...new Set(props.contents.map((e) => e.platformId))].sort((a, b) => a - b)
   );
-  const [episodes, setEpisodes] = useState(props.episodes);
+  const [contents, setContents] = useState(props.contents);
   const [languages, setLanguages] = useState(props.languages);
   const [quality, setQuality] = useState(props.quality);
   const [downloadClientId, setDownloadClientId] = useState<number | null>(null);
@@ -81,61 +81,61 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
   );
   const previousIsGrabbing = usePrevious(isGrabbing);
 
-  const series: Game | undefined = useGame(seriesId);
+  const game: Game | undefined = useGame(gameId);
   const { data: downloadClients } = useEnabledDownloadClients(protocol);
 
-  const episodeInfo = useMemo(() => {
-    return episodes.map((episode) => {
+  const contentInfo = useMemo(() => {
+    return contents.map((content) => {
       return (
-        <div key={episode.id}>
-          {episode.platformId}x{padNumber(episode.contentNumber, 2)}
-          {` - ${episode.title}`}
+        <div key={content.id}>
+          {content.platformId}x{padNumber(content.contentNumber, 2)}
+          {` - ${content.title}`}
         </div>
       );
     });
-  }, [episodes]);
+  }, [contents]);
 
   const onSelectModalClose = useCallback(() => {
     setSelectModalOpen(null);
   }, [setSelectModalOpen]);
 
-  const onSelectSeriesPress = useCallback(() => {
+  const onSelectGamePress = useCallback(() => {
     setSelectModalOpen('series');
   }, [setSelectModalOpen]);
 
-  const onSeriesSelect = useCallback(
+  const onGameSelect = useCallback(
     (s: Game) => {
-      setSeriesId(s.id);
-      setSeasonNumbers([]);
-      setEpisodes([]);
+      setGameId(s.id);
+      setPlatformIds([]);
+      setContents([]);
       setSelectModalOpen(null);
     },
-    [setSeriesId, setSeasonNumbers, setEpisodes, setSelectModalOpen]
+    [setGameId, setPlatformIds, setContents, setSelectModalOpen]
   );
 
-  const onSelectSeasonPress = useCallback(() => {
+  const onSelectPortPress = useCallback(() => {
     setSelectModalOpen('season');
   }, [setSelectModalOpen]);
 
-  const onSeasonsSelect = useCallback(
+  const onPortsSelect = useCallback(
     (s: number[]) => {
-      setSeasonNumbers(s);
-      setEpisodes([]);
+      setPlatformIds(s);
+      setContents([]);
       setSelectModalOpen(null);
     },
-    [setSeasonNumbers, setEpisodes, setSelectModalOpen]
+    [setPlatformIds, setContents, setSelectModalOpen]
   );
 
-  const onSelectEpisodePress = useCallback(() => {
+  const onSelectContentPress = useCallback(() => {
     setSelectModalOpen('episode');
   }, [setSelectModalOpen]);
 
-  const onEpisodesSelect = useCallback(
-    (episodeMap: SelectedEpisode[]) => {
-      setEpisodes(episodeMap[0].episodes);
+  const onContentsSelect = useCallback(
+    (selectedContents: SelectedContent[]) => {
+      setContents(selectedContents[0].contents);
       setSelectModalOpen(null);
     },
-    [setEpisodes, setSelectModalOpen]
+    [setContents, setSelectModalOpen]
   );
 
   const onSelectQualityPress = useCallback(() => {
@@ -175,10 +175,10 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
   );
 
   const onGrabPress = useCallback(() => {
-    if (!seriesId) {
+    if (!gameId) {
       setError(translate('OverrideGrabNoSeries'));
       return;
-    } else if (!episodes.length) {
+    } else if (!contents.length) {
       setError(translate('OverrideGrabNoEpisode'));
       return;
     } else if (!quality) {
@@ -193,8 +193,8 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
       indexerId,
       guid,
       override: {
-        gameId: seriesId,
-        contentIds: episodes.map((e) => e.id),
+        gameId,
+        contentIds: contents.map((e) => e.id),
         quality,
         languages,
         downloadClientId,
@@ -203,8 +203,8 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
   }, [
     indexerId,
     guid,
-    seriesId,
-    episodes,
+    gameId,
+    contents,
     quality,
     languages,
     downloadClientId,
@@ -231,8 +231,8 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
             title={translate('SeriesSingular')}
             data={
               <OverrideMatchData
-                value={series?.title}
-                onPress={onSelectSeriesPress}
+                value={game?.title}
+                onPress={onSelectGamePress}
               />
             }
           />
@@ -243,12 +243,12 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
             data={
               <OverrideMatchData
                 value={
-                  seasonNumbers.length > 1
-                    ? formatPorts(seasonNumbers)
-                    : seasonNumbers[0]
+                  platformIds.length > 1
+                    ? formatPorts(platformIds)
+                    : platformIds[0]
                 }
-                isDisabled={!series}
-                onPress={onSelectSeasonPress}
+                isDisabled={!game}
+                onPress={onSelectPortPress}
               />
             }
           />
@@ -258,9 +258,9 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
             title={translate('Contents')}
             data={
               <OverrideMatchData
-                value={episodeInfo}
-                isDisabled={!series || !seasonNumbers.length}
-                onPress={onSelectEpisodePress}
+                value={contentInfo}
+                isDisabled={!game || !platformIds.length}
+                onPress={onSelectContentPress}
               />
             }
           />
@@ -329,30 +329,30 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
         </div>
       </ModalFooter>
 
-      <SelectSeriesModal
+      <SelectGameModal
         isOpen={selectModalOpen === 'series'}
         modalTitle={modalTitle}
-        onSeriesSelect={onSeriesSelect}
+        onGameSelect={onGameSelect}
         onModalClose={onSelectModalClose}
       />
 
-      <SelectSeasonModal
+      <SelectPortModal
         isOpen={selectModalOpen === 'season'}
         modalTitle={modalTitle}
-        seriesId={seriesId}
-        selectedSeasonNumbers={seasonNumbers}
-        onSeasonsSelect={onSeasonsSelect}
+        gameId={gameId}
+        selectedPlatformIds={platformIds}
+        onPortsSelect={onPortsSelect}
         onModalClose={onSelectModalClose}
       />
 
-      <SelectEpisodeModal
+      <SelectContentModal
         isOpen={selectModalOpen === 'episode'}
         selectedIds={[guid]}
-        seriesId={seriesId}
-        seasonNumbers={seasonNumbers}
+        gameId={gameId}
+        platformIds={platformIds}
         selectedDetails={title}
         modalTitle={modalTitle}
-        onEpisodesSelect={onEpisodesSelect}
+        onContentsSelect={onContentsSelect}
         onModalClose={onSelectModalClose}
       />
 

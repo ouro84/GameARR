@@ -1,40 +1,40 @@
 import React from 'react';
 import Modal from 'Components/Modal/Modal';
-import SelectSeasonModalContent from './SelectPortModalContent';
+import SelectPortModalContent from './SelectPortModalContent';
 
-interface SelectSeasonModalProps {
+interface SelectPortModalProps {
   isOpen: boolean;
   modalTitle: string;
-  seriesId?: number;
-  selectedSeasonNumbers?: number[];
-  onSeasonSelect?(seasonNumber: number): void;
-  onSeasonsSelect?(seasonNumbers: number[]): void;
+  gameId?: number;
+  selectedPlatformIds?: number[];
+  onPortSelect?(platformId: number): void;
+  onPortsSelect?(platformIds: number[]): void;
   onModalClose(): void;
 }
 
-function SelectSeasonModal(props: SelectSeasonModalProps) {
+function SelectPortModal(props: SelectPortModalProps) {
   const {
     isOpen,
     modalTitle,
-    seriesId,
-    selectedSeasonNumbers,
-    onSeasonSelect,
-    onSeasonsSelect,
+    gameId,
+    selectedPlatformIds,
+    onPortSelect,
+    onPortsSelect,
     onModalClose,
   } = props;
 
   return (
     <Modal isOpen={isOpen} onModalClose={onModalClose}>
-      <SelectSeasonModalContent
+      <SelectPortModalContent
         modalTitle={modalTitle}
-        seriesId={seriesId}
-        selectedSeasonNumbers={selectedSeasonNumbers}
-        onSeasonSelect={onSeasonSelect}
-        onSeasonsSelect={onSeasonsSelect}
+        gameId={gameId}
+        selectedPlatformIds={selectedPlatformIds}
+        onPortSelect={onPortSelect}
+        onPortsSelect={onPortsSelect}
         onModalClose={onModalClose}
       />
     </Modal>
   );
 }
 
-export default SelectSeasonModal;
+export default SelectPortModal;
