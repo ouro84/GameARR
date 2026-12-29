@@ -161,7 +161,7 @@ non vérifié s'écrit « À CONFIRMER ».
   `toWantedSearchCommandBody.ts` relit), la clé de tri, la clé de
   requête (`['/game']`), le test `'gameId' in params`,
   `Diag/ConsoleApi.js`, l'objet `queryParams` d'un `useApiQuery`
-  (`useEpisodes.ts`, `useSeriesHistory.ts`) et l'objet rangé dans une
+  (`useContents.ts`, `useSeriesHistory.ts`) et l'objet rangé dans une
   constante sans type avant d'être passé à un `Partial<…>` (`updates`
   dans `InteractiveImportModalContent.tsx`).
 - Le nom d'une commande est un contrat : c'est le nom de la classe sans
@@ -197,6 +197,10 @@ non vérifié s'écrit « À CONFIRMER ».
   `GameIndexRow.tsx` et `GameIndexTableHeader.tsx`) : renomme-la avec la
   colonne, car ni le typecheck ni le lint ne signalent l'écart (relevé le
   2026-12-24 sur #19).
+- `frontend/static/` est la source des fichiers servis sous `/Content/`
+  (polices, images, `manifest.json`) : `vite.config.ts` les copie dans
+  `_output/UI/Content`. `frontend/src/Content` contient les écrans de
+  Contenus, sans rapport avec cette URL.
 - Le nom d'une classe `*Resource` diffusée par SignalR est un contrat :
   `RestResource.ResourceName` en tire le nom du message, que
   `SignalRListener.tsx` compare à une chaîne. Renommer la classe sans
@@ -328,6 +332,9 @@ produisent un autre encodage.
   insère des lignes dans `PendingReleases` par SQL, app arrêtée :
   l'app les garde en mémoire et les lit au démarrage (mesuré le
   2026-12-22 sur #16).
+- Un build Release cherche l'interface dans `UI/`, à côté de
+  l'exécutable, et non dans `_output/UI` : copie-la à cet endroit pour
+  essayer l'application (mesuré le 2026-12-24 sur #19).
 - `openapi.json` ne dépend pas de la configuration de build : sous
   Windows, le build Release de `check.sh` et le build Debug de
   `docs.sh` donnent le même fichier octet pour octet, comme deux
