@@ -26,10 +26,6 @@ const store = createPersist<InteractiveImportFoldersState>(
   })
 );
 
-export const useInteractiveImportFolders = () => {
-  return store((state) => state);
-};
-
 export const useRecentFolders = () => {
   return store((state) => state.recentFolders);
 };
@@ -106,16 +102,4 @@ export const removeFavoriteFolder = (folder: string) => {
       favoriteFolders,
     };
   });
-};
-
-export const getInteractiveImportFolders = () => {
-  return store.getState();
-};
-
-export const getRecentFolders = () => {
-  return store.getState().recentFolders;
-};
-
-export const getFavoriteFolders = () => {
-  return store.getState().favoriteFolders;
 };

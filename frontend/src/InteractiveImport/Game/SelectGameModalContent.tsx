@@ -14,7 +14,6 @@ import ModalContent from 'Components/Modal/ModalContent';
 import ModalFooter from 'Components/Modal/ModalFooter';
 import ModalHeader from 'Components/Modal/ModalHeader';
 import Scroller from 'Components/Scroller/Scroller';
-import Column from 'Components/Table/Column';
 import VirtualTableRowButton from 'Components/Table/VirtualTableRowButton';
 import Game from 'Game/Game';
 import useGames from 'Game/useGames';
@@ -60,7 +59,6 @@ interface SelectGameModalContentProps {
 
 interface RowItemData {
   items: Game[];
-  columns: Column[];
   onGameSelect(gameId: number): void;
 }
 
@@ -215,7 +213,6 @@ function SelectGameModalContent(props: SelectGameModalContentProps) {
             itemSize={38}
             itemData={{
               items,
-              columns,
               onGameSelect: onGameSelectWrapper,
             }}
           >

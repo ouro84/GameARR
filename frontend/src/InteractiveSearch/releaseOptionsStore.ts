@@ -9,25 +9,22 @@ export interface ReleaseOptions {
   rejectionFilterTags: FilterBuilderTag<string, string>[];
 }
 
-const { useOption, getOptions, getOption, setOptions, setOption } =
-  createOptionsStore<ReleaseOptions>(
-    'release_options',
-    () => {
-      return {
-        contentSelectedFilterKey: 'all',
-        portSelectedFilterKey: 'port-pack',
-        rejectionFilterTags: [],
-      };
-    },
-    {
-      version: 2,
-      // Options stored by an earlier version fall back to the defaults
-      migrate: () => ({} as ReleaseOptions),
-    }
-  );
+const { useOption, getOption, setOption } = createOptionsStore<ReleaseOptions>(
+  'release_options',
+  () => {
+    return {
+      contentSelectedFilterKey: 'all',
+      portSelectedFilterKey: 'port-pack',
+      rejectionFilterTags: [],
+    };
+  },
+  {
+    version: 2,
+    // Options stored by an earlier version fall back to the defaults
+    migrate: () => ({} as ReleaseOptions),
+  }
+);
 
-export const getReleaseOptions = getOptions;
-export const setReleaseOptions = setOptions;
 export const useReleaseOption = useOption;
 export const getReleaseOption = getOption;
 export const setReleaseOption = setOption;
