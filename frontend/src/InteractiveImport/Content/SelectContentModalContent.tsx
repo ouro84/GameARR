@@ -22,8 +22,8 @@ import { CheckInputChanged, InputChanged } from 'typings/inputs';
 import clientSideFilterAndSort from 'Utilities/Filter/clientSideFilterAndSort';
 import getErrorMessage from 'Utilities/Object/getErrorMessage';
 import translate from 'Utilities/String/translate';
-import SelectEpisodeRow from './SelectEpisodeRow';
-import styles from './SelectEpisodeModalContent.module.css';
+import SelectEpisodeRow from './SelectContentRow';
+import styles from './SelectContentModalContent.module.css';
 
 const columns = [
   {

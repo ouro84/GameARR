@@ -1,6 +1,6 @@
 import React from 'react';
 import Modal from 'Components/Modal/Modal';
-import SelectSeasonModalContent from './SelectSeasonModalContent';
+import SelectSeasonModalContent from './SelectPortModalContent';
 
 interface SelectSeasonModalProps {
   isOpen: boolean;

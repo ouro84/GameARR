@@ -8,7 +8,7 @@ import { Port } from 'Game/Game';
 import { useGame } from 'Game/useGames';
 import { kinds } from 'Helpers/Props';
 import translate from 'Utilities/String/translate';
-import SelectSeasonRow from './SelectSeasonRow';
+import SelectSeasonRow from './SelectPortRow';
 
 interface SelectSeasonModalContentProps {
   seriesId?: number;

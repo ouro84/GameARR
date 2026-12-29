@@ -2,7 +2,7 @@ import React from 'react';
 import Modal from 'Components/Modal/Modal';
 import SelectEpisodeModalContent, {
   SelectedEpisode,
-} from './SelectEpisodeModalContent';
+} from './SelectContentModalContent';
 
 interface SelectEpisodeModalProps {
   isOpen: boolean;

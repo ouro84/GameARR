@@ -1,7 +1,7 @@
 import React from 'react';
 import Modal from 'Components/Modal/Modal';
 import Game from 'Game/Game';
-import SelectSeriesModalContent from './SelectSeriesModalContent';
+import SelectSeriesModalContent from './SelectGameModalContent';
 
 interface SelectSeriesModalProps {
   isOpen: boolean;
