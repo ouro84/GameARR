@@ -41,15 +41,15 @@ function ContentSearchCell({
     useModalOpenState(false);
 
   const content = `${platformId}x${padNumber(contentNumber, 2)}`;
-  const automaticSearchLabel = translate('AutomaticSearchForEpisode', {
-    seriesTitle: gameTitle,
-    episode: content,
-    episodeTitle: contentTitle,
+  const automaticSearchLabel = translate('AutomaticSearchForContent', {
+    gameTitle,
+    content,
+    contentTitle,
   });
-  const interactiveSearchLabel = translate('InteractiveSearchForEpisode', {
-    seriesTitle: gameTitle,
-    episode: content,
-    episodeTitle: contentTitle,
+  const interactiveSearchLabel = translate('InteractiveSearchForContent', {
+    gameTitle,
+    content,
+    contentTitle,
   });
 
   const handleSearchPress = useCallback(() => {

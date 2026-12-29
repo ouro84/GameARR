@@ -52,7 +52,7 @@ function getStatusText(status: CalendarStatus, releaseDate?: string) {
     case 'missing':
       return translate('Missing');
     default:
-      return releaseDate ? translate('Unaired') : translate('Tba');
+      return releaseDate ? translate('Unreleased') : translate('Tba');
   }
 }
 

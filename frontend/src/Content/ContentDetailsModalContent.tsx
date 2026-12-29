@@ -102,7 +102,7 @@ function ContentDetailsModalContent({
 
   const canToggleMonitored = gameMonitored || monitored;
 
-  let monitorTitle = translate('ToggleMonitoredSeriesUnmonitored');
+  let monitorTitle = translate('ToggleMonitoredGameUnmonitored');
 
   if (canToggleMonitored) {
     monitorTitle = monitored

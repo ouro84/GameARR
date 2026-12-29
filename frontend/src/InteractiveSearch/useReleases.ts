@@ -108,7 +108,7 @@ export const FILTERS: Filter[] = [
   },
   {
     key: 'season-pack',
-    label: () => translate('SeasonPack'),
+    label: () => translate('PortPack'),
     filters: [
       {
         key: 'fullPort',
@@ -219,13 +219,13 @@ export const FILTER_BUILDER: FilterBuilderProp<Release>[] = [
   },
   {
     name: 'fullPort',
-    label: () => translate('SeasonPack'),
+    label: () => translate('PortPack'),
     type: filterBuilderTypes.EXACT,
     valueType: filterBuilderValueTypes.BOOL,
   },
   {
     name: 'multiPort',
-    label: () => translate('MultiSeasonPack'),
+    label: () => translate('MultiPortPack'),
     type: filterBuilderTypes.EXACT,
     valueType: filterBuilderValueTypes.BOOL,
   },

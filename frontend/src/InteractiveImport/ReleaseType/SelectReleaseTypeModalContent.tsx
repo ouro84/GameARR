@@ -22,25 +22,25 @@ const options = [
   {
     key: 'singleContent',
     get value() {
-      return translate('SingleEpisode');
+      return translate('SingleContent');
     },
   },
   {
     key: 'multiContent',
     get value() {
-      return translate('MultiEpisode');
+      return translate('MultiContent');
     },
   },
   {
     key: 'fullPort',
     get value() {
-      return translate('SeasonPack');
+      return translate('PortPack');
     },
   },
   {
     key: 'multiPort',
     get value() {
-      return translate('MultiSeasonPack');
+      return translate('MultiPortPack');
     },
   },
 ];

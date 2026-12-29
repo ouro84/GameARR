@@ -44,7 +44,7 @@ function ContentStatus({
     return (
       <StatusIndicator
         className={styles.center}
-        label={translate('EpisodeIsDownloading')}
+        label={translate('ContentIsDownloading')}
       >
         <QueueDetails
           {...queueItem}
@@ -61,7 +61,7 @@ function ContentStatus({
   }
 
   if (grabbed) {
-    const label = translate('EpisodeIsDownloading');
+    const label = translate('ContentIsDownloading');
 
     return (
       <StatusIndicator className={styles.center} label={label} title={label}>
@@ -73,7 +73,7 @@ function ContentStatus({
   if (hasContentFile) {
     const quality = contentFile.quality;
     const isCutoffNotMet = contentFile.qualityCutoffNotMet;
-    const label = translate('EpisodeDownloaded');
+    const label = translate('ContentDownloaded');
 
     return (
       <StatusIndicator className={styles.center} label={label}>
@@ -98,7 +98,7 @@ function ContentStatus({
   }
 
   if (!monitored) {
-    const label = translate('EpisodeIsNotMonitored');
+    const label = translate('ContentIsNotMonitored');
 
     return (
       <StatusIndicator className={styles.center} label={label} title={label}>
@@ -108,7 +108,7 @@ function ContentStatus({
   }
 
   if (hasAired) {
-    const label = translate('EpisodeMissingFromDisk');
+    const label = translate('ContentMissingFromDisk');
 
     return (
       <StatusIndicator className={styles.center} label={label} title={label}>
@@ -117,7 +117,7 @@ function ContentStatus({
     );
   }
 
-  const label = translate('EpisodeHasNotAired');
+  const label = translate('ContentIsNotReleased');
 
   return (
     <StatusIndicator className={styles.center} label={label} title={label}>
