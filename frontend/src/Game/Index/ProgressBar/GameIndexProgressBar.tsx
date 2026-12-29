@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { useQueueDetailsForSeries } from 'Activity/Queue/Details/QueueDetailsProvider';
+import { useQueueDetailsForGame } from 'Activity/Queue/Details/QueueDetailsProvider';
 import ProgressBar from 'Components/ProgressBar';
 import { GameStatus } from 'Game/Game';
 import { sizes } from 'Helpers/Props';
@@ -32,7 +32,7 @@ function GameIndexProgressBar(props: GameIndexProgressBarProps) {
     isStandalone,
   } = props;
 
-  const queueDetails = useQueueDetailsForSeries(gameId);
+  const queueDetails = useQueueDetailsForGame(gameId);
 
   const containerClassName = useMemo(() => {
     if (isStandalone) {
@@ -46,7 +46,7 @@ function GameIndexProgressBar(props: GameIndexProgressBarProps) {
     return styles.progress;
   }, [isStandalone, detailedProgressBar]);
 
-  const newDownloads = queueDetails.count - queueDetails.episodesWithFiles;
+  const newDownloads = queueDetails.count - queueDetails.contentsWithFiles;
   const progress = contentCount ? (contentFileCount / contentCount) * 100 : 100;
   const text = newDownloads
     ? `${contentFileCount} + ${newDownloads} / ${contentCount}`

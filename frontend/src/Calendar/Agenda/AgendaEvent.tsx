@@ -1,7 +1,7 @@
 import classNames from 'classnames';
 import moment from 'moment-timezone';
 import React, { useCallback, useState } from 'react';
-import { useQueueItemForEpisode } from 'Activity/Queue/Details/QueueDetailsProvider';
+import { useQueueItemForContent } from 'Activity/Queue/Details/QueueDetailsProvider';
 import { useCalendarOptions } from 'Calendar/calendarOptionsStore';
 import CalendarEventQueueDetails from 'Calendar/Events/CalendarEventQueueDetails';
 import getCalendarStatusLabel from 'Calendar/Events/getCalendarStatusLabel';
@@ -48,9 +48,9 @@ function AgendaEvent(props: AgendaEventProps) {
     grabbed,
   } = props;
 
-  const series = useGame(gameId)!;
-  const episodeFile = useContentFile(contentFileId);
-  const queueItem = useQueueItemForEpisode(id);
+  const game = useGame(gameId)!;
+  const contentFile = useContentFile(contentFileId);
+  const queueItem = useQueueItemForContent(id);
   const { longDateFormat, timeFormat } = useUiSettingsValues();
 
   const { showCoverArt, showEpisodeInformation, showCutoffUnmetIcon } =
@@ -59,9 +59,9 @@ function AgendaEvent(props: AgendaEventProps) {
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
 
   const startTime = moment(releaseDate);
-  const endTime = moment(releaseDate).add(series.runtime, 'minutes');
+  const endTime = moment(releaseDate).add(game.runtime, 'minutes');
   const downloading = !!(queueItem || grabbed);
-  const isMonitored = series.monitored && monitored;
+  const isMonitored = game.monitored && monitored;
   const statusStyle = getStatusStyle(
     hasFile,
     downloading,
@@ -70,7 +70,7 @@ function AgendaEvent(props: AgendaEventProps) {
     isMonitored
   );
   const eventLabel = translate('CalendarOpenEpisodeDetails', {
-    series: series.title,
+    series: game.title,
     episode: `${platformId}x${padNumber(contentNumber, 2)}`,
     title,
     airDate: formatDateTime(releaseDate, longDateFormat, timeFormat),
@@ -96,8 +96,8 @@ function AgendaEvent(props: AgendaEventProps) {
       {showCoverArt ? (
         <GamePoster
           className={styles.cover}
-          images={series.images}
-          title={series.title}
+          images={game.images}
+          title={game.title}
           lazy={false}
         />
       ) : null}
@@ -111,16 +111,16 @@ function AgendaEvent(props: AgendaEventProps) {
             })}
           </div>
 
-          <div className={styles.seriesTitle}>{series.title}</div>
+          <div className={styles.gameTitle}>{game.title}</div>
 
           {showEpisodeInformation ? (
-            <div className={styles.seasonEpisodeNumber}>
+            <div className={styles.portContentNumber}>
               {platformId}x{padNumber(contentNumber, 2)}
-              <div className={styles.episodeSeparator}> - </div>
+              <div className={styles.contentSeparator}> - </div>
             </div>
           ) : null}
 
-          <div className={styles.episodeTitle}>
+          <div className={styles.contentTitle}>
             {showEpisodeInformation ? title : null}
           </div>
 
@@ -139,8 +139,8 @@ function AgendaEvent(props: AgendaEventProps) {
           ) : null}
 
           {showCutoffUnmetIcon &&
-          episodeFile &&
-          episodeFile.qualityCutoffNotMet ? (
+          contentFile &&
+          contentFile.qualityCutoffNotMet ? (
             <Icon
               className={styles.statusIcon}
               name={icons.CUTOFF_NOT_MET}
@@ -155,7 +155,7 @@ function AgendaEvent(props: AgendaEventProps) {
         isOpen={isDetailsModalOpen}
         contentId={id}
         contentEntity={contentEntities.CALENDAR}
-        gameId={series.id}
+        gameId={game.id}
         contentTitle={title}
         onModalClose={handleDetailsModalClose}
       />

@@ -1,7 +1,7 @@
 import classNames from 'classnames';
 import moment from 'moment-timezone';
 import React, { useCallback, useState } from 'react';
-import { useQueueItemForEpisode } from 'Activity/Queue/Details/QueueDetailsProvider';
+import { useQueueItemForContent } from 'Activity/Queue/Details/QueueDetailsProvider';
 import { useCalendarOptions } from 'Calendar/calendarOptionsStore';
 import getStatusStyle from 'Calendar/getStatusStyle';
 import Icon from 'Components/Icon';
@@ -22,7 +22,7 @@ import styles from './CalendarEvent.module.css';
 
 interface CalendarEventProps {
   id: number;
-  episodeId: number;
+  contentId: number;
   gameId: number;
   contentFileId?: number;
   title: string;
@@ -50,9 +50,9 @@ function CalendarEvent(props: CalendarEventProps) {
     onEventModalOpenToggle,
   } = props;
 
-  const series = useGame(gameId);
-  const episodeFile = useContentFile(contentFileId);
-  const queueItem = useQueueItemForEpisode(id);
+  const game = useGame(gameId);
+  const contentFile = useContentFile(contentFileId);
+  const queueItem = useQueueItemForContent(id);
 
   const { longDateFormat, timeFormat } = useUiSettingsValues();
 
@@ -71,14 +71,14 @@ function CalendarEvent(props: CalendarEventProps) {
     onEventModalOpenToggle(false);
   }, [onEventModalOpenToggle]);
 
-  if (!series) {
+  if (!game) {
     return null;
   }
 
   const startTime = moment(releaseDate);
-  const endTime = moment(releaseDate).add(series.runtime, 'minutes');
+  const endTime = moment(releaseDate).add(game.runtime, 'minutes');
   const isDownloading = !!(queueItem || grabbed);
-  const isMonitored = series.monitored && monitored;
+  const isMonitored = game.monitored && monitored;
   const statusStyle = getStatusStyle(
     hasFile,
     isDownloading,
@@ -87,7 +87,7 @@ function CalendarEvent(props: CalendarEventProps) {
     isMonitored
   );
   const eventLabel = translate('CalendarOpenEpisodeDetails', {
-    series: series.title,
+    series: game.title,
     episode: `${platformId}x${padNumber(contentNumber, 2)}`,
     title,
     airDate: formatDateTime(releaseDate, longDateFormat, timeFormat),
@@ -110,7 +110,7 @@ function CalendarEvent(props: CalendarEventProps) {
 
       <div className={styles.overlay}>
         <div className={styles.info}>
-          <div className={styles.seriesTitle}>{series.title}</div>
+          <div className={styles.gameTitle}>{game.title}</div>
 
           <div
             className={classNames(
@@ -133,8 +133,8 @@ function CalendarEvent(props: CalendarEventProps) {
             ) : null}
 
             {showCutoffUnmetIcon &&
-            !!episodeFile &&
-            episodeFile.qualityCutoffNotMet ? (
+            !!contentFile &&
+            contentFile.qualityCutoffNotMet ? (
               <Icon
                 className={styles.statusIcon}
                 name={icons.CUTOFF_NOT_MET}
@@ -146,8 +146,8 @@ function CalendarEvent(props: CalendarEventProps) {
         </div>
 
         {showEpisodeInformation ? (
-          <div className={styles.episodeInfo}>
-            <div className={styles.episodeTitle}>{title}</div>
+          <div className={styles.contentInfo}>
+            <div className={styles.contentTitle}>{title}</div>
 
             <div>
               {platformId}x{padNumber(contentNumber, 2)}
@@ -155,7 +155,7 @@ function CalendarEvent(props: CalendarEventProps) {
           </div>
         ) : null}
 
-        <div className={styles.airTime}>
+        <div className={styles.releaseDate}>
           {formatTime(releaseDate, timeFormat)} -{' '}
           {formatTime(endTime.toISOString(), timeFormat, {
             includeMinuteZero: true,
@@ -167,7 +167,7 @@ function CalendarEvent(props: CalendarEventProps) {
         isOpen={isDetailsModalOpen}
         contentId={id}
         contentEntity={contentEntities.CALENDAR}
-        gameId={series.id}
+        gameId={game.id}
         contentTitle={title}
         onModalClose={handleDetailsModalClose}
       />

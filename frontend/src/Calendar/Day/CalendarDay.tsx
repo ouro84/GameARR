@@ -31,7 +31,7 @@ function sort(items: (CalendarEventModel | CalendarEventGroupModel)[]) {
 
 const useCalendarEvents = (date: string) => {
   const { data } = useCalendar();
-  const collapseMultipleEpisodes = useCalendarOption(
+  const collapseMultipleContents = useCalendarOption(
     'collapseMultipleEpisodes'
   );
 
@@ -41,7 +41,7 @@ const useCalendarEvents = (date: string) => {
     return momentDate.isSame(moment(item.releaseDate), 'day');
   });
 
-  if (!collapseMultipleEpisodes) {
+  if (!collapseMultipleContents) {
     return sort(
       filtered.map((item) => ({
         isGroup: false,
@@ -158,7 +158,7 @@ function CalendarDay({
             <CalendarEvent
               key={event.id}
               {...event}
-              episodeId={event.id}
+              contentId={event.id}
               gameId={event.gameId}
               releaseDate={event.releaseDate as string}
               onEventModalOpenToggle={onEventModalOpenToggle}

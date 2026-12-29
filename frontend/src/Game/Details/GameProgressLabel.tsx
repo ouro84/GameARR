@@ -1,5 +1,5 @@
 import React from 'react';
-import { useQueueDetailsForSeries } from 'Activity/Queue/Details/QueueDetailsProvider';
+import { useQueueDetailsForGame } from 'Activity/Queue/Details/QueueDetailsProvider';
 import Label from 'Components/Label';
 import { icons, kinds, sizes } from 'Helpers/Props';
 import { Kind } from 'Helpers/Props/kinds';
@@ -53,9 +53,9 @@ function GameProgressLabel({
   contentCount,
   contentFileCount,
 }: GameProgressLabelProps) {
-  const queueDetails = useQueueDetailsForSeries(gameId);
+  const queueDetails = useQueueDetailsForGame(gameId);
 
-  const newDownloads = queueDetails.count - queueDetails.episodesWithFiles;
+  const newDownloads = queueDetails.count - queueDetails.contentsWithFiles;
   const text = newDownloads
     ? `${contentFileCount} + ${newDownloads} / ${contentCount}`
     : `${contentFileCount} / ${contentCount}`;

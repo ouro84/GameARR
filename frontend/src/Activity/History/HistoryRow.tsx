@@ -62,8 +62,8 @@ function HistoryRow(props: HistoryRowProps) {
     columns,
   } = props;
 
-  const series = useGame(gameId);
-  const episode = useContent(contentId, 'contents');
+  const game = useGame(gameId);
+  const content = useContent(contentId, 'contents');
 
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
 
@@ -75,7 +75,7 @@ function HistoryRow(props: HistoryRowProps) {
     setIsDetailsModalOpen(false);
   }, [setIsDetailsModalOpen]);
 
-  if (!series || !episode) {
+  if (!game || !content) {
     return null;
   }
 
@@ -104,9 +104,9 @@ function HistoryRow(props: HistoryRowProps) {
           return (
             <TableRowCell key={name}>
               <GameTitleLink
-                gameId={series.id}
-                titleSlug={series.titleSlug}
-                title={series.title}
+                gameId={game.id}
+                titleSlug={game.titleSlug}
+                title={game.title}
               />
             </TableRowCell>
           );
@@ -116,8 +116,8 @@ function HistoryRow(props: HistoryRowProps) {
           return (
             <TableRowCell key={name}>
               <PortContentNumber
-                platformId={episode.platformId}
-                contentNumber={episode.contentNumber}
+                platformId={content.platformId}
+                contentNumber={content.contentNumber}
               />
             </TableRowCell>
           );
@@ -129,8 +129,8 @@ function HistoryRow(props: HistoryRowProps) {
               <ContentTitleLink
                 contentId={contentId}
                 contentEntity={contentEntities.CONTENTS}
-                gameId={series.id}
-                contentTitle={episode.title}
+                gameId={game.id}
+                contentTitle={content.title}
               />
             </TableRowCell>
           );

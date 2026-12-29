@@ -40,7 +40,7 @@ function CutoffUnmetRow({
   title,
   columns,
 }: CutoffUnmetRowProps) {
-  const series = useGame(gameId);
+  const game = useGame(gameId);
   const { toggleSelected, useIsSelected } = useSelect<Content>();
   const isSelected = useIsSelected(id);
 
@@ -55,7 +55,7 @@ function CutoffUnmetRow({
     [toggleSelected]
   );
 
-  if (!series || !contentFileId) {
+  if (!game || !contentFileId) {
     return null;
   }
 
@@ -78,9 +78,9 @@ function CutoffUnmetRow({
           return (
             <TableRowCell key={name}>
               <GameTitleLink
-                gameId={series.id}
-                titleSlug={series.titleSlug}
-                title={series.title}
+                gameId={game.id}
+                titleSlug={game.titleSlug}
+                title={game.title}
               />
             </TableRowCell>
           );
@@ -88,7 +88,7 @@ function CutoffUnmetRow({
 
         if (name === 'contents.contentNumber') {
           return (
-            <TableRowCell key={name} className={styles.episode}>
+            <TableRowCell key={name} className={styles.content}>
               <PortContentNumber
                 platformId={platformId}
                 contentNumber={contentNumber}
@@ -102,7 +102,7 @@ function CutoffUnmetRow({
             <TableRowCell key={name}>
               <ContentTitleLink
                 contentId={id}
-                gameId={series.id}
+                gameId={game.id}
                 contentEntity="wanted.cutoffUnmet"
                 contentTitle={title}
               />
@@ -157,8 +157,8 @@ function CutoffUnmetRow({
             <ContentSearchCell
               key={name}
               contentId={id}
-              gameId={series.id}
-              gameTitle={series.title}
+              gameId={game.id}
+              gameTitle={game.title}
               platformId={platformId}
               contentNumber={contentNumber}
               contentTitle={title}

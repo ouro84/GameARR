@@ -52,23 +52,23 @@ function History() {
   const { columns, pageSize, sortKey, sortDirection, selectedFilterKey } =
     useHistoryOptions();
 
-  const episodeIds = useMemo(() => {
+  const contentIds = useMemo(() => {
     return selectUniqueIds<HistoryItem, number>(records, 'contentId');
   }, [records]);
 
   const {
-    isFetching: isEpisodesFetching,
-    isFetched: isEpisodesFetched,
-    error: episodesError,
-  } = useContents({ contentIds: episodeIds });
+    isFetching: isContentsFetching,
+    isFetched: isContentsFetched,
+    error: contentsError,
+  } = useContents({ contentIds });
 
   const filters = useFilters();
 
   const customFilters = useCustomFiltersList('history');
 
-  const isFetchingAny = isLoading || isEpisodesFetching;
-  const isAllPopulated = isFetched && (isEpisodesFetched || !records.length);
-  const hasError = error || episodesError;
+  const isFetchingAny = isLoading || isContentsFetching;
+  const isAllPopulated = isFetched && (isContentsFetched || !records.length);
+  const hasError = error || contentsError;
 
   const handleFilterSelect = useCallback(
     (selectedFilterKey: string | number) => {
@@ -175,7 +175,7 @@ function History() {
 
         {
           // If history isPopulated and it's empty show no history found and don't
-          // wait for the episodes to populate because they are never coming.
+          // wait for the contents to populate because they are never coming.
 
           isFetched && !hasError && !records.length ? (
             <PageMessage>{translate('NoHistoryFound')}</PageMessage>

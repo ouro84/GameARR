@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { Tab, TabList, TabPanel, Tabs } from 'react-tabs';
-import { EpisodeQueueDetailsProvider } from 'Activity/Queue/Details/QueueDetailsProvider';
+import { ContentQueueDetailsProvider } from 'Activity/Queue/Details/QueueDetailsProvider';
 import Label from 'Components/Label';
 import Link from 'Components/Link/Link';
 import ModalBody from 'Components/Modal/ModalBody';
@@ -167,14 +167,14 @@ function ContentDetailsModalContent({
             </Label>
           </Link>
 
-          <EpisodeQueueDetailsProvider contentIds={queueContentIds}>
+          <ContentQueueDetailsProvider contentIds={queueContentIds}>
             <ContentStatusLabel
               content={content}
               hasFile={!!contentFileId}
               gameMonitored={gameMonitored}
               gameRuntime={runtime}
             />
-          </EpisodeQueueDetailsProvider>
+          </ContentQueueDetailsProvider>
         </div>
       </ModalHeader>
 

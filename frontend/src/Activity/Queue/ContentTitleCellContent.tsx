@@ -7,29 +7,29 @@ import padNumber from 'Utilities/Number/padNumber';
 import translate from 'Utilities/String/translate';
 import styles from './ContentTitleCellContent.module.css';
 
-interface EpisodeTitleCellContentProps {
-  episodes: Content[];
-  isMultiSeason: boolean;
-  series?: Game;
+interface ContentTitleCellContentProps {
+  contents: Content[];
+  isMultiPort: boolean;
+  game?: Game;
 }
 
-export default function EpisodeTitleCellContent({
-  episodes,
-  isMultiSeason,
-  series,
-}: EpisodeTitleCellContentProps) {
-  if (episodes.length === 0 || !series) {
+export default function ContentTitleCellContent({
+  contents,
+  isMultiPort,
+  game,
+}: ContentTitleCellContentProps) {
+  if (contents.length === 0 || !game) {
     return '-';
   }
 
-  if (episodes.length === 1) {
-    const episode = episodes[0];
+  if (contents.length === 1) {
+    const content = contents[0];
 
     return (
       <ContentTitleLink
-        contentId={episode.id}
-        gameId={series.id}
-        contentTitle={episode.title}
+        contentId={content.id}
+        gameId={game.id}
+        contentTitle={content.title}
         contentEntity="contents"
       />
     );
@@ -43,22 +43,22 @@ export default function EpisodeTitleCellContent({
       title={translate('EpisodeTitles')}
       body={
         <>
-          {episodes.map((episode) => {
+          {contents.map((content) => {
             return (
-              <div key={episode.id} className={styles.row}>
-                <div className={styles.episodeNumber}>
-                  {isMultiSeason
-                    ? `${episode.platformId}x${padNumber(
-                        episode.contentNumber,
+              <div key={content.id} className={styles.row}>
+                <div className={styles.contentNumber}>
+                  {isMultiPort
+                    ? `${content.platformId}x${padNumber(
+                        content.contentNumber,
                         2
                       )}`
-                    : episode.contentNumber}
+                    : content.contentNumber}
                 </div>
 
                 <ContentTitleLink
-                  contentId={episode.id}
-                  gameId={series.id}
-                  contentTitle={episode.title}
+                  contentId={content.id}
+                  gameId={game.id}
+                  contentTitle={content.title}
                   contentEntity="contents"
                 />
               </div>

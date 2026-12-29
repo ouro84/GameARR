@@ -27,7 +27,7 @@ import selectUniqueIds from 'Utilities/Object/selectUniqueIds';
 import translate from 'Utilities/String/translate';
 import Calendar from './Calendar';
 import CalendarFilterModal from './CalendarFilterModal';
-import CalendarMissingEpisodeSearchButton from './CalendarMissingContentSearchButton';
+import CalendarMissingContentSearchButton from './CalendarMissingContentSearchButton';
 import { setCalendarOption, useCalendarOption } from './calendarOptionsStore';
 import CalendarLinkModal from './iCal/CalendarLinkModal';
 import Legend from './Legend/Legend';
@@ -51,14 +51,14 @@ function CalendarPage() {
 
   const isRssSyncExecuting = useCommandExecuting(CommandNames.RssSync);
   const customFilters = useCustomFiltersList('calendar');
-  const hasSeries = useHasGames();
+  const hasGames = useHasGames();
 
   const [pageContentRef, { width }] = useMeasure();
   const [isCalendarLinkModalOpen, setIsCalendarLinkModalOpen] = useState(false);
   const [isOptionsModalOpen, setIsOptionsModalOpen] = useState(false);
 
   const isMeasured = width > 0;
-  const PageComponent = hasSeries ? Calendar : NoGames;
+  const PageComponent = hasGames ? Calendar : NoGames;
 
   const handleGetCalendarLinkPress = useCallback(() => {
     setIsCalendarLinkModalOpen(true);
@@ -86,11 +86,11 @@ function CalendarPage() {
     setCalendarOption('selectedFilterKey', key);
   }, []);
 
-  const episodeIds = useMemo(() => {
+  const contentIds = useMemo(() => {
     return selectUniqueIds<Content, number>(data, 'id');
   }, [data]);
 
-  const episodeFileIds = useMemo(() => {
+  const contentFileIds = useMemo(() => {
     return selectUniqueIds<Content, number>(data, 'contentFileId');
   }, [data]);
 
@@ -109,8 +109,8 @@ function CalendarPage() {
 
   return (
     <CalendarPageProvider
-      episodeIds={episodeIds}
-      episodeFileIds={episodeFileIds}
+      contentIds={contentIds}
+      contentFileIds={contentFileIds}
     >
       <PageContent title={translate('Calendar')}>
         <PageToolbar>
@@ -138,7 +138,7 @@ function CalendarPage() {
           />
 
           <ToolbarItem id="search-missing" priority={1} groupId="left-b">
-            <CalendarMissingEpisodeSearchButton />
+            <CalendarMissingContentSearchButton />
           </ToolbarItem>
 
           <PageToolbarSpacer />
@@ -155,7 +155,7 @@ function CalendarPage() {
           <ToolbarItem id="filter" pinned={true}>
             <FilterMenu
               alignMenu={align.RIGHT}
-              isDisabled={!hasSeries}
+              isDisabled={!hasGames}
               selectedFilterKey={selectedFilterKey}
               filters={FILTERS}
               customFilters={customFilters}
@@ -171,7 +171,7 @@ function CalendarPage() {
           innerClassName={styles.calendarInnerPageBody}
         >
           {isMeasured ? <PageComponent totalItems={0} /> : <div />}
-          {hasSeries && <Legend />}
+          {hasGames && <Legend />}
         </PageContentBody>
 
         <CalendarLinkModal
@@ -191,13 +191,13 @@ function CalendarPage() {
 export default CalendarPage;
 
 function CalendarPageProvider({
-  episodeIds,
-  episodeFileIds,
+  contentIds,
+  contentFileIds,
   children,
-}: PropsWithChildren<{ episodeIds: number[]; episodeFileIds: number[] }>) {
+}: PropsWithChildren<{ contentIds: number[]; contentFileIds: number[] }>) {
   return (
-    <QueueDetailsProvider contentIds={episodeIds}>
-      <ContentFileProvider contentFileIds={episodeFileIds}>
+    <QueueDetailsProvider contentIds={contentIds}>
+      <ContentFileProvider contentFileIds={contentFileIds}>
         {children}
       </ContentFileProvider>
     </QueueDetailsProvider>

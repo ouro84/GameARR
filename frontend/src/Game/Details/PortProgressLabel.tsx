@@ -1,5 +1,5 @@
 import React from 'react';
-import { useQueueDetailsForSeries } from 'Activity/Queue/Details/QueueDetailsProvider';
+import { useQueueDetailsForGame } from 'Activity/Queue/Details/QueueDetailsProvider';
 import Label from 'Components/Label';
 import { icons, kinds, sizes } from 'Helpers/Props';
 import { Kind } from 'Helpers/Props/kinds';
@@ -61,9 +61,9 @@ function PortProgressLabel({
   contentCount,
   contentFileCount,
 }: PortProgressLabelProps) {
-  const queueDetails = useQueueDetailsForSeries(gameId, platformId);
+  const queueDetails = useQueueDetailsForGame(gameId, platformId);
 
-  const newDownloads = queueDetails.count - queueDetails.episodesWithFiles;
+  const newDownloads = queueDetails.count - queueDetails.contentsWithFiles;
   const text = newDownloads
     ? `${contentFileCount} + ${newDownloads} / ${contentCount}`
     : `${contentFileCount} / ${contentCount}`;

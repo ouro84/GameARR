@@ -30,9 +30,9 @@ function Calendar() {
   const contentRef = useRef<HTMLDivElement>(null);
   const stickyRef = useRef<HTMLDivElement>(null);
 
-  const isRefreshingSeries = useCommandExecuting(CommandNames.RefreshSeries);
+  const isRefreshingGame = useCommandExecuting(CommandNames.RefreshSeries);
 
-  const wasRefreshingSeries = usePrevious(isRefreshingSeries);
+  const wasRefreshingGame = usePrevious(isRefreshingGame);
 
   const handleScheduleUpdate = useCallback(() => {
     clearTimeout(updateTimeout.current);
@@ -101,10 +101,10 @@ function Calendar() {
   }, [isLoading, error, view]);
 
   useEffect(() => {
-    if (wasRefreshingSeries && !isRefreshingSeries) {
+    if (wasRefreshingGame && !isRefreshingGame) {
       refetch();
     }
-  }, [isRefreshingSeries, wasRefreshingSeries, refetch]);
+  }, [isRefreshingGame, wasRefreshingGame, refetch]);
 
   return (
     <div className={styles.calendar}>

@@ -161,7 +161,7 @@ non vérifié s'écrit « À CONFIRMER ».
   `toWantedSearchCommandBody.ts` relit), la clé de tri, la clé de
   requête (`['/game']`), le test `'gameId' in params`,
   `Diag/ConsoleApi.js`, l'objet `queryParams` d'un `useApiQuery`
-  (`useContents.ts`, `useSeriesHistory.ts`) et l'objet rangé dans une
+  (`useContents.ts`, `useGameHistory.ts`) et l'objet rangé dans une
   constante sans type avant d'être passé à un `Partial<…>` (`updates`
   dans `InteractiveImportModalContent.tsx`).
 - Le nom d'une commande est un contrat : c'est le nom de la classe sans

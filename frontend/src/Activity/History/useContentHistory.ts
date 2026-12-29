@@ -3,11 +3,11 @@ import History from 'typings/History';
 
 const DEFAULT_HISTORY: History[] = [];
 
-const useEpisodeHistory = (episodeId: number) => {
+const useContentHistory = (contentId: number) => {
   const { data, ...result } = useApiQuery<History[]>({
     path: '/history/content',
     queryParams: {
-      contentId: episodeId,
+      contentId,
     },
   });
 
@@ -17,4 +17,4 @@ const useEpisodeHistory = (episodeId: number) => {
   };
 };
 
-export default useEpisodeHistory;
+export default useContentHistory;

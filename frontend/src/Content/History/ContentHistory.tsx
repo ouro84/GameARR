@@ -1,5 +1,5 @@
 import React from 'react';
-import useEpisodeHistory from 'Activity/History/useContentHistory';
+import useContentHistory from 'Activity/History/useContentHistory';
 import Alert from 'Components/Alert';
 import Icon from 'Components/Icon';
 import LoadingIndicator from 'Components/Loading/LoadingIndicator';
@@ -63,7 +63,7 @@ interface ContentHistoryProps {
 }
 
 function ContentHistory({ contentId }: ContentHistoryProps) {
-  const { data, isFetching, isFetched, error } = useEpisodeHistory(contentId);
+  const { data, isFetching, isFetched, error } = useContentHistory(contentId);
 
   const hasItems = !!data.length;
 

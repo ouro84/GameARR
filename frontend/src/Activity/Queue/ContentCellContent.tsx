@@ -3,49 +3,49 @@ import Content from 'Content/Content';
 import PortContentNumber from 'Content/PortContentNumber';
 import formatPorts from 'Port/formatPorts';
 
-interface EpisodeCellContentProps {
-  episodes: Content[];
+interface ContentCellContentProps {
+  contents: Content[];
   isFullPort: boolean;
-  seasonNumbers: number[];
+  platformIds: number[];
 }
 
-export default function EpisodeCellContent({
-  episodes,
+export default function ContentCellContent({
+  contents,
   isFullPort,
-  seasonNumbers,
-}: EpisodeCellContentProps) {
-  if (episodes.length === 0) {
+  platformIds,
+}: ContentCellContentProps) {
+  if (contents.length === 0) {
     return '-';
   }
 
-  if (isFullPort && seasonNumbers.length) {
-    return formatPorts(seasonNumbers);
+  if (isFullPort && platformIds.length) {
+    return formatPorts(platformIds);
   }
 
-  if (episodes.length === 1) {
-    const episode = episodes[0];
+  if (contents.length === 1) {
+    const content = contents[0];
 
     return (
       <PortContentNumber
-        platformId={episode.platformId}
-        contentNumber={episode.contentNumber}
+        platformId={content.platformId}
+        contentNumber={content.contentNumber}
       />
     );
   }
 
-  const firstEpisode = episodes[0];
-  const lastEpisode = episodes[episodes.length - 1];
+  const firstContent = contents[0];
+  const lastContent = contents[contents.length - 1];
 
   return (
     <>
       <PortContentNumber
-        platformId={firstEpisode.platformId}
-        contentNumber={firstEpisode.contentNumber}
+        platformId={firstContent.platformId}
+        contentNumber={firstContent.contentNumber}
       />
       {' - '}
       <PortContentNumber
-        platformId={lastEpisode.platformId}
-        contentNumber={lastEpisode.contentNumber}
+        platformId={lastContent.platformId}
+        contentNumber={lastContent.contentNumber}
       />
     </>
   );

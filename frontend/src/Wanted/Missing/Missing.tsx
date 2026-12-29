@@ -76,10 +76,10 @@ function MissingContent() {
   const filters = useFilters();
   const customFilters = useCustomFiltersList('wanted.missing');
 
-  const isSearchingForAllEpisodes = useCommandExecuting(
+  const isSearchingForAllContents = useCommandExecuting(
     CommandNames.MissingContentSearch
   );
-  const isSearchingForSelectedEpisodes = useCommandExecuting(
+  const isSearchingForSelectedContents = useCommandExecuting(
     CommandNames.ContentSearch
   );
 
@@ -98,14 +98,15 @@ function MissingContent() {
   const [isInteractiveImportModalOpen, setIsInteractiveImportModalOpen] =
     useState(false);
 
-  const { toggleContentsMonitored: toggleEpisodesMonitored, isToggling } =
-    useToggleContentsMonitored(['/wanted/missing']);
+  const { toggleContentsMonitored, isToggling } = useToggleContentsMonitored([
+    '/wanted/missing',
+  ]);
 
   const isShowingMonitored = getMonitoredValue(FILTERS, selectedFilterKey);
-  const isSearchingForEpisodes =
-    isSearchingForAllEpisodes || isSearchingForSelectedEpisodes;
+  const isSearchingForContents =
+    isSearchingForAllContents || isSearchingForSelectedContents;
 
-  const episodeIds = useMemo(() => {
+  const contentIds = useMemo(() => {
     return selectUniqueIds<Content, number>(records, 'id');
   }, [records]);
 
@@ -155,11 +156,11 @@ function MissingContent() {
   }, [activeFilters, executeCommand, refetch]);
 
   const handleToggleSelectedPress = useCallback(() => {
-    toggleEpisodesMonitored({
+    toggleContentsMonitored({
       contentIds: getSelectedIds(),
       monitored: !isShowingMonitored,
     });
-  }, [isShowingMonitored, getSelectedIds, toggleEpisodesMonitored]);
+  }, [isShowingMonitored, getSelectedIds, toggleContentsMonitored]);
 
   const handleInteractiveImportPress = useCallback(() => {
     setIsInteractiveImportModalOpen(true);
@@ -221,7 +222,7 @@ function MissingContent() {
   }, [refetch]);
 
   return (
-    <QueueDetailsProvider contentIds={episodeIds}>
+    <QueueDetailsProvider contentIds={contentIds}>
       <PageContent title={translate('Missing')}>
         <PageToolbar>
           <ToolbarItem
@@ -232,8 +233,8 @@ function MissingContent() {
               anySelected ? translate('SearchSelected') : translate('SearchAll')
             }
             iconName={icons.SEARCH}
-            isDisabled={isSearchingForEpisodes}
-            isSpinning={isSearchingForEpisodes}
+            isDisabled={isSearchingForContents}
+            isSpinning={isSearchingForContents}
             onPress={
               anySelected ? handleSearchSelectedPress : handleSearchAllPress
             }
