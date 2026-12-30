@@ -15,8 +15,7 @@ namespace NzbDrone.Core.Indexers
         IEnumerable<FailDownloads> DefaultFailDownloads { get; }
 
         Task<IList<ReleaseInfo>> FetchRecent();
-        Task<IList<ReleaseInfo>> Fetch(PortSearchCriteria searchCriteria);
-        Task<IList<ReleaseInfo>> Fetch(SingleContentSearchCriteria searchCriteria);
+        Task<IList<ReleaseInfo>> Fetch(SearchCriteriaBase searchCriteria);
         HttpRequest GetDownloadRequest(string link);
     }
 }

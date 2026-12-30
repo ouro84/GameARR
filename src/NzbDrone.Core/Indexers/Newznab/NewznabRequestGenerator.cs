@@ -29,331 +29,47 @@ namespace NzbDrone.Core.Indexers.Newznab
             PageSize = 100;
         }
 
-        // Used for standard
-        private bool SupportsTvQuerySearch
-        {
-            get
-            {
-                var capabilities = _capabilitiesProvider.GetCapabilities(Settings);
+        private bool SupportsSearch => _capabilitiesProvider.GetCapabilities(Settings).SupportedSearchParameters != null;
 
-                return capabilities.SupportedTvSearchParameters != null &&
-                       capabilities.SupportedTvSearchParameters.Contains("q");
-            }
-        }
-
-        // Used for standard
-        private bool SupportsTvTitleSearch
-        {
-            get
-            {
-                var capabilities = _capabilitiesProvider.GetCapabilities(Settings);
-
-                return capabilities.SupportedTvSearchParameters != null &&
-                       capabilities.SupportedTvSearchParameters.Contains("title");
-            }
-        }
-
-        // Combines 'SupportsTvQuerySearch' and 'SupportsTvTitleSearch'
-        private bool SupportsTvTextSearches
-        {
-            get
-            {
-                return SupportsTvQuerySearch || SupportsTvTitleSearch;
-            }
-        }
-
-        private bool SupportsTvdbSearch
-        {
-            get
-            {
-                var capabilities = _capabilitiesProvider.GetCapabilities(Settings);
-
-                return capabilities.SupportedTvSearchParameters != null &&
-                       capabilities.SupportedTvSearchParameters.Contains("tvdbid");
-            }
-        }
-
-        private bool SupportsImdbSearch
-        {
-            get
-            {
-                var capabilities = _capabilitiesProvider.GetCapabilities(Settings);
-
-                return capabilities.SupportedTvSearchParameters != null &&
-                       capabilities.SupportedTvSearchParameters.Contains("imdbid");
-            }
-        }
-
-        private bool SupportsTvRageSearch
-        {
-            get
-            {
-                var capabilities = _capabilitiesProvider.GetCapabilities(Settings);
-
-                return capabilities.SupportedTvSearchParameters != null &&
-                       capabilities.SupportedTvSearchParameters.Contains("rid");
-            }
-        }
-
-        private bool SupportsTvMazeSearch
-        {
-            get
-            {
-                var capabilities = _capabilitiesProvider.GetCapabilities(Settings);
-
-                return capabilities.SupportedTvSearchParameters != null &&
-                       capabilities.SupportedTvSearchParameters.Contains("tvmazeid");
-            }
-        }
-
-        private bool SupportsTmdbSearch
-        {
-            get
-            {
-                var capabilities = _capabilitiesProvider.GetCapabilities(Settings);
-
-                return capabilities.SupportedTvSearchParameters != null &&
-                       capabilities.SupportedTvSearchParameters.Contains("tmdbid");
-            }
-        }
-
-        // Combines all ID based searches
-        private bool SupportsTvIdSearches
-        {
-            get
-            {
-                return SupportsTvdbSearch || SupportsImdbSearch || SupportsTvRageSearch || SupportsTvMazeSearch || SupportsTmdbSearch;
-            }
-        }
-
-        private bool SupportsPortSearch
-        {
-            get
-            {
-                var capabilities = _capabilitiesProvider.GetCapabilities(Settings);
-
-                return capabilities.SupportedTvSearchParameters != null &&
-                       capabilities.SupportedTvSearchParameters.Contains("season");
-            }
-        }
-
-        private bool SupportsContentSearch
-        {
-            get
-            {
-                var capabilities = _capabilitiesProvider.GetCapabilities(Settings);
-
-                return capabilities.SupportedTvSearchParameters != null &&
-                       capabilities.SupportedTvSearchParameters.Contains("season") &&
-                       capabilities.SupportedTvSearchParameters.Contains("ep");
-            }
-        }
-
-        private bool SupportsAggregatedIdSearch
-        {
-            get
-            {
-                var capabilities = _capabilitiesProvider.GetCapabilities(Settings);
-
-                return capabilities.SupportsAggregateIdSearch;
-            }
-        }
-
-        private string TvTextSearchEngine
-        {
-            get
-            {
-                var capabilities = _capabilitiesProvider.GetCapabilities(Settings);
-
-                return capabilities.TvTextSearchEngine;
-            }
-        }
+        private bool SupportsQuerySearch => SupportsSearch && _capabilitiesProvider.GetCapabilities(Settings).SupportedSearchParameters.Contains("q");
 
         public virtual IndexerPageableRequestChain GetRecentRequests()
         {
             var pageableRequests = new IndexerPageableRequestChain();
 
-            var capabilities = _capabilitiesProvider.GetCapabilities(Settings);
-
-            if (capabilities.SupportedTvSearchParameters != null)
+            if (SupportsSearch)
             {
-                pageableRequests.Add(GetPagedRequests(MaxPages, Settings.Categories, "tvsearch", ""));
+                pageableRequests.Add(GetPagedRequests(MaxPages, Settings.Categories, ""));
             }
 
             return pageableRequests;
         }
 
-        public virtual IndexerPageableRequestChain GetSearchRequests(SingleContentSearchCriteria searchCriteria)
+        public virtual IndexerPageableRequestChain GetSearchRequests(SearchCriteriaBase searchCriteria)
         {
             var pageableRequests = new IndexerPageableRequestChain();
 
-            if (!SupportsContentSearch)
+            if (!SupportsQuerySearch)
             {
-                _logger.Debug("Indexer capabilities lacking season & ep query parameters, no Standard game search possible: {0}", Definition.Name);
+                _logger.Debug("Indexer capabilities lacking q query parameter, no game search possible: {0}", Definition.Name);
 
                 return pageableRequests;
             }
 
-            if (!SupportsTvTextSearches && !SupportsTvIdSearches)
+            // A raw engine matches the title as written, the others need it cleaned up
+            var queries = _capabilitiesProvider.GetCapabilities(Settings).TextSearchEngine == "raw"
+                ? searchCriteria.SceneTitles.Distinct()
+                : searchCriteria.CleanSceneTitles.Select(t => t.Replace("+", " "));
+
+            foreach (var query in queries)
             {
-                _logger.Debug("Indexer capabilities lacking q, title, tvdbid, imdbid, rid and tvmazeid parameters, no Standard game search possible: {0}", Definition.Name);
-
-                return pageableRequests;
+                pageableRequests.Add(GetPagedRequests(MaxPages, Settings.Categories, $"&q={Uri.EscapeDataString(query)}"));
             }
-
-            AddTvIdPageableRequests(pageableRequests,
-                Settings.Categories,
-                searchCriteria,
-                $"&season={searchCriteria.PlatformId}&ep={searchCriteria.ContentNumber}");
-
-            pageableRequests.AddTier();
-
-            AddTitlePageableRequests(pageableRequests,
-                Settings.Categories,
-                searchCriteria,
-                $"&season={searchCriteria.PlatformId}&ep={searchCriteria.ContentNumber}");
 
             return pageableRequests;
         }
 
-        public virtual IndexerPageableRequestChain GetSearchRequests(PortSearchCriteria searchCriteria)
-        {
-            var pageableRequests = new IndexerPageableRequestChain();
-
-            if (!SupportsPortSearch)
-            {
-                _logger.Debug("Indexer capabilities lacking season query parameter, no Standard game search possible: {0}", Definition.Name);
-
-                return pageableRequests;
-            }
-
-            if (!SupportsTvTextSearches && !SupportsTvIdSearches)
-            {
-                _logger.Debug("Indexer capabilities lacking q, title, tvdbid, imdbid, rid and tvmazeid parameters, no Standard game search possible: {0}", Definition.Name);
-
-                return pageableRequests;
-            }
-
-            AddTvIdPageableRequests(pageableRequests,
-                Settings.Categories,
-                searchCriteria,
-                $"&season={searchCriteria.PlatformId}");
-
-            pageableRequests.AddTier();
-
-            AddTitlePageableRequests(pageableRequests,
-                Settings.Categories,
-                searchCriteria,
-                $"&season={searchCriteria.PlatformId}");
-
-            return pageableRequests;
-        }
-
-        private void AddTvIdPageableRequests(IndexerPageableRequestChain chain, IEnumerable<int> categories, SearchCriteriaBase searchCriteria, string parameters)
-        {
-            var includeTvdbSearch = SupportsTvdbSearch && searchCriteria.Game.TvdbId > 0;
-            var includeImdbSearch = SupportsImdbSearch && searchCriteria.Game.ImdbId.IsNotNullOrWhiteSpace();
-            var includeTvRageSearch = SupportsTvRageSearch && searchCriteria.Game.TvRageId > 0;
-            var includeTvMazeSearch = SupportsTvMazeSearch && searchCriteria.Game.TvMazeId > 0;
-            var includeTmdbSearch = SupportsTmdbSearch && searchCriteria.Game.TmdbId > 0;
-
-            if (SupportsAggregatedIdSearch && (includeTvdbSearch || includeTvRageSearch || includeTvMazeSearch || includeTmdbSearch))
-            {
-                var ids = "";
-
-                if (includeTvdbSearch)
-                {
-                    ids += "&tvdbid=" + searchCriteria.Game.TvdbId;
-                }
-
-                if (includeImdbSearch)
-                {
-                    ids += "&imdbid=" + searchCriteria.Game.ImdbId;
-                }
-
-                if (includeTvRageSearch)
-                {
-                    ids += "&rid=" + searchCriteria.Game.TvRageId;
-                }
-
-                if (includeTvMazeSearch)
-                {
-                    ids += "&tvmazeid=" + searchCriteria.Game.TvMazeId;
-                }
-
-                if (includeTmdbSearch)
-                {
-                    ids += "&tmdbid=" + searchCriteria.Game.TmdbId;
-                }
-
-                chain.Add(GetPagedRequests(MaxPages, categories, "tvsearch", ids + parameters));
-            }
-            else
-            {
-                if (includeTvdbSearch)
-                {
-                    chain.Add(GetPagedRequests(MaxPages,
-                        categories,
-                        "tvsearch",
-                        $"&tvdbid={searchCriteria.Game.TvdbId}{parameters}"));
-                }
-                else if (includeImdbSearch)
-                {
-                    chain.Add(GetPagedRequests(MaxPages,
-                        categories,
-                        "tvsearch",
-                        $"&imdbid={searchCriteria.Game.ImdbId}{parameters}"));
-                }
-                else if (includeTvRageSearch)
-                {
-                    chain.Add(GetPagedRequests(MaxPages,
-                        categories,
-                        "tvsearch",
-                        $"&rid={searchCriteria.Game.TvRageId}{parameters}"));
-                }
-                else if (includeTvMazeSearch)
-                {
-                    chain.Add(GetPagedRequests(MaxPages,
-                        categories,
-                        "tvsearch",
-                        $"&tvmazeid={searchCriteria.Game.TvMazeId}{parameters}"));
-                }
-                else if (includeTmdbSearch)
-                {
-                    chain.Add(GetPagedRequests(MaxPages,
-                        categories,
-                        "tvsearch",
-                        $"&tmdbid={searchCriteria.Game.TmdbId}{parameters}"));
-                }
-            }
-        }
-
-        private void AddTitlePageableRequests(IndexerPageableRequestChain chain, IEnumerable<int> categories, SearchCriteriaBase searchCriteria, string parameters)
-        {
-            if (SupportsTvTitleSearch)
-            {
-                foreach (var searchTerm in searchCriteria.SceneTitles)
-                {
-                    chain.Add(GetPagedRequests(MaxPages,
-                        Settings.Categories,
-                        "tvsearch",
-                        $"&title={Uri.EscapeDataString(searchTerm)}{parameters}"));
-                }
-            }
-            else if (SupportsTvQuerySearch)
-            {
-                var queryTitles = TvTextSearchEngine == "raw" ? searchCriteria.AllSceneTitles : searchCriteria.CleanSceneTitles;
-                foreach (var queryTitle in queryTitles)
-                {
-                    chain.Add(GetPagedRequests(MaxPages,
-                        Settings.Categories,
-                        "tvsearch",
-                        $"&q={NewsnabifyTitle(queryTitle)}{parameters}"));
-                }
-            }
-        }
-
-        private IEnumerable<IndexerRequest> GetPagedRequests(int maxPages, IEnumerable<int> categories, string searchType, string parameters)
+        private IEnumerable<IndexerRequest> GetPagedRequests(int maxPages, IEnumerable<int> categories, string parameters)
         {
             if (categories.Empty())
             {
@@ -363,7 +79,7 @@ namespace NzbDrone.Core.Indexers.Newznab
             var categoriesQuery = string.Join(",", categories.Distinct());
 
             var baseUrl =
-                $"{Settings.BaseUrl.TrimEnd('/')}{Settings.ApiPath.TrimEnd('/')}?t={searchType}&cat={categoriesQuery}&extended=1{Settings.AdditionalParameters}";
+                $"{Settings.BaseUrl.TrimEnd('/')}{Settings.ApiPath.TrimEnd('/')}?t=search&cat={categoriesQuery}&extended=1{Settings.AdditionalParameters}";
 
             if (Settings.ApiKey.IsNotNullOrWhiteSpace())
             {
@@ -381,12 +97,6 @@ namespace NzbDrone.Core.Indexers.Newznab
                     yield return new IndexerRequest($"{baseUrl}&offset={page * PageSize}&limit={PageSize}{parameters}", HttpAccept.Rss);
                 }
             }
-        }
-
-        private static string NewsnabifyTitle(string title)
-        {
-            title = title.Replace("+", " ");
-            return Uri.EscapeDataString(title);
         }
     }
 }

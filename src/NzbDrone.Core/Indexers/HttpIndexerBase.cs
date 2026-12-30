@@ -51,17 +51,7 @@ namespace NzbDrone.Core.Indexers
             return FetchReleases(g => g.GetRecentRequests(), true);
         }
 
-        public override Task<IList<ReleaseInfo>> Fetch(SingleContentSearchCriteria searchCriteria)
-        {
-            if (!SupportsSearch)
-            {
-                return Task.FromResult<IList<ReleaseInfo>>(Array.Empty<ReleaseInfo>());
-            }
-
-            return FetchReleases(g => g.GetSearchRequests(searchCriteria));
-        }
-
-        public override Task<IList<ReleaseInfo>> Fetch(PortSearchCriteria searchCriteria)
+        public override Task<IList<ReleaseInfo>> Fetch(SearchCriteriaBase searchCriteria)
         {
             if (!SupportsSearch)
             {

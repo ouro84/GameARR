@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using NzbDrone.Common.Http;
@@ -18,28 +19,13 @@ namespace NzbDrone.Core.Indexers.Nyaa
             return pageableRequests;
         }
 
-        public virtual IndexerPageableRequestChain GetSearchRequests(SingleContentSearchCriteria searchCriteria)
+        public virtual IndexerPageableRequestChain GetSearchRequests(SearchCriteriaBase searchCriteria)
         {
             var pageableRequests = new IndexerPageableRequestChain();
 
-            if (searchCriteria.ContentNumber > 0)
+            foreach (var title in searchCriteria.SceneTitles.Distinct())
             {
-                foreach (var searchTitle in searchCriteria.SceneTitles.Select(PrepareQuery))
-                {
-                    pageableRequests.Add(GetPagedRequests($"{searchTitle}+s{searchCriteria.PlatformId:00}e{searchCriteria.ContentNumber:00}"));
-                }
-            }
-
-            return pageableRequests;
-        }
-
-        public virtual IndexerPageableRequestChain GetSearchRequests(PortSearchCriteria searchCriteria)
-        {
-            var pageableRequests = new IndexerPageableRequestChain();
-
-            foreach (var searchTitle in searchCriteria.SceneTitles.Select(PrepareQuery))
-            {
-                pageableRequests.Add(GetPagedRequests($"{searchTitle}+s{searchCriteria.PlatformId:00}"));
+                pageableRequests.Add(GetPagedRequests(Uri.EscapeDataString(title)));
             }
 
             return pageableRequests;
@@ -55,11 +41,6 @@ namespace NzbDrone.Core.Indexers.Nyaa
             }
 
             yield return new IndexerRequest(baseUrl, HttpAccept.Rss);
-        }
-
-        private string PrepareQuery(string query)
-        {
-            return query.Replace(' ', '+');
         }
     }
 }

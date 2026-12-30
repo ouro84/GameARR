@@ -92,12 +92,8 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         {
             var result = new List<SearchCriteriaBase>();
 
-            _mockIndexer.Setup(v => v.Fetch(It.IsAny<SingleContentSearchCriteria>()))
-                .Callback<SingleContentSearchCriteria>(s => result.Add(s))
-                .ReturnsAsync(new List<Parser.Model.ReleaseInfo>());
-
-            _mockIndexer.Setup(v => v.Fetch(It.IsAny<PortSearchCriteria>()))
-                .Callback<PortSearchCriteria>(s => result.Add(s))
+            _mockIndexer.Setup(v => v.Fetch(It.IsAny<SearchCriteriaBase>()))
+                .Callback<SearchCriteriaBase>(s => result.Add(s))
                 .ReturnsAsync(new List<Parser.Model.ReleaseInfo>());
 
             return result;

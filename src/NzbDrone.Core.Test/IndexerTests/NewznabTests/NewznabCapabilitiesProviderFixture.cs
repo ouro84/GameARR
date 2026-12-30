@@ -106,19 +106,16 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
             var caps = Subject.GetCapabilities(_settings);
 
             caps.TextSearchEngine.Should().Be("sphinx");
-            caps.TvTextSearchEngine.Should().Be("sphinx");
         }
 
         [Test]
         public void should_use_specified_searchengine()
         {
-            GivenCapsResponse(_caps.Replace("<search ", "<search searchEngine=\"raw\" ")
-                                   .Replace("<tv-search ", "<tv-search searchEngine=\"raw2\" "));
+            GivenCapsResponse(_caps.Replace("<search ", "<search searchEngine=\"raw\" "));
 
             var caps = Subject.GetCapabilities(_settings);
 
             caps.TextSearchEngine.Should().Be("raw");
-            caps.TvTextSearchEngine.Should().Be("raw2");
         }
     }
 }

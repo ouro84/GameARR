@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using FluentAssertions;
 using NUnit.Framework;
+using NzbDrone.Core.Indexers;
 using NzbDrone.Core.Indexers.Nyaa;
 using NzbDrone.Core.IndexerSearch.Definitions;
 using NzbDrone.Core.Test.Framework;
@@ -23,40 +24,44 @@ namespace NzbDrone.Core.Test.IndexerTests.NyaaTests
 
             _portSearchCriteria = new PortSearchCriteria()
             {
-                SceneTitles = new List<string>() { "Naruto Shippuuden" },
+                SceneTitles = new List<string>() { "Ni no Kuni & Co" },
                 PlatformId = 1,
             };
 
             _singleContentSearchCriteria = new SingleContentSearchCriteria()
             {
-                SceneTitles = new List<string>() { "Naruto Shippuuden" },
+                SceneTitles = new List<string>() { "Ni no Kuni & Co" },
                 PlatformId = 1,
                 ContentNumber = 9
             };
         }
 
-        [Test]
-        public void should_search_port()
+        private static List<string> Urls(IndexerPageableRequestChain chain)
         {
-            var results = Subject.GetSearchRequests(_portSearchCriteria);
-
-            results.GetAllTiers().Should().HaveCount(1);
-
-            var page = results.GetAllTiers().First().First();
-
-            page.Url.FullUri.Should().Contain("term=Naruto+Shippuuden+s01");
+            return chain.GetAllTiers().SelectMany(v => v).Select(v => v.Url.FullUri).ToList();
         }
 
         [Test]
-        public void should_search_single_content()
+        public void should_get_recent_releases_of_games_category()
         {
-            var results = Subject.GetSearchRequests(_singleContentSearchCriteria);
+            Urls(Subject.GetRecentRequests()).Should().Equal("http://127.0.0.1:1234/?page=rss&cats=6_2&filter=1");
+        }
 
-            results.GetAllTiers().Should().HaveCount(1);
+        [Test]
+        public void should_search_game_title_once_for_content_and_port()
+        {
+            var expected = "http://127.0.0.1:1234/?page=rss&cats=6_2&filter=1&term=Ni%20no%20Kuni%20%26%20Co";
 
-            var page = results.GetAllTiers().First().First();
+            Urls(Subject.GetSearchRequests(_singleContentSearchCriteria)).Should().Equal(expected);
+            Urls(Subject.GetSearchRequests(_portSearchCriteria)).Should().Equal(expected);
+        }
 
-            page.Url.FullUri.Should().Contain("term=Naruto+Shippuuden+s01e09");
+        [Test]
+        public void should_search_each_title_once()
+        {
+            _portSearchCriteria.SceneTitles = new List<string> { "Okami", "Okami" };
+
+            Urls(Subject.GetSearchRequests(_portSearchCriteria)).Should().ContainSingle();
         }
     }
 }

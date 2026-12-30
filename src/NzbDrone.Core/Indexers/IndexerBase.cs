@@ -75,8 +75,7 @@ namespace NzbDrone.Core.Indexers
         protected TSettings Settings => (TSettings)Definition.Settings;
 
         public abstract Task<IList<ReleaseInfo>> FetchRecent();
-        public abstract Task<IList<ReleaseInfo>> Fetch(PortSearchCriteria searchCriteria);
-        public abstract Task<IList<ReleaseInfo>> Fetch(SingleContentSearchCriteria searchCriteria);
+        public abstract Task<IList<ReleaseInfo>> Fetch(SearchCriteriaBase searchCriteria);
         public abstract HttpRequest GetDownloadRequest(string link);
 
         protected virtual IList<ReleaseInfo> CleanupReleases(IEnumerable<ReleaseInfo> releases)

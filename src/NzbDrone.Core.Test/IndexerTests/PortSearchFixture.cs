@@ -48,7 +48,7 @@ namespace NzbDrone.Core.Test.IndexerTests
             var pageable = new IndexerPageableRequestChain();
             pageable.Add(requests);
 
-            requestGenerator.Setup(s => s.GetSearchRequests(It.IsAny<PortSearchCriteria>()))
+            requestGenerator.Setup(s => s.GetSearchRequests(It.IsAny<SearchCriteriaBase>()))
                 .Returns(pageable);
 
             var parser = Mocker.GetMock<IParseIndexerResponse>();
