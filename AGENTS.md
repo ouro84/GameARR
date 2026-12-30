@@ -219,6 +219,13 @@ non vérifié s'écrit « À CONFIRMER ».
   (« index … already exists », mesuré le 2026-12-15).
 - Tests unitaires sans réseau, sur des fixtures de vraies réponses
   (IGDB, indexeurs).
+- Un secret peut fuir dans les logs par quatre chemins hérités :
+  `HttpRequestBuilder` recopie le formulaire envoyé dans
+  `ContentSummary`, que `HttpClient` écrit en Trace ; `Json.Deserialize`
+  cite la réponse dans son exception ; `ConfigService.SetValue` écrit la
+  valeur du réglage en Trace ; `LogSql` écrit les paramètres. Un nouveau
+  réglage secret reçoit sa règle dans `CleanseLogMessage` (relevé le
+  2026-12-30 sur #3).
 - NBuilder remplit les champs numériques d'un objet de test avec des
   valeurs de séquence (`Content.Runtime` vaut 1) : un test qui dépend
   d'une valeur la fixe lui-même (mesuré le 2026-12-21 sur
