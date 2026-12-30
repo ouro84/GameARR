@@ -31,8 +31,6 @@ namespace NzbDrone.Core.DecisionEngine
                 CompareQuality,
                 CompareCustomFormatScore,
                 CompareProtocol,
-                CompareEpisodeCount,
-                CompareEpisodeNumber,
                 CompareIndexerPriority,
                 ComparePeersIfTorrent,
                 CompareAgeIfUsenet,
@@ -96,16 +94,6 @@ namespace NzbDrone.Core.DecisionEngine
             return result;
         }
 
-        private int CompareEpisodeCount(DownloadDecision x, DownloadDecision y)
-        {
-            return CompareByReverse(x.RemoteContent, y.RemoteContent, remoteContent => remoteContent.Contents.Count);
-        }
-
-        private int CompareEpisodeNumber(DownloadDecision x, DownloadDecision y)
-        {
-            return CompareByReverse(x.RemoteContent, y.RemoteContent, remoteContent => remoteContent.Contents.Select(e => e.ContentNumber).MinOrDefault());
-        }
-
         private int ComparePeersIfTorrent(DownloadDecision x, DownloadDecision y)
         {
             // Different protocols should get caught when checking the preferred protocol,
@@ -165,40 +153,7 @@ namespace NzbDrone.Core.DecisionEngine
 
         private int CompareSize(DownloadDecision x, DownloadDecision y)
         {
-            var sizeCompare =  CompareBy(x.RemoteContent, y.RemoteContent, remoteContent =>
-            {
-                var qualityProfile = remoteContent.Game.QualityProfile.Value;
-                var qualityIndex = qualityProfile.GetIndex(remoteContent.ParsedContentInfo.Quality.Quality, true);
-                var qualityOrGroup = qualityProfile.Items[qualityIndex.Index];
-                var item = qualityOrGroup.Quality == null ? qualityOrGroup.Items[qualityIndex.GroupIndex] : qualityOrGroup;
-                var preferredSize = item.PreferredSize;
-                var runtime = GetRuntime(remoteContent);
-
-                // If no value for preferred it means unlimited so fallback to sort largest is best
-                if (preferredSize.HasValue && runtime > 0)
-                {
-                    var preferredReleaseSize = runtime * preferredSize.Value.Megabytes();
-
-                    // Calculate closest to the preferred size
-                    return Math.Abs((remoteContent.Release.Size - preferredReleaseSize).Round(200.Megabytes())) * (-1);
-                }
-                else
-                {
-                    return remoteContent.Release.Size.Round(200.Megabytes());
-                }
-            });
-
-            return sizeCompare;
-        }
-
-        private static int GetRuntime(RemoteContent remoteContent)
-        {
-            if (remoteContent.Contents.Count == 0)
-            {
-                return remoteContent.Game.Runtime;
-            }
-
-            return remoteContent.Contents.Sum(episode => episode.Runtime > 0 ? episode.Runtime : remoteContent.Game.Runtime);
+            return CompareBy(x.RemoteContent, y.RemoteContent, remoteContent => remoteContent.Release.Size.Round(200.Megabytes()));
         }
     }
 }

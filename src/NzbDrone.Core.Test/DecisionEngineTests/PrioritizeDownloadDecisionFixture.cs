@@ -30,7 +30,6 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             GivenPreferredDownloadProtocol(DownloadProtocol.Usenet);
 
             _series = Builder<Game>.CreateNew()
-                .With(e => e.Runtime = 60)
                 .With(e => e.QualityProfile = new QualityProfile
                 {
                     Items = Qualities.QualityFixture.GetDefaultQualities()
@@ -58,7 +57,6 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             return Builder<Content>.CreateNew()
                             .With(e => e.Id = id)
                             .With(e => e.ContentNumber = id)
-                            .With(e => e.Runtime = 0)
                             .Build();
         }
 
@@ -136,34 +134,6 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_order_by_lowest_number_of_episodes()
-        {
-            var remoteContent1 = GivenRemoteContent(new List<Content> { GivenEpisode(2) }, new QualityModel(Quality.HDTV720p), Language.English);
-            var remoteContent2 = GivenRemoteContent(new List<Content> { GivenEpisode(1) }, new QualityModel(Quality.HDTV720p), Language.English);
-
-            var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteContent1));
-            decisions.Add(new DownloadDecision(remoteContent2));
-
-            var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteContent.Contents.First().ContentNumber.Should().Be(1);
-        }
-
-        [Test]
-        public void should_order_by_lowest_number_of_episodes_with_multiple_episodes()
-        {
-            var remoteContent1 = GivenRemoteContent(new List<Content> { GivenEpisode(2), GivenEpisode(3) }, new QualityModel(Quality.HDTV720p), Language.English);
-            var remoteContent2 = GivenRemoteContent(new List<Content> { GivenEpisode(1), GivenEpisode(2) }, new QualityModel(Quality.HDTV720p), Language.English);
-
-            var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteContent1));
-            decisions.Add(new DownloadDecision(remoteContent2));
-
-            var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteContent.Contents.First().ContentNumber.Should().Be(1);
-        }
-
-        [Test]
         public void should_order_by_age_then_largest_rounded_to_200mb()
         {
             var remoteContentSd = GivenRemoteContent(new List<Content> { GivenEpisode(1) }, new QualityModel(Quality.SDTV), Language.English, size: 100.Megabytes(), age: 1);
@@ -179,67 +149,6 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
             qualifiedReports.First().RemoteContent.Should().Be(remoteContentHdLargeYoung);
-        }
-
-        [Test]
-        public void should_order_by_closest_to_preferred_size_if_both_under()
-        {
-            // 200 MB/Min * 60 Min Runtime = 12000 MB
-            GivenPreferredSize(_series.QualityProfile.Value, 200);
-
-            var remoteContentSmall = GivenRemoteContent(new List<Content> { GivenEpisode(1) }, new QualityModel(Quality.HDTV720p), Language.English, size: 1200.Megabytes(), age: 1);
-            var remoteContentLarge = GivenRemoteContent(new List<Content> { GivenEpisode(1) }, new QualityModel(Quality.HDTV720p), Language.English, size: 10000.Megabytes(), age: 1);
-
-            var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteContentSmall));
-            decisions.Add(new DownloadDecision(remoteContentLarge));
-
-            var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteContent.Should().Be(remoteContentLarge);
-        }
-
-        [Test]
-        public void should_order_by_closest_to_preferred_size_if_preferred_is_in_between()
-        {
-            // 46 MB/Min * 60 Min Runtime = 6900 MB
-            GivenPreferredSize(_series.QualityProfile.Value, 46);
-
-            var remoteContent1 = GivenRemoteContent(new List<Content> { GivenEpisode(1) }, new QualityModel(Quality.HDTV720p), Language.English, size: 500.Megabytes(), age: 1);
-            var remoteContent2 = GivenRemoteContent(new List<Content> { GivenEpisode(1) }, new QualityModel(Quality.HDTV720p), Language.English, size: 2000.Megabytes(), age: 1);
-            var remoteContent3 = GivenRemoteContent(new List<Content> { GivenEpisode(1) }, new QualityModel(Quality.HDTV720p), Language.English, size: 3000.Megabytes(), age: 1);
-            var remoteContent4 = GivenRemoteContent(new List<Content> { GivenEpisode(1) }, new QualityModel(Quality.HDTV720p), Language.English, size: 5000.Megabytes(), age: 1);
-
-            var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteContent1));
-            decisions.Add(new DownloadDecision(remoteContent2));
-            decisions.Add(new DownloadDecision(remoteContent3));
-            decisions.Add(new DownloadDecision(remoteContent4));
-
-            var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteContent.Should().Be(remoteContent3);
-        }
-
-        [Test]
-        public void should_order_by_closest_to_preferred_size_of_the_whole_release()
-        {
-            // 46 MB/Min * (10 episodes * 60 Min Runtime) = 27600 MB
-            GivenPreferredSize(_series.QualityProfile.Value, 46);
-
-            var episodes = Builder<Content>.CreateListOfSize(10)
-                                           .All()
-                                           .With(e => e.Runtime = 60)
-                                           .Build()
-                                           .ToList();
-
-            var remoteContentSmall = GivenRemoteContent(episodes, new QualityModel(Quality.HDTV720p), Language.English, size: 12000.Megabytes(), age: 1);
-            var remoteContentLarge = GivenRemoteContent(episodes, new QualityModel(Quality.HDTV720p), Language.English, size: 26000.Megabytes(), age: 1);
-
-            var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteContentSmall));
-            decisions.Add(new DownloadDecision(remoteContentLarge));
-
-            var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteContent.Should().Be(remoteContentLarge);
         }
 
         [Test]
@@ -301,20 +210,6 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
             qualifiedReports.First().RemoteContent.Release.DownloadProtocol.Should().Be(DownloadProtocol.Torrent);
-        }
-
-        [Test]
-        public void should_prefer_single_episode_over_multi_episode()
-        {
-            var remoteContent1 = GivenRemoteContent(new List<Content> { GivenEpisode(1), GivenEpisode(2) }, new QualityModel(Quality.HDTV720p), Language.English);
-            var remoteContent2 = GivenRemoteContent(new List<Content> { GivenEpisode(1) }, new QualityModel(Quality.HDTV720p), Language.English);
-
-            var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteContent1));
-            decisions.Add(new DownloadDecision(remoteContent2));
-
-            var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteContent.Contents.Count.Should().Be(remoteContent2.Contents.Count);
         }
 
         [Test]
@@ -628,6 +523,24 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             qualifiedReports.Skip(1).First().RemoteContent.Should().Be(remoteContent2);
             qualifiedReports.Skip(2).First().RemoteContent.Should().Be(remoteContent1);
             qualifiedReports.Last().RemoteContent.Should().Be(remoteContent3);
+        }
+
+        [Test]
+        public void should_order_releases_of_same_quality_by_size_whatever_the_preferred_size()
+        {
+            GivenPreferredSize(_series.QualityProfile.Value, 1);
+
+            var contents = new List<Content> { GivenEpisode(1) };
+            var smaller = GivenRemoteContent(contents, new QualityModel(Quality.HDTV720p), Language.English, size: 8.Gigabytes());
+            var larger = GivenRemoteContent(contents, new QualityModel(Quality.HDTV720p), Language.English, size: 12.Gigabytes());
+
+            var qualifiedReports = Subject.PrioritizeDecisions(new List<DownloadDecision>
+            {
+                new DownloadDecision(smaller),
+                new DownloadDecision(larger)
+            });
+
+            qualifiedReports.First().RemoteContent.Should().Be(larger);
         }
     }
 }
