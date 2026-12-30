@@ -243,6 +243,16 @@ non vérifié s'écrit « À CONFIRMER ».
   refusée. Ne pose pas de `RuleFor` sur un champ secret ; écris l'erreur
   avec `new NzbDroneValidationFailure(propriété, message)`, sans valeur
   (relevé dans le code le 2026-12-30 sur #3).
+- `GameReleaseParser` est le seul lecteur de noms de releases. Un titre
+  PC n'a souvent aucun label de Plateforme (`Supraland-PLAZA`) : elle
+  vient alors de la catégorie Newznab donnée par l'indexeur
+  (`ReleaseInfo.Categories`). Un nom relu après la récupération (dossier,
+  historique, client de téléchargement) n'a plus cette catégorie : prends
+  la Plateforme ou les Contenus de la release récupérée, sans la deviner
+  (relevé le 2026-12-30 sur #4).
+- `resultat.Game?.Title.Should().Be(…)` ne vérifie rien quand `Game` est
+  nul : le `?.` saute l'assertion et le test passe. Vérifie d'abord
+  `Should().NotBeNull()` (mesuré le 2026-12-30 sur `FindGameFixture`).
 - NBuilder remplit les champs numériques d'un objet de test avec des
   valeurs de séquence (`Content.Runtime` vaut 1) : un test qui dépend
   d'une valeur la fixe lui-même (mesuré le 2026-12-21 sur
