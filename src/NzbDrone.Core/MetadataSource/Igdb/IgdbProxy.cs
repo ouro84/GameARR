@@ -4,6 +4,7 @@ using System.Net;
 using System.Net.Http;
 using NLog;
 using NzbDrone.Common.Http;
+using NzbDrone.Core.Localization;
 using NzbDrone.Core.MetadataSource.Igdb.Resource;
 
 namespace NzbDrone.Core.MetadataSource.Igdb;
@@ -23,13 +24,19 @@ public class IgdbProxy : IIgdbProxy
     private readonly IHttpClient _httpClient;
     private readonly IIgdbKeysProvider _keysProvider;
     private readonly IIgdbTokenProvider _tokenProvider;
+    private readonly ILocalizationService _localizationService;
     private readonly Logger _logger;
 
-    public IgdbProxy(IHttpClient httpClient, IIgdbKeysProvider keysProvider, IIgdbTokenProvider tokenProvider, Logger logger)
+    public IgdbProxy(IHttpClient httpClient,
+                     IIgdbKeysProvider keysProvider,
+                     IIgdbTokenProvider tokenProvider,
+                     ILocalizationService localizationService,
+                     Logger logger)
     {
         _httpClient = httpClient;
         _keysProvider = keysProvider;
         _tokenProvider = tokenProvider;
+        _localizationService = localizationService;
         _logger = logger;
     }
 
@@ -39,7 +46,7 @@ public class IgdbProxy : IIgdbProxy
 
         if (!keys.AreSet)
         {
-            throw new IgdbException("The IGDB keys are missing. Set the IGDB_CLIENT_ID and IGDB_CLIENT_SECRET environment variables.");
+            throw new IgdbException(_localizationService.GetLocalizedString("IgdbKeysMissing"));
         }
 
         var token = _tokenProvider.GetToken(keys);

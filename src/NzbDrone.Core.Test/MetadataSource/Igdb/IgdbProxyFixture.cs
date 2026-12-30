@@ -10,6 +10,7 @@ using NLog.Targets;
 using NUnit.Framework;
 using NzbDrone.Common.Http;
 using NzbDrone.Common.TPL;
+using NzbDrone.Core.Localization;
 using NzbDrone.Core.MetadataSource.Igdb;
 using NzbDrone.Test.Common;
 
@@ -126,8 +127,9 @@ namespace NzbDrone.Core.Test.MetadataSource.Igdb
         public void should_say_that_a_key_is_missing(string clientId, string clientSecret)
         {
             GivenSettings(clientId, clientSecret);
+            Mocker.GetMock<ILocalizationService>().Setup(s => s.GetLocalizedString("IgdbKeysMissing")).Returns("IgdbKeysMissing");
 
-            Subject.Invoking(s => s.GetGames(Query)).Should().Throw<IgdbException>().WithMessage("*IGDB_CLIENT_ID*IGDB_CLIENT_SECRET*");
+            Subject.Invoking(s => s.GetGames(Query)).Should().Throw<IgdbException>().WithMessage("IgdbKeysMissing");
 
             Igdb.TokenRequests.Should().BeEmpty();
             Igdb.GameRequests.Should().BeEmpty();
