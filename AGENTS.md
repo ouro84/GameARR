@@ -366,6 +366,12 @@ produisent un autre encodage.
   insère des lignes dans `PendingReleases` par SQL, app arrêtée :
   l'app les garde en mémoire et les lit au démarrage (mesuré le
   2026-12-22 sur #16).
+- L'application fraîchement compilée peut se figer quelques secondes après
+  son lancement, `/ping` compris, tous ses fils en attente `Suspended` :
+  un programme extérieur l'a suspendue, ce n'est pas un blocage du code.
+  Avec Avast actif, deux lancements sur deux se sont figés ; Avast
+  désactivé, aucun. Demande à l'utilisateur une exception sur le dossier
+  du worktree (mesuré le 2026-12-30 sur #3).
 - Un build Release cherche l'interface dans `UI/`, à côté de
   l'exécutable, et non dans `_output/UI` : copie-la à cet endroit pour
   essayer l'application (mesuré le 2026-12-24 sur #19).
