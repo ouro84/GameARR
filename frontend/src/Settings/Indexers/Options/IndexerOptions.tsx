@@ -79,7 +79,7 @@ function IndexerOptions({
               type={inputTypes.NUMBER}
               name="minimumAge"
               min={0}
-              unit="minutes"
+              unit={translate('UnitMinutes')}
               onChange={handleInputChange}
               {...settings.minimumAge}
             />
@@ -92,7 +92,7 @@ function IndexerOptions({
               type={inputTypes.NUMBER}
               name="retention"
               min={0}
-              unit="days"
+              unit={translate('UnitDays')}
               onChange={handleInputChange}
               {...settings.retention}
             />
@@ -126,7 +126,7 @@ function IndexerOptions({
               name="rssSyncInterval"
               min={0}
               max={120}
-              unit="minutes"
+              unit={translate('UnitMinutes')}
               onChange={handleInputChange}
               {...settings.rssSyncInterval}
             />

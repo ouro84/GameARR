@@ -32,15 +32,15 @@ function findMatchingItems<T extends ModelBase>(
   });
 }
 
-function useMatchingSeries(seriesIds: number[]) {
-  const { data: allSeries = [] } = useGames();
+function useMatchingGames(gameIds: number[]) {
+  const { data: allGames = [] } = useGames();
 
   return useMemo(() => {
-    const matchingSeries = findMatchingItems(seriesIds, allSeries);
+    const matchingGames = findMatchingItems(gameIds, allGames);
 
-    return matchingSeries.sort((seriesA, seriesB) => {
-      const sortTitleA = seriesA.sortTitle;
-      const sortTitleB = seriesB.sortTitle;
+    return matchingGames.sort((gameA, gameB) => {
+      const sortTitleA = gameA.sortTitle;
+      const sortTitleB = gameB.sortTitle;
 
       if (sortTitleA > sortTitleB) {
         return 1;
@@ -50,7 +50,7 @@ function useMatchingSeries(seriesIds: number[]) {
 
       return 0;
     });
-  }, [seriesIds, allSeries]);
+  }, [gameIds, allGames]);
 }
 
 export interface TagDetailsModalContentProps {
@@ -63,7 +63,7 @@ export interface TagDetailsModalContentProps {
   indexerIds: number[];
   downloadClientIds: number[];
   autoTagIds: number[];
-  seriesIds: number[];
+  gameIds: number[];
   onModalClose: () => void;
   onDeleteTagPress: () => void;
 }
@@ -78,11 +78,11 @@ function TagDetailsModalContent({
   indexerIds = [],
   downloadClientIds = [],
   autoTagIds = [],
-  seriesIds = [],
+  gameIds = [],
   onModalClose,
   onDeleteTagPress,
 }: TagDetailsModalContentProps) {
-  const series = useMatchingSeries(seriesIds);
+  const games = useMatchingGames(gameIds);
 
   const delayProfiles = useDelayProfilesWithIds(delayProfileIds);
 
@@ -104,9 +104,9 @@ function TagDetailsModalContent({
           <div>{translate('TagIsNotUsedAndCanBeDeleted')}</div>
         )}
 
-        {series.length ? (
+        {games.length ? (
           <ModalSection title={translate('Games')}>
-            {series.map((item) => {
+            {games.map((item) => {
               return (
                 <div key={item.id}>
                   <GameTitleLink

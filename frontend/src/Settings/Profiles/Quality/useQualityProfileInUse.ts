@@ -3,24 +3,24 @@ import useGames from 'Game/useGames';
 import { useImportListsData } from 'Settings/ImportLists/ImportLists/useImportLists';
 
 function useQualityProfileInUse(id: number | undefined) {
-  const { data: series = [] } = useGames();
+  const { data: games = [] } = useGames();
   const importLists = useImportListsData();
 
   return useMemo(() => {
     if (!id) {
       return {
-        seriesCount: 0,
-        importsCount: 0,
+        gameCount: 0,
+        importListCount: 0,
       };
     }
 
     return {
-      seriesCount: series.filter((s) => s.qualityProfileId === id).length,
+      gameCount: games.filter((g) => g.qualityProfileId === id).length,
       importListCount: importLists.filter(
         (list) => list.qualityProfileId === id
       ).length,
     };
-  }, [id, series, importLists]);
+  }, [id, games, importLists]);
 }
 
 export default useQualityProfileInUse;

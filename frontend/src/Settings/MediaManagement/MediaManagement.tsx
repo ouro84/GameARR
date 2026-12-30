@@ -251,9 +251,9 @@ function MediaManagement() {
                 caption={translate('FoldersCaption')}
               >
                 <FormRow size={sizes.MEDIUM}>
-                  <FormLabel>{translate('CreateEmptySeriesFolders')}</FormLabel>
+                  <FormLabel>{translate('CreateEmptyGameFolders')}</FormLabel>
                   <FormInputHelpText
-                    text={translate('CreateEmptySeriesFoldersHelpText')}
+                    text={translate('CreateEmptyGameFoldersHelpText')}
                   />
                   <FormInput
                     type={inputTypes.CHECK}
@@ -266,7 +266,7 @@ function MediaManagement() {
                 <FormRow size={sizes.MEDIUM}>
                   <FormLabel>{translate('DeleteEmptyFolders')}</FormLabel>
                   <FormInputHelpText
-                    text={translate('DeleteEmptySeriesFoldersHelpText')}
+                    text={translate('DeleteEmptyGameFoldersHelpText')}
                   />
                   <FormInput
                     type={inputTypes.CHECK}
@@ -352,7 +352,7 @@ function MediaManagement() {
                     {translate('UseHardlinksInsteadOfCopy')}
                   </FormLabel>
                   <FormInputHelpText
-                    text={translate('CopyUsingHardlinksSeriesHelpText')}
+                    text={translate('CopyUsingHardlinksGameHelpText')}
                   />
                   <FormInputHelpText
                     text={translate('CopyUsingHardlinksHelpTextWarning')}
@@ -474,9 +474,9 @@ function MediaManagement() {
                 caption={translate('FileManagementCaption')}
               >
                 <FormRow size={sizes.MEDIUM}>
-                  <FormLabel>{translate('UnmonitorDeletedEpisodes')}</FormLabel>
+                  <FormLabel>{translate('UnmonitorDeletedContents')}</FormLabel>
                   <FormInputHelpText
-                    text={translate('UnmonitorDeletedEpisodesHelpText')}
+                    text={translate('UnmonitorDeletedContentsHelpText')}
                   />
                   <FormInput
                     type={inputTypes.CHECK}
