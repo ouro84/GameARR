@@ -41,12 +41,12 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
                                                  .With(d => d.PreferredProtocol = DownloadProtocol.Usenet)
                                                  .Build();
 
-            var series = Builder<Game>.CreateNew()
+            var game = Builder<Game>.CreateNew()
                                         .With(s => s.QualityProfile = _profile)
                                         .Build();
 
             _remoteContent = Builder<RemoteContent>.CreateNew()
-                                                   .With(r => r.Game = series)
+                                                   .With(r => r.Game = game)
                                                    .Build();
 
             _profile.Items = new List<QualityProfileQualityItem>();
@@ -80,7 +80,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
             {
                 Quality = quality,
                 Languages = new List<Language> { language },
-                SceneName = "Series.Title.S01E01.720p.HDTV.x264-Sonarr"
+                SceneName = "Hollow.Knight.NSW-Sonarr"
             };
         }
 
@@ -164,7 +164,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         }
 
         [Test]
-        public void should_be_true_when_release_is_a_proper_for_existing_episode()
+        public void should_be_true_when_release_is_a_proper_for_existing_content()
         {
             Mocker.GetMock<IConfigService>()
                 .Setup(s => s.DownloadPropersAndRepacks)
@@ -186,7 +186,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         }
 
         [Test]
-        public void should_be_true_when_release_is_a_real_for_existing_episode()
+        public void should_be_true_when_release_is_a_real_for_existing_content()
         {
             Mocker.GetMock<IConfigService>()
                 .Setup(s => s.DownloadPropersAndRepacks)
@@ -228,7 +228,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         }
 
         [Test]
-        public void should_be_false_when_release_is_proper_for_existing_episode_of_different_quality()
+        public void should_be_false_when_release_is_proper_for_existing_content_of_different_quality()
         {
             _remoteContent.ParsedContentInfo.Quality = new QualityModel(Quality.WEBDL720p, new Revision(version: 2));
             _remoteContent.Release.PublishDate = DateTime.UtcNow;

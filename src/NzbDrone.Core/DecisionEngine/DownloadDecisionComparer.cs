@@ -79,7 +79,7 @@ namespace NzbDrone.Core.DecisionEngine
 
         private int CompareCustomFormatScore(DownloadDecision x, DownloadDecision y)
         {
-            return CompareBy(x.RemoteContent, y.RemoteContent, remoteMovie => remoteMovie.CustomFormatScore);
+            return CompareBy(x.RemoteContent, y.RemoteContent, remoteContent => remoteContent.CustomFormatScore);
         }
 
         private int CompareProtocol(DownloadDecision x, DownloadDecision y)
@@ -97,7 +97,7 @@ namespace NzbDrone.Core.DecisionEngine
         private int ComparePeersIfTorrent(DownloadDecision x, DownloadDecision y)
         {
             // Different protocols should get caught when checking the preferred protocol,
-            // since we're dealing with the same series in our comparisons
+            // since we're dealing with the same game in our comparisons
             if (x.RemoteContent.Release.DownloadProtocol != DownloadProtocol.Torrent ||
                 y.RemoteContent.Release.DownloadProtocol != DownloadProtocol.Torrent)
             {

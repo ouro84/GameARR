@@ -25,7 +25,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
 
             if (!qualityOrGroup.Allowed)
             {
-                _logger.Debug("Quality {0} rejected by Series' quality profile", subject.ParsedContentInfo.Quality);
+                _logger.Debug("Quality {0} rejected by the game's quality profile", subject.ParsedContentInfo.Quality);
                 return DownloadSpecDecision.Reject(DownloadRejectionReason.QualityNotWanted, "{0} is not wanted in profile", subject.ParsedContentInfo.Quality.Quality);
             }
 

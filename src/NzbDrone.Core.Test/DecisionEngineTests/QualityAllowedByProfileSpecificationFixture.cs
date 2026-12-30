@@ -34,13 +34,13 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [SetUp]
         public void Setup()
         {
-            var fakeSeries = Builder<Game>.CreateNew()
+            var fakeGame = Builder<Game>.CreateNew()
                          .With(c => c.QualityProfile = (LazyLoaded<QualityProfile>)new QualityProfile { Cutoff = Quality.Bluray1080p.Id })
                          .Build();
 
             _remoteContent = new RemoteContent
             {
-                Game = fakeSeries,
+                Game = fakeGame,
                 ParsedContentInfo = new ParsedContentInfo { Quality = new QualityModel(Quality.DVD, new Revision(version: 2)) },
             };
         }

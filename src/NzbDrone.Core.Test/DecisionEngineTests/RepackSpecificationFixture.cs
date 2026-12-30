@@ -17,7 +17,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
     public class RepackSpecificationFixture : CoreTest<RepackSpecification>
     {
         private ParsedContentInfo _parsedContentInfo;
-        private List<Content> _episodes;
+        private List<Content> _contents;
 
         [SetUp]
         public void Setup()
@@ -30,7 +30,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                                            .With(p => p.ReleaseGroup = "Sonarr")
                                                            .Build();
 
-            _episodes = Builder<Content>.CreateListOfSize(1)
+            _contents = Builder<Content>.CreateListOfSize(1)
                                         .All()
                                         .With(e => e.ContentFileId = 0)
                                         .BuildList();
@@ -41,20 +41,20 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             var remoteContent = Builder<RemoteContent>.CreateNew()
                                                       .With(e => e.ParsedContentInfo = _parsedContentInfo)
-                                                      .With(e => e.Contents = _episodes)
+                                                      .With(e => e.Contents = _contents)
                                                       .Build();
 
             Subject.IsSatisfiedBy(remoteContent, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
-        public void should_return_true_if_there_are_is_no_episode_file()
+        public void should_return_true_if_there_are_is_no_content_file()
         {
             _parsedContentInfo.Quality.Revision.IsRepack = true;
 
             var remoteContent = Builder<RemoteContent>.CreateNew()
                                                       .With(e => e.ParsedContentInfo = _parsedContentInfo)
-                                                      .With(e => e.Contents = _episodes)
+                                                      .With(e => e.Contents = _contents)
                                                       .Build();
 
             Subject.IsSatisfiedBy(remoteContent, new()).Accepted.Should().BeTrue();
@@ -64,15 +64,15 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_return_true_if_is_a_repack_for_a_different_quality()
         {
             _parsedContentInfo.Quality.Revision.IsRepack = true;
-            _episodes.First().ContentFileId = 1;
-            _episodes.First().ContentFile = Builder<ContentFile>.CreateNew()
+            _contents.First().ContentFileId = 1;
+            _contents.First().ContentFile = Builder<ContentFile>.CreateNew()
                                                                 .With(e => e.Quality = new QualityModel(Quality.DVD))
                                                                 .With(e => e.ReleaseGroup = "Sonarr")
                                                                 .Build();
 
             var remoteContent = Builder<RemoteContent>.CreateNew()
                                                       .With(e => e.ParsedContentInfo = _parsedContentInfo)
-                                                      .With(e => e.Contents = _episodes)
+                                                      .With(e => e.Contents = _contents)
                                                       .Build();
 
             Subject.IsSatisfiedBy(remoteContent, new()).Accepted.Should().BeTrue();
@@ -82,15 +82,15 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_return_true_if_is_a_repack_for_existing_file()
         {
             _parsedContentInfo.Quality.Revision.IsRepack = true;
-            _episodes.First().ContentFileId = 1;
-            _episodes.First().ContentFile = Builder<ContentFile>.CreateNew()
+            _contents.First().ContentFileId = 1;
+            _contents.First().ContentFile = Builder<ContentFile>.CreateNew()
                                                                 .With(e => e.Quality = new QualityModel(Quality.SDTV))
                                                                 .With(e => e.ReleaseGroup = "Sonarr")
                                                                 .Build();
 
             var remoteContent = Builder<RemoteContent>.CreateNew()
                                                       .With(e => e.ParsedContentInfo = _parsedContentInfo)
-                                                      .With(e => e.Contents = _episodes)
+                                                      .With(e => e.Contents = _contents)
                                                       .Build();
 
             Subject.IsSatisfiedBy(remoteContent, new()).Accepted.Should().BeTrue();
@@ -100,15 +100,15 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_return_false_if_is_a_repack_for_a_different_file()
         {
             _parsedContentInfo.Quality.Revision.IsRepack = true;
-            _episodes.First().ContentFileId = 1;
-            _episodes.First().ContentFile = Builder<ContentFile>.CreateNew()
+            _contents.First().ContentFileId = 1;
+            _contents.First().ContentFile = Builder<ContentFile>.CreateNew()
                                                                 .With(e => e.Quality = new QualityModel(Quality.SDTV))
                                                                 .With(e => e.ReleaseGroup = "NotSonarr")
                                                                 .Build();
 
             var remoteContent = Builder<RemoteContent>.CreateNew()
                                                       .With(e => e.ParsedContentInfo = _parsedContentInfo)
-                                                      .With(e => e.Contents = _episodes)
+                                                      .With(e => e.Contents = _contents)
                                                       .Build();
 
             Subject.IsSatisfiedBy(remoteContent, new()).Accepted.Should().BeFalse();
@@ -118,15 +118,15 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_return_false_if_release_group_for_existing_file_is_unknown()
         {
             _parsedContentInfo.Quality.Revision.IsRepack = true;
-            _episodes.First().ContentFileId = 1;
-            _episodes.First().ContentFile = Builder<ContentFile>.CreateNew()
+            _contents.First().ContentFileId = 1;
+            _contents.First().ContentFile = Builder<ContentFile>.CreateNew()
                                                                 .With(e => e.Quality = new QualityModel(Quality.SDTV))
                                                                 .With(e => e.ReleaseGroup = "")
                                                                 .Build();
 
             var remoteContent = Builder<RemoteContent>.CreateNew()
                                                       .With(e => e.ParsedContentInfo = _parsedContentInfo)
-                                                      .With(e => e.Contents = _episodes)
+                                                      .With(e => e.Contents = _contents)
                                                       .Build();
 
             Subject.IsSatisfiedBy(remoteContent, new()).Accepted.Should().BeFalse();
@@ -138,15 +138,15 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _parsedContentInfo.Quality.Revision.IsRepack = true;
             _parsedContentInfo.ReleaseGroup = null;
 
-            _episodes.First().ContentFileId = 1;
-            _episodes.First().ContentFile = Builder<ContentFile>.CreateNew()
+            _contents.First().ContentFileId = 1;
+            _contents.First().ContentFile = Builder<ContentFile>.CreateNew()
                                                                 .With(e => e.Quality = new QualityModel(Quality.SDTV))
                                                                 .With(e => e.ReleaseGroup = "Sonarr")
                                                                 .Build();
 
             var remoteContent = Builder<RemoteContent>.CreateNew()
                                                       .With(e => e.ParsedContentInfo = _parsedContentInfo)
-                                                      .With(e => e.Contents = _episodes)
+                                                      .With(e => e.Contents = _contents)
                                                       .Build();
 
             Subject.IsSatisfiedBy(remoteContent, new()).Accepted.Should().BeFalse();
@@ -160,15 +160,15 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             .Returns(ProperDownloadTypes.DoNotPrefer);
 
             _parsedContentInfo.Quality.Revision.IsRepack = true;
-            _episodes.First().ContentFileId = 1;
-            _episodes.First().ContentFile = Builder<ContentFile>.CreateNew()
+            _contents.First().ContentFileId = 1;
+            _contents.First().ContentFile = Builder<ContentFile>.CreateNew()
                                                                 .With(e => e.Quality = new QualityModel(Quality.SDTV))
                                                                 .With(e => e.ReleaseGroup = "Sonarr")
                                                                 .Build();
 
             var remoteContent = Builder<RemoteContent>.CreateNew()
                                                       .With(e => e.ParsedContentInfo = _parsedContentInfo)
-                                                      .With(e => e.Contents = _episodes)
+                                                      .With(e => e.Contents = _contents)
                                                       .Build();
 
             Subject.IsSatisfiedBy(remoteContent, new()).Accepted.Should().BeTrue();
@@ -182,15 +182,15 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             .Returns(ProperDownloadTypes.PreferAndUpgrade);
 
             _parsedContentInfo.Quality.Revision.IsRepack = true;
-            _episodes.First().ContentFileId = 1;
-            _episodes.First().ContentFile = Builder<ContentFile>.CreateNew()
+            _contents.First().ContentFileId = 1;
+            _contents.First().ContentFile = Builder<ContentFile>.CreateNew()
                                                                 .With(e => e.Quality = new QualityModel(Quality.SDTV))
                                                                 .With(e => e.ReleaseGroup = "Sonarr")
                                                                 .Build();
 
             var remoteContent = Builder<RemoteContent>.CreateNew()
                                                       .With(e => e.ParsedContentInfo = _parsedContentInfo)
-                                                      .With(e => e.Contents = _episodes)
+                                                      .With(e => e.Contents = _contents)
                                                       .Build();
 
             Subject.IsSatisfiedBy(remoteContent, new()).Accepted.Should().BeTrue();
@@ -204,15 +204,15 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             .Returns(ProperDownloadTypes.DoNotUpgrade);
 
             _parsedContentInfo.Quality.Revision.IsRepack = true;
-            _episodes.First().ContentFileId = 1;
-            _episodes.First().ContentFile = Builder<ContentFile>.CreateNew()
+            _contents.First().ContentFileId = 1;
+            _contents.First().ContentFile = Builder<ContentFile>.CreateNew()
                                                                 .With(e => e.Quality = new QualityModel(Quality.SDTV))
                                                                 .With(e => e.ReleaseGroup = "Sonarr")
                                                                 .Build();
 
             var remoteContent = Builder<RemoteContent>.CreateNew()
                                                       .With(e => e.ParsedContentInfo = _parsedContentInfo)
-                                                      .With(e => e.Contents = _episodes)
+                                                      .With(e => e.Contents = _contents)
                                                       .Build();
 
             Subject.IsSatisfiedBy(remoteContent, new()).Accepted.Should().BeFalse();

@@ -8,10 +8,10 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Specifications
 {
     public class SameContentsImportSpecification : IImportDecisionEngineSpecification
     {
-        private readonly SameEpisodesSpecification _sameContentsSpecification;
+        private readonly SameContentsSpecification _sameContentsSpecification;
         private readonly Logger _logger;
 
-        public SameContentsImportSpecification(SameEpisodesSpecification sameContentsSpecification, Logger logger)
+        public SameContentsImportSpecification(SameContentsSpecification sameContentsSpecification, Logger logger)
         {
             _sameContentsSpecification = sameContentsSpecification;
             _logger = logger;

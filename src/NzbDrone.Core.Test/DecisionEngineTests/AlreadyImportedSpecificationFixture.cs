@@ -19,10 +19,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
     [TestFixture]
     public class AlreadyImportedSpecificationFixture : CoreTest<AlreadyImportedSpecification>
     {
-        private const int FIRST_EPISODE_ID = 1;
-        private const string TITLE = "Series.Title.S01E01.720p.HDTV.x264-Sonarr";
+        private const int FIRST_CONTENT_ID = 1;
+        private const string TITLE = "Hollow.Knight.NSW-Sonarr";
 
-        private Game _series;
+        private Game _game;
         private QualityModel _hdtv720p;
         private QualityModel _hdtv1080p;
         private RemoteContent _remoteContent;
@@ -31,18 +31,18 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [SetUp]
         public void Setup()
         {
-            var singleEpisodeList = new List<Content>
+            var singleContentList = new List<Content>
                                     {
                                         new Content
                                         {
-                                            Id = FIRST_EPISODE_ID,
+                                            Id = FIRST_CONTENT_ID,
                                             PlatformId = 12,
                                             ContentNumber = 3,
                                             ContentFileId = 1
                                         }
                                     };
 
-            _series = Builder<Game>.CreateNew()
+            _game = Builder<Game>.CreateNew()
                                      .Build();
 
             _hdtv720p = new QualityModel(Quality.HDTV720p, new Revision(version: 1));
@@ -50,9 +50,9 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             _remoteContent = new RemoteContent
             {
-                Game = _series,
+                Game = _game,
                 ParsedContentInfo = new ParsedContentInfo { Quality = _hdtv720p },
-                Contents = singleEpisodeList,
+                Contents = singleContentList,
                 Release = Builder<ReleaseInfo>.CreateNew()
                                               .Build()
             };
@@ -96,7 +96,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_be_accepted_if_episode_does_not_have_a_file()
+        public void should_be_accepted_if_content_does_not_have_a_file()
         {
             _remoteContent.Contents.First().ContentFileId = 0;
 
@@ -104,13 +104,13 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_be_accepted_if_episode_does_not_have_grabbed_event()
+        public void should_be_accepted_if_content_does_not_have_grabbed_event()
         {
             Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
-        public void should_be_accepted_if_episode_does_not_have_imported_event()
+        public void should_be_accepted_if_content_does_not_have_imported_event()
         {
             GivenHistoryItem(Guid.NewGuid().ToString().ToUpper(), TITLE, _hdtv720p, ContentHistoryEventType.Grabbed);
 

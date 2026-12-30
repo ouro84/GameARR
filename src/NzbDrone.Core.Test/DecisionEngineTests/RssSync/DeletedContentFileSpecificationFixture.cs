@@ -20,7 +20,7 @@ using NzbDrone.Test.Common;
 namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
 {
     [TestFixture]
-    public class DeletedEpisodeFileSpecificationFixture : CoreTest<DeletedEpisodeFileSpecification>
+    public class DeletedContentFileSpecificationFixture : CoreTest<DeletedContentFileSpecification>
     {
         private RemoteContent _parseResultMulti;
         private RemoteContent _parseResultSingle;
@@ -33,48 +33,48 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
             _firstFile = new ContentFile
             {
                 Id = 1,
-                RelativePath = "My.Series.S01E01.mkv",
+                RelativePath = "Hollow Knight.nsp",
                 Quality = new QualityModel(Quality.Bluray1080p, new Revision(version: 1)),
                 DateAdded = DateTime.Now
             };
             _secondFile = new ContentFile
             {
                 Id = 2,
-                RelativePath = "My.Series.S01E02.mkv",
+                RelativePath = "Hades.nsp",
                 Quality = new QualityModel(Quality.Bluray1080p, new Revision(version: 1)),
                 DateAdded = DateTime.Now
             };
 
-            var singleEpisodeList = new List<Content> { new Content { ContentFile = _firstFile, ContentFileId = 1 } };
-            var doubleEpisodeList = new List<Content>
+            var singleContentList = new List<Content> { new Content { ContentFile = _firstFile, ContentFileId = 1 } };
+            var doubleContentList = new List<Content>
             {
                 new Content { ContentFile = _firstFile, ContentFileId = 1 },
                 new Content { ContentFile = _secondFile, ContentFileId = 2 }
             };
 
-            var fakeSeries = Builder<Game>.CreateNew()
+            var fakeGame = Builder<Game>.CreateNew()
                          .With(c => c.QualityProfile = new QualityProfile { Cutoff = Quality.Bluray1080p.Id })
-                         .With(c => c.Path = @"C:\Series\My.Series".AsOsAgnostic())
+                         .With(c => c.Path = @"C:\Games\Hollow Knight".AsOsAgnostic())
                          .Build();
 
             _parseResultMulti = new RemoteContent
             {
-                Game = fakeSeries,
+                Game = fakeGame,
                 ParsedContentInfo = new ParsedContentInfo { Quality = new QualityModel(Quality.DVD, new Revision(version: 2)) },
-                Contents = doubleEpisodeList
+                Contents = doubleContentList
             };
 
             _parseResultSingle = new RemoteContent
             {
-                Game = fakeSeries,
+                Game = fakeGame,
                 ParsedContentInfo = new ParsedContentInfo { Quality = new QualityModel(Quality.DVD, new Revision(version: 2)) },
-                Contents = singleEpisodeList
+                Contents = singleContentList
             };
 
-            GivenUnmonitorDeletedEpisodes(true);
+            GivenUnmonitorDeletedContents(true);
         }
 
-        private void GivenUnmonitorDeletedEpisodes(bool enabled)
+        private void GivenUnmonitorDeletedContents(bool enabled)
         {
             Mocker.GetMock<IConfigService>()
                   .SetupGet(v => v.AutoUnmonitorPreviouslyDownloadedContents)
@@ -83,7 +83,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
 
         private void WithExistingFile(ContentFile contentFile)
         {
-            var path = Path.Combine(@"C:\Series\My.Series".AsOsAgnostic(), contentFile.RelativePath);
+            var path = Path.Combine(@"C:\Games\Hollow Knight".AsOsAgnostic(), contentFile.RelativePath);
 
             Mocker.GetMock<IDiskProvider>()
                   .Setup(v => v.FileExists(path))
@@ -93,7 +93,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         [Test]
         public void should_return_true_when_unmonitor_deleted_episdes_is_off()
         {
-            GivenUnmonitorDeletedEpisodes(false);
+            GivenUnmonitorDeletedContents(false);
 
             Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeTrue();
         }
@@ -119,7 +119,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         }
 
         [Test]
-        public void should_return_true_if_both_of_multiple_episode_exist()
+        public void should_return_true_if_both_of_multiple_content_exist()
         {
             WithExistingFile(_firstFile);
             WithExistingFile(_secondFile);
@@ -128,7 +128,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         }
 
         [Test]
-        public void should_return_false_if_one_of_multiple_episode_is_missing()
+        public void should_return_false_if_one_of_multiple_content_is_missing()
         {
             WithExistingFile(_firstFile);
 

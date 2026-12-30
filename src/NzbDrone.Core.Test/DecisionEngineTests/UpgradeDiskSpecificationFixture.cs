@@ -43,10 +43,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _firstFile = new ContentFile { Quality = new QualityModel(Quality.Bluray1080p, new Revision(version: 2)), DateAdded = DateTime.Now, Languages = new List<Language> { Language.English } };
             _secondFile = new ContentFile { Quality = new QualityModel(Quality.Bluray1080p, new Revision(version: 2)), DateAdded = DateTime.Now, Languages = new List<Language> { Language.English } };
 
-            var singleEpisodeList = new List<Content> { new Content { ContentFile = _firstFile, ContentFileId = 1 }, new Content { ContentFile = null } };
-            var doubleEpisodeList = new List<Content> { new Content { ContentFile = _firstFile, ContentFileId = 1 }, new Content { ContentFile = _secondFile, ContentFileId = 1 }, new Content { ContentFile = null } };
+            var singleContentList = new List<Content> { new Content { ContentFile = _firstFile, ContentFileId = 1 }, new Content { ContentFile = null } };
+            var doubleContentList = new List<Content> { new Content { ContentFile = _firstFile, ContentFileId = 1 }, new Content { ContentFile = _secondFile, ContentFileId = 1 }, new Content { ContentFile = null } };
 
-            var fakeSeries = Builder<Game>.CreateNew()
+            var fakeGame = Builder<Game>.CreateNew()
                 .With(c => c.QualityProfile = new QualityProfile
                 {
                     UpgradeAllowed = true,
@@ -59,17 +59,17 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             _parseResultMulti = new RemoteContent
             {
-                Game = fakeSeries,
+                Game = fakeGame,
                 ParsedContentInfo = new ParsedContentInfo { Quality = new QualityModel(Quality.DVD, new Revision(version: 2)), Languages = new List<Language> { Language.English } },
-                Contents = doubleEpisodeList,
+                Contents = doubleContentList,
                 CustomFormats = new List<CustomFormat>()
             };
 
             _parseResultSingle = new RemoteContent
             {
-                Game = fakeSeries,
+                Game = fakeGame,
                 ParsedContentInfo = new ParsedContentInfo { Quality = new QualityModel(Quality.DVD, new Revision(version: 2)), Languages = new List<Language> { Language.English } },
-                Contents = singleEpisodeList,
+                Contents = singleContentList,
                 CustomFormats = new List<CustomFormat>()
             };
 
@@ -125,14 +125,14 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_return_true_if_episode_has_no_existing_file()
+        public void should_return_true_if_content_has_no_existing_file()
         {
             _parseResultSingle.Contents.ForEach(c => c.ContentFileId = 0);
             _upgradeDisk.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
-        public void should_return_true_if_single_episode_doesnt_exist_on_disk()
+        public void should_return_true_if_single_content_doesnt_exist_on_disk()
         {
             _parseResultSingle.Contents = new List<Content>();
 
@@ -140,14 +140,14 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_be_upgradable_if_only_episode_is_upgradable()
+        public void should_be_upgradable_if_only_content_is_upgradable()
         {
             WithFirstFileUpgradable();
             _upgradeDisk.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
-        public void should_be_upgradable_if_both_episodes_are_upgradable()
+        public void should_be_upgradable_if_both_contents_are_upgradable()
         {
             WithFirstFileUpgradable();
             WithSecondFileUpgradable();
@@ -155,20 +155,20 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_be_not_upgradable_if_both_episodes_are_not_upgradable()
+        public void should_be_not_upgradable_if_both_contents_are_not_upgradable()
         {
             _upgradeDisk.IsSatisfiedBy(_parseResultMulti, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
-        public void should_be_not_upgradable_if_only_first_episodes_is_upgradable()
+        public void should_be_not_upgradable_if_only_first_contents_is_upgradable()
         {
             WithFirstFileUpgradable();
             _upgradeDisk.IsSatisfiedBy(_parseResultMulti, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
-        public void should_be_not_upgradable_if_only_second_episodes_is_upgradable()
+        public void should_be_not_upgradable_if_only_second_contents_is_upgradable()
         {
             WithSecondFileUpgradable();
             _upgradeDisk.IsSatisfiedBy(_parseResultMulti, new()).Accepted.Should().BeFalse();
@@ -197,7 +197,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_return_false_if_current_episode_is_equal_to_cutoff()
+        public void should_return_false_if_current_content_is_equal_to_cutoff()
         {
             GivenProfile(new QualityProfile
             {
@@ -211,7 +211,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_return_false_if_current_episode_is_greater_than_cutoff()
+        public void should_return_false_if_current_content_is_greater_than_cutoff()
         {
             GivenProfile(new QualityProfile
             {
@@ -225,7 +225,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_return_true_when_new_episode_is_proper_but_existing_is_not()
+        public void should_return_true_when_new_content_is_proper_but_existing_is_not()
         {
             GivenProfile(new QualityProfile
             {

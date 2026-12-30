@@ -16,10 +16,10 @@ namespace NzbDrone.Core.CustomFormats
     public interface ICustomFormatCalculationService
     {
         List<CustomFormat> ParseCustomFormat(RemoteContent remoteContent, long size);
-        List<CustomFormat> ParseCustomFormat(ContentFile contentFile, Game series);
+        List<CustomFormat> ParseCustomFormat(ContentFile contentFile, Game game);
         List<CustomFormat> ParseCustomFormat(ContentFile contentFile);
-        List<CustomFormat> ParseCustomFormat(Blocklist blocklist, Game series);
-        List<CustomFormat> ParseCustomFormat(ContentHistory history, Game series);
+        List<CustomFormat> ParseCustomFormat(Blocklist blocklist, Game game);
+        List<CustomFormat> ParseCustomFormat(ContentHistory history, Game game);
         List<CustomFormat> ParseCustomFormat(LocalContent localContent, string fileName);
     }
 
@@ -39,7 +39,7 @@ namespace NzbDrone.Core.CustomFormats
             var input = new CustomFormatInput
             {
                 ContentInfo = remoteContent.ParsedContentInfo,
-                Series = remoteContent.Game,
+                Game = remoteContent.Game,
                 Size = size,
                 Languages = remoteContent.Languages,
                 IndexerFlags = remoteContent.Release?.IndexerFlags ?? 0
@@ -48,9 +48,9 @@ namespace NzbDrone.Core.CustomFormats
             return ParseCustomFormat(input);
         }
 
-        public List<CustomFormat> ParseCustomFormat(ContentFile contentFile, Game series)
+        public List<CustomFormat> ParseCustomFormat(ContentFile contentFile, Game game)
         {
-            return ParseCustomFormat(contentFile, series, _formatService.All());
+            return ParseCustomFormat(contentFile, game, _formatService.All());
         }
 
         public List<CustomFormat> ParseCustomFormat(ContentFile contentFile)
@@ -58,13 +58,13 @@ namespace NzbDrone.Core.CustomFormats
             return ParseCustomFormat(contentFile, contentFile.Game.Value, _formatService.All());
         }
 
-        public List<CustomFormat> ParseCustomFormat(Blocklist blocklist, Game series)
+        public List<CustomFormat> ParseCustomFormat(Blocklist blocklist, Game game)
         {
             var parsed = GameReleaseParser.Parse(blocklist.SourceTitle);
 
             var contentInfo = new ParsedContentInfo
             {
-                GameTitle = series.Title,
+                GameTitle = game.Title,
                 ReleaseTitle = parsed?.ReleaseTitle ?? blocklist.SourceTitle,
                 Quality = blocklist.Quality,
                 Languages = blocklist.Languages,
@@ -74,7 +74,7 @@ namespace NzbDrone.Core.CustomFormats
             var input = new CustomFormatInput
             {
                 ContentInfo = contentInfo,
-                Series = series,
+                Game = game,
                 Size = blocklist.Size ?? 0,
                 Languages = blocklist.Languages,
                 IndexerFlags = blocklist.IndexerFlags
@@ -83,7 +83,7 @@ namespace NzbDrone.Core.CustomFormats
             return ParseCustomFormat(input);
         }
 
-        public List<CustomFormat> ParseCustomFormat(ContentHistory history, Game series)
+        public List<CustomFormat> ParseCustomFormat(ContentHistory history, Game game)
         {
             var parsed = GameReleaseParser.Parse(history.SourceTitle);
 
@@ -92,7 +92,7 @@ namespace NzbDrone.Core.CustomFormats
 
             var contentInfo = new ParsedContentInfo
             {
-                GameTitle = series.Title,
+                GameTitle = game.Title,
                 ReleaseTitle = parsed?.ReleaseTitle ?? history.SourceTitle,
                 Quality = history.Quality,
                 Languages = history.Languages,
@@ -102,7 +102,7 @@ namespace NzbDrone.Core.CustomFormats
             var input = new CustomFormatInput
             {
                 ContentInfo = contentInfo,
-                Series = series,
+                Game = game,
                 Size = size,
                 Languages = history.Languages,
                 IndexerFlags = indexerFlags
@@ -125,7 +125,7 @@ namespace NzbDrone.Core.CustomFormats
             var input = new CustomFormatInput
             {
                 ContentInfo = contentInfo,
-                Series = localContent.Game,
+                Game = localContent.Game,
                 Size = localContent.Size,
                 Languages = localContent.Languages,
                 IndexerFlags = localContent.IndexerFlags,
@@ -163,7 +163,7 @@ namespace NzbDrone.Core.CustomFormats
             return matches.OrderBy(x => x.Name).ToList();
         }
 
-        private List<CustomFormat> ParseCustomFormat(ContentFile contentFile, Game series, List<CustomFormat> allCustomFormats)
+        private List<CustomFormat> ParseCustomFormat(ContentFile contentFile, Game game, List<CustomFormat> allCustomFormats)
         {
             var releaseTitle = string.Empty;
 
@@ -185,7 +185,7 @@ namespace NzbDrone.Core.CustomFormats
 
             var contentInfo = new ParsedContentInfo
             {
-                GameTitle = series.Title,
+                GameTitle = game.Title,
                 ReleaseTitle = releaseTitle,
                 Quality = contentFile.Quality,
                 Languages = contentFile.Languages,
@@ -195,7 +195,7 @@ namespace NzbDrone.Core.CustomFormats
             var input = new CustomFormatInput
             {
                 ContentInfo = contentInfo,
-                Series = series,
+                Game = game,
                 Size = contentFile.Size,
                 Languages = contentFile.Languages,
                 IndexerFlags = contentFile.IndexerFlags,

@@ -18,8 +18,8 @@ public enum DownloadRejectionReason
     DecisionError,
     MinimumAgeDelay,
     MinimumAgeDelayPushed,
-    SeriesNotMonitored,
-    EpisodeNotMonitored,
+    GameNotMonitored,
+    ContentNotMonitored,
     HistoryRecentCutoffMet,
     HistoryCdhDisabledCutoffMet,
     HistoryHigherPreference,
@@ -32,9 +32,9 @@ public enum DownloadRejectionReason
     NoMatchingTag,
     PropersDisabled,
     ProperForOldFile,
-    WrongEpisode,
+    WrongContent,
     WrongPort,
-    WrongSeries,
+    WrongGame,
     AlreadyImportedSameHash,
     AlreadyImportedSameName,
     IndexerDisabled,
@@ -60,7 +60,7 @@ public enum DownloadRejectionReason
     RepackDisabled,
     RepackUnknownReleaseGroup,
     RepackReleaseGroupDoesNotMatch,
-    ExistingFileHasMoreEpisodes,
+    ExistingFileHasMoreContents,
     MinimumSeeders,
     DiskHigherPreference,
     DiskHigherRevision,
@@ -69,5 +69,5 @@ public enum DownloadRejectionReason
     DiskCustomFormatScore,
     DiskCustomFormatScoreIncrement,
     DiskUpgradesNotAllowed,
-    BeforeAirDate
+    BeforeReleaseDate
 }

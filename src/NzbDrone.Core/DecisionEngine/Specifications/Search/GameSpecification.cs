@@ -3,11 +3,11 @@ using NzbDrone.Core.Parser.Model;
 
 namespace NzbDrone.Core.DecisionEngine.Specifications.Search
 {
-    public class SeriesSpecification : IDownloadDecisionEngineSpecification
+    public class GameSpecification : IDownloadDecisionEngineSpecification
     {
         private readonly Logger _logger;
 
-        public SeriesSpecification(Logger logger)
+        public GameSpecification(Logger logger)
         {
             _logger = logger;
         }
@@ -24,12 +24,12 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.Search
                 return DownloadSpecDecision.Accept();
             }
 
-            _logger.Debug("Checking if series matches searched series");
+            _logger.Debug("Checking if game matches searched game");
 
             if (remoteContent.Game.Id != searchCriteria.Game.Id)
             {
-                _logger.Debug("Series {0} does not match {1}", remoteContent.Game, searchCriteria.Game);
-                return DownloadSpecDecision.Reject(DownloadRejectionReason.WrongSeries, "Wrong series");
+                _logger.Debug("Game {0} does not match {1}", remoteContent.Game, searchCriteria.Game);
+                return DownloadSpecDecision.Reject(DownloadRejectionReason.WrongGame, "Wrong game");
             }
 
             return DownloadSpecDecision.Accept();

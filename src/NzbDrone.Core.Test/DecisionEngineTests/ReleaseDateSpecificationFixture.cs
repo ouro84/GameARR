@@ -14,7 +14,7 @@ using NzbDrone.Core.Tv;
 namespace NzbDrone.Core.Test.DecisionEngineTests
 {
     [TestFixture]
-    public class AirDateSpecificationFixture : CoreTest<AirDateSpecification>
+    public class ReleaseDateSpecificationFixture : CoreTest<ReleaseDateSpecification>
     {
         private RemoteContent _remoteContent;
 
@@ -39,7 +39,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                            };
         }
 
-        private void GivenSettings(bool airDateRestriction, int gracePeriod)
+        private void GivenSettings(bool releaseDateRestriction, int gracePeriod)
         {
             Mocker.GetMock<IReleaseProfileService>()
                 .Setup(s => s.EnabledForTags(It.IsAny<HashSet<int>>(), It.IsAny<int>()))
@@ -47,7 +47,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 {
                     new()
                     {
-                        AirDateRestriction = airDateRestriction,
+                        AirDateRestriction = releaseDateRestriction,
                         AirDateGracePeriod = gracePeriod
                     }
                 });
@@ -86,9 +86,9 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_be_true_if_release_date_is_the_same_as_air_date()
         {
-            var airDate = DateTime.UtcNow;
-            _remoteContent.Contents.First().ReleaseDate = airDate;
-            _remoteContent.Release.PublishDate = airDate;
+            var releaseDate = DateTime.UtcNow;
+            _remoteContent.Contents.First().ReleaseDate = releaseDate;
+            _remoteContent.Release.PublishDate = releaseDate;
 
             GivenSettings(true, 0);
 

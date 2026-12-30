@@ -9,13 +9,13 @@ using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
 {
-    public class DeletedEpisodeFileSpecification : IDownloadDecisionEngineSpecification
+    public class DeletedContentFileSpecification : IDownloadDecisionEngineSpecification
     {
         private readonly IDiskProvider _diskProvider;
         private readonly IConfigService _configService;
         private readonly Logger _logger;
 
-        public DeletedEpisodeFileSpecification(IDiskProvider diskProvider, IConfigService configService, Logger logger)
+        public DeletedContentFileSpecification(IDiskProvider diskProvider, IConfigService configService, Logger logger)
         {
             _diskProvider = diskProvider;
             _configService = configService;
@@ -34,7 +34,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
 
             if (information.SearchCriteria != null)
             {
-                _logger.Debug("Skipping deleted episodefile check during search");
+                _logger.Debug("Skipping deleted content file check during search");
                 return DownloadSpecDecision.Accept();
             }
 
@@ -49,19 +49,19 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
             {
                 foreach (var missingContentFile in missingContentFiles)
                 {
-                    _logger.Trace("Episode file {0} is missing from disk.", missingContentFile.RelativePath);
+                    _logger.Trace("Content file {0} is missing from disk.", missingContentFile.RelativePath);
                 }
 
-                _logger.Debug("Files for this episode exist in the database but not on disk, will be unmonitored on next diskscan. skipping.");
-                return DownloadSpecDecision.Reject(DownloadRejectionReason.EpisodeNotMonitored, "Episode is not monitored");
+                _logger.Debug("Files for this content exist in the database but not on disk, will be unmonitored on next diskscan. skipping.");
+                return DownloadSpecDecision.Reject(DownloadRejectionReason.ContentNotMonitored, "Content is not monitored");
             }
 
             return DownloadSpecDecision.Accept();
         }
 
-        private bool IsContentFileMissing(Game series, ContentFile contentFile)
+        private bool IsContentFileMissing(Game game, ContentFile contentFile)
         {
-            var fullPath = Path.Combine(series.Path, contentFile.RelativePath);
+            var fullPath = Path.Combine(game.Path, contentFile.RelativePath);
 
             return !_diskProvider.FileExists(fullPath);
         }
