@@ -191,7 +191,7 @@
     "CalendarLegendContentUnmonitoredTooltip": "Le contenu n'est pas surveillé",
     "CalendarLegendContentUnreleasedTooltip": "Le contenu n'est pas encore sorti",
     "CalendarLoadError": "Impossible de charger le calendrier",
-    "CalendarOpenContentDetails": "Afficher les détails de « {game}, {content}, {title} », sorti le {releaseDate}. {status}",
+    "CalendarOpenContentDetails": "Afficher les détails de « {game}, {content}, {title} », date de sortie {releaseDate}. {status}",
     "CalendarOptions": "Options du calendrier",
     "Cancel": "Annuler",
     "CancelPendingTask": "Êtes-vous sur de vouloir annuler cette tâche en attente ?",

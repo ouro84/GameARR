@@ -202,7 +202,7 @@
   "CalendarLegendContentMissingTooltip": "Content has been released and is missing from disk",
   "CalendarLegendContentUnmonitoredTooltip": "Content is unmonitored",
   "CalendarLegendContentUnreleasedTooltip": "Content hasn't been released yet",
-  "CalendarOpenContentDetails": "Open details for {game}, {content}, {title}, released {releaseDate}. {status}",
+  "CalendarOpenContentDetails": "Open details for {game}, {content}, {title}, release date {releaseDate}. {status}",
   "CalendarView": "Calendar view",
   "CalendarLoadError": "Unable to load the calendar",
   "CalendarOptions": "Calendar Options",
