@@ -10,34 +10,41 @@ namespace NzbDrone.Core.Organizer
 {
     public static class FileNameValidation
     {
-        private static readonly Regex SeasonFolderRegex = new Regex(@"(\{season(\:\d+)?\})",
+        private static readonly Regex PlatformRegex = new Regex(@"(\{platform(\:-?\d+)?\})",
                                                                             RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
-        internal static readonly Regex OriginalTokenRegex = new Regex(@"(\{original[- ._](?:title|filename)\})",
+        private static readonly Regex OriginalTokenRegex = new Regex(@"(\{original[- ._](?:title|filename)\})",
                                                                             RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
-        public static IRuleBuilderOptions<T, string> ValidEpisodeFormat<T>(this IRuleBuilder<T, string> ruleBuilder)
+        public static IRuleBuilderOptions<T, string> ValidContentFormat<T>(this IRuleBuilder<T, string> ruleBuilder)
         {
             ruleBuilder.SetValidator(new NotEmptyValidator(null));
             ruleBuilder.SetValidator(new IllegalCharactersValidator());
 
-            return ruleBuilder.SetValidator(new ValidStandardEpisodeFormatValidator());
+            return ruleBuilder.SetValidator(new ValidContentFormatValidator());
         }
 
-        public static IRuleBuilderOptions<T, string> ValidSeriesFolderFormat<T>(this IRuleBuilder<T, string> ruleBuilder)
+        // The name of a file must tell which game it holds
+        public static bool IsValidContentFormat(string format)
         {
-            ruleBuilder.SetValidator(new NotEmptyValidator(null));
-            ruleBuilder.SetValidator(new IllegalCharactersValidator());
-
-            return ruleBuilder.SetValidator(new RegularExpressionValidator(FileNameBuilder.SeriesTitleRegex)).WithMessage("Must contain series title");
+            return format.IsNotNullOrWhiteSpace() &&
+                   (FileNameBuilder.GameTitleRegex.IsMatch(format) || OriginalTokenRegex.IsMatch(format));
         }
 
-        public static IRuleBuilderOptions<T, string> ValidSeasonFolderFormat<T>(this IRuleBuilder<T, string> ruleBuilder)
+        public static IRuleBuilderOptions<T, string> ValidGameFolderFormat<T>(this IRuleBuilder<T, string> ruleBuilder)
         {
             ruleBuilder.SetValidator(new NotEmptyValidator(null));
             ruleBuilder.SetValidator(new IllegalCharactersValidator());
 
-            return ruleBuilder.SetValidator(new RegularExpressionValidator(SeasonFolderRegex)).WithMessage("Must contain season number");
+            return ruleBuilder.SetValidator(new RegularExpressionValidator(FileNameBuilder.GameTitleRegex)).WithMessage("Must contain game title");
+        }
+
+        public static IRuleBuilderOptions<T, string> ValidPortFolderFormat<T>(this IRuleBuilder<T, string> ruleBuilder)
+        {
+            ruleBuilder.SetValidator(new NotEmptyValidator(null));
+            ruleBuilder.SetValidator(new IllegalCharactersValidator());
+
+            return ruleBuilder.SetValidator(new RegularExpressionValidator(PlatformRegex)).WithMessage("Must contain platform");
         }
 
         public static IRuleBuilderOptions<T, string> ValidCustomColonReplacement<T>(this IRuleBuilder<T, string> ruleBuilder)
@@ -48,20 +55,13 @@ namespace NzbDrone.Core.Organizer
         }
     }
 
-    public class ValidStandardEpisodeFormatValidator : PropertyValidator
+    public class ValidContentFormatValidator : PropertyValidator
     {
-        protected override string GetDefaultMessageTemplate() => "Must contain season and episode numbers OR Original Title";
+        protected override string GetDefaultMessageTemplate() => "Must contain game title OR Original Title";
 
         protected override bool IsValid(PropertyValidatorContext context)
         {
-            if (context.PropertyValue is not string value)
-            {
-                return false;
-            }
-
-            return FileNameBuilder.SeasonEpisodePatternRegex.IsMatch(value) ||
-                   (FileNameBuilder.SeasonRegex.IsMatch(value) && FileNameBuilder.EpisodeRegex.IsMatch(value)) ||
-                   FileNameValidation.OriginalTokenRegex.IsMatch(value);
+            return FileNameValidation.IsValidContentFormat(context.PropertyValue as string);
         }
     }
 

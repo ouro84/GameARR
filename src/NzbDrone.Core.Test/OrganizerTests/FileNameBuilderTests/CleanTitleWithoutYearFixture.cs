@@ -15,19 +15,19 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
     [TestFixture]
     public class CleanTitleWithoutYearFixture : CoreTest<FileNameBuilder>
     {
-        private Game _series;
-        private Content _episode;
+        private Game _game;
+        private Content _content;
         private ContentFile _contentFile;
         private NamingConfig _namingConfig;
 
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Game>
+            _game = Builder<Game>
                     .CreateNew()
                     .Build();
 
-            _episode = Builder<Content>.CreateNew()
+            _content = Builder<Content>.CreateNew()
                             .With(e => e.Title = "City Sushi")
                             .With(e => e.PlatformId = 15)
                             .With(e => e.ContentNumber = 6)
@@ -36,7 +36,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _contentFile = new ContentFile { Quality = new QualityModel(Quality.HDTV720p), ReleaseGroup = "SonarrTest" };
 
             _namingConfig = NamingConfig.Default;
-            _namingConfig.RenameEpisodes = true;
+            _namingConfig.RenameContents = true;
 
             Mocker.GetMock<INamingConfigService>()
                   .Setup(c => c.GetConfig()).Returns(_namingConfig);
@@ -53,26 +53,26 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [TestCase("The Mist", 2018, "The Mist")]
         [TestCase("The Rat Pack (A&E)", 1999, "The Rat Pack AandE")]
         [TestCase("The Climax: I (Almost) Got Away With It (2016)", 2016, "The Climax I Almost Got Away With It")]
-        [TestCase("The Series Title's (2016)", 2016, "The Series Titles")]
-        [TestCase("The Series Title's", 2016, "The Series Title's")]
+        [TestCase("The Game Title's (2016)", 2016, "The Game Titles")]
+        [TestCase("The Game Title's", 2016, "The Game Title's")]
         public void should_get_expected_title_back(string title, int year, string expected)
         {
-            _series.Title = title;
-            _series.Year = year;
-            _namingConfig.StandardEpisodeFormat = "{Series CleanTitleWithoutYear}";
+            _game.Title = title;
+            _game.Year = year;
+            _namingConfig.StandardContentFormat = "{Game CleanTitleWithoutYear}";
 
-            Subject.BuildFileName(new List<Content> { _episode }, _series, _contentFile)
+            Subject.BuildFileName(_content, _game, _contentFile)
                    .Should().Be(expected);
         }
 
         [Test]
         public void should_not_include_0_for_year()
         {
-            _series.Title = "The Alienist";
-            _series.Year = 0;
-            _namingConfig.StandardEpisodeFormat = "{Series CleanTitleWithoutYear}";
+            _game.Title = "The Alienist";
+            _game.Year = 0;
+            _namingConfig.StandardContentFormat = "{Game CleanTitleWithoutYear}";
 
-            Subject.BuildFileName(new List<Content> { _episode }, _series, _contentFile)
+            Subject.BuildFileName(_content, _game, _contentFile)
                    .Should().Be("The Alienist");
         }
     }

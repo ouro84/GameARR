@@ -151,7 +151,7 @@ namespace NzbDrone.Core.RootFolders
                 return results;
             }
 
-            var subFolderDepth = _namingConfigService.GetConfig().SeriesFolderFormat.Count(f => f == Path.DirectorySeparatorChar);
+            var subFolderDepth = _namingConfigService.GetConfig().GameFolderFormat.Count(f => f == Path.DirectorySeparatorChar);
             var possibleGameFolders = _diskProvider.GetDirectories(path).ToList();
 
             if (subFolderDepth > 0)

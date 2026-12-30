@@ -1,7 +1,8 @@
 using System.Collections.Generic;
+using System.Linq;
 using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.MediaFiles;
-using NzbDrone.Core.MediaFiles.MediaInfo;
+using NzbDrone.Core.Platforms;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Tv;
 
@@ -9,170 +10,88 @@ namespace NzbDrone.Core.Organizer
 {
     public interface IFilenameSampleService
     {
-        SampleResult GetStandardSample(NamingConfig nameSpec);
-        SampleResult GetMultiEpisodeSample(NamingConfig nameSpec);
-        string GetSeriesFolderSample(NamingConfig nameSpec);
-        string GetSeasonFolderSample(NamingConfig nameSpec);
+        List<string> GetContentSamples(NamingConfig namingConfig);
+        List<string> GetGameFolderSamples(NamingConfig namingConfig);
+        string GetPortFolderSample(NamingConfig namingConfig);
     }
 
     public class FileNameSampleService : IFilenameSampleService
     {
-        private readonly IBuildFileNames _buildFileNames;
-        private static Game _standardSeries;
-        private static Content _episode1;
-        private static Content _episode2;
-        private static Content _episode3;
-        private static List<Content> _singleEpisode;
-        private static List<Content> _multiEpisodes;
-        private static ContentFile _singleContentFile;
-        private static ContentFile _multiContentFile;
-        private static List<CustomFormat> _customFormats;
+        // Real games, with the titles, years and identifiers that IGDB gave on 2026-12-30:
+        // a plain one, one with an illegal character, and one without a release date
+        private static readonly List<Sample> Samples =
+        [
+            new("Chrono Trigger", 1995, 1802, "snes", "Chrono.Trigger.USA.SNES-RlsGrp"),
+            new("The Legend of Zelda: Breath of the Wild", 2017, 7346, "switch", "The.Legend.of.Zelda.Breath.of.the.Wild.NSW-RlsGrp"),
+            new("Chrono Trigger: Crimson Echoes", 0, 38266, "snes", "Chrono.Trigger.Crimson.Echoes.SNES-RlsGrp")
+        ];
 
-        public FileNameSampleService(IBuildFileNames buildFileNames)
+        private static readonly List<CustomFormat> CustomFormats =
+        [
+            new() { Name = "Verified Dump", IncludeCustomFormatWhenRenaming = true }
+        ];
+
+        private readonly IBuildFileNames _buildFileNames;
+        private readonly IPlatformService _platformService;
+
+        public FileNameSampleService(IBuildFileNames buildFileNames, IPlatformService platformService)
         {
             _buildFileNames = buildFileNames;
-
-            _standardSeries = new Game
-            {
-                Title = "The Series Title's!",
-                Year = 2010,
-                IgdbId = 12345,
-                Ports = new List<Port>
-                {
-                    new Port
-                    {
-                        PlatformId = 1,
-                        Title = "Part 1"
-                    }
-                }
-            };
-
-            _episode1 = new Content
-            {
-                PlatformId = 1,
-                ContentNumber = 1,
-                Title = "Episode Title (1)"
-            };
-
-            _episode2 = new Content
-            {
-                PlatformId = 1,
-                ContentNumber = 2,
-                Title = "Episode Title (2)"
-            };
-
-            _episode3 = new Content
-            {
-                PlatformId = 1,
-                ContentNumber = 3,
-                Title = "Episode Title (3)"
-            };
-
-            _singleEpisode = new List<Content> { _episode1 };
-            _multiEpisodes = new List<Content> { _episode1, _episode2, _episode3 };
-
-            var mediaInfo = new MediaInfoModel
-            {
-                VideoFormat = "AVC",
-                VideoBitDepth = 10,
-                VideoColourPrimaries = "bt2020",
-                VideoTransferCharacteristics = "HLG",
-                AudioStreams =
-                [
-                    new MediaInfoAudioStreamModel
-                    {
-                        Language = "ger",
-                        Format = "dts",
-                        Channels = 6,
-                        ChannelPositions = "5.1",
-                    }
-                ],
-                SubtitleStreams =
-                [
-                    new MediaInfoSubtitleStreamModel { Language = "eng" },
-                    new MediaInfoSubtitleStreamModel { Language = "ger" }
-                ],
-            };
-
-            _customFormats = new List<CustomFormat>
-            {
-                new CustomFormat
-                {
-                    Name = "Surround Sound",
-                    IncludeCustomFormatWhenRenaming = true
-                },
-                new CustomFormat
-                {
-                    Name = "x264",
-                    IncludeCustomFormatWhenRenaming = true
-                }
-            };
-
-            _singleContentFile = new ContentFile
-            {
-                Quality = new QualityModel(Quality.WEBDL1080p, new Revision(2)),
-                RelativePath = "The.Series.Title's!.S01E01.1080p.WEBDL.x264-EVOLVE.mkv",
-                SceneName = "The.Series.Title's!.S01E01.1080p.WEBDL.x264-EVOLVE",
-                ReleaseGroup = "RlsGrp",
-                MediaInfo = mediaInfo
-            };
-
-            _multiContentFile = new ContentFile
-            {
-                Quality = new QualityModel(Quality.WEBDL1080p, new Revision(2)),
-                RelativePath = "The.Series.Title's!.S01E01-E03.1080p.WEBDL.x264-EVOLVE.mkv",
-                SceneName = "The.Series.Title's!.S01E01-E03.1080p.WEBDL.x264-EVOLVE",
-                ReleaseGroup = "RlsGrp",
-                MediaInfo = mediaInfo,
-            };
+            _platformService = platformService;
         }
 
-        public SampleResult GetStandardSample(NamingConfig nameSpec)
+        public List<string> GetContentSamples(NamingConfig namingConfig)
         {
-            var result = new SampleResult
+            return Samples.Select(sample => BuildContentSample(sample, namingConfig)).ToList();
+        }
+
+        public List<string> GetGameFolderSamples(NamingConfig namingConfig)
+        {
+            return Samples.Select(sample => _buildFileNames.GetGameFolder(GetGame(sample), namingConfig)).ToList();
+        }
+
+        public string GetPortFolderSample(NamingConfig namingConfig)
+        {
+            var sample = Samples.First();
+
+            return _buildFileNames.GetPortFolder(GetGame(sample), GetPlatformId(sample), namingConfig);
+        }
+
+        private string BuildContentSample(Sample sample, NamingConfig namingConfig)
+        {
+            var content = new Content
             {
-                FileName = BuildSample(_singleEpisode, _standardSeries, _singleContentFile, nameSpec, _customFormats),
-                Series = _standardSeries,
-                Episodes = _singleEpisode,
-                ContentFile = _singleContentFile
+                PlatformId = GetPlatformId(sample),
+                ContentNumber = Content.BaseGameNumber,
+                Title = sample.Title
             };
 
-            return result;
-        }
-
-        public SampleResult GetMultiEpisodeSample(NamingConfig nameSpec)
-        {
-            var result = new SampleResult
+            var contentFile = new ContentFile
             {
-                FileName = BuildSample(_multiEpisodes, _standardSeries, _multiContentFile, nameSpec, _customFormats),
-                Series = _standardSeries,
-                Episodes = _multiEpisodes,
-                ContentFile = _multiContentFile
+                Quality = new QualityModel(Quality.Unknown),
+                RelativePath = sample.SceneName,
+                SceneName = sample.SceneName,
+                ReleaseGroup = "RlsGrp"
             };
 
-            return result;
+            return _buildFileNames.BuildFileName(content, GetGame(sample), contentFile, "", namingConfig, CustomFormats);
         }
 
-        public string GetSeriesFolderSample(NamingConfig nameSpec)
+        private int GetPlatformId(Sample sample)
         {
-            return _buildFileNames.GetSeriesFolder(_standardSeries, nameSpec);
+            return _platformService.FindByKey(sample.PlatformKey).Id;
         }
 
-        public string GetSeasonFolderSample(NamingConfig nameSpec)
+        private static Game GetGame(Sample sample)
         {
-            return _buildFileNames.GetSeasonFolder(_standardSeries, _episode1.PlatformId, nameSpec);
-        }
-
-        private string BuildSample(List<Content> episodes, Game series, ContentFile contentFile, NamingConfig nameSpec, List<CustomFormat> customFormats)
-        {
-            try
+            return new Game
             {
-                return _buildFileNames.BuildFileName(episodes, series, contentFile, "", nameSpec, customFormats);
-            }
-            catch (NamingFormatException)
-            {
-                return string.Empty;
-            }
+                Title = sample.Title,
+                Year = sample.Year,
+                IgdbId = sample.IgdbId
+            };
         }
+
+        private record Sample(string Title, int Year, int IgdbId, string PlatformKey, string SceneName);
     }
 }

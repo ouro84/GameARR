@@ -122,7 +122,7 @@ namespace NzbDrone.Core.Tv
                 (IsBaseGame(e) || e.IgdbId == content.IgdbId));
         }
 
-        // Files are named after the number: a content keeps it, and nothing inserted later moves it
+        // A content keeps its number, and nothing inserted later moves it
         private static int NextNumber(Dictionary<int, int> lastNumbers, int platformId)
         {
             var number = Math.Max(lastNumbers.GetValueOrDefault(platformId), Content.BaseGameNumber) + 1;

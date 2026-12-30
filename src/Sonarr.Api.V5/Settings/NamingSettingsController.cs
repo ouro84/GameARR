@@ -1,5 +1,4 @@
 using FluentValidation;
-using FluentValidation.Results;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
@@ -16,20 +15,16 @@ public class NamingSettingsController : RestController<NamingSettingsResource>
 {
     private readonly INamingConfigService _namingConfigService;
     private readonly IFilenameSampleService _filenameSampleService;
-    private readonly IFilenameValidationService _filenameValidationService;
 
     public NamingSettingsController(INamingConfigService namingConfigService,
-                              IFilenameSampleService filenameSampleService,
-                              IFilenameValidationService filenameValidationService)
+                              IFilenameSampleService filenameSampleService)
     {
         _namingConfigService = namingConfigService;
         _filenameSampleService = filenameSampleService;
-        _filenameValidationService = filenameValidationService;
 
-        SharedValidator.RuleFor(c => c.MultiContentStyle).InclusiveBetween(0, 5);
-        SharedValidator.RuleFor(c => c.StandardContentFormat).ValidEpisodeFormat();
-        SharedValidator.RuleFor(c => c.GameFolderFormat).ValidSeriesFolderFormat();
-        SharedValidator.RuleFor(c => c.PortFolderFormat).ValidSeasonFolderFormat();
+        SharedValidator.RuleFor(c => c.StandardContentFormat).ValidContentFormat();
+        SharedValidator.RuleFor(c => c.GameFolderFormat).ValidGameFolderFormat();
+        SharedValidator.RuleFor(c => c.PortFolderFormat).ValidPortFolderFormat();
         SharedValidator.RuleFor(c => c.CustomColonReplacementFormat).ValidCustomColonReplacement().When(c => c.ColonReplacementFormat == (int)ColonReplacementFormat.Custom);
     }
 
@@ -49,10 +44,7 @@ public class NamingSettingsController : RestController<NamingSettingsResource>
     [Consumes("application/json")]
     public Results<Accepted<NamingSettingsResource>, NotFound> UpdateNamingConfig([FromBody] NamingSettingsResource resource)
     {
-        var nameSpec = resource.ToModel();
-        ValidateFormatResult(nameSpec);
-
-        _namingConfigService.Save(nameSpec);
+        _namingConfigService.Save(resource.ToModel());
 
         return TypedAccepted(resource.Id);
     }
@@ -69,44 +61,21 @@ public class NamingSettingsController : RestController<NamingSettingsResource>
         var nameSpec = settings.ToModel();
         var sampleResource = new NamingExampleResource();
 
-        var singleContentSampleResult = _filenameSampleService.GetStandardSample(nameSpec);
-        var multiContentSampleResult = _filenameSampleService.GetMultiEpisodeSample(nameSpec);
+        if (FileNameValidation.IsValidContentFormat(nameSpec.StandardContentFormat))
+        {
+            sampleResource.ContentExamples = _filenameSampleService.GetContentSamples(nameSpec);
+        }
 
-        sampleResource.SingleContentExample = _filenameValidationService.ValidateStandardFilename(singleContentSampleResult) != null
-                ? null
-                : singleContentSampleResult.FileName;
+        if (nameSpec.GameFolderFormat.IsNotNullOrWhiteSpace())
+        {
+            sampleResource.GameFolderExamples = _filenameSampleService.GetGameFolderSamples(nameSpec);
+        }
 
-        sampleResource.MultiContentExample = _filenameValidationService.ValidateStandardFilename(multiContentSampleResult) != null
-                ? null
-                : multiContentSampleResult.FileName;
-
-        sampleResource.GameFolderExample = nameSpec.SeriesFolderFormat.IsNullOrWhiteSpace()
-            ? null
-            : _filenameSampleService.GetSeriesFolderSample(nameSpec);
-
-        sampleResource.PortFolderExample = nameSpec.SeasonFolderFormat.IsNullOrWhiteSpace()
-            ? null
-            : _filenameSampleService.GetSeasonFolderSample(nameSpec);
+        if (nameSpec.PortFolderFormat.IsNotNullOrWhiteSpace())
+        {
+            sampleResource.PortFolderExample = _filenameSampleService.GetPortFolderSample(nameSpec);
+        }
 
         return TypedResults.Ok(sampleResource);
-    }
-
-    private void ValidateFormatResult(NamingConfig nameSpec)
-    {
-        var singleContentSampleResult = _filenameSampleService.GetStandardSample(nameSpec);
-        var multiContentSampleResult = _filenameSampleService.GetMultiEpisodeSample(nameSpec);
-
-        var singleContentValidationResult = _filenameValidationService.ValidateStandardFilename(singleContentSampleResult);
-        var multiContentValidationResult = _filenameValidationService.ValidateStandardFilename(multiContentSampleResult);
-
-        var validationFailures = new List<ValidationFailure>();
-
-        validationFailures.AddIfNotNull(singleContentValidationResult);
-        validationFailures.AddIfNotNull(multiContentValidationResult);
-
-        if (validationFailures.Any())
-        {
-            throw new ValidationException(validationFailures.DistinctBy(v => v.PropertyName).ToArray());
-        }
     }
 }

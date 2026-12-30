@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Parser.Model;
@@ -25,13 +26,13 @@ public class LocalContentCustomFormatCalculationService : ILocalContentCustomFor
 
     public List<CustomFormat> ParseContentCustomFormats(LocalContent localContent)
     {
-        var fileNameUsedForCustomFormatCalculation = _fileNameBuilder.BuildFileName(localContent.Contents, localContent.Game, localContent.ToContentFile());
+        var fileNameUsedForCustomFormatCalculation = _fileNameBuilder.BuildFileName(localContent.Contents.First(), localContent.Game, localContent.ToContentFile());
         return _formatCalculator.ParseCustomFormat(localContent, fileNameUsedForCustomFormatCalculation);
     }
 
     public void UpdateContentCustomFormats(LocalContent localContent)
     {
-        var fileNameUsedForCustomFormatCalculation = _fileNameBuilder.BuildFileName(localContent.Contents, localContent.Game, localContent.ToContentFile());
+        var fileNameUsedForCustomFormatCalculation = _fileNameBuilder.BuildFileName(localContent.Contents.First(), localContent.Game, localContent.ToContentFile());
         localContent.CustomFormats = _formatCalculator.ParseCustomFormat(localContent, fileNameUsedForCustomFormatCalculation);
         localContent.FileNameUsedForCustomFormatCalculation = fileNameUsedForCustomFormatCalculation;
         localContent.CustomFormatScore = localContent.Game.QualityProfile?.Value.CalculateCustomFormatScore(localContent.CustomFormats) ?? 0;

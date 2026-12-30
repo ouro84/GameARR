@@ -110,7 +110,7 @@ namespace NzbDrone.Core.MediaFiles
                 }
 
                 var platformId = contentsInFile.First().PlatformId;
-                var newPath = _filenameBuilder.BuildFilePath(contentsInFile, game, file, Path.GetExtension(contentFilePath));
+                var newPath = _filenameBuilder.BuildFilePath(contentsInFile.First(), game, file, Path.GetExtension(contentFilePath));
 
                 if (!contentFilePath.PathEquals(newPath, StringComparison.Ordinal))
                 {

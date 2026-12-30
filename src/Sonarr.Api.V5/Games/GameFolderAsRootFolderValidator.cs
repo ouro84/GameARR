@@ -36,7 +36,7 @@ public class GameFolderAsRootFolderValidator : PropertyValidator
 
         var rootFolder = new DirectoryInfo(rootFolderPath).Name;
         var game = gameResource.ToModel();
-        var gameFolder = _fileNameBuilder.GetSeriesFolder(game);
+        var gameFolder = _fileNameBuilder.GetGameFolder(game);
 
         context.MessageFormatter.AppendArgument("rootFolderPath", rootFolderPath);
         context.MessageFormatter.AppendArgument("gameFolder", gameFolder);

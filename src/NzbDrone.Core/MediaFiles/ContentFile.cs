@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Datastore;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles.MediaInfo;
@@ -32,26 +31,6 @@ namespace NzbDrone.Core.MediaFiles
         public override string ToString()
         {
             return string.Format("[{0}] {1}", Id, RelativePath);
-        }
-
-        public string GetSceneOrFileName()
-        {
-            if (SceneName.IsNotNullOrWhiteSpace())
-            {
-                return SceneName;
-            }
-
-            if (RelativePath.IsNotNullOrWhiteSpace())
-            {
-                return System.IO.Path.GetFileNameWithoutExtension(RelativePath);
-            }
-
-            if (Path.IsNotNullOrWhiteSpace())
-            {
-                return System.IO.Path.GetFileNameWithoutExtension(Path);
-            }
-
-            return string.Empty;
         }
     }
 }

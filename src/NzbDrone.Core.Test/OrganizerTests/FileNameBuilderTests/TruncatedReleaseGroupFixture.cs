@@ -16,36 +16,30 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
     public class TruncatedReleaseGroupFixture : CoreTest<FileNameBuilder>
     {
-        private Game _series;
-        private List<Content> _episodes;
+        private Game _game;
+        private Content _content;
         private ContentFile _contentFile;
         private NamingConfig _namingConfig;
 
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Game>
+            _game = Builder<Game>
                     .CreateNew()
-                    .With(s => s.Title = "Series Title")
+                    .With(s => s.Title = "Game Title")
                     .Build();
 
             _namingConfig = NamingConfig.Default;
-            _namingConfig.MultiEpisodeStyle = 0;
-            _namingConfig.RenameEpisodes = true;
+            _namingConfig.RenameContents = true;
 
             Mocker.GetMock<INamingConfigService>()
                   .Setup(c => c.GetConfig()).Returns(_namingConfig);
 
-            _episodes = new List<Content>
-                        {
-                            Builder<Content>.CreateNew()
-                                            .With(e => e.Title = "Episode Title 1")
-                                            .With(e => e.PlatformId = 1)
-                                            .With(e => e.ContentNumber = 1)
-                                            .Build()
-                        };
+            _content = Builder<Content>.CreateNew()
+                            .With(e => e.Title = "Chapter Title 1")
+                            .Build();
 
-            _contentFile = new ContentFile { Quality = new QualityModel(Quality.HDTV720p), ReleaseGroup = "SonarrTest" };
+            _contentFile = new ContentFile { Quality = new QualityModel(Quality.HDTV720p), ReleaseGroup = "RlsGrp" };
 
             Mocker.GetMock<IQualityDefinitionService>()
                 .Setup(v => v.Get(Moq.It.IsAny<Quality>()))
@@ -56,39 +50,32 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                   .Returns(new List<CustomFormat>());
         }
 
-        private void GivenProper()
-        {
-            _contentFile.Quality.Revision.Version = 2;
-        }
-
         [Test]
         public void should_truncate_from_beginning()
         {
-            _series.Title = "The Fantastic Life of Mr. Sisko";
+            _game.Title = "The Fantastic Life of Mr. Sisko";
 
             _contentFile.Quality.Quality = Quality.Bluray1080p;
             _contentFile.ReleaseGroup = "IWishIWasALittleBitTallerIWishIWasABallerIWishIHadAGirlWhoLookedGoodIWouldCallHerIWishIHadARabbitInAHatWithABatAndASixFourImpala";
-            _episodes = _episodes.Take(1).ToList();
-            _namingConfig.StandardEpisodeFormat = "{Series Title} - S{season:00}E{episode:00} - {Episode Title} {Quality Full}-{ReleaseGroup:12}";
+            _namingConfig.StandardContentFormat = "{Game Title} - {Content Title} {Quality Full}-{ReleaseGroup:12}";
 
-            var result = Subject.BuildFileName(_episodes, _series, _contentFile, ".mkv");
+            var result = Subject.BuildFileName(_content, _game, _contentFile, ".mkv");
             result.Length.Should().BeLessOrEqualTo(255);
-            result.Should().Be("The Fantastic Life of Mr. Sisko - S01E01 - Episode Title 1 Bluray-1080p-IWishIWas....mkv");
+            result.Should().Be("The Fantastic Life of Mr. Sisko - Chapter Title 1 Bluray-1080p-IWishIWas....mkv");
         }
 
         [Test]
         public void should_truncate_from_from_end()
         {
-            _series.Title = "The Fantastic Life of Mr. Sisko";
+            _game.Title = "The Fantastic Life of Mr. Sisko";
 
             _contentFile.Quality.Quality = Quality.Bluray1080p;
             _contentFile.ReleaseGroup = "IWishIWasALittleBitTallerIWishIWasABallerIWishIHadAGirlWhoLookedGoodIWouldCallHerIWishIHadARabbitInAHatWithABatAndASixFourImpala";
-            _episodes = _episodes.Take(1).ToList();
-            _namingConfig.StandardEpisodeFormat = "{Series Title} - S{season:00}E{episode:00} - {Episode Title} {Quality Full}-{ReleaseGroup:-17}";
+            _namingConfig.StandardContentFormat = "{Game Title} - {Content Title} {Quality Full}-{ReleaseGroup:-17}";
 
-            var result = Subject.BuildFileName(_episodes, _series, _contentFile, ".mkv");
+            var result = Subject.BuildFileName(_content, _game, _contentFile, ".mkv");
             result.Length.Should().BeLessOrEqualTo(255);
-            result.Should().Be("The Fantastic Life of Mr. Sisko - S01E01 - Episode Title 1 Bluray-1080p-...ASixFourImpala.mkv");
+            result.Should().Be("The Fantastic Life of Mr. Sisko - Chapter Title 1 Bluray-1080p-...ASixFourImpala.mkv");
         }
     }
 }

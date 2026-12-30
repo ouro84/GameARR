@@ -44,7 +44,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Specifications
                                 };
 
             Mocker.GetMock<IBuildFileNames>()
-                  .Setup(s => s.RequiresEpisodeTitle(_game, contents))
+                  .Setup(s => s.RequiresContentTitle())
                   .Returns(true);
         }
 
@@ -88,7 +88,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Specifications
             _localContent.Contents.First().Title = "TBA";
 
             Mocker.GetMock<IBuildFileNames>()
-                  .Setup(s => s.RequiresEpisodeTitle(_game, _localContent.Contents))
+                  .Setup(s => s.RequiresContentTitle())
                   .Returns(false);
 
             Subject.IsSatisfiedBy(_localContent, null).Accepted.Should().BeTrue();

@@ -15,29 +15,29 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
     [TestFixture]
     public class OriginalTitleFixture : CoreTest<FileNameBuilder>
     {
-        private Game _series;
-        private Content _episode;
+        private Game _game;
+        private Content _content;
         private ContentFile _contentFile;
         private NamingConfig _namingConfig;
 
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Game>
+            _game = Builder<Game>
                     .CreateNew()
-                    .With(s => s.Title = "My Series")
+                    .With(s => s.Title = "Chrono Trigger")
                     .Build();
 
-            _episode = Builder<Content>.CreateNew()
-                            .With(e => e.Title = "City Sushi")
+            _content = Builder<Content>.CreateNew()
+                            .With(e => e.Title = "Crimson Echoes")
                             .With(e => e.PlatformId = 15)
                             .With(e => e.ContentNumber = 6)
                             .Build();
 
-            _contentFile = new ContentFile { Id = 5, Quality = new QualityModel(Quality.HDTV720p), ReleaseGroup = "SonarrTest" };
+            _contentFile = new ContentFile { Id = 5, Quality = new QualityModel(Quality.HDTV720p), ReleaseGroup = "RlsGrp" };
 
             _namingConfig = NamingConfig.Default;
-            _namingConfig.RenameEpisodes = true;
+            _namingConfig.RenameContents = true;
 
             Mocker.GetMock<INamingConfigService>()
                   .Setup(c => c.GetConfig()).Returns(_namingConfig);
@@ -54,53 +54,53 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [Test]
         public void should_include_original_title_if_not_current_file_name()
         {
-            _contentFile.SceneName = "my.series.s15e06";
-            _contentFile.RelativePath = "My Series - S15E06 - City Sushi";
-            _namingConfig.StandardEpisodeFormat = "{Series Title} - S{season:00}E{episode:00} - {Episode Title} {[Original Title]}";
+            _contentFile.SceneName = "chrono.trigger.usa.snes";
+            _contentFile.RelativePath = "Chrono Trigger (USA)";
+            _namingConfig.StandardContentFormat = "{Game Title} - {Content Title} {[Original Title]}";
 
-            Subject.BuildFileName(new List<Content> { _episode }, _series, _contentFile)
-                   .Should().Be("My Series - S15E06 - City Sushi [my.series.s15e06]");
+            Subject.BuildFileName(_content, _game, _contentFile)
+                   .Should().Be("Chrono Trigger - Crimson Echoes [chrono.trigger.usa.snes]");
         }
 
         [Test]
         public void should_include_current_filename_if_not_renaming_files()
         {
-            _contentFile.SceneName = "my.series.s15e06";
-            _namingConfig.RenameEpisodes = false;
+            _contentFile.SceneName = "chrono.trigger.usa.snes";
+            _namingConfig.RenameContents = false;
 
-            Subject.BuildFileName(new List<Content> { _episode }, _series, _contentFile)
-                   .Should().Be("my.series.s15e06");
+            Subject.BuildFileName(_content, _game, _contentFile)
+                   .Should().Be("chrono.trigger.usa.snes");
         }
 
         [Test]
-        public void should_include_current_filename_if_not_including_season_and_episode_tokens_for_standard_series()
+        public void should_include_current_filename_if_not_including_game_title()
         {
-            _contentFile.RelativePath = "My Series - S15E06 - City Sushi";
-            _namingConfig.StandardEpisodeFormat = "{Original Title} {Quality Title}";
+            _contentFile.RelativePath = "Chrono Trigger (USA)";
+            _namingConfig.StandardContentFormat = "{Original Title} {Quality Title}";
 
-            Subject.BuildFileName(new List<Content> { _episode }, _series, _contentFile)
-                   .Should().Be("My Series - S15E06 - City Sushi HDTV-720p");
+            Subject.BuildFileName(_content, _game, _contentFile)
+                   .Should().Be("Chrono Trigger (USA) HDTV-720p");
         }
 
         [Test]
-        public void should_not_include_current_filename_if_including_season_and_episode_tokens_for_standard_series()
+        public void should_not_include_current_filename_if_including_game_title()
         {
-            _contentFile.RelativePath = "My Series - S15E06 - City Sushi";
-            _namingConfig.StandardEpisodeFormat = "{Series Title} - S{season:00}E{episode:00} {[Original Title]}";
+            _contentFile.RelativePath = "Chrono Trigger (USA)";
+            _namingConfig.StandardContentFormat = "{Game Title} {[Original Title]}";
 
-            Subject.BuildFileName(new List<Content> { _episode }, _series, _contentFile)
-                   .Should().Be("My Series - S15E06");
+            Subject.BuildFileName(_content, _game, _contentFile)
+                   .Should().Be("Chrono Trigger");
         }
 
         [Test]
-        public void should_include_current_filename_for_new_file_if_including_season_and_episode_tokens_for_standard_series()
+        public void should_include_current_filename_for_new_file_if_including_game_title()
         {
             _contentFile.Id = 0;
-            _contentFile.RelativePath = "My Series - S15E06 - City Sushi";
-            _namingConfig.StandardEpisodeFormat = "{Series Title} - S{season:00}E{episode:00} {[Original Title]}";
+            _contentFile.RelativePath = "Chrono Trigger (USA)";
+            _namingConfig.StandardContentFormat = "{Game Title} {[Original Title]}";
 
-            Subject.BuildFileName(new List<Content> { _episode }, _series, _contentFile)
-                   .Should().Be("My Series - S15E06 [My Series - S15E06 - City Sushi]");
+            Subject.BuildFileName(_content, _game, _contentFile)
+                   .Should().Be("Chrono Trigger [Chrono Trigger (USA)]");
         }
     }
 }
