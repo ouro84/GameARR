@@ -269,7 +269,7 @@ namespace NzbDrone.Core.Organizer
             }
 
             // Try the second character if the first was non alphanumeric
-            if (char.IsLetterOrDigit(title[1]))
+            if (title.Length > 1 && char.IsLetterOrDigit(title[1]))
             {
                 return title.Substring(1, 1).ToUpper().RemoveDiacritics()[0].ToString();
             }

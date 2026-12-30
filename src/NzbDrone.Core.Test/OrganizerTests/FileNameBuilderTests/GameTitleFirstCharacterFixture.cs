@@ -6,6 +6,7 @@ using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
+using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 {
@@ -42,13 +43,13 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [TestCase(".hack", "H\\hack")]
         [TestCase("Ütopya", "U\\Ütopya")]
         [TestCase("Æon Flux", "A\\Æon Flux")]
-
+        [TestCase("+", "_\\+")]
         public void should_get_expected_folder_name_back(string title, string expected)
         {
             _game.Title = title;
             _namingConfig.GameFolderFormat = "{Game TitleFirstCharacter}\\{Game Title}";
 
-            Subject.GetGameFolder(_game).Should().Be(expected);
+            Subject.GetGameFolder(_game).Should().Be(expected.AsOsAgnostic());
         }
 
         [Test]
@@ -57,7 +58,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _game.Title = "Westworld";
             _namingConfig.GameFolderFormat = "{game titlefirstcharacter}\\{game title}";
 
-            Subject.GetGameFolder(_game).Should().Be("w\\westworld");
+            Subject.GetGameFolder(_game).Should().Be("w\\westworld".AsOsAgnostic());
         }
     }
 }
