@@ -176,6 +176,18 @@ non vérifié s'écrit « À CONFIRMER ».
   propriétés de `ManualImportFile` (`gameId`, `contentIds`,
   `contentFileId`) sont les clés écrites par
   `InteractiveImportModalContent.tsx` (relevé le 2026-12-24 sur #6).
+- `RefreshContentService` donne son `ContentNumber` à un Contenu au
+  premier enregistrement : 1 pour le jeu de base
+  (`Content.BaseGameNumber`), puis 2, 3… par Portage pour les DLC. Le
+  numéro nomme les fichiers : il ne change plus ensuite. IGDB ne numérote
+  pas les DLC, le fournisseur les rend donc avec le numéro 0 ; un DLC se
+  retrouve par (`PlatformId`, `IgdbId`), jamais par ce 0 (décidé le
+  2026-12-30 sur #3).
+- Un `.Returns<T1, T2, …>(…)` de Moq qui liste les types des paramètres
+  compile encore quand la méthode simulée perd un paramètre, et échoue à
+  l'exécution (« Invalid callback. Setup on method with 5 parameter(s) »).
+  Après un changement de signature, cherche `Returns<` et `Callback<`
+  dans les tests (mesuré le 2026-12-30 sur `IParsingService.Map`).
 - Une clé de tri inconnue ne produit pas d'erreur : l'API répond 200 et
   trie par la clé par défaut (`/queue?sortKey=episodes.title` trie par
   `timeleft`). Une ancienne route répond 404 en `GET` mais 405 en
