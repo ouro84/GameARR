@@ -200,12 +200,6 @@
   flex: 0 0 175px;
 }
 
-.language {
-  composes: cell;
-
-  flex: 0 0 130px;
-}
-
 .actions {
   composes: cell;
 

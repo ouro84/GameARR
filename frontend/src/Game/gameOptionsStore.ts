@@ -226,12 +226,6 @@ const { useOptions, useOption, setOption, setSort, getOptions } =
           isVisible: false,
         },
         {
-          name: 'language',
-          label: () => translate('Language'),
-          isSortable: true,
-          isVisible: false,
-        },
-        {
           name: 'actions',
           label: '',
           columnLabel: () => translate('Actions'),

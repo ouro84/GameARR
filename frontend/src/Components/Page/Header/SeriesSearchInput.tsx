@@ -47,13 +47,7 @@ interface AddNewSeriesSuggestion {
 export interface SuggestedSeries
   extends Pick<
     Game,
-    | 'id'
-    | 'title'
-    | 'titleSlug'
-    | 'sortTitle'
-    | 'images'
-    | 'translations'
-    | 'igdbId'
+    'id' | 'title' | 'titleSlug' | 'sortTitle' | 'images' | 'igdbId'
   > {
   firstCharacter: string;
   tags: Tag[];
@@ -88,7 +82,6 @@ function useSeriesSuggestions(tagList: ReadonlyArray<Tag>) {
         titleSlug,
         sortTitle,
         images,
-        translations = [],
         igdbId,
         tags = [],
       } = series;
@@ -99,7 +92,6 @@ function useSeriesSuggestions(tagList: ReadonlyArray<Tag>) {
         titleSlug,
         sortTitle,
         images,
-        translations,
         igdbId,
         firstCharacter: title.charAt(0).toLowerCase(),
         tags: tags.reduce<Tag[]>((acc, id) => {

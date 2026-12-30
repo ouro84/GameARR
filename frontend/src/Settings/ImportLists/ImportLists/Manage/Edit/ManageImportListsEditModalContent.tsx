@@ -1,6 +1,5 @@
 import React, { useCallback, useState } from 'react';
 import FormInput from 'Components/Form/FormInput';
-import FormInputHelpText from 'Components/Form/FormInputHelpText';
 import FormLabel from 'Components/Form/FormLabel';
 import FormRow from 'Components/Form/FormRow';
 import { EnhancedSelectInputValue } from 'Components/Form/Select/EnhancedSelectInput';
@@ -11,7 +10,6 @@ import ModalFooter from 'Components/Modal/ModalFooter';
 import ModalHeader from 'Components/Modal/ModalHeader';
 import ModalSection from 'Components/ModalSection';
 import { inputTypes } from 'Helpers/Props';
-import Language from 'Language/Language';
 import tagExistingOptions from 'Settings/ImportLists/ImportLists/tagExistingOptions';
 import { TagExisting } from 'Settings/ImportLists/ImportLists/useImportLists';
 import { InputChanged } from 'typings/inputs';
@@ -22,7 +20,6 @@ interface SavePayload {
   enableAutomaticAdd?: boolean;
   qualityProfileId?: number;
   rootFolderPath?: string;
-  language?: Language;
   tagExisting?: TagExisting;
 }
 
@@ -77,7 +74,6 @@ function ManageImportListsEditModalContent(
     NO_CHANGE
   );
   const [rootFolderPath, setRootFolderPath] = useState(NO_CHANGE);
-  const [language, setLanguage] = useState<string | Language>(NO_CHANGE);
   const [tagExisting, setTagExisting] = useState<
     TagExisting | typeof NO_CHANGE
   >(NO_CHANGE);
@@ -101,11 +97,6 @@ function ManageImportListsEditModalContent(
       payload.rootFolderPath = rootFolderPath;
     }
 
-    if (language !== NO_CHANGE) {
-      hasChanges = true;
-      payload.language = language as Language;
-    }
-
     if (tagExisting !== NO_CHANGE) {
       hasChanges = true;
       payload.tagExisting = tagExisting;
@@ -120,7 +111,6 @@ function ManageImportListsEditModalContent(
     enableAutomaticAdd,
     qualityProfileId,
     rootFolderPath,
-    language,
     tagExisting,
     onSavePress,
     onModalClose,
@@ -136,9 +126,6 @@ function ManageImportListsEditModalContent(
         break;
       case 'rootFolderPath':
         setRootFolderPath(value as string);
-        break;
-      case 'language':
-        setLanguage(value as Language);
         break;
       case 'tagExisting':
         setTagExisting(value as TagExisting);
@@ -192,21 +179,6 @@ function ManageImportListsEditModalContent(
               includeNoChange={true}
               includeNoChangeDisabled={false}
               selectedValueOptions={{ includeFreeSpace: false }}
-              onChange={onInputChange}
-            />
-          </FormRow>
-
-          <FormRow>
-            <FormLabel>{translate('Language')}</FormLabel>
-
-            <FormInputHelpText text={translate('ListLanguageHelpText')} />
-            <FormInput
-              type={inputTypes.LANGUAGE_SELECT}
-              name="language"
-              value={language}
-              includeAny={false}
-              includeNoChange={true}
-              includeNoChangeDisabled={false}
               onChange={onInputChange}
             />
           </FormRow>

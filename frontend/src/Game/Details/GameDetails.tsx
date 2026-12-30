@@ -391,7 +391,6 @@ function GameDetails({ gameId }: GameDetailsProps) {
     pendingPath,
     statistics = {} as Statistics,
     qualityProfileId,
-    language,
     status,
     network,
     originalLanguage,
@@ -714,17 +713,6 @@ function GameDetails({ gameId }: GameDetailsProps) {
                         <QualityProfileName
                           qualityProfileId={qualityProfileId}
                         />
-                      </span>
-                    </Label>
-
-                    <Label
-                      className={styles.detailsLabel}
-                      title={translate('Language')}
-                      size={sizes.LARGE}
-                      icon={icons.LANGUAGE}
-                    >
-                      <span className={styles.languageName}>
-                        {language.name}
                       </span>
                     </Label>
 

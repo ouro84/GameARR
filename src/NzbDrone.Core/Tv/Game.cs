@@ -13,7 +13,6 @@ namespace NzbDrone.Core.Tv
         {
             Images = new List<MediaCover.MediaCover>();
             Genres = new List<string>();
-            Translations = new List<GameTranslation>();
             Ports = new List<Port>();
             Tags = new HashSet<int>();
             OriginalLanguage = Language.English;
@@ -42,11 +41,9 @@ namespace NzbDrone.Core.Tv
         public string RootFolderPath { get; set; }
         public DateTime Added { get; set; }
         public LazyLoaded<QualityProfile> QualityProfile { get; set; }
-        public Language Language { get; set; }
         public Language OriginalLanguage { get; set; }
         public string OriginalTitle { get; set; }
         public string CleanOriginalTitle { get; set; }
-        public List<GameTranslation> Translations { get; set; }
         public List<Port> Ports { get; set; }
         public HashSet<int> Tags { get; set; }
         public AddGameOptions AddOptions { get; set; }
@@ -71,8 +68,6 @@ namespace NzbDrone.Core.Tv
             RootFolderPath = otherGame.RootFolderPath;
             Tags = otherGame.Tags;
             AddOptions = otherGame.AddOptions;
-
-            Language = otherGame.Language;
         }
     }
 }

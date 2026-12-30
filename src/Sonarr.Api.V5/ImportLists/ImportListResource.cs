@@ -1,5 +1,4 @@
 using NzbDrone.Core.ImportLists;
-using NzbDrone.Core.Languages;
 using NzbDrone.Core.Tv;
 using Sonarr.Api.V5.Provider;
 
@@ -13,7 +12,6 @@ public class ImportListResource : ProviderResource<ImportListResource>
     public NewItemMonitorTypes MonitorNewItems { get; set; }
     public string? RootFolderPath { get; set; }
     public int QualityProfileId { get; set; }
-    public Language? Language { get; set; }
     public bool SeasonFolder { get; set; }
     public ImportListType ListType { get; set; }
     public int ListOrder { get; set; }
@@ -33,7 +31,6 @@ public class ImportListResourceMapper : ProviderResourceMapper<ImportListResourc
         resource.MonitorNewItems = definition.MonitorNewItems;
         resource.RootFolderPath = definition.RootFolderPath;
         resource.QualityProfileId = definition.QualityProfileId;
-        resource.Language = definition.Language;
         resource.SeasonFolder = definition.SeasonFolder;
         resource.ListType = definition.ListType;
         resource.ListOrder = (int)definition.ListType;
@@ -53,7 +50,6 @@ public class ImportListResourceMapper : ProviderResourceMapper<ImportListResourc
         definition.MonitorNewItems = resource.MonitorNewItems;
         definition.RootFolderPath = resource.RootFolderPath;
         definition.QualityProfileId = resource.QualityProfileId;
-        definition.Language = resource.Language ?? Language.English;
         definition.SeasonFolder = resource.SeasonFolder;
         definition.ListType = resource.ListType;
         definition.MinRefreshInterval = resource.MinRefreshInterval;

@@ -5,7 +5,6 @@ import CheckInput from 'Components/Form/CheckInput';
 import EnhancedSelectInput, {
   EnhancedSelectInputValue,
 } from 'Components/Form/Select/EnhancedSelectInput';
-import LanguageSelectInput from 'Components/Form/Select/LanguageSelectInput';
 import MonitorEpisodesSelectInput from 'Components/Form/Select/MonitorEpisodesSelectInput';
 import QualityProfileSelectInput from 'Components/Form/Select/QualityProfileSelectInput';
 import Label from 'Components/Label';
@@ -58,7 +57,6 @@ function ImportGameCard({
 
   const {
     relativePath,
-    language,
     monitor,
     qualityProfileId,
     seasonFolder,
@@ -224,21 +222,6 @@ function ImportGameCard({
                 value={qualityProfileId}
                 modalTitle={translate('QualityProfile')}
                 isDisabled={!selectedGame}
-                onChange={handleInputChange}
-              />
-            </div>
-
-            <div className={styles.setting}>
-              <div className={styles.settingLabel}>
-                {translate('MetadataLanguage')}
-              </div>
-
-              <LanguageSelectInput
-                name="language"
-                value={language}
-                modalTitle={translate('MetadataLanguage')}
-                isDisabled={!selectedGame}
-                includeAny={false}
                 onChange={handleInputChange}
               />
             </div>

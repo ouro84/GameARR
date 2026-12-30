@@ -1,6 +1,5 @@
 using System;
 using Equ;
-using NzbDrone.Core.Languages;
 using NzbDrone.Core.ThingiProvider;
 using NzbDrone.Core.Tv;
 
@@ -15,7 +14,6 @@ namespace NzbDrone.Core.ImportLists
         public MonitorTypes ShouldMonitor { get; set; }
         public NewItemMonitorTypes MonitorNewItems { get; set; }
         public int QualityProfileId { get; set; }
-        public Language Language { get; set; }
         public bool SeasonFolder { get; set; }
         public string RootFolderPath { get; set; }
         public TagExistingType TagExisting { get; set; }

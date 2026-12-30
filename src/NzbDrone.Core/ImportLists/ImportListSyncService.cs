@@ -187,7 +187,6 @@ namespace NzbDrone.Core.ImportLists
                         MonitorNewItems = importList.MonitorNewItems,
                         RootFolderPath = importList.RootFolderPath,
                         QualityProfileId = importList.QualityProfileId,
-                        Language = importList.Language,
                         SeasonFolder = importList.SeasonFolder,
                         Ports = item.Seasons,
                         Tags = new HashSet<int>(importList.Tags),

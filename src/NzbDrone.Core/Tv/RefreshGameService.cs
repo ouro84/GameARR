@@ -21,7 +21,6 @@ namespace NzbDrone.Core.Tv
     {
         private readonly IProvideGameInfo _gameInfo;
         private readonly IGameService _gameService;
-        private readonly IGameTranslationService _gameTranslationService;
         private readonly IRefreshContentService _refreshContentService;
         private readonly IEventAggregator _eventAggregator;
         private readonly IDiskScanService _diskScanService;
@@ -32,7 +31,6 @@ namespace NzbDrone.Core.Tv
 
         public RefreshGameService(IProvideGameInfo gameInfo,
                                     IGameService gameService,
-                                    IGameTranslationService gameTranslationService,
                                     IRefreshContentService refreshContentService,
                                     IEventAggregator eventAggregator,
                                     IDiskScanService diskScanService,
@@ -43,7 +41,6 @@ namespace NzbDrone.Core.Tv
         {
             _gameInfo = gameInfo;
             _gameService = gameService;
-            _gameTranslationService = gameTranslationService;
             _refreshContentService = refreshContentService;
             _eventAggregator = eventAggregator;
             _diskScanService = diskScanService;
@@ -118,7 +115,6 @@ namespace NzbDrone.Core.Tv
             game.Ports = UpdatePorts(game, gameInfo);
 
             _gameService.UpdateGame(game, publishUpdatedEvent: false);
-            _gameTranslationService.UpdateTranslations(game.Id, gameInfo.Translations);
             _refreshContentService.RefreshContentInfo(game, contents);
 
             _logger.Debug("Finished game refresh for {0}", game.Title);

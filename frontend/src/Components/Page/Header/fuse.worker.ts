@@ -10,7 +10,7 @@ const fuseOptions = {
   threshold: 0.3,
   maxPatternLength: 32,
   minMatchCharLength: 1,
-  keys: ['title', 'translations.title', 'igdbId', 'tags.label'],
+  keys: ['title', 'igdbId', 'tags.label'],
 };
 
 let series: SuggestedSeries[] = [];

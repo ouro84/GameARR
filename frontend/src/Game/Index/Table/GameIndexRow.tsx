@@ -128,7 +128,6 @@ function GameIndexRow(props: GameIndexRowProps) {
     network,
     originalLanguage,
     year,
-    language,
     genres = [],
     ratings,
     ports = [],
@@ -483,14 +482,6 @@ function GameIndexRow(props: GameIndexRowProps) {
               {monitorNewItems === 'all'
                 ? translate('PortsMonitoredAll')
                 : translate('PortsMonitoredNone')}
-            </VirtualTableRowCell>
-          );
-        }
-
-        if (name === 'language') {
-          return (
-            <VirtualTableRowCell key={name} className={styles[name]}>
-              {language.name}
             </VirtualTableRowCell>
           );
         }

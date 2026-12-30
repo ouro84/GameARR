@@ -166,12 +166,6 @@ const SORT_PREDICATES = {
     return originalLanguage?.name ?? '';
   },
 
-  language: (item: Game, _: SortDirection) => {
-    const { language } = item;
-
-    return language?.name ?? '';
-  },
-
   ratings: (item: Game, _: SortDirection) => {
     const { ratings } = item;
 
@@ -751,7 +745,7 @@ export const useSaveGame = () => {
 
   const saveGame = useCallback(
     (
-      { images, ports, statistics, translations, ...payload }: SaveGamePayload,
+      { images, ports, statistics, ...payload }: SaveGamePayload,
       moveFiles = false
     ) => {
       mutate({

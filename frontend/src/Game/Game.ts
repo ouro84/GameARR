@@ -55,12 +55,6 @@ export interface GameAddOptions {
   searchForCutoffUnmetContents: boolean;
 }
 
-export interface Translation {
-  language: Language;
-  title: string;
-  overview: string;
-}
-
 interface Game extends ModelBase {
   added: string;
   cleanTitle: string;
@@ -71,7 +65,6 @@ interface Game extends ModelBase {
   monitorNewItems: MonitorNewItems;
   network: string;
   originalLanguage: Language;
-  language: Language;
   overview: string;
   path: string;
   pendingPath?: string;
@@ -91,7 +84,6 @@ interface Game extends ModelBase {
   originalTitle?: string;
   titleSlug: string;
   igdbId: number;
-  translations: Translation[];
   year: number;
   addOptions: GameAddOptions;
 }

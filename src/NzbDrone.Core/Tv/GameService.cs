@@ -191,7 +191,7 @@ namespace NzbDrone.Core.Tv
             var updatedGame = _gameRepository.Update(game);
             if (publishUpdatedEvent)
             {
-                _eventAggregator.PublishEvent(new GameEditedEvent(updatedGame, storedGame, contentMonitoredChanged));
+                _eventAggregator.PublishEvent(new GameEditedEvent(updatedGame, contentMonitoredChanged));
             }
 
             return updatedGame;

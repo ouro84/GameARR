@@ -19,11 +19,9 @@ public class GameResource : RestResource
     public DateTime? PreviousAiring { get; set; }
     public string? Network { get; set; }
     public List<MediaCover>? Images { get; set; }
-    public Language? Language { get; set; }
     public Language? OriginalLanguage { get; set; }
     public string? RemotePoster { get; set; }
     public List<PortResource> Ports { get; set; } = [];
-    public List<GameTranslationResource> Translations { get; set; } = [];
     public int Year { get; set; }
     public string? Path { get; set; }
     public string? PendingPath { get; set; }
@@ -39,7 +37,6 @@ public class GameResource : RestResource
     public string? TitleSlug { get; set; }
     public string? RootFolderPath { get; set; }
     public string? Folder { get; set; }
-    public List<GameFolderResource> Folders { get; set; } = [];
     public List<string>? Genres { get; set; }
     public HashSet<int>? Tags { get; set; }
     public DateTime Added { get; set; }
@@ -65,9 +62,7 @@ public static class GameResourceMapper
             Overview = model.Overview,
             Network = model.Network,
             Images = model.Images?.Select(i => new MediaCover(i.CoverType, i.RemoteUrl) { Url = i.Url }).ToList(),
-            Language = model.Language ?? Language.English,
             Ports = model.Ports.ToResource(includePortImages),
-            Translations = model.Translations.ToResource(),
             Year = model.Year,
             OriginalLanguage = model.OriginalLanguage,
             Path = model.Path,
@@ -101,7 +96,6 @@ public static class GameResourceMapper
             Overview = resource.Overview,
             Network = resource.Network,
             Images = resource.Images,
-            Language = resource.Language,
             Ports = resource.Ports?.ToModel() ?? [],
             Year = resource.Year,
             OriginalLanguage = resource.OriginalLanguage,

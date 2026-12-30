@@ -24,7 +24,6 @@ namespace NzbDrone.Core.Organizer
         string BuildFilePath(List<Content> episodes, Game series, ContentFile contentFile, string extension, NamingConfig namingConfig = null, List<CustomFormat> customFormats = null);
         string BuildSeasonPath(Game series, int seasonNumber);
         string GetSeriesFolder(Game series, NamingConfig namingConfig = null);
-        string GetSeriesFolder(Game series, string title, NamingConfig namingConfig = null);
         string GetSeasonFolder(Game series, int seasonNumber, NamingConfig namingConfig = null);
         bool RequiresEpisodeTitle(Game series, List<Content> episodes);
     }
@@ -156,7 +155,7 @@ namespace NzbDrone.Core.Organizer
 
                 UpdateMediaInfoIfNeeded(splitPattern, contentFile, series);
 
-                AddSeriesTokens(tokenHandlers, series, series.Title);
+                AddSeriesTokens(tokenHandlers, series);
                 AddIdTokens(tokenHandlers, series);
                 AddEpisodeTitlePlaceholderTokens(tokenHandlers);
                 AddContentFileTokens(tokenHandlers, contentFile, !patternHasEpisodeIdentifier || contentFile.Id == 0);
@@ -221,11 +220,6 @@ namespace NzbDrone.Core.Organizer
 
         public string GetSeriesFolder(Game series, NamingConfig namingConfig = null)
         {
-            return GetSeriesFolder(series, series.Title, namingConfig);
-        }
-
-        public string GetSeriesFolder(Game series, string title, NamingConfig namingConfig = null)
-        {
             if (namingConfig == null)
             {
                 namingConfig = _namingConfigService.GetConfig();
@@ -233,7 +227,7 @@ namespace NzbDrone.Core.Organizer
 
             var tokenHandlers = new Dictionary<string, Func<TokenMatch, string>>(FileNameBuilderTokenEqualityComparer.Instance);
 
-            AddSeriesTokens(tokenHandlers, series, title);
+            AddSeriesTokens(tokenHandlers, series);
             AddIdTokens(tokenHandlers, series);
 
             var folderName = ReplaceTokens(namingConfig.SeriesFolderFormat, tokenHandlers, namingConfig);
@@ -255,7 +249,7 @@ namespace NzbDrone.Core.Organizer
             var title = series.Ports.FirstOrDefault(s => s.PlatformId == seasonNumber)?.Title;
             var tokenHandlers = new Dictionary<string, Func<TokenMatch, string>>(FileNameBuilderTokenEqualityComparer.Instance);
 
-            AddSeriesTokens(tokenHandlers, series, series.Title);
+            AddSeriesTokens(tokenHandlers, series);
             AddIdTokens(tokenHandlers, series);
             AddSeasonNumberToken(tokenHandlers, seasonNumber);
             AddSeasonTitleToken(tokenHandlers, title);
@@ -395,8 +389,10 @@ namespace NzbDrone.Core.Organizer
             });
         }
 
-        private void AddSeriesTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, Game series, string title)
+        private void AddSeriesTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, Game series)
         {
+            var title = series.Title;
+
             tokenHandlers["{Series Title}"] = m => Truncate(title, m.CustomFormat);
             tokenHandlers["{Series CleanTitle}"] = m => Truncate(CleanTitle(title), m.CustomFormat);
             tokenHandlers["{Series TitleYear}"] = m => Truncate(TitleYear(title, series.Year), m.CustomFormat);

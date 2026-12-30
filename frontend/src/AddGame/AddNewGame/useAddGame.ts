@@ -6,16 +6,13 @@ import useApiMutation, {
   addOrUpdateQueryClientItem,
 } from 'Helpers/Hooks/useApiMutation';
 import useApiQuery from 'Helpers/Hooks/useApiQuery';
-import Language from 'Language/Language';
 
 interface AddGamePayload
   extends AddGame,
     Omit<
       AddGameOptions,
       'monitor' | 'searchForMissingContents' | 'searchForCutoffUnmetContents'
-    > {
-  language: Language;
-}
+    > {}
 
 const DEFAULT_GAMES: AddGame[] = [];
 

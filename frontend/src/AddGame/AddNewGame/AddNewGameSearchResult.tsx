@@ -12,8 +12,6 @@ import GamePoster from 'Game/GamePoster';
 import getIgdbUrl from 'Game/getIgdbUrl';
 import useExistingGame from 'Game/useExistingGame';
 import { icons } from 'Helpers/Props';
-import { useLanguageById } from 'Language/useLanguages';
-import { useMetadataSourceSettingsValues } from 'Settings/MetadataSource/useMetadataSourceSettings';
 import getSeriesPath from 'Utilities/Series/getSeriesPath';
 import translate from 'Utilities/String/translate';
 import AddNewGameModal from './AddNewGameModal';
@@ -41,9 +39,8 @@ interface AddNewGameSearchResultProps {
 function AddNewGameSearchResult({ game }: AddNewGameSearchResultProps) {
   const {
     igdbId,
-    title: lookupTitle,
+    title,
     titleSlug,
-    originalTitle,
     year,
     network,
     originalLanguage,
@@ -51,22 +48,16 @@ function AddNewGameSearchResult({ game }: AddNewGameSearchResultProps) {
     status,
     statistics = {} as Statistics,
     ratings,
-    overview: lookupOverview,
-    translations,
+    overview,
     images,
     isExcluded,
   } = game;
 
-  const { preferredMetadataLanguage } = useMetadataSourceSettingsValues();
-  const language = useLanguageById(preferredMetadataLanguage);
   const existingGame = useExistingGame(igdbId);
   const isSmallScreen = useAppDimension('isSmallScreen');
   const [isNewAddGameModalOpen, setIsNewAddGameModalOpen] = useState(false);
 
   const portCount = statistics.portCount;
-  const translation = translations.find((t) => t.language.id === language?.id);
-  const title = translation?.title ?? originalTitle ?? lookupTitle;
-  const overview = translation?.overview ?? lookupOverview;
 
   const handlePress = useCallback(() => {
     setIsNewAddGameModalOpen(true);

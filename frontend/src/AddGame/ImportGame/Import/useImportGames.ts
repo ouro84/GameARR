@@ -51,7 +51,6 @@ export const useImportGames = () => {
             monitorNewItems: 'all',
             qualityProfileId: item.qualityProfileId,
             path: item.path,
-            language: item.language,
             seasonFolder: item.seasonFolder,
             addOptions: {
               monitor: item.monitor,

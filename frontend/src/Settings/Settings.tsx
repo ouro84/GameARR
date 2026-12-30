@@ -66,12 +66,6 @@ function buildSections(): SectionEntry[] {
       summary: translate('ConnectSettingsSummary'),
     },
     {
-      to: '/settings/metadatasource',
-      iconName: icons.GLOBE,
-      title: translate('MetadataSource'),
-      summary: translate('MetadataSourceSettingsGameSummary'),
-    },
-    {
       to: '/settings/tags',
       iconName: icons.TAGS,
       title: translate('Tags'),

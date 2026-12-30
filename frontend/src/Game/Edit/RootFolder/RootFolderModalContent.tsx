@@ -21,7 +21,6 @@ export interface RootFolderUpdated {
 
 export interface RootFolderModalContentProps {
   gameId: number;
-  languageId: number;
   rootFolderPath: string;
   onSavePress(change: RootFolderUpdated): void;
   onModalClose(): void;
@@ -32,16 +31,13 @@ interface GameFolder {
 }
 
 function RootFolderModalContent(props: RootFolderModalContentProps) {
-  const { gameId, languageId, onSavePress, onModalClose } = props;
+  const { gameId, onSavePress, onModalClose } = props;
   const isWindows = useIsWindows();
 
   const [rootFolderPath, setRootFolderPath] = useState(props.rootFolderPath);
 
   const { isLoading, data } = useApiQuery<GameFolder>({
     path: `/game/${gameId}/folder`,
-    queryParams: {
-      language: languageId,
-    },
   });
 
   const onInputChange = useCallback(({ value }: InputChanged<string>) => {

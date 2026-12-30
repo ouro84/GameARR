@@ -1,4 +1,3 @@
-using NzbDrone.Core.Languages;
 using NzbDrone.Core.Tv;
 
 namespace Sonarr.Api.V5.Games;
@@ -9,7 +8,6 @@ public class GameEditorResource
     public bool? Monitored { get; set; }
     public NewItemMonitorTypes? MonitorNewItems { get; set; }
     public int? QualityProfileId { get; set; }
-    public Language? Language { get; set; }
     public bool? SeasonFolder { get; set; }
     public string? RootFolderPath { get; set; }
     public List<int> Tags { get; set; } = [];

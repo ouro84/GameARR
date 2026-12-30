@@ -9,7 +9,6 @@ using FluentValidation.Results;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.Exceptions;
-using NzbDrone.Core.Languages;
 using NzbDrone.Core.MetadataSource;
 using NzbDrone.Core.MetadataSource.Igdb;
 using NzbDrone.Core.Organizer;
@@ -44,8 +43,7 @@ namespace NzbDrone.Core.Test.TvTests
             _newGame = new Game
             {
                 IgdbId = IgdbId,
-                RootFolderPath = @"C:\Test\Games".AsOsAgnostic(),
-                Language = Language.English
+                RootFolderPath = @"C:\Test\Games".AsOsAgnostic()
             };
 
             Mocker.GetMock<IProvideGameInfo>()

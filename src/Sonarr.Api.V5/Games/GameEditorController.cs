@@ -54,11 +54,6 @@ public class GameEditorController : Controller
                 game.RootFolderPath = resource.RootFolderPath;
             }
 
-            if (resource.Language != null)
-            {
-                game.Language = resource.Language;
-            }
-
             if (resource.Tags != null)
             {
                 var newTags = resource.Tags;

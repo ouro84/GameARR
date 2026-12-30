@@ -1,8 +1,5 @@
-import React, { useCallback, useMemo, useState } from 'react';
-import {
-  useAddGameLanguage,
-  useAddGameOptions,
-} from 'AddGame/addGameOptionsStore';
+import React, { useCallback, useMemo } from 'react';
+import { useAddGameOptions } from 'AddGame/addGameOptionsStore';
 import { useSelect } from 'App/Select/SelectContext';
 import CheckInput from 'Components/Form/CheckInput';
 import Icon from 'Components/Icon';
@@ -10,10 +7,8 @@ import Button from 'Components/Link/Button';
 import SpinnerButton from 'Components/Link/SpinnerButton';
 import PageContentFooter from 'Components/Page/PageContentFooter';
 import Popover from 'Components/Tooltip/Popover';
-import Tooltip from 'Components/Tooltip/Tooltip';
 import useGames from 'Game/useGames';
 import { icons, kinds, tooltipPositions } from 'Helpers/Props';
-import MetadataSettingsModal from 'Settings/MetadataSource/MetadataSettingsModal';
 import { CheckInputChanged } from 'typings/inputs';
 import translate from 'Utilities/String/translate';
 import ImportGameDefaults from './ImportGameDefaults';
@@ -27,7 +22,6 @@ import {
   startProcessing,
   stopProcessing,
   updateImportGameItem,
-  useHasSearchedItems,
   useImportGameItems,
   useImportGameViewOption,
   useLookupQueueHasItems,
@@ -37,7 +31,6 @@ import styles from './ImportGameFooter.module.css';
 
 function ImportGameFooter() {
   const defaults = useAddGameOptions();
-  const defaultLanguage = useAddGameLanguage();
   const items = useImportGameItems();
   const compactRows = useImportGameViewOption('compactRows');
   const isLookingUpGames = useLookupQueueHasItems();
@@ -177,30 +170,16 @@ function ImportGameFooter() {
     importGames(importableIds);
   }, [importGames, importableIds]);
 
-  const hasSearchedItems = useHasSearchedItems();
-  const isMetadataSettingsDisabled = hasSearchedItems || isLookingUpGames;
-  const [isMetadataSettingsModalOpen, setIsMetadataSettingsModalOpen] =
-    useState(false);
-
-  const handleMetadataSettingsPress = useCallback(() => {
-    setIsMetadataSettingsModalOpen(true);
-  }, []);
-
-  const handleMetadataSettingsModalClose = useCallback(() => {
-    setIsMetadataSettingsModalOpen(false);
-  }, []);
-
   const handleApplyDefaults = useCallback(() => {
     importableIds.forEach((id) => {
       updateImportGameItem({
         id,
-        language: defaultLanguage,
         monitor: defaults.monitor,
         qualityProfileId: defaults.qualityProfileId,
         seasonFolder: defaults.seasonFolder,
       });
     });
-  }, [defaults, defaultLanguage, importableIds]);
+  }, [defaults, importableIds]);
 
   return (
     <PageContentFooter className={styles.footerShell}>
@@ -266,26 +245,6 @@ function ImportGameFooter() {
           </div>
 
           <div className={styles.buttonGroup}>
-            {isMetadataSettingsDisabled ? (
-              <Tooltip
-                anchor={
-                  <Button kind={kinds.DEFAULT} isDisabled={true}>
-                    {translate('MetadataSettings')}
-                  </Button>
-                }
-                tooltip={translate('MetadataSettingsDisabledHelpText')}
-                kind={kinds.INVERSE}
-                position={tooltipPositions.TOP}
-              />
-            ) : (
-              <Button
-                kind={kinds.DEFAULT}
-                onPress={handleMetadataSettingsPress}
-              >
-                {translate('MetadataSettings')}
-              </Button>
-            )}
-
             <div className={styles.importButtonContainer}>
               <SpinnerButton
                 className={styles.importButton}
@@ -351,10 +310,6 @@ function ImportGameFooter() {
           </div>
         </div>
       </div>
-      <MetadataSettingsModal
-        isOpen={isMetadataSettingsModalOpen}
-        onModalClose={handleMetadataSettingsModalClose}
-      />
     </PageContentFooter>
   );
 }

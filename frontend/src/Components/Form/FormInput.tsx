@@ -28,9 +28,6 @@ import IndexerFlagsSelectInput, {
 import IndexerSelectInput, {
   IndexerSelectInputProps,
 } from './Select/IndexerSelectInput';
-import LanguageSelectInput, {
-  LanguageSelectInputProps,
-} from './Select/LanguageSelectInput';
 import MonitorEpisodesSelectInput, {
   MonitorEpisodesSelectInputProps,
 } from './Select/MonitorEpisodesSelectInput';
@@ -68,7 +65,6 @@ const componentMap: Record<InputType, ElementType> = {
   indexerFlagsSelect: IndexerFlagsSelectInput,
   indexerSelect: IndexerSelectInput,
   keyValueList: KeyValueListInput,
-  languageSelect: LanguageSelectInput,
   monitorEpisodesSelect: MonitorEpisodesSelectInput,
   monitorNewItemsSelect: MonitorNewItemsSelectInput,
   number: NumberInput,
@@ -111,8 +107,6 @@ type PickProps<V, C extends InputType> = C extends 'autoComplete'
   ? IndexerSelectInputProps
   : C extends 'keyValueList'
   ? KeyValueListInputProps
-  : C extends 'languageSelect'
-  ? LanguageSelectInputProps
   : C extends 'monitorEpisodesSelect'
   ? MonitorEpisodesSelectInputProps
   : C extends 'monitorNewItemsSelect'

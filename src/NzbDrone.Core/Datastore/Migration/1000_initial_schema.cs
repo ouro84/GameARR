@@ -225,7 +225,6 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("SeasonFolder").AsBoolean().NotNullable()
                 .WithColumn("SearchForMissingContents").AsBoolean().NotNullable()
                 .WithColumn("MonitorNewItems").AsInt32().NotNullable()
-                .WithColumn("Language").AsInt32().Nullable()
                 .WithColumn("TagExisting").AsInt32().NotNullable().WithDefaultValue(0);
 
             Create.TableForModel("IndexerStatus")
@@ -381,7 +380,6 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("AddOptions").AsString().Nullable()
                 .WithColumn("OriginalLanguage").AsInt32().NotNullable()
                 .WithColumn("MonitorNewItems").AsInt32().NotNullable()
-                .WithColumn("Language").AsInt32().Nullable()
                 .WithColumn("OriginalTitle").AsString().Nullable()
                 .WithColumn("CleanOriginalTitle").AsString().Nullable()
                 .WithColumn("PendingPath").AsString().Nullable();
@@ -397,16 +395,6 @@ namespace NzbDrone.Core.Datastore.Migration
 
             Create.Index("IX_Games_TitleSlug").OnTable("Games")
                 .OnColumn("TitleSlug").Ascending();
-
-            Create.TableForModel("GameTranslations")
-                .WithColumn("GameId").AsInt32().NotNullable()
-                .WithColumn("Title").AsString().Nullable()
-                .WithColumn("CleanTitle").AsString().Nullable()
-                .WithColumn("Overview").AsString().Nullable()
-                .WithColumn("Language").AsInt32().NotNullable();
-
-            Create.Index("IX_GameTranslations_GameId").OnTable("GameTranslations")
-                .OnColumn("GameId").Ascending();
 
             Create.TableForModel("Tags")
                 .WithColumn("Label").AsString().NotNullable().Unique();

@@ -16,7 +16,6 @@ import GeneralSettings from 'Settings/General/GeneralSettings';
 import ImportListSettings from 'Settings/ImportLists/ImportListSettings';
 import IndexerSettings from 'Settings/Indexers/IndexerSettings';
 import MediaManagement from 'Settings/MediaManagement/MediaManagement';
-import MetadataSourceSettings from 'Settings/MetadataSource/MetadataSourceSettings';
 import NotificationSettings from 'Settings/Notifications/NotificationSettings';
 import Profiles from 'Settings/Profiles/Profiles';
 import Quality from 'Settings/Quality/Quality';
@@ -113,11 +112,6 @@ export function appRouteElements() {
       <Route path="/settings/importlists" element={<ImportListSettings />} />
 
       <Route path="/settings/connect" element={<NotificationSettings />} />
-
-      <Route
-        path="/settings/metadatasource"
-        element={<MetadataSourceSettings />}
-      />
 
       <Route path="/settings/tags" element={<TagSettings />} />
 

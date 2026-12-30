@@ -1,11 +1,8 @@
 import { GameMonitor } from 'Game/Game';
 import { createOptionsStore } from 'Helpers/Hooks/useOptionsStore';
-import Language from 'Language/Language';
-import { usePreferredMetadataLanguage } from 'Language/useLanguages';
 
 export interface AddGameOptions {
   rootFolderPath: string;
-  language: Language | null;
   monitor: GameMonitor;
   qualityProfileId: number;
   seasonFolder: boolean;
@@ -19,7 +16,6 @@ const { useOptions, useOption, setOption } = createOptionsStore<AddGameOptions>(
   () => {
     return {
       rootFolderPath: '',
-      language: null,
       monitor: 'all',
       qualityProfileId: 0,
       seasonFolder: true,
@@ -33,10 +29,3 @@ const { useOptions, useOption, setOption } = createOptionsStore<AddGameOptions>(
 export const useAddGameOptions = useOptions;
 export const useAddGameOption = useOption;
 export const setAddGameOption = setOption;
-
-export const useAddGameLanguage = () => {
-  const language = useAddGameOption('language');
-  const preferredLanguage = usePreferredMetadataLanguage();
-
-  return language ?? preferredLanguage;
-};

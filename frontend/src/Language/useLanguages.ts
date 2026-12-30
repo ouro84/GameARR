@@ -1,7 +1,6 @@
 import { useMemo } from 'react';
 import useApiQuery from 'Helpers/Hooks/useApiQuery';
-import Language, { DEFAULT_LANGUAGE } from 'Language/Language';
-import { useMetadataSourceSettingsValues } from 'Settings/MetadataSource/useMetadataSourceSettings';
+import Language from 'Language/Language';
 
 interface LanguageFilter {
   [key: string]: boolean | undefined;
@@ -41,35 +40,4 @@ export const useFilteredLanguages = (
     isFetched,
     error,
   };
-};
-
-export const useLanguageById = (id: number | undefined) => {
-  const { data } = useLanguages();
-
-  return useMemo(() => {
-    if (id === undefined || !data) {
-      return undefined;
-    }
-
-    return data.find((language) => language.id === id);
-  }, [data, id]);
-};
-
-export const usePreferredMetadataLanguage = () => {
-  const { preferredMetadataLanguage } = useMetadataSourceSettingsValues();
-  const language = useLanguageById(preferredMetadataLanguage);
-
-  return language ?? DEFAULT_LANGUAGE;
-};
-
-export const useLanguageByName = (name: string | undefined) => {
-  const { data } = useLanguages();
-
-  return useMemo(() => {
-    if (!name || !data) {
-      return undefined;
-    }
-
-    return data.find((language) => language.name === name);
-  }, [data, name]);
 };

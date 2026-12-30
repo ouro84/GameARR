@@ -12,13 +12,11 @@ import ModalFooter from 'Components/Modal/ModalFooter';
 import ModalHeader from 'Components/Modal/ModalHeader';
 import MoveGameModal from 'Game/MoveGame/MoveGameModal';
 import { inputTypes } from 'Helpers/Props';
-import Language from 'Language/Language';
 import { InputChanged } from 'typings/inputs';
 import translate from 'Utilities/String/translate';
 import styles from './EditGamesModalContent.module.css';
 
 interface SavePayload {
-  language?: Language;
   monitored?: boolean;
   monitorNewItems?: string;
   qualityProfileId?: number;
@@ -81,7 +79,6 @@ const portFolderOptions: EnhancedSelectInputValue<string>[] = [
 function EditGamesModalContent(props: EditGamesModalContentProps) {
   const { onSavePress, onModalClose } = props;
 
-  const [language, setLanguage] = useState<Language | string>(NO_CHANGE);
   const [monitored, setMonitored] = useState(NO_CHANGE);
   const [monitorNewItems, setMonitorNewItems] = useState(NO_CHANGE);
   const [qualityProfileId, setQualityProfileId] = useState<string | number>(
@@ -96,11 +93,6 @@ function EditGamesModalContent(props: EditGamesModalContentProps) {
     (moveFiles: boolean) => {
       let hasChanges = false;
       const payload: SavePayload = {};
-
-      if (language !== NO_CHANGE) {
-        hasChanges = true;
-        payload.language = language as Language;
-      }
 
       if (monitored !== NO_CHANGE) {
         hasChanges = true;
@@ -135,7 +127,6 @@ function EditGamesModalContent(props: EditGamesModalContentProps) {
       onModalClose();
     },
     [
-      language,
       monitored,
       monitorNewItems,
       qualityProfileId,
@@ -149,9 +140,6 @@ function EditGamesModalContent(props: EditGamesModalContentProps) {
   const onInputChange = useCallback(
     ({ name, value }: InputChanged) => {
       switch (name) {
-        case 'language':
-          setLanguage(value as Language);
-          break;
         case 'monitored':
           setMonitored(value as string);
           break;
@@ -200,20 +188,6 @@ function EditGamesModalContent(props: EditGamesModalContentProps) {
     <ModalContent onModalClose={onModalClose}>
       <ModalHeader>{translate('EditSelectedGames')}</ModalHeader>
       <ModalBody>
-        <FormRow>
-          <FormLabel>{translate('Language')}</FormLabel>
-
-          <FormInputHelpText text={translate('GameLanguageHelpText')} />
-          <FormInput
-            type={inputTypes.LANGUAGE_SELECT}
-            name="language"
-            value={language}
-            includeNoChange={true}
-            includeNoChangeDisabled={false}
-            onChange={onInputChange}
-          />
-        </FormRow>
-
         <FormRow>
           <FormLabel>{translate('Monitored')}</FormLabel>
 
