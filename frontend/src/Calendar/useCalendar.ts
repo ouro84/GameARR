@@ -59,7 +59,6 @@ const calendarStore = create<CalendarStore>(() => ({
   time: moment(),
   dates: [],
   dayCount: 7,
-  queryKey: null,
 }));
 
 const VIEW_RANGES: Record<

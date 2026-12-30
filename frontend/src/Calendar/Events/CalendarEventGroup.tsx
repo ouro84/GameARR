@@ -122,7 +122,6 @@ function CalendarEventGroup({
               return (
                 <li key={event.id}>
                   <CalendarEvent
-                    contentId={event.id}
                     {...event}
                     onEventModalOpenToggle={onEventModalOpenToggle}
                   />

@@ -22,7 +22,6 @@ import styles from './CalendarEvent.module.css';
 
 interface CalendarEventProps {
   id: number;
-  contentId: number;
   gameId: number;
   contentFileId?: number;
   title: string;

@@ -158,7 +158,6 @@ function CalendarDay({
             <CalendarEvent
               key={event.id}
               {...event}
-              contentId={event.id}
               gameId={event.gameId}
               releaseDate={event.releaseDate as string}
               onEventModalOpenToggle={onEventModalOpenToggle}
