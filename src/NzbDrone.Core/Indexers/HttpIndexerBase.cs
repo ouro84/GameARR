@@ -86,62 +86,52 @@ namespace NzbDrone.Core.Indexers
                     lastReleaseInfo = _indexerStatusService.GetLastRssSyncReleaseInfo(Definition.Id);
                 }
 
-                for (var i = 0; i < pageableRequestChain.Tiers; i++)
+                foreach (var pageableRequest in pageableRequestChain.GetAll())
                 {
-                    var pageableRequests = pageableRequestChain.GetTier(i);
+                    var pagedReleases = new List<ReleaseInfo>();
 
-                    foreach (var pageableRequest in pageableRequests)
+                    foreach (var request in pageableRequest)
                     {
-                        var pagedReleases = new List<ReleaseInfo>();
+                        url = request.Url.FullUri;
 
-                        foreach (var request in pageableRequest)
+                        var page = await FetchPage(request, parser);
+
+                        pagedReleases.AddRange(page);
+
+                        if (isRecent && page.Any())
                         {
-                            url = request.Url.FullUri;
-
-                            var page = await FetchPage(request, parser);
-
-                            pagedReleases.AddRange(page);
-
-                            if (isRecent && page.Any())
+                            if (lastReleaseInfo == null)
                             {
-                                if (lastReleaseInfo == null)
-                                {
-                                    fullyUpdated = true;
-                                    break;
-                                }
-
-                                var oldestReleaseDate = page.Select(v => v.PublishDate).Min();
-                                if (oldestReleaseDate < lastReleaseInfo.PublishDate || page.Any(v => v.DownloadUrl == lastReleaseInfo.DownloadUrl))
-                                {
-                                    fullyUpdated = true;
-                                    break;
-                                }
-
-                                if (pagedReleases.Count >= MaxNumResultsPerQuery &&
-                                    oldestReleaseDate < DateTime.UtcNow - TimeSpan.FromHours(24))
-                                {
-                                    fullyUpdated = false;
-                                    break;
-                                }
-                            }
-                            else if (pagedReleases.Count >= MaxNumResultsPerQuery)
-                            {
+                                fullyUpdated = true;
                                 break;
                             }
 
-                            if (!IsFullPage(page))
+                            var oldestReleaseDate = page.Select(v => v.PublishDate).Min();
+                            if (oldestReleaseDate < lastReleaseInfo.PublishDate || page.Any(v => v.DownloadUrl == lastReleaseInfo.DownloadUrl))
                             {
+                                fullyUpdated = true;
+                                break;
+                            }
+
+                            if (pagedReleases.Count >= MaxNumResultsPerQuery &&
+                                oldestReleaseDate < DateTime.UtcNow - TimeSpan.FromHours(24))
+                            {
+                                fullyUpdated = false;
                                 break;
                             }
                         }
+                        else if (pagedReleases.Count >= MaxNumResultsPerQuery)
+                        {
+                            break;
+                        }
 
-                        releases.AddRange(pagedReleases.Where(IsValidRelease));
+                        if (!IsFullPage(page))
+                        {
+                            break;
+                        }
                     }
 
-                    if (releases.Any())
-                    {
-                        break;
-                    }
+                    releases.AddRange(pagedReleases.Where(IsValidRelease));
                 }
 
                 if (isRecent && !releases.Empty())
@@ -313,7 +303,7 @@ namespace NzbDrone.Core.Indexers
             {
                 var parser = GetParser();
                 var generator = GetRequestGenerator();
-                var firstRequest = generator.GetRecentRequests().GetAllTiers().FirstOrDefault()?.FirstOrDefault();
+                var firstRequest = generator.GetRecentRequests().GetAll().FirstOrDefault()?.FirstOrDefault();
 
                 if (firstRequest == null)
                 {

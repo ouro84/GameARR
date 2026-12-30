@@ -39,7 +39,7 @@ namespace NzbDrone.Core.Indexers.TorrentRss
             try
             {
                 var requestGenerator = new TorrentRssIndexerRequestGenerator { Settings = settings };
-                var request = requestGenerator.GetRecentRequests().GetAllTiers().First().First();
+                var request = requestGenerator.GetRecentRequests().GetAll().First().First();
 
                 HttpResponse httpResponse = null;
                 try

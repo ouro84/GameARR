@@ -55,7 +55,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
 
         private List<IndexerRequest> FirstPages(IndexerPageableRequestChain chain)
         {
-            return chain.GetAllTiers().Select(v => v.First()).ToList();
+            return chain.GetAll().Select(v => v.First()).ToList();
         }
 
         [Test]
@@ -157,7 +157,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [Test]
         public void should_return_subsequent_pages()
         {
-            var pages = Subject.GetSearchRequests(_singleContentSearchCriteria).GetAllTiers().First().Take(3).ToList();
+            var pages = Subject.GetSearchRequests(_singleContentSearchCriteria).GetAll().First().Take(3).ToList();
 
             pages[0].Url.FullUri.Should().Contain("&offset=0&");
             pages[1].Url.FullUri.Should().Contain("&offset=100&");
@@ -167,7 +167,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
         [Test]
         public void should_not_get_unlimited_pages()
         {
-            var pages = Subject.GetSearchRequests(_singleContentSearchCriteria).GetAllTiers().First().Take(500).ToList();
+            var pages = Subject.GetSearchRequests(_singleContentSearchCriteria).GetAll().First().Take(500).ToList();
 
             pages.Count.Should().BeLessThan(500);
         }

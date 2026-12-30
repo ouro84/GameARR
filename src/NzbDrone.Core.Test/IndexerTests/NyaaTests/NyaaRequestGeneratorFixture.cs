@@ -38,7 +38,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NyaaTests
 
         private static List<string> Urls(IndexerPageableRequestChain chain)
         {
-            return chain.GetAllTiers().SelectMany(v => v).Select(v => v.Url.FullUri).ToList();
+            return chain.GetAll().SelectMany(v => v).Select(v => v.Url.FullUri).ToList();
         }
 
         [Test]
