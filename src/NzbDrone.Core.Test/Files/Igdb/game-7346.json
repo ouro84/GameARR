@@ -1,0 +1,332 @@
+[
+ {
+  "id": 7346,
+  "alternative_names": [
+   {
+    "id": 24387,
+    "comment": "Acronym",
+    "name": "TLoZ BotW"
+   },
+   {
+    "id": 51798,
+    "comment": "Acronym",
+    "name": "BotW"
+   },
+   {
+    "id": 111231,
+    "comment": "Abbreviation",
+    "name": "Breath of the Wild"
+   },
+   {
+    "id": 132653,
+    "comment": "Chinese title - traditional",
+    "name": "薩爾達傳說：曠野之息"
+   },
+   {
+    "id": 137950,
+    "comment": "Korean title - abbreviation",
+    "name": "젤다 야숨"
+   },
+   {
+    "id": 175703,
+    "comment": "Chinese title - simplified",
+    "name": "塞尔达传说 旷野之息"
+   }
+  ],
+  "artworks": [
+   {
+    "id": 3477,
+    "image_id": "ak6iozckwj322sjmxqd4"
+   },
+   {
+    "id": 172454,
+    "image_id": "ar3p2e"
+   },
+   {
+    "id": 172453,
+    "image_id": "ar3p2d"
+   },
+   {
+    "id": 172452,
+    "image_id": "ar3p2c"
+   },
+   {
+    "id": 3472,
+    "image_id": "k1ufoamwo9mdzy9ooztf"
+   },
+   {
+    "id": 3469,
+    "image_id": "ll6ilc4n3v6gfbyyx2ke"
+   },
+   {
+    "id": 3478,
+    "image_id": "mde1inns4fkt8od3mj1v"
+   },
+   {
+    "id": 6227,
+    "image_id": "ar4sz"
+   },
+   {
+    "id": 3473,
+    "image_id": "ughxzpluismu7k95wqt9"
+   },
+   {
+    "id": 3471,
+    "image_id": "suaatem3vuyfxs3qxfwk"
+   },
+   {
+    "id": 3470,
+    "image_id": "fgubhnuapjmdbxwqxhsq"
+   },
+   {
+    "id": 3476,
+    "image_id": "qga6lt8evrh5c82lwcmp"
+   },
+   {
+    "id": 6229,
+    "image_id": "ar4t1"
+   }
+  ],
+  "cover": {
+   "id": 172453,
+   "height": 1240,
+   "image_id": "co3p2d",
+   "width": 930
+  },
+  "first_release_date": 1488499200,
+  "genres": [
+   {
+    "id": 9,
+    "name": "Puzzle"
+   },
+   {
+    "id": 31,
+    "name": "Adventure"
+   }
+  ],
+  "involved_companies": [
+   {
+    "id": 200269,
+    "company": {
+     "id": 1119,
+     "name": "Monolith Soft"
+    },
+    "developer": false,
+    "publisher": false
+   },
+   {
+    "id": 200267,
+    "company": {
+     "id": 70,
+     "name": "Nintendo"
+    },
+    "developer": false,
+    "publisher": true
+   },
+   {
+    "id": 200268,
+    "company": {
+     "id": 45209,
+     "name": "Nintendo EPD Production Group No. 3"
+    },
+    "developer": true,
+    "publisher": false
+   }
+  ],
+  "name": "The Legend of Zelda: Breath of the Wild",
+  "platforms": [
+   {
+    "id": 41,
+    "slug": "wiiu"
+   },
+   {
+    "id": 130,
+    "slug": "switch"
+   }
+  ],
+  "release_dates": [
+   {
+    "id": 477499,
+    "date": 1488499200,
+    "platform": 41,
+    "status": {
+     "id": 6,
+     "name": "Full Release"
+    },
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "release_region": {
+     "id": 8,
+     "region": "worldwide"
+    }
+   },
+   {
+    "id": 692491,
+    "date": 1666656000,
+    "platform": 130,
+    "status": {
+     "id": 6,
+     "name": "Full Release"
+    },
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "release_region": {
+     "id": 10,
+     "region": "brazil"
+    }
+   },
+   {
+    "id": 477498,
+    "date": 1488499200,
+    "platform": 130,
+    "status": {
+     "id": 6,
+     "name": "Full Release"
+    },
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "release_region": {
+     "id": 8,
+     "region": "worldwide"
+    }
+   }
+  ],
+  "screenshots": [
+   {
+    "id": 957969,
+    "image_id": "sckj69"
+   },
+   {
+    "id": 957970,
+    "image_id": "sckj6a"
+   },
+   {
+    "id": 957973,
+    "image_id": "sckj6d"
+   },
+   {
+    "id": 957975,
+    "image_id": "sckj6f"
+   },
+   {
+    "id": 957977,
+    "image_id": "sckj6h"
+   },
+   {
+    "id": 957971,
+    "image_id": "sckj6b"
+   },
+   {
+    "id": 957972,
+    "image_id": "sckj6c"
+   },
+   {
+    "id": 957974,
+    "image_id": "sckj6e"
+   },
+   {
+    "id": 957976,
+    "image_id": "sckj6g"
+   }
+  ],
+  "slug": "the-legend-of-zelda-breath-of-the-wild",
+  "storyline": "Link is awakened in a room by a voice calling him and learns that he has been asleep for 100 years after failing to stop a monster called Calamity Ganon. Although the monster is being held in Hyrule Castle by Princess Zelda, Calamity Ganon's power continues to grow and if not stopped he will eventually break free with enough power to destroy the entire world. Link embarks on his quest to defeat Calamity Ganon and save Hyrule and Zelda.",
+  "summary": "The Legend of Zelda: Breath of the Wild is the first 3D open-world game in the Zelda series. Link can travel anywhere and be equipped with weapons and armor found throughout the world to grant him various bonuses. Unlike many games in the series, Breath of the Wild does not impose a specific order in which quests or dungeons must be completed. While the game still has environmental obstacles such as weather effects, inhospitable lands, or powerful enemies, many of them can be overcome using the right method. A lot of critics ranked Breath of the Wild as one of the best video games of all time.",
+  "total_rating": 95.08616667699336,
+  "total_rating_count": 3069,
+  "updated_at": 1798581928,
+  "url": "https://www.igdb.com/games/the-legend-of-zelda-breath-of-the-wild",
+  "websites": [
+   {
+    "id": 169669,
+    "url": "https://twitter.com/NintendoAmerica",
+    "type": {
+     "id": 5,
+     "type": "Twitter"
+    }
+   },
+   {
+    "id": 806934,
+    "url": "https://www.nintendo.com/games/detail/the-legend-of-zelda-breath-of-the-wild-switch/",
+    "type": {
+     "id": 24,
+     "type": "Nintendo"
+    }
+   },
+   {
+    "id": 12646,
+    "url": "https://en.wikipedia.org/wiki/The_Legend_of_Zelda:_Breath_of_the_Wild",
+    "type": {
+     "id": 3,
+     "type": "Wikipedia"
+    }
+   },
+   {
+    "id": 12644,
+    "url": "http://www.zelda.com/breath-of-the-wild/",
+    "type": {
+     "id": 1,
+     "type": "Official Website"
+    }
+   },
+   {
+    "id": 169668,
+    "url": "https://www.facebook.com/Nintendo",
+    "type": {
+     "id": 4,
+     "type": "Facebook"
+    }
+   },
+   {
+    "id": 169670,
+    "url": "https://www.instagram.com/nintendo",
+    "type": {
+     "id": 8,
+     "type": "Instagram"
+    }
+   },
+   {
+    "id": 169667,
+    "url": "https://www.youtube.com/nintendo",
+    "type": {
+     "id": 9,
+     "type": "YouTube"
+    }
+   },
+   {
+    "id": 513195,
+    "url": "https://www.twitch.tv/directory/game/The%20Legend%20of%20Zelda:%20Breath%20of%20the%20Wild",
+    "type": {
+     "id": 6,
+     "type": "Twitch"
+    }
+   },
+   {
+    "id": 65034,
+    "url": "https://www.reddit.com/r/Breath_of_the_Wild",
+    "type": {
+     "id": 14,
+     "type": "Subreddit"
+    }
+   },
+   {
+    "id": 597191,
+    "url": "https://zeldawiki.wiki/wiki/The_Legend_of_Zelda:_Breath_of_the_Wild",
+    "type": {
+     "id": 2,
+     "type": "Community Wiki"
+    }
+   }
+  ],
+  "game_type": {
+   "id": 0,
+   "type": "Main Game"
+  }
+ }
+]
