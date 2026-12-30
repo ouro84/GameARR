@@ -1,0 +1,89 @@
+using System.Collections.Generic;
+using System.Linq;
+
+namespace NzbDrone.Core.Platforms;
+
+// Platforms and formats come from docs/prd/0001-v1.md. A label counts as measured when it
+// was seen in the indexer titles recorded on issue #4 on 2026-12-29.
+public static class PlatformCatalog
+{
+    public const string PcKey = "pc";
+
+    public static readonly IReadOnlyList<PlatformDefinition> All =
+    [
+        new(PcKey, "PC", ["WIN", "WINX64", "PC", "WINDOWS"], []), // "PC" and "WINDOWS" not measured
+
+        // Not measured
+        new("nes", "NES", ["NES", "FAMICOM"], ["NES", "ZIP", "7Z"]),
+
+        // Not measured
+        new("snes", "SNES", ["SNES", "SFC", "SUPERFAMICOM"], ["SFC", "SMC", "ZIP", "7Z"]),
+
+        // Only "N64" measured
+        new("n64", "N64", ["N64", "NINTENDO64"], ["N64", "Z64", "V64", "ZIP", "7Z"]),
+
+        // "GC" and "GCN" not measured
+        new("gamecube", "GameCube", ["NGC", "GAMECUBE", "GC", "GCN"], ["ISO", "RVZ", "CISO", "GCZ"]),
+        new("wii", "Wii", ["WII"], ["WBFS", "ISO", "RVZ"]),
+        new("wiiu", "Wii U", ["WIIU"], ["WUA", "WUX", "WUD", "RPX"]),
+        new("switch", "Switch", ["SWITCH", "NSW"], ["NSP", "XCI", "NSZ", "XCZ"]),
+
+        // Not measured
+        new("gb", "Game Boy", ["GB", "GAMEBOY"], ["GB", "ZIP", "7Z"]),
+
+        // Not measured
+        new("gbc", "Game Boy Color", ["GBC", "GAMEBOYCOLOR"], ["GBC", "ZIP", "7Z"]),
+
+        // Not measured
+        new("gba", "Game Boy Advance", ["GBA", "GAMEBOYADVANCE"], ["GBA", "ZIP", "7Z"]),
+
+        // "DS" and "NINTENDODS" not measured
+        new("ds", "DS", ["NDS", "DS", "NINTENDODS"], ["NDS"]),
+
+        // "N3DS" and "NINTENDO3DS" not measured
+        new("3ds", "3DS", ["3DS", "N3DS", "NINTENDO3DS"], ["3DS", "CIA", "CCI"]),
+
+        // "PSX" and "PSONE" not measured
+        new("ps1", "PS1", ["PS1", "PSX", "PSONE"], ["BIN/CUE", "CHD", "PBP"]),
+        new("ps2", "PS2", ["PS2"], ["ISO", "CHD", "IMG", "CSO"]),
+        new("ps3", "PS3", ["PS3"], ["ISO", "PKG", "JB"]),
+        new("psp", "PSP", ["PSP"], ["ISO", "CSO", "CHD", "PBP"]),
+
+        // Not measured
+        new("psvita", "PS Vita", ["PSVITA", "PSV", "VITA"], ["VPK", "PKG"]),
+
+        // Not measured
+        new("mastersystem", "Master System", ["MASTERSYSTEM", "SMS"], ["SMS", "ZIP", "7Z"]),
+
+        // Not measured
+        new("megadrive", "Mega Drive", ["MEGADRIVE", "MD", "GENESIS"], ["MD", "GEN", "SMD", "ZIP", "7Z"]),
+
+        // Not measured
+        new("saturn", "Saturn", ["SATURN", "SS"], ["CHD", "BIN/CUE", "GDI", "CDI"]),
+
+        // Not measured
+        new("dreamcast", "Dreamcast", ["DREAMCAST", "DC"], ["CHD", "BIN/CUE", "GDI", "CDI"]),
+
+        // Not measured
+        new("xbox", "Xbox", ["XBOX"], ["ISO", "XEX", "GOD"]),
+
+        // "X360" not measured
+        new("xbox360", "Xbox 360", ["XBOX360", "X360"], ["ISO", "XEX", "GOD"]),
+
+        // Recognised so that they never pass for another Platform. Their formats are the measured ones.
+        new("switch2", "Switch 2", ["SWITCH2", "NSW2"], ["NUP"], IsSupported: false),
+        new("ps4", "PS4", ["PS4"], ["PKG", "FPKG"], IsSupported: false),
+        new("ps5", "PS5", ["PS5"], ["PKG", "FPKG"], IsSupported: false)
+    ];
+
+    private static readonly Dictionary<string, PlatformDefinition> ByLabel = All
+        .SelectMany(platform => platform.Labels.Select(label => (label, platform)))
+        .ToDictionary(p => p.label, p => p.platform);
+
+    public static PlatformDefinition FindByLabel(string label)
+    {
+        var normalizedLabel = string.Concat(label.Where(char.IsLetterOrDigit)).ToUpperInvariant();
+
+        return ByLabel.GetValueOrDefault(normalizedLabel);
+    }
+}
