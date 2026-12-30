@@ -146,6 +146,7 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("Ratings").AsString().Nullable()
                 .WithColumn("Images").AsString().Nullable()
                 .WithColumn("LastSearchTime").AsDateTimeOffset().Nullable()
+                .WithColumn("IgdbId").AsInt32().NotNullable()
                 .WithColumn("TvdbId").AsInt32().Nullable()
                 .WithColumn("Runtime").AsInt32().NotNullable();
 
@@ -361,6 +362,7 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("LastStartTime").AsDateTimeOffset().Nullable();
 
             Create.TableForModel("Games")
+                .WithColumn("IgdbId").AsInt32().NotNullable()
                 .WithColumn("TvdbId").AsInt32().NotNullable().Unique()
                 .WithColumn("TvRageId").AsInt32().NotNullable()
                 .WithColumn("ImdbId").AsString().Nullable()
