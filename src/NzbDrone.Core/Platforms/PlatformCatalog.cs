@@ -5,7 +5,8 @@ namespace NzbDrone.Core.Platforms;
 
 // Platforms and formats come from docs/prd/0001-v1.md. A label counts as measured when it
 // was seen in the indexer titles recorded on issue #4 on 2026-12-29. The IGDB identifiers
-// were measured on 2026-12-30.
+// were measured on 2026-12-30. The Platforms table is filled from this list and matched
+// on Key: never change the Key of a Platform.
 public static class PlatformCatalog
 {
     public const string PcKey = "pc";

@@ -305,6 +305,11 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("Reason").AsInt32().NotNullable()
                 .WithColumn("AdditionalInfo").AsString().Nullable();
 
+            Create.TableForModel("Platforms")
+                .WithColumn("Key").AsString().NotNullable().Unique()
+                .WithColumn("Name").AsString().NotNullable()
+                .WithColumn("IgdbIds").AsString().NotNullable();
+
             Create.TableForModel("QualityDefinitions")
                 .WithColumn("Quality").AsInt32().NotNullable().Unique()
                 .WithColumn("Title").AsString().NotNullable().Unique();

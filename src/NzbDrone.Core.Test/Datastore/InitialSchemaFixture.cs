@@ -76,6 +76,19 @@ namespace NzbDrone.Core.Test.Datastore
         }
 
         [Test]
+        public void should_create_the_platforms_table_with_unique_keys()
+        {
+            GetColumns("Platforms").Should().BeEquivalentTo("Id", "Key", "Name", "IgdbIds");
+
+            using var connection = Db.OpenConnection();
+            using var command = connection.CreateCommand();
+            command.CommandText = "INSERT INTO \"Platforms\" (\"Key\", \"Name\", \"IgdbIds\") VALUES ('nes', 'NES', '[18]')";
+            command.ExecuteNonQuery();
+
+            Assert.That(() => command.ExecuteNonQuery(), Throws.Exception.With.Message.Contains("UNIQUE"));
+        }
+
+        [Test]
         public void should_enable_completed_download_handling()
         {
             var config = Db.GetDirectDataMapper().Query("SELECT * FROM \"Config\"");
