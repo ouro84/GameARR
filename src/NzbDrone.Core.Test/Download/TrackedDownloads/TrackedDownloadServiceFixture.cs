@@ -13,6 +13,7 @@ using NzbDrone.Core.IndexerSearch.Definitions;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Platforms;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
 using NzbDrone.Core.Tv.Events;
@@ -30,7 +31,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                     new ContentHistory()
                     {
                         DownloadId = "35238",
-                        SourceTitle = "TV Series S01",
+                        SourceTitle = "[Switch] The Game [EU-MULTi] NSP",
                         GameId = 5,
                         ContentId = 4
                     }
@@ -48,13 +49,13 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                 Contents = [new Content { Id = 4 }],
                 ParsedContentInfo = new ParsedContentInfo()
                 {
-                    GameTitle = "TV Series",
-                    PlatformIds = [1]
+                    GameTitle = "The Game",
+                    PlatformKey = "switch"
                 }
             };
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.Map(It.Is<ParsedContentInfo>(i => i.PlatformIds.Contains(1) && i.GameTitle == "TV Series"), It.IsAny<int>(), It.IsAny<IEnumerable<int>>()))
+                  .Setup(s => s.Map(It.Is<ParsedContentInfo>(i => i.PlatformKey == "switch" && i.GameTitle == "The Game"), It.IsAny<int>(), It.IsAny<IEnumerable<int>>()))
                   .Returns(remoteContent);
 
             var client = new DownloadClientDefinition()
@@ -82,7 +83,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             trackedDownload.RemoteContent.Game.Should().NotBeNull();
             trackedDownload.RemoteContent.Game.Id.Should().Be(5);
             trackedDownload.RemoteContent.Contents.First().Id.Should().Be(4);
-            trackedDownload.RemoteContent.ParsedContentInfo.PlatformIds.Should().Equal(1);
+            trackedDownload.RemoteContent.ParsedContentInfo.PlatformKey.Should().Be("switch");
         }
 
         [Test]
@@ -91,7 +92,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             var contentHistory = new ContentHistory()
             {
                 DownloadId = "35238",
-                SourceTitle = "TV Series S01",
+                SourceTitle = "[Switch] The Game [EU-MULTi] NSP",
                 GameId = 5,
                 ContentId = 4,
                 EventType = ContentHistoryEventType.Grabbed,
@@ -122,8 +123,8 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                 Contents = [new Content { Id = 4 }],
                 ParsedContentInfo = new ParsedContentInfo()
                 {
-                    GameTitle = "TV Series",
-                    PlatformIds = [1]
+                    GameTitle = "The Game",
+                    PlatformKey = "switch"
                 }
             };
 
@@ -139,7 +140,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
 
             var item = new DownloadClientItem()
             {
-                Title = "TV.Series.S01.MULTi.1080p.WEB.H265-RlsGroup",
+                Title = "[Switch] The.Game [EU-MULTi] NSP",
                 DownloadId = "35238",
                 DownloadClientInfo = new DownloadClientItemClientInfo
                 {
@@ -168,9 +169,8 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                                     Contents = [new Content { Id = 4 }],
                                     ParsedContentInfo = new ParsedContentInfo()
                                                         {
-                                                            GameTitle = "TV Series",
-                                                            PlatformIds = [1],
-                                                            ContentNumbers = new[] { 1 }
+                                                            GameTitle = "The Game",
+                                                            PlatformKey = "switch"
                                                         }
                                 };
 
@@ -190,7 +190,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
 
             var item = new DownloadClientItem()
             {
-                Title = "TV Series - S01E01",
+                Title = "[Switch] The Game [EU] NSP",
                 DownloadId = "12345",
                 DownloadClientInfo = new DownloadClientItemClientInfo
                                      {
@@ -226,9 +226,8 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                 Contents = [new Content { Id = 4 }],
                 ParsedContentInfo = new ParsedContentInfo()
                 {
-                    GameTitle = "TV Series",
-                    PlatformIds = [1],
-                    ContentNumbers = [1]
+                    GameTitle = "The Game",
+                    PlatformKey = "switch"
                 }
             };
 
@@ -248,7 +247,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
 
             var item = new DownloadClientItem()
             {
-                Title = "TV Series - S01E01",
+                Title = "[Switch] The Game [EU] NSP",
                 DownloadId = "12345",
                 DownloadClientInfo = new DownloadClientItemClientInfo
                 {
@@ -284,9 +283,8 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                 Contents = [new Content { Id = 4 }],
                 ParsedContentInfo = new ParsedContentInfo()
                 {
-                    GameTitle = "TV Series",
-                    PlatformIds = [1],
-                    ContentNumbers = [1]
+                    GameTitle = "The Game",
+                    PlatformKey = "switch"
                 }
             };
 
@@ -306,7 +304,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
 
             var item = new DownloadClientItem()
             {
-                Title = "TV Series - S01E01",
+                Title = "[Switch] The Game [EU] NSP",
                 DownloadId = "12345",
                 DownloadClientInfo = new DownloadClientItemClientInfo
                 {
@@ -352,13 +350,13 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                 Contents = [new Content { Id = 4 }],
                 ParsedContentInfo = new ParsedContentInfo
                 {
-                    GameTitle = "TV Series",
-                    PlatformIds = [1]
+                    GameTitle = "The Game",
+                    PlatformKey = "switch"
                 }
             };
 
             Mocker.GetMock<IParsingService>()
-                .Setup(s => s.Map(It.Is<ParsedContentInfo>(i => i.PlatformIds.Contains(1) && i.GameTitle == "TV Series"), It.IsAny<Game>()))
+                .Setup(s => s.Map(It.Is<ParsedContentInfo>(i => i.PlatformKey == "switch" && i.GameTitle == "The Game"), It.IsAny<Game>()))
                 .Returns(remoteContent);
 
             var client = new DownloadClientDefinition
@@ -369,7 +367,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
 
             var item = new DownloadClientItem
             {
-                Title = "TV Series - S01E01",
+                Title = "[Switch] The Game [EU] NSP",
                 DownloadId = "35238",
                 DownloadClientInfo = new DownloadClientItemClientInfo
                 {
@@ -417,13 +415,13 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                 Contents = [new Content { Id = 4 }],
                 ParsedContentInfo = new ParsedContentInfo
                 {
-                    GameTitle = "TV Series",
-                    PlatformIds = [1]
+                    GameTitle = "The Game",
+                    PlatformKey = "switch"
                 }
             };
 
             Mocker.GetMock<IParsingService>()
-                .Setup(s => s.Map(It.Is<ParsedContentInfo>(i => i.PlatformIds.Contains(1) && i.GameTitle == "TV Series"), It.IsAny<Game>()))
+                .Setup(s => s.Map(It.Is<ParsedContentInfo>(i => i.PlatformKey == "switch" && i.GameTitle == "The Game"), It.IsAny<Game>()))
                 .Returns(remoteContent);
 
             var client = new DownloadClientDefinition
@@ -434,7 +432,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
 
             var item = new DownloadClientItem
             {
-                Title = "TV Series - S01E01",
+                Title = "[Switch] The Game [EU] NSP",
                 DownloadId = "35238",
                 DownloadClientInfo = new DownloadClientItemClientInfo
                 {
@@ -451,7 +449,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             trackedDownload.RemoteContent.Game.Should().NotBeNull();
             trackedDownload.RemoteContent.Game.Id.Should().Be(5);
             trackedDownload.RemoteContent.Contents.First().Id.Should().Be(4);
-            trackedDownload.RemoteContent.ParsedContentInfo.PlatformIds.Should().Equal(1);
+            trackedDownload.RemoteContent.ParsedContentInfo.PlatformKey.Should().Be("switch");
         }
 
         [Test]
@@ -501,9 +499,8 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                                     Contents = [new Content { Id = 4 }],
                                     ParsedContentInfo = new ParsedContentInfo
                                                         {
-                                                            GameTitle = "TV Series",
-                                                            PlatformIds = [1],
-                                                            ContentNumbers = new[] { 1 }
+                                                            GameTitle = "The Game",
+                                                            PlatformKey = "switch"
                                                         }
                                 };
 
@@ -523,7 +520,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
 
             var item = new DownloadClientItem
             {
-                Title = "TV Series - S01E01",
+                Title = "[Switch] The Game [EU] NSP",
                 DownloadId = "12345",
                 DownloadClientInfo = new DownloadClientItemClientInfo
                                      {
@@ -561,8 +558,8 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
         [Test]
         public void should_refresh_tracked_download_when_added_game_shares_its_title()
         {
-            var game = new Game { Id = 5, IgdbId = 81189, CleanTitle = "tvseries" };
-            var addedGame = new Game { Id = 6, IgdbId = 81190, CleanTitle = "tvseries" };
+            var game = new Game { Id = 5, IgdbId = 81189, CleanTitle = "thegame" };
+            var addedGame = new Game { Id = 6, IgdbId = 81190, CleanTitle = "thegame" };
 
             GivenTrackedDownloadForGame(game);
 
@@ -579,10 +576,27 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
         }
 
         [Test]
+        public void should_keep_the_platform_of_the_grab_when_the_download_does_not_say_it()
+        {
+            var game = new Game { Id = 5, IgdbId = 81189, CleanTitle = "thegame" };
+
+            GivenTrackedDownloadForGame(game);
+
+            var trackedDownload = Subject.GetTrackedDownloads().First();
+            trackedDownload.DownloadItem.Title = "Supraland-PLAZA";
+            trackedDownload.RemoteContent.Platform = new Platform { Key = "pc" };
+
+            Subject.Handle(new GameAddedEvent(new Game { Id = 6, IgdbId = 81190, CleanTitle = "thegame" }));
+
+            Mocker.GetMock<IParsingService>()
+                  .Verify(v => v.Map(It.Is<ParsedContentInfo>(p => p.PlatformKey == "pc"), (SearchCriteriaBase)null), Times.Once());
+        }
+
+        [Test]
         public void should_not_refresh_tracked_download_when_added_game_has_a_different_title()
         {
-            var game = new Game { Id = 5, IgdbId = 81189, CleanTitle = "tvseries" };
-            var addedGame = new Game { Id = 6, IgdbId = 81190, CleanTitle = "othertvseries" };
+            var game = new Game { Id = 5, IgdbId = 81189, CleanTitle = "thegame" };
+            var addedGame = new Game { Id = 6, IgdbId = 81190, CleanTitle = "anothergame" };
 
             GivenTrackedDownloadForGame(game);
 

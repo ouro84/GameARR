@@ -131,8 +131,14 @@ namespace NzbDrone.Core.Tv
             return number;
         }
 
+        // v1 only downloads base games: a monitored DLC would stay missing forever
         private bool GetMonitoredStatus(Content content, IEnumerable<Port> ports)
         {
+            if (!IsBaseGame(content))
+            {
+                return false;
+            }
+
             var port = ports.SingleOrDefault(c => c.PlatformId == content.PlatformId);
             return port == null || port.Monitored;
         }

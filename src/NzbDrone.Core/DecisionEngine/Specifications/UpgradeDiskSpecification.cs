@@ -1,8 +1,6 @@
 using System.Linq;
 using NLog;
-using NzbDrone.Core.Configuration;
 using NzbDrone.Core.CustomFormats;
-using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Parser.Model;
 
 namespace NzbDrone.Core.DecisionEngine.Specifications
@@ -10,16 +8,13 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
     public class UpgradeDiskSpecification : IDownloadDecisionEngineSpecification
     {
         private readonly UpgradableSpecification _upgradableSpecification;
-        private readonly IConfigService _configService;
         private readonly ICustomFormatCalculationService _formatService;
         private readonly Logger _logger;
 
         public UpgradeDiskSpecification(UpgradableSpecification upgradableSpecification,
-                                        IConfigService configService,
                                         ICustomFormatCalculationService formatService,
                                         Logger logger)
         {
-            _configService = configService;
             _upgradableSpecification = upgradableSpecification;
             _formatService = formatService;
             _logger = logger;
@@ -31,87 +26,6 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
         public virtual DownloadSpecDecision IsSatisfiedBy(RemoteContent subject, ReleaseDecisionInformation information)
         {
             var qualityProfile = subject.Game.QualityProfile.Value;
-
-            if (subject.ParsedContentInfo.FullPort)
-            {
-                var totalEpisodesInPack = subject.Contents.Count;
-
-                if (totalEpisodesInPack == 0)
-                {
-                    // Should not happen, but good to guard against it.
-                    return DownloadSpecDecision.Accept();
-                }
-
-                // Count missing episodes as upgradable
-                var missingEpisodesCount = subject.Contents.Count(c => c.ContentFileId == 0);
-                var upgradedCount = missingEpisodesCount;
-                _logger.Debug("{0} episodes are missing from disk and are considered upgradable.", upgradedCount);
-
-                // Filter for episodes that already exist on disk to check for quality upgrades
-                var existingContentFiles = subject.Contents.Where(c => c.ContentFileId != 0)
-                                                           .Select(c => c.ContentFile.Value)
-                                                           .ToList();
-
-                // If all episodes in the pack are missing, accept it immediately.
-                if (!existingContentFiles.Any())
-                {
-                    _logger.Debug("All episodes in season pack are missing, accepting.");
-                    return DownloadSpecDecision.Accept();
-                }
-
-                // Check if any of the existing files can also be upgraded
-                foreach (var file in existingContentFiles)
-                {
-                    _logger.Debug("Comparing file quality with report. Existing file is {0}.", file.Quality);
-
-                    if (!_upgradableSpecification.CutoffNotMet(qualityProfile,
-                            file.Quality,
-                            _formatService.ParseCustomFormat(file),
-                            subject.ParsedContentInfo.Quality))
-                    {
-                        _logger.Debug("Cutoff already met for existing file, not an upgrade.");
-                        continue;
-                    }
-
-                    var customFormats = _formatService.ParseCustomFormat(file);
-
-                    var upgradeableRejectReason = _upgradableSpecification.IsUpgradable(qualityProfile,
-                        file.Quality,
-                        customFormats,
-                        subject.ParsedContentInfo.Quality,
-                        subject.CustomFormats);
-
-                    if (upgradeableRejectReason == UpgradeableRejectReason.None)
-                    {
-                        _logger.Debug("Existing episode is upgradable.");
-                        upgradedCount++;
-                    }
-                }
-
-                var portPackUpgrade = _configService.PortPackUpgrade;
-                var portPackUpgradeThreshold = _configService.PortPackUpgradeThreshold;
-                _logger.Debug("Total upgradable episodes: {0} out of {1}. Season import setting: {2}, Threshold: {3}%", upgradedCount, totalEpisodesInPack, portPackUpgrade, portPackUpgradeThreshold);
-                var upgradablePercentage = (double)upgradedCount / totalEpisodesInPack * 100;
-                if (portPackUpgrade == PortPackUpgradeType.Any)
-                {
-                    if (upgradedCount > 0)
-                    {
-                        return DownloadSpecDecision.Accept();
-                    }
-                }
-                else
-                {
-                    var threshold = portPackUpgrade == PortPackUpgradeType.All
-                        ? 100.0
-                        : _configService.PortPackUpgradeThreshold;
-                    if (upgradablePercentage >= threshold)
-                    {
-                        return DownloadSpecDecision.Accept();
-                    }
-                }
-
-                return DownloadSpecDecision.Reject(DownloadRejectionReason.DiskNotUpgrade, $"Season pack does not meet the upgrade criteria. Upgradable: {upgradedCount}/{totalEpisodesInPack} ({upgradablePercentage:0.##}%), Mode: {portPackUpgrade}, Threshold: {portPackUpgradeThreshold}%");
-            }
 
             foreach (var file in subject.Contents.Where(c => c.ContentFileId != 0).Select(c => c.ContentFile.Value))
             {

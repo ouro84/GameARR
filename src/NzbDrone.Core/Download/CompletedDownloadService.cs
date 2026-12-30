@@ -293,7 +293,7 @@ namespace NzbDrone.Core.Download
                 return false;
             }
 
-            var rejection = _rejectedFileExtensionService.GetRejection(files.Select(f => f.RelativePath));
+            var rejection = _rejectedFileExtensionService.GetRejection(files.Select(f => f.RelativePath), trackedDownload.RemoteContent?.Platform);
 
             if (rejection == null)
             {

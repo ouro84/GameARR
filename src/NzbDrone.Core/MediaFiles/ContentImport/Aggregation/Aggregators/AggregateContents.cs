@@ -1,5 +1,6 @@
 using System.Collections.Generic;
-using System.IO;
+using System.Linq;
+using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
@@ -9,13 +10,16 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Aggregation.Aggregators
 {
     public class AggregateContents : IAggregateLocalContent
     {
-        public int Order => 1;
+        // After AggregateReleaseInfo
+        public int Order => 2;
 
         private readonly IParsingService _parsingService;
+        private readonly IContentService _contentService;
 
-        public AggregateContents(IParsingService parsingService)
+        public AggregateContents(IParsingService parsingService, IContentService contentService)
         {
             _parsingService = parsingService;
+            _contentService = contentService;
         }
 
         public LocalContent Aggregate(LocalContent localContent, DownloadClientItem downloadClientItem)
@@ -25,39 +29,25 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Aggregation.Aggregators
             return localContent;
         }
 
-        private ParsedContentInfo GetBestContentInfo(LocalContent localContent)
-        {
-            var parsedContentInfo = localContent.FileContentInfo;
-            var downloadClientContentInfo = localContent.DownloadClientContentInfo;
-            var folderContentInfo = localContent.FolderContentInfo;
-
-            if (!localContent.OtherVideoFiles && !SceneChecker.IsSceneTitle(Path.GetFileNameWithoutExtension(localContent.Path)))
-            {
-                if (downloadClientContentInfo != null &&
-                    !downloadClientContentInfo.FullPort)
-                {
-                    parsedContentInfo = localContent.DownloadClientContentInfo;
-                }
-                else if (folderContentInfo != null &&
-                         !folderContentInfo.FullPort)
-                {
-                    parsedContentInfo = localContent.FolderContentInfo;
-                }
-            }
-
-            return parsedContentInfo;
-        }
-
+        // The download, then its folder, carry the release name; a file often has a name of its own.
+        // The name of a PC release does not say its platform: the grab does.
         private List<Content> GetContents(LocalContent localContent)
         {
-            var bestContentInfoForContents = GetBestContentInfo(localContent);
+            var contents = new[] { localContent.DownloadClientContentInfo, localContent.FolderContentInfo, localContent.FileContentInfo }
+                .Where(info => info != null)
+                .Select(info => _parsingService.GetContents(info, localContent.Game))
+                .FirstOrDefault(c => c.Any());
 
-            if (bestContentInfoForContents == null)
+            if (contents != null)
             {
-                return new List<Content>();
+                return contents;
             }
 
-            return _parsingService.GetContents(bestContentInfoForContents, localContent.Game, localContent.SceneSource);
+            var grabbedContentIds = localContent.Release?.ContentIds;
+
+            return grabbedContentIds == null || grabbedContentIds.Empty()
+                ? new List<Content>()
+                : _contentService.GetContents(grabbedContentIds);
         }
     }
 }

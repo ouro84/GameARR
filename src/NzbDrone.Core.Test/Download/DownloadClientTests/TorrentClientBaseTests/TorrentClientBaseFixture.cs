@@ -9,6 +9,7 @@ using NzbDrone.Core.Exceptions;
 using NzbDrone.Core.Indexers;
 using NzbDrone.Core.MediaFiles.TorrentInfo;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Platforms;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.Download.DownloadClientTests.TorrentClientBaseTests
@@ -79,6 +80,37 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.TorrentClientBaseTests
 
             Mocker.GetMock<IBlocklistService>()
                   .Verify(s => s.Block(remoteContent, It.IsAny<string>(), It.IsAny<string>()), Times.Once());
+
+            ExceptionVerification.ExpectedWarns(1);
+        }
+
+        [Test]
+        public async Task should_accept_the_program_of_a_pc_game()
+        {
+            var remoteContent = CreateRemoteContent();
+            remoteContent.Platform = new Platform { Key = "pc" };
+            var indexer = CreateIndexerWithFailDownloads(FailDownloads.Executables, FailDownloads.PotentiallyDangerous);
+
+            GivenTorrentFiles("Supraland-PLAZA/setup.exe");
+
+            await Subject.Download(remoteContent, indexer);
+
+            Mocker.GetMock<IBlocklistService>()
+                  .Verify(s => s.Block(It.IsAny<RemoteContent>(), It.IsAny<string>(), It.IsAny<string>()), Times.Never());
+        }
+
+        [TestCase("ps2", "setup.exe")]
+        [TestCase("pc", "setup.bat")]
+        [TestCase("pc", "setup.lnk")]
+        public void should_blocklist_the_other_executable_and_dangerous_files(string platformKey, string fileName)
+        {
+            var remoteContent = CreateRemoteContent();
+            remoteContent.Platform = new Platform { Key = platformKey };
+            var indexer = CreateIndexerWithFailDownloads(FailDownloads.Executables, FailDownloads.PotentiallyDangerous);
+
+            GivenTorrentFiles(fileName);
+
+            Assert.ThrowsAsync<ReleaseBlockedException>(async () => await Subject.Download(remoteContent, indexer));
 
             ExceptionVerification.ExpectedWarns(1);
         }

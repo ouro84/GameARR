@@ -14,6 +14,7 @@ using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.ContentImport;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Platforms;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
 using NzbDrone.Test.Common;
@@ -309,8 +310,8 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             GivenValidGame();
 
-            var folderName = @"C:\media\ba09030e-1234-1234-1234-123456789abc\[HorribleSubs] Maria the Virgin Witch - S01E09 [720p]".AsOsAgnostic();
-            var fileName = @"C:\media\ba09030e-1234-1234-1234-123456789abc\[HorribleSubs] Maria the Virgin Witch - S01E09 [720p]\[HorribleSubs] Maria the Virgin Witch - S01E09 [720p].mkv".AsOsAgnostic();
+            var folderName = @"C:\media\ba09030e-1234-1234-1234-123456789abc\[PS2] Resident Evil 4 [EU-MULTI] ISO".AsOsAgnostic();
+            var fileName = @"C:\media\ba09030e-1234-1234-1234-123456789abc\[PS2] Resident Evil 4 [EU-MULTI] ISO\re4.mkv".AsOsAgnostic();
 
             Mocker.GetMock<IDiskProvider>().Setup(c => c.FolderExists(folderName))
                   .Returns(true);
@@ -323,10 +324,10 @@ namespace NzbDrone.Core.Test.MediaFiles
             var imported = new List<ImportDecision>();
             imported.Add(new ImportDecision(localContent));
 
-            Subject.ProcessPath(fileName);
+            Subject.ProcessPath(folderName);
 
             Mocker.GetMock<IMakeImportDecision>()
-                  .Verify(s => s.GetImportDecisions(It.IsAny<List<string>>(), It.IsAny<Game>(), It.IsAny<DownloadClientItem>(), It.IsAny<ParsedContentInfo>(), It.Is<ParsedContentInfo>(v => v.ContentNumbers.First() == 9), true), Times.Once());
+                  .Verify(s => s.GetImportDecisions(It.IsAny<List<string>>(), It.IsAny<Game>(), It.IsAny<DownloadClientItem>(), It.IsAny<ParsedContentInfo>(), It.Is<ParsedContentInfo>(v => v.PlatformKey == "ps2"), true), Times.Once());
         }
 
         [Test]
@@ -502,44 +503,49 @@ namespace NzbDrone.Core.Test.MediaFiles
             result.First().Result.Should().Be(ImportResultType.Rejected);
         }
 
-        [Test]
-        public void should_import_all_video_files_if_download_is_multi_port()
+        private void GivenDownloadOf(string platformKey)
         {
-            GivenValidGame();
+            _trackedDownload.RemoteContent.Platform = new Platform { Key = platformKey };
 
-            var videoFiles = new[]
-            {
-                @"C:\media\Game.Title.S01-S03\Port 1\Game.Title.S01E01.mkv".AsOsAgnostic(),
-                @"C:\media\Game.Title.S01-S03\Port 2\Game.Title.S02E01.mkv".AsOsAgnostic(),
-                @"C:\media\Game.Title.S01-S03\Game.Title.S03E01.mkv".AsOsAgnostic()
-            };
-
-            Mocker.GetMock<IDiskScanService>().Setup(c => c.GetVideoFiles(It.IsAny<string>(), It.IsAny<bool>()))
-                  .Returns(videoFiles);
+            Mocker.GetMock<ITrackedDownloadService>()
+                  .Setup(s => s.Find(_trackedDownload.DownloadItem.DownloadId))
+                  .Returns(_trackedDownload);
 
             Mocker.GetMock<IImportApprovedContents>()
                   .Setup(s => s.Import(It.IsAny<List<ImportDecision>>(), true, It.IsAny<DownloadClientItem>(), ImportMode.Auto))
                   .Returns(new List<ImportResult>());
+        }
 
-            _trackedDownload.DownloadItem.Title = "Game.Title.S01-S03.1080p.BluRay.x264-RlsGrp";
+        [Test]
+        public void should_not_reject_a_pc_game_for_its_program()
+        {
+            GivenValidGame();
+            GivenDownloadOf("pc");
 
-            var folderName = @"C:\media\Game.Title.S01-S03".AsOsAgnostic();
+            Mocker.GetMock<IDiskProvider>()
+                  .Setup(s => s.GetFiles(It.IsAny<string>(), true))
+                  .Returns(["setup.exe"]);
 
-            Subject.ProcessPath(folderName, ImportMode.Auto, _trackedDownload.RemoteContent.Game, _trackedDownload.DownloadItem);
+            Subject.ProcessPath(@"C:\Test\Unsorted\Supraland-PLAZA".AsOsAgnostic(), ImportMode.Auto, null, _trackedDownload.DownloadItem)
+                   .Should().BeEmpty();
+        }
 
-            Mocker.GetMock<IMakeImportDecision>()
-                .Verify(c => c.GetImportDecisions(
-                        It.Is<List<string>>(l => l.SequenceEqual(videoFiles)),
-                        _trackedDownload.RemoteContent.Game,
-                        _trackedDownload.DownloadItem,
-                        It.Is<ParsedContentInfo>(p => p.IsMultiPort && p.PlatformIds.SequenceEqual(new[] { 1, 2, 3 })),
-                        It.IsAny<ParsedContentInfo>(),
-                        true),
-                    Times.Once());
+        [TestCase("pc", ".exe", ImportRejectionReason.UnsupportedExtension)]
+        [TestCase("pc", ".bat", ImportRejectionReason.ExecutableFile)]
+        [TestCase("pc", ".lnk", ImportRejectionReason.DangerousFile)]
+        [TestCase("ps2", ".exe", ImportRejectionReason.ExecutableFile)]
+        public void should_reject_a_single_file_by_its_platform_and_extension(string platformKey, string extension, ImportRejectionReason reason)
+        {
+            GivenValidGame();
+            GivenDownloadOf(platformKey);
 
-            Mocker.GetMock<IImportApprovedContents>()
-                .Verify(c => c.Import(It.IsAny<List<ImportDecision>>(), true, _trackedDownload.DownloadItem, ImportMode.Auto),
-                    Times.Once());
+            var path = (@"C:\Test\Unsorted\Supraland-PLAZA" + extension).AsOsAgnostic();
+
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.FolderExists(path)).Returns(false);
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.FileExists(path)).Returns(true);
+
+            Subject.ProcessPath(path, ImportMode.Auto, null, _trackedDownload.DownloadItem)
+                   .Single().ImportDecision.Rejections.Single().Reason.Should().Be(reason);
         }
 
         private void VerifyNoImport()

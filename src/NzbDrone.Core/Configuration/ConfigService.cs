@@ -255,18 +255,6 @@ namespace NzbDrone.Core.Configuration
             set { SetValue("UserRejectedExtensions", value); }
         }
 
-        public PortPackUpgradeType PortPackUpgrade
-        {
-            get { return GetValueEnum("PortPackUpgrade", PortPackUpgradeType.All); }
-            set { SetValue("PortPackUpgrade", value); }
-        }
-
-        public double PortPackUpgradeThreshold
-        {
-            get { return GetValueDouble("PortPackUpgradeThreshold", 100.0); }
-            set { SetValue("PortPackUpgradeThreshold", value); }
-        }
-
         public bool SetPermissionsLinux
         {
             get { return GetValueBoolean("SetPermissionsLinux", false); }

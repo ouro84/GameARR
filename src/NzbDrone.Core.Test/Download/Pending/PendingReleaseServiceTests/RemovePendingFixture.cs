@@ -49,17 +49,17 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
                   .Returns(new RemoteContent { Contents = new List<Content> { _content } });
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.GetContents(It.IsAny<ParsedContentInfo>(), It.IsAny<Game>(), It.IsAny<bool>(), null))
+                  .Setup(s => s.GetContents(It.IsAny<ParsedContentInfo>(), It.IsAny<Game>(), null))
                   .Returns(new List<Content> { _content });
         }
 
-        private void AddPending(int id, int platformId, int[] contents)
+        private void AddPending(int id, string platformKey)
         {
             _pending.Add(new PendingRelease
              {
                  Id = id,
-                 Title = "Series.Title.S01E05.abc-Sonarr",
-                 ParsedContentInfo = new ParsedContentInfo { PlatformIds = [platformId], ContentNumbers = contents },
+                 Title = "[PS2] Resident Evil 4 [EU-MULTI] ISO",
+                 ParsedContentInfo = new ParsedContentInfo { PlatformKey = platformKey },
                  Release = Builder<ReleaseInfo>.CreateNew().Build()
              });
         }
@@ -72,7 +72,7 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
         [Test]
         public void should_remove_same_release()
         {
-            AddPending(id: 1, platformId: 2, contents: new[] { 3 });
+            AddPending(id: 1, platformKey: "ps2");
 
             var queueId = HashConverter.GetHashInt31($"pending-{1}");
 
@@ -80,31 +80,15 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
             Subject.RemovePendingQueueItems(queueId);
 
             AssertRemoved(1);
-        }
-
-        [Test]
-        public void should_remove_multiple_releases_release()
-        {
-            AddPending(id: 1, platformId: 2, contents: new[] { 1 });
-            AddPending(id: 2, platformId: 2, contents: new[] { 2 });
-            AddPending(id: 3, platformId: 2, contents: new[] { 3 });
-            AddPending(id: 4, platformId: 2, contents: new[] { 3 });
-
-            var queueId = HashConverter.GetHashInt31($"pending-{3}");
-
-            InitializeReleases();
-            Subject.RemovePendingQueueItems(queueId);
-
-            AssertRemoved(3, 4);
         }
 
         [Test]
         public void should_not_remove_different_port()
         {
-            AddPending(id: 1, platformId: 2, contents: new[] { 1 });
-            AddPending(id: 2, platformId: 2, contents: new[] { 1 });
-            AddPending(id: 3, platformId: 3, contents: new[] { 1 });
-            AddPending(id: 4, platformId: 3, contents: new[] { 1 });
+            AddPending(id: 1, platformKey: "ps2");
+            AddPending(id: 2, platformKey: "ps2");
+            AddPending(id: 3, platformKey: "switch");
+            AddPending(id: 4, platformKey: "switch");
 
             var queueId = HashConverter.GetHashInt31($"pending-{1}");
 
@@ -112,50 +96,6 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
             Subject.RemovePendingQueueItems(queueId);
 
             AssertRemoved(1, 2);
-        }
-
-        [Test]
-        public void should_not_remove_different_contents()
-        {
-            AddPending(id: 1, platformId: 2, contents: new[] { 1 });
-            AddPending(id: 2, platformId: 2, contents: new[] { 1 });
-            AddPending(id: 3, platformId: 2, contents: new[] { 2 });
-            AddPending(id: 4, platformId: 2, contents: new[] { 3 });
-
-            var queueId = HashConverter.GetHashInt31($"pending-{1}");
-
-            InitializeReleases();
-            Subject.RemovePendingQueueItems(queueId);
-
-            AssertRemoved(1, 2);
-        }
-
-        [Test]
-        public void should_not_remove_multicontents()
-        {
-            AddPending(id: 1, platformId: 2, contents: new[] { 1 });
-            AddPending(id: 2, platformId: 2, contents: new[] { 1, 2 });
-
-            var queueId = HashConverter.GetHashInt31($"pending-{1}");
-
-            InitializeReleases();
-            Subject.RemovePendingQueueItems(queueId);
-
-            AssertRemoved(1);
-        }
-
-        [Test]
-        public void should_not_remove_singlecontents()
-        {
-            AddPending(id: 1, platformId: 2, contents: new[] { 1 });
-            AddPending(id: 2, platformId: 2, contents: new[] { 1, 2 });
-
-            var queueId = HashConverter.GetHashInt31($"pending-{2}");
-
-            InitializeReleases();
-            Subject.RemovePendingQueueItems(queueId);
-
-            AssertRemoved(2);
         }
 
         private void AssertRemoved(params int[] ids)

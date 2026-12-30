@@ -31,7 +31,6 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("TorrentInfoHash").AsString().Nullable()
                 .WithColumn("Languages").AsString().NotNullable()
                 .WithColumn("IndexerFlags").AsInt32().NotNullable().WithDefaultValue(0)
-                .WithColumn("ReleaseType").AsInt32().NotNullable().WithDefaultValue(0)
                 .WithColumn("Source").AsString().Nullable();
 
             Create.Index("IX_Blocklist_GameId").OnTable("Blocklist")
@@ -128,7 +127,6 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("OriginalFilePath").AsString().Nullable()
                 .WithColumn("Languages").AsString().NotNullable()
                 .WithColumn("IndexerFlags").AsInt32().NotNullable().WithDefaultValue(0)
-                .WithColumn("ReleaseType").AsInt32().NotNullable().WithDefaultValue(0)
                 .WithColumn("ReleaseHash").AsString().Nullable();
 
             Create.Index("IX_ContentFiles_GameId").OnTable("ContentFiles")
@@ -245,8 +243,7 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("EnableInteractiveSearch").AsBoolean().NotNullable()
                 .WithColumn("Priority").AsInt32().NotNullable().WithDefaultValue(25)
                 .WithColumn("Tags").AsString().Nullable()
-                .WithColumn("DownloadClientId").AsInt32().NotNullable().WithDefaultValue(0)
-                .WithColumn("PortSearchMaximumSingleContentAge").AsInt32().NotNullable().WithDefaultValue(0);
+                .WithColumn("DownloadClientId").AsInt32().NotNullable().WithDefaultValue(0);
 
             Create.TableForModel("NamingConfig")
                 .WithColumn("MultiEpisodeStyle").AsInt32().NotNullable()
@@ -338,8 +335,7 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("ExcludedTags").AsString().NotNullable()
                 .WithColumn("IndexerIds").AsString().NotNullable()
                 .WithColumn("AirDateRestriction").AsBoolean().NotNullable().WithDefaultValue(false)
-                .WithColumn("AirDateGracePeriod").AsInt32().NotNullable().WithDefaultValue(0)
-                .WithColumn("AllowSeasonPackWithoutAllEpisodesAired").AsBoolean().NotNullable().WithDefaultValue(false);
+                .WithColumn("AirDateGracePeriod").AsInt32().NotNullable().WithDefaultValue(0);
 
             Create.TableForModel("RemotePathMappings")
                 .WithColumn("Host").AsString().NotNullable()

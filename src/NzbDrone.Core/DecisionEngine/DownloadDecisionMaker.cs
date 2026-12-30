@@ -11,6 +11,7 @@ using NzbDrone.Core.Download.Aggregation;
 using NzbDrone.Core.IndexerSearch.Definitions;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Platforms;
 
 namespace NzbDrone.Core.DecisionEngine
 {
@@ -22,6 +23,9 @@ namespace NzbDrone.Core.DecisionEngine
 
     public class DownloadDecisionMaker : IMakeDownloadDecision
     {
+        // Newznab: PC/0day (software), PC/Mobile-iOS and PC/Mobile-Android
+        private static readonly int[] NotAGameCategories = [4010, 4060, 4070];
+
         private readonly IEnumerable<IDownloadDecisionEngineSpecification> _specifications;
         private readonly IParsingService _parsingService;
         private readonly ICustomFormatCalculationService _formatCalculator;
@@ -73,7 +77,7 @@ namespace NzbDrone.Core.DecisionEngine
 
                 try
                 {
-                    parsedContentInfo = Parser.Parser.ParseTitle(report.Title);
+                    parsedContentInfo = GameReleaseParser.Parse(report.Title, report.Categories);
 
                     if (parsedContentInfo != null && !parsedContentInfo.GameTitle.IsNullOrWhiteSpace())
                     {
@@ -81,20 +85,11 @@ namespace NzbDrone.Core.DecisionEngine
                         remoteContent.Release = report;
                         remoteContent.ReleaseSource = GetReleaseSource(pushedRelease, searchCriteria);
 
-                        if (remoteContent.Game == null)
+                        var mappingRejections = GetMappingRejections(remoteContent);
+
+                        if (mappingRejections.Any())
                         {
-                            if (remoteContent.AmbiguousGames.IsAmbiguous())
-                            {
-                                decision = new DownloadDecision(remoteContent, new DownloadRejection(DownloadRejectionReason.MultipleSeries, remoteContent.AmbiguousGames.ToAmbiguousGamesMessage()));
-                            }
-                            else
-                            {
-                                decision = new DownloadDecision(remoteContent, new DownloadRejection(DownloadRejectionReason.UnknownSeries, "Unknown Series"));
-                            }
-                        }
-                        else if (remoteContent.Contents.Empty())
-                        {
-                            decision = new DownloadDecision(remoteContent, new DownloadRejection(DownloadRejectionReason.UnknownEpisode, "Unable to identify correct episode(s) using release name"));
+                            decision = new DownloadDecision(remoteContent, mappingRejections.ToArray());
                         }
                         else
                         {
@@ -105,7 +100,7 @@ namespace NzbDrone.Core.DecisionEngine
 
                             _logger.Trace("Custom Format Score of '{0}' [{1}] calculated for '{2}'", remoteContent.CustomFormatScore, remoteContent.CustomFormats?.ConcatToString(), report.Title);
 
-                            remoteContent.DownloadAllowed = remoteContent.Contents.Any();
+                            remoteContent.DownloadAllowed = true;
                             decision = GetDecisionForReport(remoteContent, new ReleaseDecisionInformation(pushedRelease, searchCriteria));
                         }
                     }
@@ -171,6 +166,66 @@ namespace NzbDrone.Core.DecisionEngine
 
                     yield return decision;
                 }
+            }
+        }
+
+        // What the release holds comes first: it explains why no content was found
+        private static List<DownloadRejection> GetMappingRejections(RemoteContent remoteContent)
+        {
+            var rejections = GetReleaseRejections(remoteContent).ToList();
+
+            if (remoteContent.AmbiguousGames.IsAmbiguous())
+            {
+                rejections.Add(new DownloadRejection(DownloadRejectionReason.AmbiguousGame, remoteContent.AmbiguousGames.ToAmbiguousGamesMessage()));
+            }
+            else if (remoteContent.Game == null)
+            {
+                rejections.Add(new DownloadRejection(DownloadRejectionReason.UnknownGame, "Unknown game"));
+            }
+            else if (rejections.Empty() && remoteContent.Contents.Empty())
+            {
+                rejections.Add(new DownloadRejection(DownloadRejectionReason.MissingPort, $"Game has no port on {PlatformCatalog.GetByKey(remoteContent.ParsedContentInfo.PlatformKey).Name}"));
+            }
+
+            return rejections;
+        }
+
+        private static IEnumerable<DownloadRejection> GetReleaseRejections(RemoteContent remoteContent)
+        {
+            var parsedContentInfo = remoteContent.ParsedContentInfo;
+
+            if (remoteContent.Release.Categories.Intersect(NotAGameCategories).Any())
+            {
+                yield return new DownloadRejection(DownloadRejectionReason.NotAGame, "Software or mobile application, according to the category of the indexer");
+                yield break;
+            }
+
+            if (parsedContentInfo.HasMultipleGames)
+            {
+                yield return new DownloadRejection(DownloadRejectionReason.MultipleGames, "Pack of several games");
+            }
+
+            if (parsedContentInfo.IsRecomp)
+            {
+                yield return new DownloadRejection(DownloadRejectionReason.Recomp, "Recomp: PC version made from a console game");
+            }
+
+            if (!parsedContentInfo.Contents.Contains(ContentType.BaseGame))
+            {
+                yield return new DownloadRejection(DownloadRejectionReason.NoBaseGame, "Update, DLC or fix without the base game");
+            }
+
+            if (parsedContentInfo.IsMacOrLinux)
+            {
+                yield return new DownloadRejection(DownloadRejectionReason.MacOrLinux, "macOS or Linux version");
+            }
+            else if (parsedContentInfo.PlatformKey == null)
+            {
+                yield return new DownloadRejection(DownloadRejectionReason.UnknownPlatform, "Unknown platform");
+            }
+            else if (PlatformCatalog.GetByKey(parsedContentInfo.PlatformKey) is { IsSupported: false } platform)
+            {
+                yield return new DownloadRejection(DownloadRejectionReason.UnsupportedPlatform, $"{platform.Name} is not supported");
             }
         }
 

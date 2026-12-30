@@ -1,5 +1,4 @@
 import ModelBase from 'App/ModelBase';
-import ReleaseType from 'InteractiveImport/ReleaseType';
 import Language from 'Language/Language';
 import { QualityModel } from 'Quality/Quality';
 import { CustomFormat } from 'Settings/CustomFormats/CustomFormats/useCustomFormats';
@@ -19,7 +18,6 @@ export interface ContentFile extends ModelBase {
   customFormats: CustomFormat[];
   customFormatScore: number;
   indexerFlags: number;
-  releaseType: ReleaseType;
   mediaInfo: MediaInfo;
   qualityCutoffNotMet: boolean;
 }

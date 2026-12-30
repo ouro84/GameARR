@@ -174,12 +174,6 @@ namespace NzbDrone.Core.History
                 history.Data.Add("GameMatchType", message.RemoteContent.GameMatchType.ToString());
                 history.Data.Add("ReleaseSource", message.RemoteContent.ReleaseSource.ToString());
                 history.Data.Add("IndexerFlags", message.RemoteContent.Release.IndexerFlags.ToString());
-                history.Data.Add("ReleaseType", message.RemoteContent.ParsedContentInfo.ReleaseType.ToString());
-
-                if (!message.RemoteContent.ParsedContentInfo.ReleaseHash.IsNullOrWhiteSpace())
-                {
-                    history.Data.Add("ReleaseHash", message.RemoteContent.ParsedContentInfo.ReleaseHash);
-                }
 
                 if (message.RemoteContent.Release is TorrentInfo torrentRelease)
                 {
@@ -227,7 +221,6 @@ namespace NzbDrone.Core.History
                 history.Data.Add("CustomFormatScore", message.ContentInfo.CustomFormatScore.ToString());
                 history.Data.Add("Size", message.ContentInfo.Size.ToString());
                 history.Data.Add("IndexerFlags", message.ImportedContent.IndexerFlags.ToString());
-                history.Data.Add("ReleaseType", message.ImportedContent.ReleaseType.ToString());
 
                 _historyRepository.Insert(history);
             }
@@ -291,7 +284,6 @@ namespace NzbDrone.Core.History
                 history.Data.Add("ReleaseGroup", message.ContentFile.ReleaseGroup);
                 history.Data.Add("Size", message.ContentFile.Size.ToString());
                 history.Data.Add("IndexerFlags", message.ContentFile.IndexerFlags.ToString());
-                history.Data.Add("ReleaseType", message.ContentFile.ReleaseType.ToString());
 
                 _historyRepository.Insert(history);
             }
@@ -324,7 +316,6 @@ namespace NzbDrone.Core.History
                 history.Data.Add("ReleaseGroup", message.ContentFile.ReleaseGroup);
                 history.Data.Add("Size", message.ContentFile.Size.ToString());
                 history.Data.Add("IndexerFlags", message.ContentFile.IndexerFlags.ToString());
-                history.Data.Add("ReleaseType", message.ContentFile.ReleaseType.ToString());
 
                 _historyRepository.Insert(history);
             }
@@ -354,7 +345,6 @@ namespace NzbDrone.Core.History
                 history.Data.Add("ReleaseGroup", message.TrackedDownload?.RemoteContent?.ParsedContentInfo?.ReleaseGroup);
                 history.Data.Add("Size", message.TrackedDownload?.DownloadItem.TotalSize.ToString());
                 history.Data.Add("Indexer", message.TrackedDownload?.RemoteContent?.Release?.Indexer);
-                history.Data.Add("ReleaseType", message.TrackedDownload?.RemoteContent?.ParsedContentInfo?.ReleaseType.ToString());
 
                 historyToAdd.Add(history);
             }

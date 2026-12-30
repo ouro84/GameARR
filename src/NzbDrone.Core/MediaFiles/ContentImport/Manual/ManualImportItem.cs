@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.Languages;
-using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Tv;
 
@@ -25,7 +24,6 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
         public List<CustomFormat> CustomFormats { get; set; } = new();
         public int CustomFormatScore { get; set; }
         public int IndexerFlags { get; set; }
-        public ReleaseType ReleaseType { get; set; }
         public IEnumerable<ImportRejection> Rejections { get; set; } = new List<ImportRejection>();
     }
 }

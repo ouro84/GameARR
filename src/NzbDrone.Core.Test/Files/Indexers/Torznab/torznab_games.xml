@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Recorded on 2026-12-29. Links, hashes and the category numbers of the indexer (100000 and above) are masked. -->
+<rss version="1.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:torznab="http://torznab.com/schemas/2015/feed">
+  <channel>
+    <atom:link rel="self" type="application/rss+xml" />
+    <title>Indexer</title>
+    <item>
+      <title>[Switch] The.Legend.of.Zelda.Tears.of.the.Kingdom.v1.1.0 [EUR - MULTI] XCI - CLC</title>
+      <description />
+      <guid>https://indexer.example/details/1</guid>
+      <comments>https://indexer.example/details/1</comments>
+      <pubDate>Thu, 22 Jan 2026 13:19:15 +0100</pubDate>
+      <size>17483453952</size>
+      <link>https://indexer.example/download/1</link>
+      <category>1030</category>
+      <category>100001</category>
+      <enclosure url="https://indexer.example/download/1" length="17483453952" type="application/x-bittorrent" />
+      <torznab:attr name="category" value="1030" />
+      <torznab:attr name="category" value="100001" />
+      <torznab:attr name="tag" value="freeleech" />
+      <torznab:attr name="genre" value="" />
+      <torznab:attr name="seeders" value="82" />
+      <torznab:attr name="grabs" value="7" />
+      <torznab:attr name="peers" value="164" />
+      <torznab:attr name="infohash" value="0000000000000000000000000000000000000001" />
+      <torznab:attr name="minimumratio" value="1" />
+      <torznab:attr name="minimumseedtime" value="172800" />
+      <torznab:attr name="downloadvolumefactor" value="0" />
+      <torznab:attr name="uploadvolumefactor" value="1" />
+    </item>
+    <item>
+      <title>[PS2]Asterix &amp; Obelix XXL [EUR - MULTI].ISO</title>
+      <description />
+      <guid>https://indexer.example/details/2</guid>
+      <comments>https://indexer.example/details/2</comments>
+      <pubDate>Fri, 13 Mar 2026 17:19:31 +0100</pubDate>
+      <size>1747845120</size>
+      <link>https://indexer.example/download/2</link>
+      <category>1180</category>
+      <category>100002</category>
+      <enclosure url="https://indexer.example/download/2" length="1747845120" type="application/x-bittorrent" />
+      <torznab:attr name="category" value="1180" />
+      <torznab:attr name="category" value="100002" />
+      <torznab:attr name="tag" value="freeleech" />
+      <torznab:attr name="genre" value="" />
+      <torznab:attr name="seeders" value="6" />
+      <torznab:attr name="grabs" value="0" />
+      <torznab:attr name="peers" value="12" />
+      <torznab:attr name="infohash" value="0000000000000000000000000000000000000002" />
+      <torznab:attr name="minimumratio" value="1" />
+      <torznab:attr name="minimumseedtime" value="172800" />
+      <torznab:attr name="downloadvolumefactor" value="0" />
+      <torznab:attr name="uploadvolumefactor" value="1" />
+    </item>
+    <item>
+      <title>Dispatch: Complete Bundle (v1.0.19512 + 2 DLC/Bonuses)-[FitGirl Repack]</title>
+      <description />
+      <guid>https://indexer.example/details/3</guid>
+      <comments>https://indexer.example/details/3</comments>
+      <pubDate>Tue, 29 Dec 2026 23:47:07 +0100</pubDate>
+      <size>20248603572</size>
+      <link>https://indexer.example/download/3</link>
+      <category>4000</category>
+      <category>100003</category>
+      <enclosure url="https://indexer.example/download/3" length="20248603572" type="application/x-bittorrent" />
+      <torznab:attr name="category" value="4000" />
+      <torznab:attr name="category" value="100003" />
+      <torznab:attr name="tag" value="freeleech" />
+      <torznab:attr name="genre" value="" />
+      <torznab:attr name="seeders" value="1" />
+      <torznab:attr name="grabs" value="0" />
+      <torznab:attr name="peers" value="10" />
+      <torznab:attr name="infohash" value="0000000000000000000000000000000000000003" />
+      <torznab:attr name="minimumratio" value="1" />
+      <torznab:attr name="minimumseedtime" value="172800" />
+      <torznab:attr name="downloadvolumefactor" value="0" />
+      <torznab:attr name="uploadvolumefactor" value="1" />
+    </item>
+    <item>
+      <title>UVI.Falcon.Expansion.Mosaiq.26.V1.0.0.(UVI.Falcon) (UVI.Player5)-Ohsie [WINX64 EN UNLOCKED]</title>
+      <description />
+      <guid>https://indexer.example/details/4</guid>
+      <comments>https://indexer.example/details/4</comments>
+      <pubDate>Tue, 29 Dec 2026 23:08:59 +0100</pubDate>
+      <size>1516979694</size>
+      <link>https://indexer.example/download/4</link>
+      <category>4010</category>
+      <category>100004</category>
+      <enclosure url="https://indexer.example/download/4" length="1516979694" type="application/x-bittorrent" />
+      <torznab:attr name="category" value="4010" />
+      <torznab:attr name="category" value="100004" />
+      <torznab:attr name="tag" value="freeleech" />
+      <torznab:attr name="genre" value="" />
+      <torznab:attr name="seeders" value="7" />
+      <torznab:attr name="grabs" value="1" />
+      <torznab:attr name="peers" value="18" />
+      <torznab:attr name="infohash" value="0000000000000000000000000000000000000004" />
+      <torznab:attr name="minimumratio" value="1" />
+      <torznab:attr name="minimumseedtime" value="172800" />
+      <torznab:attr name="downloadvolumefactor" value="0" />
+      <torznab:attr name="uploadvolumefactor" value="1" />
+    </item>
+    <item>
+      <title>[Android].Human.Atlas.v2027.00.029.UNLOCKED.MULTi.[APK]</title>
+      <description />
+      <guid>https://indexer.example/details/5</guid>
+      <comments>https://indexer.example/details/5</comments>
+      <pubDate>Tue, 29 Dec 2026 13:24:01 +0100</pubDate>
+      <size>1382184823</size>
+      <link>https://indexer.example/download/5</link>
+      <category>4070</category>
+      <category>100005</category>
+      <enclosure url="https://indexer.example/download/5" length="1382184823" type="application/x-bittorrent" />
+      <torznab:attr name="category" value="4070" />
+      <torznab:attr name="category" value="100005" />
+      <torznab:attr name="tag" value="freeleech" />
+      <torznab:attr name="genre" value="" />
+      <torznab:attr name="seeders" value="51" />
+      <torznab:attr name="grabs" value="5" />
+      <torznab:attr name="peers" value="106" />
+      <torznab:attr name="infohash" value="0000000000000000000000000000000000000005" />
+      <torznab:attr name="minimumratio" value="1" />
+      <torznab:attr name="minimumseedtime" value="172800" />
+      <torznab:attr name="downloadvolumefactor" value="0" />
+      <torznab:attr name="uploadvolumefactor" value="1" />
+    </item>
+  </channel>
+</rss>

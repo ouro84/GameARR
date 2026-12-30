@@ -5,7 +5,6 @@ using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Download.Clients;
 using NzbDrone.Core.Download.History;
 using NzbDrone.Core.Indexers;
-using NzbDrone.Core.Parser.Model;
 
 namespace NzbDrone.Core.Download
 {
@@ -23,7 +22,6 @@ namespace NzbDrone.Core.Download
         private class CachedSeedConfiguration
         {
             public int IndexerId { get; set; }
-            public bool FullPort { get; set; }
         }
 
         private readonly ICached<CachedSeedConfiguration> _cacheDownloads;
@@ -53,7 +51,7 @@ namespace NzbDrone.Core.Download
                 return null;
             }
 
-            var seedConfig = _indexerSeedConfigProvider.GetSeedConfiguration(cachedConfig.IndexerId, cachedConfig.FullPort);
+            var seedConfig = _indexerSeedConfigProvider.GetSeedConfiguration(cachedConfig.IndexerId);
 
             return seedConfig;
         }
@@ -68,22 +66,9 @@ namespace NzbDrone.Core.Download
                 return null;
             }
 
-            ParsedContentInfo parsedContentInfo = null;
-            if (historyItem.Release != null)
-            {
-                parsedContentInfo = Parser.Parser.ParseTitle(historyItem.Release.Title);
-            }
-
-            if (parsedContentInfo == null)
-            {
-                _logger.Debug("No parsed title in download history item for infohash {0}, unable to provide seed configuration", infoHash);
-                return null;
-            }
-
             return new CachedSeedConfiguration
             {
-                IndexerId = historyItem.IndexerId,
-                FullPort = parsedContentInfo.FullPort
+                IndexerId = historyItem.IndexerId
             };
         }
     }

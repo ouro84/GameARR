@@ -46,12 +46,23 @@ namespace NzbDrone.Core.Test.IndexerTests
             return new IndexerResponse(new IndexerRequest(httpRequest), httpResponse);
         }
 
+        // Text categories ("Console > PS2") say nothing of the platform
+        [Test]
+        public void should_only_read_numeric_categories()
+        {
+            var xml = ReadAllText("Files/Indexers/encoded_title.xml").Replace("</category>", "</category><category>4000</category>");
+
+            var result = Subject.ParseResponse(CreateResponse("http://my.indexer.com/rss", xml));
+
+            result.First().Categories.Should().Equal(4000);
+        }
+
         [Test]
         public void should_handle_relative_url()
         {
             var xml = ReadAllText("Files/Indexers/relative_urls.xml");
 
-            var result = Subject.ParseResponse(CreateResponse("http://my.indexer.com/api?q=My+Favourite+Show", xml));
+            var result = Subject.ParseResponse(CreateResponse("http://my.indexer.com/api?q=Supraland", xml));
 
             result.Should().HaveCount(1);
 
@@ -67,7 +78,7 @@ namespace NzbDrone.Core.Test.IndexerTests
             var result = Subject.ParseResponse(CreateResponse("http://my.indexer.com/rss", xml));
 
             result.Should().HaveCount(1);
-            result.First().Title.Should().Be("Series.&.Title.S02E19.EAC3.5.1.1080p.WEBRip.x265-iVy");
+            result.First().Title.Should().Be("[PS2]Asterix & Obelix XXL [EUR - MULTI].ISO");
         }
     }
 }

@@ -1,5 +1,4 @@
 using NzbDrone.Core.Languages;
-using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
 using Sonarr.Api.V5.Contents;
 using Sonarr.Api.V5.CustomFormats;
@@ -22,6 +21,5 @@ public class ManualImportReprocessResource : RestResource
     public List<CustomFormatResource> CustomFormats { get; set; } = [];
     public int CustomFormatScore { get; set; }
     public int IndexerFlags { get; set; }
-    public ReleaseType ReleaseType { get; set; }
     public IEnumerable<ImportRejectionResource> Rejections { get; set; } = [];
 }

@@ -8,7 +8,6 @@ using NzbDrone.Common.Extensions;
 using NzbDrone.Core.GameStats;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
-using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
@@ -201,7 +200,6 @@ namespace NzbDrone.Core.Test.GameStatsTests
             _contentFile.PlatformId = 3;
             _contentFile.Size = 100;
             _contentFile.ReleaseGroup = "GROUP";
-            _contentFile.ReleaseType = ReleaseType.FullPort;
             GivenContentFile();
 
             var stats = Subject.GameStatistics().Single();
@@ -214,7 +212,6 @@ namespace NzbDrone.Core.Test.GameStatsTests
             stats.ContentFileCount.Should().Be(1);
             stats.SizeOnDisk.Should().Be(100);
             stats.ReleaseGroups.Should().Equal("GROUP");
-            stats.ReleaseTypes.Should().Equal(ReleaseType.FullPort);
             stats.ContentFileQualities.Should().Equal(Quality.HDTV720p);
         }
     }

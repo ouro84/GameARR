@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using FizzWare.NBuilder;
 using FluentAssertions;
 using Moq;
@@ -8,6 +7,7 @@ using NzbDrone.Core.Download.Aggregation.Aggregators;
 using NzbDrone.Core.Indexers;
 using NzbDrone.Core.Indexers.TorrentRss;
 using NzbDrone.Core.Languages;
+using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
@@ -19,7 +19,7 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
     {
         private RemoteContent _remoteContent;
         private Game _game;
-        private string _simpleReleaseTitle = "Series.Title.S01E01.xyz-RlsGroup";
+        private string _simpleReleaseTitle = "[Switch] Hades.v1.0 [EU] NSP";
 
         [SetUp]
         public void Setup()
@@ -39,18 +39,18 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
                                                  .Build();
         }
 
-        private ParsedContentInfo GetParsedContentInfo(List<Language> languages, string releaseTitle, string releaseTokens = "")
+        private ParsedContentInfo GetParsedContentInfo(List<Language> languages, string releaseTitle)
         {
             return new ParsedContentInfo
                    {
                        Languages = languages,
                        ReleaseTitle = releaseTitle,
-                       ReleaseTokens = releaseTokens
+                       IsMultiLanguage = GameReleaseParser.Parse(releaseTitle).IsMultiLanguage
                    };
         }
 
         [Test]
-        public void should_return_existing_language_if_content_title_does_not_have_language()
+        public void should_replace_original_with_the_language_of_the_game()
         {
             _remoteContent.ParsedContentInfo = GetParsedContentInfo(new List<Language> { Language.Original }, _simpleReleaseTitle);
 
@@ -65,10 +65,8 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
             Subject.Aggregate(_remoteContent).Languages.Should().Equal(_remoteContent.ParsedContentInfo.Languages);
         }
 
-        [TestCase("Series.Title.S01E01.MULTi.1080p.WEB.H265-RlsGroup")]
-        [TestCase("Series Title (2025) [COMPLETA] [1080p H265 EAC3 MultiLang MultiSub][RlsGroup]")]
-        [TestCase("Series Title - Stagione 1 (2025) [COMPLETA] 720p H264 MULTILANG AAC 2.0 MULTISUB-RlsGroup")]
-        [TestCase("Series Title (2007) S01E01 [Multilang AC3 Sub Spa Eng Rus]")]
+        [TestCase("[Switch] Hades.v1.0 [EU-MULTi] NSP")]
+        [TestCase("[PS2] Silent Hill 2 [PAL-MULTI5] ISO")]
         public void should_return_multi_languages_when_indexer_id_has_multi_languages_configuration(string releaseTitle)
         {
             var indexerDefinition = new IndexerDefinition
@@ -89,10 +87,8 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
             Mocker.GetMock<IIndexerFactory>().VerifyNoOtherCalls();
         }
 
-        [TestCase("Series.Title.S01E01.MULTi.1080p.WEB.H265-RlsGroup")]
-        [TestCase("Series Title (2025) [COMPLETA] [1080p H265 EAC3 MultiLang MultiSub][RlsGroup]")]
-        [TestCase("Series Title - Stagione 1 (2025) [COMPLETA] 720p H264 MULTILANG AAC 2.0 MULTISUB-RlsGroup")]
-        [TestCase("Series Title (2007) S01E01 [Multilang AC3 Sub Spa Eng Rus]")]
+        [TestCase("[Switch] Hades.v1.0 [EU-MULTi] NSP")]
+        [TestCase("[PS2] Silent Hill 2 [PAL-MULTI5] ISO")]
         public void should_return_multi_languages_from_indexer_with_id_when_indexer_id_and_name_are_set(string releaseTitle)
         {
             var indexerDefinition1 = new IndexerDefinition
@@ -126,10 +122,8 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
             Mocker.GetMock<IIndexerFactory>().VerifyNoOtherCalls();
         }
 
-        [TestCase("Series.Title.S01E01.MULTi.1080p.WEB.H265-RlsGroup")]
-        [TestCase("Series Title (2025) [COMPLETA] [1080p H265 EAC3 MultiLang MultiSub][RlsGroup]")]
-        [TestCase("Series Title - Stagione 1 (2025) [COMPLETA] 720p H264 MULTILANG AAC 2.0 MULTISUB-RlsGroup")]
-        [TestCase("Series Title (2007) S01E01 [Multilang AC3 Sub Spa Eng Rus]")]
+        [TestCase("[Switch] Hades.v1.0 [EU-MULTi] NSP")]
+        [TestCase("[PS2] Silent Hill 2 [PAL-MULTI5] ISO")]
         public void should_return_multi_languages_when_indexer_name_has_multi_languages_configuration(string releaseTitle)
         {
             var indexerDefinition = new IndexerDefinition
@@ -152,10 +146,8 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
             Mocker.GetMock<IIndexerFactory>().VerifyNoOtherCalls();
         }
 
-        [TestCase("Series.Title.S01E01.MULTi.1080p.WEB.H265-RlsGroup")]
-        [TestCase("Series Title (2025) [COMPLETA] [1080p H265 EAC3 MultiLang MultiSub][RlsGroup]")]
-        [TestCase("Series Title - Stagione 1 (2025) [COMPLETA] 720p H264 MULTILANG AAC 2.0 MULTISUB-RlsGroup")]
-        [TestCase("Series Title (2007) S01E01 [Multilang AC3 Sub Spa Eng Rus]")]
+        [TestCase("[Switch] Hades.v1.0 [EU-MULTi] NSP")]
+        [TestCase("[PS2] Silent Hill 2 [PAL-MULTI5] ISO")]
         public void should_return_multi_languages_when_release_as_unknown_as_default_language_and_indexer_has_multi_languages_configuration(string releaseTitle)
         {
             var indexerDefinition = new IndexerDefinition
@@ -176,10 +168,8 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
             Mocker.GetMock<IIndexerFactory>().VerifyNoOtherCalls();
         }
 
-        [TestCase("Series.Title.S01E01.MULTi.1080p.WEB.H265-RlsGroup")]
-        [TestCase("Series Title (2025) [COMPLETA] [1080p H265 EAC3 MultiLang MultiSub][RlsGroup]")]
-        [TestCase("Series Title - Stagione 1 (2025) [COMPLETA] 720p H264 MULTILANG AAC 2.0 MULTISUB-RlsGroup")]
-        [TestCase("Series Title (2007) S01E01 [Multilang AC3 Sub Spa Eng Rus]")]
+        [TestCase("[Switch] Hades.v1.0 [EU-MULTi] NSP")]
+        [TestCase("[PS2] Silent Hill 2 [PAL-MULTI5] ISO")]
         public void should_return_multi_languages_when_release_as_specified_language_and_indexer_has_multi_languages_configuration(string releaseTitle)
         {
             var indexerDefinition = new IndexerDefinition
@@ -200,10 +190,8 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
             Mocker.GetMock<IIndexerFactory>().VerifyNoOtherCalls();
         }
 
-        [TestCase("Series.Title.S01E01.MULTi.1080p.WEB.H265-RlsGroup")]
-        [TestCase("Series Title (2025) [COMPLETA] [1080p H265 EAC3 MultiLang MultiSub][RlsGroup]")]
-        [TestCase("Series Title - Stagione 1 (2025) [COMPLETA] 720p H264 MULTILANG AAC 2.0 MULTISUB-RlsGroup")]
-        [TestCase("Series Title (2007) S01E01 [Multilang AC3 Sub Spa Eng Rus]")]
+        [TestCase("[Switch] Hades.v1.0 [EU-MULTi] NSP")]
+        [TestCase("[PS2] Silent Hill 2 [PAL-MULTI5] ISO")]
         public void should_return_multi_languages_when_release_as_other_language_and_indexer_has_multi_languages_configuration(string releaseTitle)
         {
             var indexerDefinition = new IndexerDefinition
@@ -224,10 +212,8 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
             Mocker.GetMock<IIndexerFactory>().VerifyNoOtherCalls();
         }
 
-        [TestCase("Series.Title.S01E01.MULTi.1080p.WEB.H265-RlsGroup")]
-        [TestCase("Series Title (2025) [COMPLETA] [1080p H265 EAC3 MultiLang MultiSub][RlsGroup]")]
-        [TestCase("Series Title - Stagione 1 (2025) [COMPLETA] 720p H264 MULTILANG AAC 2.0 MULTISUB-RlsGroup")]
-        [TestCase("Series Title (2007) S01E01 [Multilang AC3 Sub Spa Eng Rus]")]
+        [TestCase("[Switch] Hades.v1.0 [EU-MULTi] NSP")]
+        [TestCase("[PS2] Silent Hill 2 [PAL-MULTI5] ISO")]
         public void should_return_original_when_indexer_has_no_multi_languages_configuration(string releaseTitle)
         {
             var indexerDefinition = new IndexerDefinition
@@ -248,10 +234,8 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
             Mocker.GetMock<IIndexerFactory>().VerifyNoOtherCalls();
         }
 
-        [TestCase("Series.Title.S01E01.MULTi.1080p.WEB.H265-RlsGroup")]
-        [TestCase("Series Title (2025) [COMPLETA] [1080p H265 EAC3 MultiLang MultiSub][RlsGroup]")]
-        [TestCase("Series Title - Stagione 1 (2025) [COMPLETA] 720p H264 MULTILANG AAC 2.0 MULTISUB-RlsGroup")]
-        [TestCase("Series Title (2007) S01E01 [Multilang AC3 Sub Spa Eng Rus]")]
+        [TestCase("[Switch] Hades.v1.0 [EU-MULTi] NSP")]
+        [TestCase("[PS2] Silent Hill 2 [PAL-MULTI5] ISO")]
         public void should_return_original_when_no_indexer_value(string releaseTitle)
         {
             _remoteContent.ParsedContentInfo = GetParsedContentInfo(new List<Language> { }, releaseTitle);
@@ -262,57 +246,9 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
         }
 
         [Test]
-        public void should_exclude_language_that_is_part_of_content_title_when_release_tokens_contains_content_title()
-        {
-            var releaseTitle = "Series.Title.S01E01.Jimmy.The.Greek.xyz-RlsGroup";
-            var releaseTokens = ".Jimmy.The.Greek.xyz-RlsGroup";
-
-            _remoteContent.Contents.First().Title = "Jimmy The Greek";
-            _remoteContent.ParsedContentInfo = GetParsedContentInfo(new List<Language> { Language.Greek }, releaseTitle, releaseTokens);
-
-            Subject.Aggregate(_remoteContent).Languages.Should().Equal(_game.OriginalLanguage);
-        }
-
-        [Test]
-        public void should_remove_parsed_language_that_is_part_of_content_title_when_release_tokens_contains_content_title()
-        {
-            var releaseTitle = "Series.Title.S01E01.Jimmy.The.Greek.French.xyz-RlsGroup";
-            var releaseTokens = ".Jimmy.The.Greek.French.xyz-RlsGroup";
-
-            _remoteContent.Contents.First().Title = "Jimmy The Greek";
-            _remoteContent.ParsedContentInfo = GetParsedContentInfo(new List<Language> { Language.Greek, Language.French }, releaseTitle, releaseTokens);
-
-            Subject.Aggregate(_remoteContent).Languages.Should().Equal(Language.French);
-        }
-
-        [Test]
-        public void should_not_exclude_language_that_is_part_of_content_title_when_release_tokens_does_not_contain_content_title()
-        {
-            var releaseTitle = "Series.Title.S01E01.xyz-RlsGroup";
-            var releaseTokens = ".xyz-RlsGroup";
-
-            _remoteContent.Contents.First().Title = "Jimmy The Greek";
-            _remoteContent.ParsedContentInfo = GetParsedContentInfo(new List<Language> { Language.Greek }, releaseTitle, releaseTokens);
-
-            Subject.Aggregate(_remoteContent).Languages.Should().Equal(Language.Greek);
-        }
-
-        [Test]
-        public void should_use_reparse_language_after_determining_languages_that_are_in_content_titles()
-        {
-            var releaseTitle = "Series.Title.S01E01.Jimmy.The.Greek.Greek.xyz-RlsGroup";
-            var releaseTokens = ".Jimmy.The.Greek.Greek.xyz-RlsGroup";
-
-            _remoteContent.Contents.First().Title = "Jimmy The Greek";
-            _remoteContent.ParsedContentInfo = GetParsedContentInfo(new List<Language> { Language.Greek }, releaseTitle, releaseTokens);
-
-            Subject.Aggregate(_remoteContent).Languages.Should().Equal(Language.Greek);
-        }
-
-        [Test]
         public void should_return_multi_languages_from_indexer_with_name_when_indexer_id_does_not_exist()
         {
-            var releaseTitle = "Series.Title.S01E01.MULTi.1080p.WEB.H265-RlsGroup";
+            var releaseTitle = "[Switch] Hades.v1.0 [EU-MULTi] NSP";
             var indexerDefinition1 = new IndexerDefinition
             {
                 Id = 1,
@@ -352,7 +288,7 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
         [Test]
         public void should_return_multi_languages_from_indexer_with_name_when_indexer_id_not_available()
         {
-            var releaseTitle = "Series.Title.S01E01.MULTi.1080p.WEB.H265-RlsGroup";
+            var releaseTitle = "[Switch] Hades.v1.0 [EU-MULTi] NSP";
             var indexerDefinition1 = new IndexerDefinition
             {
                 Id = 1,

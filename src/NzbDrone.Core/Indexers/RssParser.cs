@@ -161,6 +161,7 @@ namespace NzbDrone.Core.Indexers
             releaseInfo.InfoUrl = GetInfoUrl(item);
             releaseInfo.CommentUrl = GetCommentUrl(item);
             releaseInfo.Languages = GetLanguages(item);
+            releaseInfo.Categories = GetCategories(item);
 
             try
             {
@@ -232,6 +233,17 @@ namespace NzbDrone.Core.Indexers
         protected virtual List<Language> GetLanguages(XElement item)
         {
             return new List<Language>();
+        }
+
+        protected virtual List<int> GetCategories(XElement item)
+        {
+            return ParseCategories(item.Elements("category").Select(e => e.Value));
+        }
+
+        // An indexer can also name its categories: only the Newznab numbers are kept
+        protected static List<int> ParseCategories(IEnumerable<string> categories)
+        {
+            return categories.Where(c => int.TryParse(c, out _)).Select(int.Parse).Distinct().ToList();
         }
 
         protected virtual long GetSize(XElement item)

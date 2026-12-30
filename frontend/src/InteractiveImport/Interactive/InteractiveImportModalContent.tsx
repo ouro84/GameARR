@@ -45,8 +45,6 @@ import SelectLanguageModal from 'InteractiveImport/Language/SelectLanguageModal'
 import SelectPortModal from 'InteractiveImport/Port/SelectPortModal';
 import SelectQualityModal from 'InteractiveImport/Quality/SelectQualityModal';
 import SelectReleaseGroupModal from 'InteractiveImport/ReleaseGroup/SelectReleaseGroupModal';
-import ReleaseType from 'InteractiveImport/ReleaseType';
-import SelectReleaseTypeModal from 'InteractiveImport/ReleaseType/SelectReleaseTypeModal';
 import useInteractiveImport, {
   useReprocessInteractiveImportItems,
   useUpdateInteractiveImportItem,
@@ -71,8 +69,7 @@ type SelectType =
   | 'releaseGroup'
   | 'quality'
   | 'language'
-  | 'indexerFlags'
-  | 'releaseType';
+  | 'indexerFlags';
 
 // TODO: This feels janky to do, but not sure of a better way currently
 type OnSelectedChangeCallback = React.ComponentProps<
@@ -122,12 +119,6 @@ const COLUMNS = [
   {
     name: 'size',
     label: () => translate('Size'),
-    isSortable: true,
-    isVisible: true,
-  },
-  {
-    name: 'releaseType',
-    label: () => translate('ReleaseType'),
     isSortable: true,
     isVisible: true,
   },
@@ -383,10 +374,6 @@ function InteractiveImportModalContentInner(
         key: 'indexerFlags',
         value: translate('SelectIndexerFlags'),
       },
-      {
-        key: 'releaseType',
-        value: translate('SelectReleaseType'),
-      },
     ];
 
     if (allowGameChange) {
@@ -520,7 +507,6 @@ function InteractiveImportModalContentInner(
           languages,
           indexerFlags,
           contentFileId,
-          releaseType,
         } = item;
 
         if (!game) {
@@ -583,7 +569,6 @@ function InteractiveImportModalContentInner(
               quality,
               languages,
               indexerFlags,
-              releaseType,
             });
 
             return;
@@ -599,7 +584,6 @@ function InteractiveImportModalContentInner(
           quality,
           languages,
           indexerFlags,
-          releaseType,
           downloadId,
           contentFileId,
         });
@@ -809,23 +793,6 @@ function InteractiveImportModalContentInner(
   const handleIndexerFlagsSelect = useCallback(
     (indexerFlags: number) => {
       updateInteractiveImportItems(selectedIds, { indexerFlags });
-
-      handleReprocessItems(selectedIds);
-      setSelectModalOpen(null);
-    },
-    [
-      selectedIds,
-      updateInteractiveImportItems,
-      setSelectModalOpen,
-      handleReprocessItems,
-    ]
-  );
-
-  const handleReleaseTypeSelect = useCallback(
-    (releaseType: string) => {
-      updateInteractiveImportItems(selectedIds, {
-        releaseType: releaseType as ReleaseType,
-      });
 
       handleReprocessItems(selectedIds);
       setSelectModalOpen(null);
@@ -1058,14 +1025,6 @@ function InteractiveImportModalContentInner(
         indexerFlags={0}
         modalTitle={modalTitle}
         onIndexerFlagsSelect={handleIndexerFlagsSelect}
-        onModalClose={handleSelectModalClose}
-      />
-
-      <SelectReleaseTypeModal
-        isOpen={selectModalOpen === 'releaseType'}
-        releaseType="unknown"
-        modalTitle={modalTitle}
-        onReleaseTypeSelect={handleReleaseTypeSelect}
         onModalClose={handleSelectModalClose}
       />
 

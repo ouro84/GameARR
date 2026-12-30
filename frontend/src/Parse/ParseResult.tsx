@@ -2,14 +2,59 @@ import React from 'react';
 import FieldSet from 'Components/FieldSet';
 import ContentFormats from 'Content/ContentFormats';
 import GameTitleLink from 'Game/GameTitleLink';
-import padNumber from 'Utilities/Number/padNumber';
 import translate from 'Utilities/String/translate';
-import { ParseModel } from './ParseModel';
+import { ContentType, ParseModel, Region } from './ParseModel';
 import ParseResultItem from './ParseResultItem';
 import styles from './ParseResult.module.css';
 
 interface ParseResultProps {
   item: ParseModel;
+}
+
+function getRegionName(region: Region) {
+  switch (region) {
+    case 'europe':
+      return translate('RegionEurope');
+    case 'usa':
+      return translate('RegionUsa');
+    case 'japan':
+      return translate('RegionJapan');
+    case 'world':
+      return translate('RegionWorld');
+    case 'france':
+      return translate('RegionFrance');
+    case 'germany':
+      return translate('RegionGermany');
+    case 'spain':
+      return translate('RegionSpain');
+    case 'italy':
+      return translate('RegionItaly');
+    case 'unitedKingdom':
+      return translate('RegionUnitedKingdom');
+    case 'australia':
+      return translate('RegionAustralia');
+    case 'korea':
+      return translate('RegionKorea');
+    case 'china':
+      return translate('RegionChina');
+    case 'brazil':
+      return translate('RegionBrazil');
+    default:
+      return translate('Unknown');
+  }
+}
+
+function getContentTypeName(contentType: ContentType) {
+  switch (contentType) {
+    case 'baseGame':
+      return translate('BaseGame');
+    case 'update':
+      return translate('GameUpdate');
+    case 'dlc':
+      return translate('Dlc');
+    default:
+      return translate('Unknown');
+  }
 }
 
 function ParseResult(props: ParseResultProps) {
@@ -20,24 +65,29 @@ function ParseResult(props: ParseResultProps) {
     contents,
     languages,
     parsedContentInfo,
+    platformName,
     game,
   } = item;
 
   const {
     releaseTitle,
     gameTitle,
-    gameTitleInfo,
     releaseGroup,
-    releaseHash,
-    platformIds = [],
-    contentNumbers,
-    fullPort,
-    isMultiPort,
-    isPartialPort,
+    regions,
+    isMultiLanguage,
+    formats,
+    version,
+    contents: contentTypes,
     quality,
   } = parsedContentInfo;
 
-  const finalLanguages = languages ?? parsedContentInfo.languages;
+  const languageNames = (languages ?? parsedContentInfo.languages).map(
+    (l) => l.name
+  );
+
+  if (isMultiLanguage) {
+    languageNames.push(translate('MultiLanguages'));
+  }
 
   return (
     <div>
@@ -50,65 +100,36 @@ function ParseResult(props: ParseResultProps) {
         <ParseResultItem title={translate('GameTitle')} data={gameTitle} />
 
         <ParseResultItem
-          title={translate('Year')}
-          data={gameTitleInfo.year > 0 ? gameTitleInfo.year : '-'}
+          title={translate('Platform')}
+          data={platformName ?? '-'}
         />
 
         <ParseResultItem
-          title={translate('AllTitles')}
-          data={
-            gameTitleInfo.allTitles?.length > 0
-              ? gameTitleInfo.allTitles.join(', ')
-              : '-'
-          }
+          title={translate('Regions')}
+          data={regions.map(getRegionName).join(', ') || '-'}
+        />
+
+        <ParseResultItem
+          title={translate('Languages')}
+          data={languageNames.join(', ') || '-'}
+        />
+
+        <ParseResultItem
+          title={translate('Formats')}
+          data={formats.join(', ') || '-'}
+        />
+
+        <ParseResultItem title={translate('Version')} data={version ?? '-'} />
+
+        <ParseResultItem
+          title={translate('Contents')}
+          data={contentTypes.map(getContentTypeName).join(', ') || '-'}
         />
 
         <ParseResultItem
           title={translate('ReleaseGroup')}
           data={releaseGroup ?? '-'}
         />
-
-        <ParseResultItem
-          title={translate('ReleaseHash')}
-          data={releaseHash ? releaseHash : '-'}
-        />
-      </FieldSet>
-
-      <FieldSet legend={translate('EpisodeInfo')}>
-        <div className={styles.container}>
-          <div className={styles.column}>
-            <ParseResultItem
-              title={
-                platformIds.length > 1
-                  ? translate('SeasonNumbers')
-                  : translate('SeasonNumber')
-              }
-              data={platformIds.length === 0 ? '-' : platformIds.join(', ')}
-            />
-
-            <ParseResultItem
-              title={translate('EpisodeNumbers')}
-              data={contentNumbers.join(', ') || '-'}
-            />
-          </div>
-
-          <div className={styles.column}>
-            <ParseResultItem
-              title={translate('FullSeason')}
-              data={fullPort ? translate('True') : translate('False')}
-            />
-
-            <ParseResultItem
-              title={translate('MultiSeason')}
-              data={isMultiPort ? translate('True') : translate('False')}
-            />
-
-            <ParseResultItem
-              title={translate('PartialSeason')}
-              data={isPartialPort ? translate('True') : translate('False')}
-            />
-          </div>
-        </div>
       </FieldSet>
 
       <FieldSet legend={translate('Quality')}>
@@ -149,16 +170,9 @@ function ParseResult(props: ParseResultProps) {
         </div>
       </FieldSet>
 
-      <FieldSet legend={translate('Languages')}>
-        <ParseResultItem
-          title={translate('Languages')}
-          data={finalLanguages.map((l) => l.name).join(', ')}
-        />
-      </FieldSet>
-
       <FieldSet legend={translate('Details')}>
         <ParseResultItem
-          title={translate('MatchedToSeries')}
+          title={translate('MatchedToGame')}
           data={
             game ? (
               <GameTitleLink
@@ -173,32 +187,13 @@ function ParseResult(props: ParseResultProps) {
         />
 
         <ParseResultItem
-          title={translate('MatchedToSeason')}
-          data={
-            contents.length
-              ? [...new Set(contents.map((e) => e.platformId))].join(', ')
-              : '-'
-          }
+          title={translate('MatchedToPort')}
+          data={contents.length ? platformName : '-'}
         />
 
         <ParseResultItem
-          title={translate('MatchedToEpisodes')}
-          data={
-            contents.length ? (
-              <div>
-                {contents.map((e) => {
-                  return (
-                    <div key={e.id}>
-                      {e.platformId}x{padNumber(e.contentNumber, 2)}
-                      {` - ${e.title}`}
-                    </div>
-                  );
-                })}
-              </div>
-            ) : (
-              '-'
-            )
-          }
+          title={translate('MatchedToContent')}
+          data={contents.map((c) => c.title).join(', ') || '-'}
         />
 
         <ParseResultItem

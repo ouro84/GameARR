@@ -49,7 +49,6 @@ namespace NzbDrone.Core.GameStats
 
                 e.SizeOnDisk = file?.SizeOnDisk ?? 0;
                 e.ReleaseGroupsString = file?.ReleaseGroupsString;
-                e.ReleaseTypesString = file?.ReleaseTypesString;
                 e.ContentFileQualitiesString = file?.ContentFileQualitiesString;
             });
 
@@ -92,7 +91,6 @@ namespace NzbDrone.Core.GameStats
                             ""PlatformId"",
                             SUM(COALESCE(""Size"", 0)) AS SizeOnDisk,
                             GROUP_CONCAT(""ReleaseGroup"", '|') AS ReleaseGroupsString,
-                            GROUP_CONCAT(""ReleaseType"", '|') AS ReleaseTypesString,
                             GROUP_CONCAT(JSON_EXTRACT(""Quality"", '$.quality'), '|') AS ContentFileQualitiesString")
                 .GroupBy<ContentFile>(x => x.GameId)
                 .GroupBy<ContentFile>(x => x.PlatformId);

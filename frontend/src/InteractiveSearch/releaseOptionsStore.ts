@@ -14,7 +14,7 @@ const { useOption, getOption, setOption } = createOptionsStore<ReleaseOptions>(
   () => {
     return {
       contentSelectedFilterKey: 'all',
-      portSelectedFilterKey: 'port-pack',
+      portSelectedFilterKey: 'all',
       rejectionFilterTags: [],
     };
   },

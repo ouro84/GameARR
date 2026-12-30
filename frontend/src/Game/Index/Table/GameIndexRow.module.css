@@ -82,7 +82,6 @@
 }
 
 .releaseGroups,
-.releaseTypes,
 .genres {
   composes: cell;
 

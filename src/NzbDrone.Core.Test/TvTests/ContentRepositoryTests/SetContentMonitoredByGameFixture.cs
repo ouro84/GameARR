@@ -47,7 +47,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
         }
 
         [Test]
-        public void should_monitor_every_content_of_every_port_for_all()
+        public void should_monitor_the_base_game_of_every_port_for_all()
         {
             var platformZero = GivenContent(0, 1, false, DateTime.UtcNow.AddDays(-1));
             var aired = GivenContent(1, 1, false, DateTime.UtcNow.AddDays(-1));
@@ -80,7 +80,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
         public void should_monitor_only_contents_without_files_for_missing()
         {
             var missing = GivenContent(1, 1, false, DateTime.UtcNow.AddDays(-1));
-            var existing = GivenContent(1, 2, true, DateTime.UtcNow.AddDays(-1), monitored: true);
+            var existing = GivenContent(2, 1, true, DateTime.UtcNow.AddDays(-1), monitored: true);
 
             Subject.SetMonitored(_game.Id, MonitorTypes.Missing);
 
@@ -93,7 +93,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
         public void should_monitor_only_contents_with_files_for_existing()
         {
             var missing = GivenContent(1, 1, false, DateTime.UtcNow.AddDays(-1), monitored: true);
-            var existing = GivenContent(1, 2, true, DateTime.UtcNow.AddDays(-1));
+            var existing = GivenContent(2, 1, true, DateTime.UtcNow.AddDays(-1));
 
             Subject.SetMonitored(_game.Id, MonitorTypes.Existing);
 
@@ -106,8 +106,8 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
         public void should_monitor_future_and_tba_contents_for_future()
         {
             var aired = GivenContent(1, 1, false, DateTime.UtcNow.AddDays(-1), monitored: true);
-            var future = GivenContent(1, 2, false, DateTime.UtcNow.AddDays(7));
-            var tba = GivenContent(1, 3, false, null);
+            var future = GivenContent(2, 1, false, DateTime.UtcNow.AddDays(7));
+            var tba = GivenContent(3, 1, false, null);
 
             Subject.SetMonitored(_game.Id, MonitorTypes.Future);
 
@@ -121,9 +121,9 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
         public void should_monitor_contents_within_90_days_and_future_for_recent()
         {
             var old = GivenContent(1, 1, false, DateTime.UtcNow.AddDays(-200), monitored: true);
-            var recent = GivenContent(1, 2, false, DateTime.UtcNow.AddDays(-5));
-            var future = GivenContent(1, 3, false, DateTime.UtcNow.AddDays(30));
-            var tba = GivenContent(1, 4, false, null);
+            var recent = GivenContent(2, 1, false, DateTime.UtcNow.AddDays(-5));
+            var future = GivenContent(3, 1, false, DateTime.UtcNow.AddDays(30));
+            var tba = GivenContent(4, 1, false, null);
 
             Subject.SetMonitored(_game.Id, MonitorTypes.Recent);
 
@@ -132,6 +132,54 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
             monitored[recent.Id].Should().BeTrue();
             monitored[future.Id].Should().BeTrue();
             monitored[tba.Id].Should().BeTrue();
+        }
+
+        [TestCase(MonitorTypes.All)]
+        [TestCase(MonitorTypes.Future)]
+        [TestCase(MonitorTypes.Missing)]
+        [TestCase(MonitorTypes.Recent)]
+        public void should_only_monitor_the_base_game(MonitorTypes monitor)
+        {
+            var baseGame = GivenContent(1, Content.BaseGameNumber, false, DateTime.UtcNow.AddDays(1));
+            var dlc = GivenContent(1, 2, false, DateTime.UtcNow.AddDays(1));
+            var monitoredDlc = GivenContent(2, 2, false, DateTime.UtcNow.AddDays(1), monitored: true);
+
+            Subject.SetMonitored(_game.Id, monitor).Should().Equal(1);
+
+            var monitored = MonitoredByContentId();
+            monitored[baseGame.Id].Should().BeTrue();
+            monitored[dlc.Id].Should().BeFalse();
+            monitored[monitoredDlc.Id].Should().BeFalse();
+        }
+
+        [Test]
+        public void should_only_monitor_the_base_game_of_a_port_monitored_again()
+        {
+            var baseGame = GivenContent(1, Content.BaseGameNumber, false, DateTime.UtcNow);
+            var dlc = GivenContent(1, 2, false, DateTime.UtcNow);
+            var monitoredDlc = GivenContent(1, 3, false, DateTime.UtcNow, monitored: true);
+            var otherPort = GivenContent(2, Content.BaseGameNumber, false, DateTime.UtcNow);
+
+            Subject.SetMonitoredByPort(_game.Id, 1, true);
+
+            var monitored = MonitoredByContentId();
+            monitored[baseGame.Id].Should().BeTrue();
+            monitored[dlc.Id].Should().BeFalse();
+            monitored[monitoredDlc.Id].Should().BeTrue();
+            monitored[otherPort.Id].Should().BeFalse();
+        }
+
+        [Test]
+        public void should_unmonitor_every_content_of_an_unmonitored_port()
+        {
+            var baseGame = GivenContent(1, Content.BaseGameNumber, false, DateTime.UtcNow, monitored: true);
+            var dlc = GivenContent(1, 2, false, DateTime.UtcNow, monitored: true);
+
+            Subject.SetMonitoredByPort(_game.Id, 1, false);
+
+            var monitored = MonitoredByContentId();
+            monitored[baseGame.Id].Should().BeFalse();
+            monitored[dlc.Id].Should().BeFalse();
         }
 
         [TestCase(MonitorTypes.Unknown)]

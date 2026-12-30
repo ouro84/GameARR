@@ -274,14 +274,22 @@ namespace NzbDrone.Core.Test.TvTests
         }
 
         [Test]
-        public void should_monitor_a_new_content_only_if_its_port_is_monitored()
+        public void should_monitor_a_new_base_game_only_if_its_port_is_monitored()
         {
             _game.Ports.Single(p => p.PlatformId == WiiU).Monitored = false;
 
             Refresh();
 
-            _insertedContents.Where(c => c.PlatformId == Switch).Should().HaveCount(3).And.OnlyContain(c => c.Monitored);
-            _insertedContents.Where(c => c.PlatformId == WiiU).Should().HaveCount(3).And.OnlyContain(c => !c.Monitored);
+            _insertedContents.Single(c => c.PlatformId == Switch && c.ContentNumber == Content.BaseGameNumber).Monitored.Should().BeTrue();
+            _insertedContents.Single(c => c.PlatformId == WiiU && c.ContentNumber == Content.BaseGameNumber).Monitored.Should().BeFalse();
+        }
+
+        [Test]
+        public void should_not_monitor_a_new_dlc()
+        {
+            Refresh();
+
+            _insertedContents.Where(c => c.ContentNumber != Content.BaseGameNumber).Should().HaveCount(4).And.OnlyContain(c => !c.Monitored);
         }
 
         [Test]
@@ -299,15 +307,16 @@ namespace NzbDrone.Core.Test.TvTests
         [Test]
         public void should_keep_old_contents_monitored_if_the_game_already_had_contents()
         {
-            var dlc = _remoteContents.Where(c => c.IgdbId != Zelda).ToList();
-            _remoteContents.RemoveAll(dlc.Contains);
+            var newPort = _remoteContents.Where(c => c.PlatformId == WiiU).ToList();
+            _remoteContents.RemoveAll(newPort.Contains);
             Refresh();
 
             _game.AddOptions = null;
-            _remoteContents.AddRange(dlc);
+            _remoteContents.AddRange(newPort);
             Refresh();
 
-            _insertedContents.Should().HaveCount(4).And.OnlyContain(c => c.Monitored);
+            _insertedContents.Should().HaveCount(3);
+            _insertedContents.Single(c => c.ContentNumber == Content.BaseGameNumber).Monitored.Should().BeTrue();
 
             ExceptionVerification.ExpectedWarns(1);
         }

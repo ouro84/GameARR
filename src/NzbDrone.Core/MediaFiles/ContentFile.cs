@@ -28,7 +28,6 @@ namespace NzbDrone.Core.MediaFiles
         public LazyLoaded<List<Content>> Contents { get; set; }
         public LazyLoaded<Game> Game { get; set; }
         public List<Language> Languages { get; set; }
-        public ReleaseType ReleaseType { get; set; }
 
         public override string ToString()
         {

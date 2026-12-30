@@ -12,7 +12,7 @@ namespace NzbDrone.Core.MediaFiles.ContentImport
             var otherVideoFiles = localContent.OtherVideoFiles;
             var downloadClientInfo = localContent.DownloadClientContentInfo;
 
-            if (!otherVideoFiles && downloadClientInfo != null && !downloadClientInfo.FullPort)
+            if (!otherVideoFiles && downloadClientInfo != null)
             {
                 return FileExtensions.RemoveFileExtension(downloadClientInfo.ReleaseTitle);
             }
@@ -27,7 +27,6 @@ namespace NzbDrone.Core.MediaFiles.ContentImport
             var folderTitle = localContent.FolderContentInfo?.ReleaseTitle;
 
             if (!otherVideoFiles &&
-                localContent.FolderContentInfo?.FullPort == false &&
                 folderTitle.IsNotNullOrWhiteSpace() &&
                 SceneChecker.IsSceneTitle(folderTitle))
             {

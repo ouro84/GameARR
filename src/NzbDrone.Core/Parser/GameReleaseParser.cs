@@ -13,7 +13,8 @@ namespace NzbDrone.Core.Parser;
 // the Game, then the details, which start at the first marker found by DetailsRegex.
 public static class GameReleaseParser
 {
-    private const int PcCategory = 4000;
+    // Newznab: PC, then PC/Games, which no title of the sample uses
+    private static readonly int[] PcCategories = [4000, 4050];
 
     private static readonly Regex LeadingLabelsRegex = new(@"^(?:[\s.]*\[(?<label>[^\[\]]+)\])+[\s.]*", RegexOptions.Compiled);
 
@@ -23,10 +24,14 @@ public static class GameReleaseParser
             |(?<![a-z0-9])build[\s._]?\d{4}
             |(?<![a-z0-9])incl?[\s._]*(?:(?:all|\d+)[\s._]*)?(?:dlc|update|patch)
             |(?:(?<![a-z0-9])base[\s._]*)?\+[\s._]*(?:(?:all|\d+)[\s._]*)?(?:dlc|update|patch|bonus)
-            |(?<![a-z0-9])(?<notbase>update[\s._]+v?\d|dlcs?(?=[\s._]*(?:$|[\[(-]|v\d))|crackfix(?=[\s._]*-))
+            |(?<![a-z0-9])(?<notbase>update[\s._]+v?\d|dlcs?(?=[\s._]*(?:$|[\[(-]|v\d|unlocker))|crackfix(?=[\s._]*-))
             |(?<![a-z0-9])repack(?=[\s._]*-)
-            |(?<![a-z0-9])nsw2?(?=-|[\s._]for[\s._]pc)",
+            |(?<![a-z0-9])nsw2?(?=-|[\s._]for[\s._]pc)
+            |(?<![a-z0-9])(?:mac[\s._]?os|linux)(?=-)",
         RegexOptions.IgnoreCase | RegexOptions.IgnorePatternWhitespace | RegexOptions.Compiled);
+
+    // Game_Title_eShop_NSW-GROUP
+    private static readonly Regex StoreRegex = new(@"[\s._]+(?:eshop|psn)[\s._]*$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
     // The only label measured at the end of a scene name: Game_Title_NSW-GROUP
     private static readonly Regex SceneLabelRegex = new(@"(?<![a-z0-9])(?<label>nsw2?)(?=-)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
@@ -40,6 +45,9 @@ public static class GameReleaseParser
 
     private static readonly Regex UpdateRegex = new(@"(?<![a-z])update(?![a-z])", RegexOptions.IgnoreCase | RegexOptions.Compiled);
     private static readonly Regex DlcRegex = new(@"dlcs?(?![a-z])", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+    private static readonly Regex OnlyRegex = new(@"(?<![a-z])(?:update|dlcs?)[\s._]+only(?![a-z])", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+    private static readonly Regex MacOrLinuxRegex = new(@"(?<![a-z0-9])(?:mac[\s._]?os|macx64|linux(?:rulez)?)(?![a-z0-9])", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+    private static readonly Regex RecompRegex = new(@"\[recomp(?:iled)?\]|(?<![a-z0-9])nsw2?[\s._]for[\s._]pc(?![a-z0-9])", RegexOptions.IgnoreCase | RegexOptions.Compiled);
     private static readonly Regex MultipleGamesRegex = new(@"\[pack\]|full[\s._-]?set(?![a-z])", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
     private static readonly Regex TitleGroupRegex = new(@"^\S+-(?<group>(?=\w*[a-z])\w+)[\s.]*$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
@@ -129,7 +137,7 @@ public static class GameReleaseParser
         { "ITA", Region.Italy }
     };
 
-    public static ParsedGameRelease Parse(string releaseTitle, IEnumerable<int> categories = null)
+    public static ParsedContentInfo Parse(string releaseTitle, IEnumerable<int> categories = null)
     {
         if (releaseTitle.IsNullOrWhiteSpace())
         {
@@ -152,27 +160,38 @@ public static class GameReleaseParser
             title = title.Substring(0, titleGroup.Groups["group"].Index);
         }
 
-        title = CleanTitle(title);
+        title = CleanTitle(StoreRegex.Replace(title, string.Empty));
 
         if (title.Length == 0)
         {
             return null;
         }
 
-        var platform = ParsePlatform(label, details, categories);
+        var platform = ParsePlatform(label, details);
+        var isMacOrLinux = label == null && platform == null && MacOrLinuxRegex.IsMatch(details);
+
+        // The category never overrides a leading label, even one the catalog does not know
+        if (platform == null && label == null && !isMacOrLinux && categories?.Intersect(PcCategories).Any() == true)
+        {
+            platform = PlatformCatalog.GetByKey(PlatformCatalog.PcKey);
+        }
+
         var version = VersionRegex.Match(details);
 
-        var result = new ParsedGameRelease
+        var result = new ParsedContentInfo
         {
             ReleaseTitle = releaseTitle,
             GameTitle = title,
+            Quality = QualityParser.ParseQuality(releaseTitle),
             PlatformKey = platform?.Key,
             IsMultiLanguage = MultiRegex.IsMatch(details),
             Formats = ParseFormats(platform, details),
             Version = version.Success ? version.Groups["version"].Value : null,
             ReleaseGroup = ParseGroup(titleGroup, details),
-            Contents = ParseContents(details, marker.Groups["notbase"].Success && marker.Index == detailsStart),
-            HasMultipleGames = MultipleGamesRegex.IsMatch(releaseTitle)
+            Contents = ParseContents(details, (marker.Groups["notbase"].Success && marker.Index == detailsStart) || OnlyRegex.IsMatch(details)),
+            HasMultipleGames = MultipleGamesRegex.IsMatch(releaseTitle),
+            IsRecomp = RecompRegex.IsMatch(details),
+            IsMacOrLinux = isMacOrLinux
         };
 
         foreach (var codes in ReadCodeBlocks(details))
@@ -197,7 +216,7 @@ public static class GameReleaseParser
         return WhitespaceRegex.Replace(SeparatorRegex.Replace(title, " "), " ").Trim(' ', '.', ',', '-');
     }
 
-    private static PlatformDefinition ParsePlatform(string label, string details, IEnumerable<int> categories)
+    private static PlatformDefinition ParsePlatform(string label, string details)
     {
         if (label != null && PlatformCatalog.FindByLabel(label) is { } labelled)
         {
@@ -217,15 +236,7 @@ public static class GameReleaseParser
 
         var sceneLabel = SceneLabelRegex.Match(details);
 
-        if (sceneLabel.Success)
-        {
-            return PlatformCatalog.FindByLabel(sceneLabel.Groups["label"].Value);
-        }
-
-        // The category never overrides a leading label, even one the catalog does not know
-        return label == null && categories?.Contains(PcCategory) == true
-            ? PlatformCatalog.All.Single(p => p.Key == PlatformCatalog.PcKey)
-            : null;
+        return sceneLabel.Success ? PlatformCatalog.FindByLabel(sceneLabel.Groups["label"].Value) : null;
     }
 
     private static List<string> ParseFormats(PlatformDefinition platform, string details)
@@ -314,7 +325,7 @@ public static class GameReleaseParser
         return codes.Count > 0 && codes.All(c => RegionCodes.ContainsKey(c) || LanguageCodes.ContainsKey(c) || MultiRegex.IsMatch(c));
     }
 
-    private static void AddRegionsAndLanguages(List<string> codes, ParsedGameRelease result)
+    private static void AddRegionsAndLanguages(List<string> codes, ParsedContentInfo result)
     {
         for (var i = 0; i < codes.Count; i++)
         {

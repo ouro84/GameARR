@@ -233,9 +233,7 @@ namespace NzbDrone.Core.Download.Pending
             var targetItem = FindPendingRelease(queueId);
             var gameReleases = _repository.AllByGameId(targetItem.GameId);
 
-            var releasesToRemove = gameReleases.Where(
-                c => c.ParsedContentInfo.PlatformIds.SequenceEqual(targetItem.ParsedContentInfo.PlatformIds) &&
-                     c.ParsedContentInfo.ContentNumbers.SequenceEqual(targetItem.ParsedContentInfo.ContentNumbers));
+            var releasesToRemove = gameReleases.Where(c => c.ParsedContentInfo.PlatformKey == targetItem.ParsedContentInfo.PlatformKey);
 
             _repository.DeleteMany(releasesToRemove.Select(c => c.Id));
 
@@ -304,12 +302,6 @@ namespace NzbDrone.Core.Download.Pending
                     continue;
                 }
 
-                // Languages will be empty if added before upgrading to v4, reparsing the languages if they're empty will set it to Unknown or better.
-                if (release.ParsedContentInfo.Languages.Empty())
-                {
-                    release.ParsedContentInfo.Languages = LanguageParser.ParseLanguages(release.Title);
-                }
-
                 release.RemoteContent = new RemoteContent
                 {
                     Game = game,
@@ -323,6 +315,7 @@ namespace NzbDrone.Core.Download.Pending
                 if (knownRemoteContents != null && knownRemoteContents.TryGetValue(release.Release.Title, out var knownRemoteContent))
                 {
                     release.RemoteContent.Contents = knownRemoteContent.Contents;
+                    release.RemoteContent.Platform = knownRemoteContent.Platform;
                 }
                 else
                 {
@@ -331,6 +324,7 @@ namespace NzbDrone.Core.Download.Pending
                         var remoteContent = _parsingService.Map(release.ParsedContentInfo, game);
 
                         release.RemoteContent.Contents = remoteContent.Contents;
+                        release.RemoteContent.Platform = remoteContent.Platform;
                     }
                     catch (InvalidOperationException ex)
                     {

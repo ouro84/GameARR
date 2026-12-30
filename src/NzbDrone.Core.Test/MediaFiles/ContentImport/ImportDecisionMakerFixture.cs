@@ -145,20 +145,6 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport
         }
 
         [Test]
-        public void should_use_multi_port_pack_release_type_from_download_client_item()
-        {
-            GivenAugmentationSuccess();
-            GivenSpecifications(_pass1);
-
-            var downloadClientItemInfo = Parser.Parser.ParseTitle("Game.Title.S01-S03.1080p.BluRay.x264-RlsGrp");
-
-            var result = Subject.GetImportDecisions(_videoFiles, _game, new DownloadClientItem(), downloadClientItemInfo, null, true);
-
-            result.Single().LocalContent.ReleaseType.Should().Be(ReleaseType.MultiPort);
-            result.Single().LocalContent.ToContentFile().ReleaseType.Should().Be(ReleaseType.MultiPort);
-        }
-
-        [Test]
         public void should_have_same_number_of_rejections_as_specs_that_failed()
         {
             GivenAugmentationSuccess();

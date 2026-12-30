@@ -56,7 +56,6 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests
             remoteContent.Release.DownloadProtocol = Subject.Protocol;
 
             remoteContent.ParsedContentInfo = new ParsedContentInfo();
-            remoteContent.ParsedContentInfo.FullPort = false;
 
             remoteContent.Contents = new List<Content>();
 

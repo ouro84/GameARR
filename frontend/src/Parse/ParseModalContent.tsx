@@ -53,7 +53,7 @@ function ParseModalContent(props: ParseModalContentProps) {
             className={styles.input}
             name="title"
             value={title}
-            placeholder="eg. Series.Title.S01E05.720p.HDTV-RlsGroup"
+            placeholder="eg. [PS2] Resident Evil 4 [EU-MULTI] ISO"
             autoFocus={true}
             onChange={onInputChange}
           />

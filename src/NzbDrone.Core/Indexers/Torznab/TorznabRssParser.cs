@@ -121,6 +121,13 @@ namespace NzbDrone.Core.Indexers.Torznab
             return results;
         }
 
+        protected override List<int> GetCategories(XElement item)
+        {
+            var categories = ParseCategories(TryGetMultipleTorznabAttributes(item, "category"));
+
+            return categories.Any() ? categories : base.GetCategories(item);
+        }
+
         protected override long GetSize(XElement item)
         {
             var sizeString = TryGetTorznabAttribute(item, "size");

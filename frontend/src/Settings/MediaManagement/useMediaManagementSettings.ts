@@ -27,8 +27,6 @@ export interface MediaManagementSettingsModel {
   recycleBin: string;
   recycleBinCleanupDays: number;
   allowFingerprinting: string;
-  portPackUpgrade: string;
-  portPackUpgradeThreshold: number;
 }
 
 const PATH = '/settings/mediamanagement';

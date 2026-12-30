@@ -78,13 +78,6 @@ const COLUMNS: Column[] = [
     isVisible: true,
   },
   {
-    name: 'portSearchMaximumSingleContentAge',
-    label: () => translate('MaxContentAge'),
-    columnLabel: () => translate('MaximumSingleContentAge'),
-    isSortable: true,
-    isVisible: true,
-  },
-  {
     name: 'tags',
     label: () => translate('Tags'),
     isSortable: true,

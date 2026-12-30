@@ -22,12 +22,14 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
     public class GetPendingQueueFixture : CoreTest<PendingReleaseService>
     {
         private List<PendingRelease> _pending;
+        private Dictionary<string, int[]> _contentIds;
         private Game _game;
 
         [SetUp]
         public void Setup()
         {
             _pending = new List<PendingRelease>();
+            _contentIds = new Dictionary<string, int[]>();
 
             _game = new Game
             {
@@ -56,18 +58,19 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
                   .Setup(s => s.Map(It.IsAny<ParsedContentInfo>(), It.IsAny<Game>()))
                   .Returns<ParsedContentInfo, Game>((info, _) => new RemoteContent
                   {
-                      Contents = info.ContentNumbers.Select(n => new Content { Id = n }).ToList()
+                      Contents = _contentIds[info.ReleaseTitle].Select(n => new Content { Id = n }).ToList()
                   });
         }
 
         private void AddPending(string title, Quality quality, params int[] contentIds)
         {
+            _contentIds[title] = contentIds;
             _pending.Add(new PendingRelease
             {
                 Id = _pending.Count + 1,
                 GameId = _game.Id,
                 Title = title,
-                ParsedContentInfo = new ParsedContentInfo { ContentNumbers = contentIds, Quality = new QualityModel(quality) },
+                ParsedContentInfo = new ParsedContentInfo { ReleaseTitle = title, Quality = new QualityModel(quality) },
                 Release = new ReleaseInfo { Title = title, PublishDate = DateTime.UtcNow }
             });
         }

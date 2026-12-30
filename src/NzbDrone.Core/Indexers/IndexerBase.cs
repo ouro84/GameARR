@@ -28,7 +28,6 @@ namespace NzbDrone.Core.Indexers
         public abstract string Name { get; }
         public abstract DownloadProtocol Protocol { get; }
         public int Priority { get; set; }
-        public int PortSearchMaximumSingleContentAge { get; set; }
 
         public abstract bool SupportsRss { get; }
         public abstract bool SupportsSearch { get; }
@@ -86,7 +85,7 @@ namespace NzbDrone.Core.Indexers
             result.ForEach(c =>
             {
                 // Use multi languages from setting if ReleaseInfo languages is empty
-                if (c.Languages.Empty() && settings.MultiLanguages.Any() && Parser.Parser.HasMultipleLanguages(c.Title))
+                if (c.Languages.Empty() && settings.MultiLanguages.Any() && GameReleaseParser.Parse(c.Title)?.IsMultiLanguage == true)
                 {
                     c.Languages = settings.MultiLanguages.Select(i => (Language)i).ToList();
                 }
@@ -95,7 +94,6 @@ namespace NzbDrone.Core.Indexers
                 c.Indexer = Definition.Name;
                 c.DownloadProtocol = Protocol;
                 c.IndexerPriority = ((IndexerDefinition)Definition).Priority;
-                c.PortSearchMaximumSingleContentAge = ((IndexerDefinition)Definition).PortSearchMaximumSingleContentAge;
             });
 
             return result;

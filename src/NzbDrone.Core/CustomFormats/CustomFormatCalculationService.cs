@@ -7,6 +7,7 @@ using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Blocklisting;
 using NzbDrone.Core.History;
 using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Tv;
 
@@ -41,8 +42,7 @@ namespace NzbDrone.Core.CustomFormats
                 Series = remoteContent.Game,
                 Size = size,
                 Languages = remoteContent.Languages,
-                IndexerFlags = remoteContent.Release?.IndexerFlags ?? 0,
-                ReleaseType = remoteContent.ParsedContentInfo.ReleaseType
+                IndexerFlags = remoteContent.Release?.IndexerFlags ?? 0
             };
 
             return ParseCustomFormat(input);
@@ -60,7 +60,7 @@ namespace NzbDrone.Core.CustomFormats
 
         public List<CustomFormat> ParseCustomFormat(Blocklist blocklist, Game series)
         {
-            var parsed = Parser.Parser.ParseTitle(blocklist.SourceTitle);
+            var parsed = GameReleaseParser.Parse(blocklist.SourceTitle);
 
             var contentInfo = new ParsedContentInfo
             {
@@ -77,8 +77,7 @@ namespace NzbDrone.Core.CustomFormats
                 Series = series,
                 Size = blocklist.Size ?? 0,
                 Languages = blocklist.Languages,
-                IndexerFlags = blocklist.IndexerFlags,
-                ReleaseType = blocklist.ReleaseType
+                IndexerFlags = blocklist.IndexerFlags
             };
 
             return ParseCustomFormat(input);
@@ -86,11 +85,10 @@ namespace NzbDrone.Core.CustomFormats
 
         public List<CustomFormat> ParseCustomFormat(ContentHistory history, Game series)
         {
-            var parsed = Parser.Parser.ParseTitle(history.SourceTitle);
+            var parsed = GameReleaseParser.Parse(history.SourceTitle);
 
             long.TryParse(history.Data.GetValueOrDefault("size"), out var size);
             Enum.TryParse(history.Data.GetValueOrDefault("indexerFlags"), true, out IndexerFlags indexerFlags);
-            Enum.TryParse(history.Data.GetValueOrDefault("releaseType"), out ReleaseType releaseType);
 
             var contentInfo = new ParsedContentInfo
             {
@@ -107,8 +105,7 @@ namespace NzbDrone.Core.CustomFormats
                 Series = series,
                 Size = size,
                 Languages = history.Languages,
-                IndexerFlags = indexerFlags,
-                ReleaseType = releaseType
+                IndexerFlags = indexerFlags
             };
 
             return ParseCustomFormat(input);
@@ -132,7 +129,6 @@ namespace NzbDrone.Core.CustomFormats
                 Size = localContent.Size,
                 Languages = localContent.Languages,
                 IndexerFlags = localContent.IndexerFlags,
-                ReleaseType = localContent.ReleaseType,
                 Filename = fileName
             };
 
@@ -203,7 +199,6 @@ namespace NzbDrone.Core.CustomFormats
                 Size = contentFile.Size,
                 Languages = contentFile.Languages,
                 IndexerFlags = contentFile.IndexerFlags,
-                ReleaseType = contentFile.ReleaseType,
                 Filename = Path.GetFileName(contentFile.RelativePath),
             };
 

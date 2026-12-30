@@ -246,12 +246,6 @@ const FILTER_PREDICATES = {
     return predicate(releaseGroups, filterValue);
   },
 
-  releaseTypes: (item: Game, filterValue: string[], type: FilterType) => {
-    const releaseTypes = item.statistics?.releaseTypes ?? [];
-    const predicate = getFilterTypePredicate(type);
-    return predicate(releaseTypes, filterValue);
-  },
-
   contentFileQualities: (
     item: Game,
     filterValue: number[],
@@ -503,12 +497,6 @@ export const FILTER_BUILDER: FilterBuilderProp<Game>[] = [
     name: 'releaseGroups',
     label: () => translate('ReleaseGroups'),
     type: filterBuilderTypes.ARRAY,
-  },
-  {
-    name: 'releaseTypes',
-    label: () => translate('ReleaseTypes'),
-    type: filterBuilderTypes.ARRAY,
-    valueType: filterBuilderValueTypes.RELEASE_TYPES,
   },
   {
     name: 'contentFileQualities',

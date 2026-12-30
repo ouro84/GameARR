@@ -42,8 +42,8 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Specifications
                 return ImportSpecDecision.Accept();
             }
 
-            var folderContents = _parsingService.GetContents(folderInfo, localContent.Game, true);
-            var fileContents = _parsingService.GetContents(fileInfo, localContent.Game, true);
+            var folderContents = _parsingService.GetContents(folderInfo, localContent.Game);
+            var fileContents = _parsingService.GetContents(fileInfo, localContent.Game);
 
             if (folderContents.Empty())
             {

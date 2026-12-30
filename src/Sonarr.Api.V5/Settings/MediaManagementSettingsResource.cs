@@ -30,8 +30,6 @@ public class MediaManagementSettingsResource : RestResource
     public string? ScriptImportPath { get; set; }
     public bool EnableMediaInfo { get; set; }
     public string? UserRejectedExtensions { get; set; }
-    public PortPackUpgradeType PortPackUpgrade { get; set; }
-    public double? PortPackUpgradeThreshold { get; set; }
 }
 
 public static class MediaManagementConfigResourceMapper
@@ -61,9 +59,7 @@ public static class MediaManagementConfigResourceMapper
             UseScriptImport = model.UseScriptImport,
             ScriptImportPath = model.ScriptImportPath,
             EnableMediaInfo = model.EnableMediaInfo,
-            UserRejectedExtensions = model.UserRejectedExtensions,
-            PortPackUpgrade = model.PortPackUpgrade,
-            PortPackUpgradeThreshold = model.PortPackUpgradeThreshold
+            UserRejectedExtensions = model.UserRejectedExtensions
         };
     }
 }

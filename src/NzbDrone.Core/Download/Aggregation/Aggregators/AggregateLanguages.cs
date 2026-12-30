@@ -1,11 +1,9 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using NLog;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Indexers;
 using NzbDrone.Core.Languages;
-using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
 
 namespace NzbDrone.Core.Download.Aggregation.Aggregators
@@ -28,9 +26,6 @@ namespace NzbDrone.Core.Download.Aggregation.Aggregators
             var releaseInfo = remoteContent.Release;
             var languages = parsedContentInfo.Languages;
             var game = remoteContent.Game;
-            var releaseTokens = parsedContentInfo.ReleaseTokens ?? parsedContentInfo.ReleaseTitle;
-            var normalizedReleaseTokens = Parser.Parser.NormalizeContentTitle(releaseTokens);
-            var languagesToRemove = new List<Language>();
 
             if (game == null)
             {
@@ -48,33 +43,6 @@ namespace NzbDrone.Core.Download.Aggregation.Aggregators
                 // Use languages from release (given by indexer or user) if available
                 languages = releaseInfo.Languages;
             }
-            else
-            {
-                // Exclude any languages that are part of the content title, if the content title is in the release tokens (falls back to release title)
-                foreach (var content in remoteContent.Contents)
-                {
-                    var contentTitleLanguage = LanguageParser.ParseLanguages(content.Title);
-
-                    if (!contentTitleLanguage.Contains(Language.Unknown))
-                    {
-                        var normalizedContentTitle = Parser.Parser.NormalizeContentTitle(content.Title);
-                        var contentTitleIndex = normalizedReleaseTokens.IndexOf(normalizedContentTitle,
-                            StringComparison.CurrentCultureIgnoreCase);
-
-                        if (contentTitleIndex >= 0)
-                        {
-                            releaseTokens = releaseTokens.Remove(contentTitleIndex, normalizedContentTitle.Length);
-                            languagesToRemove.AddRange(contentTitleLanguage);
-                        }
-                    }
-                }
-
-                // Remove any languages still in the title that would normally be removed
-                languagesToRemove = languagesToRemove.Except(LanguageParser.ParseLanguages(releaseTokens)).ToList();
-
-                // Remove all languages that aren't part of the updated releaseTokens
-                languages = languages.Except(languagesToRemove).ToList();
-            }
 
             if (releaseInfo?.Title?.IsNotNullOrWhiteSpace() == true)
             {
@@ -90,7 +58,7 @@ namespace NzbDrone.Core.Download.Aggregation.Aggregators
                     indexer = _indexerFactory.FindByName(releaseInfo.Indexer);
                 }
 
-                if (indexer?.Settings is IIndexerSettings settings && settings.MultiLanguages.Any() && Parser.Parser.HasMultipleLanguages(releaseInfo.Title))
+                if (indexer?.Settings is IIndexerSettings settings && settings.MultiLanguages.Any() && parsedContentInfo.IsMultiLanguage)
                 {
                     // Use indexer setting for Multi-languages
                     if (languages.Count == 0 || (languages.Count == 1 && languages.First() == Language.Unknown))
@@ -99,7 +67,7 @@ namespace NzbDrone.Core.Download.Aggregation.Aggregators
                     }
                     else
                     {
-                        languages.AddRange(settings.MultiLanguages.Select(i => (Language)i).Except(languages).ToList());
+                        languages = languages.Union(settings.MultiLanguages.Select(i => (Language)i)).ToList();
                     }
                 }
             }

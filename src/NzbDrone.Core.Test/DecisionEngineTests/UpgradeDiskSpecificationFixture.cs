@@ -7,7 +7,6 @@ using NUnit.Framework;
 using NzbDrone.Common.Serializer;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.CustomFormats;
-using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.DecisionEngine.Specifications;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
@@ -437,103 +436,6 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             GivenNewCustomFormats(new List<CustomFormat> { customFormat });
 
             Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeFalse();
-        }
-
-        [Test]
-        public void should_reject_season_pack_when_mode_is_all_and_not_all_are_upgradable()
-        {
-            GivenProfile(new QualityProfile
-            {
-                Cutoff = Quality.Bluray1080p.Id,
-                Items = Qualities.QualityFixture.GetDefaultQualities(),
-                UpgradeAllowed = true
-            });
-
-            Mocker.GetMock<IConfigService>()
-                  .SetupGet(s => s.PortPackUpgrade)
-                  .Returns(PortPackUpgradeType.All);
-
-            _parseResultMulti.ParsedContentInfo.FullPort = true;
-            _parseResultMulti.Contents = new List<Content>
-                                         {
-                                             new Content { ContentFile = new ContentFile { Quality = new QualityModel(Quality.SDTV) }, ContentFileId = 1 },
-                                             new Content { ContentFile = new ContentFile { Quality = new QualityModel(Quality.Bluray1080p) }, ContentFileId = 2 }
-                                         };
-
-            _parseResultMulti.ParsedContentInfo.Quality = new QualityModel(Quality.Bluray1080p);
-
-            var result = Subject.IsSatisfiedBy(_parseResultMulti, new());
-
-            result.Accepted.Should().BeFalse();
-        }
-
-        [Test]
-        public void should_reject_for_season_pack_not_meeting_threshold()
-        {
-            GivenProfile(new QualityProfile
-            {
-                Cutoff = Quality.Bluray1080p.Id,
-                Items = Qualities.QualityFixture.GetDefaultQualities(),
-                UpgradeAllowed = true
-            });
-
-            Mocker.GetMock<IConfigService>()
-                .SetupGet(s => s.PortPackUpgrade)
-                .Returns(PortPackUpgradeType.Threshold);
-
-            Mocker.GetMock<IConfigService>()
-                .SetupGet(s => s.PortPackUpgradeThreshold)
-                .Returns(90);
-
-            _parseResultMulti.ParsedContentInfo.FullPort = true;
-            _parseResultMulti.Contents = new List<Content>
-                                         {
-                                             new Content { ContentFile = new ContentFile { Quality = new QualityModel(Quality.SDTV) }, ContentFileId = 1 },
-                                             new Content { ContentFile = new ContentFile { Quality = new QualityModel(Quality.SDTV) }, ContentFileId = 2 },
-                                             new Content { ContentFile = new ContentFile { Quality = new QualityModel(Quality.SDTV) }, ContentFileId = 3 },
-                                             new Content { ContentFile = new ContentFile { Quality = new QualityModel(Quality.SDTV) }, ContentFileId = 4 },
-                                             new Content { ContentFile = new ContentFile { Quality = new QualityModel(Quality.SDTV) }, ContentFileId = 5 },
-                                             new Content { ContentFile = new ContentFile { Quality = new QualityModel(Quality.SDTV) }, ContentFileId = 6 },
-                                             new Content { ContentFile = new ContentFile { Quality = new QualityModel(Quality.SDTV) }, ContentFileId = 7 },
-                                             new Content { ContentFile = new ContentFile { Quality = new QualityModel(Quality.Bluray1080p) }, ContentFileId = 8 },
-                                             new Content { ContentFile = new ContentFile { Quality = new QualityModel(Quality.Bluray1080p) }, ContentFileId = 9 },
-                                             new Content { ContentFile = null, ContentFileId = 0 }
-                                         };
-
-            _parseResultMulti.ParsedContentInfo.Quality = new QualityModel(Quality.Bluray1080p);
-
-            var result = Subject.IsSatisfiedBy(_parseResultMulti, new());
-
-            result.Accepted.Should().BeFalse();
-            result.Reason.Should().Be(DownloadRejectionReason.DiskNotUpgrade);
-        }
-
-        [Test]
-        public void should_accept_season_pack_when_mode_is_any_and_at_least_one_upgradable()
-        {
-            GivenProfile(new QualityProfile
-            {
-                Cutoff = Quality.Bluray1080p.Id,
-                Items = Qualities.QualityFixture.GetDefaultQualities(),
-                UpgradeAllowed = true
-            });
-
-            Mocker.GetMock<IConfigService>()
-                  .SetupGet(s => s.PortPackUpgrade)
-                  .Returns(PortPackUpgradeType.Any);
-
-            _parseResultMulti.ParsedContentInfo.FullPort = true;
-            _parseResultMulti.Contents = new List<Content>
-                                         {
-                                             new Content { ContentFile = new ContentFile { Quality = new QualityModel(Quality.SDTV) }, ContentFileId = 1 },
-                                             new Content { ContentFile = new ContentFile { Quality = new QualityModel(Quality.Bluray1080p) }, ContentFileId = 2 }
-                                         };
-
-            _parseResultMulti.ParsedContentInfo.Quality = new QualityModel(Quality.Bluray1080p);
-
-            var result = Subject.IsSatisfiedBy(_parseResultMulti, new());
-
-            result.Accepted.Should().BeTrue();
         }
     }
 }

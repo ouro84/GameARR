@@ -8,7 +8,6 @@ import { QualityModel } from 'Quality/Quality';
 import clientSideFilterAndSort from 'Utilities/Filter/clientSideFilterAndSort';
 import InteractiveImport from './InteractiveImport';
 import { InteractiveImportOptionsStore } from './interactiveImportOptionsStore';
-import ReleaseType from './ReleaseType';
 
 const DEFAULT_ITEMS: InteractiveImport[] = [];
 
@@ -128,7 +127,6 @@ interface ReprocessInteractiveImportItem extends ModelBase {
   releaseGroup: string | undefined;
   downloadId: string | undefined;
   indexerFlags: number;
-  releaseType: ReleaseType;
 }
 
 export const useReprocessInteractiveImportItems = () => {
@@ -191,7 +189,6 @@ export const useReprocessInteractiveImportItems = () => {
             languages: item.languages,
             releaseGroup: item.releaseGroup,
             indexerFlags: item.indexerFlags,
-            releaseType: item.releaseType,
             downloadId: item.downloadId,
           });
 

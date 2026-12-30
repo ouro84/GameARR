@@ -11,6 +11,7 @@ public class ParseResource : RestResource
 {
     public string? Title { get; set; }
     public ParsedContentInfo? ParsedContentInfo { get; set; }
+    public string? PlatformName { get; set; }
     public GameResource? Game { get; set; }
     public List<ContentResource>? Contents { get; set; }
     public List<Language>? Languages { get; set; }

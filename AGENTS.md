@@ -243,6 +243,16 @@ non vérifié s'écrit « À CONFIRMER ».
   refusée. Ne pose pas de `RuleFor` sur un champ secret ; écris l'erreur
   avec `new NzbDroneValidationFailure(propriété, message)`, sans valeur
   (relevé dans le code le 2026-12-30 sur #3).
+- `GameReleaseParser` est le seul lecteur de noms de releases. Un titre
+  PC n'a souvent aucun label de Plateforme (`Supraland-PLAZA`) : elle
+  vient alors de la catégorie Newznab donnée par l'indexeur
+  (`ReleaseInfo.Categories`). Un nom relu après la récupération (dossier,
+  historique, client de téléchargement) n'a plus cette catégorie : prends
+  la Plateforme ou les Contenus de la release récupérée, sans la deviner
+  (relevé le 2026-12-30 sur #4).
+- `resultat.Game?.Title.Should().Be(…)` ne vérifie rien quand `Game` est
+  nul : le `?.` saute l'assertion et le test passe. Vérifie d'abord
+  `Should().NotBeNull()` (mesuré le 2026-12-30 sur `FindGameFixture`).
 - NBuilder remplit les champs numériques d'un objet de test avec des
   valeurs de séquence (`Content.Runtime` vaut 1) : un test qui dépend
   d'une valeur la fixe lui-même (mesuré le 2026-12-21 sur
@@ -356,6 +366,12 @@ produisent un autre encodage.
   insère des lignes dans `PendingReleases` par SQL, app arrêtée :
   l'app les garde en mémoire et les lit au démarrage (mesuré le
   2026-12-22 sur #16).
+- L'application fraîchement compilée peut se figer quelques secondes après
+  son lancement, `/ping` compris, tous ses fils en attente `Suspended` :
+  un programme extérieur l'a suspendue, ce n'est pas un blocage du code.
+  Avec Avast actif, deux lancements sur deux se sont figés ; Avast
+  désactivé, aucun. Demande à l'utilisateur une exception sur le dossier
+  du worktree (mesuré le 2026-12-30 sur #3).
 - Un build Release cherche l'interface dans `UI/`, à côté de
   l'exécutable, et non dans `_output/UI` : copie-la à cet endroit pour
   essayer l'application (mesuré le 2026-12-24 sur #19).

@@ -43,25 +43,22 @@ namespace NzbDrone.Core.Test.Indexers
         }
 
         [Test]
-        public void should_keep_port_search_age_and_port_pack_seed_goal()
+        public void should_keep_the_seed_goals()
         {
             var settings = new TorznabSettings();
-            settings.SeedCriteria.PortPackSeedGoal = (int)PortPackSeedGoal.UsePortPackSeedGoal;
-            settings.SeedCriteria.PortPackSeedRatio = 2.5;
-            settings.SeedCriteria.PortPackSeedTime = 120;
+            settings.SeedCriteria.SeedRatio = 2.5;
+            settings.SeedCriteria.SeedTime = 120;
 
             var indexer = Builder<IndexerDefinition>.CreateNew()
                 .With(c => c.Id = 0)
                 .With(c => c.ConfigContract = nameof(TorznabSettings))
                 .With(c => c.Settings = settings)
-                .With(c => c.PortSearchMaximumSingleContentAge = 14)
                 .Build();
 
             Subject.Insert(indexer);
 
             var stored = Subject.Get(indexer.Id);
 
-            stored.PortSearchMaximumSingleContentAge.Should().Be(14);
             stored.Settings.As<TorznabSettings>().SeedCriteria.Should().BeEquivalentTo(settings.SeedCriteria);
         }
     }

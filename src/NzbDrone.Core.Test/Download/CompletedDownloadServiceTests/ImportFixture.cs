@@ -13,6 +13,7 @@ using NzbDrone.Core.MediaFiles.ContentImport;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Platforms;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
 using NzbDrone.Test.Common;
@@ -104,30 +105,6 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
             Mocker.GetMock<IParsingService>()
                 .Setup(s => s.GetGameMatch("Droned S01E01"))
                 .Returns(new FindGameResult(BuildRemoteContent().Game, GameMatchType.Title));
-        }
-
-        private List<Content> GivenMultiPortDownload()
-        {
-            _trackedDownload.DownloadItem.Title = "Drone.S01-S03.1080p.BluRay";
-
-            var contents = Enumerable.Range(1, 3)
-                .SelectMany(s => Enumerable.Range(1, 2).Select(e => new Content { Id = (s * 10) + e, PlatformId = s, ContentNumber = e }))
-                .ToList();
-
-            _trackedDownload.RemoteContent.ParsedContentInfo = Parser.Parser.ParseTitle(_trackedDownload.DownloadItem.Title);
-            _trackedDownload.RemoteContent.Contents = contents;
-
-            return contents;
-        }
-
-        private void GivenImportedContents(IEnumerable<Content> contents)
-        {
-            Mocker.GetMock<IDownloadedContentsImportService>()
-                  .Setup(v => v.ProcessPath(It.IsAny<string>(), It.IsAny<ImportMode>(), It.IsAny<Game>(), It.IsAny<DownloadClientItem>()))
-                  .Returns(contents.Select(e => new ImportResult(
-                          new ImportDecision(
-                              new LocalContent { Path = $@"C:\TestPath\Droned.S{e.PlatformId:00}E{e.ContentNumber:00}.mkv", Contents = new List<Content> { e } })))
-                      .ToList());
         }
 
         private void GivenGameMatch()
@@ -339,32 +316,6 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
         }
 
         [Test]
-        public void should_not_mark_multi_port_download_as_imported_if_only_first_port_was_imported()
-        {
-            var contents = GivenMultiPortDownload();
-
-            GivenImportedContents(contents.Where(e => e.PlatformId == 1));
-
-            Subject.Import(_trackedDownload);
-
-            AssertNotImported();
-
-            ExceptionVerification.ExpectedWarns(1);
-        }
-
-        [Test]
-        public void should_mark_multi_port_download_as_imported_if_all_ports_were_imported()
-        {
-            var contents = GivenMultiPortDownload();
-
-            GivenImportedContents(contents);
-
-            Subject.Import(_trackedDownload);
-
-            AssertImported();
-        }
-
-        [Test]
         public void should_mark_as_imported_if_double_content_file_is_imported()
         {
             var content1 = new Content { Id = 1 };
@@ -463,7 +414,7 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
             GivenDownloadClientFiles("Drone.S01E01.HDTV/Drone.S01E01.HDTV.bat");
 
             Mocker.GetMock<IRejectedFileExtensionService>()
-                  .Setup(s => s.GetRejection(It.IsAny<IEnumerable<string>>()))
+                  .Setup(s => s.GetRejection(It.IsAny<IEnumerable<string>>(), It.IsAny<Platform>()))
                   .Returns(new ImportRejection(ImportRejectionReason.ExecutableFile, "Caution: Found executable file with extension: .bat"));
 
             Mocker.GetMock<IRejectedImportService>()
@@ -484,7 +435,7 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
             GivenDownloadClientFiles("Drone.S01E01.HDTV/Drone.S01E01.HDTV.bat");
 
             Mocker.GetMock<IRejectedFileExtensionService>()
-                  .Setup(s => s.GetRejection(It.IsAny<IEnumerable<string>>()))
+                  .Setup(s => s.GetRejection(It.IsAny<IEnumerable<string>>(), It.IsAny<Platform>()))
                   .Returns(new ImportRejection(ImportRejectionReason.ExecutableFile, "Caution: Found executable file with extension: .bat"));
 
             Mocker.GetMock<IRejectedImportService>()
@@ -524,7 +475,7 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
             _trackedDownload.RemoteContent.Release = null;
 
             Mocker.GetMock<IRejectedFileExtensionService>()
-                  .Setup(s => s.GetRejection(It.IsAny<IEnumerable<string>>()))
+                  .Setup(s => s.GetRejection(It.IsAny<IEnumerable<string>>(), It.IsAny<Platform>()))
                   .Returns(new ImportRejection(ImportRejectionReason.ExecutableFile, "Caution: Found executable file with extension: .bat"));
 
             Mocker.GetMock<IRejectedImportService>()

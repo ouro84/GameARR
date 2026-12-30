@@ -3,7 +3,6 @@ using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles.ContentImport;
 using NzbDrone.Core.MediaFiles.ContentImport.Manual;
-using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
 using Sonarr.Api.V5.Contents;
 using Sonarr.Api.V5.CustomFormats;
@@ -31,7 +30,6 @@ public class ManualImportResource : RestResource
     public List<CustomFormatResource> CustomFormats { get; set; } = [];
     public int CustomFormatScore { get; set; }
     public int IndexerFlags { get; set; }
-    public ReleaseType ReleaseType { get; set; }
     public IEnumerable<ImportRejectionResource> Rejections { get; set; } = [];
 }
 
@@ -63,7 +61,6 @@ public static class ManualImportResourceMapper
             // QualityWeight
             DownloadId = model.DownloadId,
             IndexerFlags = model.IndexerFlags,
-            ReleaseType = model.ReleaseType,
             Rejections = model.Rejections.Select(r => r.ToResource())
         };
     }

@@ -1,25 +1,16 @@
 import React from 'react';
 import Content from 'Content/Content';
 import PortContentNumber from 'Content/PortContentNumber';
-import formatPorts from 'Port/formatPorts';
 
 interface ContentCellContentProps {
   contents: Content[];
-  isFullPort: boolean;
-  platformIds: number[];
 }
 
 export default function ContentCellContent({
   contents,
-  isFullPort,
-  platformIds,
 }: ContentCellContentProps) {
   if (contents.length === 0) {
     return '-';
-  }
-
-  if (isFullPort && platformIds.length) {
-    return formatPorts(platformIds);
   }
 
   if (contents.length === 1) {

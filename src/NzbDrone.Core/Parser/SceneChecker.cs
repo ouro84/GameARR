@@ -16,17 +16,9 @@
                 return false;
             }
 
-            var parsedTitle = Parser.ParseTitle(title);
+            var parsedTitle = GameReleaseParser.Parse(title);
 
-            if (parsedTitle == null ||
-                parsedTitle.ReleaseGroup == null ||
-                parsedTitle.Quality.Quality == Qualities.Quality.Unknown ||
-                string.IsNullOrWhiteSpace(parsedTitle.GameTitle))
-            {
-                return false;
-            }
-
-            return true;
+            return parsedTitle?.ReleaseGroup != null;
         }
     }
 }

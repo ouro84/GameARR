@@ -48,6 +48,7 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("[Switch] Jackbox.Mega.Pack.(4-11).v1.0 [US] NSP", "Jackbox Mega Pack (4-11)")]
         [TestCase("[PS3] Dragon.Ball.Z.Budokai.HD.Collection [PAL-MULTI] ISO", "Dragon Ball Z Budokai HD Collection")]
         [TestCase("[Switch] Portal collection cubique v1.0.3 [EUR - MULTi] XCI", "Portal collection cubique")]
+        [TestCase("[PS4] Final Fantasy XV Day One Edition (v1.30) 7.51+ [EU - MULTI] [CUSA01615] [PKG]", "Final Fantasy XV Day One Edition")]
         public void should_keep_numbers_and_words_that_belong_to_the_game_title(string releaseTitle, string expected)
         {
             var result = GameReleaseParser.Parse(releaseTitle);
@@ -255,6 +256,79 @@ namespace NzbDrone.Core.Test.ParserTests
         public void should_flag_release_with_multiple_games(string releaseTitle)
         {
             GameReleaseParser.Parse(releaseTitle).HasMultipleGames.Should().BeTrue();
+        }
+
+        [TestCase("[SWITCH] FINAL_FANTASY_IX_eShop_NSW-VENOM [EU - MULTI] NSP", "FINAL FANTASY IX")]
+        [TestCase("[PSP] Final Fantasy IX PSN v1.00-PsPGunz [EU-FR] PBP", "Final Fantasy IX")]
+        public void should_leave_the_name_of_the_store_out_of_the_game_title(string releaseTitle, string expected)
+        {
+            GameReleaseParser.Parse(releaseTitle).GameTitle.Should().Be(expected);
+        }
+
+        [Test]
+        public void should_not_read_a_dlc_unlocker_as_the_base_game()
+        {
+            var result = GameReleaseParser.Parse("[Switch] FINAL_FANTASY_RESONANCE_DLC_Unlocker_NSW-VENOM [EU - MULTi] NSP");
+
+            result.GameTitle.Should().Be("FINAL FANTASY RESONANCE");
+            result.Contents.Should().Equal(ContentType.Dlc);
+        }
+
+        [Test]
+        public void should_not_read_an_update_alone_as_the_base_game()
+        {
+            var result = GameReleaseParser.Parse("ProjectSam.Lineage.Strings.Pro.V1.1.1.UPDATE.ONLY.(KONTAKT)-NoTag [[WINx64][MACx64] EN Unlocked]", [Pc]);
+
+            result.Contents.Should().Equal(ContentType.Update);
+        }
+
+        // Not measured: the sample has no item in this category, that the Newznab standard keeps for games
+        [Test]
+        public void should_parse_pc_from_games_category()
+        {
+            GameReleaseParser.Parse("Duckload-TENOKE", [4050]).PlatformKey.Should().Be("pc");
+        }
+
+        [TestCase("Hollow Knight v1.5.12620 [macOS Multi] [GOG]", "Hollow Knight")]
+        [TestCase("Hollow Knight: Silksong (v1.0.30000) [macOS Multi] [DRM free]", "Hollow Knight: Silksong")]
+        [TestCase("Final Fantasy VII Remake Intergrade (v.1.005) [LinuxRuleZ] [Linux MULTI PORTABLE] [PREACTIVATED]", "Final Fantasy VII Remake Intergrade")]
+        [TestCase("FINAL.FANTASY.VII.REBIRTH (v1.004).11.DLC [LinuxRuleZ] (Linux Multi Précracké)", "FINAL FANTASY VII REBIRTH")]
+        [TestCase("First.Game.MacOS-GROUP", "First Game", Description = "Not measured")]
+        [TestCase("Second.Game.Linux-GROUP", "Second Game", Description = "Not measured")]
+        public void should_not_read_a_mac_or_linux_version_as_pc(string releaseTitle, string gameTitle)
+        {
+            var result = GameReleaseParser.Parse(releaseTitle, [Pc]);
+
+            result.GameTitle.Should().Be(gameTitle);
+            result.IsMacOrLinux.Should().BeTrue();
+            result.PlatformKey.Should().BeNull();
+        }
+
+        [TestCase("Orange.Tree.Samples.Flute.Flight.V1.0.0.(KONTAKT)-Ohsie [[WINx64][MACx64] EN UNLOCKED]")]
+        [TestCase("RoadOut (v1.2.15.0) [WIN X64 MULTI] [GOG]")]
+        [TestCase("Duckload-TENOKE")]
+        public void should_read_a_version_that_runs_on_windows_as_pc(string releaseTitle)
+        {
+            var result = GameReleaseParser.Parse(releaseTitle, [Pc]);
+
+            result.IsMacOrLinux.Should().BeFalse();
+            result.PlatformKey.Should().Be("pc");
+        }
+
+        [TestCase("The.Legend.Of.Zelda.Tears.Of.The.Kingdom-ElAmigos [RECOMPILED]")]
+        [TestCase("The.Legend.of.Zelda.Links.Awakening.(v1.1.0.Port.v0.6.0)-ElAmigos.[RECOMPILED]")]
+        [TestCase("Legend.of.Zelda.Ocarina.of.Time.v1.1.1.NSW2.for.PC-[FitGirl Repack]")]
+        [TestCase("The.Legend.of.Zelda.Echoes.of.Wisdom.v1.0.1.NSW.for.PC.REPACK-KaOs")]
+        public void should_flag_a_recomp(string releaseTitle)
+        {
+            GameReleaseParser.Parse(releaseTitle, [Pc]).IsRecomp.Should().BeTrue();
+        }
+
+        [TestCase("[SWITCH] The.Legend.of.Zelda.Echoes.of Wisdom [EUR - MULTi] XCI -MBC")]
+        [TestCase("Supraland-PLAZA")]
+        public void should_not_flag_an_original_release_as_a_recomp(string releaseTitle)
+        {
+            GameReleaseParser.Parse(releaseTitle).IsRecomp.Should().BeFalse();
         }
 
         // The category holds more than games. The name is read as is: no Game has such a title.

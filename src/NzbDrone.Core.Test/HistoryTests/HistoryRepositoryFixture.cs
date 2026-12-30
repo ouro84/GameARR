@@ -126,15 +126,15 @@ namespace NzbDrone.Core.Test.HistoryTests
         }
 
         [Test]
-        public void should_read_back_match_and_release_types_of_a_grab()
+        public void should_read_back_the_match_type_of_a_grab()
         {
             Mocker.SetConstant<IHistoryRepository>(Subject);
 
             var remoteContent = new RemoteContent
             {
                 GameMatchType = GameMatchType.Alias,
-                ParsedContentInfo = new ParsedContentInfo { Quality = new QualityModel(Quality.Bluray1080p), FullPort = true },
-                Release = new ReleaseInfo { Title = "Game.Title.S01" },
+                ParsedContentInfo = new ParsedContentInfo { Quality = new QualityModel(Quality.Bluray1080p) },
+                Release = new ReleaseInfo { Title = "Game.Title-GROUP" },
                 Contents = [new Content { Id = 1, GameId = 2 }],
                 Languages = [Language.English]
             };
@@ -144,7 +144,6 @@ namespace NzbDrone.Core.Test.HistoryTests
             var stored = Subject.All().Single();
 
             stored.Data[ContentHistory.GAME_MATCH_TYPE].Should().Be("Alias");
-            new GrabbedReleaseInfo([stored]).ReleaseType.Should().Be(ReleaseType.FullPort);
         }
     }
 }
