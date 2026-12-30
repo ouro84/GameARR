@@ -37,7 +37,7 @@ function BlocklistRow({
   source,
   columns,
 }: BlocklistRowProps) {
-  const series = useGame(gameId);
+  const game = useGame(gameId);
   const { isRemoving, removeBlocklistItem } = useRemoveBlocklistItem(id);
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
   const { toggleSelected, useIsSelected } = useSelect<Blocklist>();
@@ -62,7 +62,7 @@ function BlocklistRow({
     removeBlocklistItem();
   }, [removeBlocklistItem]);
 
-  if (!series) {
+  if (!game) {
     return null;
   }
 
@@ -90,9 +90,9 @@ function BlocklistRow({
           return (
             <TableRowCell key={name}>
               <GameTitleLink
-                gameId={series.id}
-                titleSlug={series.titleSlug}
-                title={series.title}
+                gameId={game.id}
+                titleSlug={game.titleSlug}
+                title={game.title}
               />
             </TableRowCell>
           );

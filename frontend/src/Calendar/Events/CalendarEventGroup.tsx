@@ -8,7 +8,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { useIsDownloadingEpisodes } from 'Activity/Queue/Details/QueueDetailsProvider';
+import { useIsDownloadingContents } from 'Activity/Queue/Details/QueueDetailsProvider';
 import { useCalendarOptions } from 'Calendar/calendarOptionsStore';
 import getStatusStyle from 'Calendar/getStatusStyle';
 import Icon from 'Components/Icon';
@@ -37,8 +37,8 @@ function CalendarEventGroup({
   events,
   onEventModalOpenToggle,
 }: CalendarEventGroupProps) {
-  const isDownloading = useIsDownloadingEpisodes(episodeIds);
-  const series = useGame(gameId)!;
+  const isDownloading = useIsDownloadingContents(episodeIds);
+  const game = useGame(gameId)!;
 
   const { timeFormat } = useUiSettingsValues();
 
@@ -49,15 +49,12 @@ function CalendarEventGroup({
   const toggleButtonId = useId();
   const restoreToggleFocus = useRef(false);
 
-  const firstEpisode = events[0];
-  const lastEpisode = events[events.length - 1];
-  const releaseDate = firstEpisode.releaseDate;
+  const firstContent = events[0];
+  const lastContent = events[events.length - 1];
+  const releaseDate = firstContent.releaseDate;
   const startTime = moment(releaseDate);
-  const endTime = moment(lastEpisode.releaseDate).add(
-    series.runtime,
-    'minutes'
-  );
-  const seasonNumber = firstEpisode.platformId;
+  const endTime = moment(lastContent.releaseDate).add(game.runtime, 'minutes');
+  const platformId = firstContent.platformId;
 
   const { allDownloaded, anyGrabbed, anyMonitored } = useMemo(() => {
     let files = 0;
@@ -73,7 +70,7 @@ function CalendarEventGroup({
         grabbed++;
       }
 
-      if (series.monitored && event.monitored) {
+      if (game.monitored && event.monitored) {
         monitored++;
       }
     });
@@ -83,7 +80,7 @@ function CalendarEventGroup({
       anyGrabbed: grabbed > 0,
       anyMonitored: monitored > 0,
     };
-  }, [series, events]);
+  }, [game, events]);
 
   const anyDownloading = isDownloading || anyGrabbed;
 
@@ -96,13 +93,13 @@ function CalendarEventGroup({
   );
   const expandLabel = translate('CalendarExpandEpisodeGroup', {
     count: events.length,
-    series: series.title,
-    season: seasonNumber,
+    series: game.title,
+    season: platformId,
     status: getCalendarStatusLabel(statusStyle),
   });
   const collapseLabel = translate('CalendarCollapseEpisodeGroup', {
-    series: series.title,
-    season: seasonNumber,
+    series: game.title,
+    season: platformId,
   });
 
   const handleExpandPress = useCallback(() => {
@@ -126,7 +123,7 @@ function CalendarEventGroup({
               return (
                 <li key={event.id}>
                   <CalendarEvent
-                    episodeId={event.id}
+                    contentId={event.id}
                     {...event}
                     onEventModalOpenToggle={onEventModalOpenToggle}
                   />
@@ -161,7 +158,7 @@ function CalendarEventGroup({
       <div id={expandedContentId} hidden={true} />
 
       <div className={styles.info}>
-        <div className={styles.seriesTitle}>{series.title}</div>
+        <div className={styles.gameTitle}>{game.title}</div>
 
         <div
           className={classNames(
@@ -179,8 +176,8 @@ function CalendarEventGroup({
         </div>
       </div>
 
-      <div className={styles.airingInfo}>
-        <div className={styles.airTime}>
+      <div className={styles.releaseDateInfo}>
+        <div className={styles.releaseDate}>
           {formatTime(releaseDate, timeFormat)} -{' '}
           {formatTime(endTime.toISOString(), timeFormat, {
             includeMinuteZero: true,
@@ -188,9 +185,9 @@ function CalendarEventGroup({
         </div>
 
         {showEpisodeInformation ? (
-          <div className={styles.episodeInfo}>
-            {seasonNumber}x{padNumber(firstEpisode.contentNumber, 2)}-
-            {padNumber(lastEpisode.contentNumber, 2)}
+          <div className={styles.contentInfo}>
+            {platformId}x{padNumber(firstContent.contentNumber, 2)}-
+            {padNumber(lastContent.contentNumber, 2)}
           </div>
         ) : (
           <Link

@@ -2,7 +2,7 @@ import moment from 'moment-timezone';
 import React from 'react';
 import {
   useIsQueueDetailsLoaded,
-  useQueueItemForEpisode,
+  useQueueItemForContent,
 } from 'Activity/Queue/Details/QueueDetailsProvider';
 import getQueueStatus from 'Activity/Queue/getQueueStatus';
 import QueueStatusMessages from 'Activity/Queue/QueueStatusMessages';
@@ -127,7 +127,7 @@ function ContentStatusLabel({
   gameMonitored,
   gameRuntime,
 }: ContentStatusLabelProps) {
-  const queueItemForContent = useQueueItemForEpisode(content.id);
+  const queueItemForContent = useQueueItemForContent(content.id);
   const isQueueLoaded = useIsQueueDetailsLoaded();
   const { releaseDate, grabbed, runtime: contentRuntime } = content;
 

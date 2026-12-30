@@ -3,11 +3,12 @@ import History from 'typings/History';
 
 const DEFAULT_HISTORY: History[] = [];
 
-const useEpisodeHistory = (episodeId: number) => {
+const useGameHistory = (gameId: number, platformId: number | undefined) => {
   const { data, ...result } = useApiQuery<History[]>({
-    path: '/history/content',
+    path: platformId === undefined ? '/history/game' : '/history/port',
     queryParams: {
-      contentId: episodeId,
+      gameId,
+      platformId,
     },
   });
 
@@ -17,4 +18,4 @@ const useEpisodeHistory = (episodeId: number) => {
   };
 };
 
-export default useEpisodeHistory;
+export default useGameHistory;

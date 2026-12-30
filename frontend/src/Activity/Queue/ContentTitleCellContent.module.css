@@ -6,7 +6,7 @@
   display: flex;
 }
 
-.episodeNumber {
+.contentNumber {
   margin-right: 8px;
   font-weight: 600;
   cursor: default;

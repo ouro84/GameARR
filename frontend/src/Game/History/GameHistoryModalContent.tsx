@@ -1,5 +1,5 @@
 import React from 'react';
-import useSeriesHistory from 'Activity/History/useSeriesHistory';
+import useGameHistory from 'Activity/History/useGameHistory';
 import Icon from 'Components/Icon';
 import Button from 'Components/Link/Button';
 import LoadingIndicator from 'Components/Loading/LoadingIndicator';
@@ -80,7 +80,7 @@ function GameHistoryModalContent({
   platformId,
   onModalClose,
 }: GameHistoryModalContentProps) {
-  const { isFetching, isFetched, error, data } = useSeriesHistory(
+  const { isFetching, isFetched, error, data } = useGameHistory(
     gameId,
     platformId
   );

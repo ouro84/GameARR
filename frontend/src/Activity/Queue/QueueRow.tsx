@@ -35,8 +35,8 @@ import getRelativeDate from 'Utilities/Date/getRelativeDate';
 import formatBytes from 'Utilities/Number/formatBytes';
 import formatCustomFormatScore from 'Utilities/Number/formatCustomFormatScore';
 import translate from 'Utilities/String/translate';
-import EpisodeCellContent from './EpisodeCellContent';
-import EpisodeTitleCellContent from './EpisodeTitleCellContent';
+import ContentCellContent from './ContentCellContent';
+import ContentTitleCellContent from './ContentTitleCellContent';
 import QueueStatusCell from './QueueStatusCell';
 import RemoveQueueItemModal from './RemoveQueueItemModal';
 import TimeLeftCell from './TimeLeftCell';
@@ -107,8 +107,8 @@ function QueueRow(props: QueueRowProps) {
     onQueueRowModalOpenOrClose,
   } = props;
 
-  const series = useGame(gameId);
-  const episodes = useContentsWithIds(contentIds);
+  const game = useGame(gameId);
+  const contents = useContentsWithIds(contentIds);
   const { showRelativeDates, shortDateFormat, longDateFormat, timeFormat } =
     useUiSettingsValues();
   const { removeQueueItem, isRemoving } = useRemoveQueueItem(id);
@@ -209,12 +209,12 @@ function QueueRow(props: QueueRowProps) {
 
         if (name === 'games.sortTitle') {
           return (
-            <TableRowCell key={name} className={styles.series}>
-              {series ? (
+            <TableRowCell key={name} className={styles.game}>
+              {game ? (
                 <GameTitleLink
-                  gameId={series.id}
-                  titleSlug={series.titleSlug}
-                  title={series.title}
+                  gameId={game.id}
+                  titleSlug={game.titleSlug}
+                  title={game.title}
                 />
               ) : (
                 <span className={styles.unmatchedTitle}>{title}</span>
@@ -226,10 +226,10 @@ function QueueRow(props: QueueRowProps) {
         if (name === 'contents.contentNumber') {
           return (
             <TableRowCell key={name}>
-              <EpisodeCellContent
-                episodes={episodes}
+              <ContentCellContent
+                contents={contents}
                 isFullPort={isFullPort}
-                seasonNumbers={ports.map((s) => s.platformId)}
+                platformIds={ports.map((s) => s.platformId)}
               />
             </TableRowCell>
           );
@@ -238,23 +238,23 @@ function QueueRow(props: QueueRowProps) {
         if (name === 'contents.title') {
           return (
             <TableRowCell key={name}>
-              <EpisodeTitleCellContent
-                episodes={episodes}
-                isMultiSeason={ports.length > 1}
-                series={series}
+              <ContentTitleCellContent
+                contents={contents}
+                isMultiPort={ports.length > 1}
+                game={game}
               />
             </TableRowCell>
           );
         }
 
         if (name === 'contents.releaseDate') {
-          if (episodes.length === 0) {
+          if (contents.length === 0) {
             return <TableRowCell key={name}>-</TableRowCell>;
           }
 
-          if (episodes.length === 1) {
+          if (contents.length === 1) {
             return (
-              <RelativeDateCell key={name} date={episodes[0].releaseDate} />
+              <RelativeDateCell key={name} date={contents[0].releaseDate} />
             );
           }
 
@@ -262,14 +262,14 @@ function QueueRow(props: QueueRowProps) {
             <TableRowCell key={name}>
               <span
                 title={`${formatDateTime(
-                  episodes[0].releaseDate,
+                  contents[0].releaseDate,
                   longDateFormat,
                   timeFormat,
                   {
                     includeRelativeDay: !showRelativeDates,
                   }
                 )} - ${formatDateTime(
-                  episodes[episodes.length - 1].releaseDate,
+                  contents[contents.length - 1].releaseDate,
                   longDateFormat,
                   timeFormat,
                   {
@@ -278,7 +278,7 @@ function QueueRow(props: QueueRowProps) {
                 )}`}
               >
                 {getRelativeDate({
-                  date: episodes[0].releaseDate,
+                  date: contents[0].releaseDate,
                   shortDateFormat,
                   showRelativeDates,
                   timeFormat,
@@ -286,7 +286,7 @@ function QueueRow(props: QueueRowProps) {
                 })}
                 {' - '}
                 {getRelativeDate({
-                  date: episodes[episodes.length - 1].releaseDate,
+                  date: contents[contents.length - 1].releaseDate,
                   shortDateFormat,
                   showRelativeDates,
                   timeFormat,
@@ -446,7 +446,7 @@ function QueueRow(props: QueueRowProps) {
         isOpen={isRemoveQueueItemModalOpen}
         sourceTitle={title}
         canChangeCategory={!!downloadClientHasPostImportCategory}
-        canIgnore={!!series}
+        canIgnore={!!game}
         isPending={isPending}
         downloadClient={downloadClient}
         onRemovePress={handleRemoveQueueItemModalConfirmed}

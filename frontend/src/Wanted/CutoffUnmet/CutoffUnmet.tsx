@@ -81,10 +81,10 @@ function CutoffUnmetContent() {
   const { columns, pageSize, sortKey, sortDirection, selectedFilterKey } =
     useCutoffUnmetOptions();
 
-  const isSearchingForAllEpisodes = useCommandExecuting(
+  const isSearchingForAllContents = useCommandExecuting(
     CommandNames.CutoffUnmetContentSearch
   );
-  const isSearchingForSelectedEpisodes = useCommandExecuting(
+  const isSearchingForSelectedContents = useCommandExecuting(
     CommandNames.ContentSearch
   );
 
@@ -100,18 +100,19 @@ function CutoffUnmetContent() {
   const [isConfirmSearchAllModalOpen, setIsConfirmSearchAllModalOpen] =
     useState(false);
 
-  const { toggleContentsMonitored: toggleEpisodesMonitored, isToggling } =
-    useToggleContentsMonitored(['/wanted/cutoff']);
+  const { toggleContentsMonitored, isToggling } = useToggleContentsMonitored([
+    '/wanted/cutoff',
+  ]);
 
   const isShowingMonitored = getMonitoredValue(FILTERS, selectedFilterKey);
-  const isSearchingForEpisodes =
-    isSearchingForAllEpisodes || isSearchingForSelectedEpisodes;
+  const isSearchingForContents =
+    isSearchingForAllContents || isSearchingForSelectedContents;
 
-  const episodeIds = useMemo(() => {
+  const contentIds = useMemo(() => {
     return selectUniqueIds<Content, number>(records, 'id');
   }, [records]);
 
-  const episodeFileIds = useMemo(() => {
+  const contentFileIds = useMemo(() => {
     return selectUniqueIds<Content, number>(records, 'contentFileId');
   }, [records]);
 
@@ -161,11 +162,11 @@ function CutoffUnmetContent() {
   }, [activeFilters, executeCommand, refetch]);
 
   const handleToggleSelectedPress = useCallback(() => {
-    toggleEpisodesMonitored({
+    toggleContentsMonitored({
       contentIds: getSelectedIds(),
       monitored: !isShowingMonitored,
     });
-  }, [isShowingMonitored, getSelectedIds, toggleEpisodesMonitored]);
+  }, [isShowingMonitored, getSelectedIds, toggleContentsMonitored]);
 
   const handleFilterSelect = useCallback((filterKey: number | string) => {
     setCutoffUnmetOption('selectedFilterKey', filterKey);
@@ -220,8 +221,8 @@ function CutoffUnmetContent() {
 
   return (
     <CutoffUnmetProvider
-      episodeIds={episodeIds}
-      episodeFileIds={episodeFileIds}
+      contentIds={contentIds}
+      contentFileIds={contentFileIds}
     >
       <PageContent title={translate('CutoffUnmet')}>
         <PageToolbar>
@@ -233,8 +234,8 @@ function CutoffUnmetContent() {
               anySelected ? translate('SearchSelected') : translate('SearchAll')
             }
             iconName={icons.SEARCH}
-            isDisabled={isSearchingForEpisodes}
-            isSpinning={isSearchingForEpisodes}
+            isDisabled={isSearchingForContents}
+            isSpinning={isSearchingForContents}
             onPress={
               anySelected ? handleSearchSelectedPress : handleSearchAllPress
             }
@@ -381,13 +382,13 @@ export default function CutoffUnmet() {
 }
 
 function CutoffUnmetProvider({
-  episodeIds,
-  episodeFileIds,
+  contentIds,
+  contentFileIds,
   children,
-}: PropsWithChildren<{ episodeIds: number[]; episodeFileIds: number[] }>) {
+}: PropsWithChildren<{ contentIds: number[]; contentFileIds: number[] }>) {
   return (
-    <QueueDetailsProvider contentIds={episodeIds}>
-      <ContentFileProvider contentFileIds={episodeFileIds}>
+    <QueueDetailsProvider contentIds={contentIds}>
+      <ContentFileProvider contentFileIds={contentFileIds}>
         {children}
       </ContentFileProvider>
     </QueueDetailsProvider>

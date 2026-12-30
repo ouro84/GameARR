@@ -7,11 +7,11 @@ import React, {
 import useApiQuery from 'Helpers/Hooks/useApiQuery';
 import Queue from 'typings/Queue';
 
-interface EpisodeDetails {
+interface ContentDetails {
   contentIds: number[];
 }
 
-interface SeriesDetails {
+interface GameDetails {
   gameId: number;
 }
 
@@ -19,7 +19,7 @@ interface AllDetails {
   all: boolean;
 }
 
-type QueueDetailsFilter = AllDetails | EpisodeDetails | SeriesDetails;
+type QueueDetailsFilter = AllDetails | ContentDetails | GameDetails;
 
 const QueueDetailsContext = createContext<ReadonlyArray<Queue> | undefined>(
   undefined
@@ -48,10 +48,10 @@ export default function QueueDetailsProvider({
   );
 }
 
-export function EpisodeQueueDetailsProvider({
+export function ContentQueueDetailsProvider({
   contentIds,
   children,
-}: PropsWithChildren<EpisodeDetails>) {
+}: PropsWithChildren<ContentDetails>) {
   const hasQueueDetails = useContext(HasQueueDetailsContext);
 
   if (hasQueueDetails) {
@@ -69,15 +69,15 @@ export function useIsQueueDetailsLoaded() {
   return useContext(QueueDetailsContext) !== undefined;
 }
 
-export function useQueueItemForEpisode(episodeId: number) {
+export function useQueueItemForContent(contentId: number) {
   const queue = useContext(QueueDetailsContext);
 
   return useMemo(() => {
-    return queue?.find((item) => item.contentIds?.includes(episodeId));
-  }, [episodeId, queue]);
+    return queue?.find((item) => item.contentIds?.includes(contentId));
+  }, [contentId, queue]);
 }
 
-export function useIsDownloadingEpisodes(episodeIds: number[]) {
+export function useIsDownloadingContents(contentIds: number[]) {
   const queue = useContext(QueueDetailsContext);
 
   return useMemo(() => {
@@ -86,56 +86,53 @@ export function useIsDownloadingEpisodes(episodeIds: number[]) {
     }
 
     return queue.some((item) =>
-      item.contentIds?.some((e) => episodeIds.includes(e))
+      item.contentIds?.some((e) => contentIds.includes(e))
     );
-  }, [episodeIds, queue]);
+  }, [contentIds, queue]);
 }
 
-export interface SeriesQueueDetails {
+export interface GameQueueDetails {
   count: number;
-  episodesWithFiles: number;
+  contentsWithFiles: number;
 }
 
-export function useQueueDetailsForSeries(
-  seriesId: number,
-  seasonNumber?: number
-) {
+export function useQueueDetailsForGame(gameId: number, platformId?: number) {
   const queue = useContext(QueueDetailsContext);
 
-  return useMemo<SeriesQueueDetails>(() => {
+  return useMemo<GameQueueDetails>(() => {
     if (!queue) {
-      return { count: 0, episodesWithFiles: 0 };
+      return { count: 0, contentsWithFiles: 0 };
     }
 
-    return queue.reduce<SeriesQueueDetails>(
-      (acc: SeriesQueueDetails, item) => {
+    return queue.reduce<GameQueueDetails>(
+      (acc: GameQueueDetails, item) => {
         if (
           item.trackedDownloadState === 'imported' ||
-          item.gameId !== seriesId
+          item.gameId !== gameId
         ) {
           return acc;
         }
 
-        if (seasonNumber != null) {
-          const season = item.ports?.find((s) => s.platformId === seasonNumber);
+        if (platformId != null) {
+          const port = item.ports?.find((s) => s.platformId === platformId);
 
-          acc.count += season?.contentCount ?? 0;
-          acc.episodesWithFiles += season?.contentsWithFilesCount ?? 0;
+          acc.count += port?.contentCount ?? 0;
+          acc.contentsWithFiles += port?.contentsWithFilesCount ?? 0;
 
           return acc;
         }
 
         acc.count += item.contentIds.length;
-        acc.episodesWithFiles += item.contentsWithFilesCount;
+        acc.contentsWithFiles += item.contentsWithFilesCount;
 
         return acc;
       },
       {
         count: 0,
-        episodesWithFiles: 0,
+        contentsWithFiles: 0,
       }
     );
-  }, [seriesId, seasonNumber, queue]);
+  }, [gameId, platformId, queue]);
 }
 
 export const useQueueDetails = () => {

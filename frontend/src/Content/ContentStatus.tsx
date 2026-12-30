@@ -1,5 +1,5 @@
 import React from 'react';
-import { useQueueItemForEpisode } from 'Activity/Queue/Details/QueueDetailsProvider';
+import { useQueueItemForContent } from 'Activity/Queue/Details/QueueDetailsProvider';
 import QueueDetails from 'Activity/Queue/QueueDetails';
 import Icon from 'Components/Icon';
 import ProgressBar from 'Components/ProgressBar';
@@ -24,7 +24,7 @@ function ContentStatus({
   contentFileId,
 }: ContentStatusProps) {
   const content = useContent(contentId, contentEntity);
-  const queueItem = useQueueItemForEpisode(contentId);
+  const queueItem = useQueueItemForContent(contentId);
   const contentFile = useContentFile(contentFileId);
 
   const { releaseDate, grabbed, monitored } = content || {};

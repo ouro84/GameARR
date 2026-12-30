@@ -52,7 +52,7 @@ interface CalendarStore {
   time: Moment;
   dates: string[];
   dayCount: number;
-  searchMissingEpisodeIds?: number[];
+  searchMissingContentIds?: number[];
 }
 
 const calendarStore = create<CalendarStore>(() => ({
@@ -178,12 +178,12 @@ export const useCalendarRange = () => {
   };
 };
 
-export const useCalendarSearchMissingEpisodeIds = () => {
-  return calendarStore((state) => state.searchMissingEpisodeIds);
+export const useCalendarSearchMissingContentIds = () => {
+  return calendarStore((state) => state.searchMissingContentIds);
 };
 
-export const setCalendarSearchMissingEpisodeIds = (episodeIds: number[]) => {
-  calendarStore.setState({ searchMissingEpisodeIds: episodeIds });
+export const setCalendarSearchMissingContentIds = (contentIds: number[]) => {
+  calendarStore.setState({ searchMissingContentIds: contentIds });
 };
 
 export const setCalendarDayCount = (dayCount: number) => {

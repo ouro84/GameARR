@@ -84,16 +84,16 @@ function QueueContent() {
 
   const { count } = useQueueStatus();
 
-  const episodeIds = useMemo(() => {
+  const contentIds = useMemo(() => {
     return selectUniqueIds<QueueModel, number>(records, 'contentIds');
   }, [records]);
 
   const {
-    isFetching: isEpisodesFetching,
-    isFetched: isEpisodesFetched,
-    isPlaceholderData: isEpisodesPlaceholderData,
-    error: episodesError,
-  } = useContents({ contentIds: episodeIds }, { keepPreviousData: true });
+    isFetching: isContentsFetching,
+    isFetched: isContentsFetched,
+    isPlaceholderData: isContentsPlaceholderData,
+    error: contentsError,
+  } = useContents({ contentIds }, { keepPreviousData: true });
 
   const customFilters = useCustomFiltersList('queue');
 
@@ -136,16 +136,16 @@ function QueueContent() {
     useState<string[]>(() => []);
 
   const isRefreshing =
-    isLoading || isEpisodesFetching || isRefreshMonitoredDownloadsExecuting;
+    isLoading || isContentsFetching || isRefreshMonitoredDownloadsExecuting;
 
   // Use isLoading over isFetched to avoid losing the table UI when switching pages
   const isAllPopulated =
     !isLoading &&
-    (isEpisodesFetched ||
-      isEpisodesPlaceholderData ||
+    (isContentsFetched ||
+      isContentsPlaceholderData ||
       !records.length ||
       records.every((e) => !e.contentIds?.length));
-  const hasError = error || episodesError;
+  const hasError = error || contentsError;
   const selectedCount = selectedIds.length;
   const disableSelectedActions = selectedCount === 0;
   const disableImportSelected =

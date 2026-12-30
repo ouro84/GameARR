@@ -84,7 +84,7 @@
     opacity: 0.5;
   }
 
-  &.unmonitored .seriesTitle {
+  &.unmonitored .gameTitle {
     color: var(--inkSoft);
   }
 
@@ -113,33 +113,33 @@
   font-family: var(--monoSpaceFontFamily);
 }
 
-.seriesTitle,
-.episodeTitle {
+.gameTitle,
+.contentTitle {
   @add-mixin truncate;
 
   flex: 0 1 300px;
   margin-right: 16px;
 }
 
-.seriesTitle {
+.gameTitle {
   color: var(--ink);
   letter-spacing: -0.005em;
   font-weight: 500;
 }
 
-.episodeTitle {
+.contentTitle {
   flex: 1 1 1px;
   color: var(--inkSoft);
 }
 
-.seasonEpisodeNumber {
+.portContentNumber {
   flex: 0 0 90px;
   color: var(--inkMuted);
   font-size: 12px;
   font-family: var(--monoSpaceFontFamily);
 }
 
-.episodeSeparator {
+.contentSeparator {
   display: none;
 }
 
@@ -189,18 +189,18 @@
   }
 
   .time,
-  .seriesTitle,
-  .seasonEpisodeNumber,
-  .episodeTitle {
+  .gameTitle,
+  .portContentNumber,
+  .contentTitle {
     flex: 0 0 auto;
     margin: 0;
   }
 
-  .seriesTitle {
+  .gameTitle {
     white-space: normal;
   }
 
-  .episodeSeparator {
+  .contentSeparator {
     display: inline-block;
     margin: 0 5px;
   }

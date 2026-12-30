@@ -8,59 +8,59 @@ import { icons } from 'Helpers/Props';
 import isBefore from 'Utilities/Date/isBefore';
 import translate from 'Utilities/String/translate';
 import useCalendar, {
-  setCalendarSearchMissingEpisodeIds,
+  setCalendarSearchMissingContentIds,
   useCalendarRange,
-  useCalendarSearchMissingEpisodeIds,
+  useCalendarSearchMissingContentIds,
 } from './useCalendar';
 
-const useMissingEpisodeIdsSelector = () => {
+const useMissingContentIdsSelector = () => {
   const { start, end } = useCalendarRange();
   const { data } = useCalendar();
   const queueDetails = useQueueDetails();
 
-  return data.reduce<number[]>((acc, episode) => {
-    const releaseDate = episode.releaseDate;
+  return data.reduce<number[]>((acc, content) => {
+    const releaseDate = content.releaseDate;
 
     if (
-      !episode.contentFileId &&
+      !content.contentFileId &&
       moment(releaseDate).isAfter(start) &&
       moment(releaseDate).isBefore(end) &&
-      isBefore(episode.releaseDate) &&
-      !queueDetails.some((details) => details.contentIds?.includes(episode.id))
+      isBefore(content.releaseDate) &&
+      !queueDetails.some((details) => details.contentIds?.includes(content.id))
     ) {
-      acc.push(episode.id);
+      acc.push(content.id);
     }
 
     return acc;
   }, []);
 };
 
-export default function CalendarMissingEpisodeSearchButton() {
+export default function CalendarMissingContentSearchButton() {
   const executeCommand = useExecuteCommand();
-  const searchMissingEpisodeIds = useCalendarSearchMissingEpisodeIds();
-  const missingEpisodeIds = useMissingEpisodeIdsSelector();
+  const searchMissingContentIds = useCalendarSearchMissingContentIds();
+  const missingContentIds = useMissingContentIdsSelector();
 
-  const isSearchingEpisodes = useCommandExecuting(CommandNames.ContentSearch, {
-    contentIds: searchMissingEpisodeIds,
+  const isSearchingContents = useCommandExecuting(CommandNames.ContentSearch, {
+    contentIds: searchMissingContentIds,
   });
 
   const isSearchingForMissing =
-    !!searchMissingEpisodeIds && isSearchingEpisodes;
+    !!searchMissingContentIds && isSearchingContents;
 
   const handlePress = useCallback(() => {
-    setCalendarSearchMissingEpisodeIds(missingEpisodeIds);
+    setCalendarSearchMissingContentIds(missingContentIds);
 
     executeCommand({
       name: CommandNames.ContentSearch,
-      contentIds: missingEpisodeIds,
+      contentIds: missingContentIds,
     });
-  }, [missingEpisodeIds, executeCommand]);
+  }, [missingContentIds, executeCommand]);
 
   return (
     <PageToolbarButton
       label={translate('SearchForMissing')}
       iconName={icons.SEARCH}
-      isDisabled={!missingEpisodeIds.length}
+      isDisabled={!missingContentIds.length}
       isSpinning={isSearchingForMissing}
       onPress={handlePress}
     />
