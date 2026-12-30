@@ -40,7 +40,7 @@ public class ParseController : Controller
             });
         }
 
-        var parsedContentInfo = path.IsNotNullOrWhiteSpace() ? Parser.ParsePath(path) : Parser.ParseTitle(title);
+        var parsedContentInfo = path.IsNotNullOrWhiteSpace() ? Parser.ParsePath(path) : GameReleaseParser.Parse(title);
 
         if (parsedContentInfo == null)
         {

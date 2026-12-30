@@ -90,7 +90,7 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
                   .Returns(new RemoteContent { Contents = new List<Content> { _content } });
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.GetContents(It.IsAny<ParsedContentInfo>(), _game, true, null))
+                  .Setup(s => s.GetContents(It.IsAny<ParsedContentInfo>(), _game, null))
                   .Returns(new List<Content> { _content });
 
             Mocker.GetMock<IPrioritizeDownloadDecision>()

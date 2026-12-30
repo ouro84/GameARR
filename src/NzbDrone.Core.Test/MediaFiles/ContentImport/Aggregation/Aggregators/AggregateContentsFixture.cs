@@ -1,134 +1,109 @@
 using System.Collections.Generic;
 using System.Linq;
-using FizzWare.NBuilder;
+using FluentAssertions;
 using Moq;
 using NUnit.Framework;
+using NzbDrone.Core.History;
 using NzbDrone.Core.MediaFiles.ContentImport.Aggregation.Aggregators;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
-using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Aggregation.Aggregators
 {
     [TestFixture]
-    public class AugmentContentsFixture : CoreTest<AggregateContents>
+    public class AggregateContentsFixture : CoreTest<AggregateContents>
     {
-        private Game _game;
+        private readonly ParsedContentInfo _download = new() { ReleaseTitle = "download" };
+        private readonly ParsedContentInfo _folder = new() { ReleaseTitle = "folder" };
+        private readonly ParsedContentInfo _file = new() { ReleaseTitle = "file" };
+
+        private LocalContent _localContent;
 
         [SetUp]
         public void Setup()
         {
-            _game = Builder<Game>.CreateNew().Build();
-
-            var augmenters = new List<Mock<IAggregateLocalContent>>
-                             {
-                                 new Mock<IAggregateLocalContent>()
-                             };
-
-            Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.GetContents(It.IsAny<ParsedContentInfo>(), _game, It.IsAny<bool>(), null))
-                  .Returns(Builder<Content>.CreateListOfSize(1).BuildList());
-
-            Mocker.SetConstant(augmenters.Select(c => c.Object));
-        }
-
-        [Test]
-        public void should_not_use_folder_for_full_port()
-        {
-            var fileContentInfo = Parser.Parser.ParseTitle("Game.Title.S01E01");
-            var folderContentInfo = Parser.Parser.ParseTitle("Game.Title.S01");
-            var localContent = new LocalContent
-                               {
-                                   FileContentInfo = fileContentInfo,
-                                   FolderContentInfo = folderContentInfo,
-                                   Path = @"C:\Test\Unsorted TV\Game.Title.S01\Game.Title.S01E01.mkv".AsOsAgnostic(),
-                                   Game = _game
-                               };
-
-            Subject.Aggregate(localContent, null);
-
-            Mocker.GetMock<IParsingService>()
-                  .Verify(v => v.GetContents(fileContentInfo, _game, localContent.SceneSource, null), Times.Once());
-        }
-
-        [Test]
-        public void should_use_file_for_multi_port_folder_and_download_client_item()
-        {
-            var fileContentInfo = Parser.Parser.ParseTitle("Game.Title.S02E03");
-            var folderContentInfo = Parser.Parser.ParseTitle("Game.Title.S01-S03");
-            var localContent = new LocalContent
-                               {
-                                   FileContentInfo = fileContentInfo,
-                                   FolderContentInfo = folderContentInfo,
-                                   DownloadClientContentInfo = folderContentInfo,
-                                   Path = @"C:\Test\Unsorted TV\Game.Title.S01-S03\Game.Title.S02E03.mkv".AsOsAgnostic(),
-                                   Game = _game
-                               };
-
-            Subject.Aggregate(localContent, null);
-
-            Mocker.GetMock<IParsingService>()
-                  .Verify(v => v.GetContents(fileContentInfo, _game, localContent.SceneSource, null), Times.Once());
-        }
-
-        [Test]
-        public void should_not_use_folder_when_it_contains_more_than_one_valid_video_file()
-        {
-            var fileContentInfo = Parser.Parser.ParseTitle("Game.Title.S01E01");
-            var folderContentInfo = Parser.Parser.ParseTitle("Game.Title.S01");
-            var localContent = new LocalContent
+            _localContent = new LocalContent
             {
-                FileContentInfo = fileContentInfo,
-                FolderContentInfo = folderContentInfo,
-                Path = @"C:\Test\Unsorted TV\Game.Title.S01\Game.Title.S01E01.mkv".AsOsAgnostic(),
-                Game = _game,
-                OtherVideoFiles = true
+                Game = new Game { Id = 1 },
+                DownloadClientContentInfo = _download,
+                FolderContentInfo = _folder,
+                FileContentInfo = _file
             };
 
-            Subject.Aggregate(localContent, null);
+            Mocker.GetMock<IParsingService>()
+                  .Setup(s => s.GetContents(It.IsAny<ParsedContentInfo>(), _localContent.Game, null))
+                  .Returns([]);
+        }
+
+        private Content GivenContent(ParsedContentInfo parsedContentInfo, int id)
+        {
+            var content = new Content { Id = id };
 
             Mocker.GetMock<IParsingService>()
-                  .Verify(v => v.GetContents(fileContentInfo, _game, localContent.SceneSource, null), Times.Once());
+                  .Setup(s => s.GetContents(parsedContentInfo, _localContent.Game, null))
+                  .Returns([content]);
+
+            return content;
+        }
+
+        private Content GivenGrabbedContent()
+        {
+            var content = new Content { Id = 4 };
+
+            _localContent.Release = new GrabbedReleaseInfo([new ContentHistory { ContentId = content.Id }]);
+
+            Mocker.GetMock<IContentService>()
+                  .Setup(s => s.GetContents(It.Is<IEnumerable<int>>(ids => ids.Single() == content.Id)))
+                  .Returns([content]);
+
+            return content;
         }
 
         [Test]
-        public void should_not_use_folder_name_if_file_name_is_scene_name()
+        public void should_use_the_name_of_the_download_first()
         {
-            var fileContentInfo = Parser.Parser.ParseTitle("Game.Title.S01E01");
-            var folderContentInfo = Parser.Parser.ParseTitle("Game.Title.S01E01");
-            var localContent = new LocalContent
-            {
-                FileContentInfo = fileContentInfo,
-                FolderContentInfo = folderContentInfo,
-                Path = @"C:\Test\Unsorted TV\Game.Title.S01E01\Game.Title.S01E01.720p.HDTV-Sonarr.mkv".AsOsAgnostic(),
-                Game = _game
-            };
+            var content = GivenContent(_download, 1);
+            GivenContent(_folder, 2);
+            GivenContent(_file, 3);
 
-            Subject.Aggregate(localContent, null);
-
-            Mocker.GetMock<IParsingService>()
-                  .Verify(v => v.GetContents(fileContentInfo, _game, localContent.SceneSource, null), Times.Once());
+            Subject.Aggregate(_localContent, null).Contents.Should().Equal(content);
         }
 
         [Test]
-        public void should_use_folder_when_only_one_video_file()
+        public void should_use_the_name_of_the_folder_before_the_one_of_the_file()
         {
-            var fileContentInfo = Parser.Parser.ParseTitle("Game.Title.S01E01");
-            var folderContentInfo = Parser.Parser.ParseTitle("Game.Title.S01E01");
-            var localContent = new LocalContent
-            {
-                FileContentInfo = fileContentInfo,
-                FolderContentInfo = folderContentInfo,
-                Path = @"C:\Test\Unsorted TV\Game.Title.S01E01\Game.Title.S01E01.mkv".AsOsAgnostic(),
-                Game = _game
-            };
+            var content = GivenContent(_folder, 2);
+            GivenContent(_file, 3);
 
-            Subject.Aggregate(localContent, null);
+            Subject.Aggregate(_localContent, null).Contents.Should().Equal(content);
+        }
 
-            Mocker.GetMock<IParsingService>()
-                  .Verify(v => v.GetContents(folderContentInfo, _game, localContent.SceneSource, null), Times.Once());
+        [Test]
+        public void should_use_the_name_of_the_file_last()
+        {
+            _localContent.DownloadClientContentInfo = null;
+            _localContent.FolderContentInfo = null;
+
+            var content = GivenContent(_file, 3);
+            GivenGrabbedContent();
+
+            Subject.Aggregate(_localContent, null).Contents.Should().Equal(content);
+        }
+
+        [Test]
+        public void should_use_the_grabbed_contents_when_no_name_says_the_platform()
+        {
+            var content = GivenGrabbedContent();
+
+            Subject.Aggregate(_localContent, null).Contents.Should().Equal(content);
+        }
+
+        [Test]
+        public void should_have_no_contents_when_nothing_says_the_platform()
+        {
+            Subject.Aggregate(_localContent, null).Contents.Should().BeEmpty();
         }
     }
 }

@@ -108,22 +108,7 @@ public class ReleaseController : RestController<ReleaseResource>
                 Ensure.That(overrideInfo.Quality, () => overrideInfo.Quality).IsNotNull();
                 Ensure.That(overrideInfo.Languages, () => overrideInfo.Languages).IsNotNull();
 
-                // Clone the remote content so we don't overwrite anything on the original
-                remoteContent = new RemoteContent
-                {
-                    Release = remoteContent.Release,
-                    ParsedContentInfo = remoteContent.ParsedContentInfo.JsonClone(),
-                    ContentRequested = remoteContent.ContentRequested,
-                    DownloadAllowed = remoteContent.DownloadAllowed,
-                    SeedConfiguration = remoteContent.SeedConfiguration,
-                    CustomFormats = remoteContent.CustomFormats,
-                    CustomFormatScore = remoteContent.CustomFormatScore,
-                    GameMatchType = remoteContent.GameMatchType,
-                    ReleaseSource = remoteContent.ReleaseSource
-                };
-
-                remoteContent.Game = _gameService.GetGame(overrideInfo.GameId!.Value);
-                remoteContent.Contents = _contentService.GetContents(overrideInfo.ContentIds);
+                remoteContent = MapTo(remoteContent, overrideInfo.GameId!.Value, overrideInfo.ContentIds!);
                 remoteContent.ParsedContentInfo.Quality = overrideInfo.Quality;
                 remoteContent.Languages = overrideInfo.Languages;
             }
@@ -134,13 +119,12 @@ public class ReleaseController : RestController<ReleaseResource>
                 {
                     var content = _contentService.GetContent(release.SearchInfo.ContentId.Value);
 
-                    remoteContent.Game = _gameService.GetGame(content.GameId);
-                    remoteContent.Contents = new List<Content> { content };
+                    remoteContent = MapTo(remoteContent, content.GameId, [content.Id]);
                 }
                 else if (release.SearchInfo?.GameId.HasValue == true)
                 {
                     var game = _gameService.GetGame(release.SearchInfo.GameId.Value);
-                    var contents = _parsingService.GetContents(remoteContent.ParsedContentInfo, game, true);
+                    var contents = _parsingService.GetContents(remoteContent.ParsedContentInfo, game);
 
                     if (contents.Empty())
                     {
@@ -157,16 +141,16 @@ public class ReleaseController : RestController<ReleaseResource>
             }
             else if (remoteContent.Contents.Empty())
             {
-                var contents = _parsingService.GetContents(remoteContent.ParsedContentInfo, remoteContent.Game, true);
+                var contents = _parsingService.GetContents(remoteContent.ParsedContentInfo, remoteContent.Game);
 
                 if (contents.Empty() && release.SearchInfo?.ContentId.HasValue == true)
                 {
-                    var content = _contentService.GetContent(release.SearchInfo.ContentId.Value);
-
-                    contents = new List<Content> { content };
+                    remoteContent = MapTo(remoteContent, remoteContent.Game.Id, [release.SearchInfo.ContentId.Value]);
                 }
-
-                remoteContent.Contents = contents;
+                else
+                {
+                    remoteContent.Contents = contents;
+                }
             }
 
             if (remoteContent.Contents.Empty())
@@ -248,6 +232,24 @@ public class ReleaseController : RestController<ReleaseResource>
         var prioritizedDecisions = _prioritizeDownloadDecision.PrioritizeDecisions(decisions);
 
         return MapDecisions(prioritizedDecisions, new List<ContentHistory>());
+    }
+
+    // Attaches the release to contents chosen by the user. The original stays in the cache as it was found.
+    private RemoteContent MapTo(RemoteContent original, int gameId, List<int> contentIds)
+    {
+        var remoteContent = _parsingService.Map(original.ParsedContentInfo.JsonClone(), gameId, contentIds);
+
+        remoteContent.Release = original.Release;
+        remoteContent.ContentRequested = original.ContentRequested;
+        remoteContent.DownloadAllowed = original.DownloadAllowed;
+        remoteContent.SeedConfiguration = original.SeedConfiguration;
+        remoteContent.CustomFormats = original.CustomFormats;
+        remoteContent.CustomFormatScore = original.CustomFormatScore;
+        remoteContent.GameMatchType = original.GameMatchType;
+        remoteContent.Languages = original.Languages;
+        remoteContent.ReleaseSource = original.ReleaseSource;
+
+        return remoteContent;
     }
 
     private string GetCacheKey(ReleaseResource resource)

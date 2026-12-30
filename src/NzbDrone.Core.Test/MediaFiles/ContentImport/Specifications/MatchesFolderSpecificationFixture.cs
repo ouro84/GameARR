@@ -51,7 +51,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Specifications
             .ToList();
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.GetContents(parsedContentInfo, It.IsAny<Game>(), true, null))
+                  .Setup(s => s.GetContents(parsedContentInfo, It.IsAny<Game>(), null))
                   .Returns(contents);
         }
 

@@ -48,7 +48,6 @@ namespace NzbDrone.Core.Test.TvTests.GameRepositoryTests
             Subject.InsertMany(games);
 
             Subject.FindAllByTitle("breakingbad").Should().HaveCount(2);
-            Subject.FindAllByTitle("breakingbad", 2008).Should().HaveCount(2);
         }
 
         [Test]

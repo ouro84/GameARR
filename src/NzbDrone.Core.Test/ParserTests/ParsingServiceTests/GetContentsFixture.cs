@@ -1,203 +1,127 @@
-using System;
 using System.Collections.Generic;
-using System.Linq;
-using FizzWare.NBuilder;
 using FluentAssertions;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.IndexerSearch.Definitions;
-using NzbDrone.Core.Languages;
 using NzbDrone.Core.Parser;
-using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Platforms;
+using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
-using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
 {
     [TestFixture]
-    public class GetContentsFixture : TestBase<ParsingService>
+    public class GetContentsFixture : CoreTest<ParsingService>
     {
+        private const int Pc = 4000;
+        private const int SwitchId = 8;
+        private const int PcId = 1;
+
         private Game _game;
-        private List<Content> _contents;
-        private ParsedContentInfo _parsedContentInfo;
-        private SingleContentSearchCriteria _singleContentSearchCriteria;
+        private Content _switchContent;
+        private Content _pcContent;
 
         [SetUp]
         public void Setup()
         {
-            _game = Builder<Game>.CreateNew()
-                .With(s => s.Title = "30 Stone")
-                .With(s => s.CleanTitle = "stone")
-                .Build();
-
-            _contents = Builder<Content>.CreateListOfSize(1)
-                                        .All()
-                                        .Build()
-                                        .ToList();
-
-            _parsedContentInfo = new ParsedContentInfo
+            _game = new Game
             {
-                GameTitle = _game.Title,
-                PlatformIds = [1],
-                ContentNumbers = [1],
-                Languages = [Language.English]
+                Id = 12,
+                Title = "The Game",
+                CleanTitle = "thegame",
+                Ports = [new Port { PlatformId = SwitchId }, new Port { PlatformId = PcId }]
             };
 
-            _singleContentSearchCriteria = new SingleContentSearchCriteria
-            {
-                Game = _game,
-                ContentNumber = _contents.First().ContentNumber,
-                PlatformId = _contents.First().PlatformId,
-                Contents = _contents
-            };
+            _switchContent = new Content { Id = 100, GameId = _game.Id, PlatformId = SwitchId, ContentNumber = Content.BaseGameNumber };
+            _pcContent = new Content { Id = 200, GameId = _game.Id, PlatformId = PcId, ContentNumber = Content.BaseGameNumber };
+
+            GivenPlatform(SwitchId, "switch");
+            GivenPlatform(PcId, "pc");
+            GivenPlatform(9, "ps2");
+
+            Mocker.GetMock<IContentService>()
+                  .Setup(s => s.FindContent(_game.Id, SwitchId, Content.BaseGameNumber))
+                  .Returns(_switchContent);
+
+            Mocker.GetMock<IContentService>()
+                  .Setup(s => s.FindContent(_game.Id, PcId, Content.BaseGameNumber))
+                  .Returns(_pcContent);
 
             Mocker.GetMock<IGameService>()
                   .Setup(s => s.FindAllByTitle(It.IsAny<string>()))
-                  .Returns(new List<Game> { _game });
-
-            Mocker.GetMock<IContentService>()
-                  .Setup(s => s.GetContentByGame(It.IsAny<int>()))
-                  .Returns(new List<Content>());
+                  .Returns([_game]);
         }
 
-        private void GivenFullPort()
+        private void GivenPlatform(int id, string key)
         {
-            _parsedContentInfo.FullPort = true;
-            _parsedContentInfo.ContentNumbers = Array.Empty<int>();
+            var platform = new Platform { Id = id, Key = key, Name = key };
+
+            Mocker.GetMock<IPlatformService>().Setup(s => s.FindByKey(key)).Returns(platform);
+            Mocker.GetMock<IPlatformService>().Setup(s => s.GetById(id)).Returns(platform);
         }
 
-        private void GivenGameContents(params List<Content>[] contents)
+        [TestCase("[Switch] The.Game [EU-MULTi] NSP")]
+        [TestCase("[SWITCH] The Game (Incl Update v1.1) [US-MULTI] NSP")]
+        [TestCase("[SWITCH] The.Game.InclDlcs [EUR - MULTi] NSP -NOTAG")]
+        [TestCase("[SWITCH] The Game (Incl update v1.13 & 4 DLC) [EUR MULTI] XCI")]
+        public void should_attach_the_release_to_the_base_game_of_its_port(string releaseTitle)
         {
-            Mocker.GetMock<IContentService>()
-                  .Setup(s => s.GetContentByGame(_game.Id))
-                  .Returns(contents.SelectMany(e => e).ToList());
-        }
+            var result = Subject.Map(GameReleaseParser.Parse(releaseTitle));
 
-        private List<Content> GivenPortContents(int platformId, int count)
-        {
-            return Builder<Content>.CreateListOfSize(count)
-                                   .All()
-                                   .With(e => e.PlatformId = platformId)
-                                   .TheFirst(count)
-                                   .With((e, i) => e.Id = (platformId * 100) + i)
-                                   .Build()
-                                   .ToList();
+            result.Contents.Should().Equal(_switchContent);
+            result.Platform.Key.Should().Be("switch");
         }
 
         [Test]
-        public void should_find_content()
+        public void should_attach_a_pc_release_by_its_category()
         {
-            Subject.Map(_parsedContentInfo);
+            var result = Subject.Map(GameReleaseParser.Parse("The.Game-GROUP", [Pc]));
 
-            Mocker.GetMock<IContentService>()
-                .Verify(v => v.FindContent(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>()), Times.Once());
+            result.Contents.Should().Equal(_pcContent);
+            result.Platform.Key.Should().Be("pc");
+        }
+
+        [TestCase("[SWITCH] The.Game.Update.v1.26.10-SUXXORS [EU-US-JP - MULTi] NSP", TestName = "Update alone")]
+        [TestCase("[Switch] The_Game_DLC_Unlocker_NSW-VENOM [EU - MULTi] NSP", TestName = "DLC alone")]
+        [TestCase("The.Game.CRACKFIX-GROUP", TestName = "Fix alone")]
+        [TestCase("[Switch] The.Game [PACK]", TestName = "Several games")]
+        [TestCase("The.Game-GROUP [RECOMPILED]", TestName = "Recomp")]
+        [TestCase("The Game v1.5.12620 [macOS Multi] [GOG]", TestName = "macOS")]
+        [TestCase("[Unknown] The.Game [EU] ISO", TestName = "Unknown platform")]
+        [TestCase("[PS2] The.Game [EU] ISO", TestName = "Port not in the library")]
+        public void should_not_attach_the_release_to_a_content(string releaseTitle)
+        {
+            var result = Subject.Map(GameReleaseParser.Parse(releaseTitle, [Pc]));
+
+            result.Game.Should().Be(_game);
+            result.Contents.Should().BeEmpty();
         }
 
         [Test]
-        public void should_match_content_with_search_criteria()
+        public void should_use_the_content_of_the_search()
         {
-            Subject.Map(_parsedContentInfo, _singleContentSearchCriteria);
+            var searched = new Content { Id = 100, GameId = _game.Id, PlatformId = SwitchId, ContentNumber = Content.BaseGameNumber };
+            var searchCriteria = new PortSearchCriteria { Game = _game, PlatformId = SwitchId, Contents = [searched] };
+
+            var result = Subject.Map(GameReleaseParser.Parse("[Switch] The.Game [EU-MULTi] NSP"), searchCriteria);
+
+            result.Contents.Should().Equal(new List<Content> { searched });
+            result.ContentRequested.Should().BeTrue();
 
             Mocker.GetMock<IContentService>()
-                .Verify(v => v.FindContent(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>()), Times.Never());
+                  .Verify(v => v.FindContent(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>()), Times.Never());
         }
 
         [Test]
-        public void should_fallback_to_findContent_when_search_criteria_match_fails()
+        public void should_take_the_platform_of_the_chosen_contents()
         {
-            _contents.First().ContentNumber = 10;
-
-            Subject.Map(_parsedContentInfo, _singleContentSearchCriteria);
-
             Mocker.GetMock<IContentService>()
-                .Verify(v => v.FindContent(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>()), Times.Once());
-        }
+                  .Setup(s => s.GetContents(It.IsAny<IEnumerable<int>>()))
+                  .Returns([_pcContent]);
 
-        [Test]
-        public void should_not_use_another_port_when_not_a_scene_source()
-        {
-            const int otherPlatformId = 5;
+            var result = Subject.Map(GameReleaseParser.Parse("The.Game-GROUP"), _game.Id, [_pcContent.Id]);
 
-            Subject.GetContents(_parsedContentInfo, _game, false, null);
-
-            Mocker.GetMock<IContentService>()
-                .Verify(v => v.FindContent(_game.Id, otherPlatformId, _parsedContentInfo.ContentNumbers.First()), Times.Never());
-
-            Mocker.GetMock<IContentService>()
-                .Verify(v => v.FindContent(_game.Id, _parsedContentInfo.PlatformIds.First(), _parsedContentInfo.ContentNumbers.First()), Times.Once());
-        }
-
-        [Test]
-        public void should_lookup_full_port_by_platform_id()
-        {
-            GivenFullPort();
-
-            Mocker.GetMock<IContentService>()
-                .Setup(s => s.GetContentsByPort(_game.Id, _parsedContentInfo.PlatformIds.First()))
-                .Returns(_contents);
-
-            Subject.GetContents(_parsedContentInfo, _game, true, null);
-
-            Mocker.GetMock<IContentService>()
-                .Verify(v => v.GetContentsByPort(It.IsAny<int>(), It.IsAny<int>()), Times.Once);
-        }
-
-        [Test]
-        public void should_lookup_every_port_in_a_multi_port_pack()
-        {
-            GivenFullPort();
-            _parsedContentInfo.PlatformIds = [1, 2, 3];
-
-            GivenGameContents(GivenPortContents(1, 2), GivenPortContents(2, 3), GivenPortContents(3, 1), GivenPortContents(4, 2));
-
-            var result = Subject.GetContents(_parsedContentInfo, _game, true, null);
-
-            result.Select(e => e.PlatformId).Should().Equal(1, 1, 2, 2, 2, 3);
-
-            Mocker.GetMock<IContentService>()
-                .Verify(v => v.GetContentByGame(_game.Id), Times.Once);
-
-            Mocker.GetMock<IContentService>()
-                .Verify(v => v.GetContentsByPort(It.IsAny<int>(), It.IsAny<int>()), Times.Never);
-        }
-
-        [Test]
-        public void should_skip_ports_missing_from_the_game_in_a_multi_port_pack()
-        {
-            GivenFullPort();
-            _parsedContentInfo.PlatformIds = [1, 2];
-
-            GivenGameContents(GivenPortContents(1, 2));
-
-            var result = Subject.GetContents(_parsedContentInfo, _game, true, null);
-
-            result.Should().HaveCount(2);
-        }
-
-        [Test]
-        public void should_return_contents_of_every_port_of_a_multi_port_pack_if_not_scene_source()
-        {
-            GivenFullPort();
-            _parsedContentInfo.PlatformIds = [1, 2];
-
-            GivenGameContents(GivenPortContents(1, 2), GivenPortContents(2, 2));
-
-            var result = Subject.GetContents(_parsedContentInfo, _game, false, null);
-
-            result.Select(e => e.PlatformId).Should().Equal(1, 1, 2, 2);
-        }
-
-        [Test]
-        public void should_look_up_content_zero_by_its_number()
-        {
-            _parsedContentInfo.PlatformIds = [1];
-            _parsedContentInfo.ContentNumbers = new int[] { 0 };
-            _parsedContentInfo.ReleaseTitle = "Series.Title.S01E00.Episode.Title.1080p.AMZN.WEB-DL.DDP5.1.H264-TEPES";
-
-            Subject.Map(_parsedContentInfo);
-
-            Mocker.GetMock<IContentService>()
-                  .Verify(v => v.FindContent(_game.IgdbId, _parsedContentInfo.PlatformIds.First(), _parsedContentInfo.ContentNumbers.First()), Times.Once());
+            result.Platform.Key.Should().Be("pc");
         }
     }
 }

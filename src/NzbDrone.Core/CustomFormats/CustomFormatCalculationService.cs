@@ -7,6 +7,7 @@ using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Blocklisting;
 using NzbDrone.Core.History;
 using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Tv;
 
@@ -60,7 +61,7 @@ namespace NzbDrone.Core.CustomFormats
 
         public List<CustomFormat> ParseCustomFormat(Blocklist blocklist, Game series)
         {
-            var parsed = Parser.Parser.ParseTitle(blocklist.SourceTitle);
+            var parsed = GameReleaseParser.Parse(blocklist.SourceTitle);
 
             var contentInfo = new ParsedContentInfo
             {
@@ -86,7 +87,7 @@ namespace NzbDrone.Core.CustomFormats
 
         public List<CustomFormat> ParseCustomFormat(ContentHistory history, Game series)
         {
-            var parsed = Parser.Parser.ParseTitle(history.SourceTitle);
+            var parsed = GameReleaseParser.Parse(history.SourceTitle);
 
             long.TryParse(history.Data.GetValueOrDefault("size"), out var size);
             Enum.TryParse(history.Data.GetValueOrDefault("indexerFlags"), true, out IndexerFlags indexerFlags);

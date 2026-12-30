@@ -3,8 +3,16 @@ namespace NzbDrone.Core.DecisionEngine;
 public enum DownloadRejectionReason
 {
     Unknown,
-    UnknownSeries,
-    UnknownEpisode,
+    UnknownGame,
+    AmbiguousGame,
+    NotAGame,
+    MultipleGames,
+    NoBaseGame,
+    MacOrLinux,
+    Recomp,
+    UnknownPlatform,
+    UnsupportedPlatform,
+    MissingPort,
     UnableToParse,
     Error,
     DecisionError,
@@ -25,7 +33,7 @@ public enum DownloadRejectionReason
     PropersDisabled,
     ProperForOldFile,
     WrongEpisode,
-    WrongSeason,
+    WrongPort,
     WrongSeries,
     FullSeason,
     UnknownRuntime,
@@ -72,6 +80,5 @@ public enum DownloadRejectionReason
     DiskCustomFormatScoreIncrement,
     DiskUpgradesNotAllowed,
     DiskNotUpgrade,
-    BeforeAirDate,
-    MultipleSeries
+    BeforeAirDate
 }

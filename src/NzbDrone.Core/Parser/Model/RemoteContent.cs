@@ -4,6 +4,7 @@ using System.Linq;
 using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.Download.Clients;
 using NzbDrone.Core.Languages;
+using NzbDrone.Core.Platforms;
 using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.Parser.Model
@@ -13,6 +14,9 @@ namespace NzbDrone.Core.Parser.Model
         public ReleaseInfo Release { get; set; }
         public ParsedContentInfo ParsedContentInfo { get; set; }
         public Game Game { get; set; }
+
+        // Null when the release name does not say it
+        public Platform Platform { get; set; }
         public List<Game> AmbiguousGames { get; set; } = new List<Game>();
         public List<Content> Contents { get; set; }
         public bool ContentRequested { get; set; }

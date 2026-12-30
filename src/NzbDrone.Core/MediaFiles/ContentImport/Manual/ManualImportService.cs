@@ -169,7 +169,7 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
                 localContent.Game = game;
                 localContent.Contents = contents;
                 localContent.FileContentInfo = Parser.Parser.ParsePath(path);
-                localContent.DownloadClientContentInfo = downloadClientItem == null ? null : Parser.Parser.ParseTitle(downloadClientItem.Title);
+                localContent.DownloadClientContentInfo = downloadClientItem == null ? null : GameReleaseParser.Parse(downloadClientItem.Title);
                 localContent.DownloadItem = downloadClientItem;
                 localContent.Path = path;
                 localContent.SceneSource = SceneSource(game, rootFolder);
@@ -217,7 +217,7 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
                     FileContentInfo = Parser.Parser.ParsePath(path),
                     DownloadClientContentInfo = downloadClientItem == null
                         ? null
-                        : Parser.Parser.ParseTitle(downloadClientItem.Title),
+                        : GameReleaseParser.Parse(downloadClientItem.Title),
                     DownloadItem = downloadClientItem,
                     Path = path,
                     SceneSource = SceneSource(game, rootFolder),
@@ -286,8 +286,8 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
                 return processedFiles.Concat(processedFolders).Where(i => i != null).ToList();
             }
 
-            var downloadClientItemInfo = downloadClientItem == null ? null : Parser.Parser.ParseTitle(downloadClientItem.Title);
-            var folderInfo = Parser.Parser.ParseTitle(directoryInfo.Name);
+            var downloadClientItemInfo = downloadClientItem == null ? null : GameReleaseParser.Parse(downloadClientItem.Title);
+            var folderInfo = GameReleaseParser.Parse(directoryInfo.Name);
             var gameFiles = _diskScanService.FilterPaths(rootFolder, _diskScanService.GetVideoFiles(baseFolder).ToList());
             var decisions = _importDecisionMaker.GetImportDecisions(gameFiles, game, downloadClientItem, downloadClientItemInfo, folderInfo, SceneSource(game, baseFolder), filterExistingFiles);
 
@@ -362,7 +362,7 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
                         null);
                 }
 
-                var downloadClientItemInfo = trackedDownload?.DownloadItem == null ? null : Parser.Parser.ParseTitle(trackedDownload.DownloadItem.Title);
+                var downloadClientItemInfo = trackedDownload?.DownloadItem == null ? null : GameReleaseParser.Parse(trackedDownload.DownloadItem.Title);
 
                 var importDecisions = _importDecisionMaker.GetImportDecisions(new List<string> { file },
                     game,
@@ -546,7 +546,7 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
 
                 if (file.FolderName.IsNotNullOrWhiteSpace())
                 {
-                    localContent.FolderContentInfo = Parser.Parser.ParseTitle(file.FolderName);
+                    localContent.FolderContentInfo = GameReleaseParser.Parse(file.FolderName);
                     localContent.SceneSource = !existingFile;
                 }
 

@@ -5,6 +5,7 @@ using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Download.Clients;
 using NzbDrone.Core.Download.History;
 using NzbDrone.Core.Indexers;
+using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
 
 namespace NzbDrone.Core.Download
@@ -71,7 +72,7 @@ namespace NzbDrone.Core.Download
             ParsedContentInfo parsedContentInfo = null;
             if (historyItem.Release != null)
             {
-                parsedContentInfo = Parser.Parser.ParseTitle(historyItem.Release.Title);
+                parsedContentInfo = GameReleaseParser.Parse(historyItem.Release.Title);
             }
 
             if (parsedContentInfo == null)

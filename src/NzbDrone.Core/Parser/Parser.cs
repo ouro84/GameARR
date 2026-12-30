@@ -379,82 +379,13 @@ namespace NzbDrone.Core.Parser
 
         private static readonly Regex MultiRegex = new(@"[-_. \[](?<multi>multi|multilang|multilanguage)[-_. \]]", RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
+        // The folder of a download carries the release name, its files often do not
         public static ParsedContentInfo ParsePath(string path)
         {
             var fileInfo = new FileInfo(path);
-            var fileName = fileInfo.Name;
+            var folderInfo = GameReleaseParser.Parse(fileInfo.Directory?.Name);
 
-            foreach (var replace in ParserCommon.PathPreSubstitutionRegex)
-            {
-                if (replace.TryReplace(ref fileName))
-                {
-                    Logger.Trace($"Replace regex: {replace}");
-                    Logger.Debug("Substituted with " + fileName);
-                }
-            }
-
-            var result = ParseTitle(fileName);
-
-            // Parse using the folder and file separately, but combine if they both parse correctly.
-            var contentNumberMatch = SimpleContentNumberRegex.Match(fileName);
-
-            if (contentNumberMatch.Success && fileInfo.Directory?.Name != null && (result == null || result.HasDefaultPlatform))
-            {
-                var portMatch = PortFolderRegex.Match(fileInfo.Directory.Name);
-
-                if (portMatch.Success && portMatch.Groups["platform"].Success)
-                {
-                    var contentCaptures = contentNumberMatch.Groups["content"].Captures.Cast<Capture>().ToList();
-                    var first = ParseNumber(contentCaptures.First().Value);
-                    var last = ParseNumber(contentCaptures.Last().Value);
-                    var pathTitle = $"S{portMatch.Groups["platform"].Value}E{first:00}";
-
-                    if (first != last)
-                    {
-                        pathTitle += $"-E{last:00}";
-                    }
-
-                    if (contentNumberMatch.Groups["remaining"].Success)
-                    {
-                        pathTitle += $" {contentNumberMatch.Groups["remaining"].Value}";
-                    }
-
-                    var parsedFileInfo = ParseTitle(pathTitle);
-
-                    Logger.Debug("Content parsed from file and folder names. {0}", parsedFileInfo);
-
-                    return parsedFileInfo;
-                }
-            }
-
-            if (result == null && int.TryParse(Path.GetFileNameWithoutExtension(fileName), out var number))
-            {
-                Logger.Debug("Attempting to parse content info using directory and file names. {0}", fileInfo.Directory.Name);
-                result = ParseTitle(fileInfo.Directory.Name);
-
-                if (result != null && result.ContentNumbers.Contains(number))
-                {
-                    result.ContentNumbers = new[] { number };
-                }
-                else
-                {
-                    result = null;
-                }
-            }
-
-            if (result == null)
-            {
-                Logger.Debug("Attempting to parse content info using combined directory and file names. {0}", fileInfo.Directory.Name);
-                result = ParseTitle(fileInfo.Directory.Name + " " + fileName);
-            }
-
-            if (result == null)
-            {
-                Logger.Debug("Attempting to parse content info using directory name. {0}", fileInfo.Directory.Name);
-                result = ParseTitle(fileInfo.Directory.Name + fileInfo.Extension);
-            }
-
-            return result;
+            return folderInfo?.PlatformKey == null ? GameReleaseParser.Parse(Path.GetFileNameWithoutExtension(fileInfo.Name)) : folderInfo;
         }
 
         public static string SimplifyTitle(string title)

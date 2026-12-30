@@ -128,7 +128,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
                     trackedDownload.State = state;
                 }
 
-                var parsedContentInfo = Parser.Parser.ParseTitle(trackedDownload.DownloadItem.Title);
+                var parsedContentInfo = GameReleaseParser.Parse(trackedDownload.DownloadItem.Title);
 
                 if (parsedContentInfo != null)
                 {
@@ -154,7 +154,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
                         trackedDownload.RemoteContent.Contents.Empty())
                     {
                         // Try parsing the original source title
-                        parsedContentInfo = Parser.Parser.ParseTitle(firstHistoryItem.SourceTitle);
+                        parsedContentInfo = GameReleaseParser.Parse(firstHistoryItem.SourceTitle);
 
                         if (parsedContentInfo != null)
                         {
@@ -258,7 +258,13 @@ namespace NzbDrone.Core.Download.TrackedDownloads
 
         private void UpdateCachedItem(TrackedDownload trackedDownload)
         {
-            var parsedContentInfo = Parser.Parser.ParseTitle(trackedDownload.DownloadItem.Title);
+            var parsedContentInfo = GameReleaseParser.Parse(trackedDownload.DownloadItem.Title);
+
+            if (parsedContentInfo != null)
+            {
+                // The name of a PC release does not say its platform, the category of the indexer did when it was grabbed
+                parsedContentInfo.PlatformKey ??= trackedDownload.RemoteContent?.Platform?.Key;
+            }
 
             trackedDownload.RemoteContent = parsedContentInfo == null ? null : _parsingService.Map(parsedContentInfo);
 

@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.Linq;
-using FizzWare.NBuilder;
 using FluentAssertions;
 using Moq;
 using NUnit.Framework;
@@ -55,7 +54,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _failDelayed1.Setup(c => c.IsSatisfiedBy(It.IsAny<RemoteContent>(), It.IsAny<ReleaseDecisionInformation>())).Returns(DownloadSpecDecision.Reject(DownloadRejectionReason.MinimumAgeDelay, "failDelayed1"));
             _failDelayed1.SetupGet(c => c.Priority).Returns(SpecificationPriority.Disk);
 
-            _reports = new List<ReleaseInfo> { new ReleaseInfo { Title = "The.Office.S03E115.DVDRip.XviD-OSiTV" } };
+            _reports = new List<ReleaseInfo> { new ReleaseInfo { Title = "[PS2] Resident Evil 4 [EU-MULTI] ISO" } };
             _remoteContent = new RemoteContent
             {
                 Game = new Game(),
@@ -64,7 +63,11 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             Mocker.GetMock<IParsingService>()
                   .Setup(c => c.Map(It.IsAny<ParsedContentInfo>(), It.IsAny<SearchCriteriaBase>()))
-                  .Returns(_remoteContent);
+                  .Returns<ParsedContentInfo, SearchCriteriaBase>((parsed, _) =>
+                  {
+                      _remoteContent.ParsedContentInfo = parsed;
+                      return _remoteContent;
+                  });
         }
 
         private void GivenSpecifications(params Mock<IDownloadDecisionEngineSpecification>[] mocks)
@@ -146,13 +149,11 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_not_attempt_to_map_episode_if_not_parsable()
+        public void should_not_attempt_to_map_content_if_not_parsable()
         {
             GivenSpecifications(_pass1, _pass2, _pass3);
 
-            // Stripping the metadata leaves brackets rather than a title, so the parser
-            // recovers nothing to map.
-            _reports[0].Title = "[Not][parsable][1080p][x265(10bit)]";
+            _reports[0].Title = "[PS2][EU-MULTI][ISO]";
 
             Subject.GetRssDecision(_reports).ToList();
 
@@ -164,27 +165,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_not_attempt_to_map_episode_if_series_title_is_blank()
-        {
-            GivenSpecifications(_pass1, _pass2, _pass3);
-            _reports[0].Title = "1937 - Snow White and the Seven Dwarves";
-
-            var results = Subject.GetRssDecision(_reports).ToList();
-
-            Mocker.GetMock<IParsingService>().Verify(c => c.Map(It.IsAny<ParsedContentInfo>(), It.IsAny<SearchCriteriaBase>()), Times.Never());
-
-            _pass1.Verify(c => c.IsSatisfiedBy(It.IsAny<RemoteContent>(), It.IsAny<ReleaseDecisionInformation>()), Times.Never());
-            _pass2.Verify(c => c.IsSatisfiedBy(It.IsAny<RemoteContent>(), It.IsAny<ReleaseDecisionInformation>()), Times.Never());
-            _pass3.Verify(c => c.IsSatisfiedBy(It.IsAny<RemoteContent>(), It.IsAny<ReleaseDecisionInformation>()), Times.Never());
-
-            results.Should().BeEmpty();
-        }
-
-        [Test]
         public void should_return_rejected_result_for_unparsable_search()
         {
             GivenSpecifications(_pass1, _pass2, _pass3);
-            _reports[0].Title = "1937 - Snow White and the Seven Dwarves";
+            _reports[0].Title = "[PS2][EU-MULTI][ISO]";
 
             Subject.GetSearchDecision(_reports, new SingleContentSearchCriteria()).ToList();
 
@@ -196,7 +180,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_not_attempt_to_make_decision_if_series_is_unknown()
+        public void should_not_attempt_to_make_decision_if_game_is_unknown()
         {
             GivenSpecifications(_pass1, _pass2, _pass3);
 
@@ -219,9 +203,9 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             _reports = new List<ReleaseInfo>
                 {
-                    new ReleaseInfo { Title = "The.Office.S03E115.DVDRip.XviD-OSiTV" },
-                    new ReleaseInfo { Title = "The.Office.S03E115.DVDRip.XviD-OSiTV" },
-                    new ReleaseInfo { Title = "The.Office.S03E115.DVDRip.XviD-OSiTV" }
+                    new ReleaseInfo { Title = "[PS2] Resident Evil 4 [EU-MULTI] ISO" },
+                    new ReleaseInfo { Title = "[PS2] Resident Evil 4 [EU-MULTI] ISO" },
+                    new ReleaseInfo { Title = "[PS2] Resident Evil 4 [EU-MULTI] ISO" }
                 };
 
             Subject.GetRssDecision(_reports);
@@ -232,7 +216,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_return_unknown_series_rejection_if_series_is_unknown()
+        public void should_return_unknown_game_rejection_if_game_is_unknown()
         {
             GivenSpecifications(_pass1, _pass2, _pass3);
 
@@ -240,38 +224,32 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             var result = Subject.GetRssDecision(_reports);
 
-            result.Should().HaveCount(1);
+            result.Single().Rejections.Select(r => r.Reason).Should().Equal(DownloadRejectionReason.UnknownGame);
         }
 
         [Test]
-        public void should_only_include_reports_for_requested_episodes()
+        public void should_only_approve_reports_for_requested_contents()
         {
-            var series = Builder<Game>.CreateNew().Build();
+            var game = new Game { Id = 1, Title = "Resident Evil 4" };
+            var requested = new Content { Id = 1, GameId = game.Id, PlatformId = 9 };
+            var other = new Content { Id = 2, GameId = game.Id, PlatformId = 8 };
 
-            var episodes = Builder<Content>.CreateListOfSize(2)
-                .All()
-                .With(v => v.GameId, series.Id)
-                .With(v => v.Game, series)
-                .With(v => v.PlatformId, 1)
-                .BuildList();
+            var criteria = new PortSearchCriteria { Contents = [requested], PlatformId = 9 };
 
-            var criteria = new PortSearchCriteria { Contents = episodes.Take(1).ToList(), PlatformId = 1 };
-
-            var reports = episodes.Select(v =>
-                new ReleaseInfo()
-                {
-                    Title = string.Format("{0}.S{1:00}E{2:00}.720p.WEB-DL-DRONE", series.Title, v.PlatformId, v.ContentNumber)
-                }).ToList();
+            var reports = new List<ReleaseInfo>
+            {
+                new() { Title = "[PS2] Resident Evil 4 [EU-MULTI] ISO" },
+                new() { Title = "[NGC] Resident Evil 4 [EU-MULTI] ISO" }
+            };
 
             Mocker.GetMock<IParsingService>()
                 .Setup(v => v.Map(It.IsAny<ParsedContentInfo>(), It.IsAny<SearchCriteriaBase>()))
                 .Returns<ParsedContentInfo, SearchCriteriaBase>((p, _) =>
                     new RemoteContent
                     {
-                        DownloadAllowed = true,
                         ParsedContentInfo = p,
-                        Game = series,
-                        Contents = episodes.Where(v => v.ContentNumber == p.ContentNumbers.First()).ToList()
+                        Game = game,
+                        Contents = [p.PlatformKey == "ps2" ? requested : other]
                     });
 
             Mocker.SetConstant<IEnumerable<IDownloadDecisionEngineSpecification>>(new List<IDownloadDecisionEngineSpecification>
@@ -281,13 +259,91 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             var decisions = Subject.GetSearchDecision(reports, criteria);
 
-            var approvedDecisions = decisions.Where(v => v.Approved).ToList();
+            decisions.Should().HaveCount(2);
+            decisions.Single(v => v.Approved).RemoteContent.Release.Should().Be(reports[0]);
+        }
 
-            approvedDecisions.Count.Should().Be(1);
+        // Release names returned by a real indexer on 2026-12-29
+        [TestCase("Siemens.TIA.Portal.V21.1 [WINx64 MULTI CRACK]", 4010, DownloadRejectionReason.NotAGame)]
+        [TestCase("[ANDROID] MOBIUS.FINAL.FANTASY.V2.1.105.MULTI [APK]", 4060, DownloadRejectionReason.NotAGame)]
+        [TestCase("[Android] Cryptomator.v3.2.0.PREACTIVATED MULTI [APK]", 4070, DownloadRejectionReason.NotAGame)]
+        [TestCase("[PSX].[PACK].Resident.Evil.[NTSC.PAL].[ISO]", 1000, DownloadRejectionReason.MultipleGames)]
+        [TestCase("[SWITCH] Snowrunner.Update.v1.26.10-SUXXORS [EU-US-JP - MULTi] NSP", 1000, DownloadRejectionReason.NoBaseGame)]
+        [TestCase("[Switch] MONSTER_HUNTER_RISE_DLC_Unlocker_NSW-VENOM [EU - MULTi] NSP", 1000, DownloadRejectionReason.NoBaseGame)]
+        [TestCase("Hollow Knight v1.5.12620 [macOS Multi] [GOG]", 4000, DownloadRejectionReason.MacOrLinux)]
+        [TestCase("[Dreamcast 2] Resident Evil [EU] ISO", 4000, DownloadRejectionReason.UnknownPlatform)]
+        [TestCase("Supraland-PLAZA", 1000, DownloadRejectionReason.UnknownPlatform)]
+        [TestCase("The.Legend.of.Zelda.Breath.of.the.Wild-ElAmigos [RECOMPILED]", 4000, DownloadRejectionReason.Recomp)]
+        public void should_say_why_a_release_is_refused(string title, int category, DownloadRejectionReason reason)
+        {
+            GivenSpecifications(_pass1);
+
+            _reports[0].Title = title;
+            _reports[0].Categories = [category];
+            _remoteContent.Contents = [];
+
+            var decision = Subject.GetRssDecision(_reports).Single();
+
+            decision.Rejections.Select(r => r.Reason).Should().Equal(reason);
+            decision.RemoteContent.DownloadAllowed.Should().BeFalse();
+            decision.RemoteContent.Release.Should().Be(_reports[0]);
+
+            _pass1.Verify(c => c.IsSatisfiedBy(It.IsAny<RemoteContent>(), It.IsAny<ReleaseDecisionInformation>()), Times.Never());
         }
 
         [Test]
-        public void should_not_allow_download_if_series_is_unknown()
+        public void should_refuse_a_platform_outside_the_supported_ones()
+        {
+            GivenSpecifications(_pass1);
+
+            _reports[0].Title = "[PS4] Astro Bot Rescue Mission (v1.04) 5.05+ [EU - MULTI] [CUSA12392] [PKG]";
+            _remoteContent.Contents = [];
+
+            var rejection = Subject.GetRssDecision(_reports).Single().Rejections.Single();
+
+            rejection.Reason.Should().Be(DownloadRejectionReason.UnsupportedPlatform);
+            rejection.Message.Should().Contain("PS4");
+        }
+
+        [Test]
+        public void should_name_the_port_the_game_does_not_have()
+        {
+            GivenSpecifications(_pass1);
+
+            _remoteContent.Contents = [];
+
+            var rejection = Subject.GetRssDecision(_reports).Single().Rejections.Single();
+
+            rejection.Reason.Should().Be(DownloadRejectionReason.MissingPort);
+            rejection.Message.Should().Contain("PS2");
+        }
+
+        [Test]
+        public void should_say_what_the_release_holds_before_saying_its_game_is_unknown()
+        {
+            GivenSpecifications(_pass1);
+
+            _reports[0].Title = "[PSX].[PACK].Resident.Evil.[NTSC.PAL].[ISO]";
+            _remoteContent.Game = null;
+            _remoteContent.Contents = [];
+
+            Subject.GetRssDecision(_reports).Single().Rejections.Select(r => r.Reason)
+                .Should().Equal(DownloadRejectionReason.MultipleGames, DownloadRejectionReason.UnknownGame);
+        }
+
+        [Test]
+        public void should_show_refused_releases_in_search_results()
+        {
+            GivenSpecifications(_pass1);
+
+            _reports[0].Title = "[PSX].[PACK].Resident.Evil.[NTSC.PAL].[ISO]";
+            _remoteContent.Contents = [];
+
+            Subject.GetSearchDecision(_reports, new PortSearchCriteria { Contents = [] }).Single().Rejected.Should().BeTrue();
+        }
+
+        [Test]
+        public void should_not_allow_download_if_game_is_unknown()
         {
             GivenSpecifications(_pass1, _pass2, _pass3);
 
@@ -301,7 +357,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_not_allow_download_if_no_episodes_found()
+        public void should_not_allow_download_if_no_contents_found()
         {
             GivenSpecifications(_pass1, _pass2, _pass3);
 
@@ -324,7 +380,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             _reports = new List<ReleaseInfo>
                 {
-                    new ReleaseInfo { Title = "The.Office.S03E115.DVDRip.XviD-OSiTV" },
+                    new ReleaseInfo { Title = "[PS2] Resident Evil 4 [EU-MULTI] ISO" },
                 };
 
             Subject.GetRssDecision(_reports).Should().HaveCount(1);
@@ -342,7 +398,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             _reports = new List<ReleaseInfo>
                 {
-                    new ReleaseInfo { Title = "The.Office.S03E115.DVDRip.XviD-OSiTV" },
+                    new ReleaseInfo { Title = "[PS2] Resident Evil 4 [EU-MULTI] ISO" },
                 };
 
             var result = Subject.GetRssDecision(_reports);
@@ -354,18 +410,18 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_return_multiple_series_rejection_if_title_matches_multiple_series()
+        public void should_return_ambiguous_game_rejection_if_title_matches_multiple_games()
         {
             GivenSpecifications(_pass1, _pass2, _pass3);
 
             _remoteContent.Game = null;
-            _remoteContent.AmbiguousGames = new List<Game> { new Game { Title = "Series A" }, new Game { Title = "Series B" } };
+            _remoteContent.AmbiguousGames = new List<Game> { new Game { Title = "Game A" }, new Game { Title = "Game B" } };
 
             var result = Subject.GetRssDecision(_reports);
 
             result.Should().HaveCount(1);
-            result.First().Rejections.First().Reason.Should().Be(DownloadRejectionReason.MultipleSeries);
-            result.First().Rejections.First().Message.Should().Contain("Series A").And.Contain("Series B");
+            result.First().Rejections.First().Reason.Should().Be(DownloadRejectionReason.AmbiguousGame);
+            result.First().Rejections.First().Message.Should().Contain("Game A").And.Contain("Game B");
         }
     }
 }

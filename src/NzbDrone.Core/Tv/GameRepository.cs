@@ -10,7 +10,7 @@ namespace NzbDrone.Core.Tv
     {
         bool GamePathExists(string path);
         List<Game> FindAllByTitle(string cleanTitle);
-        List<Game> FindAllByTitle(string cleanTitle, int year);
+        List<Game> FindAllByTitlePrefix(string cleanTitle);
         Game FindByIgdbId(int igdbId);
         Game FindByPath(string path);
         List<Game> FindByIds(List<int> ids);
@@ -43,13 +43,9 @@ namespace NzbDrone.Core.Tv
             return PreferCleanTitleMatches(games, cleanTitle);
         }
 
-        public List<Game> FindAllByTitle(string cleanTitle, int year)
+        public List<Game> FindAllByTitlePrefix(string cleanTitle)
         {
-            cleanTitle = cleanTitle.ToLowerInvariant();
-
-            var games = Query(s => (s.CleanOriginalTitle == cleanTitle || s.CleanTitle == cleanTitle) && s.Year == year).ToList();
-
-            return PreferCleanTitleMatches(games, cleanTitle);
+            return Query(s => s.CleanOriginalTitle.StartsWith(cleanTitle) || s.CleanTitle.StartsWith(cleanTitle)).ToList();
         }
 
         public Game FindByIgdbId(int igdbId)

@@ -1,9 +1,7 @@
-using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using FluentValidation.Results;
-using NzbDrone.Core.Parser.Model;
-using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.Organizer
 {
@@ -16,35 +14,21 @@ namespace NzbDrone.Core.Organizer
     {
         private const string ERROR_MESSAGE = "Produces invalid file names";
 
+        private static readonly Regex NumberRegex = new(@"\d+", RegexOptions.Compiled);
+
+        // Two contents of a game must never share a file name: it carries the number of the content
         public ValidationFailure ValidateStandardFilename(SampleResult sampleResult)
         {
-            var validationFailure = new ValidationFailure("StandardContentFormat", ERROR_MESSAGE);
-            var parsedContentInfo = sampleResult.FileName.Contains(Path.DirectorySeparatorChar)
-                ? Parser.Parser.ParsePath(sampleResult.FileName)
-                : Parser.Parser.ParseTitle(sampleResult.FileName);
+            var fileName = sampleResult.FileName.Split(Path.DirectorySeparatorChar).Last();
+            var numbers = NumberRegex.Matches(fileName).Select(m => m.Value.TrimStart('0')).ToList();
+            var contentNumbers = sampleResult.Episodes.Select(e => e.ContentNumber).ToList();
 
-            if (parsedContentInfo == null)
-            {
-                return validationFailure;
-            }
+            // A range only names its first and last numbers
+            var isValid = contentNumbers.Any() &&
+                          numbers.Contains(contentNumbers.Min().ToString()) &&
+                          numbers.Contains(contentNumbers.Max().ToString());
 
-            if (!ValidateSeasonAndEpisodeNumbers(sampleResult.Episodes, parsedContentInfo))
-            {
-                return validationFailure;
-            }
-
-            return null;
-        }
-
-        private bool ValidateSeasonAndEpisodeNumbers(List<Content> episodes, ParsedContentInfo parsedContentInfo)
-        {
-            if (!parsedContentInfo.PlatformIds.Contains(episodes.First().PlatformId) ||
-                !parsedContentInfo.ContentNumbers.OrderBy(e => e).SequenceEqual(episodes.Select(e => e.ContentNumber).OrderBy(e => e)))
-            {
-                return false;
-            }
-
-            return true;
+            return isValid ? null : new ValidationFailure("StandardContentFormat", ERROR_MESSAGE);
         }
     }
 }

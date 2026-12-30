@@ -1,9 +1,11 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using NLog;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.IndexerSearch.Definitions;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Platforms;
 using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.Parser
@@ -15,21 +17,26 @@ namespace NzbDrone.Core.Parser
         RemoteContent Map(ParsedContentInfo parsedContentInfo, SearchCriteriaBase searchCriteria = null);
         RemoteContent Map(ParsedContentInfo parsedContentInfo, Game game);
         RemoteContent Map(ParsedContentInfo parsedContentInfo, int gameId, IEnumerable<int> contentIds);
-        List<Content> GetContents(ParsedContentInfo parsedContentInfo, Game game, bool sceneSource, SearchCriteriaBase searchCriteria = null);
+        List<Content> GetContents(ParsedContentInfo parsedContentInfo, Game game, SearchCriteriaBase searchCriteria = null);
     }
 
     public class ParsingService : IParsingService
     {
+        private static readonly Regex YearRegex = new(@"^(?<title>.*\S)[\s(\[]+(?<year>(?:19|20)\d{2})[)\]]?$", RegexOptions.Compiled);
+
         private readonly IContentService _contentService;
         private readonly IGameService _gameService;
+        private readonly IPlatformService _platformService;
         private readonly Logger _logger;
 
         public ParsingService(IContentService contentService,
                               IGameService gameService,
+                              IPlatformService platformService,
                               Logger logger)
         {
             _contentService = contentService;
             _gameService = gameService;
+            _platformService = platformService;
             _logger = logger;
         }
 
@@ -40,145 +47,61 @@ namespace NzbDrone.Core.Parser
 
         public FindGameResult GetGameMatch(string title)
         {
-            var ambiguousGames = new List<Game>();
-            var result = FindGameByTitle(title, ambiguousGames);
+            var parsedContentInfo = GameReleaseParser.Parse(title);
 
-            if (result.Game == null && ambiguousGames.Any())
-            {
-                _logger.Debug("Title {0} matches multiple games: {1}", title, string.Join(", ", ambiguousGames));
-                result.AmbiguousGames = ambiguousGames;
-            }
-
-            return result;
-        }
-
-        private FindGameResult FindGameByTitle(string title, List<Game> ambiguousGames)
-        {
-            var parsedContentInfo = Parser.ParseTitle(title);
-
-            if (parsedContentInfo == null)
-            {
-                return CreateResult(SelectTitleMatch(_gameService.FindAllByTitle(title), ambiguousGames), GameMatchType.Title);
-            }
-
-            var game = SelectTitleMatch(_gameService.FindAllByTitle(parsedContentInfo.GameTitle), ambiguousGames);
-
-            if (game == null && parsedContentInfo.GameTitleInfo.AllTitles != null)
-            {
-                game = GetGameByAllTitles(parsedContentInfo, ambiguousGames);
-            }
-
-            if (game == null)
-            {
-                game = SelectTitleMatch(_gameService.FindAllByTitle(parsedContentInfo.GameTitleInfo.TitleWithoutYear, parsedContentInfo.GameTitleInfo.Year), ambiguousGames);
-            }
-
-            return CreateResult(game, GameMatchType.Title);
-        }
-
-        private static FindGameResult CreateResult(Game game, GameMatchType matchType)
-        {
-            return new FindGameResult(game, game == null ? GameMatchType.Unknown : matchType);
-        }
-
-        private Game GetGameByAllTitles(ParsedContentInfo parsedContentInfo, List<Game> ambiguousGames)
-        {
-            var year = parsedContentInfo.GameTitleInfo.Year;
-            Game foundGame = null;
-
-            // Match each title individually, they must all resolve to the same game
-            foreach (var title in parsedContentInfo.GameTitleInfo.AllTitles)
-            {
-                Game game = null;
-
-                if (year > 0)
-                {
-                    game = SelectTitleMatch(_gameService.FindAllByTitle(title, year), ambiguousGames);
-
-                    // Fall back to title + year being part of the title, this will allow
-                    // matching games with the same name that include the year in the title.
-                    if (game == null)
-                    {
-                        game = SelectTitleMatch(_gameService.FindAllByTitle($"{title} {year}"), ambiguousGames);
-                    }
-                }
-                else
-                {
-                    game = SelectTitleMatch(_gameService.FindAllByTitle(title), ambiguousGames);
-                }
-
-                if (game == null)
-                {
-                    _logger.Trace("Title {0} not matching any game.", title);
-                    continue;
-                }
-
-                if (foundGame != null && game.IgdbId != foundGame.IgdbId)
-                {
-                    _logger.Trace("Title {0} both matches igdbid {1} and {2}, no game selected.", parsedContentInfo.GameTitle, foundGame.IgdbId, game.IgdbId);
-                    return null;
-                }
-
-                foundGame ??= game;
-            }
-
-            return foundGame;
+            return parsedContentInfo == null
+                ? new FindGameResult(null, GameMatchType.Unknown)
+                : FindGame(parsedContentInfo, FindPlatform(parsedContentInfo), null);
         }
 
         public RemoteContent Map(ParsedContentInfo parsedContentInfo, SearchCriteriaBase searchCriteria = null)
         {
-            return Map(parsedContentInfo, null, searchCriteria);
+            var platform = FindPlatform(parsedContentInfo);
+            var gameMatch = FindGame(parsedContentInfo, platform, searchCriteria);
+            var remoteContent = Map(parsedContentInfo, gameMatch.Game, platform, searchCriteria);
+
+            remoteContent.GameMatchType = gameMatch.MatchType;
+            remoteContent.AmbiguousGames = gameMatch.AmbiguousGames;
+
+            return remoteContent;
         }
 
         public RemoteContent Map(ParsedContentInfo parsedContentInfo, Game game)
         {
-            return Map(parsedContentInfo, game, null);
+            return Map(parsedContentInfo, game, FindPlatform(parsedContentInfo), null);
         }
 
         public RemoteContent Map(ParsedContentInfo parsedContentInfo, int gameId, IEnumerable<int> contentIds)
         {
+            var contents = _contentService.GetContents(contentIds);
+
             return new RemoteContent
                    {
                        ParsedContentInfo = parsedContentInfo,
                        Game = _gameService.GetGame(gameId),
-                       Contents = _contentService.GetContents(contentIds)
+                       Platform = contents.Any() ? _platformService.GetById(contents.First().PlatformId) : FindPlatform(parsedContentInfo),
+                       Contents = contents
                    };
         }
 
-        private RemoteContent Map(ParsedContentInfo parsedContentInfo, Game game, SearchCriteriaBase searchCriteria)
+        public List<Content> GetContents(ParsedContentInfo parsedContentInfo, Game game, SearchCriteriaBase searchCriteria = null)
+        {
+            return GetContents(parsedContentInfo, game, FindPlatform(parsedContentInfo), searchCriteria);
+        }
+
+        private RemoteContent Map(ParsedContentInfo parsedContentInfo, Game game, Platform platform, SearchCriteriaBase searchCriteria)
         {
             var remoteContent = new RemoteContent
             {
-                ParsedContentInfo = parsedContentInfo
+                ParsedContentInfo = parsedContentInfo,
+                Game = game,
+                Platform = platform,
+                Languages = parsedContentInfo.Languages
             };
-
-            if (game == null)
-            {
-                var gameMatch = FindGame(parsedContentInfo, searchCriteria);
-
-                if (gameMatch != null)
-                {
-                    game = gameMatch.Game;
-                    remoteContent.GameMatchType = gameMatch.MatchType;
-                    remoteContent.AmbiguousGames = gameMatch.AmbiguousGames;
-                }
-            }
 
             if (game != null)
             {
-                remoteContent.Game = game;
-
-                if (parsedContentInfo.PlatformIds.Any())
-                {
-                    remoteContent.Contents = GetContents(parsedContentInfo, game, parsedContentInfo.PlatformIds.First(), searchCriteria);
-                }
-            }
-
-            remoteContent.Languages = parsedContentInfo.Languages;
-
-            if (remoteContent.Contents == null)
-            {
-                remoteContent.Contents = new List<Content>();
+                remoteContent.Contents = GetContents(parsedContentInfo, game, platform, searchCriteria);
             }
 
             if (searchCriteria != null)
@@ -190,151 +113,125 @@ namespace NzbDrone.Core.Parser
             return remoteContent;
         }
 
-        public List<Content> GetContents(ParsedContentInfo parsedContentInfo, Game game, bool sceneSource, SearchCriteriaBase searchCriteria = null)
+        private Platform FindPlatform(ParsedContentInfo parsedContentInfo)
         {
-            if (sceneSource)
-            {
-                var remoteContent = Map(parsedContentInfo, game, searchCriteria);
+            return parsedContentInfo.PlatformKey == null ? null : _platformService.FindByKey(parsedContentInfo.PlatformKey);
+        }
 
-                return remoteContent.Contents;
-            }
-
-            if (parsedContentInfo.PlatformIds.Empty())
+        // In v1, a release is attached to the base game of its Port, even when it also holds an update or a DLC
+        private List<Content> GetContents(ParsedContentInfo parsedContentInfo, Game game, Platform platform, SearchCriteriaBase searchCriteria)
+        {
+            if (platform == null ||
+                parsedContentInfo.HasMultipleGames ||
+                parsedContentInfo.IsRecomp ||
+                !parsedContentInfo.Contents.Contains(ContentType.BaseGame))
             {
                 return new List<Content>();
             }
 
-            return GetContents(parsedContentInfo, game, parsedContentInfo.PlatformIds.First(), searchCriteria);
-        }
+            var content = searchCriteria?.Contents.SingleOrDefault(c => c.GameId == game.Id && c.PlatformId == platform.Id && c.ContentNumber == Content.BaseGameNumber) ??
+                          _contentService.FindContent(game.Id, platform.Id, Content.BaseGameNumber);
 
-        private List<Content> GetContents(ParsedContentInfo parsedContentInfo, Game game, int platformId, SearchCriteriaBase searchCriteria)
-        {
-            if (parsedContentInfo.FullPort)
+            if (content == null)
             {
-                if (parsedContentInfo.IsMultiPort)
-                {
-                    return GetMultiPortContents(parsedContentInfo, game);
-                }
-
-                return GetPortContents(game, platformId);
-            }
-
-            return GetStandardContents(game, parsedContentInfo, platformId, searchCriteria);
-        }
-
-        private List<Content> GetPortContents(Game game, int platformId)
-        {
-            return _contentService.GetContentsByPort(game.Id, platformId);
-        }
-
-        private List<Content> GetMultiPortContents(ParsedContentInfo parsedContentInfo, Game game)
-        {
-            var gameContents = _contentService.GetContentByGame(game.Id);
-            var contents = new List<Content>();
-
-            foreach (var platformId in parsedContentInfo.PlatformIds)
-            {
-                contents.AddRange(gameContents.Where(e => e.PlatformId == platformId));
-            }
-
-            return contents.DistinctBy(e => e.Id).ToList();
-        }
-
-        private FindGameResult FindGame(ParsedContentInfo parsedContentInfo, SearchCriteriaBase searchCriteria)
-        {
-            if (searchCriteria != null)
-            {
-                if (searchCriteria.Game.CleanOriginalTitle.IsNotNullOrWhiteSpace() &&
-                    searchCriteria.Game.CleanOriginalTitle == parsedContentInfo.GameTitle.CleanGameTitle())
-                {
-                    return new FindGameResult(searchCriteria.Game, GameMatchType.Title);
-                }
-
-                if (searchCriteria.Game.CleanTitle == parsedContentInfo.GameTitle.CleanGameTitle())
-                {
-                    return new FindGameResult(searchCriteria.Game, GameMatchType.Title);
-                }
-            }
-
-            var ambiguousGames = new List<Game>();
-            var game = SelectTitleMatch(_gameService.FindAllByTitle(parsedContentInfo.GameTitle), ambiguousGames);
-
-            if (game == null && parsedContentInfo.GameTitleInfo.AllTitles != null)
-            {
-                game = GetGameByAllTitles(parsedContentInfo, ambiguousGames);
-            }
-
-            if (game == null && parsedContentInfo.GameTitleInfo.Year > 0)
-            {
-                game = SelectTitleMatch(_gameService.FindAllByTitle(parsedContentInfo.GameTitleInfo.TitleWithoutYear, parsedContentInfo.GameTitleInfo.Year), ambiguousGames);
-            }
-
-            if (game == null && ambiguousGames.Any())
-            {
-                _logger.Debug("Unable to select a game for {0}, matches multiple games: {1}", parsedContentInfo.GameTitle, string.Join(", ", ambiguousGames));
-                return new FindGameResult(null, GameMatchType.Unknown) { AmbiguousGames = ambiguousGames };
-            }
-
-            if (game == null)
-            {
-                _logger.Debug("No matching game {0}", parsedContentInfo.GameTitle);
-                return null;
-            }
-
-            return new FindGameResult(game, GameMatchType.Title);
-        }
-
-        private static Game SelectTitleMatch(List<Game> titleMatches, List<Game> ambiguousGames)
-        {
-            if (titleMatches.Count == 1)
-            {
-                return titleMatches.First();
-            }
-
-            AddAmbiguousGames(titleMatches, ambiguousGames);
-
-            return null;
-        }
-
-        private static void AddAmbiguousGames(List<Game> matches, List<Game> ambiguousGames)
-        {
-            ambiguousGames?.AddRange(matches.Where(s => ambiguousGames.All(a => a.Id != s.Id)));
-        }
-
-        private List<Content> GetStandardContents(Game game, ParsedContentInfo parsedContentInfo, int platformId, SearchCriteriaBase searchCriteria)
-        {
-            var result = new List<Content>();
-
-            if (parsedContentInfo.ContentNumbers == null)
-            {
+                _logger.Debug("{0} has no port on {1}", game, platform.Name);
                 return new List<Content>();
             }
 
-            foreach (var contentNumber in parsedContentInfo.ContentNumbers)
+            return new List<Content> { content };
+        }
+
+        private FindGameResult FindGame(ParsedContentInfo parsedContentInfo, Platform platform, SearchCriteriaBase searchCriteria)
+        {
+            var title = parsedContentInfo.GameTitle;
+            var searchedGame = searchCriteria?.Game;
+
+            if (searchedGame != null && HasTitle(searchedGame, title) && (platform == null || HasPort(searchedGame, platform)))
             {
-                Content contentInfo = null;
+                return new FindGameResult(searchedGame, GameMatchType.Title);
+            }
 
-                if (searchCriteria != null)
-                {
-                    contentInfo = searchCriteria.Contents.SingleOrDefault(e => e.PlatformId == platformId && e.ContentNumber == contentNumber);
-                }
+            var games = FindAllByTitleOrYear(title);
 
-                if (contentInfo == null)
-                {
-                    contentInfo = _contentService.FindContent(game.Id, platformId, contentNumber);
-                }
+            if (games.Count > 1 && platform != null)
+            {
+                var gamesWithPort = games.Where(g => HasPort(g, platform)).ToList();
 
-                if (contentInfo != null)
+                if (gamesWithPort.Any())
                 {
-                    result.Add(contentInfo);
-                }
-                else
-                {
-                    _logger.Debug("Unable to find {0}", parsedContentInfo);
+                    games = gamesWithPort;
                 }
             }
 
-            return result;
+            if (games.Count > 1 && searchedGame != null)
+            {
+                var searchedGames = games.Where(g => g.Id == searchedGame.Id).ToList();
+
+                if (searchedGames.Any())
+                {
+                    games = searchedGames;
+                }
+            }
+
+            if (games.Count > 1)
+            {
+                _logger.Debug("Unable to select a game for {0}, matches multiple games: {1}", title, string.Join(", ", games));
+                return new FindGameResult(null, GameMatchType.Unknown) { AmbiguousGames = games };
+            }
+
+            if (games.Empty())
+            {
+                _logger.Debug("No matching game {0}", title);
+                return new FindGameResult(null, GameMatchType.Unknown);
+            }
+
+            return new FindGameResult(games.Single(), GameMatchType.Title);
+        }
+
+        // The year can belong to the title (Cinema Simulator 2027) or tell two Games apart (Doom 2016)
+        private List<Game> FindAllByTitleOrYear(string title)
+        {
+            var games = FindAllByTitleOrVariant(title);
+
+            if (games.Any())
+            {
+                return games;
+            }
+
+            var match = YearRegex.Match(title);
+
+            if (!match.Success)
+            {
+                match = YearRegex.Match(GameVariant.Remove(title));
+            }
+
+            if (!match.Success)
+            {
+                return games;
+            }
+
+            var year = int.Parse(match.Groups["year"].Value);
+
+            return FindAllByTitleOrVariant(match.Groups["title"].Value).Where(g => g.Year == year).ToList();
+        }
+
+        private List<Game> FindAllByTitleOrVariant(string title)
+        {
+            var games = _gameService.FindAllByTitle(title);
+
+            return games.Any() ? games : _gameService.FindAllByTitleWithoutVariant(title);
+        }
+
+        private static bool HasTitle(Game game, string title)
+        {
+            var cleanTitle = title.CleanGameTitle();
+
+            return game.CleanTitle == cleanTitle || (game.CleanOriginalTitle.IsNotNullOrWhiteSpace() && game.CleanOriginalTitle == cleanTitle);
+        }
+
+        private static bool HasPort(Game game, Platform platform)
+        {
+            return game.Ports.Any(p => p.PlatformId == platform.Id);
         }
     }
 }
