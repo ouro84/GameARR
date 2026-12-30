@@ -38,9 +38,9 @@ function CalendarOptionsModalContent({
   onModalClose,
 }: CalendarOptionsModalContentProps) {
   const {
-    collapseMultipleEpisodes,
+    collapseMultipleContents,
     showCoverArt,
-    showEpisodeInformation,
+    showContentInformation,
     showCutoffUnmetIcon,
     fullColorEvents,
   } = useCalendarOptions();
@@ -102,8 +102,8 @@ function CalendarOptionsModalContent({
               />
               <FormInput
                 type={inputTypes.CHECK}
-                name="collapseMultipleEpisodes"
-                value={collapseMultipleEpisodes}
+                name="collapseMultipleContents"
+                value={collapseMultipleContents}
                 // @ts-expect-error - The typing for inputs needs more work
                 onChange={handleOptionInputChange}
               />
@@ -130,8 +130,8 @@ function CalendarOptionsModalContent({
               />
               <FormInput
                 type={inputTypes.CHECK}
-                name="showEpisodeInformation"
-                value={showEpisodeInformation}
+                name="showContentInformation"
+                value={showContentInformation}
                 // @ts-expect-error - The typing for inputs needs more work
                 onChange={handleOptionInputChange}
               />

@@ -56,7 +56,7 @@ function CalendarEvent(props: CalendarEventProps) {
 
   const { longDateFormat, timeFormat } = useUiSettingsValues();
 
-  const { showEpisodeInformation, showCutoffUnmetIcon, fullColorEvents } =
+  const { showContentInformation, showCutoffUnmetIcon, fullColorEvents } =
     useCalendarOptions();
 
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
@@ -83,7 +83,6 @@ function CalendarEvent(props: CalendarEventProps) {
     hasFile,
     isDownloading,
     startTime,
-    endTime,
     isMonitored
   );
   const eventLabel = translate('CalendarOpenEpisodeDetails', {
@@ -145,7 +144,7 @@ function CalendarEvent(props: CalendarEventProps) {
           </div>
         </div>
 
-        {showEpisodeInformation ? (
+        {showContentInformation ? (
           <div className={styles.contentInfo}>
             <div className={styles.contentTitle}>{title}</div>
 

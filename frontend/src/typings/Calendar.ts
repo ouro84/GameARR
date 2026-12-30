@@ -12,7 +12,7 @@ export interface CalendarEventGroup {
   isGroup: true;
   gameId: number;
   platformId: number;
-  episodeIds: number[];
+  contentIds: number[];
   events: CalendarItem[];
 }
 
@@ -20,6 +20,5 @@ export type CalendarStatus =
   | 'downloaded'
   | 'downloading'
   | 'unmonitored'
-  | 'onAir'
   | 'missing'
-  | 'unaired';
+  | 'unreleased';

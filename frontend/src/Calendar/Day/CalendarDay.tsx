@@ -32,7 +32,7 @@ function sort(items: (CalendarEventModel | CalendarEventGroupModel)[]) {
 const useCalendarEvents = (date: string) => {
   const { data } = useCalendar();
   const collapseMultipleContents = useCalendarOption(
-    'collapseMultipleEpisodes'
+    'collapseMultipleContents'
   );
 
   const momentDate = moment(date);
@@ -72,7 +72,7 @@ const useCalendarEvents = (date: string) => {
         isGroup: true,
         gameId: events[0].gameId,
         platformId: events[0].platformId,
-        episodeIds: events.map((event) => event.id),
+        contentIds: events.map((event) => event.id),
         events: events.sort(
           (a, b) => moment(a.releaseDate).unix() - moment(b.releaseDate).unix()
         ),

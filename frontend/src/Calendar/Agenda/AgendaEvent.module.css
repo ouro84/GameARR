@@ -11,9 +11,8 @@
     background-image: var(--calendarColorImpairedDiagonalPattern);
   }
 
-  &.onAir .underlay,
   &.missing .underlay,
-  &.unaired .underlay {
+  &.unreleased .underlay {
     background-image: var(--calendarColorImpairedPattern);
   }
 }
@@ -88,17 +87,12 @@
     color: var(--inkSoft);
   }
 
-  &.onAir::before {
-    background-color: var(--calendarOnAirColor);
-    animation: agendaNowPulse 1.5s ease-in-out infinite;
-  }
-
   &.missing::before {
     background-color: var(--calendarMissingColor);
   }
 
-  &.unaired::before {
-    background-color: var(--calendarUnairedColor);
+  &.unreleased::before {
+    background-color: var(--calendarUnreleasedColor);
   }
 }
 
@@ -147,15 +141,6 @@
   margin-left: 6px;
   cursor: default;
   pointer-events: all;
-}
-
-
-@keyframes agendaNowPulse {
-  0% { opacity: 1; }
-
-  50% { opacity: 0.4; }
-
-  100% { opacity: 1; }
 }
 
 @media (--breakpointSmall) {

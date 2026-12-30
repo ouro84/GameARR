@@ -23,7 +23,7 @@ export const FILTERS: Filter[] = [
     filters: [],
   },
   {
-    key: 'excludeUnknownSeriesItems',
+    key: 'excludeUnknownGameItems',
     label: () => translate('ExcludeUnknownSeriesItems'),
     filters: [
       {

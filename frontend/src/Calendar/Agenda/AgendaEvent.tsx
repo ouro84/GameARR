@@ -53,7 +53,7 @@ function AgendaEvent(props: AgendaEventProps) {
   const queueItem = useQueueItemForContent(id);
   const { longDateFormat, timeFormat } = useUiSettingsValues();
 
-  const { showCoverArt, showEpisodeInformation, showCutoffUnmetIcon } =
+  const { showCoverArt, showContentInformation, showCutoffUnmetIcon } =
     useCalendarOptions();
 
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
@@ -66,7 +66,6 @@ function AgendaEvent(props: AgendaEventProps) {
     hasFile,
     downloading,
     startTime,
-    endTime,
     isMonitored
   );
   const eventLabel = translate('CalendarOpenEpisodeDetails', {
@@ -113,7 +112,7 @@ function AgendaEvent(props: AgendaEventProps) {
 
           <div className={styles.gameTitle}>{game.title}</div>
 
-          {showEpisodeInformation ? (
+          {showContentInformation ? (
             <div className={styles.portContentNumber}>
               {platformId}x{padNumber(contentNumber, 2)}
               <div className={styles.contentSeparator}> - </div>
@@ -121,7 +120,7 @@ function AgendaEvent(props: AgendaEventProps) {
           ) : null}
 
           <div className={styles.contentTitle}>
-            {showEpisodeInformation ? title : null}
+            {showContentInformation ? title : null}
           </div>
 
           {queueItem ? (

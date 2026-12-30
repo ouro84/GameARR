@@ -188,7 +188,6 @@
     "CalendarLegendEpisodeDownloadedTooltip": "L'épisode a été téléchargé et classé",
     "CalendarLegendEpisodeDownloadingTooltip": "L'épisode est en cours de téléchargement",
     "CalendarLegendEpisodeMissingTooltip": "L'épisode a été diffusé et est absent du disque",
-    "CalendarLegendEpisodeOnAirTooltip": "Épisode en cours de diffusion",
     "CalendarLegendEpisodeUnairedTooltip": "L'épisode n'a pas encore été diffusé",
     "CalendarLegendEpisodeUnmonitoredTooltip": "L'épisode n'est pas surveillé",
     "CalendarLoadError": "Impossible de charger le calendrier",

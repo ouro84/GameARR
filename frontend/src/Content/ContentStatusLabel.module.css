@@ -1,8 +1,7 @@
 .downloaded,
 .downloading,
-.onAir,
 .missing,
-.unaired {
+.unreleased {
   composes: label tinted from 'Components/Label.module.css';
 }
 
@@ -18,16 +17,12 @@
   --labelKindColor: var(--calendarDownloadingColor);
 }
 
-.onAir {
-  --labelKindColor: var(--calendarOnAirColor);
-}
-
 .missing {
   --labelKindColor: var(--calendarMissingColor);
 }
 
-.unaired {
-  --labelKindColor: var(--calendarUnairedColor);
+.unreleased {
+  --labelKindColor: var(--calendarUnreleasedColor);
 }
 
 .progress {

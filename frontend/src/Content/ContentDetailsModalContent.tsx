@@ -70,7 +70,6 @@ function ContentDetailsModalContent({
     title: gameTitle,
     titleSlug,
     monitored: gameMonitored,
-    runtime,
   } = useGame(gameId) as Game;
 
   const content = useContent(contentId, contentEntity) as Content;
@@ -172,7 +171,6 @@ function ContentDetailsModalContent({
               content={content}
               hasFile={!!contentFileId}
               gameMonitored={gameMonitored}
-              gameRuntime={runtime}
             />
           </ContentQueueDetailsProvider>
         </div>

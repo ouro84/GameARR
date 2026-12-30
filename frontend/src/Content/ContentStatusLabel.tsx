@@ -22,21 +22,18 @@ interface ContentStatusLabelProps {
   content: Content;
   hasFile: boolean;
   gameMonitored: boolean;
-  gameRuntime: number;
 }
 
 function getStatus(
   hasFile: boolean,
   isDownloading: boolean,
   releaseDate: string | undefined,
-  runtime: number,
   monitored: boolean
 ): CalendarStatus {
   return getStatusStyle(
     hasFile,
     isDownloading,
     releaseDate ? moment(releaseDate) : undefined,
-    releaseDate ? moment(releaseDate).add(runtime, 'minutes') : undefined,
     monitored
   );
 }
@@ -47,8 +44,6 @@ function getStatusText(status: CalendarStatus, releaseDate?: string) {
       return translate('Downloaded');
     case 'downloading':
       return translate('Downloading');
-    case 'onAir':
-      return translate('OnAir');
     case 'missing':
       return translate('Missing');
     default:
@@ -125,11 +120,10 @@ function ContentStatusLabel({
   content,
   hasFile,
   gameMonitored,
-  gameRuntime,
 }: ContentStatusLabelProps) {
   const queueItemForContent = useQueueItemForContent(content.id);
   const isQueueLoaded = useIsQueueDetailsLoaded();
-  const { releaseDate, grabbed, runtime: contentRuntime } = content;
+  const { releaseDate, grabbed } = content;
 
   const queueItem =
     queueItemForContent?.trackedDownloadState === 'imported'
@@ -141,20 +135,13 @@ function ContentStatusLabel({
   }
 
   const monitored = content.monitored && gameMonitored;
-  const runtime = contentRuntime || gameRuntime;
   const isDownloading = !!grabbed && !queueItem;
 
-  const status = getStatus(
-    hasFile,
-    isDownloading,
-    releaseDate,
-    runtime,
-    monitored
-  );
+  const status = getStatus(hasFile, isDownloading, releaseDate, monitored);
 
   const textStatus =
     status === 'unmonitored'
-      ? getStatus(hasFile, isDownloading, releaseDate, runtime, true)
+      ? getStatus(hasFile, isDownloading, releaseDate, true)
       : status;
 
   return (

@@ -5,9 +5,8 @@ const statusTranslationKeys: Record<CalendarStatus, string> = {
   downloaded: 'CalendarLegendEpisodeDownloadedTooltip',
   downloading: 'CalendarLegendEpisodeDownloadingTooltip',
   unmonitored: 'CalendarLegendEpisodeUnmonitoredTooltip',
-  onAir: 'CalendarLegendEpisodeOnAirTooltip',
   missing: 'CalendarLegendEpisodeMissingTooltip',
-  unaired: 'CalendarLegendEpisodeUnairedTooltip',
+  unreleased: 'CalendarLegendEpisodeUnairedTooltip',
 };
 
 function getCalendarStatusLabel(status: CalendarStatus) {

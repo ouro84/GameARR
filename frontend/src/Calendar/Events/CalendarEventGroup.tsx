@@ -25,24 +25,24 @@ import getCalendarStatusLabel from './getCalendarStatusLabel';
 import styles from './CalendarEventGroup.module.css';
 
 interface CalendarEventGroupProps {
-  episodeIds: number[];
+  contentIds: number[];
   gameId: number;
   events: CalendarItem[];
   onEventModalOpenToggle: (isOpen: boolean) => void;
 }
 
 function CalendarEventGroup({
-  episodeIds,
+  contentIds,
   gameId,
   events,
   onEventModalOpenToggle,
 }: CalendarEventGroupProps) {
-  const isDownloading = useIsDownloadingContents(episodeIds);
+  const isDownloading = useIsDownloadingContents(contentIds);
   const game = useGame(gameId)!;
 
   const { timeFormat } = useUiSettingsValues();
 
-  const { showEpisodeInformation, fullColorEvents } = useCalendarOptions();
+  const { showContentInformation, fullColorEvents } = useCalendarOptions();
 
   const [isExpanded, setIsExpanded] = useState(false);
   const expandedContentId = useId();
@@ -88,7 +88,6 @@ function CalendarEventGroup({
     allDownloaded,
     anyDownloading,
     startTime,
-    endTime,
     anyMonitored
   );
   const expandLabel = translate('CalendarExpandEpisodeGroup', {
@@ -184,7 +183,7 @@ function CalendarEventGroup({
           })}
         </div>
 
-        {showEpisodeInformation ? (
+        {showContentInformation ? (
           <div className={styles.contentInfo}>
             {platformId}x{padNumber(firstContent.contentNumber, 2)}-
             {padNumber(lastContent.contentNumber, 2)}
@@ -203,7 +202,7 @@ function CalendarEventGroup({
         )}
       </div>
 
-      {showEpisodeInformation ? (
+      {showContentInformation ? (
         <Link
           id={toggleButtonId}
           className={styles.expandContainer}
