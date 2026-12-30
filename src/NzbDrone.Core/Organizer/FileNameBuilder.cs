@@ -327,7 +327,12 @@ namespace NzbDrone.Core.Organizer
 
                 var folderName = CleanFolderName(ReplaceTokens(pattern, tokenHandlers, namingConfig));
 
-                folderName = TrimSeparatorsRegex.Replace(folderName, string.Empty);
+                // "_" is the whole name when the first-character token finds no letter or digit
+                if (folderName != "_")
+                {
+                    folderName = TrimSeparatorsRegex.Replace(folderName, string.Empty);
+                }
+
                 folderName = folderName.Replace("{ellipsis}", "...");
 
                 return ReplaceReservedDeviceNames(folderName);
