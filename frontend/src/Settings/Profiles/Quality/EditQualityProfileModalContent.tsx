@@ -74,8 +74,8 @@ function EditQualityProfileModalContent({
     [item.items, itemFailures]
   );
 
-  const { seriesCount, importListCount } = useQualityProfileInUse(id);
-  const isInUse = seriesCount !== 0 || importListCount !== 0;
+  const { gameCount, importListCount } = useQualityProfileInUse(id);
+  const isInUse = gameCount !== 0 || importListCount !== 0;
 
   const [mode, setMode] = useState<EditQualityProfileMode>('default');
 
@@ -401,7 +401,7 @@ function EditQualityProfileModalContent({
                     <FormLabel>{translate('UpgradeUntil')}</FormLabel>
 
                     <FormInputHelpText
-                      text={translate('UpgradeUntilEpisodeHelpText')}
+                      text={translate('UpgradeUntilContentHelpText')}
                     />
 
                     <FormInput
@@ -441,7 +441,7 @@ function EditQualityProfileModalContent({
 
                     <FormInputHelpText
                       text={translate(
-                        'UpgradeUntilCustomFormatScoreEpisodeHelpText'
+                        'UpgradeUntilCustomFormatScoreContentHelpText'
                       )}
                     />
 
@@ -533,9 +533,7 @@ function EditQualityProfileModalContent({
           <div
             className={styles.deleteButtonContainer}
             title={
-              isInUse
-                ? translate('QualityProfileInUseSeriesListCollection')
-                : undefined
+              isInUse ? translate('QualityProfileInUseGameList') : undefined
             }
           >
             <Button
@@ -551,10 +549,10 @@ function EditQualityProfileModalContent({
                 title={translate('QualityProfileUsage')}
                 body={
                   <div>
-                    {seriesCount ? (
+                    {gameCount ? (
                       <div>
-                        {translate('QualityProfileUsedInCountSeries', {
-                          count: seriesCount,
+                        {translate('QualityProfileUsedInCountGames', {
+                          count: gameCount,
                         })}
                       </div>
                     ) : null}

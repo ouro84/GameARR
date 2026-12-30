@@ -69,7 +69,7 @@ function buildSections(): SectionEntry[] {
       to: '/settings/metadatasource',
       iconName: icons.GLOBE,
       title: translate('MetadataSource'),
-      summary: translate('MetadataSourceSettingsSeriesSummary'),
+      summary: translate('MetadataSourceSettingsGameSummary'),
     },
     {
       to: '/settings/tags',

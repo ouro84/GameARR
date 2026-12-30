@@ -146,13 +146,13 @@ function Notification({
 
         {supportsOnGameAdd && onGameAdd ? (
           <Label dot={false} kind={kinds.DEFAULT} size={sizes.MEDIUM}>
-            {translate('OnSeriesAdd')}
+            {translate('OnGameAdd')}
           </Label>
         ) : null}
 
         {supportsOnGameDelete && onGameDelete ? (
           <Label dot={false} kind={kinds.DEFAULT} size={sizes.MEDIUM}>
-            {translate('OnSeriesDelete')}
+            {translate('OnGameDelete')}
           </Label>
         ) : null}
 

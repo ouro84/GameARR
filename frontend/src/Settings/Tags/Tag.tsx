@@ -125,7 +125,7 @@ function Tag({ id, label }: TagProps) {
       <TagDetailsModal
         label={label}
         isTagUsed={isTagUsed}
-        seriesIds={gameIds}
+        gameIds={gameIds}
         delayProfileIds={delayProfileIds}
         importListIds={importListIds}
         notificationIds={notificationIds}

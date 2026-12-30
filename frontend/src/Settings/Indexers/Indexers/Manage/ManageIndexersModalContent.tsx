@@ -79,8 +79,8 @@ const COLUMNS: Column[] = [
   },
   {
     name: 'portSearchMaximumSingleContentAge',
-    label: () => translate('MaxEpisodeAge'),
-    columnLabel: () => translate('MaximumSingleEpisodeAge'),
+    label: () => translate('MaxContentAge'),
+    columnLabel: () => translate('MaximumSingleContentAge'),
     isSortable: true,
     isVisible: true,
   },

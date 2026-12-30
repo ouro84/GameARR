@@ -195,16 +195,16 @@ function ManageIndexersEditModalContent(
         </FormRow>
 
         <FormRow>
-          <FormLabel>{translate('MaximumSingleEpisodeAge')}</FormLabel>
+          <FormLabel>{translate('MaximumSingleContentAge')}</FormLabel>
           <FormInputHelpText
-            text={translate('MaximumSingleEpisodeAgeHelpText')}
+            text={translate('MaximumSingleContentAgeHelpText')}
           />
           <FormInput
             type={inputTypes.NUMBER}
             name="portSearchMaximumSingleContentAge"
             value={portSearchMaximumSingleContentAge}
             min={0}
-            unit="days"
+            unit={translate('UnitDays')}
             onChange={onInputChange}
           />
         </FormRow>

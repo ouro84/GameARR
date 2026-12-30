@@ -141,9 +141,9 @@ function EditReleaseProfileModalContent({
             </FormRow>
 
             <FormRow>
-              <FormLabel>{translate('AirDateRestriction')}</FormLabel>
+              <FormLabel>{translate('ReleaseDateRestriction')}</FormLabel>
               <FormInputHelpText
-                text={translate('AirDateRestrictionHelpText')}
+                text={translate('ReleaseDateRestrictionHelpText')}
               />
               <FormInput
                 {...airDateRestriction}
@@ -155,14 +155,14 @@ function EditReleaseProfileModalContent({
 
             {airDateRestriction.value ? (
               <FormRow>
-                <FormLabel>{translate('AirDateGracePeriod')}</FormLabel>
+                <FormLabel>{translate('ReleaseDateGracePeriod')}</FormLabel>
                 <FormInputHelpText
-                  text={translate('AirDateGracePeriodHelpText')}
+                  text={translate('ReleaseDateGracePeriodHelpText')}
                 />
                 <FormInput
                   {...airDateGracePeriod}
                   type={inputTypes.NUMBER}
-                  unit="hours"
+                  unit={translate('UnitHours')}
                   name="airDateGracePeriod"
                   onChange={handleInputChange}
                 />
@@ -214,7 +214,7 @@ function EditReleaseProfileModalContent({
             <FormRow>
               <FormLabel>{translate('Tags')}</FormLabel>
               <FormInputHelpText
-                text={translate('ReleaseProfileTagSeriesHelpText')}
+                text={translate('ReleaseProfileTagGameHelpText')}
               />
               <FormInput
                 type={inputTypes.TAG}
@@ -227,7 +227,7 @@ function EditReleaseProfileModalContent({
             <FormRow>
               <FormLabel>{translate('ExcludedTags')}</FormLabel>
               <FormInputHelpText
-                text={translate('ReleaseProfileExcludedTagSeriesHelpText')}
+                text={translate('ReleaseProfileExcludedTagGameHelpText')}
               />
               <FormInput
                 type={inputTypes.TAG}

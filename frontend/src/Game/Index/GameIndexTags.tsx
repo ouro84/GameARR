@@ -1,7 +1,7 @@
 import classNames from 'classnames';
 import React, { useLayoutEffect, useMemo, useState } from 'react';
+import GameTagList from 'Components/GameTagList';
 import Label from 'Components/Label';
-import SeriesTagList from 'Components/SeriesTagList';
 import Tooltip from 'Components/Tooltip/Tooltip';
 import { kinds, tooltipPositions } from 'Helpers/Props';
 import { useSortedTagList } from 'Tags/useTags';
@@ -140,7 +140,7 @@ function GameIndexTags({ tags }: GameIndexTagsProps) {
           </span>
         </div>
       }
-      tooltip={<SeriesTagList tags={tags} />}
+      tooltip={<GameTagList tags={tags} />}
       kind={kinds.DEFAULT}
       position={tooltipPositions.BOTTOM}
       isAnchorFocusable={false}

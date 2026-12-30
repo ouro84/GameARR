@@ -176,7 +176,7 @@ function EditDelayProfileModalContent({
                 <FormInput
                   type={inputTypes.NUMBER}
                   name="usenetDelay"
-                  unit="minutes"
+                  unit={translate('UnitMinutes')}
                   {...usenetDelay}
                   onChange={handleInputChange}
                 />
@@ -190,7 +190,7 @@ function EditDelayProfileModalContent({
                 <FormInput
                   type={inputTypes.NUMBER}
                   name="torrentDelay"
-                  unit="minutes"
+                  unit={translate('UnitMinutes')}
                   {...torrentDelay}
                   onChange={handleInputChange}
                 />
@@ -249,13 +249,13 @@ function EditDelayProfileModalContent({
 
           {id === 1 ? (
             <Alert className={styles.intro}>
-              {translate('DefaultDelayProfileSeries')}
+              {translate('DefaultDelayProfileGames')}
             </Alert>
           ) : (
             <FormRow>
               <FormLabel>{translate('Tags')}</FormLabel>
               <FormInputHelpText
-                text={translate('DelayProfileSeriesTagsHelpText')}
+                text={translate('DelayProfileGameTagsHelpText')}
               />
               <FormInput
                 type={inputTypes.TAG}

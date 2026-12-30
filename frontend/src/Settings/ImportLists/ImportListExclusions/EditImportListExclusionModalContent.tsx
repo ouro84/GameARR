@@ -82,9 +82,7 @@ function EditImportListExclusionModalContent({
           <FormRow>
             <FormLabel>{translate('Title')}</FormLabel>
 
-            <FormInputHelpText
-              text={translate('SeriesTitleToExcludeHelpText')}
-            />
+            <FormInputHelpText text={translate('GameTitleToExcludeHelpText')} />
 
             <FormInput
               type={inputTypes.TEXT}

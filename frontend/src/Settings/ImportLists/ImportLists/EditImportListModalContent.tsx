@@ -143,7 +143,7 @@ function EditImportListModalContent({
           <FormRow>
             <FormLabel>{translate('EnableAutomaticAdd')}</FormLabel>
             <FormInputHelpText
-              text={translate('EnableAutomaticAddSeriesHelpText')}
+              text={translate('EnableAutomaticAddGameHelpText')}
             />
             <FormInput
               type={inputTypes.CHECK}
@@ -155,10 +155,10 @@ function EditImportListModalContent({
 
           <FormRow>
             <FormLabel>
-              {translate('ImportListSearchForMissingEpisodes')}
+              {translate('ImportListSearchForMissingContents')}
             </FormLabel>
             <FormInputHelpText
-              text={translate('ImportListSearchForMissingEpisodesHelpText')}
+              text={translate('ImportListSearchForMissingContentsHelpText')}
             />
             <FormInput
               type={inputTypes.CHECK}
