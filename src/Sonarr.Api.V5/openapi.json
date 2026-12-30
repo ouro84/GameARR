@@ -2865,7 +2865,7 @@
         ],
         "parameters": [
           {
-            "name": "tvdbId",
+            "name": "igdbId",
             "in": "query",
             "schema": {
               "type": "integer",
@@ -3234,14 +3234,6 @@
             "in": "query",
             "schema": {
               "type": "string"
-            }
-          },
-          {
-            "name": "language",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
             }
           }
         ],
@@ -8582,7 +8574,7 @@
             "type": "integer",
             "format": "int32"
           },
-          "tvdbId": {
+          "igdbId": {
             "type": "integer",
             "format": "int32"
           },
@@ -9520,7 +9512,7 @@
             "type": "integer",
             "format": "int32"
           },
-          "tvdbId": {
+          "igdbId": {
             "type": "integer",
             "format": "int32"
           },
@@ -9942,6 +9934,7 @@
           "downloadClientSorting",
           "downloadClientStatusAllClients",
           "downloadClientStatusSingleClient",
+          "igdbKeysMissing",
           "importListRootFolderMissing",
           "importListRootFolderMultipleMissing",
           "importListStatusAllUnavailable",
@@ -10224,7 +10217,7 @@
             "type": "integer",
             "format": "int32"
           },
-          "tvdbId": {
+          "igdbId": {
             "type": "integer",
             "format": "int32"
           },
@@ -12400,10 +12393,6 @@
             "type": "string",
             "nullable": true
           },
-          "tvdbId": {
-            "type": "integer",
-            "format": "int32"
-          },
           "tvRageId": {
             "type": "integer",
             "format": "int32"
@@ -12554,10 +12543,6 @@
           "title": {
             "type": "string",
             "nullable": true
-          },
-          "tvdbId": {
-            "type": "integer",
-            "format": "int32"
           },
           "tvRageId": {
             "type": "integer",
