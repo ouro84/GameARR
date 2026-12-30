@@ -2,13 +2,14 @@ import React, { useMemo } from 'react';
 import ClipboardButton from 'Components/Link/ClipboardButton';
 import Link from 'Components/Link/Link';
 import Game from 'Game/Game';
+import getIgdbUrl from 'Game/getIgdbUrl';
 import { kinds, sizes } from 'Helpers/Props';
 import translate from 'Utilities/String/translate';
 import styles from './GameDetailsLinks.module.css';
 
 type GameDetailsLinksProps = Pick<
   Game,
-  'tvdbId' | 'tvMazeId' | 'imdbId' | 'tmdbId'
+  'igdbId' | 'titleSlug' | 'tvMazeId' | 'imdbId' | 'tmdbId'
 >;
 
 interface GameDetailsLink {
@@ -18,16 +19,16 @@ interface GameDetailsLink {
 }
 
 function GameDetailsLinks(props: GameDetailsLinksProps) {
-  const { tvdbId, tvMazeId, imdbId, tmdbId } = props;
+  const { igdbId, titleSlug, tvMazeId, imdbId, tmdbId } = props;
 
   const links = useMemo(() => {
     const validLinks: GameDetailsLink[] = [];
 
-    if (tvdbId) {
+    if (igdbId) {
       validLinks.push({
-        externalId: tvdbId,
-        name: 'TheTVDB',
-        url: `https://www.thetvdb.com/?tab=series&id=${tvdbId}`,
+        externalId: igdbId,
+        name: 'IGDB',
+        url: getIgdbUrl(titleSlug),
       });
     }
 
@@ -68,7 +69,7 @@ function GameDetailsLinks(props: GameDetailsLinksProps) {
     return validLinks.sort(
       (a, b) => Number(!a.externalId) - Number(!b.externalId)
     );
-  }, [tvdbId, tvMazeId, imdbId, tmdbId]);
+  }, [igdbId, titleSlug, tvMazeId, imdbId, tmdbId]);
 
   return (
     <div className={styles.links}>

@@ -7,13 +7,10 @@ namespace NzbDrone.Core.Notifications
         [FieldOption(Label = "IMDb")]
         Imdb = 0,
 
-        [FieldOption(Label = "TVDb")]
-        Tvdb = 1,
+        [FieldOption(Label = "IGDB")]
+        Igdb = 1,
 
         [FieldOption(Label = "TVMaze")]
-        Tvmaze = 2,
-
-        [FieldOption(Label = "Trakt")]
-        Trakt = 3
+        Tvmaze = 2
     }
 }

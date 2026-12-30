@@ -23,19 +23,19 @@ namespace NzbDrone.Core.Tv
     public class AddGameService : IAddGameService
     {
         private readonly IGameService _gameService;
-        private readonly IProvideSeriesInfo _seriesInfo;
+        private readonly IProvideGameInfo _gameInfo;
         private readonly IBuildFileNames _fileNameBuilder;
         private readonly IAddGameValidator _addGameValidator;
         private readonly Logger _logger;
 
         public AddGameService(IGameService gameService,
-                                IProvideSeriesInfo seriesInfo,
+                                IProvideGameInfo gameInfo,
                                 IBuildFileNames fileNameBuilder,
                                 IAddGameValidator addGameValidator,
                                 Logger logger)
         {
             _gameService = gameService;
-            _seriesInfo = seriesInfo;
+            _gameInfo = gameInfo;
             _fileNameBuilder = fileNameBuilder;
             _addGameValidator = addGameValidator;
             _logger = logger;
@@ -45,7 +45,7 @@ namespace NzbDrone.Core.Tv
         {
             Ensure.That(newGame, () => newGame).IsNotNull();
 
-            newGame = AddSkyhookData(newGame);
+            newGame = AddGameInfo(newGame);
             newGame = SetPropertiesAndValidate(newGame);
 
             _logger.Info("Adding Game {0} Path: [{1}]", newGame, newGame.Path);
@@ -58,7 +58,7 @@ namespace NzbDrone.Core.Tv
         {
             var added = DateTime.UtcNow;
             var gamesToAdd = new List<Game>();
-            var existingGameTvdbIds = _gameService.AllGameTvdbIds();
+            var existingGameIgdbIds = _gameService.AllGameIgdbIds();
 
             foreach (var s in newGames)
             {
@@ -73,18 +73,18 @@ namespace NzbDrone.Core.Tv
 
                 try
                 {
-                    var game = AddSkyhookData(s);
+                    var game = AddGameInfo(s);
                     game = SetPropertiesAndValidate(game);
                     game.Added = added;
-                    if (existingGameTvdbIds.ContainsValue(game.TvdbId))
+                    if (existingGameIgdbIds.ContainsValue(game.IgdbId))
                     {
-                        _logger.Debug("TVDB ID {0} was not added due to validation failure: Game {1} already exists in database", s.TvdbId, s);
+                        _logger.Debug("IGDB ID {0} was not added due to validation failure: Game {1} already exists in database", s.IgdbId, s);
                         continue;
                     }
 
-                    if (gamesToAdd.Any(f => f.TvdbId == game.TvdbId))
+                    if (gamesToAdd.Any(f => f.IgdbId == game.IgdbId))
                     {
-                        _logger.Trace("TVDB ID {0} was already added from another import list, not adding game {1} again", s.TvdbId, s);
+                        _logger.Trace("IGDB ID {0} was already added from another import list, not adding game {1} again", s.IgdbId, s);
                         continue;
                     }
 
@@ -97,39 +97,54 @@ namespace NzbDrone.Core.Tv
                         throw;
                     }
 
-                    _logger.Debug("Game {0} with TVDB ID {1} was not added due to validation failures. {2}", s, s.TvdbId, ex.Message);
+                    _logger.Debug("Game {0} with IGDB ID {1} was not added due to validation failures. {2}", s, s.IgdbId, ex.Message);
                 }
             }
 
             return _gameService.AddGames(gamesToAdd);
         }
 
-        private Game AddSkyhookData(Game newGame)
+        private Game AddGameInfo(Game newGame)
         {
             Tuple<Game, List<Content>> tuple;
 
             try
             {
-                tuple = _seriesInfo.GetSeriesInfo(newGame.TvdbId, newGame.Language);
+                tuple = _gameInfo.GetGameInfo(newGame.IgdbId);
             }
-            catch (GameNotFoundException)
+            catch (GameNotFoundException e)
             {
-                _logger.Error("Game {0} with TVDB ID {1} was not found, it may have been removed from TheTVDB. Path: {2}", newGame, newGame.TvdbId, newGame.Path);
+                _logger.Error("Game {0} was not added. {1} Path: {2}", newGame, e.Message, newGame.Path);
 
                 throw new ValidationException(new List<ValidationFailure>
                                               {
-                                                  new ValidationFailure("TvdbId", $"A game with this ID was not found. Path: {newGame.Path}", newGame.TvdbId)
+                                                  new ValidationFailure("IgdbId", $"{e.Message} Path: {newGame.Path}", newGame.IgdbId)
                                               });
             }
 
             var game = tuple.Item1;
 
-            // If ports were passed in on the new game use them, otherwise use the ports from Skyhook
-            newGame.Ports = newGame.Ports != null && newGame.Ports.Any() ? newGame.Ports : game.Ports;
+            newGame.Ports = GetPorts(newGame, game);
 
             game.ApplyChanges(newGame);
 
             return game;
+        }
+
+        // IGDB decides which ports exist, the ports passed in on the new game which ones are monitored
+        private static List<Port> GetPorts(Game newGame, Game gameInfo)
+        {
+            if (newGame.Ports != null && newGame.Ports.Any())
+            {
+                var monitorNewPorts = newGame.MonitorNewItems == NewItemMonitorTypes.All;
+
+                foreach (var port in gameInfo.Ports)
+                {
+                    port.Monitored = newGame.Ports.FirstOrDefault(p => p.PlatformId == port.PlatformId)?.Monitored ?? monitorNewPorts;
+                }
+            }
+
+            return gameInfo.Ports;
         }
 
         private Game SetPropertiesAndValidate(Game newGame)
@@ -141,7 +156,7 @@ namespace NzbDrone.Core.Tv
             }
 
             newGame.CleanTitle = newGame.Title.CleanGameTitle();
-            newGame.SortTitle = GameTitleNormalizer.Normalize(newGame.Title, newGame.TvdbId);
+            newGame.SortTitle = GameTitleNormalizer.Normalize(newGame.Title);
             newGame.Added = DateTime.UtcNow;
 
             if (newGame.AddOptions != null && newGame.AddOptions.Monitor == MonitorTypes.None)

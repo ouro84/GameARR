@@ -11,7 +11,7 @@ namespace Sonarr.Api.V5.Contents
     public class ContentResource : RestResource
     {
         public int GameId { get; set; }
-        public int TvdbId { get; set; }
+        public int IgdbId { get; set; }
         public int ContentFileId { get; set; }
         public int PlatformId { get; set; }
         public int ContentNumber { get; set; }
@@ -43,7 +43,7 @@ namespace Sonarr.Api.V5.Contents
                 Id = model.Id,
 
                 GameId = model.GameId,
-                TvdbId = model.TvdbId,
+                IgdbId = model.IgdbId,
                 ContentFileId = model.ContentFileId,
                 PlatformId = model.PlatformId,
                 ContentNumber = model.ContentNumber,

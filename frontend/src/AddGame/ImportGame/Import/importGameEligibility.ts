@@ -10,7 +10,7 @@ export type ImportGameEligibility =
 
 export interface ImportGameEligibilityResult {
   eligibilityById: Map<string, ImportGameEligibility>;
-  duplicateIdsByTvdbId: Map<number, string[]>;
+  duplicateIdsByIgdbId: Map<number, string[]>;
 }
 
 export interface ImportGameSelectionResult {
@@ -19,14 +19,14 @@ export interface ImportGameSelectionResult {
 }
 
 export function getImportGameSelection(
-  { eligibilityById, duplicateIdsByTvdbId }: ImportGameEligibilityResult,
+  { eligibilityById, duplicateIdsByIgdbId }: ImportGameEligibilityResult,
   selectedIds: string[]
 ): ImportGameSelectionResult {
   const selectedIdSet = new Set(selectedIds);
   const chosenDuplicateIds = new Set<string>();
   const duplicateIdsToDeselect = new Set<string>();
 
-  duplicateIdsByTvdbId.forEach((duplicateIds) => {
+  duplicateIdsByIgdbId.forEach((duplicateIds) => {
     let hasChosenId = false;
 
     duplicateIds.forEach((duplicateId) => {
@@ -54,18 +54,18 @@ export function getImportGameSelection(
 
 export function getImportGameEligibility(
   items: ImportGameEligibilityItem[],
-  existingTvdbIds: Set<number>
+  existingIgdbIds: Set<number>
 ): ImportGameEligibilityResult {
-  const idsByTvdbId = items.reduce<Map<number, string[]>>((ids, item) => {
-    const tvdbId = item.selectedGame?.tvdbId;
+  const idsByIgdbId = items.reduce<Map<number, string[]>>((ids, item) => {
+    const igdbId = item.selectedGame?.igdbId;
 
-    if (tvdbId != null) {
-      const existingIds = ids.get(tvdbId);
+    if (igdbId != null) {
+      const existingIds = ids.get(igdbId);
 
       if (existingIds) {
         existingIds.push(item.id);
       } else {
-        ids.set(tvdbId, [item.id]);
+        ids.set(igdbId, [item.id]);
       }
     }
 
@@ -74,14 +74,14 @@ export function getImportGameEligibility(
 
   const eligibilityById = items.reduce<Map<string, ImportGameEligibility>>(
     (eligibility, item) => {
-      const tvdbId = item.selectedGame?.tvdbId;
+      const igdbId = item.selectedGame?.igdbId;
       let status: ImportGameEligibility = 'unmatched';
 
-      if (tvdbId != null && existingTvdbIds.has(tvdbId)) {
+      if (igdbId != null && existingIgdbIds.has(igdbId)) {
         status = 'existing';
-      } else if (tvdbId != null && (idsByTvdbId.get(tvdbId)?.length ?? 0) > 1) {
+      } else if (igdbId != null && (idsByIgdbId.get(igdbId)?.length ?? 0) > 1) {
         status = 'duplicate';
-      } else if (tvdbId != null) {
+      } else if (igdbId != null) {
         status = 'ready';
       }
 
@@ -92,16 +92,16 @@ export function getImportGameEligibility(
     new Map()
   );
 
-  const duplicateIdsByTvdbId = new Map<number, string[]>();
+  const duplicateIdsByIgdbId = new Map<number, string[]>();
 
-  idsByTvdbId.forEach((ids, tvdbId) => {
-    if (ids.length > 1 && !existingTvdbIds.has(tvdbId)) {
-      duplicateIdsByTvdbId.set(tvdbId, ids);
+  idsByIgdbId.forEach((ids, igdbId) => {
+    if (ids.length > 1 && !existingIgdbIds.has(igdbId)) {
+      duplicateIdsByIgdbId.set(igdbId, ids);
     }
   });
 
   return {
     eligibilityById,
-    duplicateIdsByTvdbId,
+    duplicateIdsByIgdbId,
   };
 }

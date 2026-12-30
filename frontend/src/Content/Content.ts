@@ -3,7 +3,7 @@ import Game from 'Game/Game';
 
 interface Content extends ModelBase {
   gameId: number;
-  tvdbId: number;
+  igdbId: number;
   contentFileId: number;
   platformId: number;
   contentNumber: number;

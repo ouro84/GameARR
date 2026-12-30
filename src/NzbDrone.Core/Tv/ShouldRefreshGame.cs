@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Linq;
 using NLog;
-using NzbDrone.Common.Extensions;
 
 namespace NzbDrone.Core.Tv
 {
@@ -12,6 +11,11 @@ namespace NzbDrone.Core.Tv
 
     public class ShouldRefreshGame : ICheckIfGameShouldBeRefreshed
     {
+        // The task runs every 12 hours: waiting for a full day would often mean 36 hours
+        private static readonly TimeSpan DailyInterval = TimeSpan.FromHours(23);
+        private static readonly TimeSpan DefaultInterval = TimeSpan.FromDays(14);
+        private static readonly TimeSpan RecentRelease = TimeSpan.FromDays(30);
+
         private readonly IContentService _contentService;
         private readonly Logger _logger;
 
@@ -25,54 +29,38 @@ namespace NzbDrone.Core.Tv
         {
             try
             {
-                if (game.LastInfoSync < DateTime.UtcNow.AddDays(-30))
+                if (!game.LastInfoSync.HasValue)
                 {
-                    _logger.Trace("Game {0} last updated more than 30 days ago, should refresh.", game.Title);
+                    _logger.Trace("Game {0} was never updated, should refresh.", game.Title);
                     return true;
                 }
 
-                var contents = _contentService.GetContentByGame(game.Id);
+                var interval = IsUpcomingOrRecent(game) ? DailyInterval : DefaultInterval;
+                var shouldRefresh = game.LastInfoSync.Value <= DateTime.UtcNow - interval;
 
-                var atLeastOneReleasedContentWithoutTitle = contents.Any(e =>
-                    e.ReleaseDate.HasValue && e.ReleaseDate.Value.Before(DateTime.UtcNow) &&
-                    e.Title.Equals("TBA", StringComparison.Ordinal));
+                _logger.Trace("Game {0} last updated {1}, to refresh after {2}: {3}.", game.Title, game.LastInfoSync, interval, shouldRefresh);
 
-                if (atLeastOneReleasedContentWithoutTitle)
-                {
-                    _logger.Trace("Game {0} with at least one released content with TBA title, should refresh.",
-                        game.Title);
-                    return true;
-                }
-
-                if (game.LastInfoSync >= DateTime.UtcNow.AddHours(-6))
-                {
-                    _logger.Trace("Game {0} last updated less than 6 hours ago, should not be refreshed.",
-                        game.Title);
-                    return false;
-                }
-
-                if (game.Status != GameStatusType.Ended)
-                {
-                    _logger.Trace("Game {0} is not ended, should refresh.", game.Title);
-                    return true;
-                }
-
-                var lastContent = contents.MaxBy(e => e.ReleaseDate);
-
-                if (lastContent != null && lastContent.ReleaseDate > DateTime.UtcNow.AddDays(-30))
-                {
-                    _logger.Trace("Last content in {0} released less than 30 days ago, should refresh.", game.Title);
-                    return true;
-                }
-
-                _logger.Trace("Game {0} ended long ago, should not be refreshed.", game.Title);
-                return false;
+                return shouldRefresh;
             }
             catch (Exception e)
             {
                 _logger.Error(e, "Unable to determine if game should refresh, will try to refresh.");
                 return true;
             }
+        }
+
+        private bool IsUpcomingOrRecent(Game game)
+        {
+            if (game.Status == GameStatusType.Upcoming)
+            {
+                return true;
+            }
+
+            var firstRelease = _contentService.GetContentByGame(game.Id)
+                .Where(c => c.ContentNumber == Content.BaseGameNumber)
+                .Min(c => c.ReleaseDate);
+
+            return firstRelease > DateTime.UtcNow - RecentRelease;
         }
     }
 }

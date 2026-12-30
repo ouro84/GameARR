@@ -2,6 +2,7 @@ import classNames from 'classnames';
 import React, { useCallback, useEffect, useRef } from 'react';
 import IconButton from 'Components/Link/IconButton';
 import Link from 'Components/Link/Link';
+import getIgdbUrl from 'Game/getIgdbUrl';
 import useExistingGame from 'Game/useExistingGame';
 import { icons } from 'Helpers/Props';
 import translate from 'Utilities/String/translate';
@@ -10,24 +11,26 @@ import styles from './ImportGameSearchResult.module.css';
 
 interface ImportGameSearchResultProps {
   id: string;
-  tvdbId: number;
+  igdbId: number;
   title: string;
+  titleSlug: string;
   year: number;
   network?: string;
   isHighlighted: boolean;
-  onPress: (tvdbId: number) => void;
+  onPress: (igdbId: number) => void;
 }
 
 function ImportGameSearchResult({
   id,
-  tvdbId,
+  igdbId,
   title,
+  titleSlug,
   year,
   network,
   isHighlighted,
   onPress,
 }: ImportGameSearchResultProps) {
-  const existingGame = useExistingGame(tvdbId);
+  const existingGame = useExistingGame(igdbId);
 
   const rowRef = useRef<HTMLDivElement>(null);
 
@@ -38,8 +41,8 @@ function ImportGameSearchResult({
   }, [isHighlighted]);
 
   const handlePress = useCallback(() => {
-    onPress(tvdbId);
-  }, [tvdbId, onPress]);
+    onPress(igdbId);
+  }, [igdbId, onPress]);
 
   return (
     <div
@@ -63,15 +66,15 @@ function ImportGameSearchResult({
         </Link>
       </div>
 
-      <div className={styles.tvdbLinkCell} role="gridcell">
+      <div className={styles.igdbLinkCell} role="gridcell">
         <IconButton
-          className={styles.tvdbLink}
-          iconClassName={styles.tvdbLinkIcon}
+          className={styles.igdbLink}
+          iconClassName={styles.igdbLinkIcon}
           name={icons.EXTERNAL_LINK}
           size={16}
-          to={`https://www.thetvdb.com/?tab=series&id=${tvdbId}`}
-          title={translate('ViewGameOnTvdb', { title })}
-          aria-label={translate('ViewGameOnTvdb', { title })}
+          to={getIgdbUrl(titleSlug)}
+          title={translate('ViewGameOnIgdb', { title })}
+          aria-label={translate('ViewGameOnIgdb', { title })}
         />
       </div>
     </div>

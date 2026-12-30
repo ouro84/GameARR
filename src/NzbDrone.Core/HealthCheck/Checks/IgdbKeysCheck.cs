@@ -22,11 +22,9 @@ namespace NzbDrone.Core.HealthCheck.Checks
                 return new HealthCheck(GetType());
             }
 
-            // HealthCheckReason is part of the v5 API, which only changes with the settings screen (#3):
-            // until it gets a reason of its own, this check borrows the most general one.
             return new HealthCheck(GetType(),
                 HealthCheckResult.Error,
-                HealthCheckReason.ServerNotification,
+                HealthCheckReason.IgdbKeysMissing,
                 _localizationService.GetLocalizedString("IgdbKeysMissingHealthCheckMessage"),
                 "#igdb-keys-missing");
         }

@@ -38,15 +38,22 @@ namespace NzbDrone.Core.Tv
 
             var updateList = new List<Content>();
             var newList = new List<Content>();
-            var dupeFreeRemoteContents = remoteContents.DistinctBy(m => new { m.PlatformId, m.ContentNumber }).ToList();
+            var lastNumbers = existingContents.GroupBy(c => c.PlatformId).ToDictionary(g => g.Key, g => g.Max(c => c.ContentNumber));
 
-            var orderedContents = dupeFreeRemoteContents.OrderBy(e => e.PlatformId).ThenBy(e => e.ContentNumber).ToList();
+            // New contents take their number in this order
+            var orderedContents = remoteContents
+                .DistinctBy(c => new { c.PlatformId, IgdbId = IsBaseGame(c) ? 0 : c.IgdbId })
+                .OrderBy(c => c.PlatformId)
+                .ThenByDescending(IsBaseGame)
+                .ThenBy(c => c.ReleaseDate ?? DateTime.MaxValue)
+                .ThenBy(c => c.IgdbId)
+                .ToList();
 
             foreach (var content in orderedContents)
             {
                 try
                 {
-                    var contentToUpdate = existingContents.FirstOrDefault(e => e.PlatformId == content.PlatformId && e.ContentNumber == content.ContentNumber);
+                    var contentToUpdate = FindExisting(existingContents, content);
 
                     if (contentToUpdate != null)
                     {
@@ -57,12 +64,12 @@ namespace NzbDrone.Core.Tv
                     {
                         contentToUpdate = new Content();
                         contentToUpdate.Monitored = GetMonitoredStatus(content, ports);
+                        contentToUpdate.ContentNumber = IsBaseGame(content) ? Content.BaseGameNumber : NextNumber(lastNumbers, content.PlatformId);
                         newList.Add(contentToUpdate);
                     }
 
                     contentToUpdate.GameId = game.Id;
-                    contentToUpdate.TvdbId = content.TvdbId;
-                    contentToUpdate.ContentNumber = content.ContentNumber;
+                    contentToUpdate.IgdbId = content.IgdbId;
                     contentToUpdate.PlatformId = content.PlatformId;
                     contentToUpdate.Title = content.Title ?? "TBA";
                     contentToUpdate.Overview = content.Overview;
@@ -108,6 +115,29 @@ namespace NzbDrone.Core.Tv
             }
         }
 
+        private static bool IsBaseGame(Content content)
+        {
+            return content.ContentNumber == Content.BaseGameNumber;
+        }
+
+        // Another entry can bring the platform of the base game, which stays the same content
+        private static Content FindExisting(List<Content> existingContents, Content content)
+        {
+            return existingContents.FirstOrDefault(e =>
+                e.PlatformId == content.PlatformId &&
+                IsBaseGame(e) == IsBaseGame(content) &&
+                (IsBaseGame(e) || e.IgdbId == content.IgdbId));
+        }
+
+        // Files are named after the number: a content keeps it, and nothing inserted later moves it
+        private static int NextNumber(Dictionary<int, int> lastNumbers, int platformId)
+        {
+            var number = Math.Max(lastNumbers.GetValueOrDefault(platformId), Content.BaseGameNumber) + 1;
+            lastNumbers[platformId] = number;
+
+            return number;
+        }
+
         private bool GetMonitoredStatus(Content content, IEnumerable<Port> ports)
         {
             var port = ports.SingleOrDefault(c => c.PlatformId == content.PlatformId);
@@ -129,7 +159,7 @@ namespace NzbDrone.Core.Tv
             {
                 if (hasExisting)
                 {
-                    _logger.Warn("Game {0} ({1}) had {2} old contents appear, please check monitored status.", game.TvdbId, game.Title, oldContents.Count);
+                    _logger.Warn("Game {0} ({1}) had {2} old contents appear, please check monitored status.", game.IgdbId, game.Title, oldContents.Count);
                 }
                 else
                 {
@@ -143,7 +173,7 @@ namespace NzbDrone.Core.Tv
                         }
                     }
 
-                    _logger.Warn("Game {0} ({1}) had {2} old contents appear, unmonitored released contents to prevent unexpected downloads.", game.TvdbId, game.Title, oldContents.Count);
+                    _logger.Warn("Game {0} ({1}) had {2} old contents appear, unmonitored released contents to prevent unexpected downloads.", game.IgdbId, game.Title, oldContents.Count);
                 }
             }
         }

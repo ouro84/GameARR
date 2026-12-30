@@ -20,7 +20,7 @@ namespace NzbDrone.Core.Tv
         List<Game> FindGames(IEnumerable<int> gameIds);
         Game AddGame(Game newGame);
         List<Game> AddGames(List<Game> newGames);
-        Game FindByTvdbId(int tvdbId);
+        Game FindByIgdbId(int igdbId);
         List<Game> FindByTvRageId(int tvRageId);
         List<Game> FindByImdbId(string imdbId);
         List<Game> FindByTmdbId(int tmdbId);
@@ -30,7 +30,7 @@ namespace NzbDrone.Core.Tv
         void DeleteGames(List<int> gameIds, bool deleteFiles, bool addImportListExclusion);
         List<Game> GetAllGames();
         List<Game> GetGamesByStatus(GameStatusType status);
-        Dictionary<int, int> AllGameTvdbIds();
+        Dictionary<int, int> AllGameIgdbIds();
         Dictionary<int, string> GetAllGamePaths();
         Dictionary<int, List<int>> GetAllGameTags();
         List<Game> AllForTag(int tagId);
@@ -102,9 +102,9 @@ namespace NzbDrone.Core.Tv
             return newGames;
         }
 
-        public Game FindByTvdbId(int tvRageId)
+        public Game FindByIgdbId(int igdbId)
         {
-            return _gameRepository.FindByTvdbId(tvRageId);
+            return _gameRepository.FindByIgdbId(igdbId);
         }
 
         public List<Game> FindByTvRageId(int tvRageId)
@@ -154,9 +154,9 @@ namespace NzbDrone.Core.Tv
             return _gameRepository.FindByStatus(status);
         }
 
-        public Dictionary<int, int> AllGameTvdbIds()
+        public Dictionary<int, int> AllGameIgdbIds()
         {
-            return _gameRepository.AllGameTvdbIds();
+            return _gameRepository.AllGameIgdbIds();
         }
 
         public Dictionary<int, string> GetAllGamePaths()

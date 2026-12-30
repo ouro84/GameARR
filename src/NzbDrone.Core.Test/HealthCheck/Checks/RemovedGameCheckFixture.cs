@@ -48,7 +48,7 @@ namespace NzbDrone.Core.Test.HealthCheck.Checks
         }
 
         [Test]
-        public void should_return_error_if_game_no_longer_on_tvdb()
+        public void should_return_error_if_game_no_longer_on_igdb()
         {
             GivenGames(4, 1);
 
@@ -56,7 +56,7 @@ namespace NzbDrone.Core.Test.HealthCheck.Checks
         }
 
         [Test]
-        public void should_return_error_if_multiple_games_no_longer_on_tvdb()
+        public void should_return_error_if_multiple_games_no_longer_on_igdb()
         {
             GivenGames(4, 2);
 
@@ -64,7 +64,7 @@ namespace NzbDrone.Core.Test.HealthCheck.Checks
         }
 
         [Test]
-        public void should_return_ok_if_all_games_still_on_tvdb()
+        public void should_return_ok_if_all_games_still_on_igdb()
         {
             GivenGames(4, 0);
 

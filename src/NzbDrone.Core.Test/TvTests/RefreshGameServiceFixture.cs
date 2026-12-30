@@ -3,17 +3,21 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using FizzWare.NBuilder;
+using FluentAssertions;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.AutoTagging;
 using NzbDrone.Core.Exceptions;
-using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.Messaging.Commands;
+using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.MetadataSource;
+using NzbDrone.Core.MetadataSource.Igdb;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
 using NzbDrone.Core.Tv.Commands;
+using NzbDrone.Core.Tv.Events;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.TvTests
@@ -32,7 +36,6 @@ namespace NzbDrone.Core.Test.TvTests
 
             _game = Builder<Game>.CreateNew()
                                      .With(s => s.Status = GameStatusType.Continuing)
-                                     .With(s => s.Language = Language.English)
                                      .With(s => s.Ports = new List<Port>
                                                             {
                                                                 port1
@@ -43,9 +46,9 @@ namespace NzbDrone.Core.Test.TvTests
                   .Setup(s => s.GetGame(_game.Id))
                   .Returns(_game);
 
-            Mocker.GetMock<IProvideSeriesInfo>()
-                  .Setup(s => s.GetSeriesInfo(It.IsAny<int>(), It.IsAny<Language>()))
-                  .Callback<int, Language>((p, _) => { throw new GameNotFoundException(p); });
+            Mocker.GetMock<IProvideGameInfo>()
+                  .Setup(s => s.GetGameInfo(It.IsAny<int>()))
+                  .Throws(new GameNotFoundException(_game.IgdbId, "The reason."));
 
             Mocker.GetMock<IAutoTaggingService>()
                 .Setup(s => s.GetTagChanges(_game))
@@ -54,8 +57,8 @@ namespace NzbDrone.Core.Test.TvTests
 
         private void GivenNewGameInfo(Game game)
         {
-            Mocker.GetMock<IProvideSeriesInfo>()
-                  .Setup(s => s.GetSeriesInfo(_game.TvdbId, Language.English))
+            Mocker.GetMock<IProvideGameInfo>()
+                  .Setup(s => s.GetGameInfo(_game.IgdbId))
                   .Returns(new Tuple<Game, List<Content>>(game, new List<Content>()));
         }
 
@@ -138,54 +141,74 @@ namespace NzbDrone.Core.Test.TvTests
         }
 
         [Test]
-        public void should_log_error_if_tvdb_id_not_found()
+        public void should_mark_as_deleted_if_igdb_no_longer_has_the_game()
         {
-            Subject.Execute(new RefreshGameCommand(new List<int> { _game.Id }));
+            GameStatusType? savedStatus = null;
+            DateTime? savedSync = null;
 
             Mocker.GetMock<IGameService>()
-                .Verify(v => v.UpdateGame(It.Is<Game>(s => s.Status == GameStatusType.Deleted), It.IsAny<bool>(), It.IsAny<bool>()), Times.Once());
+                  .Setup(v => v.UpdateGame(It.IsAny<Game>(), It.IsAny<bool>(), It.IsAny<bool>()))
+                  .Callback<Game, bool, bool>((g, _, _) => (savedStatus, savedSync) = (g.Status, g.LastInfoSync));
+
+            Subject.Execute(new RefreshGameCommand(new List<int> { _game.Id }));
+
+            savedStatus.Should().Be(GameStatusType.Deleted);
+            savedSync.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromMinutes(1));
+
+            Mocker.GetMock<IEventAggregator>()
+                  .Verify(v => v.PublishEvent(It.Is<GameUpdatedEvent>(e => e.Game == _game)), Times.Once());
 
             ExceptionVerification.ExpectedErrors(1);
         }
 
         [Test]
-        public void should_mark_as_deleted_if_tvdb_id_not_found()
-        {
-            Subject.Execute(new RefreshGameCommand(new List<int> { _game.Id }));
-
-            Mocker.GetMock<IGameService>()
-                .Verify(v => v.UpdateGame(It.Is<Game>(s => s.Status == GameStatusType.Deleted), It.IsAny<bool>(), It.IsAny<bool>()), Times.Once());
-
-            ExceptionVerification.ExpectedErrors(1);
-        }
-
-        [Test]
-        public void should_not_remark_as_deleted_if_tvdb_id_not_found()
+        public void should_not_announce_a_deleted_game_twice()
         {
             _game.Status = GameStatusType.Deleted;
 
             Subject.Execute(new RefreshGameCommand(new List<int> { _game.Id }));
 
-            Mocker.GetMock<IGameService>()
-                .Verify(v => v.UpdateGame(It.IsAny<Game>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Never());
+            Mocker.GetMock<IEventAggregator>()
+                  .Verify(v => v.PublishEvent(It.IsAny<GameUpdatedEvent>()), Times.Never());
 
             ExceptionVerification.ExpectedErrors(1);
         }
 
         [Test]
-        public void should_update_if_tvdb_id_changed()
+        public void should_not_mark_as_deleted_if_igdb_cannot_be_reached()
         {
-            var newGameInfo = _game.JsonClone();
-            newGameInfo.TvdbId = _game.TvdbId + 1;
-
-            GivenNewGameInfo(newGameInfo);
+            Mocker.GetMock<IProvideGameInfo>()
+                  .Setup(s => s.GetGameInfo(_game.IgdbId))
+                  .Throws(new IgdbException("Unable to communicate with IGDB."));
 
             Subject.Execute(new RefreshGameCommand(new List<int> { _game.Id }));
 
-            Mocker.GetMock<IGameService>()
-                .Verify(v => v.UpdateGame(It.Is<Game>(s => s.TvdbId == newGameInfo.TvdbId), It.IsAny<bool>(), It.IsAny<bool>()));
+            _game.Status.Should().Be(GameStatusType.Continuing);
 
-            ExceptionVerification.ExpectedWarns(1);
+            Mocker.GetMock<IGameService>()
+                  .Verify(v => v.UpdateGame(It.IsAny<Game>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Never());
+
+            ExceptionVerification.ExpectedErrors(1);
+        }
+
+        [TestCase(CommandTrigger.Manual, 1)]
+        [TestCase(CommandTrigger.Scheduled, 0)]
+        public void should_always_refresh_every_game_when_asked_by_hand(CommandTrigger trigger, int expected)
+        {
+            GivenNewGameInfo(_game.JsonClone());
+
+            Mocker.GetMock<IGameService>()
+                  .Setup(s => s.GetAllGames())
+                  .Returns(new List<Game> { _game });
+
+            Mocker.GetMock<ICheckIfGameShouldBeRefreshed>()
+                  .Setup(s => s.ShouldRefresh(It.IsAny<Game>()))
+                  .Returns(false);
+
+            Subject.Execute(new RefreshGameCommand { Trigger = trigger });
+
+            Mocker.GetMock<IProvideGameInfo>()
+                  .Verify(v => v.GetGameInfo(_game.IgdbId), Times.Exactly(expected));
         }
 
         [Test]
@@ -235,8 +258,8 @@ namespace NzbDrone.Core.Test.TvTests
         [Test]
         public void should_rescan_game_if_updating_fails()
         {
-            Mocker.GetMock<IProvideSeriesInfo>()
-                  .Setup(s => s.GetSeriesInfo(_game.Id, Language.English))
+            Mocker.GetMock<IProvideGameInfo>()
+                  .Setup(s => s.GetGameInfo(_game.IgdbId))
                   .Throws(new IOException());
 
             Subject.Execute(new RefreshGameCommand(new List<int> { _game.Id }));
@@ -250,9 +273,9 @@ namespace NzbDrone.Core.Test.TvTests
         [Test]
         public void should_not_rescan_game_if_updating_fails_with_game_not_found()
         {
-            Mocker.GetMock<IProvideSeriesInfo>()
-                  .Setup(s => s.GetSeriesInfo(_game.Id, Language.English))
-                  .Throws(new GameNotFoundException(_game.Id));
+            Mocker.GetMock<IProvideGameInfo>()
+                  .Setup(s => s.GetGameInfo(_game.IgdbId))
+                  .Throws(new GameNotFoundException(_game.IgdbId, "The reason."));
 
             Subject.Execute(new RefreshGameCommand(new List<int> { _game.Id }));
 

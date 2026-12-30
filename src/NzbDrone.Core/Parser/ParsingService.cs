@@ -14,7 +14,7 @@ namespace NzbDrone.Core.Parser
     {
         Game GetGame(string title);
         FindGameResult GetGameMatch(string title);
-        RemoteContent Map(ParsedContentInfo parsedContentInfo, int tvdbId, int tvRageId, string imdbId, int tmdbId, SearchCriteriaBase searchCriteria = null);
+        RemoteContent Map(ParsedContentInfo parsedContentInfo, int tvRageId, string imdbId, int tmdbId, SearchCriteriaBase searchCriteria = null);
         RemoteContent Map(ParsedContentInfo parsedContentInfo, Game game);
         RemoteContent Map(ParsedContentInfo parsedContentInfo, int gameId, IEnumerable<int> contentIds);
         List<Content> GetContents(ParsedContentInfo parsedContentInfo, Game game, bool sceneSource, SearchCriteriaBase searchCriteria = null);
@@ -88,7 +88,7 @@ namespace NzbDrone.Core.Parser
             var year = parsedContentInfo.GameTitleInfo.Year;
             Game foundGame = null;
 
-            // Match each title individually, they must all resolve to the same tvdbid
+            // Match each title individually, they must all resolve to the same game
             foreach (var title in parsedContentInfo.GameTitleInfo.AllTitles)
             {
                 Game game = null;
@@ -115,9 +115,9 @@ namespace NzbDrone.Core.Parser
                     continue;
                 }
 
-                if (foundGame != null && game.TvdbId != foundGame.TvdbId)
+                if (foundGame != null && game.IgdbId != foundGame.IgdbId)
                 {
-                    _logger.Trace("Title {0} both matches tvdbid {1} and {2}, no game selected.", parsedContentInfo.GameTitle, foundGame.TvdbId, game.TvdbId);
+                    _logger.Trace("Title {0} both matches igdbid {1} and {2}, no game selected.", parsedContentInfo.GameTitle, foundGame.IgdbId, game.IgdbId);
                     return null;
                 }
 
@@ -127,14 +127,14 @@ namespace NzbDrone.Core.Parser
             return foundGame;
         }
 
-        public RemoteContent Map(ParsedContentInfo parsedContentInfo, int tvdbId, int tvRageId, string imdbId, int tmdbId, SearchCriteriaBase searchCriteria = null)
+        public RemoteContent Map(ParsedContentInfo parsedContentInfo, int tvRageId, string imdbId, int tmdbId, SearchCriteriaBase searchCriteria = null)
         {
-            return Map(parsedContentInfo, tvdbId, tvRageId, imdbId, tmdbId, null, searchCriteria);
+            return Map(parsedContentInfo, tvRageId, imdbId, tmdbId, null, searchCriteria);
         }
 
         public RemoteContent Map(ParsedContentInfo parsedContentInfo, Game game)
         {
-            return Map(parsedContentInfo, 0, 0, null, 0, game, null);
+            return Map(parsedContentInfo, 0, null, 0, game, null);
         }
 
         public RemoteContent Map(ParsedContentInfo parsedContentInfo, int gameId, IEnumerable<int> contentIds)
@@ -147,7 +147,7 @@ namespace NzbDrone.Core.Parser
                    };
         }
 
-        private RemoteContent Map(ParsedContentInfo parsedContentInfo, int tvdbId, int tvRageId, string imdbId, int tmdbId, Game game, SearchCriteriaBase searchCriteria)
+        private RemoteContent Map(ParsedContentInfo parsedContentInfo, int tvRageId, string imdbId, int tmdbId, Game game, SearchCriteriaBase searchCriteria)
         {
             var remoteContent = new RemoteContent
             {
@@ -156,7 +156,7 @@ namespace NzbDrone.Core.Parser
 
             if (game == null)
             {
-                var gameMatch = FindGame(parsedContentInfo, tvdbId, tvRageId, imdbId, tmdbId, searchCriteria);
+                var gameMatch = FindGame(parsedContentInfo, tvRageId, imdbId, tmdbId, searchCriteria);
 
                 if (gameMatch != null)
                 {
@@ -196,7 +196,7 @@ namespace NzbDrone.Core.Parser
         {
             if (sceneSource)
             {
-                var remoteContent = Map(parsedContentInfo, 0, 0, null, 0, game, searchCriteria);
+                var remoteContent = Map(parsedContentInfo, 0, null, 0, game, searchCriteria);
 
                 return remoteContent.Contents;
             }
@@ -242,7 +242,7 @@ namespace NzbDrone.Core.Parser
             return contents.DistinctBy(e => e.Id).ToList();
         }
 
-        private FindGameResult FindGame(ParsedContentInfo parsedContentInfo, int tvdbId, int tvRageId, string imdbId, int tmdbId, SearchCriteriaBase searchCriteria)
+        private FindGameResult FindGame(ParsedContentInfo parsedContentInfo, int tvRageId, string imdbId, int tmdbId, SearchCriteriaBase searchCriteria)
         {
             Game game = null;
 
@@ -259,19 +259,7 @@ namespace NzbDrone.Core.Parser
                     return new FindGameResult(searchCriteria.Game, GameMatchType.Title);
                 }
 
-                if (tvdbId > 0 && tvdbId == searchCriteria.Game.TvdbId)
-                {
-                    _logger.ForDebugEvent()
-                           .Message("Found matching game by TVDB ID {0}, an alias may be needed for: {1}", tvdbId, parsedContentInfo.GameTitle)
-                           .Property("TvdbId", tvdbId)
-                           .Property("ParsedContentInfo", parsedContentInfo)
-                           .WriteSentryWarn("TvdbIdMatch", tvdbId.ToString(), parsedContentInfo.GameTitle)
-                           .Log();
-
-                    return new FindGameResult(searchCriteria.Game, GameMatchType.Id);
-                }
-
-                if (tvRageId > 0 && tvRageId == searchCriteria.Game.TvRageId && tvdbId <= 0)
+                if (tvRageId > 0 && tvRageId == searchCriteria.Game.TvRageId)
                 {
                     _logger.ForDebugEvent()
                            .Message("Found matching game by TVRage ID {0}, an alias may be needed for: {1}", tvRageId, parsedContentInfo.GameTitle)
@@ -283,7 +271,7 @@ namespace NzbDrone.Core.Parser
                     return new FindGameResult(searchCriteria.Game, GameMatchType.Id);
                 }
 
-                if (imdbId.IsNotNullOrWhiteSpace() && imdbId.Equals(searchCriteria.Game.ImdbId, StringComparison.Ordinal) && tvdbId <= 0)
+                if (imdbId.IsNotNullOrWhiteSpace() && imdbId.Equals(searchCriteria.Game.ImdbId, StringComparison.Ordinal))
                 {
                     _logger.ForDebugEvent()
                            .Message("Found matching game by IMDb ID {0}, an alias may be needed for: {1}", imdbId, parsedContentInfo.GameTitle)
@@ -295,7 +283,7 @@ namespace NzbDrone.Core.Parser
                     return new FindGameResult(searchCriteria.Game, GameMatchType.Id);
                 }
 
-                if (tmdbId > 0 && tmdbId == searchCriteria.Game.TmdbId && tvdbId <= 0)
+                if (tmdbId > 0 && tmdbId == searchCriteria.Game.TmdbId)
                 {
                     _logger.ForDebugEvent()
                            .Message("Found matching game by TMDb ID {0}, an alias may be needed for: {1}", tmdbId, parsedContentInfo.GameTitle)
@@ -329,24 +317,7 @@ namespace NzbDrone.Core.Parser
                 matchType = GameMatchType.Title;
             }
 
-            if (game == null && tvdbId > 0)
-            {
-                game = _gameService.FindByTvdbId(tvdbId);
-
-                if (game != null)
-                {
-                    _logger.ForDebugEvent()
-                           .Message("Found matching game by TVDB ID {0}, an alias may be needed for: {1}", tvdbId, parsedContentInfo.GameTitle)
-                           .Property("TvdbId", tvdbId)
-                           .Property("ParsedContentInfo", parsedContentInfo)
-                           .WriteSentryWarn("TvdbIdMatch", tvdbId.ToString(), parsedContentInfo.GameTitle)
-                           .Log();
-
-                    matchType = GameMatchType.Id;
-                }
-            }
-
-            if (game == null && tvRageId > 0 && tvdbId <= 0)
+            if (game == null && tvRageId > 0)
             {
                 game = FindGameByTvRageId(tvRageId, parsedContentInfo?.GameTitle, ambiguousGames);
 
@@ -363,7 +334,7 @@ namespace NzbDrone.Core.Parser
                 }
             }
 
-            if (game == null && imdbId.IsNotNullOrWhiteSpace() && tvdbId <= 0)
+            if (game == null && imdbId.IsNotNullOrWhiteSpace())
             {
                 game = FindGameByImdbId(imdbId, parsedContentInfo?.GameTitle, ambiguousGames);
 
@@ -380,7 +351,7 @@ namespace NzbDrone.Core.Parser
                 }
             }
 
-            if (game == null && tmdbId > 0 && tvdbId <= 0)
+            if (game == null && tmdbId > 0)
             {
                 game = FindGameByTmdbId(tmdbId, parsedContentInfo?.GameTitle, ambiguousGames);
 

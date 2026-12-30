@@ -399,7 +399,7 @@ namespace NzbDrone.Core.Notifications.CustomScript
             environmentVariables.Add("Sonarr_Game_Title", game.Title);
             environmentVariables.Add("Sonarr_Game_TitleSlug", game.TitleSlug);
             environmentVariables.Add("Sonarr_Game_Path", game.Path);
-            environmentVariables.Add("Sonarr_Game_TvdbId", game.TvdbId.ToString());
+            environmentVariables.Add("Sonarr_Game_IgdbId", game.IgdbId.ToString());
             environmentVariables.Add("Sonarr_Game_TvMazeId", game.TvMazeId.ToString());
             environmentVariables.Add("Sonarr_Game_TmdbId", game.TmdbId.ToString());
             environmentVariables.Add("Sonarr_Game_ImdbId", game.ImdbId ?? string.Empty);

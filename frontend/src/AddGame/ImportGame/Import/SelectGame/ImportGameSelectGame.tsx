@@ -26,7 +26,6 @@ import LoadingIndicator from 'Components/Loading/LoadingIndicator';
 import useExistingGame from 'Game/useExistingGame';
 import useDebounce from 'Helpers/Hooks/useDebounce';
 import { icons, kinds } from 'Helpers/Props';
-import { usePreferredMetadataLanguage } from 'Language/useLanguages';
 import { InputChanged } from 'typings/inputs';
 import getErrorMessage from 'Utilities/Object/getErrorMessage';
 import translate from 'Utilities/String/translate';
@@ -59,8 +58,7 @@ function ImportGameSelectGame({
 }: ImportGameSelectGameProps) {
   const importGameItem = useImportGameItem(id);
   const { selectedGame, name } = importGameItem ?? {};
-  const language = usePreferredMetadataLanguage();
-  const existingGame = useExistingGame(selectedGame?.tvdbId);
+  const existingGame = useExistingGame(selectedGame?.igdbId);
 
   const [term, setTerm] = useState(name);
   const [editText, setEditText] = useState('');
@@ -76,7 +74,6 @@ function ImportGameSelectGame({
 
   const { isFetching, isFetched, error, data } = useLookupGames(
     query,
-    language,
     isCurrentLookupQueueItem
   );
 
@@ -147,8 +144,8 @@ function ImportGameSelectGame({
   );
 
   const handleGameSelect = useCallback(
-    (tvdbId: number) => {
-      const nextGame = data.find((item) => item.tvdbId === tvdbId);
+    (igdbId: number) => {
+      const nextGame = data.find((item) => item.igdbId === igdbId);
 
       if (!nextGame) {
         return;
@@ -174,7 +171,7 @@ function ImportGameSelectGame({
 
         if (item) {
           event.preventDefault();
-          handleGameSelect(item.tvdbId);
+          handleGameSelect(item.igdbId);
         }
       } else if (event.key === 'Escape') {
         setIsEditing(false);
@@ -330,10 +327,11 @@ function ImportGameSelectGame({
               {data.map((item, index) => {
                 return (
                   <ImportGameSearchResult
-                    key={item.tvdbId}
+                    key={item.igdbId}
                     id={`${resultsId}_${index}`}
-                    tvdbId={item.tvdbId}
+                    igdbId={item.igdbId}
                     title={item.title}
+                    titleSlug={item.titleSlug}
                     year={item.year}
                     network={item.network}
                     isHighlighted={index === highlightedIndex}

@@ -172,22 +172,21 @@ namespace NzbDrone.Core.Notifications.Gotify
                             linkUrl = $"https://www.imdb.com/title/{game.ImdbId}";
                         }
 
-                        if (linkType == MetadataLinkType.Tvdb && game.TvdbId > 0)
+                        if (linkType == MetadataLinkType.Igdb && game.TitleSlug.IsNotNullOrWhiteSpace())
                         {
-                            linkText = "TVDb";
-                            linkUrl = $"http://www.thetvdb.com/?tab=series&id={game.TvdbId}";
-                        }
-
-                        if (linkType == MetadataLinkType.Trakt && game.TvdbId > 0)
-                        {
-                            linkText = "Trakt";
-                            linkUrl = $"http://trakt.tv/search/tvdb/{game.TvdbId}?id_type=show";
+                            linkText = "IGDB";
+                            linkUrl = NotificationMetadataLinkGenerator.GetIgdbUrl(game);
                         }
 
                         if (linkType == MetadataLinkType.Tvmaze && game.TvMazeId > 0)
                         {
                             linkText = "TVMaze";
                             linkUrl = $"http://www.tvmaze.com/shows/{game.TvMazeId}/_";
+                        }
+
+                        if (linkUrl.IsNullOrWhiteSpace())
+                        {
+                            continue;
                         }
 
                         sb.AppendLine($"[{linkText}]({linkUrl})");

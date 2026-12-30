@@ -43,7 +43,7 @@ export const useImportGames = () => {
         // Make sure we have a selected game and the same game hasn't been added yet.
         if (
           selectedGame &&
-          !acc.some((a) => a.tvdbId === selectedGame.tvdbId)
+          !acc.some((a) => a.igdbId === selectedGame.igdbId)
         ) {
           const newGame: Game = {
             ...selectedGame,

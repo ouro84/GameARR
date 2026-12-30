@@ -404,11 +404,12 @@ function GameDetails({ gameId }: GameDetailsProps) {
   }
 
   const {
-    tvdbId,
+    igdbId,
     tvMazeId,
     imdbId,
     tmdbId,
     title,
+    titleSlug,
     runtime,
     ratings,
     path,
@@ -674,7 +675,8 @@ function GameDetails({ gameId }: GameDetailsProps) {
                       contentRole="dialog"
                       tooltip={
                         <GameDetailsLinks
-                          tvdbId={tvdbId}
+                          igdbId={igdbId}
+                          titleSlug={titleSlug}
                           tvMazeId={tvMazeId}
                           imdbId={imdbId}
                           tmdbId={tmdbId}

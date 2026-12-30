@@ -45,7 +45,10 @@ namespace NzbDrone.Core.Test.HealthCheck.Checks
         {
             GivenKeys(clientId, clientSecret);
 
-            Subject.Check().ShouldBeError();
+            var result = Subject.Check();
+
+            result.ShouldBeError();
+            result.Reason.Should().Be(HealthCheckReason.IgdbKeysMissing);
         }
 
         [Test]

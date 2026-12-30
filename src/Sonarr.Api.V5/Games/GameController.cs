@@ -105,20 +105,20 @@ public class GameController : RestControllerWithSignalR<GameResource, Game>,
             .WithMessage("Invalid Language value");
 
         PostValidator.RuleFor(s => s.Title).NotEmpty();
-        PostValidator.RuleFor(s => s.TvdbId).GreaterThan(0).SetValidator(gameExistsValidator);
+        PostValidator.RuleFor(s => s.IgdbId).GreaterThan(0).SetValidator(gameExistsValidator);
     }
 
     [HttpGet]
     [Produces("application/json")]
-    public Ok<List<GameResource>> AllGames(int? tvdbId, [FromQuery] GameSubresource[]? includeSubresources = null)
+    public Ok<List<GameResource>> AllGames(int? igdbId, [FromQuery] GameSubresource[]? includeSubresources = null)
     {
         var gameStats = _gameStatisticsService.GameStatistics();
         var gameResources = new List<GameResource>();
         var includePortImages = includeSubresources.Contains(GameSubresource.PortImages);
 
-        if (tvdbId.HasValue)
+        if (igdbId.HasValue)
         {
-            gameResources.AddIfNotNull(_gameService.FindByTvdbId(tvdbId.Value)?.ToResource(includePortImages));
+            gameResources.AddIfNotNull(_gameService.FindByIgdbId(igdbId.Value)?.ToResource(includePortImages));
         }
         else
         {

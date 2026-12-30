@@ -19,7 +19,7 @@ namespace NzbDrone.Core.Tv
 {
     public class RefreshGameService : IExecute<RefreshGameCommand>
     {
-        private readonly IProvideSeriesInfo _seriesInfo;
+        private readonly IProvideGameInfo _gameInfo;
         private readonly IGameService _gameService;
         private readonly IGameTranslationService _gameTranslationService;
         private readonly IRefreshContentService _refreshContentService;
@@ -30,7 +30,7 @@ namespace NzbDrone.Core.Tv
         private readonly ICommandResultReporter _commandResultReporter;
         private readonly Logger _logger;
 
-        public RefreshGameService(IProvideSeriesInfo seriesInfo,
+        public RefreshGameService(IProvideGameInfo gameInfo,
                                     IGameService gameService,
                                     IGameTranslationService gameTranslationService,
                                     IRefreshContentService refreshContentService,
@@ -41,7 +41,7 @@ namespace NzbDrone.Core.Tv
                                     ICommandResultReporter commandResultReporter,
                                     Logger logger)
         {
-            _seriesInfo = seriesInfo;
+            _gameInfo = gameInfo;
             _gameService = gameService;
             _gameTranslationService = gameTranslationService;
             _refreshContentService = refreshContentService;
@@ -66,27 +66,26 @@ namespace NzbDrone.Core.Tv
 
             try
             {
-                var tuple = _seriesInfo.GetSeriesInfo(game.TvdbId, game.Language);
+                var tuple = _gameInfo.GetGameInfo(game.IgdbId);
                 gameInfo = tuple.Item1;
                 contents = tuple.Item2;
             }
             catch (GameNotFoundException)
             {
-                if (game.Status != GameStatusType.Deleted)
+                var wasDeleted = game.Status == GameStatusType.Deleted;
+
+                // IGDB did answer: ask again at the pace of the other games
+                game.Status = GameStatusType.Deleted;
+                game.LastInfoSync = DateTime.UtcNow;
+                _gameService.UpdateGame(game, publishUpdatedEvent: false);
+
+                if (!wasDeleted)
                 {
-                    game.Status = GameStatusType.Deleted;
-                    _gameService.UpdateGame(game, publishUpdatedEvent: false);
-                    _logger.Debug("Game marked as deleted on tvdb for {0}", game.Title);
+                    _logger.Debug("Game marked as deleted on IGDB for {0}", game.Title);
                     _eventAggregator.PublishEvent(new GameUpdatedEvent(game));
                 }
 
                 throw;
-            }
-
-            if (game.TvdbId != gameInfo.TvdbId)
-            {
-                _logger.Warn("Game '{0}' (tvdbid {1}) was replaced with '{2}' (tvdbid {3}), because the original was a duplicate.", game.Title, game.TvdbId, gameInfo.Title, gameInfo.TvdbId);
-                game.TvdbId = gameInfo.TvdbId;
             }
 
             game.Title = gameInfo.Title;
@@ -152,7 +151,7 @@ namespace NzbDrone.Core.Tv
                 {
                     var monitorNewPorts = game.MonitorNewItems == NewItemMonitorTypes.All;
 
-                    _logger.Debug("New port ({0}) for game: [{1}] {2}, setting monitored to {3}", port.PlatformId, game.TvdbId, game.Title, monitorNewPorts.ToString().ToLowerInvariant());
+                    _logger.Debug("New port ({0}) for game: [{1}] {2}, setting monitored to {3}", port.PlatformId, game.IgdbId, game.Title, monitorNewPorts.ToString().ToLowerInvariant());
                     port.Monitored = monitorNewPorts;
                 }
                 else
@@ -224,9 +223,9 @@ namespace NzbDrone.Core.Tv
                         UpdateTags(game);
                         RescanGame(game, isNew, trigger);
                     }
-                    catch (GameNotFoundException)
+                    catch (GameNotFoundException e)
                     {
-                        _logger.Error("Game '{0}' (tvdbid {1}) was not found, it may have been removed from TheTVDB.", game.Title, game.TvdbId);
+                        _logger.Error("Game '{0}' was not refreshed. {1}", game.Title, e.Message);
 
                         // Mark the result as indeterminate so it's not marked as a full success,
                         // but we can still process other games if needed.
@@ -257,9 +256,9 @@ namespace NzbDrone.Core.Tv
                         {
                             gameLocal = RefreshGameInfo(gameLocal.Id);
                         }
-                        catch (GameNotFoundException)
+                        catch (GameNotFoundException e)
                         {
-                            _logger.Error("Game '{0}' (tvdbid {1}) was not found, it may have been removed from TheTVDB.", gameLocal.Title, gameLocal.TvdbId);
+                            _logger.Error("Game '{0}' was not refreshed. {1}", gameLocal.Title, e.Message);
                             continue;
                         }
                         catch (Exception e)

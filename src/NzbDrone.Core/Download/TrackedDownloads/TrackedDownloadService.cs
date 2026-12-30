@@ -134,7 +134,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
                 {
                     trackedDownload.RemoteContent = downloadHistory is { EventType: DownloadHistoryEventType.DownloadImported }
                         ? _parsingService.Map(parsedContentInfo, _gameService.GetGame(downloadHistory.GameId))
-                        : _parsingService.Map(parsedContentInfo, 0, 0, null, 0);
+                        : _parsingService.Map(parsedContentInfo, 0, null, 0);
                 }
 
                 var historyItems = _historyService.FindByDownloadId(downloadItem.DownloadId)
@@ -260,7 +260,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
         {
             var parsedContentInfo = Parser.Parser.ParseTitle(trackedDownload.DownloadItem.Title);
 
-            trackedDownload.RemoteContent = parsedContentInfo == null ? null : _parsingService.Map(parsedContentInfo, 0, 0, null, 0);
+            trackedDownload.RemoteContent = parsedContentInfo == null ? null : _parsingService.Map(parsedContentInfo, 0, null, 0);
 
             _aggregationService.Augment(trackedDownload.RemoteContent);
 
@@ -329,7 +329,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
             var cachedItems = _cache.Values
                 .Where(t =>
                     t.RemoteContent?.Game == null ||
-                    message.Game?.TvdbId == t.RemoteContent.Game.TvdbId ||
+                    message.Game?.IgdbId == t.RemoteContent.Game.IgdbId ||
                     SharesTitle(t.RemoteContent, message.Game))
                 .ToList();
 

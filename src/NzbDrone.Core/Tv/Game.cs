@@ -23,7 +23,6 @@ namespace NzbDrone.Core.Tv
         }
 
         public int IgdbId { get; set; }
-        public int TvdbId { get; set; }
         public int TvRageId { get; set; }
         public int TvMazeId { get; set; }
         public string ImdbId { get; set; }
@@ -69,12 +68,12 @@ namespace NzbDrone.Core.Tv
 
         public override string ToString()
         {
-            return string.Format("[{0}][{1}]", TvdbId, Title.NullSafe());
+            return string.Format("[{0}][{1}]", IgdbId, Title.NullSafe());
         }
 
         public void ApplyChanges(Game otherGame)
         {
-            TvdbId = otherGame.TvdbId;
+            IgdbId = otherGame.IgdbId;
 
             Ports = otherGame.Ports;
             Path = otherGame.Path;

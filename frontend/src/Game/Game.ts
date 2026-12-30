@@ -95,7 +95,7 @@ interface Game extends ModelBase {
   title: string;
   originalTitle?: string;
   titleSlug: string;
-  tvdbId: number;
+  igdbId: number;
   tvMazeId: number;
   tvRageId: number;
   tmdbId: number;

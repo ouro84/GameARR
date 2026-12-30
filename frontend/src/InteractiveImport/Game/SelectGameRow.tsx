@@ -5,12 +5,12 @@ import styles from './SelectGameRow.module.css';
 
 interface SelectGameRowProps {
   title: string;
-  tvdbId: number;
+  igdbId: number;
   imdbId?: string;
   year: number;
 }
 
-function SelectGameRow({ title, year, tvdbId, imdbId }: SelectGameRowProps) {
+function SelectGameRow({ title, year, igdbId, imdbId }: SelectGameRowProps) {
   return (
     <>
       <VirtualTableRowCell className={styles.title}>
@@ -19,8 +19,8 @@ function SelectGameRow({ title, year, tvdbId, imdbId }: SelectGameRowProps) {
 
       <VirtualTableRowCell className={styles.year}>{year}</VirtualTableRowCell>
 
-      <VirtualTableRowCell className={styles.tvdbId}>
-        <Label>{tvdbId}</Label>
+      <VirtualTableRowCell className={styles.igdbId}>
+        <Label>{igdbId}</Label>
       </VirtualTableRowCell>
 
       <VirtualTableRowCell className={styles.imdbId}>

@@ -33,7 +33,7 @@ public class GameResource : RestResource
     public bool Monitored { get; set; }
     public NewItemMonitorTypes MonitorNewItems { get; set; }
     public int Runtime { get; set; }
-    public int TvdbId { get; set; }
+    public int IgdbId { get; set; }
     public int TvRageId { get; set; }
     public int TvMazeId { get; set; }
     public int TmdbId { get; set; }
@@ -90,7 +90,7 @@ public static class GameResourceMapper
             Monitored = model.Monitored,
             MonitorNewItems = model.MonitorNewItems,
             Runtime = model.Runtime,
-            TvdbId = model.TvdbId,
+            IgdbId = model.IgdbId,
             TvRageId = model.TvRageId,
             TvMazeId = model.TvMazeId,
             TmdbId = model.TmdbId,
@@ -134,7 +134,7 @@ public static class GameResourceMapper
             Monitored = resource.Monitored,
             MonitorNewItems = resource.MonitorNewItems,
             Runtime = resource.Runtime,
-            TvdbId = resource.TvdbId,
+            IgdbId = resource.IgdbId,
             TvRageId = resource.TvRageId,
             TvMazeId = resource.TvMazeId,
             TmdbId = resource.TmdbId,

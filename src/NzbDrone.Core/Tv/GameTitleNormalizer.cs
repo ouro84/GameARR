@@ -1,21 +1,9 @@
-using System.Collections.Generic;
-
 namespace NzbDrone.Core.Tv
 {
     public static class GameTitleNormalizer
     {
-        private static readonly Dictionary<int, string> PreComputedTitles = new()
+        public static string Normalize(string title)
         {
-            { 281588, "a to z" },
-        };
-
-        public static string Normalize(string title, int tvdbId)
-        {
-            if (PreComputedTitles.TryGetValue(tvdbId, out var value))
-            {
-                return value;
-            }
-
             return Parser.Parser.NormalizeTitle(title).ToLower();
         }
     }

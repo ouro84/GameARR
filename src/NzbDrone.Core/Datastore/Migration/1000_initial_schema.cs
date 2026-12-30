@@ -147,7 +147,6 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("Images").AsString().Nullable()
                 .WithColumn("LastSearchTime").AsDateTimeOffset().Nullable()
                 .WithColumn("IgdbId").AsInt32().NotNullable()
-                .WithColumn("TvdbId").AsInt32().Nullable()
                 .WithColumn("Runtime").AsInt32().NotNullable();
 
             Create.Index("IX_Contents_ContentFileId").OnTable("Contents")
@@ -190,17 +189,17 @@ namespace NzbDrone.Core.Datastore.Migration
                 .OnColumn("GameId").Ascending();
 
             Create.TableForModel("ImportListExclusions")
-                .WithColumn("TvdbId").AsInt32().NotNullable()
+                .WithColumn("IgdbId").AsInt32().NotNullable()
                 .WithColumn("Title").AsString().NotNullable();
 
-            Create.Index("IX_ImportListExclusions_TvdbId").OnTable("ImportListExclusions")
-                .OnColumn("TvdbId").Ascending()
+            Create.Index("IX_ImportListExclusions_IgdbId").OnTable("ImportListExclusions")
+                .OnColumn("IgdbId").Ascending()
                 .WithOptions().Unique();
 
             Create.TableForModel("ImportListItems")
                 .WithColumn("ImportListId").AsInt32().NotNullable()
                 .WithColumn("Title").AsString().NotNullable()
-                .WithColumn("TvdbId").AsInt32().NotNullable()
+                .WithColumn("IgdbId").AsInt32().NotNullable()
                 .WithColumn("Year").AsInt32().Nullable()
                 .WithColumn("TmdbId").AsInt32().Nullable()
                 .WithColumn("ImdbId").AsString().Nullable()
@@ -362,8 +361,7 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("LastStartTime").AsDateTimeOffset().Nullable();
 
             Create.TableForModel("Games")
-                .WithColumn("IgdbId").AsInt32().NotNullable()
-                .WithColumn("TvdbId").AsInt32().NotNullable().Unique()
+                .WithColumn("IgdbId").AsInt32().NotNullable().Unique()
                 .WithColumn("TvRageId").AsInt32().NotNullable()
                 .WithColumn("ImdbId").AsString().Nullable()
                 .WithColumn("Title").AsString().NotNullable()

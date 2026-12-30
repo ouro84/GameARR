@@ -13,7 +13,7 @@ const fuseOptions = {
   keys: [
     'title',
     'translations.title',
-    'tvdbId',
+    'igdbId',
     'tvMazeId',
     'imdbId',
     'tmdbId',

@@ -7,12 +7,6 @@ namespace NzbDrone.Core.Test.TvTests
     [TestFixture]
     public class GameTitleNormalizerFixture
     {
-        [TestCase("A to Z", 281588, "a to z")]
-        public void should_use_precomputed_title(string title, int tvdbId, string expected)
-        {
-            GameTitleNormalizer.Normalize(title, tvdbId).Should().Be(expected);
-        }
-
         [TestCase("2 Broke Girls", "2 broke girls")]
         [TestCase("Archer (2009)", "archer 2009")]
         [TestCase("The Office (US)", "office us")]
@@ -29,7 +23,7 @@ namespace NzbDrone.Core.Test.TvTests
         [TestCase("And Just Like That", "and just like that")]
         public void should_normalize_title(string title, string expected)
         {
-            GameTitleNormalizer.Normalize(title, 0).Should().Be(expected);
+            GameTitleNormalizer.Normalize(title).Should().Be(expected);
         }
     }
 }

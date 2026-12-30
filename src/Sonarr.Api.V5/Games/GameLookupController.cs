@@ -1,52 +1,37 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Core.Configuration;
 using NzbDrone.Core.GameStats;
 using NzbDrone.Core.ImportLists.Exclusions;
-using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaCover;
 using NzbDrone.Core.MetadataSource;
 using NzbDrone.Core.Organizer;
-using NzbDrone.Core.Parser;
 using NzbDrone.Core.Tv;
 using Sonarr.Http;
-using Sonarr.Http.REST;
 
 namespace Sonarr.Api.V5.Games;
 
 [V5ApiController("game/lookup")]
 public class GameLookupController : Controller
 {
-    private readonly ISearchForNewSeries _searchProxy;
+    private readonly ISearchForNewGame _gameSearchService;
     private readonly IBuildFileNames _fileNameBuilder;
     private readonly IMapCoversToLocal _coverMapper;
     private readonly IImportListExclusionService _importListExclusionService;
-    private readonly IConfigService _configService;
 
-    public GameLookupController(ISearchForNewSeries searchProxy, IBuildFileNames fileNameBuilder, IMapCoversToLocal coverMapper, IImportListExclusionService importListExclusionService, IConfigService configService)
+    public GameLookupController(ISearchForNewGame gameSearchService, IBuildFileNames fileNameBuilder, IMapCoversToLocal coverMapper, IImportListExclusionService importListExclusionService)
     {
-        _searchProxy = searchProxy;
+        _gameSearchService = gameSearchService;
         _fileNameBuilder = fileNameBuilder;
         _coverMapper = coverMapper;
         _importListExclusionService = importListExclusionService;
-        _configService = configService;
     }
 
     [HttpGet]
     [Produces("application/json")]
-    public Ok<IEnumerable<GameResource>> Search([FromQuery] string term, [FromQuery] int? language = null)
+    public Ok<IEnumerable<GameResource>> Search([FromQuery] string term)
     {
-        var languageId = language ?? _configService.PreferredMetadataLanguage;
-        var searchLanguage = Language.All.FirstOrDefault(l => l.Id == languageId);
-
-        if (searchLanguage == null || IsoLanguages.Get(searchLanguage) == null)
-        {
-            throw new BadRequestException($"Invalid language: {languageId}");
-        }
-
-        var tvDbResults = _searchProxy.SearchForNewSeries(term, searchLanguage);
-        return TypedResults.Ok(MapToResource(tvDbResults));
+        return TypedResults.Ok(MapToResource(_gameSearchService.SearchForNewGame(term)));
     }
 
     private IEnumerable<GameResource> MapToResource(IEnumerable<Game> games)
@@ -67,7 +52,7 @@ public class GameLookupController : Controller
             resource.Folder = _fileNameBuilder.GetSeriesFolder(game);
             resource.Folders = [];
             resource.Statistics = new GameStatistics().ToResource(resource.Ports);
-            resource.IsExcluded = _importListExclusionService.FindByTvdbId(game.TvdbId) is not null;
+            resource.IsExcluded = _importListExclusionService.FindByIgdbId(game.IgdbId) is not null;
 
             foreach (var translation in game.Translations)
             {

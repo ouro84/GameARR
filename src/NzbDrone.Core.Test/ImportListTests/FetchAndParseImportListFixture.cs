@@ -7,8 +7,6 @@ using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.ImportLists;
 using NzbDrone.Core.ImportLists.ImportListItems;
-using NzbDrone.Core.Languages;
-using NzbDrone.Core.MetadataSource;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
 
@@ -31,10 +29,6 @@ namespace NzbDrone.Core.Test.ImportListTests
 
             _listGames = Builder<ImportListItemInfo>.CreateListOfSize(5)
                 .Build().ToList();
-
-            Mocker.GetMock<ISearchForNewSeries>()
-                .Setup(v => v.SearchForNewSeriesByImdbId(It.IsAny<string>(), It.IsAny<Language>()))
-                .Returns((string value, Language _) => new List<Tv.Game>() { new Tv.Game() { ImdbId = value } });
         }
 
         private Mock<IImportList> WithList(int id, bool enabled, bool enabledAuto, ImportListFetchResult fetchResult, TimeSpan? minRefresh = null, int? lastSyncOffset = null, int? syncDeletedCount = null)
@@ -126,9 +120,9 @@ namespace NzbDrone.Core.Test.ImportListTests
         {
             var games = new List<ImportListItemInfo>
             {
-                new() { Title = "Doctor Who", TvdbId = 0, TmdbId = 1 },
-                new() { Title = "Doctor Who", TvdbId = 0, TmdbId = 2 },
-                new() { Title = "Doctor Who", TvdbId = 0, TmdbId = 3 }
+                new() { Title = "Doctor Who", IgdbId = 0, TmdbId = 1 },
+                new() { Title = "Doctor Who", IgdbId = 0, TmdbId = 2 },
+                new() { Title = "Doctor Who", IgdbId = 0, TmdbId = 3 }
             };
 
             WithList(1, true, true, new ImportListFetchResult { Games = games });
@@ -141,8 +135,8 @@ namespace NzbDrone.Core.Test.ImportListTests
         {
             var games = new List<ImportListItemInfo>
             {
-                new() { Title = "Doctor Who", TvdbId = 0, TmdbId = 1 },
-                new() { Title = "Doctor Who", TvdbId = 0, TmdbId = 1 }
+                new() { Title = "Doctor Who", IgdbId = 0, TmdbId = 1 },
+                new() { Title = "Doctor Who", IgdbId = 0, TmdbId = 1 }
             };
 
             WithList(1, true, true, new ImportListFetchResult { Games = games });

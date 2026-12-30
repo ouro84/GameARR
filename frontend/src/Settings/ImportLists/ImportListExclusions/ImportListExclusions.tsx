@@ -41,8 +41,8 @@ const COLUMNS: Column[] = [
     isSortable: true,
   },
   {
-    name: 'tvdbId',
-    label: () => translate('TvdbId'),
+    name: 'igdbId',
+    label: () => translate('IgdbId'),
     isVisible: true,
     isSortable: true,
   },

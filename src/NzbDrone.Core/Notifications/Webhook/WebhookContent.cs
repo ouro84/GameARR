@@ -18,7 +18,7 @@ namespace NzbDrone.Core.Notifications.Webhook
             Overview = content.Overview;
             ReleaseDate = content.ReleaseDate;
             GameId = content.GameId;
-            TvdbId = content.TvdbId;
+            IgdbId = content.IgdbId;
         }
 
         public int Id { get; set; }
@@ -28,6 +28,6 @@ namespace NzbDrone.Core.Notifications.Webhook
         public string Overview { get; set; }
         public DateTime? ReleaseDate { get; set; }
         public int GameId { get; set; }
-        public int TvdbId { get; set; }
+        public int IgdbId { get; set; }
     }
 }

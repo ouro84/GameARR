@@ -53,7 +53,7 @@ export interface SuggestedSeries
     | 'sortTitle'
     | 'images'
     | 'translations'
-    | 'tvdbId'
+    | 'igdbId'
     | 'tvMazeId'
     | 'imdbId'
     | 'tmdbId'
@@ -92,7 +92,7 @@ function useSeriesSuggestions(tagList: ReadonlyArray<Tag>) {
         sortTitle,
         images,
         translations = [],
-        tvdbId,
+        igdbId,
         tvMazeId,
         imdbId,
         tmdbId,
@@ -106,7 +106,7 @@ function useSeriesSuggestions(tagList: ReadonlyArray<Tag>) {
         sortTitle,
         images,
         translations,
-        tvdbId,
+        igdbId,
         tvMazeId,
         imdbId,
         tmdbId,
