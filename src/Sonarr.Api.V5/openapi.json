@@ -5645,14 +5645,6 @@
             }
           },
           {
-            "name": "multiContentStyle",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          },
-          {
             "name": "standardContentFormat",
             "in": "query",
             "schema": {
@@ -11107,16 +11099,18 @@
       "NamingExampleResource": {
         "type": "object",
         "properties": {
-          "singleContentExample": {
-            "type": "string",
+          "contentExamples": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
             "nullable": true
           },
-          "multiContentExample": {
-            "type": "string",
-            "nullable": true
-          },
-          "gameFolderExample": {
-            "type": "string",
+          "gameFolderExamples": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
             "nullable": true
           },
           "portFolderExample": {
@@ -11146,10 +11140,6 @@
           "customColonReplacementFormat": {
             "type": "string",
             "nullable": true
-          },
-          "multiContentStyle": {
-            "type": "integer",
-            "format": "int32"
           },
           "standardContentFormat": {
             "type": "string",
