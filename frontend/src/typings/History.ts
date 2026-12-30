@@ -29,7 +29,6 @@ export interface GrabbedHistoryData {
   gameMatchType: string;
   releaseSource: string;
   indexerFlags: string;
-  releaseType: string;
 }
 
 export interface DownloadFailedHistory {

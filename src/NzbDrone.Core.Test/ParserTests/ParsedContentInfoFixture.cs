@@ -19,15 +19,6 @@ namespace NzbDrone.Core.Test.ParserTests
             parsedContentInfo.ToString().Should().Contain(expected);
         }
 
-        [TestCase("Series.Title.S01-S03.1080p.BluRay.x264-RlsGrp", ReleaseType.MultiPort)]
-        [TestCase("Series.Title.S01.1080p.BluRay.x264-RlsGrp", ReleaseType.FullPort)]
-        [TestCase("Series.Title.S01E01-E02.1080p.BluRay.x264-RlsGrp", ReleaseType.MultiContent)]
-        [TestCase("Series.Title.S01E01.1080p.BluRay.x264-RlsGrp", ReleaseType.SingleContent)]
-        public void should_get_release_type(string title, ReleaseType expected)
-        {
-            Parser.Parser.ParseTitle(title).ReleaseType.Should().Be(expected);
-        }
-
         [Test]
         public void should_format_content_with_first_port()
         {

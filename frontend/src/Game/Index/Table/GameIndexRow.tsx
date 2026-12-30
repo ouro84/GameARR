@@ -10,7 +10,6 @@ import RelativeDateCell from 'Components/Table/Cells/RelativeDateCell';
 import VirtualTableRowCell from 'Components/Table/Cells/VirtualTableRowCell';
 import VirtualTableSelectCell from 'Components/Table/Cells/VirtualTableSelectCell';
 import Column from 'Components/Table/Column';
-import getReleaseTypeName from 'Content/getReleaseTypeName';
 import DeleteGameModal from 'Game/Delete/DeleteGameModal';
 import EditGameModal from 'Game/Edit/EditGameModal';
 import { Statistics } from 'Game/Game';
@@ -141,7 +140,6 @@ function GameIndexRow(props: GameIndexRowProps) {
     totalContentCount = 0,
     sizeOnDisk = 0,
     releaseGroups = [],
-    releaseTypes = [],
     contentFileQualities = [],
   } = statistics;
 
@@ -430,25 +428,6 @@ function GameIndexRow(props: GameIndexRowProps) {
           return (
             <VirtualTableRowCell key={name} className={styles[name]}>
               <span title={joinedReleaseGroups}>{truncatedReleaseGroups}</span>
-            </VirtualTableRowCell>
-          );
-        }
-
-        if (name === 'releaseTypes') {
-          const joinedReleaseTypes = releaseTypes
-            .map(getReleaseTypeName)
-            .join(', ');
-          const truncatedReleaseTypes =
-            releaseTypes.length > 3
-              ? `${releaseTypes
-                  .slice(0, 3)
-                  .map(getReleaseTypeName)
-                  .join(', ')}...`
-              : joinedReleaseTypes;
-
-          return (
-            <VirtualTableRowCell key={name} className={styles[name]}>
-              <span title={joinedReleaseTypes}>{truncatedReleaseTypes}</span>
             </VirtualTableRowCell>
           );
         }

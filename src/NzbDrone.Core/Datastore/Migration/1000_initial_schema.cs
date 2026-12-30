@@ -31,7 +31,6 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("TorrentInfoHash").AsString().Nullable()
                 .WithColumn("Languages").AsString().NotNullable()
                 .WithColumn("IndexerFlags").AsInt32().NotNullable().WithDefaultValue(0)
-                .WithColumn("ReleaseType").AsInt32().NotNullable().WithDefaultValue(0)
                 .WithColumn("Source").AsString().Nullable();
 
             Create.Index("IX_Blocklist_GameId").OnTable("Blocklist")
@@ -128,7 +127,6 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("OriginalFilePath").AsString().Nullable()
                 .WithColumn("Languages").AsString().NotNullable()
                 .WithColumn("IndexerFlags").AsInt32().NotNullable().WithDefaultValue(0)
-                .WithColumn("ReleaseType").AsInt32().NotNullable().WithDefaultValue(0)
                 .WithColumn("ReleaseHash").AsString().Nullable();
 
             Create.Index("IX_ContentFiles_GameId").OnTable("ContentFiles")

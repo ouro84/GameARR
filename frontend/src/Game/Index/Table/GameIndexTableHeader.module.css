@@ -32,7 +32,6 @@
 }
 
 .releaseGroups,
-.releaseTypes,
 .genres {
   composes: headerCell from 'Components/Table/VirtualTableHeaderCell.module.css';
 

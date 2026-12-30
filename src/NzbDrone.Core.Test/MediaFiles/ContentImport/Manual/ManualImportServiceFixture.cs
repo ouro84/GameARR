@@ -55,7 +55,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Manual
 
         private ManualImportItem Reprocess()
         {
-            return Subject.ReprocessItem(_path, null, _game.Id, 2, new List<int> { 1 }, null, new QualityModel(), null, 0, ReleaseType.MultiPort);
+            return Subject.ReprocessItem(_path, null, _game.Id, 2, new List<int> { 1 }, null, new QualityModel(), null, 0);
         }
 
         [Test]

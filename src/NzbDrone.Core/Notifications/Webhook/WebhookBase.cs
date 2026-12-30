@@ -64,7 +64,7 @@ namespace NzbDrone.Core.Notifications.Webhook
                 {
                     SourcePath = message.SourcePath
                 },
-                Release = new WebhookGrabbedRelease(message.Release, contentFile.IndexerFlags, contentFile.ReleaseType),
+                Release = new WebhookGrabbedRelease(message.Release, contentFile.IndexerFlags),
                 IsUpgrade = message.OldFiles.Any(),
                 DownloadClient = message.DownloadClientInfo?.Name,
                 DownloadClientType = message.DownloadClientInfo?.Type,
@@ -96,7 +96,7 @@ namespace NzbDrone.Core.Notifications.Webhook
                 Game = GetGame(message.Game),
                 Contents = message.Contents.ConvertAll(x => new WebhookContent(x)),
                 ContentFiles = contentFiles.ConvertAll(e => new WebhookContentFile(e)),
-                Release = new WebhookGrabbedRelease(message.Release, contentFiles.First().IndexerFlags, contentFiles.First().ReleaseType),
+                Release = new WebhookGrabbedRelease(message.Release, contentFiles.First().IndexerFlags),
                 DownloadClient = message.DownloadClientInfo?.Name,
                 DownloadClientType = message.DownloadClientInfo?.Type,
                 DownloadId = message.DownloadId,

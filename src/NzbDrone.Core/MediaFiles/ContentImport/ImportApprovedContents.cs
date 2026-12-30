@@ -90,13 +90,6 @@ namespace NzbDrone.Core.MediaFiles.ContentImport
                         {
                             contentFile.IndexerFlags = flags;
                         }
-
-                        // Prefer the release type from the grabbed history
-                        if (Enum.TryParse(grabHistory?.Data.GetValueOrDefault("releaseType"), true, out ReleaseType releaseType) &&
-                            releaseType != ReleaseType.Unknown)
-                        {
-                            contentFile.ReleaseType = releaseType;
-                        }
                     }
 
                     bool copyOnly;

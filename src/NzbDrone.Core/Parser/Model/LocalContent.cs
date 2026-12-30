@@ -26,7 +26,6 @@ namespace NzbDrone.Core.Parser.Model
         public QualityModel Quality { get; set; }
         public List<Language> Languages { get; set; } = [];
         public IndexerFlags IndexerFlags { get; set; }
-        public ReleaseType ReleaseType { get; set; }
         public MediaInfoModel MediaInfo { get; set; }
         public bool ExistingFile { get; set; }
         public bool SceneSource { get; set; }
@@ -99,7 +98,6 @@ namespace NzbDrone.Core.Parser.Model
                 ReleaseHash = ReleaseHash,
                 Languages = Languages,
                 IndexerFlags = IndexerFlags,
-                ReleaseType = ReleaseType,
                 SceneName = SceneName,
                 OriginalFilePath = GetOriginalFilePath()
             };
@@ -107,14 +105,6 @@ namespace NzbDrone.Core.Parser.Model
             if (Game.Path.IsParentPath(contentFile.Path))
             {
                 contentFile.RelativePath = Game.Path.GetRelativePath(Path.CleanFilePath());
-            }
-
-            if (contentFile.ReleaseType == ReleaseType.Unknown)
-            {
-                contentFile.ReleaseType = DownloadClientContentInfo?.ReleaseType ??
-                                          FolderContentInfo?.ReleaseType ??
-                                          FileContentInfo?.ReleaseType ??
-                                          ReleaseType.Unknown;
             }
 
             return contentFile;

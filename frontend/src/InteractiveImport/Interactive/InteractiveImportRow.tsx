@@ -12,7 +12,6 @@ import Content from 'Content/Content';
 import ContentFormats from 'Content/ContentFormats';
 import ContentLanguages from 'Content/ContentLanguages';
 import ContentQuality from 'Content/ContentQuality';
-import getReleaseTypeName from 'Content/getReleaseTypeName';
 import IndexerFlags from 'Content/IndexerFlags';
 import Game from 'Game/Game';
 import { icons, kinds, tooltipPositions } from 'Helpers/Props';
@@ -25,8 +24,6 @@ import SelectLanguageModal from 'InteractiveImport/Language/SelectLanguageModal'
 import SelectPortModal from 'InteractiveImport/Port/SelectPortModal';
 import SelectQualityModal from 'InteractiveImport/Quality/SelectQualityModal';
 import SelectReleaseGroupModal from 'InteractiveImport/ReleaseGroup/SelectReleaseGroupModal';
-import ReleaseType from 'InteractiveImport/ReleaseType';
-import SelectReleaseTypeModal from 'InteractiveImport/ReleaseType/SelectReleaseTypeModal';
 import { useUpdateInteractiveImportItem } from 'InteractiveImport/useInteractiveImport';
 import Language from 'Language/Language';
 import { QualityModel } from 'Quality/Quality';
@@ -46,8 +43,7 @@ type SelectType =
   | 'releaseGroup'
   | 'quality'
   | 'language'
-  | 'indexerFlags'
-  | 'releaseType';
+  | 'indexerFlags';
 
 type SelectedChangeProps = SelectStateInputProps & {
   hasContentFileId: boolean;
@@ -64,7 +60,6 @@ interface InteractiveImportRowProps {
   quality?: QualityModel;
   languages?: Language[];
   size: number;
-  releaseType: ReleaseType;
   customFormats?: CustomFormat[];
   customFormatScore?: number;
   indexerFlags: number;
@@ -90,7 +85,6 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
     languages,
     releaseGroup,
     size,
-    releaseType,
     customFormats = [],
     customFormatScore,
     indexerFlags,
@@ -328,27 +322,6 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
     ]
   );
 
-  const onSelectReleaseTypePress = useCallback(() => {
-    setSelectModalOpen('releaseType');
-  }, [setSelectModalOpen]);
-
-  const onReleaseTypeSelect = useCallback(
-    (releaseType: ReleaseType) => {
-      updateInteractiveImportItem(id, { releaseType });
-      onReprocessItems([id]);
-
-      setSelectModalOpen(null);
-      selectRowAfterChange();
-    },
-    [
-      id,
-      updateInteractiveImportItem,
-      onReprocessItems,
-      setSelectModalOpen,
-      selectRowAfterChange,
-    ]
-  );
-
   const onSelectIndexerFlagsPress = useCallback(() => {
     setSelectModalOpen('indexerFlags');
   }, [setSelectModalOpen]);
@@ -488,13 +461,6 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
 
       <TableRowCell>{formatBytes(size)}</TableRowCell>
 
-      <TableRowCellButton
-        title={translate('ClickToChangeReleaseType')}
-        onPress={onSelectReleaseTypePress}
-      >
-        {getReleaseTypeName(releaseType)}
-      </TableRowCellButton>
-
       <TableRowCell>
         {customFormats?.length ? (
           <Popover
@@ -603,14 +569,6 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
         languageIds={languages ? languages.map((l) => l.id) : []}
         modalTitle={modalTitle}
         onLanguagesSelect={onLanguagesSelect}
-        onModalClose={onSelectModalClose}
-      />
-
-      <SelectReleaseTypeModal
-        isOpen={selectModalOpen === 'releaseType'}
-        releaseType={releaseType ?? 'unknown'}
-        modalTitle={modalTitle}
-        onReleaseTypeSelect={onReleaseTypeSelect}
         onModalClose={onSelectModalClose}
       />
 

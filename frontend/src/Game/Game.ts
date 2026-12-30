@@ -1,5 +1,4 @@
 import ModelBase from 'App/ModelBase';
-import ReleaseType from 'InteractiveImport/ReleaseType';
 import Language from 'Language/Language';
 import Quality from 'Quality/Quality';
 
@@ -30,7 +29,6 @@ export interface Statistics {
   percentOfContents: number;
   previousAiring?: Date;
   releaseGroups: string[];
-  releaseTypes: ReleaseType[];
   contentFileQualities: Quality[];
   sizeOnDisk: number;
   totalContentCount: number;

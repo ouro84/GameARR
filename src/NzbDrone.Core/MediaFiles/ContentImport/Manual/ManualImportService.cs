@@ -24,7 +24,7 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
     {
         List<ManualImportItem> GetMediaFiles(int gameId, int? platformId);
         List<ManualImportItem> GetMediaFiles(string path, string downloadId, int? gameId, bool filterExistingFiles);
-        ManualImportItem ReprocessItem(string path, string downloadId, int gameId, int? platformId, List<int> contentIds, string releaseGroup, QualityModel quality, List<Language> languages, int indexerFlags, ReleaseType releaseType);
+        ManualImportItem ReprocessItem(string path, string downloadId, int gameId, int? platformId, List<int> contentIds, string releaseGroup, QualityModel quality, List<Language> languages, int indexerFlags);
     }
 
     public class ManualImportService : IExecute<ManualImportCommand>, IManualImportService
@@ -141,7 +141,7 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
             return ProcessFolder(path, path, downloadId, gameId, filterExistingFiles);
         }
 
-        public ManualImportItem ReprocessItem(string path, string downloadId, int gameId, int? platformId, List<int> contentIds, string releaseGroup, QualityModel quality, List<Language> languages, int indexerFlags, ReleaseType releaseType)
+        public ManualImportItem ReprocessItem(string path, string downloadId, int gameId, int? platformId, List<int> contentIds, string releaseGroup, QualityModel quality, List<Language> languages, int indexerFlags)
         {
             var rootFolder = Path.GetDirectoryName(path);
             var game = _gameService.GetGame(gameId);
@@ -179,7 +179,6 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
                 localContent.Languages = finalLanguages;
                 localContent.Quality = finalQuality;
                 localContent.IndexerFlags = (IndexerFlags)indexerFlags;
-                localContent.ReleaseType = releaseType;
 
                 _localContentFormatCalculator.UpdateContentCustomFormats(localContent);
 
@@ -193,7 +192,6 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
                 localContent.Quality = finalQuality;
                 localContent.Languages = finalLanguages;
                 localContent.IndexerFlags = (IndexerFlags)indexerFlags;
-                localContent.ReleaseType = releaseType;
 
                 var decision = _importDecisionMaker.GetDecision(localContent, downloadClientItem);
 
@@ -226,8 +224,7 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
                     ReleaseGroup = releaseGroup ?? Parser.ReleaseGroupParser.ParseReleaseGroup(path),
                     Languages = languages?.Count <= 1 && (languages?.SingleOrDefault() ?? Language.Unknown) == Language.Unknown ? LanguageParser.ParseLanguages(path) : languages,
                     Quality = quality.Quality == Quality.Unknown ? QualityParser.ParseQuality(path) : quality,
-                    IndexerFlags = (IndexerFlags)indexerFlags,
-                    ReleaseType = releaseType
+                    IndexerFlags = (IndexerFlags)indexerFlags
                 };
 
                 return MapItem(new ImportDecision(localContent, new ImportRejection(ImportRejectionReason.NoContents, "Contents not selected")), rootFolder, downloadId, null);
@@ -462,7 +459,6 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
             item.Size = _diskProvider.GetFileSize(decision.LocalContent.Path);
             item.Rejections = decision.Rejections;
             item.IndexerFlags = (int)decision.LocalContent.IndexerFlags;
-            item.ReleaseType = decision.LocalContent.ReleaseType;
 
             if (decision.LocalContent.Game != null)
             {
@@ -493,7 +489,6 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
             item.Quality = contentFile.Quality;
             item.Languages = contentFile.Languages;
             item.IndexerFlags = (int)contentFile.IndexerFlags;
-            item.ReleaseType = contentFile.ReleaseType;
             item.Size = _diskProvider.GetFileSize(item.Path);
             item.Rejections = Enumerable.Empty<ImportRejection>();
             item.ContentFileId = contentFile.Id;
@@ -532,7 +527,6 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
                     Quality = file.Quality,
                     Languages = file.Languages,
                     IndexerFlags = (IndexerFlags)file.IndexerFlags,
-                    ReleaseType = file.ReleaseType,
                     Game = game,
                     Size = 0
                 };
@@ -559,7 +553,6 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
                 localContent.ReleaseGroup = file.ReleaseGroup;
                 localContent.Quality = file.Quality;
                 localContent.IndexerFlags = (IndexerFlags)file.IndexerFlags;
-                localContent.ReleaseType = file.ReleaseType;
 
                 if (file.Languages is { Count: > 0 } && file.Languages.All(l => l is not null && l.IsValid()))
                 {

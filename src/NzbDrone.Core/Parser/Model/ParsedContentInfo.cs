@@ -48,29 +48,6 @@ namespace NzbDrone.Core.Parser.Model
             Languages = new List<Language>();
         }
 
-        public ReleaseType ReleaseType
-        {
-            get
-            {
-                if (ContentNumbers.Length > 1)
-                {
-                    return Model.ReleaseType.MultiContent;
-                }
-
-                if (ContentNumbers.Length == 1)
-                {
-                    return Model.ReleaseType.SingleContent;
-                }
-
-                if (FullPort)
-                {
-                    return IsMultiPort ? Model.ReleaseType.MultiPort : Model.ReleaseType.FullPort;
-                }
-
-                return Model.ReleaseType.Unknown;
-            }
-        }
-
         public override string ToString()
         {
             var contentString = "[Unknown Content]";

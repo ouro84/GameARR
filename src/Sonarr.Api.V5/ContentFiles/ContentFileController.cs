@@ -177,11 +177,6 @@ public class ContentFileController : RestControllerWithSignalR<ContentFileResour
             {
                 contentFile.IndexerFlags = (IndexerFlags)resourceContentFile.IndexerFlags;
             }
-
-            if (resourceContentFile.ReleaseType != null)
-            {
-                contentFile.ReleaseType = (ReleaseType)resourceContentFile.ReleaseType;
-            }
         }
 
         _mediaFileService.Update(contentFiles);

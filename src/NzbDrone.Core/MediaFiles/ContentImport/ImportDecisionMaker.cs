@@ -116,10 +116,6 @@ namespace NzbDrone.Core.MediaFiles.ContentImport
 
                 localContent.FileContentInfo = fileContentInfo;
                 localContent.Size = _diskProvider.GetFileSize(localContent.Path);
-                localContent.ReleaseType = localContent.DownloadClientContentInfo?.ReleaseType ??
-                                           localContent.FolderContentInfo?.ReleaseType ??
-                                           localContent.FileContentInfo?.ReleaseType ??
-                                           ReleaseType.Unknown;
 
                 _aggregationService.Augment(localContent, downloadClientItem);
 
