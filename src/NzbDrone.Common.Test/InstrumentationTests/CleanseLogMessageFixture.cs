@@ -98,6 +98,11 @@ namespace NzbDrone.Common.Test.InstrumentationTests
         [TestCase(@"https://api.telegram.org/bot1234567890:mySecret/sendmessage: chat_id=123456&parse_mode=HTML&text=<text>")]
         [TestCase(@"https://api.telegram.org/bot1234567890:mySecret/")]
 
+        // IGDB
+        [TestCase(@"Req: [POST] https://id.twitch.tv/oauth2/token: client_id=abc&client_secret=mySecret&grant_type=client_credentials")]
+        [TestCase(@"{""access_token"":""mySecret"",""expires_in"":5184000,""token_type"":""bearer""}")]
+        [TestCase(@"Writing Setting to database. Key:'igdbclientsecret' Value:'mySecret'")]
+
         public void should_clean_message(string message)
         {
             var cleansedMessage = CleanseLogMessage.Cleanse(message);

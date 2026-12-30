@@ -377,6 +377,20 @@ namespace NzbDrone.Core.Configuration
             set { SetValue("PreferredMetadataLanguage", value); }
         }
 
+        public string IgdbClientId
+        {
+            get { return GetValue("IgdbClientId", string.Empty); }
+
+            set { SetValue("IgdbClientId", value); }
+        }
+
+        public string IgdbClientSecret
+        {
+            get { return GetValue("IgdbClientSecret", string.Empty); }
+
+            set { SetValue("IgdbClientSecret", value); }
+        }
+
         public string PlexClientIdentifier => GetValue("PlexClientIdentifier", Guid.NewGuid().ToString(), true);
 
         public string RijndaelPassphrase => GetValue("RijndaelPassphrase", Guid.NewGuid().ToString(), true);
