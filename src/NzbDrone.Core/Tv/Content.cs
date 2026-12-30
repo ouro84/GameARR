@@ -8,6 +8,9 @@ namespace NzbDrone.Core.Tv
 {
     public class Content : ModelBase, IComparable
     {
+        // The DLC of a port follow from 2, see RefreshContentService
+        public const int BaseGameNumber = 1;
+
         public Content()
         {
             Images = new List<MediaCover.MediaCover>();
@@ -15,7 +18,6 @@ namespace NzbDrone.Core.Tv
 
         public int GameId { get; set; }
         public int IgdbId { get; set; }
-        public int TvdbId { get; set; }
         public int ContentFileId { get; set; }
         public int PlatformId { get; set; }
         public int ContentNumber { get; set; }

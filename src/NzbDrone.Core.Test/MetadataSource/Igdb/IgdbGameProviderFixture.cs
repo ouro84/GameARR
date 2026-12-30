@@ -56,7 +56,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Igdb
 
         private static Content BaseGame(IEnumerable<Content> contents, string platformKey)
         {
-            return contents.Single(c => c.PlatformId == PlatformId(platformKey) && c.ContentNumber == 0);
+            return contents.Single(c => c.PlatformId == PlatformId(platformKey) && c.ContentNumber == 1);
         }
 
         [Test]
@@ -247,12 +247,13 @@ namespace NzbDrone.Core.Test.MetadataSource.Igdb
             // Switch 2 is outside the v1
             PortTitles(game).Should().BeEquivalentTo("Wii U", "Switch");
 
+            // The DLC are numbered when they are saved, see RefreshContentService
             foreach (var platformId in new[] { PlatformId("wiiu"), PlatformId("switch") })
             {
                 contents.Where(c => c.PlatformId == platformId).Select(c => (c.ContentNumber, c.IgdbId, c.Title)).Should().Equal(
-                    (0, Zelda, "The Legend of Zelda: Breath of the Wild"),
-                    (MasterTrials, MasterTrials, "The Legend of Zelda: Breath of the Wild - The Master Trials"),
-                    (ChampionsBallad, ChampionsBallad, "The Legend of Zelda: Breath of the Wild - The Champions' Ballad"));
+                    (1, Zelda, "The Legend of Zelda: Breath of the Wild"),
+                    (0, MasterTrials, "The Legend of Zelda: Breath of the Wild - The Master Trials"),
+                    (0, ChampionsBallad, "The Legend of Zelda: Breath of the Wild - The Champions' Ballad"));
             }
 
             contents.Should().HaveCount(6);
@@ -267,20 +268,6 @@ namespace NzbDrone.Core.Test.MetadataSource.Igdb
             var contents = Subject.GetGameInfo(Zelda).Item2;
 
             contents.Where(c => c.IgdbId == MasterTrials).Select(c => c.PlatformId).Should().Equal(PlatformId("switch"));
-        }
-
-        [Test]
-        public void should_keep_content_numbers_when_igdb_adds_a_dlc()
-        {
-            var before = Subject.GetGameInfo(Zelda).Item2.Select(c => (c.PlatformId, c.ContentNumber, c.IgdbId)).ToList();
-
-            GivenCopy(MasterTrials, 500, _ => { });
-            GivenCopy(MasterTrials, 500000, _ => { });
-            var after = Subject.GetGameInfo(Zelda).Item2;
-
-            after.Should().HaveCount(10);
-            after.Select(c => (c.PlatformId, c.ContentNumber, c.IgdbId)).Should().Contain(before);
-            after.Select(c => (c.PlatformId, c.ContentNumber)).Should().OnlyHaveUniqueItems();
         }
 
         [Test]
@@ -352,13 +339,68 @@ namespace NzbDrone.Core.Test.MetadataSource.Igdb
             Subject.GetGameInfo(Zelda).Item1.Status.Should().Be(GameStatusType.Upcoming);
         }
 
+        [TestCase(999999, "removed")] // unknown to IGDB
+        [TestCase(ChronoTriggerDs, "no longer a Game")]
+        [TestCase(ChronoTriggerMod, "no longer a Game")]
+        [TestCase(MasterTrials, "no longer a Game")]
+        public void should_say_why_the_identifier_is_not_a_game(int igdbId, string reason)
+        {
+            Subject.Invoking(s => s.GetGameInfo(igdbId)).Should().Throw<GameNotFoundException>()
+                .WithMessage($"*{igdbId}*{reason}*")
+                .Which.IgdbId.Should().Be(igdbId);
+        }
+
+        [TestCase("igdb:1802")]
+        [TestCase("IGDB: 1802 ")]
+        public void should_open_the_entry_of_an_identifier(string term)
+        {
+            var game = Subject.SearchForNewGame(term).Should().ContainSingle().Subject;
+
+            game.IgdbId.Should().Be(ChronoTrigger);
+            PortTitles(game).Should().BeEquivalentTo("SNES", "Wii", "PS1", "PS3", "PSP", "DS");
+            Igdb.Queries.Should().NotContain(q => q.Contains("search "));
+        }
+
+        [TestCase("igdb:")]
+        [TestCase("igdb:abc")]
+        [TestCase("igdb:0")]
+        [TestCase("igdb:-5")]
+        [TestCase("igdb:99999999999")]
+        public void should_not_ask_igdb_for_an_invalid_identifier(string term)
+        {
+            Subject.SearchForNewGame(term).Should().BeEmpty();
+
+            Igdb.GameRequests.Should().BeEmpty();
+        }
+
         [TestCase(999999)] // unknown to IGDB
         [TestCase(ChronoTriggerDs)]
-        [TestCase(ChronoTriggerMod)]
-        [TestCase(MasterTrials)]
-        public void should_fail_when_the_identifier_is_not_a_game(int igdbId)
+        public void should_find_nothing_when_the_identifier_is_not_a_game(int igdbId)
         {
-            Subject.Invoking(s => s.GetGameInfo(igdbId)).Should().Throw<GameNotFoundException>().WithMessage($"*{igdbId}*");
+            Subject.SearchForNewGame($"igdb:{igdbId}").Should().BeEmpty();
+        }
+
+        [TestCase("tvdb:1802")]
+        [TestCase("imdb:tt0111161")]
+        public void should_take_any_other_prefix_for_a_title(string term)
+        {
+            Subject.SearchForNewGame(term);
+
+            Igdb.Queries.First().Should().Contain($"search \"{term}\";");
+        }
+
+        [Test]
+        public void should_return_the_game_of_the_library_when_it_is_already_there()
+        {
+            var game = new Game { Id = 5, IgdbId = ChronoTrigger, Ports = [new Port { PlatformId = PlatformId("snes") }] };
+
+            Mocker.GetMock<IGameService>().Setup(s => s.FindByIgdbId(ChronoTrigger)).Returns(game);
+
+            Subject.SearchForNewGame("Chrono Trigger").First().Should().BeSameAs(game);
+            Igdb.GameRequests.Clear();
+
+            Subject.SearchForNewGame("igdb:1802").Should().Equal(game);
+            Igdb.GameRequests.Should().BeEmpty();
         }
 
         [Test]

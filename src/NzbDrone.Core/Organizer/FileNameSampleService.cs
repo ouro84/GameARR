@@ -37,7 +37,7 @@ namespace NzbDrone.Core.Organizer
                 Title = "The Series Title's!",
                 Year = 2010,
                 ImdbId = "tt12345",
-                TvdbId = 12345,
+                IgdbId = 12345,
                 TvMazeId = 54321,
                 TmdbId = 11223,
                 Ports = new List<Port>

@@ -22,9 +22,9 @@ namespace NzbDrone.Core.Validation.Paths
                 return true;
             }
 
-            var tvdbId = Convert.ToInt32(context.PropertyValue.ToString());
+            var igdbId = Convert.ToInt32(context.PropertyValue.ToString());
 
-            return !_gameService.AllGameTvdbIds().ContainsValue(tvdbId);
+            return !_gameService.AllGameIgdbIds().ContainsValue(igdbId);
         }
     }
 }

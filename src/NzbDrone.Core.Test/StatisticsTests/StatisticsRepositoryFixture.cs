@@ -19,7 +19,7 @@ namespace NzbDrone.Core.Test.StatisticsTests;
 [TestFixture]
 public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
 {
-    private int _nextTvdbId = 1;
+    private int _nextIgdbId = 1;
     private int _nextContentNumber = 1;
     private int _nextContentFileNumber = 1;
     private int _nextQualityProfileNumber = 1;
@@ -30,15 +30,15 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
                                string path = null,
                                HashSet<int> tags = null)
     {
-        var tvdbId = _nextTvdbId++;
+        var igdbId = _nextIgdbId++;
 
         var game = Builder<Game>.CreateNew()
-                                    .With(s => s.TvdbId = tvdbId)
-                                    .With(s => s.TitleSlug = $"title-slug-{tvdbId}")
+                                    .With(s => s.IgdbId = igdbId)
+                                    .With(s => s.TitleSlug = $"title-slug-{igdbId}")
                                     .With(s => s.Monitored = monitored)
                                     .With(s => s.Status = status)
                                     .With(s => s.QualityProfileId = qualityProfileId)
-                                    .With(s => s.Path = (path ?? $"/tv/Title {tvdbId}").AsOsAgnostic())
+                                    .With(s => s.Path = (path ?? $"/tv/Title {igdbId}").AsOsAgnostic())
                                     .With(s => s.Tags = tags ?? new HashSet<int>())
                                     .BuildNew();
 

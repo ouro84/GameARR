@@ -14,7 +14,7 @@ namespace NzbDrone.Core.ImportLists.Exclusions
         void Delete(int id);
         void Delete(List<int> ids);
         ImportListExclusion Get(int id);
-        ImportListExclusion FindByTvdbId(int tvdbId);
+        ImportListExclusion FindByIgdbId(int igdbId);
         ImportListExclusion Update(ImportListExclusion importListExclusion);
     }
 
@@ -52,9 +52,9 @@ namespace NzbDrone.Core.ImportLists.Exclusions
             return _repo.Get(id);
         }
 
-        public ImportListExclusion FindByTvdbId(int tvdbId)
+        public ImportListExclusion FindByIgdbId(int igdbId)
         {
-            return _repo.FindByTvdbId(tvdbId);
+            return _repo.FindByIgdbId(igdbId);
         }
 
         public List<ImportListExclusion> All()
@@ -76,9 +76,9 @@ namespace NzbDrone.Core.ImportLists.Exclusions
 
             var exclusionsToAdd = new List<ImportListExclusion>();
 
-            foreach (var game in message.Games.DistinctBy(s => s.TvdbId))
+            foreach (var game in message.Games.DistinctBy(s => s.IgdbId))
             {
-                var existingExclusion = _repo.FindByTvdbId(game.TvdbId);
+                var existingExclusion = _repo.FindByIgdbId(game.IgdbId);
 
                 if (existingExclusion != null)
                 {
@@ -87,7 +87,7 @@ namespace NzbDrone.Core.ImportLists.Exclusions
 
                 exclusionsToAdd.Add(new ImportListExclusion
                 {
-                    TvdbId = game.TvdbId,
+                    IgdbId = game.IgdbId,
                     Title = game.Title
                 });
             }

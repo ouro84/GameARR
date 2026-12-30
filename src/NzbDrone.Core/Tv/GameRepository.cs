@@ -11,14 +11,14 @@ namespace NzbDrone.Core.Tv
         bool GamePathExists(string path);
         List<Game> FindAllByTitle(string cleanTitle);
         List<Game> FindAllByTitle(string cleanTitle, int year);
-        Game FindByTvdbId(int tvdbId);
+        Game FindByIgdbId(int igdbId);
         List<Game> FindByTvRageId(int tvRageId);
         List<Game> FindByImdbId(string imdbId);
         List<Game> FindByTmdbId(int tmdbId);
         Game FindByPath(string path);
         List<Game> FindByIds(List<int> ids);
         List<Game> FindByStatus(GameStatusType status);
-        Dictionary<int, int> AllGameTvdbIds();
+        Dictionary<int, int> AllGameIgdbIds();
         Dictionary<int, string> AllGamePaths();
         Dictionary<int, List<int>> AllGameTags();
         Dictionary<int, int> AllGameQualityProfiles();
@@ -55,9 +55,9 @@ namespace NzbDrone.Core.Tv
             return PreferCleanTitleMatches(games, cleanTitle);
         }
 
-        public Game FindByTvdbId(int tvdbId)
+        public Game FindByIgdbId(int igdbId)
         {
-            return Query(s => s.TvdbId == tvdbId).SingleOrDefault();
+            return Query(s => s.IgdbId == igdbId).SingleOrDefault();
         }
 
         public List<Game> FindByTvRageId(int tvRageId)
@@ -91,11 +91,11 @@ namespace NzbDrone.Core.Tv
             return Query(s => s.Status == status);
         }
 
-        public Dictionary<int, int> AllGameTvdbIds()
+        public Dictionary<int, int> AllGameIgdbIds()
         {
             using (var conn = _database.OpenConnection())
             {
-                var strSql = "SELECT \"Id\" AS Key, \"TvdbId\" AS Value FROM \"Games\"";
+                var strSql = "SELECT \"Id\" AS Key, \"IgdbId\" AS Value FROM \"Games\"";
                 return conn.Query<KeyValuePair<int, int>>(strSql).ToDictionary(x => x.Key, x => x.Value);
             }
         }

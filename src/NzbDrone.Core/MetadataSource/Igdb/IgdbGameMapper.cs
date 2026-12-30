@@ -12,10 +12,6 @@ namespace NzbDrone.Core.MetadataSource.Igdb;
 
 public static class IgdbGameMapper
 {
-    // A Content is found again by its number (ADR 0005), which must not move when IGDB adds a DLC.
-    // A DLC therefore takes its IGDB identifier, and the base game 0, which IGDB never gives.
-    private const int BaseGameNumber = 0;
-
     private const string FullDateFormat = "YYYYMMDD";
     private const string CancelledStatus = "Cancelled";
     private const string DelistedStatus = "Delisted";
@@ -31,7 +27,7 @@ public static class IgdbGameMapper
             IgdbId = entry.Id,
             Title = entry.Name,
             CleanTitle = entry.Name.CleanGameTitle(),
-            SortTitle = Parser.Parser.NormalizeTitle(entry.Name).ToLower(),
+            SortTitle = GameTitleNormalizer.Normalize(entry.Name),
             TitleSlug = entry.Slug,
             Overview = entry.Summary,
             Year = entry.FirstReleaseDate.HasValue ? ToDate(entry.FirstReleaseDate.Value).Year : 0,
@@ -48,12 +44,13 @@ public static class IgdbGameMapper
     // The first entry is the one that brings the Platform: the Game, or else its closest port
     public static Content MapBaseGame(Platform platform, List<IgdbGameResource> entries)
     {
-        return MapContent(platform, entries.First(), BaseGameNumber, entries.SelectMany(e => e.ReleaseDates));
+        return MapContent(platform, entries.First(), Content.BaseGameNumber, entries.SelectMany(e => e.ReleaseDates));
     }
 
+    // IGDB does not number the DLC: RefreshContentService does, once, when it saves them
     public static Content MapDlc(Platform platform, IgdbGameResource entry)
     {
-        return MapContent(platform, entry, entry.Id, entry.ReleaseDates);
+        return MapContent(platform, entry, 0, entry.ReleaseDates);
     }
 
     private static Content MapContent(Platform platform, IgdbGameResource entry, int contentNumber, IEnumerable<IgdbReleaseDateResource> releaseDates)

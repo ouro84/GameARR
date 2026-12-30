@@ -1,337 +1,365 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using FizzWare.NBuilder;
 using FluentAssertions;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Common.Extensions;
-using NzbDrone.Core.Languages;
-using NzbDrone.Core.MetadataSource.SkyHook;
-using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.MetadataSource.Igdb;
+using NzbDrone.Core.Test.MetadataSource.Igdb;
 using NzbDrone.Core.Tv;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.TvTests
 {
+    // Reads Breath of the Wild from recorded IGDB answers: Wii U and Switch, each with the base game and two DLC.
     [TestFixture]
-    public class RefreshContentServiceFixture : CoreTest<RefreshContentService>
+    public class RefreshContentServiceFixture : IgdbTest<RefreshContentService>
     {
+        private const int Zelda = 7346;
+        private const int MasterTrials = 41825;
+        private const int ChampionsBallad = 41826;
+
+        private Game _game;
+        private List<Content> _remoteContents;
+
+        // Stands in for the Contents table
+        private List<Content> _storedContents;
         private List<Content> _insertedContents;
         private List<Content> _updatedContents;
         private List<Content> _deletedContents;
-        private Tuple<Game, List<Content>> _gameOfThrones;
-
-        [OneTimeSetUp]
-        public void TestFixture()
-        {
-            UseRealHttp();
-
-            _gameOfThrones = Mocker.Resolve<SkyHookProxy>().GetSeriesInfo(121361, Language.English); // Game of thrones
-
-            // Keep the numbered ports of this TV fixture: the tests below build their ports from 1 up.
-            _gameOfThrones.Item2.RemoveAll(v => v.PlatformId == 0);
-        }
-
-        private List<Content> GetContents()
-        {
-            return _gameOfThrones.Item2.JsonClone();
-        }
-
-        private Game GetGame()
-        {
-            var game = _gameOfThrones.Item1.JsonClone();
-
-            return game;
-        }
 
         [SetUp]
         public void Setup()
         {
+            Igdb.AddEntries(ReadAllText("Files/Igdb/game-7346.json"));
+            Igdb.AddEntries(ReadAllText("Files/Igdb/descendants-7346.json"));
+
+            (_game, _remoteContents) = Mocker.Resolve<IgdbGameProvider>().GetGameInfo(Zelda);
+            _game.Id = 1;
+            _game.AddOptions = new AddGameOptions();
+
+            _storedContents = new List<Content>();
             _insertedContents = new List<Content>();
             _updatedContents = new List<Content>();
             _deletedContents = new List<Content>();
 
+            Mocker.GetMock<IContentService>().Setup(c => c.GetContentByGame(_game.Id))
+                .Returns(() => _storedContents.ToList());
+
             Mocker.GetMock<IContentService>().Setup(c => c.InsertMany(It.IsAny<List<Content>>()))
-                .Callback<List<Content>>(e => _insertedContents = e);
+                .Callback<List<Content>>(contents =>
+                {
+                    _insertedContents = contents.ToList();
+                    contents.ForEach(c => c.Id = _storedContents.Select(s => s.Id).DefaultIfEmpty().Max() + contents.IndexOf(c) + 1);
+                    _storedContents.AddRange(contents);
+                });
 
             Mocker.GetMock<IContentService>().Setup(c => c.UpdateMany(It.IsAny<List<Content>>()))
-                .Callback<List<Content>>(e => _updatedContents = e);
+                .Callback<List<Content>>(contents => _updatedContents = contents.ToList());
 
             Mocker.GetMock<IContentService>().Setup(c => c.DeleteMany(It.IsAny<List<Content>>()))
-                .Callback<List<Content>>(e => _deletedContents = e);
+                .Callback<List<Content>>(contents =>
+                {
+                    _deletedContents = contents.ToList();
+                    contents.ForEach(c => _storedContents.Remove(c));
+                });
+        }
+
+        private static int Switch => PlatformId("switch");
+        private static int WiiU => PlatformId("wiiu");
+
+        private void Refresh()
+        {
+            Subject.RefreshContentInfo(_game, _remoteContents.JsonClone());
+        }
+
+        private Content Remote(int platformId, int igdbId)
+        {
+            return _remoteContents.Single(c => c.PlatformId == platformId && c.IgdbId == igdbId);
+        }
+
+        private Content GivenNewDlc(int platformId, int igdbId, DateTime? releaseDate)
+        {
+            var dlc = Remote(Switch, Zelda).JsonClone();
+            dlc.ContentNumber = 0;
+            dlc.PlatformId = platformId;
+            dlc.IgdbId = igdbId;
+            dlc.ReleaseDate = releaseDate;
+            _remoteContents.Add(dlc);
+
+            return dlc;
+        }
+
+        private List<(int Number, int IgdbId)> Numbers(int platformId)
+        {
+            return _storedContents.Where(c => c.PlatformId == platformId)
+                                  .OrderBy(c => c.ContentNumber)
+                                  .Select(c => (c.ContentNumber, c.IgdbId))
+                                  .ToList();
         }
 
         [Test]
         public void should_create_all_when_no_existing_contents()
         {
-            Mocker.GetMock<IContentService>().Setup(c => c.GetContentByGame(It.IsAny<int>()))
-                .Returns(new List<Content>());
+            Refresh();
 
-            Subject.RefreshContentInfo(GetGame(), GetContents());
-
-            _insertedContents.Should().HaveSameCount(GetContents());
+            _insertedContents.Should().HaveCount(6);
             _updatedContents.Should().BeEmpty();
             _deletedContents.Should().BeEmpty();
+        }
 
-            ExceptionVerification.ExpectedWarns(1);
+        [Test]
+        public void should_number_the_base_game_first_then_the_dlc_by_release_date()
+        {
+            Remote(Switch, MasterTrials).ReleaseDate = Remote(Switch, ChampionsBallad).ReleaseDate.Value.AddDays(1);
+
+            Refresh();
+
+            Numbers(Switch).Should().Equal((1, Zelda), (2, ChampionsBallad), (3, MasterTrials));
+            Numbers(WiiU).Should().Equal((1, Zelda), (2, MasterTrials), (3, ChampionsBallad));
+        }
+
+        [Test]
+        public void should_number_the_dlc_without_a_release_date_last()
+        {
+            GivenNewDlc(Switch, 500, null);
+
+            Refresh();
+
+            Numbers(Switch).Should().Equal((1, Zelda), (2, MasterTrials), (3, ChampionsBallad), (4, 500));
+        }
+
+        [Test]
+        public void should_give_the_next_number_to_a_dlc_released_between_two_others()
+        {
+            Refresh();
+
+            GivenNewDlc(Switch, 500, Remote(Switch, MasterTrials).ReleaseDate.Value.AddDays(1));
+            Refresh();
+
+            Numbers(Switch).Should().Equal((1, Zelda), (2, MasterTrials), (3, ChampionsBallad), (4, 500));
+            Numbers(WiiU).Should().Equal((1, Zelda), (2, MasterTrials), (3, ChampionsBallad));
+            _updatedContents.Should().HaveCount(6);
+        }
+
+        [Test]
+        public void should_keep_the_numbers_when_the_release_dates_change()
+        {
+            Refresh();
+
+            Remote(Switch, ChampionsBallad).ReleaseDate = Remote(Switch, MasterTrials).ReleaseDate.Value.AddDays(-1);
+            Refresh();
+
+            Numbers(Switch).Should().Equal((1, Zelda), (2, MasterTrials), (3, ChampionsBallad));
+        }
+
+        [Test]
+        public void should_keep_the_other_numbers_when_a_dlc_is_removed()
+        {
+            Refresh();
+
+            _remoteContents.Remove(Remote(Switch, MasterTrials));
+            Refresh();
+
+            _deletedContents.Should().ContainSingle(c => c.PlatformId == Switch && c.IgdbId == MasterTrials);
+            Numbers(Switch).Should().Equal((1, Zelda), (3, ChampionsBallad));
+
+            GivenNewDlc(Switch, 500, new DateTime(2017, 1, 1, 0, 0, 0, DateTimeKind.Utc));
+            Refresh();
+
+            Numbers(Switch).Should().Equal((1, Zelda), (3, ChampionsBallad), (4, 500));
+        }
+
+        [Test]
+        public void should_not_reuse_the_number_of_a_dlc_removed_by_the_same_refresh()
+        {
+            Refresh();
+
+            _remoteContents.Remove(Remote(Switch, ChampionsBallad));
+            GivenNewDlc(Switch, 500, null);
+            Refresh();
+
+            Numbers(Switch).Should().Equal((1, Zelda), (2, MasterTrials), (4, 500));
+        }
+
+        [Test]
+        public void should_number_the_contents_of_a_new_port_from_one()
+        {
+            var switchContents = _remoteContents.Where(c => c.PlatformId == Switch).ToList();
+            _remoteContents.RemoveAll(switchContents.Contains);
+            Refresh();
+
+            _remoteContents.AddRange(switchContents);
+            Refresh();
+
+            _insertedContents.Should().HaveCount(3).And.OnlyContain(c => c.PlatformId == Switch);
+            Numbers(Switch).Should().Equal((1, Zelda), (2, MasterTrials), (3, ChampionsBallad));
+        }
+
+        [Test]
+        public void should_find_the_base_game_again_when_another_entry_brings_the_platform()
+        {
+            Refresh();
+            var baseGameId = _storedContents.Single(c => c.PlatformId == Switch && c.IgdbId == Zelda).Id;
+
+            Remote(Switch, Zelda).IgdbId = 600;
+            Refresh();
+
+            _insertedContents.Should().BeEmpty();
+            _deletedContents.Should().BeEmpty();
+            Numbers(Switch).First().Should().Be((1, 600));
+            _storedContents.Single(c => c.IgdbId == 600).Id.Should().Be(baseGameId);
         }
 
         [Test]
         public void should_update_all_when_all_existing_contents()
         {
-            Mocker.GetMock<IContentService>().Setup(c => c.GetContentByGame(It.IsAny<int>()))
-                .Returns(GetContents());
-
-            Subject.RefreshContentInfo(GetGame(), GetContents());
+            Refresh();
+            Refresh();
 
             _insertedContents.Should().BeEmpty();
-            _updatedContents.Should().HaveSameCount(GetContents());
+            _updatedContents.Should().HaveCount(6);
             _deletedContents.Should().BeEmpty();
         }
 
         [Test]
         public void should_delete_all_when_all_existing_contents_are_gone_from_datasource()
         {
-            Mocker.GetMock<IContentService>().Setup(c => c.GetContentByGame(It.IsAny<int>()))
-                .Returns(GetContents());
+            Refresh();
 
-            Subject.RefreshContentInfo(GetGame(), new List<Content>());
+            _remoteContents.Clear();
+            Refresh();
 
             _insertedContents.Should().BeEmpty();
             _updatedContents.Should().BeEmpty();
-            _deletedContents.Should().HaveSameCount(GetContents());
+            _deletedContents.Should().HaveCount(6);
         }
 
         [Test]
-        public void should_delete_duplicated_contents_based_on_port_content_number()
+        public void should_delete_duplicated_contents()
         {
-            var duplicateContents = GetContents().Skip(5).Take(2).ToList();
+            Refresh();
 
-            Mocker.GetMock<IContentService>().Setup(c => c.GetContentByGame(It.IsAny<int>()))
-                .Returns(GetContents().Union(duplicateContents).ToList());
-
-            Subject.RefreshContentInfo(GetGame(), GetContents());
+            var duplicates = _storedContents.Take(2).ToList().JsonClone();
+            _storedContents.AddRange(duplicates);
+            Refresh();
 
             _insertedContents.Should().BeEmpty();
-            _updatedContents.Should().HaveSameCount(GetContents());
-            _deletedContents.Should().HaveSameCount(duplicateContents);
-        }
-
-        [Test]
-        public void should_not_change_monitored_status_for_existing_contents()
-        {
-            var game = GetGame();
-            game.Ports = new List<Port>();
-            game.Ports.Add(new Port { PlatformId = 1, Monitored = false });
-
-            var contents = GetContents();
-
-            contents.ForEach(e => e.Monitored = true);
-
-            Mocker.GetMock<IContentService>().Setup(c => c.GetContentByGame(It.IsAny<int>()))
-                .Returns(contents);
-
-            Subject.RefreshContentInfo(game, GetContents());
-
-            _updatedContents.Should().HaveSameCount(GetContents());
-            _updatedContents.Should().OnlyContain(e => e.Monitored == true);
-        }
-
-        [Test]
-        public void should_not_set_monitored_status_for_old_contents_to_false_if_contents_existed()
-        {
-            var game = GetGame();
-            game.Ports = new List<Port>();
-            game.Ports.Add(new Port { PlatformId = 1, Monitored = true });
-
-            var contents = GetContents().OrderBy(v => v.PlatformId).ThenBy(v => v.ContentNumber).Take(5).ToList();
-
-            contents[1].ReleaseDate = DateTime.UtcNow.AddDays(-15);
-            contents[2].ReleaseDate = DateTime.UtcNow.AddDays(-10);
-            contents[3].ReleaseDate = DateTime.UtcNow.AddDays(1);
-
-            var existingContents = contents.Skip(4).ToList();
-
-            Mocker.GetMock<IContentService>().Setup(c => c.GetContentByGame(It.IsAny<int>()))
-                .Returns(existingContents);
-
-            Subject.RefreshContentInfo(game, contents);
-
-            _insertedContents = _insertedContents.OrderBy(v => v.ContentNumber).ToList();
-
-            _insertedContents.Should().HaveCount(4);
-            _insertedContents[0].Monitored.Should().Be(true);
-            _insertedContents[1].Monitored.Should().Be(true);
-            _insertedContents[2].Monitored.Should().Be(true);
-            _insertedContents[3].Monitored.Should().Be(true);
-
-            ExceptionVerification.ExpectedWarns(1);
+            _updatedContents.Should().HaveCount(6);
+            _deletedContents.Should().HaveCount(2);
         }
 
         [Test]
         public void should_remove_duplicate_remote_contents_before_processing()
         {
-            Mocker.GetMock<IContentService>().Setup(c => c.GetContentByGame(It.IsAny<int>()))
-                .Returns(new List<Content>());
+            _remoteContents.AddRange(_remoteContents.Take(2).ToList().JsonClone());
 
-            var contents = Builder<Content>.CreateListOfSize(5)
-                                           .TheFirst(2)
-                                           .With(e => e.PlatformId = 1)
-                                           .With(e => e.ContentNumber = 1)
-                                           .Build()
-                                           .ToList();
+            Refresh();
 
-            Subject.RefreshContentInfo(GetGame(), contents);
-
-            _insertedContents.Should().HaveCount(contents.Count - 1);
-            _updatedContents.Should().BeEmpty();
-            _deletedContents.Should().BeEmpty();
+            _insertedContents.Should().HaveCount(6);
         }
 
         [Test]
-        public void should_override_empty_airdate_for_direct_to_dvd()
+        public void should_not_change_monitored_status_for_existing_contents()
         {
-            var game = GetGame();
-            game.Status = GameStatusType.Ended;
+            Refresh();
+            _storedContents.ForEach(c => c.Monitored = true);
 
-            var contents = Builder<Content>.CreateListOfSize(10)
-                                           .All()
-                                           .With(v => v.ReleaseDate = null)
-                                           .BuildListOfNew();
+            _game.Ports.ForEach(p => p.Monitored = false);
+            Refresh();
 
-            Mocker.GetMock<IContentService>().Setup(c => c.GetContentByGame(It.IsAny<int>()))
-                .Returns(new List<Content>());
+            _updatedContents.Should().HaveCount(6);
+            _updatedContents.Should().OnlyContain(c => c.Monitored);
+        }
 
-            List<Content> updateContents = null;
-            Mocker.GetMock<IContentService>().Setup(c => c.InsertMany(It.IsAny<List<Content>>()))
-                .Callback<List<Content>>(c => updateContents = c);
+        [Test]
+        public void should_monitor_a_new_content_only_if_its_port_is_monitored()
+        {
+            _game.Ports.Single(p => p.PlatformId == WiiU).Monitored = false;
 
-            Subject.RefreshContentInfo(game, contents);
+            Refresh();
 
-            updateContents.Should().NotBeNull();
-            updateContents.Should().NotBeEmpty();
-            updateContents.All(v => v.ReleaseDate.HasValue).Should().BeTrue();
+            _insertedContents.Where(c => c.PlatformId == Switch).Should().HaveCount(3).And.OnlyContain(c => c.Monitored);
+            _insertedContents.Where(c => c.PlatformId == WiiU).Should().HaveCount(3).And.OnlyContain(c => !c.Monitored);
+        }
+
+        [Test]
+        public void should_unmonitor_the_released_contents_of_a_game_that_had_none()
+        {
+            _game.AddOptions = null;
+
+            Refresh();
+
+            _insertedContents.Should().OnlyContain(c => !c.Monitored);
+
+            ExceptionVerification.ExpectedWarns(1);
+        }
+
+        [Test]
+        public void should_keep_old_contents_monitored_if_the_game_already_had_contents()
+        {
+            var dlc = _remoteContents.Where(c => c.IgdbId != Zelda).ToList();
+            _remoteContents.RemoveAll(dlc.Contains);
+            Refresh();
+
+            _game.AddOptions = null;
+            _remoteContents.AddRange(dlc);
+            Refresh();
+
+            _insertedContents.Should().HaveCount(4).And.OnlyContain(c => c.Monitored);
+
+            ExceptionVerification.ExpectedWarns(1);
+        }
+
+        [Test]
+        public void should_override_empty_release_dates_of_an_ended_game()
+        {
+            _game.Status = GameStatusType.Ended;
+            _game.FirstAired = new DateTime(2017, 3, 3, 0, 0, 0, DateTimeKind.Utc);
+            _remoteContents.ForEach(c => c.ReleaseDate = null);
+
+            Refresh();
+
+            _insertedContents.Should().HaveCount(6).And.OnlyContain(c => c.ReleaseDate == _game.FirstAired);
         }
 
         [Test]
         public void should_use_tba_for_content_title_when_null()
         {
-            Mocker.GetMock<IContentService>().Setup(c => c.GetContentByGame(It.IsAny<int>()))
-                .Returns(new List<Content>());
+            Remote(Switch, MasterTrials).Title = null;
 
-            var contents = Builder<Content>.CreateListOfSize(1)
-                                           .All()
-                                           .With(e => e.Title = null)
-                                           .Build()
-                                           .ToList();
+            Refresh();
 
-            Subject.RefreshContentInfo(GetGame(), contents);
-
-            _insertedContents.First().Title.Should().Be("TBA");
+            _insertedContents.Single(c => c.PlatformId == Switch && c.IgdbId == MasterTrials).Title.Should().Be("TBA");
         }
 
         [Test]
         public void should_update_release_date_when_multiple_contents_are_released_on_the_same_day()
         {
-            Mocker.GetMock<IContentService>().Setup(c => c.GetContentByGame(It.IsAny<int>()))
-                .Returns(new List<Content>());
+            var releaseDate = new DateTime(2017, 6, 30, 0, 0, 0, DateTimeKind.Utc);
+            _game.Runtime = 30;
+            _remoteContents.RemoveAll(c => c.PlatformId != Switch);
+            _remoteContents.ForEach(c => c.ReleaseDate = releaseDate);
 
-            var now = DateTime.UtcNow;
-            var game = GetGame();
+            Refresh();
 
-            var contents = Builder<Content>.CreateListOfSize(2)
-                                           .All()
-                                           .With(e => e.PlatformId = 1)
-                                           .With(e => e.ReleaseDate = now)
-                                           .Build()
-                                           .ToList();
-
-            Subject.RefreshContentInfo(game, contents);
-
-            _insertedContents.First().ReleaseDate.Value.ToString("s").Should().Be(contents.First().ReleaseDate.Value.ToString("s"));
-            _insertedContents.Last().ReleaseDate.Value.ToString("s").Should().Be(contents.First().ReleaseDate.Value.AddMinutes(game.Runtime).ToString("s"));
+            _insertedContents.OrderBy(c => c.ContentNumber).Select(c => c.ReleaseDate)
+                .Should().Equal(releaseDate, releaseDate.AddMinutes(30), releaseDate.AddMinutes(60));
         }
 
         [Test]
         public void should_not_update_release_date_when_more_than_three_contents_are_released_on_the_same_day()
         {
-            Mocker.GetMock<IContentService>().Setup(c => c.GetContentByGame(It.IsAny<int>()))
-                .Returns(new List<Content>());
+            var releaseDate = new DateTime(2017, 6, 30, 0, 0, 0, DateTimeKind.Utc);
+            _game.Runtime = 30;
+            GivenNewDlc(Switch, 500, releaseDate);
+            _remoteContents.RemoveAll(c => c.PlatformId != Switch);
+            _remoteContents.ForEach(c => c.ReleaseDate = releaseDate);
 
-            var now = DateTime.UtcNow;
-            var game = GetGame();
+            Refresh();
 
-            var contents = Builder<Content>.CreateListOfSize(4)
-                                           .All()
-                                           .With(e => e.PlatformId = 1)
-                                           .With(e => e.ReleaseDate = now)
-                                           .Build()
-                                           .ToList();
-
-            Subject.RefreshContentInfo(game, contents);
-
-            _insertedContents.Should().OnlyContain(e => e.ReleaseDate.Value.ToString("s") == contents.First().ReleaseDate.Value.ToString("s"));
-        }
-
-        [Test]
-        public void should_monitor_new_content_if_port_is_monitored()
-        {
-            var game = GetGame();
-            game.Ports = new List<Port>();
-            game.Ports.Add(new Port { PlatformId = 1, Monitored = true });
-
-            var contents = Builder<Content>.CreateListOfSize(2)
-                .All()
-                .With(e => e.PlatformId = 1)
-                .Build()
-                .ToList();
-
-            var existingContent = new Content
-            {
-                PlatformId = contents[0].PlatformId,
-                ContentNumber = contents[0].ContentNumber,
-                Monitored = true
-            };
-
-            Mocker.GetMock<IContentService>().Setup(c => c.GetContentByGame(It.IsAny<int>()))
-                .Returns(new List<Content> { existingContent });
-
-            Subject.RefreshContentInfo(game, contents);
-
-            _updatedContents.Should().HaveCount(1);
-            _insertedContents.Should().HaveCount(1);
-            _insertedContents.Should().OnlyContain(e => e.Monitored == true);
-        }
-
-        [Test]
-        public void should_not_monitor_new_content_if_port_is_not_monitored()
-        {
-            var game = GetGame();
-            game.Ports = new List<Port>();
-            game.Ports.Add(new Port { PlatformId = 1, Monitored = false });
-
-            var contents = Builder<Content>.CreateListOfSize(2)
-                .All()
-                .With(e => e.PlatformId = 1)
-                .Build()
-                .ToList();
-
-            var existingContent = new Content
-            {
-                PlatformId = contents[0].PlatformId,
-                ContentNumber = contents[0].ContentNumber,
-                Monitored = true
-            };
-
-            Mocker.GetMock<IContentService>().Setup(c => c.GetContentByGame(It.IsAny<int>()))
-                .Returns(new List<Content> { existingContent });
-
-            Subject.RefreshContentInfo(game, contents);
-
-            _updatedContents.Should().HaveCount(1);
-            _insertedContents.Should().HaveCount(1);
-            _insertedContents.Should().OnlyContain(e => e.Monitored == false);
+            _insertedContents.Should().HaveCount(4).And.OnlyContain(c => c.ReleaseDate == releaseDate);
         }
     }
 }

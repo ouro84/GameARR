@@ -27,14 +27,18 @@ public class IgdbGameProvider : IProvideGameInfo, ISearchForNewGame
         "involved_companies.publisher,involved_companies.company.name,platforms.slug," +
         "release_dates.date,release_dates.platform,release_dates.date_format.format,release_dates.status.name;";
 
+    private const string IdentifierPrefix = "igdb:";
+
     private readonly IIgdbProxy _proxy;
     private readonly IPlatformService _platformService;
+    private readonly IGameService _gameService;
     private readonly Logger _logger;
 
-    public IgdbGameProvider(IIgdbProxy proxy, IPlatformService platformService, Logger logger)
+    public IgdbGameProvider(IIgdbProxy proxy, IPlatformService platformService, IGameService gameService, Logger logger)
     {
         _proxy = proxy;
         _platformService = platformService;
+        _gameService = gameService;
         _logger = logger;
     }
 
@@ -42,9 +46,14 @@ public class IgdbGameProvider : IProvideGameInfo, ISearchForNewGame
     {
         var root = GetEntries($"id = ({igdbId})").SingleOrDefault();
 
-        if (root == null || !IsGame(root))
+        if (root == null)
         {
-            throw new GameNotFoundException(igdbId, $"IGDB has no Game with the identifier {igdbId}, it may have been removed or merged with another one.");
+            throw new GameNotFoundException(igdbId, $"IGDB has no entry {igdbId}, it was removed or merged with another one.");
+        }
+
+        if (!IsGame(root))
+        {
+            throw new GameNotFoundException(igdbId, $"The IGDB entry {igdbId} is not or no longer a Game, but a port, an edition, a DLC or a mod of one.");
         }
 
         var (ports, dlc) = GetDescendants(root);
@@ -68,8 +77,15 @@ public class IgdbGameProvider : IProvideGameInfo, ISearchForNewGame
             return [];
         }
 
+        title = title.Trim();
+
+        if (title.StartsWith(IdentifierPrefix, StringComparison.OrdinalIgnoreCase))
+        {
+            return SearchByIdentifier(title[IdentifierPrefix.Length..]);
+        }
+
         int[] types = [.. IgdbGameTypes.Games, .. IgdbGameTypes.Ports];
-        var query = $"{Fields} search \"{Escape(title.Trim())}\"; where game_type = ({string.Join(",", types)}); limit {SearchLimit};";
+        var query = $"{Fields} search \"{Escape(title)}\"; where game_type = ({string.Join(",", types)}); limit {SearchLimit};";
         var results = _proxy.GetGames(query).Where(e => e.VersionParent == null).ToList();
         var known = GetWithAncestors(results);
         var cleanTitle = title.CleanGameTitle();
@@ -84,7 +100,29 @@ public class IgdbGameProvider : IProvideGameInfo, ISearchForNewGame
             .ThenByDescending(g => g.Root.TotalRatingCount)
             .Select(g => IgdbGameMapper.MapGame(g.Root, GroupByPlatform(g.Entries).Select(p => p.Platform)))
             .Where(g => g.Ports.Any())
+            .Select(g => _gameService.FindByIgdbId(g.IgdbId) ?? g)
             .ToList();
+    }
+
+    private List<Game> SearchByIdentifier(string identifier)
+    {
+        if (!int.TryParse(identifier, out var igdbId) || igdbId <= 0)
+        {
+            return [];
+        }
+
+        try
+        {
+            var game = _gameService.FindByIgdbId(igdbId) ?? GetGameInfo(igdbId).Item1;
+
+            return game.Ports.Any() ? [game] : [];
+        }
+        catch (GameNotFoundException e)
+        {
+            _logger.Debug(e.Message);
+
+            return [];
+        }
     }
 
     private static bool IsGame(IgdbGameResource entry)

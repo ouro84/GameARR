@@ -48,7 +48,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
                                               .BuildNew();
 
             _unmonitoredGame = Builder<Game>.CreateNew()
-                                                .With(s => s.TvdbId = RandomNumber)
+                                                .With(s => s.IgdbId = RandomNumber)
                                                 .With(s => s.Runtime = 30)
                                                 .With(s => s.Monitored = false)
                                                 .With(s => s.TitleSlug = "Title2")

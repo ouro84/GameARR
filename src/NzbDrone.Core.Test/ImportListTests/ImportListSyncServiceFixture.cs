@@ -8,8 +8,6 @@ using NzbDrone.Core.Configuration;
 using NzbDrone.Core.ImportLists;
 using NzbDrone.Core.ImportLists.Exclusions;
 using NzbDrone.Core.ImportLists.ImportListItems;
-using NzbDrone.Core.Languages;
-using NzbDrone.Core.MetadataSource;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
@@ -43,21 +41,21 @@ namespace NzbDrone.Core.Test.ImportListTests
 
             _existingGames = Builder<Game>.CreateListOfSize(3)
                 .TheFirst(1)
-                .With(s => s.TvdbId = 6)
+                .With(s => s.IgdbId = 6)
                 .With(s => s.ImdbId = "6")
                 .With(s => s.TmdbId = 6)
                 .With(s => s.MalIds = new HashSet<int> { 6 })
                 .With(s => s.AniListIds = new HashSet<int> { 6 })
                 .With(s => s.Monitored = true)
                 .TheNext(1)
-                .With(s => s.TvdbId = 7)
+                .With(s => s.IgdbId = 7)
                 .With(s => s.ImdbId = "7")
                 .With(s => s.TmdbId = 7)
                 .With(s => s.MalIds = new HashSet<int> { 7 })
                 .With(s => s.AniListIds = new HashSet<int> { 7 })
                 .With(s => s.Monitored = true)
                 .TheNext(1)
-                .With(s => s.TvdbId = 8)
+                .With(s => s.IgdbId = 8)
                 .With(s => s.ImdbId = "8")
                 .With(s => s.TmdbId = 8)
                 .With(s => s.MalIds = new HashSet<int> { 8 })
@@ -67,19 +65,19 @@ namespace NzbDrone.Core.Test.ImportListTests
 
             _list2Games = Builder<ImportListItemInfo>.CreateListOfSize(3)
                 .TheFirst(1)
-                .With(s => s.TvdbId = 6)
+                .With(s => s.IgdbId = 6)
                 .With(s => s.ImdbId = "6")
                 .With(s => s.TmdbId = 6)
                 .With(s => s.MalId = 6)
                 .With(s => s.AniListId = 6)
                 .TheNext(1)
-                .With(s => s.TvdbId = 7)
+                .With(s => s.IgdbId = 7)
                 .With(s => s.ImdbId = "7")
                 .With(s => s.TmdbId = 7)
                 .With(s => s.MalId = 7)
                 .With(s => s.AniListId = 7)
                 .TheNext(1)
-                .With(s => s.TvdbId = 8)
+                .With(s => s.IgdbId = 8)
                 .With(s => s.ImdbId = "8")
                 .With(s => s.TmdbId = 8)
                 .With(s => s.MalId = 8)
@@ -100,20 +98,12 @@ namespace NzbDrone.Core.Test.ImportListTests
             var mockImportList = new Mock<IImportList>();
 
             Mocker.GetMock<IGameService>()
-                  .Setup(v => v.AllGameTvdbIds())
+                  .Setup(v => v.AllGameIgdbIds())
                   .Returns(new Dictionary<int, int>());
 
             Mocker.GetMock<IGameService>()
                 .Setup(v => v.GetAllGames())
                 .Returns(_existingGames);
-
-            Mocker.GetMock<ISearchForNewSeries>()
-                  .Setup(v => v.SearchForNewSeries(It.IsAny<string>(), It.IsAny<Language>()))
-                  .Returns(new List<Game>());
-
-            Mocker.GetMock<ISearchForNewSeries>()
-                  .Setup(v => v.SearchForNewSeriesByImdbId(It.IsAny<string>(), It.IsAny<Language>()))
-                  .Returns(new List<Game>());
 
             Mocker.GetMock<IImportListFactory>()
                   .Setup(v => v.All())
@@ -144,32 +134,16 @@ namespace NzbDrone.Core.Test.ImportListTests
                 .Returns((List<int> ids) => _storedListItems.Where(i => ids.Contains(i.ImportListId)).ToList());
         }
 
-        private void WithTvdbId()
+        private void WithIgdbId()
         {
-            _list1Games.First().TvdbId = 81189;
-        }
-
-        private void WithImdbId()
-        {
-            _list1Games.First().ImdbId = "tt0496424";
-
-            Mocker.GetMock<ISearchForNewSeries>()
-                .Setup(s => s.SearchForNewSeriesByImdbId(_list1Games.First().ImdbId, It.IsAny<Language>()))
-                .Returns(
-                    Builder<Game>
-                        .CreateListOfSize(1)
-                        .All()
-                        .With(s => s.Title = "Breaking Bad")
-                        .With(s => s.TvdbId = 81189)
-                        .Build()
-                        .ToList());
+            _list1Games.First().IgdbId = 81189;
         }
 
         private void WithExistingGame()
         {
             Mocker.GetMock<IGameService>()
-                  .Setup(v => v.AllGameTvdbIds())
-                  .Returns(new Dictionary<int, int> { { 1, _list1Games.First().TvdbId } });
+                  .Setup(v => v.AllGameIgdbIds())
+                  .Returns(new Dictionary<int, int> { { 1, _list1Games.First().IgdbId } });
         }
 
         private void WithExcludedGame()
@@ -180,7 +154,7 @@ namespace NzbDrone.Core.Test.ImportListTests
                     {
                       new ImportListExclusion
                         {
-                          TvdbId = _list1Games.First().TvdbId
+                          IgdbId = _list1Games.First().IgdbId
                         }
                     });
         }
@@ -213,9 +187,9 @@ namespace NzbDrone.Core.Test.ImportListTests
             });
         }
 
-        private void WithStoredListItems(int listId, params int[] tvdbIds)
+        private void WithStoredListItems(int listId, params int[] igdbIds)
         {
-            var items = tvdbIds.Select(id => new ImportListItemInfo { ImportListId = listId, TvdbId = id, TmdbId = -1, MalId = -1, AniListId = -1 }).ToList();
+            var items = igdbIds.Select(id => new ImportListItemInfo { ImportListId = listId, IgdbId = id }).ToList();
 
             _storedListItems.AddRange(items);
         }
@@ -225,10 +199,10 @@ namespace NzbDrone.Core.Test.ImportListTests
             _existingGames.ForEach(s => s.Tags = new HashSet<int> { tagId });
         }
 
-        private void VerifyRemovedTag(int tagId, params int[] tvdbIds)
+        private void VerifyRemovedTag(int tagId, params int[] igdbIds)
         {
             Mocker.GetMock<IGameService>()
-                  .Verify(v => v.UpdateTags(It.Is<List<Game>>(x => x.Select(s => s.TvdbId).OrderBy(i => i).SequenceEqual(tvdbIds.OrderBy(i => i)) && x.All(s => !s.Tags.Contains(tagId)))), Times.Once());
+                  .Verify(v => v.UpdateTags(It.Is<List<Game>>(x => x.Select(s => s.IgdbId).OrderBy(i => i).SequenceEqual(igdbIds.OrderBy(i => i)) && x.All(s => !s.Tags.Contains(tagId)))), Times.Once());
         }
 
         private void VerifyNoTagsRemoved()
@@ -261,17 +235,17 @@ namespace NzbDrone.Core.Test.ImportListTests
 
             _importListFetch.Games = new List<ImportListItemInfo>
             {
-                new ImportListItemInfo { ImportListId = 1, Title = "Game A", TvdbId = 1 },
-                new ImportListItemInfo { ImportListId = 1, Title = "Game B", TvdbId = 2 },
-                new ImportListItemInfo { ImportListId = 2, Title = "Game A", TvdbId = 1 }
+                new ImportListItemInfo { ImportListId = 1, Title = "Game A", IgdbId = 1 },
+                new ImportListItemInfo { ImportListId = 1, Title = "Game B", IgdbId = 2 },
+                new ImportListItemInfo { ImportListId = 2, Title = "Game A", IgdbId = 1 }
             };
 
             Subject.Execute(_commandAll);
 
             Mocker.GetMock<IAddGameService>()
                   .Verify(v => v.AddGames(It.Is<List<Game>>(t => t.Count == 2 &&
-                                                                    t.Single(s => s.TvdbId == 1).Tags.SetEquals(new[] { 1, 2 }) &&
-                                                                    t.Single(s => s.TvdbId == 2).Tags.SetEquals(new[] { 1 })),
+                                                                    t.Single(s => s.IgdbId == 1).Tags.SetEquals(new[] { 1, 2 }) &&
+                                                                    t.Single(s => s.IgdbId == 2).Tags.SetEquals(new[] { 1 })),
                                            It.IsAny<bool>()));
         }
 
@@ -315,7 +289,7 @@ namespace NzbDrone.Core.Test.ImportListTests
         [Test]
         public void should_not_clean_library_if_lists_have_not_removed_any_items()
         {
-            _importListFetch.Games = _existingGames.Select(x => new ImportListItemInfo() { TvdbId = x.TvdbId }).ToList();
+            _importListFetch.Games = _existingGames.Select(x => new ImportListItemInfo() { IgdbId = x.IgdbId }).ToList();
             _importListFetch.Games.ForEach(m => m.ImportListId = 1);
             WithList(1, true, pendingRemovals: false);
             WithCleanLevel(ListSyncLevelType.KeepAndUnmonitor);
@@ -385,7 +359,7 @@ namespace NzbDrone.Core.Test.ImportListTests
         }
 
         [Test]
-        public void should_not_clean_on_clean_library_if_tvdb_match()
+        public void should_not_clean_on_clean_library_if_igdb_match()
         {
             WithList(1, true);
             WithCleanLevel(ListSyncLevelType.KeepAndUnmonitor);
@@ -394,13 +368,33 @@ namespace NzbDrone.Core.Test.ImportListTests
 
             for (var i = 0; i < importListItems.Count; i++)
             {
-                importListItems[i].TvdbId = _existingGames[i].TvdbId;
+                importListItems[i].IgdbId = _existingGames[i].IgdbId;
             }
 
             Subject.Execute(_commandAll);
 
             Mocker.GetMock<IGameService>()
                   .Verify(v => v.UpdateGames(It.Is<List<Game>>(s => s.Count == 1 && s.All(m => !m.Monitored)), false), Times.Once());
+        }
+
+        [Test]
+        public void should_clean_a_game_that_shares_no_identifier_with_the_lists()
+        {
+            WithList(1, true);
+            WithCleanLevel(ListSyncLevelType.KeepAndUnmonitor);
+            _importListFetch.Games.ForEach(m => m.ImportListId = 1);
+
+            // IGDB gives none of the other identifiers: neither the games nor the items have one
+            _existingGames.ForEach(g => (g.ImdbId, g.TmdbId, g.MalIds, g.AniListIds) = (null, 0, [], []));
+
+            Mocker.GetMock<IImportListItemService>()
+                .Setup(s => s.All())
+                .Returns(new List<ImportListItemInfo> { new() { IgdbId = _existingGames[0].IgdbId } });
+
+            Subject.Execute(_commandAll);
+
+            Mocker.GetMock<IGameService>()
+                  .Verify(v => v.UpdateGames(It.Is<List<Game>>(s => s.Count == 2 && s.All(m => !m.Monitored)), false), Times.Once());
         }
 
         [Test]
@@ -517,7 +511,7 @@ namespace NzbDrone.Core.Test.ImportListTests
         public void should_add_new_games_from_single_list_to_library()
         {
             _importListFetch.Games.ForEach(m => m.ImportListId = 1);
-            WithTvdbId();
+            WithIgdbId();
             WithList(1, true);
             WithCleanLevel(ListSyncLevelType.Disabled);
 
@@ -534,7 +528,7 @@ namespace NzbDrone.Core.Test.ImportListTests
             _importListFetch.Games.ForEach(m => m.ImportListId = 1);
             _importListFetch.Games.AddRange(_list2Games);
 
-            WithTvdbId();
+            WithIgdbId();
             WithList(1, true);
             WithList(2, true);
 
@@ -553,7 +547,7 @@ namespace NzbDrone.Core.Test.ImportListTests
             _importListFetch.Games.ForEach(m => m.ImportListId = 1);
             _importListFetch.Games.AddRange(_list2Games);
 
-            WithTvdbId();
+            WithIgdbId();
             WithList(1, true);
             WithList(2, false);
 
@@ -571,7 +565,7 @@ namespace NzbDrone.Core.Test.ImportListTests
             _list2Games.ForEach(m => m.ImportListId = 2);
             _importListFetch.Games.ForEach(m => m.ImportListId = 1);
             _importListFetch.Games.AddRange(_list2Games);
-            _importListFetch.Games[0].TvdbId = 6;
+            _importListFetch.Games[0].IgdbId = 6;
 
             WithList(1, true);
             WithList(2, true);
@@ -585,40 +579,11 @@ namespace NzbDrone.Core.Test.ImportListTests
         }
 
         [Test]
-        public void should_not_search_if_game_title_and_game_id()
-        {
-            _importListFetch.Games.ForEach(m => m.ImportListId = 1);
-            WithList(1, true);
-            WithTvdbId();
-            Subject.Execute(_commandAll);
-
-            Mocker.GetMock<ISearchForNewSeries>()
-                  .Verify(v => v.SearchForNewSeries(It.IsAny<string>(), It.IsAny<Language>()), Times.Never());
-        }
-
-        [Test]
-        public void should_search_by_imdb_if_game_title_and_game_imdb()
-        {
-            _importListFetch.Games.ForEach(m => m.ImportListId = 1);
-
-            WithList(1, true);
-            WithImdbId();
-
-            Subject.Execute(_commandAll);
-
-            Mocker.GetMock<ISearchForNewSeries>()
-                  .Verify(v => v.SearchForNewSeriesByImdbId(It.IsAny<string>(), It.IsAny<Language>()), Times.Once());
-
-            Mocker.GetMock<IAddGameService>()
-                .Verify(v => v.AddGames(It.Is<List<Game>>(t => t.Count == 1), It.IsAny<bool>()));
-        }
-
-        [Test]
         public void should_not_add_if_existing_game()
         {
             _importListFetch.Games.ForEach(m => m.ImportListId = 1);
             WithList(1, true);
-            WithTvdbId();
+            WithIgdbId();
             WithExistingGame();
 
             Subject.Execute(_commandAll);
@@ -633,7 +598,7 @@ namespace NzbDrone.Core.Test.ImportListTests
         {
             _importListFetch.Games.ForEach(m => m.ImportListId = 1);
             WithList(1, true);
-            WithTvdbId();
+            WithIgdbId();
             WithMonitorType(monitor);
 
             Subject.Execute(_commandAll);
@@ -647,7 +612,7 @@ namespace NzbDrone.Core.Test.ImportListTests
         {
             _importListFetch.Games.ForEach(m => m.ImportListId = 1);
             WithList(1, true);
-            WithTvdbId();
+            WithIgdbId();
             WithExcludedGame();
 
             Subject.Execute(_commandAll);
@@ -661,14 +626,14 @@ namespace NzbDrone.Core.Test.ImportListTests
         {
             _importListFetch.Games.ForEach(m => m.ImportListId = 1);
             WithList(1, true);
-            WithTvdbId();
+            WithIgdbId();
 
             Mocker.GetMock<IImportListExclusionService>()
                   .Setup(v => v.All())
                   .Returns(new List<ImportListExclusion>
                   {
-                      new ImportListExclusion { TvdbId = _list1Games.First().TvdbId },
-                      new ImportListExclusion { TvdbId = _list1Games.First().TvdbId }
+                      new ImportListExclusion { IgdbId = _list1Games.First().IgdbId },
+                      new ImportListExclusion { IgdbId = _list1Games.First().IgdbId }
                   });
 
             Subject.Execute(_commandAll);
@@ -704,7 +669,21 @@ namespace NzbDrone.Core.Test.ImportListTests
         }
 
         [Test]
-        public void should_not_add_if_tvdbid_is_0()
+        public void should_not_add_an_item_without_an_igdb_id()
+        {
+            _list1Games.First().ImdbId = "tt0496424";
+            _list1Games.First().TmdbId = 1396;
+            _importListFetch.Games.ForEach(m => m.ImportListId = 1);
+            WithList(1, true);
+
+            Subject.Execute(_commandAll);
+
+            Mocker.GetMock<IAddGameService>()
+                .Verify(v => v.AddGames(It.Is<List<Game>>(t => t.Count == 0), It.IsAny<bool>()));
+        }
+
+        [Test]
+        public void should_not_add_if_igdbid_is_0()
         {
             _importListFetch.Games.ForEach(m => m.ImportListId = 1);
             WithList(1, true);
@@ -720,11 +699,11 @@ namespace NzbDrone.Core.Test.ImportListTests
         public void should_not_tag_existing_game_if_tag_existing_disabled()
         {
             WithList(1, true);
-            WithTvdbId();
+            WithIgdbId();
             _importListFetch.Games.ForEach(m => m.ImportListId = 1);
 
             Mocker.GetMock<IGameService>()
-                  .Setup(v => v.AllGameTvdbIds())
+                  .Setup(v => v.AllGameIgdbIds())
                   .Returns(new Dictionary<int, int> { { 5, 81189 } });
 
             Subject.Execute(_commandAll);
@@ -740,14 +719,14 @@ namespace NzbDrone.Core.Test.ImportListTests
         public void should_tag_existing_game_if_existing_game_tags_add()
         {
             WithList(1, true);
-            WithTvdbId();
+            WithIgdbId();
             WithTagExisting(TagExistingType.Add, 1);
             _importListFetch.Games.ForEach(m => m.ImportListId = 1);
 
-            var existing = new Game { Id = 5, TvdbId = 81189 };
+            var existing = new Game { Id = 5, IgdbId = 81189 };
 
             Mocker.GetMock<IGameService>()
-                  .Setup(v => v.AllGameTvdbIds())
+                  .Setup(v => v.AllGameIgdbIds())
                   .Returns(new Dictionary<int, int> { { 5, 81189 } });
 
             Mocker.GetMock<IGameService>()
