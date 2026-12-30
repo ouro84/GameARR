@@ -133,8 +133,9 @@ namespace NzbDrone.Core.Tv
         {
             using (var conn = _database.OpenConnection())
             {
-                conn.Execute("UPDATE \"Contents\" SET \"Monitored\" = @monitored WHERE \"GameId\" = @gameId AND \"PlatformId\" = @platformId AND \"Monitored\" != @monitored",
-                    new { gameId = gameId, platformId = platformId, monitored = monitored });
+                // Monitoring a port again only targets its base game, as the monitoring options do
+                conn.Execute("UPDATE \"Contents\" SET \"Monitored\" = @monitored WHERE \"GameId\" = @gameId AND \"PlatformId\" = @platformId AND \"Monitored\" != @monitored AND (\"ContentNumber\" = @baseGameNumber OR NOT @monitored)",
+                    new { gameId = gameId, platformId = platformId, monitored = monitored, baseGameNumber = Content.BaseGameNumber });
             }
         }
 
@@ -158,16 +159,13 @@ namespace NzbDrone.Core.Tv
                 return new List<int>();
             }
 
-            if (monitor == MonitorTypes.All)
-            {
-                SetMonitoredWhere(conn, null, "\"GameId\" = @gameId", true, parameters);
-
-                return GetPlatformIdsWithMonitoredContents(conn, gameId);
-            }
-
             string predicate;
 
-            if (monitor == MonitorTypes.Future)
+            if (monitor == MonitorTypes.All)
+            {
+                predicate = "TRUE";
+            }
+            else if (monitor == MonitorTypes.Future)
             {
                 predicate = "\"ReleaseDate\" IS NULL OR \"ReleaseDate\" >= @now";
                 parameters.Add("now", DateTime.UtcNow);
@@ -189,6 +187,9 @@ namespace NzbDrone.Core.Tv
             {
                 return GetPlatformIdsWithMonitoredContents(conn, gameId);
             }
+
+            predicate = $"\"ContentNumber\" = @baseGameNumber AND ({predicate})";
+            parameters.Add("baseGameNumber", Content.BaseGameNumber);
 
             using (var tran = conn.BeginTransaction(IsolationLevel.ReadCommitted))
             {
