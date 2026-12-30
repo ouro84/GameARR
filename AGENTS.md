@@ -238,6 +238,11 @@ non vérifié s'écrit « À CONFIRMER ».
   valeur du réglage en Trace ; `LogSql` écrit les paramètres. Un nouveau
   réglage secret reçoit sa règle dans `CleanseLogMessage` (relevé le
   2026-12-30 sur #3).
+- Un secret peut aussi sortir par une réponse 400 : `SonarrErrorPipeline`
+  sérialise les `ValidationFailure`, dont `AttemptedValue`, la valeur
+  refusée. Ne pose pas de `RuleFor` sur un champ secret ; écris l'erreur
+  avec `new NzbDroneValidationFailure(propriété, message)`, sans valeur
+  (relevé dans le code le 2026-12-30 sur #3).
 - NBuilder remplit les champs numériques d'un objet de test avec des
   valeurs de séquence (`Content.Runtime` vaut 1) : un test qui dépend
   d'une valeur la fixe lui-même (mesuré le 2026-12-21 sur

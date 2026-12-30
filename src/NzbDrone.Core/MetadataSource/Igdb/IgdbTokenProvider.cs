@@ -14,6 +14,9 @@ public interface IIgdbTokenProvider
 {
     string GetToken(IgdbKeys keys);
     void Discard(string token);
+
+    // Asks Twitch for a token and drops it, without touching the one in use
+    void Test(IgdbKeys keys);
 }
 
 public class IgdbTokenProvider : IIgdbTokenProvider
@@ -72,6 +75,11 @@ public class IgdbTokenProvider : IIgdbTokenProvider
         }
     }
 
+    public void Test(IgdbKeys keys)
+    {
+        RequestToken(keys);
+    }
+
     private IgdbTokenResource RequestToken(IgdbKeys keys)
     {
         var request = new HttpRequestBuilder(TokenUrl)
@@ -93,7 +101,7 @@ public class IgdbTokenProvider : IIgdbTokenProvider
 
         if (status is >= 400 and < 500 && response.StatusCode != HttpStatusCode.TooManyRequests)
         {
-            throw new IgdbException($"Twitch refused the IGDB keys (HTTP {status}). Check the Client ID and the Client Secret.");
+            throw new IgdbKeysRefusedException(response.StatusCode);
         }
 
         if (response.StatusCode != HttpStatusCode.OK)

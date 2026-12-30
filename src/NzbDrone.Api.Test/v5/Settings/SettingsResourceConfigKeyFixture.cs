@@ -26,7 +26,11 @@ public class SettingsResourceConfigKeyFixture : TestBase
         // Stored in the users table by GeneralSettingsController
         "Username",
         "Password",
-        "PasswordConfirmation"
+        "PasswordConfirmation",
+
+        // Read-only, they come from the environment variables
+        "IgdbClientIdFromEnvironment",
+        "IgdbClientSecretFromEnvironment"
     ];
 
     private static IEnumerable<PropertyInfo> SettingsProperties()

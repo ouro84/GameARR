@@ -3,7 +3,14 @@ import { useCallback, useMemo } from 'react';
 import useApiMutation from 'Helpers/Hooks/useApiMutation';
 import useApiQuery, { QueryOptions } from 'Helpers/Hooks/useApiQuery';
 import { usePendingChangesStore } from 'Helpers/Hooks/usePendingChangesStore';
+import { ApiError } from 'Utilities/Fetch/fetchJson';
 import selectSettings from 'Utilities/selectSettings';
+
+interface ManageSettingsOptions {
+  // Shown on the fields like the failures of a save
+  testError?: ApiError | null;
+  onSaved?: () => void;
+}
 
 export const useSettings = <T extends object>(
   path: string,
@@ -44,15 +51,20 @@ export const useSaveSettings = <T extends object>(
   };
 };
 
-export const useManageSettings = <T extends object>(path: string) => {
+export const useManageSettings = <T extends object>(
+  path: string,
+  { testError, onSaved }: ManageSettingsOptions = {}
+) => {
   const { data, isFetching, isFetched, error } = useSettings<T>(path);
   const { pendingChanges, setPendingChange, clearPendingChanges } =
     usePendingChangesStore<T>({});
 
-  const { save, isSaving, saveError } = useSaveSettings<T>(
-    path,
-    clearPendingChanges
-  );
+  const handleSaved = useCallback(() => {
+    clearPendingChanges();
+    onSaved?.();
+  }, [clearPendingChanges, onSaved]);
+
+  const { save, isSaving, saveError } = useSaveSettings<T>(path, handleSaved);
 
   const changedValues = useMemo(() => {
     const changed: Partial<T> = {};
@@ -67,8 +79,8 @@ export const useManageSettings = <T extends object>(path: string) => {
   }, [data, pendingChanges]);
 
   const settings = useMemo(() => {
-    return selectSettings<T>(data, changedValues, saveError);
-  }, [data, changedValues, saveError]);
+    return selectSettings<T>(data, changedValues, testError ?? saveError);
+  }, [data, changedValues, testError, saveError]);
 
   const saveSettings = useCallback(() => {
     const updatedSettings = {

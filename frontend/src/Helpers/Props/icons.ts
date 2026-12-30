@@ -54,6 +54,7 @@ import {
   FolderOpen,
   FolderPen,
   FolderTree,
+  Globe,
   GripVertical,
   Group,
   Hammer,
@@ -152,6 +153,7 @@ export const GAME = Play;
 export const GAME_CANCELLED = CircleStop;
 export const GAME_DELETED = TriangleAlert;
 export const GENRE = Drama;
+export const GLOBE = Globe;
 export const GRIP = GripVertical;
 export const GROUP = Group;
 export const HEALTH = HeartPulse;
