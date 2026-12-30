@@ -12,7 +12,6 @@ public class GameResource : RestResource
     public string? Title { get; set; }
     public string? SortTitle { get; set; }
     public GameStatusType Status { get; set; }
-    public bool Ended => Status == GameStatusType.Ended;
     public string? ProfileName { get; set; }
     public string? Overview { get; set; }
     public DateTime? NextAiring { get; set; }

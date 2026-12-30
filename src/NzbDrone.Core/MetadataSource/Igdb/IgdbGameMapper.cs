@@ -97,14 +97,16 @@ public static class IgdbGameMapper
     // IGDB leaves the status out for a game released normally
     private static GameStatusType MapStatus(IgdbGameResource entry)
     {
-        if (entry.GameStatus?.Status is CancelledStatus or DelistedStatus)
+        if (entry.GameStatus?.Status == CancelledStatus)
         {
-            return GameStatusType.Ended;
+            return GameStatusType.Cancelled;
         }
 
-        var isReleased = entry.FirstReleaseDate.HasValue && ToDate(entry.FirstReleaseDate.Value) <= DateTime.UtcNow;
+        // A game removed from sale was released all the same
+        var isReleased = entry.GameStatus?.Status == DelistedStatus ||
+                         (entry.FirstReleaseDate.HasValue && ToDate(entry.FirstReleaseDate.Value) <= DateTime.UtcNow);
 
-        return isReleased ? GameStatusType.Continuing : GameStatusType.Upcoming;
+        return isReleased ? GameStatusType.Released : GameStatusType.Upcoming;
     }
 
     // MediaCoverService stores one file per type, so a single artwork is enough

@@ -12,7 +12,7 @@ function getProgressBarKind(
   }
 
   if (progress === 100) {
-    return status === 'ended' ? kinds.SUCCESS : kinds.PRIMARY;
+    return status === 'upcoming' ? kinds.PRIMARY : kinds.SUCCESS;
   }
 
   if (monitored) {

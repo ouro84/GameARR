@@ -35,7 +35,7 @@ namespace NzbDrone.Core.Test.TvTests
                                          .Build();
 
             _game = Builder<Game>.CreateNew()
-                                     .With(s => s.Status = GameStatusType.Continuing)
+                                     .With(s => s.Status = GameStatusType.Released)
                                      .With(s => s.Ports = new List<Port>
                                                             {
                                                                 port1
@@ -141,7 +141,7 @@ namespace NzbDrone.Core.Test.TvTests
 
             Subject.Execute(new RefreshGameCommand(new List<int> { _game.Id }));
 
-            _game.Status.Should().Be(GameStatusType.Continuing);
+            _game.Status.Should().Be(GameStatusType.Released);
 
             Mocker.GetMock<IGameService>()
                   .Verify(v => v.UpdateGame(It.IsAny<Game>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Never());

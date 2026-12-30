@@ -7,8 +7,8 @@ public class LibraryStatistics
     public int GameCount { get; set; }
     public int MonitoredGameCount { get; set; }
     public int CompletedGameCount { get; set; }
-    public int ContinuingGameCount { get; set; }
-    public int EndedGameCount { get; set; }
+    public int ReleasedGameCount { get; set; }
+    public int CancelledGameCount { get; set; }
     public int UpcomingGameCount { get; set; }
     public int DeletedGameCount { get; set; }
     public int PortCount { get; set; }

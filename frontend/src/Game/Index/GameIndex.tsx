@@ -326,7 +326,7 @@ function GameIndexBody({ gameIndex }: GameIndexBodyProps) {
               ? translate('StopSelecting')
               : translate('SelectMultipleGames')
           }
-          iconName={isSelectMode ? icons.SERIES_ENDED : icons.CHECK}
+          iconName={isSelectMode ? icons.GAME_CANCELLED : icons.CHECK}
           renderButton={renderSelectButton}
           renderOverflow={renderSelectOverflow}
           onPress={onSelectModePress}

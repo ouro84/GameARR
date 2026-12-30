@@ -39,12 +39,12 @@ function getStatusBadge(status: GameStatus) {
   switch (status) {
     case 'deleted':
       return { label: translate('Deleted'), statusClass: styles.deleted };
-    case 'continuing':
-      return { label: translate('Continuing'), statusClass: styles.continuing };
+    case 'released':
+      return { label: translate('Released'), statusClass: styles.released };
     case 'upcoming':
       return { label: translate('Upcoming'), statusClass: styles.upcoming };
-    case 'ended':
-      return { label: translate('Ended'), statusClass: styles.ended };
+    case 'cancelled':
+      return { label: translate('Cancelled'), statusClass: styles.cancelled };
     default:
       return null;
   }

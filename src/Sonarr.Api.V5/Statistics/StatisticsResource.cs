@@ -8,8 +8,8 @@ public class StatisticsResource : RestResource
     public int GameCount { get; set; }
     public int MonitoredGameCount { get; set; }
     public int CompletedGameCount { get; set; }
-    public int ContinuingGameCount { get; set; }
-    public int EndedGameCount { get; set; }
+    public int ReleasedGameCount { get; set; }
+    public int CancelledGameCount { get; set; }
     public int UpcomingGameCount { get; set; }
     public int DeletedGameCount { get; set; }
     public int PortCount { get; set; }
@@ -35,8 +35,8 @@ public static class StatisticsResourceMapper
             GameCount = model.GameCount,
             MonitoredGameCount = model.MonitoredGameCount,
             CompletedGameCount = model.CompletedGameCount,
-            ContinuingGameCount = model.ContinuingGameCount,
-            EndedGameCount = model.EndedGameCount,
+            ReleasedGameCount = model.ReleasedGameCount,
+            CancelledGameCount = model.CancelledGameCount,
             UpcomingGameCount = model.UpcomingGameCount,
             DeletedGameCount = model.DeletedGameCount,
             PortCount = model.PortCount,

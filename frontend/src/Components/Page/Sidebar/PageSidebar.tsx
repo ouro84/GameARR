@@ -62,7 +62,7 @@ const GROUPS: SidebarGroup[] = [
         isHidden: true,
       },
       {
-        iconName: icons.SERIES_CONTINUING,
+        iconName: icons.GAME,
         title: () => translate('Games'),
         to: '/game',
         children: [

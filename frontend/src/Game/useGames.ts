@@ -50,23 +50,23 @@ export const FILTERS: Filter[] = [
     ],
   },
   {
-    key: 'continuing',
-    label: () => translate('ContinuingOnly'),
+    key: 'released',
+    label: () => translate('ReleasedOnly'),
     filters: [
       {
         key: 'status',
-        value: 'continuing',
+        value: 'released',
         type: 'equal',
       },
     ],
   },
   {
-    key: 'ended',
-    label: () => translate('EndedOnly'),
+    key: 'cancelled',
+    label: () => translate('CancelledOnly'),
     filters: [
       {
         key: 'status',
-        value: 'ended',
+        value: 'cancelled',
         type: 'equal',
       },
     ],
@@ -92,7 +92,7 @@ const SORT_PREDICATES = {
       result += 2;
     }
 
-    if (item.status === 'continuing') {
+    if (item.status === 'released') {
       result++;
     }
 

@@ -89,7 +89,7 @@
     content: "";
   }
 
-  &.ended::before {
+  &.cancelled::before {
     background-color: var(--statusFinished);
   }
 
@@ -97,7 +97,7 @@
     background-color: var(--statusHiatus);
   }
 
-  &.continuing::before {
+  &.released::before {
     background-color: var(--statusAiring);
   }
 

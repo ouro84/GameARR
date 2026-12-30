@@ -16,7 +16,7 @@ namespace NzbDrone.Core.Test.TvTests
         [SetUp]
         public void Setup()
         {
-            _game = new Game { Id = 1, Title = "Game", Status = GameStatusType.Continuing };
+            _game = new Game { Id = 1, Title = "Game", Status = GameStatusType.Released };
             _contents = new List<Content>();
 
             Mocker.GetMock<IContentService>()
@@ -47,8 +47,8 @@ namespace NzbDrone.Core.Test.TvTests
         }
 
         [TestCase(GameStatusType.Upcoming)]
-        [TestCase(GameStatusType.Continuing)]
-        [TestCase(GameStatusType.Ended)]
+        [TestCase(GameStatusType.Released)]
+        [TestCase(GameStatusType.Cancelled)]
         [TestCase(GameStatusType.Deleted)]
         public void should_not_refresh_twice_in_six_hours(GameStatusType status)
         {
@@ -79,8 +79,8 @@ namespace NzbDrone.Core.Test.TvTests
             Subject.ShouldRefresh(_game).Should().Be(expected);
         }
 
-        [TestCase(GameStatusType.Continuing)]
-        [TestCase(GameStatusType.Ended)]
+        [TestCase(GameStatusType.Released)]
+        [TestCase(GameStatusType.Cancelled)]
         [TestCase(GameStatusType.Deleted)]
         public void should_refresh_an_older_game_every_14_days(GameStatusType status)
         {

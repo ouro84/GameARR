@@ -19,14 +19,14 @@ import styles from './AddNewGameSearchResult.module.css';
 
 function getStatusChip(status: string) {
   switch (status) {
-    case 'continuing':
-      return { dot: styles.chipDotAiring, label: translate('Continuing') };
+    case 'released':
+      return { dot: styles.chipDotReleased, label: translate('Released') };
     case 'upcoming':
       return { dot: styles.chipDotUpcoming, label: translate('Upcoming') };
-    case 'ended':
-      return { dot: styles.chipDotEnded, label: translate('Ended') };
+    case 'cancelled':
+      return { dot: styles.chipDotCancelled, label: translate('Cancelled') };
     case 'deleted':
-      return { dot: styles.chipDotFinished, label: translate('Deleted') };
+      return { dot: styles.chipDotDeleted, label: translate('Deleted') };
     default:
       return null;
   }

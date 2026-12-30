@@ -11,7 +11,7 @@ export type GameMonitor =
   | 'recent'
   | 'none';
 
-export type GameStatus = 'continuing' | 'ended' | 'upcoming' | 'deleted';
+export type GameStatus = 'released' | 'cancelled' | 'upcoming' | 'deleted';
 
 export type MonitorNewItems = 'all' | 'none';
 
@@ -58,7 +58,6 @@ export interface GameAddOptions {
 interface Game extends ModelBase {
   added: string;
   cleanTitle: string;
-  ended: boolean;
   genres: string[];
   images: Image[];
   monitored: boolean;

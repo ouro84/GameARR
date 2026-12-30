@@ -47,7 +47,7 @@ function HealthItemLink(props: HealthItemLinkProps) {
     case 'RootFolderCheck':
       return (
         <IconButton
-          name={icons.SERIES_CONTINUING}
+          name={icons.GAME}
           title={translate('Games')}
           aria-label={translate('Games')}
           to="/game"

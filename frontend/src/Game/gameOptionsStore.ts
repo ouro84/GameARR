@@ -2,7 +2,7 @@ import Column from 'Components/Table/Column';
 import { createOptionsStore } from 'Helpers/Hooks/useOptionsStore';
 import translate from 'Utilities/String/translate';
 
-export type ShowStatusMode = 'deleted' | 'continuing' | 'upcoming' | 'ended';
+export type ShowStatusMode = 'deleted' | 'released' | 'upcoming' | 'cancelled';
 
 export interface GameOptions {
   selectedFilterKey: string | number;

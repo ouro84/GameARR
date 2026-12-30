@@ -46,9 +46,9 @@ const showStatusOptions: EnhancedSelectInputValue<string>[] = [
     },
   },
   {
-    key: 'continuing',
+    key: 'released',
     get value() {
-      return translate('Continuing');
+      return translate('Released');
     },
   },
   {
@@ -58,9 +58,9 @@ const showStatusOptions: EnhancedSelectInputValue<string>[] = [
     },
   },
   {
-    key: 'ended',
+    key: 'cancelled',
     get value() {
-      return translate('Ended');
+      return translate('Cancelled');
     },
   },
 ];

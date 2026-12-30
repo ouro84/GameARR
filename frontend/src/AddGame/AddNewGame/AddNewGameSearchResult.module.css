@@ -154,11 +154,11 @@
   border-radius: 50%;
 }
 
-.chipDotFinished {
+.chipDotDeleted {
   background: var(--statusFinished);
 }
 
-.chipDotAiring {
+.chipDotReleased {
   background: var(--statusAiring);
 }
 
@@ -166,7 +166,7 @@
   background: var(--statusUpcoming);
 }
 
-.chipDotEnded {
+.chipDotCancelled {
   background: var(--statusMissing);
 }
 

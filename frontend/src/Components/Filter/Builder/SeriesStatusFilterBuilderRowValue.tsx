@@ -6,9 +6,9 @@ import FilterBuilderRowValue, {
 
 const statusTagList = [
   {
-    id: 'continuing',
+    id: 'released',
     get name() {
-      return translate('Continuing');
+      return translate('Released');
     },
   },
   {
@@ -18,9 +18,9 @@ const statusTagList = [
     },
   },
   {
-    id: 'ended',
+    id: 'cancelled',
     get name() {
-      return translate('Ended');
+      return translate('Cancelled');
     },
   },
   {
