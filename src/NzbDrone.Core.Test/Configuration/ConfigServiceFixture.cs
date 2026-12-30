@@ -4,7 +4,9 @@ using System.Linq;
 using FluentAssertions;
 using Moq;
 using NUnit.Framework;
+using NzbDrone.Common.Instrumentation;
 using NzbDrone.Core.Configuration;
+using NzbDrone.Core.Datastore;
 using NzbDrone.Core.Languages;
 using NzbDrone.Test.Common;
 
@@ -65,6 +67,15 @@ namespace NzbDrone.Core.Test.Configuration
             Subject.PreferredMetadataLanguage = value;
 
             AssertUpsert("PreferredMetadataLanguage", value);
+        }
+
+        [Test]
+        public void should_not_log_the_igdb_secret_in_a_sql_trace()
+        {
+            var trace = SqlBuilderExtensions.GetSqlLogString("UPDATE", new Config { Id = 1, Key = "igdbclientsecret", Value = "mySecret" });
+
+            trace.Should().Contain("mySecret");
+            CleanseLogMessage.Cleanse(trace).Should().NotContain("mySecret");
         }
 
         private void AssertUpsert(string key, object value)

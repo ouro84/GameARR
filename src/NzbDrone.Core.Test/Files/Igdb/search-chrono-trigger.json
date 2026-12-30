@@ -1,0 +1,1893 @@
+[
+ {
+  "id": 206320,
+  "alternative_names": [
+   {
+    "id": 134808,
+    "comment": "Alternative title",
+    "name": "Chrono Trigger Remaster"
+   },
+   {
+    "id": 222334,
+    "comment": "Windows Executable",
+    "name": "Chrono Trigger.exe"
+   }
+  ],
+  "artworks": [
+   {
+    "id": 79075,
+    "image_id": "ar1p0j"
+   }
+  ],
+  "cover": {
+   "id": 382803,
+   "height": 947,
+   "image_id": "co87df",
+   "width": 710
+  },
+  "first_release_date": 1519689600,
+  "genres": [
+   {
+    "id": 12,
+    "name": "Role-playing (RPG)"
+   },
+   {
+    "id": 31,
+    "name": "Adventure"
+   }
+  ],
+  "involved_companies": [
+   {
+    "id": 176503,
+    "company": {
+     "id": 26,
+     "name": "Square Enix"
+    },
+    "developer": true,
+    "publisher": true
+   }
+  ],
+  "name": "Chrono Trigger",
+  "parent_game": 89828,
+  "platforms": [
+   {
+    "id": 6,
+    "slug": "win"
+   }
+  ],
+  "release_dates": [
+   {
+    "id": 368201,
+    "date": 1519689600,
+    "platform": 6,
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "release_region": {
+     "id": 8,
+     "region": "worldwide"
+    }
+   }
+  ],
+  "screenshots": [
+   {
+    "id": 820741,
+    "image_id": "schlad"
+   },
+   {
+    "id": 820740,
+    "image_id": "schlac"
+   },
+   {
+    "id": 820742,
+    "image_id": "schlae"
+   },
+   {
+    "id": 820744,
+    "image_id": "schlag"
+   },
+   {
+    "id": 820746,
+    "image_id": "schlai"
+   },
+   {
+    "id": 820748,
+    "image_id": "schlak"
+   },
+   {
+    "id": 820743,
+    "image_id": "schlaf"
+   },
+   {
+    "id": 820745,
+    "image_id": "schlah"
+   },
+   {
+    "id": 820747,
+    "image_id": "schlaj"
+   }
+  ],
+  "slug": "chrono-trigger--3",
+  "storyline": "A chance encounter amid the festivities of Guardia's Millennial Fair in Leene Square introduces our young hero, Crono, to a girl by the name of Marle. Deciding to explore the fair together, the two soon find themselves at an exhibition of the Telepod, the latest invention by Crono's longtime friend Lucca. Marle, fearless and brimming with curiosity, volunteers to assist in a demonstration. An unanticipated malfunction, however, sends her hurtling through a rift in the dimensions. Taking hold of the girl's pendant, Crono bravely follows in pursuit. But the world into which he emerges is the one of four centuries before. Journey to the forgotten past, the distant future, and even to the very End of Time. The epic quest to save a planet's future makes history once again.",
+  "summary": "As the definitive version of Chrono Trigger, not only have the controls been updated, the graphics and sound have also been revamped to make your adventure even more fun and enjoyable to play. To complete your journey, also included is the mysterious ‘Dimensional Vortex’ dungeon and the forgotten ‘Lost Sanctum’ dungeon. Meet the challenges presented to you and long-lost secrets may be revealed...",
+  "total_rating": 79.98053284635202,
+  "total_rating_count": 25,
+  "updated_at": 1798562764,
+  "url": "https://www.igdb.com/games/chrono-trigger--3",
+  "websites": [
+   {
+    "id": 292462,
+    "url": "https://store.steampowered.com/app/613830",
+    "type": {
+     "id": 13,
+     "type": "Steam"
+    }
+   },
+   {
+    "id": 292479,
+    "url": "https://www.ChronoTriggerGame.com",
+    "type": {
+     "id": 1,
+     "type": "Official Website"
+    }
+   },
+   {
+    "id": 952020,
+    "url": "https://www.facebook.com/SquareEnix/",
+    "type": {
+     "id": 4,
+     "type": "Facebook"
+    }
+   },
+   {
+    "id": 952021,
+    "url": "https://x.com/SquareEnix",
+    "type": {
+     "id": 5,
+     "type": "Twitter"
+    }
+   },
+   {
+    "id": 292463,
+    "url": "https://en.wikipedia.org/wiki/Chrono_Trigger",
+    "type": {
+     "id": 3,
+     "type": "Wikipedia"
+    }
+   }
+  ],
+  "game_type": {
+   "id": 9,
+   "type": "Remaster"
+  }
+ },
+ {
+  "id": 79447,
+  "alternative_names": [
+   {
+    "id": 35868,
+    "comment": "Japanese title - translated",
+    "name": "Chrono Trigger Character Library"
+   },
+   {
+    "id": 35861,
+    "comment": "Japanese title - romanization",
+    "name": "Chrono Trigger Character Zukan"
+   },
+   {
+    "id": 35869,
+    "comment": "Alternative title",
+    "name": "BS Chrono Trigger: Character Library"
+   }
+  ],
+  "cover": {
+   "id": 152718,
+   "height": 645,
+   "image_id": "co39u6",
+   "width": 484
+  },
+  "first_release_date": 808531200,
+  "genres": [
+   {
+    "id": 26,
+    "name": "Quiz/Trivia"
+   }
+  ],
+  "involved_companies": [
+   {
+    "id": 100763,
+    "company": {
+     "id": 25230,
+     "name": "St. GIGA"
+    },
+    "developer": false,
+    "publisher": true
+   },
+   {
+    "id": 100922,
+    "company": {
+     "id": 250,
+     "name": "Square"
+    },
+    "developer": true,
+    "publisher": false
+   },
+   {
+    "id": 100923,
+    "company": {
+     "id": 70,
+     "name": "Nintendo"
+    },
+    "developer": false,
+    "publisher": true
+   }
+  ],
+  "name": "Chrono Trigger: Character Library",
+  "parent_game": 1802,
+  "platforms": [
+   {
+    "id": 306,
+    "slug": "satellaview"
+   }
+  ],
+  "release_dates": [
+   {
+    "id": 198487,
+    "date": 808531200,
+    "platform": 306,
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "release_region": {
+     "id": 5,
+     "region": "japan"
+    }
+   }
+  ],
+  "screenshots": [
+   {
+    "id": 482026,
+    "image_id": "scabxm"
+   },
+   {
+    "id": 482025,
+    "image_id": "scabxl"
+   }
+  ],
+  "slug": "chrono-trigger-character-library",
+  "summary": "BS Chrono Trigger: Character Library contains information on all of the playable characters and enemies in Chrono Trigger.",
+  "updated_at": 1796454838,
+  "url": "https://www.igdb.com/games/chrono-trigger-character-library",
+  "websites": [
+   {
+    "id": 142782,
+    "url": "https://satellaview.fandom.com/wiki/Chrono_Trigger",
+    "type": {
+     "id": 2,
+     "type": "Community Wiki"
+    }
+   },
+   {
+    "id": 347010,
+    "url": "https://www.twitch.tv/directory/game/BS%20Chrono%20Trigger:%20Character%20Library",
+    "type": {
+     "id": 6,
+     "type": "Twitch"
+    }
+   }
+  ],
+  "game_status": {
+   "id": 8,
+   "status": "Delisted"
+  },
+  "game_type": {
+   "id": 4,
+   "type": "Standalone Expansion"
+  }
+ },
+ {
+  "id": 79448,
+  "alternative_names": [
+   {
+    "id": 35865,
+    "comment": "Japanese title - translated",
+    "name": "Chrono Trigger Music Library"
+   },
+   {
+    "id": 35866,
+    "comment": "Alternative title",
+    "name": "BS Chrono Trigger: Music Library"
+   }
+  ],
+  "cover": {
+   "id": 191371,
+   "height": 683,
+   "image_id": "co43nv",
+   "width": 512
+  },
+  "first_release_date": 809395200,
+  "genres": [
+   {
+    "id": 7,
+    "name": "Music"
+   }
+  ],
+  "involved_companies": [
+   {
+    "id": 100928,
+    "company": {
+     "id": 70,
+     "name": "Nintendo"
+    },
+    "developer": false,
+    "publisher": true
+   },
+   {
+    "id": 100929,
+    "company": {
+     "id": 25230,
+     "name": "St. GIGA"
+    },
+    "developer": false,
+    "publisher": true
+   },
+   {
+    "id": 165893,
+    "company": {
+     "id": 250,
+     "name": "Square"
+    },
+    "developer": true,
+    "publisher": false
+   }
+  ],
+  "name": "Chrono Trigger: Music Library",
+  "parent_game": 1802,
+  "platforms": [
+   {
+    "id": 306,
+    "slug": "satellaview"
+   }
+  ],
+  "release_dates": [
+   {
+    "id": 198486,
+    "date": 809395200,
+    "platform": 306,
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "release_region": {
+     "id": 5,
+     "region": "japan"
+    }
+   }
+  ],
+  "screenshots": [
+   {
+    "id": 671704,
+    "image_id": "sceeag"
+   }
+  ],
+  "slug": "chrono-trigger-music-library",
+  "summary": "Music Library is a downloadable add-on to Chrono Trigger for the Satellaview.",
+  "updated_at": 1798446680,
+  "url": "https://www.igdb.com/games/chrono-trigger-music-library",
+  "websites": [
+   {
+    "id": 365174,
+    "url": "https://www.twitch.tv/directory/game/BS%20Chrono%20Trigger%3A%20Music%20Library",
+    "type": {
+     "id": 6,
+     "type": "Twitch"
+    }
+   }
+  ],
+  "game_status": {
+   "id": 8,
+   "status": "Delisted"
+  },
+  "game_type": {
+   "id": 4,
+   "type": "Standalone Expansion"
+  }
+ },
+ {
+  "id": 38105,
+  "alternative_names": [
+   {
+    "id": 35862,
+    "comment": "Japanese title - translated",
+    "name": "Chrono Trigger Jet Bike Special"
+   },
+   {
+    "id": 35863,
+    "comment": "Alternative title",
+    "name": "BS Chrono Trigger: Jet Bike Special"
+   }
+  ],
+  "cover": {
+   "id": 135301,
+   "height": 1413,
+   "image_id": "co2wed",
+   "width": 1059
+  },
+  "first_release_date": 809827200,
+  "genres": [
+   {
+    "id": 7,
+    "name": "Music"
+   },
+   {
+    "id": 10,
+    "name": "Racing"
+   }
+  ],
+  "involved_companies": [
+   {
+    "id": 100924,
+    "company": {
+     "id": 250,
+     "name": "Square"
+    },
+    "developer": true,
+    "publisher": false
+   },
+   {
+    "id": 100925,
+    "company": {
+     "id": 70,
+     "name": "Nintendo"
+    },
+    "developer": false,
+    "publisher": true
+   },
+   {
+    "id": 100926,
+    "company": {
+     "id": 25230,
+     "name": "St. GIGA"
+    },
+    "developer": false,
+    "publisher": true
+   }
+  ],
+  "name": "Chrono Trigger: Jet Bike Special",
+  "parent_game": 1802,
+  "platforms": [
+   {
+    "id": 306,
+    "slug": "satellaview"
+   }
+  ],
+  "release_dates": [
+   {
+    "id": 198345,
+    "date": 809827200,
+    "platform": 306,
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "release_region": {
+     "id": 5,
+     "region": "japan"
+    }
+   }
+  ],
+  "screenshots": [
+   {
+    "id": 387161,
+    "image_id": "sc8aqh"
+   }
+  ],
+  "slug": "chrono-trigger-jet-bike-special",
+  "summary": "Chrono Trigger: Jet Bike Special was a special addition to Chrono Trigger released on the Satellaview in 1995. It was simply the Jetbike mini-game as a stand-alone game.",
+  "updated_at": 1796454838,
+  "url": "https://www.igdb.com/games/chrono-trigger-jet-bike-special",
+  "websites": [
+   {
+    "id": 142783,
+    "url": "https://chrono.fandom.com/wiki/Chrono_Trigger:_Jet_Bike_Special",
+    "type": {
+     "id": 2,
+     "type": "Community Wiki"
+    }
+   },
+   {
+    "id": 365168,
+    "url": "https://www.twitch.tv/directory/game/BS%20Chrono%20Trigger%3A%20Jet%20Bike%20Special",
+    "type": {
+     "id": 6,
+     "type": "Twitch"
+    }
+   }
+  ],
+  "game_status": {
+   "id": 8,
+   "status": "Delisted"
+  },
+  "game_type": {
+   "id": 4,
+   "type": "Standalone Expansion"
+  }
+ },
+ {
+  "id": 89828,
+  "artworks": [
+   {
+    "id": 117459,
+    "image_id": "ar2imr"
+   },
+   {
+    "id": 117457,
+    "image_id": "ar2imp"
+   },
+   {
+    "id": 117454,
+    "image_id": "ar2imm"
+   },
+   {
+    "id": 117455,
+    "image_id": "ar2imn"
+   },
+   {
+    "id": 117458,
+    "image_id": "ar2imq"
+   },
+   {
+    "id": 117456,
+    "image_id": "ar2imo"
+   }
+  ],
+  "cover": {
+   "id": 329129,
+   "height": 1920,
+   "image_id": "co71yh",
+   "width": 1440
+  },
+  "first_release_date": 1323302400,
+  "genres": [
+   {
+    "id": 12,
+    "name": "Role-playing (RPG)"
+   },
+   {
+    "id": 31,
+    "name": "Adventure"
+   }
+  ],
+  "involved_companies": [
+   {
+    "id": 176500,
+    "company": {
+     "id": 26,
+     "name": "Square Enix"
+    },
+    "developer": true,
+    "publisher": true
+   }
+  ],
+  "name": "Chrono Trigger",
+  "parent_game": 20398,
+  "platforms": [
+   {
+    "id": 34,
+    "slug": "android"
+   },
+   {
+    "id": 39,
+    "slug": "ios"
+   }
+  ],
+  "release_dates": [
+   {
+    "id": 368196,
+    "date": 1324512000,
+    "platform": 34,
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "release_region": {
+     "id": 8,
+     "region": "worldwide"
+    }
+   },
+   {
+    "id": 150037,
+    "date": 1323302400,
+    "platform": 39,
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "release_region": {
+     "id": 8,
+     "region": "worldwide"
+    }
+   }
+  ],
+  "screenshots": [
+   {
+    "id": 1940436,
+    "image_id": "sc15l90"
+   },
+   {
+    "id": 1940437,
+    "image_id": "sc15l91"
+   },
+   {
+    "id": 1940438,
+    "image_id": "sc15l92"
+   }
+  ],
+  "slug": "chrono-trigger--2",
+  "storyline": "Journey to the forgotten past, to the far future, and to the end of time. A big adventure to save the planet, now begins...\n\nA chance encounter amid the festivities of Guardia's Millennial Fair in Leene Square introduces our young hero, Crono, to a girl by the name of Marle. Deciding to explore the fair together, the two soon find themselves at an exhibition of the Telepod, the latest invention by Crono's longtime friend Lucca. Marle, fearless and brimming with curiosity, volunteers to assist in a demonstration. An unanticipated malfunction, however, sends her hurtling through a rift in the dimensions. Taking hold of the girl's pendant, Crono bravely follows in pursuit. But the world into which he emerges is the one of four centuries before. Journey to the forgotten past, the distant future, and even to the very End of Time. The epic quest to save a planet's future makes history once again.\n\nAs the story unfolds, embark on a journey to different eras: the present, the middle ages, the future, prehistory, and ancient times! Whether you're a first-time player or a longtime fan, this epic quest to save a planet's future promises hours of enthralling adventure!",
+  "summary": "Chrono Trigger is a remaster of the timeless, classic role-playing game of the same name. Controls been updated, and the graphics and sound have also been revamped to make your adventure even more fun and enjoyable to play. To complete your journey, also included is the mysterious 'Dimensional Vortex' dungeon and the forgotten 'Lost Sanctum' dungeon. Meet the challenges presented to you and long-lost secrets may be revealed...",
+  "total_rating": 80.25188729950692,
+  "total_rating_count": 9,
+  "updated_at": 1798317158,
+  "url": "https://www.igdb.com/games/chrono-trigger--2",
+  "websites": [
+   {
+    "id": 292456,
+    "url": "https://en.wikipedia.org/wiki/Chrono_Trigger",
+    "type": {
+     "id": 3,
+     "type": "Wikipedia"
+    }
+   },
+   {
+    "id": 76487,
+    "url": "https://itunes.apple.com/us/app/chrono-trigger-upgrade-ver/id479431697?mt=8&uo=4",
+    "type": {
+     "id": 10,
+     "type": "App Store (iPhone)"
+    }
+   },
+   {
+    "id": 292455,
+    "url": "https://play.google.com/store/apps/details?id=com.square_enix.android_googleplay.chrono",
+    "type": {
+     "id": 12,
+     "type": "Google Play"
+    }
+   },
+   {
+    "id": 304843,
+    "url": "http://itunes.apple.com/us/app/id479431697#?platform=ipad",
+    "type": {
+     "id": 11,
+     "type": "App Store (iPad)"
+    }
+   },
+   {
+    "id": 452889,
+    "url": "https://www.twitch.tv/directory/game/Chrono%20Trigger",
+    "type": {
+     "id": 6,
+     "type": "Twitch"
+    }
+   }
+  ],
+  "game_type": {
+   "id": 9,
+   "type": "Remaster"
+  }
+ },
+ {
+  "id": 263446,
+  "artworks": [
+   {
+    "id": 266021,
+    "image_id": "ar5p9h"
+   },
+   {
+    "id": 266020,
+    "image_id": "ar5p9g"
+   },
+   {
+    "id": 266023,
+    "image_id": "ar5p9j"
+   },
+   {
+    "id": 266022,
+    "image_id": "ar5p9i"
+   },
+   {
+    "id": 266024,
+    "image_id": "ar5p9k"
+   }
+  ],
+  "cover": {
+   "id": 355954,
+   "height": 1960,
+   "image_id": "co7mnm",
+   "width": 1470
+  },
+  "first_release_date": 941500800,
+  "genres": [
+   {
+    "id": 12,
+    "name": "Role-playing (RPG)"
+   }
+  ],
+  "involved_companies": [
+   {
+    "id": 308105,
+    "company": {
+     "id": 26,
+     "name": "Square Enix"
+    },
+    "developer": false,
+    "publisher": true
+   },
+   {
+    "id": 395319,
+    "company": {
+     "id": 250,
+     "name": "Square"
+    },
+    "developer": true,
+    "publisher": false
+   },
+   {
+    "id": 381091,
+    "company": {
+     "id": 321,
+     "name": "Tose"
+    },
+    "developer": false,
+    "publisher": false
+   },
+   {
+    "id": 381092,
+    "company": {
+     "id": 250,
+     "name": "Square"
+    },
+    "developer": false,
+    "publisher": true
+   },
+   {
+    "id": 381093,
+    "company": {
+     "id": 11740,
+     "name": "Bird Studio"
+    },
+    "developer": false,
+    "publisher": false
+   }
+  ],
+  "name": "Chrono Trigger",
+  "parent_game": 1802,
+  "platforms": [
+   {
+    "id": 9,
+    "slug": "ps3"
+   },
+   {
+    "id": 7,
+    "slug": "ps"
+   },
+   {
+    "id": 38,
+    "slug": "psp"
+   }
+  ],
+  "release_dates": [
+   {
+    "id": 508279,
+    "date": 941500800,
+    "platform": 7,
+    "status": {
+     "id": 6,
+     "name": "Full Release"
+    },
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "release_region": {
+     "id": 5,
+     "region": "japan"
+    }
+   },
+   {
+    "id": 705511,
+    "date": 1317168000,
+    "platform": 9,
+    "status": {
+     "id": 35,
+     "name": "Digital Compatibility Release"
+    },
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "release_region": {
+     "id": 5,
+     "region": "japan"
+    }
+   },
+   {
+    "id": 705512,
+    "date": 1317686400,
+    "platform": 9,
+    "status": {
+     "id": 35,
+     "name": "Digital Compatibility Release"
+    },
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "release_region": {
+     "id": 2,
+     "region": "north_america"
+    }
+   },
+   {
+    "id": 705513,
+    "date": 1317168000,
+    "platform": 38,
+    "status": {
+     "id": 35,
+     "name": "Digital Compatibility Release"
+    },
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "release_region": {
+     "id": 5,
+     "region": "japan"
+    }
+   },
+   {
+    "id": 705514,
+    "date": 1317686400,
+    "platform": 38,
+    "status": {
+     "id": 35,
+     "name": "Digital Compatibility Release"
+    },
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "release_region": {
+     "id": 2,
+     "region": "north_america"
+    }
+   }
+  ],
+  "screenshots": [
+   {
+    "id": 1218930,
+    "image_id": "scq4j6"
+   },
+   {
+    "id": 1218931,
+    "image_id": "scq4j7"
+   },
+   {
+    "id": 1816102,
+    "image_id": "sc12xba"
+   },
+   {
+    "id": 1816103,
+    "image_id": "sc12xbb"
+   },
+   {
+    "id": 1816104,
+    "image_id": "sc12xbc"
+   }
+  ],
+  "slug": "chrono-trigger--4",
+  "storyline": "This is the fateful story of those who discovered the trigger of time. From a timeless past to an unimaginably distant future, many events and encounters await your arrival. Get ready for an epic adventure that transcends the boundaries of space and time!",
+  "summary": "An enhanced port of Chrono Trigger that adds anime cutscenes and an exclusive Extras Mode. It is also known for having significantly longer load times in comparison to the original SNES version.\n\nExtras Mode is an option in the main menu that let players view cutscenes and artwork, listen to music, and view information about techs, enemies, bosses, endings, and item locations.\n\nIt was first released for PlayStation in Japan before it came to North America as part of the Final Fantasy Chronicles compilation.",
+  "total_rating": 98.49779538462941,
+  "total_rating_count": 22,
+  "updated_at": 1798498768,
+  "url": "https://www.igdb.com/games/chrono-trigger--4",
+  "websites": [
+   {
+    "id": 744855,
+    "url": "https://www.reddit.com/r/chronotrigger/",
+    "type": {
+     "id": 14,
+     "type": "Subreddit"
+    }
+   },
+   {
+    "id": 744853,
+    "url": "https://www.square-enix-games.com/games/chrono-trigger",
+    "type": {
+     "id": 1,
+     "type": "Official Website"
+    }
+   },
+   {
+    "id": 744854,
+    "url": "https://www.chronowiki.org/wiki/Chrono_Trigger",
+    "type": {
+     "id": 2,
+     "type": "Community Wiki"
+    }
+   },
+   {
+    "id": 576956,
+    "url": "https://en.wikipedia.org/wiki/Chrono_Trigger",
+    "type": {
+     "id": 3,
+     "type": "Wikipedia"
+    }
+   }
+  ],
+  "game_type": {
+   "id": 10,
+   "type": "Expanded Game"
+  }
+ },
+ {
+  "id": 263447,
+  "cover": {
+   "id": 355889,
+   "height": 1253,
+   "image_id": "co7mlt",
+   "width": 940
+  },
+  "first_release_date": 1303689600,
+  "genres": [
+   {
+    "id": 12,
+    "name": "Role-playing (RPG)"
+   }
+  ],
+  "involved_companies": [
+   {
+    "id": 228789,
+    "company": {
+     "id": 26,
+     "name": "Square Enix"
+    },
+    "developer": false,
+    "publisher": true
+   }
+  ],
+  "name": "Chrono Trigger",
+  "parent_game": 20398,
+  "platforms": [
+   {
+    "id": 55,
+    "slug": "mobile"
+   }
+  ],
+  "release_dates": [
+   {
+    "id": 508283,
+    "date": 1303689600,
+    "platform": 55,
+    "status": {
+     "id": 6,
+     "name": "Full Release"
+    },
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "release_region": {
+     "id": 5,
+     "region": "japan"
+    }
+   }
+  ],
+  "screenshots": [
+   {
+    "id": 1218874,
+    "image_id": "scq4hm"
+   },
+   {
+    "id": 1218875,
+    "image_id": "scq4hn"
+   },
+   {
+    "id": 1218876,
+    "image_id": "scq4ho"
+   },
+   {
+    "id": 1218877,
+    "image_id": "scq4hp"
+   },
+   {
+    "id": 1218878,
+    "image_id": "scq4hq"
+   },
+   {
+    "id": 1218879,
+    "image_id": "scq4hr"
+   },
+   {
+    "id": 1218880,
+    "image_id": "scq4hs"
+   },
+   {
+    "id": 1218881,
+    "image_id": "scq4ht"
+   },
+   {
+    "id": 1218882,
+    "image_id": "scq4hu"
+   }
+  ],
+  "slug": "chrono-trigger--5",
+  "summary": "A port of Chrono Trigger for Japanese i-mode phones, based on the DS version. This version was separated in two episodes.\n\nEach part cost 600 points (equivalent to 630 yen) and required at least a FOMA 903i series phone to play.",
+  "updated_at": 1796171456,
+  "url": "https://www.igdb.com/games/chrono-trigger--5",
+  "game_status": {
+   "id": 8,
+   "status": "Delisted"
+  },
+  "game_type": {
+   "id": 11,
+   "type": "Port"
+  }
+ },
+ {
+  "id": 1802,
+  "alternative_names": [
+   {
+    "id": 24451,
+    "comment": "Acronym",
+    "name": "CT"
+   }
+  ],
+  "artworks": [
+   {
+    "id": 266045,
+    "image_id": "ar5pa5"
+   },
+   {
+    "id": 266031,
+    "image_id": "ar5p9r"
+   },
+   {
+    "id": 266035,
+    "image_id": "ar5p9v"
+   },
+   {
+    "id": 266040,
+    "image_id": "ar5pa0"
+   },
+   {
+    "id": 266028,
+    "image_id": "ar5p9o"
+   },
+   {
+    "id": 266032,
+    "image_id": "ar5p9s"
+   },
+   {
+    "id": 266036,
+    "image_id": "ar5p9w"
+   },
+   {
+    "id": 266029,
+    "image_id": "ar5p9p"
+   },
+   {
+    "id": 266030,
+    "image_id": "ar5p9q"
+   },
+   {
+    "id": 266033,
+    "image_id": "ar5p9t"
+   },
+   {
+    "id": 266034,
+    "image_id": "ar5p9u"
+   },
+   {
+    "id": 266043,
+    "image_id": "ar5pa3"
+   },
+   {
+    "id": 266037,
+    "image_id": "ar5p9x"
+   },
+   {
+    "id": 229122,
+    "image_id": "ar4wsi"
+   },
+   {
+    "id": 266041,
+    "image_id": "ar5pa1"
+   },
+   {
+    "id": 266042,
+    "image_id": "ar5pa2"
+   },
+   {
+    "id": 266044,
+    "image_id": "ar5pa4"
+   },
+   {
+    "id": 266027,
+    "image_id": "ar5p9n"
+   },
+   {
+    "id": 266038,
+    "image_id": "ar5p9y"
+   },
+   {
+    "id": 266039,
+    "image_id": "ar5p9z"
+   }
+  ],
+  "cover": {
+   "id": 173156,
+   "height": 947,
+   "image_id": "co3plw",
+   "width": 710
+  },
+  "first_release_date": 794880000,
+  "genres": [
+   {
+    "id": 12,
+    "name": "Role-playing (RPG)"
+   }
+  ],
+  "involved_companies": [
+   {
+    "id": 258857,
+    "company": {
+     "id": 11740,
+     "name": "Bird Studio"
+    },
+    "developer": true,
+    "publisher": false
+   },
+   {
+    "id": 319125,
+    "company": {
+     "id": 250,
+     "name": "Square"
+    },
+    "developer": true,
+    "publisher": true
+   }
+  ],
+  "name": "Chrono Trigger",
+  "platforms": [
+   {
+    "id": 306,
+    "slug": "satellaview"
+   },
+   {
+    "id": 19,
+    "slug": "snes"
+   },
+   {
+    "id": 5,
+    "slug": "wii"
+   },
+   {
+    "id": 58,
+    "slug": "sfam"
+   }
+  ],
+  "release_dates": [
+   {
+    "id": 554929,
+    "date": 807148800,
+    "platform": 306,
+    "status": {
+     "id": 6,
+     "name": "Full Release"
+    },
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "release_region": {
+     "id": 5,
+     "region": "japan"
+    }
+   },
+   {
+    "id": 526668,
+    "date": 794880000,
+    "platform": 58,
+    "status": {
+     "id": 6,
+     "name": "Full Release"
+    },
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "release_region": {
+     "id": 5,
+     "region": "japan"
+    }
+   },
+   {
+    "id": 526671,
+    "date": 1305849600,
+    "platform": 5,
+    "status": {
+     "id": 6,
+     "name": "Full Release"
+    },
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "release_region": {
+     "id": 1,
+     "region": "europe"
+    }
+   },
+   {
+    "id": 526670,
+    "date": 1303776000,
+    "platform": 5,
+    "status": {
+     "id": 6,
+     "name": "Full Release"
+    },
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "release_region": {
+     "id": 5,
+     "region": "japan"
+    }
+   },
+   {
+    "id": 526673,
+    "date": 1305849600,
+    "platform": 5,
+    "status": {
+     "id": 6,
+     "name": "Full Release"
+    },
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "release_region": {
+     "id": 3,
+     "region": "australia"
+    }
+   },
+   {
+    "id": 526669,
+    "date": 808099200,
+    "platform": 19,
+    "status": {
+     "id": 6,
+     "name": "Full Release"
+    },
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "release_region": {
+     "id": 2,
+     "region": "north_america"
+    }
+   },
+   {
+    "id": 526672,
+    "date": 1305504000,
+    "platform": 5,
+    "status": {
+     "id": 6,
+     "name": "Full Release"
+    },
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "release_region": {
+     "id": 2,
+     "region": "north_america"
+    }
+   }
+  ],
+  "screenshots": [
+   {
+    "id": 24632,
+    "image_id": "tve2cd2nclmri1x34wl7"
+   },
+   {
+    "id": 24631,
+    "image_id": "ksvxvlcsk5mazzxpklcy"
+   },
+   {
+    "id": 24633,
+    "image_id": "qk1t8wns3d4qiuwam7js"
+   },
+   {
+    "id": 1522739,
+    "image_id": "scwmyb"
+   },
+   {
+    "id": 24630,
+    "image_id": "cf29vazvdkugntxygvzr"
+   },
+   {
+    "id": 154941,
+    "image_id": "dmbooxd6vkxvbsv8gx1y"
+   },
+   {
+    "id": 154943,
+    "image_id": "rdthlv4dqcivg89oz6ne"
+   },
+   {
+    "id": 154942,
+    "image_id": "svrvirg5htykio5vyvsp"
+   },
+   {
+    "id": 154944,
+    "image_id": "izunsaj8ouwgvc13dsla"
+   },
+   {
+    "id": 154945,
+    "image_id": "ws9h67uxcedtdkf04l5c"
+   },
+   {
+    "id": 154946,
+    "image_id": "y1rusbzab5ok9gcicqkk"
+   },
+   {
+    "id": 154947,
+    "image_id": "i7oyob0plovijybjiuy4"
+   },
+   {
+    "id": 1522738,
+    "image_id": "scwmya"
+   }
+  ],
+  "slug": "chrono-trigger",
+  "storyline": "Crono Meets Marle\n\nIn 1000 A.D., a teenager named Crono from Truce attends a fair made to celebrate 1000 years since the Kingdom of Guardia's founding. While at the fair, he meets Princess Nadia, or Marle, who is the immediate heir to Guardia. Crono and Marle participate in a demonstration of Crono's friend Lucca's teleportation device; a reaction between it and Marle's pendant, handed down for generations, causes a time Gate to open and transport Marle to 600 A.D., the middle ages. Crono immediately follows using the pendant, and discovers that Marle has been mistaken for the Queen of Guardia of that era (Queen Leene had been missing prior to Marle's entrance, and the search party mistook Marle for her). While visiting Marle, Crono watches her vanish; Lucca, after entering the area via a Gate Key (device that can open Gates), explains that Marle's ancestors never being found causes this (On a side note, Lucca is almost surely wrong here, as her explanation contradicts all other instances of temporal transforms in the Chrono series. Marle's detainment was most likely an action done by the Entity to start Crono on his quest). Crono, Lucca, and a knight who is in the form of a frog together rescue Queen Leene; subsequently, Marle reappears in Guardia castle. Crono, Marle, and Lucca depart for 1000 A.D.\n\nLavos is Discovered\n\nLucca immediately heads home, while Crono is instructed to take Marle home to Guardia Castle. Once arrived, Crono is charged with kidnapping the princess and placed on trial. He is found either guilty or not guilty, and sentenced to three days solitary confinement with possibility of execution. With the aid of Lucca, Crono breaks out of jail and battles the Chancellor of Guardia; after winning the fight, Marle joins the party and the trio escape into Guardia Forest. Cornered, they duck into a Gate in a meadow nearby. It speedily warps them to 2300 A.D., in which a battered, ruined world exists. Curious of that era, the trio trek to various futuristic domes and flattened cities (called Labs) and eventually ascertain from a video recording that a giant being, called Lavos, that hibernates beneath the planet (more on this in the forthcoming Lavos article) surfaced in 1999 A.D. and destroyed the entire world. Unwilling to let this pass, Crono's party swear to battle Lavos. While journeying in 2300 A.D., they meet a damaged humanoid robot. Lucca repairs the mechanical man, named Robo, and attempts to return home through a Gate in the Proto Dome, in which Robo was located. A door blocks the way, causing Crono, Robo, and either Lucca or Marle to venture to a nearby factory to restore power to the deactivated doorway. The party then goes through the Gate.\n\nThe End of Time\n\nDue to the Conservation of Time Theorem (see the article Principles of Time and Dimensional Travel), Crono, Marle, Lucca and Robo end up at the End of Time, which is presided over by an old man. The man gives a bit of hope to the party, who are eager to defeat Lavos; before leaving, Crono and friends visit Spekkio, the so-called 'God of War' who also lives with the old man at the end of time. Spekkio imbues each member with magic ability, and afterward provides magic to new members (for the tech of this process, see the forthcoming article on Magic). All Gates connect to the End of Time, the old man states. The party then leaves through a Gate that takes them to 1000 A.D., but to a continent other than the one in which the Kingdom of Guardia is located. The party enters Medina, the town of the Mystics, a race of warlocks and monsters that warred with the humans in 600 A.D. under the leadership of the mage known as Magus. The party must battle a Heckran monster to return to Guardia, and during his final speech the party learns that Magus supposedly created Lavos in 600 A.D. Crono's party then travels to 600 A.D., and finds the Kingdom of Guardia under serious attack. After warding off the Mystics on Zenan Bridge, they learn that a special sword, the Masamune, is capable of defeating Magus. They ascend the Denadoro Mountains to retrieve the swords, and do battle with spirits residual in the blade. After winning, Crono receives a broken piece.\n\nReconstructing the Masamune\n\nThe party then visits the abode of Frog, the knight who helped them save Queen Leene. They receive from him the other piece of the Masamune. In order to repair the blade, the party seeks Melchior, a smith that lives in 1000 A.D. He instructs the party to find Dreamstone, the material used to forge the sword. The party travels to 65,000,000 B.C. and learns that the chief of a village of humans (Ioka Village) engaged in war with a race of sentient beings half-dinosaur, half-human has the mineral in question. Ayla meets the party instantly by fending off Reptites, and invites Crono to a party. By successfully drinking more soup than Ayla, Crono receives the Dreamstone. However, the Reptites undertake a midnight raid on the villagers, stealing the Gate Key. Kino, Ayla's mate, stole the Gate Key out of jealousy for Crono's party, but later surrendered it to the Reptite raiders. Crono's party seeks out the item in question by infiltrating a Reptite hideout within a forest; on this journey, they encounter the Reptite leader, Azala, and coax her forcefully into giving up the Gate Key. Afterwards, the party returns to 1000 A.D. and has Melchior repair the sword. After having it taken to him in 600 A.D., Frog joins the party to avenge the death of his best friend, Cyrus, who fell to Magus in 590 A.D. (It is revealed in a flashback that the squire Glenn was turned into Frog in that event as well). Together, they sojourn to Magus' Lair, and defeat his top knights -- Ozzie, Slash, and Flea. After battling with Magus himself, the party and Magus are devoured by an unfathomably huge time warp caused by the summoning of Lavos he had begun prior to fighting the party. Also, it is here revealed that Magus merely summoned Lavos, and that the notion that he created the beast is false.\n\nThe Magical Kingdom\n\nThe party is thrown to 65,000,000 B.C., while Magus is catapulted to 12,000 B.C., the dark ages. After a Reptite attack demolishes the village of Laruba and concludes with the capture of Kino and other villagers, Ayla and Crono's party opt for a direct assault on the stronghold of the Reptites. After a lengthy battle to Azala's quarters, a fight ensues in which Azala is defeated and his Tyrano defender squelched. Lavos descends at this point (note: Azala did not summon him), pushing Azala's fortress far underground. Crono's party decides to fight Lavos immediately, as he would be weak, having just landed. The party finds a Gate at the impact point, and enters it to reach 12,000 B.C., a time beleaguered by an ice age brought about by Lavos' impact upon the planet. While there, the party finds a teleporation center that leads them to the ancient kingdom of Zeal, composed of several islands floating in the sky, and housing tomes on magic and various elemental sources of power. The party travels through Enhasa, city of sleep (in which a child-prince informs the party that one among them will soon perish), Kajar, city of magic, and lastly reaches Zeal Palace. Here they observe the Mammon Machine, which is used to extract energy from Lavos. Plans for the moving of the machine to a palace under the ocean surface are announced, and the party later battles the evil queen of Zeal, who is aided by a prophet. Schala, sister of the child-prince Janus mentioned above, pleads with the prophet and successfully brings about the sparing of the party. Crono and team are banished from the era, and the Gate by which they came is sealed.\n\nThe Ocean Palace\n\nAt the End of Time, the old man informs the party that a sage in 2300 A.D. was working on a machine that could travel through time. Crono forthwith enters that era, and receives the Epoch from the sage -- albeit his passing away and memories containment in a being known as the Nu. The party returns to 12,000 B.C. via this machine, and explores a cave that houses members of the human race that cannot use magic (called Earthbound) -- as opposed to the magic-users of Zeal. They notify the party of a guru of Zeal's banishment to a floating mountain nearby, and the group departs to this landform to rescue the man. After defeating a guardian, they find the man Melchior (which later elaborates on a peculiarity of the game -- this will be explained at the North Cape). Melchior recognizes that the moving of the Mammon Machine to the undersea palace will result in ruin, and gives the party a Ruby Knife (later becoming the Masamune in the grand scheme of time) to destroy the Mammon Machine with. Schala enters briefly, but is abducted by the Queen's aide, Dalton. Crono and his team use a Skygate at Zeal Palace to infiltrate the Ocean Palace, and battle their way to the grand hall in which the machine is interred. Crono thrusts the knife into the Mammon Machine, but Schala reveals that this shall have no effect. Lavos, awoken by the machines draining effects, appears (this and other phenomena are explained in the forthcoming Lavos article).\n\nThe New World\n\nThe prophet immediately reveals himself to be Magus, and tries to defeat Lavos. He cannot; Queen Zeal stands atop Lavos and the creature begins sucking Magus and Schala towards his maw. Crono bravely sacrifices himself; before the Ocean Palace collapses, Schala transports the remaining party members and Magus out to the main continent (note that what transpires in the Palace after this moment is directly responsible for the whole of Chrono Cross's plot). Lavos annihilates Zeal afterward, causing a tidal wave to engulf most of the land. Magus and Crono's party awaken to find that the Earthbound (those who cannot use magic) have left their cave and are mingling with survivors from Zeal in a place called Last Village. While conversing with the Elder, the party suffers an attack from Dalton, Queen Zeal's former aide. The party is detained upon a flying ship known as the Blackbird, built by the guru Belthasar. Dalton has stolen the Epoch as well, and orders the construction of wings and a flying system complete with weapons. The party manages to escape from prison and battle Dalton; they regain control of the Epoch afterward, and accidentally shoot down the Blackbird. After returning to the ground, the party finds Magus gazing across the sea from the North Cape of the remaining land. Magus reveals that he was Janus, and that he lived only to seek revenge on Lavos. Also revealed is that Melchior, Gaspar (the old man at the End of Time), and Belthasar (builder of the Epoch), the three gurus of Zeal, were originally scattered across time by the Ocean Palace incident that occurred before Crono intervened in time (a villager later remarks that this timelines Melchior and Janus disappeared involuntarily, confirming that they are preserved in history). Magus joins the party, and offers hope for reviving Crono. While leaving the era, they witness the rise of the Ocean Palace into the air, which is now called the Black Omen and is ruled by Queen Zeal.\n\nThe Salvation of Crono\n\nThe party return to the End of Time, where the old man (Gaspar) declares that Crono can be revived by the use of a device called the Chrono Trigger, or Time Egg. In order to do this, however, the party must have a clone of Crono to replace him with. The party travel to 1000 A.D., and at the Millennial Fair, acquire a clone of Crono. They then sojourn to 2300 A.D. as instructed by Gaspar, consulting the memory of Belthasar for instructions on reviving Crono. The party is told to climb Death Peak, a geological formation caused by the eruption of Lavos in 1999 A.D. and the breeding ground of Lavos. At the peak of the mountain, the Chrono Trigger shatters and transports the party to the instant before Crono's death in the Ocean Palace. His body is swapped with the clone, and Crono is extracted to Death Peak. Upon returning to the End of Time, the party are given knowledge by Gaspar of several sidequests that will empower it against Lavos. Firstly, the party ventures to 600 A.D. to restore a forest ruined by one of Magus' creations or associated Mystic monsters known as Retinite. The party enter the desert that is encroaching upon Fiona's Forest, and defeat the beast. Robo decides to stay and till the land for 400 years. After picking him up in 1000 A.D., the party camp in the forest, and have a discussion involving the quest. It is here that Robo proposes the existence of an Entity that shaped the quest of Chrono Trigger in order to destroy Lavos (said Entity is most likely the planet; see the forthcoming Entity article). After the discussion, Lucca finds a special Gate that allows her one chance to save her mother from losing her legs in 990 A.D.\n\nSeveral Sidequests\n\nFollowing this quest, the party and Magus decimate Ozzie, Slash, and Flea's hideout in 600 A.D., eradicating hatred towards humans by the Mystics in 1000 A.D. Next, the party discovers that a crazed AI is exterminating humans on an island in 2300 A.D. Robo is revealed to have originated in the islands facility, and told his purpose was to watch humans. A female robot called Atropos attempts to destroy him due to her brainwashing by the crazed AI (known as Mother Brain). Robo succeeds in fending her off, and eventually defeats Mother Brain -- receiving his greatest weapons in the process. Following this event, the party search for the Sun Stone, a stone charged with solar energy that once powered Zeal. They defeat a monster called the Son of Sun in the Sun Temple of Zeal in 2300 A.D. (it rose off the ocean floor apparently) and locate the Sun Stone. Recognizing that its power has left it, the party deposits it in 65,000,000 B.C. to charge. Finding it stolen by the Porre mayor in 1000 A.D., they instill kindness in the Porre leaderships family by giving free jerky to the Elder's wife in 600 A.D. After the Sun Stone is returned to them by a benevolent mayor in 1000 A.D., it is fully charged by 2300 A.D. and used to make useful items by Lucca.\n\nThe Royal Family\n\nOnce this quest is complete, the party, with Frog, venture to 1000 A.D. to find that Cyrus, the fallen knight and friend of Frog, is restless and haunting his gravesite. Through hiring carpenters, the party repairs the gravesite, locate powerful weapons and armor, and make peace with Cyrus -- resulting in a boost in the power of the Masamune. Following this, the party decide to look for the Rainbow Shell, a priceless mineral formation sought by the legendary explorer Toma. Toma instructs the party to seek it in an island called the Giant's Claw in 600 A.D. While exploring, the party realizes that the Giant's Claw houses the Tyrano Lair -- Azala's headquarters, buried by Lavos when he impacted upon the planet. They battle his Tyrano one last time and locate the shell, employing Guardian knights for extraction. Lastly, a return to 1000 A.D. finds the King Guardia of that era under trial for selling the Rainbow Shell. The party locate the shell deep within its treasury, and eventually prove that the evidence presented by the Chancellors prosecution is false. The Chancellor reveals himself to be Yakra XIII, whose ancestor abducted Queen Leene in 600 A.D. The party defeats Yakra XIII, resulting in the ending of Marle's dispute with her father and the construction of unbelievably powerful weapons, done by Melchior using the Sun Stone and Rainbow Shell together.\n\nThe Final Battle\n\nNearing the end of their quest, the party enter the Black Omen and battle in its corridors to reach Queen Zeal. She contends in a fickle manner at first, and later tosses the party into the Mammon Machine (how this is possible even after the Mammon Machine's apparent destruction is explained in the forthcoming Lavos article). After destroying it, the party encounters Queen Zeal atop the Black Omen. Defeating her leads to a confrontation with Lavos; the party bravely fights the parasite, eventually destroying its outward functioning organs. Crono and his team enter the shell to find an alien creature within that has collected the DNA of all creatures on the planet. Concluding that Lavos has cultured the growth and evolution of the human race for his own biological gain (elaborated in Cross -- see 3000000 B.C.), the party battle once more. Following this, Lavos morphs into his true form, derived from the best possible combination of the gathered DNA. He at last succumbs. The party return to 1000 A.D., where King Guardia jests that Crono still must face execution. It is then revealed that he has been informed of the valiant quest of Crono, and the party are celebrated in the last day of the Millennial Fair. Lucca remarks that the Entity is now at rest, and each guest and party remember returns to their own era. Before the Gates close due to their purposes removal (that of existing to allow the travelers to defeat Lavos), Crono's mother and cats enter the Telepod Gate. Crono, Marle, and Lucca use the Epoch to locate her. (Chrono Compendium, 2015).",
+  "summary": "In this turn-based Japanese RPG, young Crono must travel through time through a misfunctioning teleporter to rescue his misfortunate companion and take part in an intricate web of past and present perils. The adventure that ensues soon unveils an evil force set to destroy the world, triggering Crono's race against time to change the course of history and bring about a brighter future.",
+  "total_rating": 92.37343914848786,
+  "total_rating_count": 1405,
+  "updated_at": 1798488589,
+  "url": "https://www.igdb.com/games/chrono-trigger",
+  "websites": [
+   {
+    "id": 744844,
+    "url": "https://www.chronowiki.org/wiki/Chrono_Trigger",
+    "type": {
+     "id": 2,
+     "type": "Community Wiki"
+    }
+   },
+   {
+    "id": 744843,
+    "url": "https://www.square-enix-games.com/games/chrono-trigger",
+    "type": {
+     "id": 1,
+     "type": "Official Website"
+    }
+   },
+   {
+    "id": 744845,
+    "url": "https://www.reddit.com/r/chronotrigger/",
+    "type": {
+     "id": 14,
+     "type": "Subreddit"
+    }
+   },
+   {
+    "id": 7619,
+    "url": "https://en.wikipedia.org/wiki/Chrono_Trigger",
+    "type": {
+     "id": 3,
+     "type": "Wikipedia"
+    }
+   },
+   {
+    "id": 514361,
+    "url": "https://www.twitch.tv/directory/game/Chrono%20Trigger",
+    "type": {
+     "id": 6,
+     "type": "Twitch"
+    }
+   }
+  ],
+  "game_type": {
+   "id": 0,
+   "type": "Main Game"
+  }
+ },
+ {
+  "id": 20398,
+  "alternative_names": [
+   {
+    "id": 93046,
+    "comment": "Japanese title - original",
+    "name": "クロノ・トリガー"
+   }
+  ],
+  "cover": {
+   "id": 559554,
+   "height": 800,
+   "image_id": "cobzr6",
+   "width": 600
+  },
+  "first_release_date": 1227139200,
+  "genres": [
+   {
+    "id": 12,
+    "name": "Role-playing (RPG)"
+   }
+  ],
+  "involved_companies": [
+   {
+    "id": 254275,
+    "company": {
+     "id": 26,
+     "name": "Square Enix"
+    },
+    "developer": false,
+    "publisher": true
+   },
+   {
+    "id": 254277,
+    "company": {
+     "id": 801,
+     "name": "Square Enix Product Development Division 5"
+    },
+    "developer": true,
+    "publisher": false
+   },
+   {
+    "id": 258135,
+    "company": {
+     "id": 321,
+     "name": "Tose"
+    },
+    "developer": true,
+    "publisher": false
+   }
+  ],
+  "name": "Chrono Trigger",
+  "parent_game": 263446,
+  "platforms": [
+   {
+    "id": 20,
+    "slug": "nds"
+   }
+  ],
+  "release_dates": [
+   {
+    "id": 737267,
+    "date": 1233878400,
+    "platform": 20,
+    "status": {
+     "id": 6,
+     "name": "Full Release"
+    },
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "release_region": {
+     "id": 1,
+     "region": "europe"
+    }
+   },
+   {
+    "id": 737268,
+    "date": 1227139200,
+    "platform": 20,
+    "status": {
+     "id": 6,
+     "name": "Full Release"
+    },
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "release_region": {
+     "id": 5,
+     "region": "japan"
+    }
+   },
+   {
+    "id": 737269,
+    "date": 1227571200,
+    "platform": 20,
+    "status": {
+     "id": 6,
+     "name": "Full Release"
+    },
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "release_region": {
+     "id": 2,
+     "region": "north_america"
+    }
+   }
+  ],
+  "screenshots": [
+   {
+    "id": 154936,
+    "image_id": "id8qdfkhxfhsu3k9jvqw"
+   },
+   {
+    "id": 154934,
+    "image_id": "ihx4sgc0jo2efowkne9b"
+   },
+   {
+    "id": 154937,
+    "image_id": "nct8iayzdtqrrlcmgogl"
+   },
+   {
+    "id": 154935,
+    "image_id": "rn7ncggdxo3ss45xz8p2"
+   },
+   {
+    "id": 154939,
+    "image_id": "vomwi7lwulysxacvwiw1"
+   },
+   {
+    "id": 154929,
+    "image_id": "nszgqw61ojtz3wr5jvkf"
+   },
+   {
+    "id": 154930,
+    "image_id": "razlpmyynjiwsgrwskzq"
+   },
+   {
+    "id": 154933,
+    "image_id": "gbpe0evf86ntnumttotz"
+   },
+   {
+    "id": 154931,
+    "image_id": "g6vqkghmml3lquudp8x0"
+   },
+   {
+    "id": 154932,
+    "image_id": "pew9jict045na8r5rfz0"
+   },
+   {
+    "id": 154938,
+    "image_id": "szcaucutqce9ei5dcbte"
+   },
+   {
+    "id": 154940,
+    "image_id": "xbgpztz2l55pti2odywm"
+   }
+  ],
+  "slug": "chrono-trigger--1",
+  "summary": "When a newly developed teleportation device malfunctions at the Millennial Fair, young Crono must travel through time to rescue his misfortunate companion from an intricate web of past and present perils. The swashbuckling adventure that ensues soon unveils an evil force set to destroy the world, triggering Crono's race against time to change the course of history and bring about a brighter future.",
+  "total_rating": 82.72679089843288,
+  "total_rating_count": 56,
+  "updated_at": 1798318107,
+  "url": "https://www.igdb.com/games/chrono-trigger--1",
+  "websites": [
+   {
+    "id": 292454,
+    "url": "https://en.wikipedia.org/wiki/Chrono_Trigger",
+    "type": {
+     "id": 3,
+     "type": "Wikipedia"
+    }
+   },
+   {
+    "id": 744864,
+    "url": "https://www.chronowiki.org/wiki/Chrono_Trigger_(DS)",
+    "type": {
+     "id": 2,
+     "type": "Community Wiki"
+    }
+   },
+   {
+    "id": 744863,
+    "url": "https://www.square-enix-games.com/games/chrono-trigger",
+    "type": {
+     "id": 1,
+     "type": "Official Website"
+    }
+   }
+  ],
+  "game_type": {
+   "id": 10,
+   "type": "Expanded Game"
+  }
+ },
+ {
+  "id": 281408,
+  "alternative_names": [
+   {
+    "id": 173018,
+    "comment": "Chinese title - traditional",
+    "name": "超时空之轮"
+   },
+   {
+    "id": 173019,
+    "comment": "Alternative title",
+    "name": "Shí Kōng zhī Lún"
+   },
+   {
+    "id": 173016,
+    "comment": "Alternative spelling",
+    "name": "Shi Kong Zhi Lun"
+   },
+   {
+    "id": 145472,
+    "comment": "Chinese title - simplified",
+    "name": "时空之轮"
+   },
+   {
+    "id": 159741,
+    "comment": "Alternative title",
+    "name": "Chrono Trigger"
+   },
+   {
+    "id": 159742,
+    "comment": "Alternative spelling",
+    "name": "Chrono Trigger - The Wheel Of Time "
+   }
+  ],
+  "cover": {
+   "id": 417077,
+   "height": 423,
+   "image_id": "co8xth",
+   "width": 311
+  },
+  "genres": [
+   {
+    "id": 12,
+    "name": "Role-playing (RPG)"
+   }
+  ],
+  "involved_companies": [
+   {
+    "id": 246210,
+    "company": {
+     "id": 1150,
+     "name": "Shenzhen Nanjing Technology"
+    },
+    "developer": true,
+    "publisher": true
+   }
+  ],
+  "name": "Chāoshí Kōng zhī Lún",
+  "platforms": [
+   {
+    "id": 99,
+    "slug": "famicom"
+   }
+  ],
+  "release_dates": [
+   {
+    "id": 733184,
+    "platform": 99,
+    "status": {
+     "id": 6,
+     "name": "Full Release"
+    },
+    "date_format": {
+     "id": 7,
+     "format": "TBD"
+    },
+    "release_region": {
+     "id": 6,
+     "region": "china"
+    }
+   }
+  ],
+  "screenshots": [
+   {
+    "id": 1519849,
+    "image_id": "scwkq1"
+   },
+   {
+    "id": 1519850,
+    "image_id": "scwkq2"
+   }
+  ],
+  "slug": "chaoshi-kong-zhi-lun",
+  "summary": "Shi Kong Zhi Lun, also known as Chrono Trigger, is a Chinese unlicensed demake of Square's Chrono Trigger made by Shenzhen Nanjing Technology. It makes use of the same engine as Shenzhen's other RPGs, though it attempts to incorporate the active battle system of the original game. Much content was cut to fit what could be fit onto the cartridge, and the game still does not continue past the battle with Magus, who is nearly impossible to defeat.",
+  "updated_at": 1789030552,
+  "url": "https://www.igdb.com/games/chaoshi-kong-zhi-lun",
+  "game_type": {
+   "id": 0,
+   "type": "Main Game"
+  }
+ },
+ {
+  "id": 263448,
+  "alternative_names": [
+   {
+    "id": 145166,
+    "comment": "Alternative title",
+    "name": "Chrono Trigger: Ressurection"
+   },
+   {
+    "id": 145167,
+    "comment": "Working title",
+    "name": "CT64"
+   },
+   {
+    "id": 145168,
+    "comment": "Working title",
+    "name": "Chrono Trigger: Brink of Time"
+   }
+  ],
+  "cover": {
+   "id": 326249,
+   "height": 800,
+   "image_id": "co6zqh",
+   "width": 600
+  },
+  "genres": [
+   {
+    "id": 12,
+    "name": "Role-playing (RPG)"
+   }
+  ],
+  "involved_companies": [
+   {
+    "id": 244976,
+    "company": {
+     "id": 49252,
+     "name": "Resurrection Games"
+    },
+    "developer": true,
+    "publisher": true
+   }
+  ],
+  "name": "Chrono Ressurection",
+  "platforms": [
+   {
+    "id": 11,
+    "slug": "xbox"
+   },
+   {
+    "id": 21,
+    "slug": "ngc"
+   },
+   {
+    "id": 4,
+    "slug": "n64"
+   },
+   {
+    "id": 6,
+    "slug": "win"
+   }
+  ],
+  "release_dates": [
+   {
+    "id": 545066,
+    "date": 978220800,
+    "platform": 4,
+    "status": {
+     "id": 5,
+     "name": "Cancelled"
+    },
+    "date_format": {
+     "id": 2,
+     "format": "YYYY"
+    },
+    "release_region": {
+     "id": 8,
+     "region": "worldwide"
+    }
+   },
+   {
+    "id": 545071,
+    "date": 1094428800,
+    "platform": 6,
+    "status": {
+     "id": 5,
+     "name": "Cancelled"
+    },
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "release_region": {
+     "id": 8,
+     "region": "worldwide"
+    }
+   },
+   {
+    "id": 545072,
+    "date": 1094428800,
+    "platform": 11,
+    "status": {
+     "id": 5,
+     "name": "Cancelled"
+    },
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "release_region": {
+     "id": 8,
+     "region": "worldwide"
+    }
+   },
+   {
+    "id": 545070,
+    "date": 1094428800,
+    "platform": 21,
+    "status": {
+     "id": 5,
+     "name": "Cancelled"
+    },
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "release_region": {
+     "id": 8,
+     "region": "worldwide"
+    }
+   }
+  ],
+  "screenshots": [
+   {
+    "id": 1212202,
+    "image_id": "scpzca"
+   },
+   {
+    "id": 1212203,
+    "image_id": "scpzcb"
+   },
+   {
+    "id": 1212204,
+    "image_id": "scpzcc"
+   },
+   {
+    "id": 1212205,
+    "image_id": "scpzcd"
+   },
+   {
+    "id": 1212206,
+    "image_id": "scpzce"
+   },
+   {
+    "id": 1212207,
+    "image_id": "scpzcf"
+   }
+  ],
+  "slug": "chrono-ressurection",
+  "summary": "Chrono Resurrection is an unreleased fangame developed by Resurrection Games under Nathan Lazur's direction, based on the Super NES role-playing game Chrono Trigger. The project was initially called CT64 and was meant to be a complete remake of the original game for the Nintendo 64 with both 2D and 3D playing modes, but it was eventually reworked from scratch.\n\nOn September 6, 2004, the project was publicly closed after Resurrection Games received a cease-and-desist letter from Square Enix for trademark and copyright infringement.",
+  "updated_at": 1795309048,
+  "url": "https://www.igdb.com/games/chrono-ressurection",
+  "websites": [
+   {
+    "id": 576962,
+    "url": "https://en.wikipedia.org/wiki/Chrono_Resurrection",
+    "type": {
+     "id": 3,
+     "type": "Wikipedia"
+    }
+   }
+  ],
+  "game_status": {
+   "id": 6,
+   "status": "Cancelled"
+  },
+  "game_type": {
+   "id": 0,
+   "type": "Main Game"
+  }
+ }
+]

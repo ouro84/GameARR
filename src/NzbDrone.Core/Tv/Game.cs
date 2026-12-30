@@ -22,6 +22,7 @@ namespace NzbDrone.Core.Tv
             AniListIds = new HashSet<int>();
         }
 
+        public int IgdbId { get; set; }
         public int TvdbId { get; set; }
         public int TvRageId { get; set; }
         public int TvMazeId { get; set; }

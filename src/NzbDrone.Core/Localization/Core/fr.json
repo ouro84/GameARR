@@ -880,6 +880,7 @@
     "IRCLinkText": "#sonarr sur Libera",
     "IconForCutoffUnmet": "Icône pour seuil non atteint",
     "IconForCutoffUnmetHelpText": "Afficher une icône pour les fichiers dont le seuil n'est pas atteint",
+    "IgdbKeysMissingHealthCheckMessage": "Les clés IGDB manquent : {appName} ne peut ni chercher un jeu ni lire sa fiche sur IGDB. Renseignez les variables d'environnement IGDB_CLIENT_ID et IGDB_CLIENT_SECRET",
     "IgnoreDownload": "Ignorer le téléchargement",
     "IgnoreDownloadHint": "Empêche {appName} de poursuivre le traitement de ce téléchargement",
     "IgnoreDownloads": "Ignorer les téléchargements",

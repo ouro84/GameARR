@@ -108,6 +108,7 @@ namespace NzbDrone.Host
                     services.Configure<ServerOptions>(config.GetSection("Sonarr:Server"));
                     services.Configure<LogOptions>(config.GetSection("Sonarr:Log"));
                     services.Configure<UpdateOptions>(config.GetSection("Sonarr:Update"));
+                    services.Configure<IgdbOptions>(config);
                 })
                 .Build();
         }
@@ -184,6 +185,7 @@ namespace NzbDrone.Host
                     services.Configure<ServerOptions>(config.GetSection("Sonarr:Server"));
                     services.Configure<LogOptions>(config.GetSection("Sonarr:Log"));
                     services.Configure<UpdateOptions>(config.GetSection("Sonarr:Update"));
+                    services.Configure<IgdbOptions>(config);
                 })
                 .ConfigureWebHost(builder =>
                 {

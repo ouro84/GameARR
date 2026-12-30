@@ -56,6 +56,11 @@ namespace NzbDrone.Common.Instrumentation
             // Plex
             new(@"(?<=\?|&)(X-Plex-Client-Identifier|X-Plex-Token)=(?<secret>[^&=]+?)(?= |&|$)", RegexOptions.Compiled | RegexOptions.IgnoreCase, MatchTimeout),
 
+            // IGDB
+            new(@"\bclient_secret=(?<secret>[^&\s""]+)", RegexOptions.Compiled | RegexOptions.IgnoreCase, MatchTimeout),
+            new(@"""(access_token|client_secret)""\s*:\s*""(?<secret>[^""]+?)""", RegexOptions.Compiled | RegexOptions.IgnoreCase, MatchTimeout),
+            new(@"\bigdbclientsecret\W+Value\W+(?<secret>[^'""\\]+)", RegexOptions.Compiled | RegexOptions.IgnoreCase, MatchTimeout),
+
             // Webhooks
             // Notifiarr
             new(@"api/v[0-9]/notification/sonarr/(?<secret>[\w-]+)", RegexOptions.Compiled | RegexOptions.IgnoreCase, MatchTimeout),

@@ -907,6 +907,7 @@
   "IRCLinkText": "#sonarr on Libera",
   "IconForCutoffUnmet": "Icon for Cutoff Unmet",
   "IconForCutoffUnmetHelpText": "Show icon for files when the cutoff hasn't been met",
+  "IgdbKeysMissingHealthCheckMessage": "The IGDB keys are missing: {appName} cannot search for a game nor read its metadata on IGDB. Set the IGDB_CLIENT_ID and IGDB_CLIENT_SECRET environment variables",
   "IgnoreDownload": "Ignore Download",
   "IgnoreDownloadHint": "Stops {appName} from processing this download further",
   "IgnoreDownloads": "Ignore Downloads",

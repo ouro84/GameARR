@@ -14,6 +14,7 @@ namespace NzbDrone.Core.Tv
         }
 
         public int GameId { get; set; }
+        public int IgdbId { get; set; }
         public int TvdbId { get; set; }
         public int ContentFileId { get; set; }
         public int PlatformId { get; set; }

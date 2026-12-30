@@ -74,6 +74,10 @@ namespace NzbDrone.Core.Configuration
         int UILanguage { get; set; }
         int PreferredMetadataLanguage { get; set; }
 
+        // IGDB, without the environment variables: read them through IIgdbKeysProvider
+        string IgdbClientId { get; set; }
+        string IgdbClientSecret { get; set; }
+
         // Internal
         string PlexClientIdentifier { get; }
 

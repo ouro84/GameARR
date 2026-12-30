@@ -1,0 +1,1906 @@
+[
+ {
+  "id": 439261,
+  "cover": {
+   "id": 657036,
+   "height": 1824,
+   "image_id": "coe2z0",
+   "width": 1360
+  },
+  "first_release_date": 1798329600,
+  "genres": [
+   {
+    "id": 12,
+    "name": "Role-playing (RPG)"
+   }
+  ],
+  "name": "Chrono Trigger Decompilation",
+  "parent_game": 1802,
+  "platforms": [
+   {
+    "id": 3,
+    "slug": "linux"
+   },
+   {
+    "id": 6,
+    "slug": "win"
+   },
+   {
+    "id": 14,
+    "slug": "mac"
+   }
+  ],
+  "release_dates": [
+   {
+    "id": 1018792,
+    "date": 1798329600,
+    "platform": 6,
+    "status": {
+     "id": 6,
+     "name": "Full Release"
+    },
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "release_region": {
+     "id": 8,
+     "region": "worldwide"
+    }
+   },
+   {
+    "id": 1018793,
+    "date": 1798329600,
+    "platform": 3,
+    "status": {
+     "id": 6,
+     "name": "Full Release"
+    },
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "release_region": {
+     "id": 8,
+     "region": "worldwide"
+    }
+   },
+   {
+    "id": 1018794,
+    "date": 1798329600,
+    "platform": 14,
+    "status": {
+     "id": 6,
+     "name": "Full Release"
+    },
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "release_region": {
+     "id": 8,
+     "region": "worldwide"
+    }
+   }
+  ],
+  "slug": "chrono-trigger-decompilation",
+  "summary": "A decompilation of Chrono Trigger (Super Famicom and Super NES, 1995): the Japanese and the American versions, from one C and one assembly tree, with the sound driver they share.",
+  "updated_at": 1798488776,
+  "url": "https://www.igdb.com/games/chrono-trigger-decompilation",
+  "game_type": {
+   "id": 5,
+   "type": "Mod"
+  }
+ },
+ {
+  "id": 263446,
+  "artworks": [
+   {
+    "id": 266021,
+    "image_id": "ar5p9h"
+   },
+   {
+    "id": 266020,
+    "image_id": "ar5p9g"
+   },
+   {
+    "id": 266023,
+    "image_id": "ar5p9j"
+   },
+   {
+    "id": 266022,
+    "image_id": "ar5p9i"
+   },
+   {
+    "id": 266024,
+    "image_id": "ar5p9k"
+   }
+  ],
+  "cover": {
+   "id": 355954,
+   "height": 1960,
+   "image_id": "co7mnm",
+   "width": 1470
+  },
+  "first_release_date": 941500800,
+  "genres": [
+   {
+    "id": 12,
+    "name": "Role-playing (RPG)"
+   }
+  ],
+  "involved_companies": [
+   {
+    "id": 308105,
+    "company": {
+     "id": 26,
+     "name": "Square Enix"
+    },
+    "developer": false,
+    "publisher": true
+   },
+   {
+    "id": 395319,
+    "company": {
+     "id": 250,
+     "name": "Square"
+    },
+    "developer": true,
+    "publisher": false
+   },
+   {
+    "id": 381091,
+    "company": {
+     "id": 321,
+     "name": "Tose"
+    },
+    "developer": false,
+    "publisher": false
+   },
+   {
+    "id": 381092,
+    "company": {
+     "id": 250,
+     "name": "Square"
+    },
+    "developer": false,
+    "publisher": true
+   },
+   {
+    "id": 381093,
+    "company": {
+     "id": 11740,
+     "name": "Bird Studio"
+    },
+    "developer": false,
+    "publisher": false
+   }
+  ],
+  "name": "Chrono Trigger",
+  "parent_game": 1802,
+  "platforms": [
+   {
+    "id": 9,
+    "slug": "ps3"
+   },
+   {
+    "id": 7,
+    "slug": "ps"
+   },
+   {
+    "id": 38,
+    "slug": "psp"
+   }
+  ],
+  "release_dates": [
+   {
+    "id": 508279,
+    "date": 941500800,
+    "platform": 7,
+    "status": {
+     "id": 6,
+     "name": "Full Release"
+    },
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "release_region": {
+     "id": 5,
+     "region": "japan"
+    }
+   },
+   {
+    "id": 705511,
+    "date": 1317168000,
+    "platform": 9,
+    "status": {
+     "id": 35,
+     "name": "Digital Compatibility Release"
+    },
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "release_region": {
+     "id": 5,
+     "region": "japan"
+    }
+   },
+   {
+    "id": 705512,
+    "date": 1317686400,
+    "platform": 9,
+    "status": {
+     "id": 35,
+     "name": "Digital Compatibility Release"
+    },
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "release_region": {
+     "id": 2,
+     "region": "north_america"
+    }
+   },
+   {
+    "id": 705513,
+    "date": 1317168000,
+    "platform": 38,
+    "status": {
+     "id": 35,
+     "name": "Digital Compatibility Release"
+    },
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "release_region": {
+     "id": 5,
+     "region": "japan"
+    }
+   },
+   {
+    "id": 705514,
+    "date": 1317686400,
+    "platform": 38,
+    "status": {
+     "id": 35,
+     "name": "Digital Compatibility Release"
+    },
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "release_region": {
+     "id": 2,
+     "region": "north_america"
+    }
+   }
+  ],
+  "screenshots": [
+   {
+    "id": 1218930,
+    "image_id": "scq4j6"
+   },
+   {
+    "id": 1218931,
+    "image_id": "scq4j7"
+   },
+   {
+    "id": 1816102,
+    "image_id": "sc12xba"
+   },
+   {
+    "id": 1816103,
+    "image_id": "sc12xbb"
+   },
+   {
+    "id": 1816104,
+    "image_id": "sc12xbc"
+   }
+  ],
+  "slug": "chrono-trigger--4",
+  "storyline": "This is the fateful story of those who discovered the trigger of time. From a timeless past to an unimaginably distant future, many events and encounters await your arrival. Get ready for an epic adventure that transcends the boundaries of space and time!",
+  "summary": "An enhanced port of Chrono Trigger that adds anime cutscenes and an exclusive Extras Mode. It is also known for having significantly longer load times in comparison to the original SNES version.\n\nExtras Mode is an option in the main menu that let players view cutscenes and artwork, listen to music, and view information about techs, enemies, bosses, endings, and item locations.\n\nIt was first released for PlayStation in Japan before it came to North America as part of the Final Fantasy Chronicles compilation.",
+  "total_rating": 98.49779538462941,
+  "total_rating_count": 22,
+  "updated_at": 1798498768,
+  "url": "https://www.igdb.com/games/chrono-trigger--4",
+  "websites": [
+   {
+    "id": 744855,
+    "url": "https://www.reddit.com/r/chronotrigger/",
+    "type": {
+     "id": 14,
+     "type": "Subreddit"
+    }
+   },
+   {
+    "id": 744853,
+    "url": "https://www.square-enix-games.com/games/chrono-trigger",
+    "type": {
+     "id": 1,
+     "type": "Official Website"
+    }
+   },
+   {
+    "id": 744854,
+    "url": "https://www.chronowiki.org/wiki/Chrono_Trigger",
+    "type": {
+     "id": 2,
+     "type": "Community Wiki"
+    }
+   },
+   {
+    "id": 576956,
+    "url": "https://en.wikipedia.org/wiki/Chrono_Trigger",
+    "type": {
+     "id": 3,
+     "type": "Wikipedia"
+    }
+   }
+  ],
+  "game_type": {
+   "id": 10,
+   "type": "Expanded Game"
+  }
+ },
+ {
+  "id": 315449,
+  "cover": {
+   "id": 460187,
+   "height": 800,
+   "image_id": "co9v2z",
+   "width": 600
+  },
+  "first_release_date": 1167609600,
+  "genres": [
+   {
+    "id": 12,
+    "name": "Role-playing (RPG)"
+   }
+  ],
+  "involved_companies": [
+   {
+    "id": 285095,
+    "company": {
+     "id": 21728,
+     "name": "Kajar Laboratories"
+    },
+    "developer": true,
+    "publisher": true
+   }
+  ],
+  "name": "Chrono Trigger: Prophet's Guile",
+  "parent_game": 1802,
+  "platforms": [
+   {
+    "id": 19,
+    "slug": "snes"
+   }
+  ],
+  "release_dates": [
+   {
+    "id": 637633,
+    "date": 1167609600,
+    "platform": 19,
+    "status": {
+     "id": 6,
+     "name": "Full Release"
+    },
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "release_region": {
+     "id": 8,
+     "region": "worldwide"
+    }
+   }
+  ],
+  "screenshots": [
+   {
+    "id": 1389220,
+    "image_id": "sctrxg"
+   },
+   {
+    "id": 1389221,
+    "image_id": "sctrxh"
+   }
+  ],
+  "slug": "chrono-trigger-prophets-guile",
+  "summary": "Chrono Trigger: Prophet’s Guile is a fan game following the story of Magus’s rise to power in the Kingdom of Zeal after arriving in 12000 B.C. thanks to the distortion at his lair. In his bid to stop Lavos at the Ocean Palace, Magus must gain the trust of Queen Zeal and abolish all opposition. It’s about two regular Chrono Trigger chapters long, and full of surprises.",
+  "updated_at": 1798048702,
+  "url": "https://www.igdb.com/games/chrono-trigger-prophets-guile",
+  "game_type": {
+   "id": 5,
+   "type": "Mod"
+  }
+ },
+ {
+  "id": 79448,
+  "alternative_names": [
+   {
+    "id": 35865,
+    "comment": "Japanese title - translated",
+    "name": "Chrono Trigger Music Library"
+   },
+   {
+    "id": 35866,
+    "comment": "Alternative title",
+    "name": "BS Chrono Trigger: Music Library"
+   }
+  ],
+  "cover": {
+   "id": 191371,
+   "height": 683,
+   "image_id": "co43nv",
+   "width": 512
+  },
+  "first_release_date": 809395200,
+  "genres": [
+   {
+    "id": 7,
+    "name": "Music"
+   }
+  ],
+  "involved_companies": [
+   {
+    "id": 100928,
+    "company": {
+     "id": 70,
+     "name": "Nintendo"
+    },
+    "developer": false,
+    "publisher": true
+   },
+   {
+    "id": 100929,
+    "company": {
+     "id": 25230,
+     "name": "St. GIGA"
+    },
+    "developer": false,
+    "publisher": true
+   },
+   {
+    "id": 165893,
+    "company": {
+     "id": 250,
+     "name": "Square"
+    },
+    "developer": true,
+    "publisher": false
+   }
+  ],
+  "name": "Chrono Trigger: Music Library",
+  "parent_game": 1802,
+  "platforms": [
+   {
+    "id": 306,
+    "slug": "satellaview"
+   }
+  ],
+  "release_dates": [
+   {
+    "id": 198486,
+    "date": 809395200,
+    "platform": 306,
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "release_region": {
+     "id": 5,
+     "region": "japan"
+    }
+   }
+  ],
+  "screenshots": [
+   {
+    "id": 671704,
+    "image_id": "sceeag"
+   }
+  ],
+  "slug": "chrono-trigger-music-library",
+  "summary": "Music Library is a downloadable add-on to Chrono Trigger for the Satellaview.",
+  "updated_at": 1798446680,
+  "url": "https://www.igdb.com/games/chrono-trigger-music-library",
+  "websites": [
+   {
+    "id": 365174,
+    "url": "https://www.twitch.tv/directory/game/BS%20Chrono%20Trigger%3A%20Music%20Library",
+    "type": {
+     "id": 6,
+     "type": "Twitch"
+    }
+   }
+  ],
+  "game_status": {
+   "id": 8,
+   "status": "Delisted"
+  },
+  "game_type": {
+   "id": 4,
+   "type": "Standalone Expansion"
+  }
+ },
+ {
+  "id": 330677,
+  "cover": {
+   "id": 437057,
+   "height": 800,
+   "image_id": "co9d8h",
+   "width": 600
+  },
+  "first_release_date": 1716163200,
+  "name": "Enhansa Edition",
+  "parent_game": 1802,
+  "platforms": [
+   {
+    "id": 19,
+    "slug": "snes"
+   }
+  ],
+  "release_dates": [
+   {
+    "id": 700685,
+    "date": 1716163200,
+    "platform": 19,
+    "status": {
+     "id": 6,
+     "name": "Full Release"
+    },
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "release_region": {
+     "id": 8,
+     "region": "worldwide"
+    }
+   }
+  ],
+  "slug": "enhansa-edition",
+  "summary": "Enhansa Edition is a romhack for Chrono Trigger, one that aims to improve the original's game combat system to make battles more engaging and to make many techs more useful. Enemy AI, equipment, items, and techs have been modified. The old tab system is replaced with a more flexible new one accessed through the End of Time.\n\nWhile challenging, the aim of this romhack was not to be a hardtype mod, and it's difficulty is comparable to the original.",
+  "updated_at": 1757356145,
+  "url": "https://www.igdb.com/games/enhansa-edition",
+  "game_type": {
+   "id": 5,
+   "type": "Mod"
+  }
+ },
+ {
+  "id": 436727,
+  "cover": {
+   "id": 653133,
+   "height": 1535,
+   "image_id": "codzyl",
+   "width": 1024
+  },
+  "first_release_date": 1349395200,
+  "genres": [
+   {
+    "id": 12,
+    "name": "Role-playing (RPG)"
+   },
+   {
+    "id": 31,
+    "name": "Adventure"
+   }
+  ],
+  "involved_companies": [
+   {
+    "id": 437006,
+    "company": {
+     "id": 56528,
+     "name": "zombero"
+    },
+    "developer": true,
+    "publisher": false
+   }
+  ],
+  "name": "Chrono Trigger: Lavos' Awakening",
+  "parent_game": 1802,
+  "platforms": [
+   {
+    "id": 19,
+    "slug": "snes"
+   }
+  ],
+  "release_dates": [
+   {
+    "id": 1012575,
+    "date": 1349395200,
+    "platform": 19,
+    "status": {
+     "id": 6,
+     "name": "Full Release"
+    },
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "release_region": {
+     "id": 8,
+     "region": "worldwide"
+    }
+   }
+  ],
+  "slug": "chrono-trigger-lavos-awakening",
+  "summary": "This is a difficulty hack that drastically increases the difficulty of the original game, as well as rebalancing various aspects for the sake of difficulty, balance, customization, and/or fun. A key part of the rebalance in this hack is making most Dual Techs and Triple Techs significantly stronger than in the original game, compared to Single Techs.",
+  "updated_at": 1797687546,
+  "url": "https://www.igdb.com/games/chrono-trigger-lavos-awakening",
+  "game_type": {
+   "id": 5,
+   "type": "Mod"
+  }
+ },
+ {
+  "id": 38266,
+  "cover": {
+   "id": 460169,
+   "height": 800,
+   "image_id": "co9v2h",
+   "width": 600
+  },
+  "genres": [
+   {
+    "id": 12,
+    "name": "Role-playing (RPG)"
+   }
+  ],
+  "involved_companies": [
+   {
+    "id": 99491,
+    "company": {
+     "id": 21728,
+     "name": "Kajar Laboratories"
+    },
+    "developer": true,
+    "publisher": false
+   }
+  ],
+  "name": "Chrono Trigger: Crimson Echoes",
+  "parent_game": 1802,
+  "platforms": [
+   {
+    "id": 19,
+    "slug": "snes"
+   }
+  ],
+  "release_dates": [
+   {
+    "id": 473764,
+    "date": 1246406400,
+    "platform": 19,
+    "status": {
+     "id": 2,
+     "name": "Beta"
+    },
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "release_region": {
+     "id": 8,
+     "region": "worldwide"
+    }
+   },
+   {
+    "id": 582463,
+    "date": 1262217600,
+    "platform": 19,
+    "status": {
+     "id": 5,
+     "name": "Cancelled"
+    },
+    "date_format": {
+     "id": 2,
+     "format": "YYYY"
+    },
+    "release_region": {
+     "id": 8,
+     "region": "worldwide"
+    }
+   }
+  ],
+  "screenshots": [
+   {
+    "id": 332863,
+    "image_id": "sc74u7"
+   }
+  ],
+  "slug": "chrono-trigger-crimson-echoes",
+  "summary": "Chrono Trigger: Crimson Echoes is a fangame developed by the international team Kajar Laboratories as a ROM hack of Square's role-playing video game Chrono Trigger for the Super Nintendo Entertainment System. It was conceived as an unofficial installment in the Chrono series, set between the events of Chrono Trigger and its sequel Chrono Cross.\n\nIt was originally set for release on May 31st, 2009. However, on May 8th, 2009, Square Enix sent out a cease and desist letter to Chrono Compedium.",
+  "updated_at": 1795602371,
+  "url": "https://www.igdb.com/games/chrono-trigger-crimson-echoes",
+  "websites": [
+   {
+    "id": 116447,
+    "url": "https://en.wikipedia.org/wiki/Chrono_Trigger:_Crimson_Echoes",
+    "type": {
+     "id": 3,
+     "type": "Wikipedia"
+    }
+   }
+  ],
+  "game_status": {
+   "id": 6,
+   "status": "Cancelled"
+  },
+  "game_type": {
+   "id": 5,
+   "type": "Mod"
+  }
+ },
+ {
+  "id": 79447,
+  "alternative_names": [
+   {
+    "id": 35868,
+    "comment": "Japanese title - translated",
+    "name": "Chrono Trigger Character Library"
+   },
+   {
+    "id": 35861,
+    "comment": "Japanese title - romanization",
+    "name": "Chrono Trigger Character Zukan"
+   },
+   {
+    "id": 35869,
+    "comment": "Alternative title",
+    "name": "BS Chrono Trigger: Character Library"
+   }
+  ],
+  "cover": {
+   "id": 152718,
+   "height": 645,
+   "image_id": "co39u6",
+   "width": 484
+  },
+  "first_release_date": 808531200,
+  "genres": [
+   {
+    "id": 26,
+    "name": "Quiz/Trivia"
+   }
+  ],
+  "involved_companies": [
+   {
+    "id": 100763,
+    "company": {
+     "id": 25230,
+     "name": "St. GIGA"
+    },
+    "developer": false,
+    "publisher": true
+   },
+   {
+    "id": 100922,
+    "company": {
+     "id": 250,
+     "name": "Square"
+    },
+    "developer": true,
+    "publisher": false
+   },
+   {
+    "id": 100923,
+    "company": {
+     "id": 70,
+     "name": "Nintendo"
+    },
+    "developer": false,
+    "publisher": true
+   }
+  ],
+  "name": "Chrono Trigger: Character Library",
+  "parent_game": 1802,
+  "platforms": [
+   {
+    "id": 306,
+    "slug": "satellaview"
+   }
+  ],
+  "release_dates": [
+   {
+    "id": 198487,
+    "date": 808531200,
+    "platform": 306,
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "release_region": {
+     "id": 5,
+     "region": "japan"
+    }
+   }
+  ],
+  "screenshots": [
+   {
+    "id": 482026,
+    "image_id": "scabxm"
+   },
+   {
+    "id": 482025,
+    "image_id": "scabxl"
+   }
+  ],
+  "slug": "chrono-trigger-character-library",
+  "summary": "BS Chrono Trigger: Character Library contains information on all of the playable characters and enemies in Chrono Trigger.",
+  "updated_at": 1796454838,
+  "url": "https://www.igdb.com/games/chrono-trigger-character-library",
+  "websites": [
+   {
+    "id": 142782,
+    "url": "https://satellaview.fandom.com/wiki/Chrono_Trigger",
+    "type": {
+     "id": 2,
+     "type": "Community Wiki"
+    }
+   },
+   {
+    "id": 347010,
+    "url": "https://www.twitch.tv/directory/game/BS%20Chrono%20Trigger:%20Character%20Library",
+    "type": {
+     "id": 6,
+     "type": "Twitch"
+    }
+   }
+  ],
+  "game_status": {
+   "id": 8,
+   "status": "Delisted"
+  },
+  "game_type": {
+   "id": 4,
+   "type": "Standalone Expansion"
+  }
+ },
+ {
+  "id": 89828,
+  "artworks": [
+   {
+    "id": 117459,
+    "image_id": "ar2imr"
+   },
+   {
+    "id": 117457,
+    "image_id": "ar2imp"
+   },
+   {
+    "id": 117454,
+    "image_id": "ar2imm"
+   },
+   {
+    "id": 117455,
+    "image_id": "ar2imn"
+   },
+   {
+    "id": 117458,
+    "image_id": "ar2imq"
+   },
+   {
+    "id": 117456,
+    "image_id": "ar2imo"
+   }
+  ],
+  "cover": {
+   "id": 329129,
+   "height": 1920,
+   "image_id": "co71yh",
+   "width": 1440
+  },
+  "first_release_date": 1323302400,
+  "genres": [
+   {
+    "id": 12,
+    "name": "Role-playing (RPG)"
+   },
+   {
+    "id": 31,
+    "name": "Adventure"
+   }
+  ],
+  "involved_companies": [
+   {
+    "id": 176500,
+    "company": {
+     "id": 26,
+     "name": "Square Enix"
+    },
+    "developer": true,
+    "publisher": true
+   }
+  ],
+  "name": "Chrono Trigger",
+  "parent_game": 20398,
+  "platforms": [
+   {
+    "id": 34,
+    "slug": "android"
+   },
+   {
+    "id": 39,
+    "slug": "ios"
+   }
+  ],
+  "release_dates": [
+   {
+    "id": 368196,
+    "date": 1324512000,
+    "platform": 34,
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "release_region": {
+     "id": 8,
+     "region": "worldwide"
+    }
+   },
+   {
+    "id": 150037,
+    "date": 1323302400,
+    "platform": 39,
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "release_region": {
+     "id": 8,
+     "region": "worldwide"
+    }
+   }
+  ],
+  "screenshots": [
+   {
+    "id": 1940436,
+    "image_id": "sc15l90"
+   },
+   {
+    "id": 1940437,
+    "image_id": "sc15l91"
+   },
+   {
+    "id": 1940438,
+    "image_id": "sc15l92"
+   }
+  ],
+  "slug": "chrono-trigger--2",
+  "storyline": "Journey to the forgotten past, to the far future, and to the end of time. A big adventure to save the planet, now begins...\n\nA chance encounter amid the festivities of Guardia's Millennial Fair in Leene Square introduces our young hero, Crono, to a girl by the name of Marle. Deciding to explore the fair together, the two soon find themselves at an exhibition of the Telepod, the latest invention by Crono's longtime friend Lucca. Marle, fearless and brimming with curiosity, volunteers to assist in a demonstration. An unanticipated malfunction, however, sends her hurtling through a rift in the dimensions. Taking hold of the girl's pendant, Crono bravely follows in pursuit. But the world into which he emerges is the one of four centuries before. Journey to the forgotten past, the distant future, and even to the very End of Time. The epic quest to save a planet's future makes history once again.\n\nAs the story unfolds, embark on a journey to different eras: the present, the middle ages, the future, prehistory, and ancient times! Whether you're a first-time player or a longtime fan, this epic quest to save a planet's future promises hours of enthralling adventure!",
+  "summary": "Chrono Trigger is a remaster of the timeless, classic role-playing game of the same name. Controls been updated, and the graphics and sound have also been revamped to make your adventure even more fun and enjoyable to play. To complete your journey, also included is the mysterious 'Dimensional Vortex' dungeon and the forgotten 'Lost Sanctum' dungeon. Meet the challenges presented to you and long-lost secrets may be revealed...",
+  "total_rating": 80.25188729950692,
+  "total_rating_count": 9,
+  "updated_at": 1798317158,
+  "url": "https://www.igdb.com/games/chrono-trigger--2",
+  "websites": [
+   {
+    "id": 292456,
+    "url": "https://en.wikipedia.org/wiki/Chrono_Trigger",
+    "type": {
+     "id": 3,
+     "type": "Wikipedia"
+    }
+   },
+   {
+    "id": 76487,
+    "url": "https://itunes.apple.com/us/app/chrono-trigger-upgrade-ver/id479431697?mt=8&uo=4",
+    "type": {
+     "id": 10,
+     "type": "App Store (iPhone)"
+    }
+   },
+   {
+    "id": 292455,
+    "url": "https://play.google.com/store/apps/details?id=com.square_enix.android_googleplay.chrono",
+    "type": {
+     "id": 12,
+     "type": "Google Play"
+    }
+   },
+   {
+    "id": 304843,
+    "url": "http://itunes.apple.com/us/app/id479431697#?platform=ipad",
+    "type": {
+     "id": 11,
+     "type": "App Store (iPad)"
+    }
+   },
+   {
+    "id": 452889,
+    "url": "https://www.twitch.tv/directory/game/Chrono%20Trigger",
+    "type": {
+     "id": 6,
+     "type": "Twitch"
+    }
+   }
+  ],
+  "game_type": {
+   "id": 9,
+   "type": "Remaster"
+  }
+ },
+ {
+  "id": 42332,
+  "cover": {
+   "id": 460170,
+   "height": 800,
+   "image_id": "co9v2i",
+   "width": 600
+  },
+  "first_release_date": 1293753600,
+  "genres": [
+   {
+    "id": 12,
+    "name": "Role-playing (RPG)"
+   },
+   {
+    "id": 31,
+    "name": "Adventure"
+   }
+  ],
+  "involved_companies": [
+   {
+    "id": 100918,
+    "company": {
+     "id": 26065,
+     "name": "RubyDragoons"
+    },
+    "developer": true,
+    "publisher": false
+   },
+   {
+    "id": 100919,
+    "company": {
+     "id": 26066,
+     "name": "Enhasa Enhancements"
+    },
+    "developer": true,
+    "publisher": false
+   }
+  ],
+  "name": "Chrono Trigger: Flames of Eternity",
+  "parent_game": 1802,
+  "platforms": [
+   {
+    "id": 19,
+    "slug": "snes"
+   }
+  ],
+  "release_dates": [
+   {
+    "id": 198485,
+    "date": 1293753600,
+    "platform": 19,
+    "date_format": {
+     "id": 2,
+     "format": "YYYY"
+    },
+    "release_region": {
+     "id": 8,
+     "region": "worldwide"
+    }
+   }
+  ],
+  "screenshots": [
+   {
+    "id": 387160,
+    "image_id": "sc8aqg"
+   }
+  ],
+  "slug": "chrono-trigger-flames-of-eternity",
+  "summary": "Chrono Trigger: Flames of Eternity is a ROM hack of Chrono Trigger: Crimson Echoes. It is a sequel for the game, being a fork of Chrono Trigger: Crimson Echoes, which was cancelled near completion.",
+  "updated_at": 1795292859,
+  "url": "https://www.igdb.com/games/chrono-trigger-flames-of-eternity",
+  "websites": [
+   {
+    "id": 142780,
+    "url": "http://metronomeproject.blogspot.com/",
+    "type": {
+     "id": 1,
+     "type": "Official Website"
+    }
+   }
+  ],
+  "game_status": {
+   "id": 3,
+   "status": "Beta"
+  },
+  "game_type": {
+   "id": 5,
+   "type": "Mod"
+  }
+ },
+ {
+  "id": 246580,
+  "cover": {
+   "id": 460189,
+   "height": 800,
+   "image_id": "co9v31",
+   "width": 600
+  },
+  "first_release_date": 1545523200,
+  "genres": [
+   {
+    "id": 12,
+    "name": "Role-playing (RPG)"
+   },
+   {
+    "id": 31,
+    "name": "Adventure"
+   }
+  ],
+  "involved_companies": [
+   {
+    "id": 211406,
+    "company": {
+     "id": 46869,
+     "name": "Fauntleroy"
+    },
+    "developer": true,
+    "publisher": true
+   }
+  ],
+  "name": "Chrono Trigger: Schala Edition",
+  "parent_game": 1802,
+  "platforms": [
+   {
+    "id": 19,
+    "slug": "snes"
+   }
+  ],
+  "release_dates": [
+   {
+    "id": 469643,
+    "date": 1545523200,
+    "platform": 19,
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "release_region": {
+     "id": 8,
+     "region": "worldwide"
+    }
+   }
+  ],
+  "screenshots": [
+   {
+    "id": 1035287,
+    "image_id": "scm6tz"
+   },
+   {
+    "id": 1035288,
+    "image_id": "scm6u0"
+   },
+   {
+    "id": 1035289,
+    "image_id": "scm6u1"
+   },
+   {
+    "id": 1035290,
+    "image_id": "scm6u2"
+   }
+  ],
+  "slug": "chrono-trigger-schala-edition",
+  "storyline": "This hack alters events of the game so that Schala is rescued as part of the normal course of events. Schala remains part of the game world through the rest of the story and can be interacted with regularly.",
+  "summary": "What if... Schala escaped from the Ocean Palace?\n\nChrono Trigger fans have been imagining what might've been for almost twenty-five years. Now, for the first time, an extensive ROM hack explores that question in Chrono Trigger: Schala Edition!\n\nBy the same author who created the Golbez Edition and General Leo Edition hacks of Final Fantasy IV and VI, this hack alters events so that Schala survives the Ocean Palace disaster. Magus leads Marle and friends on an expanded adventure through 12,000 BC in search of his sister, with a promise to help them retrieve their lost Crono... but only if they help him first. New locations, enemies, bosses and scenes await, ending in one of gaming's most long-awaited reunions.\n\nWhile recognizably based off of Ted Woolsey's original 1995 translation, this hack features an extended and polished script, new Techs, new items and weapons, and lots of surprises along the way, bringing maximum nostalgia while also offering something new.\n\nOther changes include: an expanded version of the original Ted Woolsey translation, new items and Techs, new enemies and dungeons, new locations and NPCs, new shops and treasures, and a lot of surprises along the way. More alterations are explained in the readme.\n\n2.2 is a cleanup of 2.1, including typo corrections and repairs to minor bugs. The primary game content is not altered.",
+  "updated_at": 1795668822,
+  "url": "https://www.igdb.com/games/chrono-trigger-schala-edition",
+  "websites": [
+   {
+    "id": 546246,
+    "url": "https://www.romhacking.net/hacks/4583/",
+    "type": {
+     "id": 1,
+     "type": "Official Website"
+    }
+   }
+  ],
+  "game_type": {
+   "id": 5,
+   "type": "Mod"
+  }
+ },
+ {
+  "id": 219077,
+  "cover": {
+   "id": 557277,
+   "height": 1200,
+   "image_id": "cobxzx",
+   "width": 896
+  },
+  "first_release_date": 1649203200,
+  "genres": [
+   {
+    "id": 12,
+    "name": "Role-playing (RPG)"
+   }
+  ],
+  "involved_companies": [
+   {
+    "id": 335433,
+    "company": {
+     "id": 43681,
+     "name": "ThegreatBen"
+    },
+    "developer": true,
+    "publisher": true
+   }
+  ],
+  "name": "Chrono Trigger+",
+  "parent_game": 1802,
+  "platforms": [
+   {
+    "id": 19,
+    "slug": "snes"
+   }
+  ],
+  "release_dates": [
+   {
+    "id": 782878,
+    "date": 1649203200,
+    "platform": 19,
+    "status": {
+     "id": 6,
+     "name": "Full Release"
+    },
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "release_region": {
+     "id": 8,
+     "region": "worldwide"
+    }
+   }
+  ],
+  "screenshots": [
+   {
+    "id": 1819358,
+    "image_id": "sc12ztq"
+   },
+   {
+    "id": 1819359,
+    "image_id": "sc12ztr"
+   },
+   {
+    "id": 1819360,
+    "image_id": "sc12zts"
+   },
+   {
+    "id": 1819361,
+    "image_id": "sc12ztt"
+   }
+  ],
+  "slug": "chrono-trigger-plus",
+  "summary": "This hack adds a ton of cut content back into the game, allows access to previously unexplorable areas, fixes some bugs and offers some options to remove the linearity from the game. Full list of changes in the readme.\n\nIn addition 1999 is fully explorable and offers tons of stuff to do. As well as more Easter eggs and quality of life improvements.\n\nMore stuff carries over like names money, fair prizes and cats.",
+  "updated_at": 1796968078,
+  "url": "https://www.igdb.com/games/chrono-trigger-plus",
+  "websites": [
+   {
+    "id": 1045143,
+    "url": "https://www.romhacking.net/hacks/3691/",
+    "type": {
+     "id": 1,
+     "type": "Official Website"
+    }
+   }
+  ],
+  "game_type": {
+   "id": 5,
+   "type": "Mod"
+  }
+ },
+ {
+  "id": 38105,
+  "alternative_names": [
+   {
+    "id": 35862,
+    "comment": "Japanese title - translated",
+    "name": "Chrono Trigger Jet Bike Special"
+   },
+   {
+    "id": 35863,
+    "comment": "Alternative title",
+    "name": "BS Chrono Trigger: Jet Bike Special"
+   }
+  ],
+  "cover": {
+   "id": 135301,
+   "height": 1413,
+   "image_id": "co2wed",
+   "width": 1059
+  },
+  "first_release_date": 809827200,
+  "genres": [
+   {
+    "id": 7,
+    "name": "Music"
+   },
+   {
+    "id": 10,
+    "name": "Racing"
+   }
+  ],
+  "involved_companies": [
+   {
+    "id": 100924,
+    "company": {
+     "id": 250,
+     "name": "Square"
+    },
+    "developer": true,
+    "publisher": false
+   },
+   {
+    "id": 100925,
+    "company": {
+     "id": 70,
+     "name": "Nintendo"
+    },
+    "developer": false,
+    "publisher": true
+   },
+   {
+    "id": 100926,
+    "company": {
+     "id": 25230,
+     "name": "St. GIGA"
+    },
+    "developer": false,
+    "publisher": true
+   }
+  ],
+  "name": "Chrono Trigger: Jet Bike Special",
+  "parent_game": 1802,
+  "platforms": [
+   {
+    "id": 306,
+    "slug": "satellaview"
+   }
+  ],
+  "release_dates": [
+   {
+    "id": 198345,
+    "date": 809827200,
+    "platform": 306,
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "release_region": {
+     "id": 5,
+     "region": "japan"
+    }
+   }
+  ],
+  "screenshots": [
+   {
+    "id": 387161,
+    "image_id": "sc8aqh"
+   }
+  ],
+  "slug": "chrono-trigger-jet-bike-special",
+  "summary": "Chrono Trigger: Jet Bike Special was a special addition to Chrono Trigger released on the Satellaview in 1995. It was simply the Jetbike mini-game as a stand-alone game.",
+  "updated_at": 1796454838,
+  "url": "https://www.igdb.com/games/chrono-trigger-jet-bike-special",
+  "websites": [
+   {
+    "id": 142783,
+    "url": "https://chrono.fandom.com/wiki/Chrono_Trigger:_Jet_Bike_Special",
+    "type": {
+     "id": 2,
+     "type": "Community Wiki"
+    }
+   },
+   {
+    "id": 365168,
+    "url": "https://www.twitch.tv/directory/game/BS%20Chrono%20Trigger%3A%20Jet%20Bike%20Special",
+    "type": {
+     "id": 6,
+     "type": "Twitch"
+    }
+   }
+  ],
+  "game_status": {
+   "id": 8,
+   "status": "Delisted"
+  },
+  "game_type": {
+   "id": 4,
+   "type": "Standalone Expansion"
+  }
+ },
+ {
+  "id": 263447,
+  "cover": {
+   "id": 355889,
+   "height": 1253,
+   "image_id": "co7mlt",
+   "width": 940
+  },
+  "first_release_date": 1303689600,
+  "genres": [
+   {
+    "id": 12,
+    "name": "Role-playing (RPG)"
+   }
+  ],
+  "involved_companies": [
+   {
+    "id": 228789,
+    "company": {
+     "id": 26,
+     "name": "Square Enix"
+    },
+    "developer": false,
+    "publisher": true
+   }
+  ],
+  "name": "Chrono Trigger",
+  "parent_game": 20398,
+  "platforms": [
+   {
+    "id": 55,
+    "slug": "mobile"
+   }
+  ],
+  "release_dates": [
+   {
+    "id": 508283,
+    "date": 1303689600,
+    "platform": 55,
+    "status": {
+     "id": 6,
+     "name": "Full Release"
+    },
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "release_region": {
+     "id": 5,
+     "region": "japan"
+    }
+   }
+  ],
+  "screenshots": [
+   {
+    "id": 1218874,
+    "image_id": "scq4hm"
+   },
+   {
+    "id": 1218875,
+    "image_id": "scq4hn"
+   },
+   {
+    "id": 1218876,
+    "image_id": "scq4ho"
+   },
+   {
+    "id": 1218877,
+    "image_id": "scq4hp"
+   },
+   {
+    "id": 1218878,
+    "image_id": "scq4hq"
+   },
+   {
+    "id": 1218879,
+    "image_id": "scq4hr"
+   },
+   {
+    "id": 1218880,
+    "image_id": "scq4hs"
+   },
+   {
+    "id": 1218881,
+    "image_id": "scq4ht"
+   },
+   {
+    "id": 1218882,
+    "image_id": "scq4hu"
+   }
+  ],
+  "slug": "chrono-trigger--5",
+  "summary": "A port of Chrono Trigger for Japanese i-mode phones, based on the DS version. This version was separated in two episodes.\n\nEach part cost 600 points (equivalent to 630 yen) and required at least a FOMA 903i series phone to play.",
+  "updated_at": 1796171456,
+  "url": "https://www.igdb.com/games/chrono-trigger--5",
+  "game_status": {
+   "id": 8,
+   "status": "Delisted"
+  },
+  "game_type": {
+   "id": 11,
+   "type": "Port"
+  }
+ },
+ {
+  "id": 438861,
+  "first_release_date": 1793836800,
+  "genres": [
+   {
+    "id": 12,
+    "name": "Role-playing (RPG)"
+   }
+  ],
+  "name": "Egg of Time",
+  "parent_game": 20398,
+  "platforms": [
+   {
+    "id": 3,
+    "slug": "linux"
+   },
+   {
+    "id": 34,
+    "slug": "android"
+   },
+   {
+    "id": 6,
+    "slug": "win"
+   },
+   {
+    "id": 14,
+    "slug": "mac"
+   }
+  ],
+  "release_dates": [
+   {
+    "id": 1017087,
+    "date": 1793836800,
+    "platform": 6,
+    "status": {
+     "id": 6,
+     "name": "Full Release"
+    },
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "release_region": {
+     "id": 8,
+     "region": "worldwide"
+    }
+   },
+   {
+    "id": 1017088,
+    "date": 1793836800,
+    "platform": 3,
+    "status": {
+     "id": 6,
+     "name": "Full Release"
+    },
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "release_region": {
+     "id": 8,
+     "region": "worldwide"
+    }
+   },
+   {
+    "id": 1017096,
+    "date": 1795824000,
+    "platform": 14,
+    "status": {
+     "id": 6,
+     "name": "Full Release"
+    },
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "release_region": {
+     "id": 8,
+     "region": "worldwide"
+    }
+   },
+   {
+    "id": 1017120,
+    "date": 1796169600,
+    "platform": 34,
+    "status": {
+     "id": 2,
+     "name": "Beta"
+    },
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "release_region": {
+     "id": 8,
+     "region": "worldwide"
+    }
+   }
+  ],
+  "slug": "egg-of-time",
+  "summary": "A native PC port of Chrono Trigger (Nintendo DS) for Windows, Linux, macOS, and Android.",
+  "updated_at": 1798318106,
+  "url": "https://www.igdb.com/games/egg-of-time",
+  "game_type": {
+   "id": 5,
+   "type": "Mod"
+  }
+ },
+ {
+  "id": 20398,
+  "alternative_names": [
+   {
+    "id": 93046,
+    "comment": "Japanese title - original",
+    "name": "クロノ・トリガー"
+   }
+  ],
+  "cover": {
+   "id": 559554,
+   "height": 800,
+   "image_id": "cobzr6",
+   "width": 600
+  },
+  "first_release_date": 1227139200,
+  "genres": [
+   {
+    "id": 12,
+    "name": "Role-playing (RPG)"
+   }
+  ],
+  "involved_companies": [
+   {
+    "id": 254275,
+    "company": {
+     "id": 26,
+     "name": "Square Enix"
+    },
+    "developer": false,
+    "publisher": true
+   },
+   {
+    "id": 254277,
+    "company": {
+     "id": 801,
+     "name": "Square Enix Product Development Division 5"
+    },
+    "developer": true,
+    "publisher": false
+   },
+   {
+    "id": 258135,
+    "company": {
+     "id": 321,
+     "name": "Tose"
+    },
+    "developer": true,
+    "publisher": false
+   }
+  ],
+  "name": "Chrono Trigger",
+  "parent_game": 263446,
+  "platforms": [
+   {
+    "id": 20,
+    "slug": "nds"
+   }
+  ],
+  "release_dates": [
+   {
+    "id": 737267,
+    "date": 1233878400,
+    "platform": 20,
+    "status": {
+     "id": 6,
+     "name": "Full Release"
+    },
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "release_region": {
+     "id": 1,
+     "region": "europe"
+    }
+   },
+   {
+    "id": 737268,
+    "date": 1227139200,
+    "platform": 20,
+    "status": {
+     "id": 6,
+     "name": "Full Release"
+    },
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "release_region": {
+     "id": 5,
+     "region": "japan"
+    }
+   },
+   {
+    "id": 737269,
+    "date": 1227571200,
+    "platform": 20,
+    "status": {
+     "id": 6,
+     "name": "Full Release"
+    },
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "release_region": {
+     "id": 2,
+     "region": "north_america"
+    }
+   }
+  ],
+  "screenshots": [
+   {
+    "id": 154936,
+    "image_id": "id8qdfkhxfhsu3k9jvqw"
+   },
+   {
+    "id": 154934,
+    "image_id": "ihx4sgc0jo2efowkne9b"
+   },
+   {
+    "id": 154937,
+    "image_id": "nct8iayzdtqrrlcmgogl"
+   },
+   {
+    "id": 154935,
+    "image_id": "rn7ncggdxo3ss45xz8p2"
+   },
+   {
+    "id": 154939,
+    "image_id": "vomwi7lwulysxacvwiw1"
+   },
+   {
+    "id": 154929,
+    "image_id": "nszgqw61ojtz3wr5jvkf"
+   },
+   {
+    "id": 154930,
+    "image_id": "razlpmyynjiwsgrwskzq"
+   },
+   {
+    "id": 154933,
+    "image_id": "gbpe0evf86ntnumttotz"
+   },
+   {
+    "id": 154931,
+    "image_id": "g6vqkghmml3lquudp8x0"
+   },
+   {
+    "id": 154932,
+    "image_id": "pew9jict045na8r5rfz0"
+   },
+   {
+    "id": 154938,
+    "image_id": "szcaucutqce9ei5dcbte"
+   },
+   {
+    "id": 154940,
+    "image_id": "xbgpztz2l55pti2odywm"
+   }
+  ],
+  "slug": "chrono-trigger--1",
+  "summary": "When a newly developed teleportation device malfunctions at the Millennial Fair, young Crono must travel through time to rescue his misfortunate companion from an intricate web of past and present perils. The swashbuckling adventure that ensues soon unveils an evil force set to destroy the world, triggering Crono's race against time to change the course of history and bring about a brighter future.",
+  "total_rating": 82.72679089843288,
+  "total_rating_count": 56,
+  "updated_at": 1798318107,
+  "url": "https://www.igdb.com/games/chrono-trigger--1",
+  "websites": [
+   {
+    "id": 292454,
+    "url": "https://en.wikipedia.org/wiki/Chrono_Trigger",
+    "type": {
+     "id": 3,
+     "type": "Wikipedia"
+    }
+   },
+   {
+    "id": 744864,
+    "url": "https://www.chronowiki.org/wiki/Chrono_Trigger_(DS)",
+    "type": {
+     "id": 2,
+     "type": "Community Wiki"
+    }
+   },
+   {
+    "id": 744863,
+    "url": "https://www.square-enix-games.com/games/chrono-trigger",
+    "type": {
+     "id": 1,
+     "type": "Official Website"
+    }
+   }
+  ],
+  "game_type": {
+   "id": 10,
+   "type": "Expanded Game"
+  }
+ },
+ {
+  "id": 249442,
+  "cover": {
+   "id": 320315,
+   "height": 800,
+   "image_id": "co6v5n",
+   "width": 600
+  },
+  "first_release_date": 1593648000,
+  "genres": [
+   {
+    "id": 12,
+    "name": "Role-playing (RPG)"
+   },
+   {
+    "id": 31,
+    "name": "Adventure"
+   }
+  ],
+  "name": "Chrono Trigger: Bugfix and Uncensoring Patch",
+  "parent_game": 1802,
+  "platforms": [
+   {
+    "id": 19,
+    "slug": "snes"
+   }
+  ],
+  "release_dates": [
+   {
+    "id": 474744,
+    "date": 1593648000,
+    "platform": 19,
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "release_region": {
+     "id": 8,
+     "region": "worldwide"
+    }
+   }
+  ],
+  "screenshots": [
+   {
+    "id": 1049383,
+    "image_id": "scmhpj"
+   },
+   {
+    "id": 1049384,
+    "image_id": "scmhpk"
+   },
+   {
+    "id": 1049385,
+    "image_id": "scmhpl"
+   }
+  ],
+  "slug": "chrono-trigger-bugfix-and-uncensoring-patch",
+  "summary": "This patch is geared towards fixing bugs and patching up script inconsistencies or censorship. The aim is to preserve the original translation while generally improving the game as a whole.",
+  "updated_at": 1792579851,
+  "url": "https://www.igdb.com/games/chrono-trigger-bugfix-and-uncensoring-patch",
+  "websites": [
+   {
+    "id": 550763,
+    "url": "https://www.romhacking.net/hacks/3147/",
+    "type": {
+     "id": 1,
+     "type": "Official Website"
+    }
+   }
+  ],
+  "game_type": {
+   "id": 5,
+   "type": "Mod"
+  }
+ }
+]
