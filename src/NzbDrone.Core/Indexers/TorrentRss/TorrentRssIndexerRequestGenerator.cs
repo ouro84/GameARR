@@ -18,12 +18,7 @@ namespace NzbDrone.Core.Indexers.TorrentRss
             return pageableRequests;
         }
 
-        public virtual IndexerPageableRequestChain GetSearchRequests(SingleContentSearchCriteria searchCriteria)
-        {
-            return new IndexerPageableRequestChain();
-        }
-
-        public virtual IndexerPageableRequestChain GetSearchRequests(PortSearchCriteria searchCriteria)
+        public virtual IndexerPageableRequestChain GetSearchRequests(SearchCriteriaBase searchCriteria)
         {
             return new IndexerPageableRequestChain();
         }

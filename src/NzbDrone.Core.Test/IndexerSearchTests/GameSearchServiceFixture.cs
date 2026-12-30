@@ -36,7 +36,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                   .Returns(_game);
 
             Mocker.GetMock<ISearchForReleases>()
-                  .Setup(s => s.PortSearch(_game.Id, It.IsAny<int>(), false, false, true, false))
+                  .Setup(s => s.PortSearch(_game.Id, It.IsAny<int>(), false, false, true, false, It.IsAny<SearchedReleases>()))
                   .ReturnsAsync(new List<DownloadDecision>());
 
             Mocker.GetMock<IProcessDownloadDecisions>()
@@ -56,7 +56,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
             Subject.Execute(new GameSearchCommand { GameId = _game.Id, Trigger = CommandTrigger.Manual });
 
             Mocker.GetMock<ISearchForReleases>()
-                .Verify(v => v.PortSearch(_game.Id, It.IsAny<int>(), false, true, true, false), Times.Exactly(_game.Ports.Count(s => s.Monitored)));
+                .Verify(v => v.PortSearch(_game.Id, It.IsAny<int>(), false, true, true, false, It.IsAny<SearchedReleases>()), Times.Exactly(_game.Ports.Count(s => s.Monitored)));
         }
 
         [Test]
@@ -73,7 +73,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
             Subject.Execute(new GameSearchCommand { GameId = _game.Id, Trigger = CommandTrigger.Manual });
 
             Mocker.GetMock<ISearchForReleases>()
-                .Verify(v => v.PortSearch(_game.Id, It.IsAny<int>(), true, true, true, false), Times.Exactly(_game.Ports.Count(s => s.Monitored)));
+                .Verify(v => v.PortSearch(_game.Id, It.IsAny<int>(), true, true, true, false, It.IsAny<SearchedReleases>()), Times.Exactly(_game.Ports.Count(s => s.Monitored)));
         }
 
         [Test]
@@ -89,9 +89,9 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                               };
 
             Mocker.GetMock<ISearchForReleases>()
-                  .Setup(s => s.PortSearch(_game.Id, It.IsAny<int>(), false, true, true, false))
+                  .Setup(s => s.PortSearch(_game.Id, It.IsAny<int>(), false, true, true, false, It.IsAny<SearchedReleases>()))
                   .ReturnsAsync(new List<DownloadDecision>())
-                  .Callback<int, int, bool, bool, bool, bool>((gameId, platformId, missingOnly, monitoredOnly, userInvokedSearch, interactiveSearch) => portOrder.Add(platformId));
+                  .Callback<int, int, bool, bool, bool, bool, SearchedReleases>((gameId, platformId, missingOnly, monitoredOnly, userInvokedSearch, interactiveSearch, searched) => portOrder.Add(platformId));
 
             Subject.Execute(new GameSearchCommand { GameId = _game.Id, Trigger = CommandTrigger.Manual });
 

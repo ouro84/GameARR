@@ -28,9 +28,6 @@ namespace NzbDrone.Core.Indexers
         // Use the specified element name to determine the Size
         public string SizeElementName { get; set; }
 
-        // Use the specified element name to determine the Magnet link
-        public string MagnetElementName { get; set; }
-
         public TorrentRssParser()
         {
             PreferredEnclosureMimeTypes = TorrentEnclosureMimeTypes;
@@ -94,21 +91,10 @@ namespace NzbDrone.Core.Indexers
 
         protected virtual string GetMagnetUrl(XElement item)
         {
-            if (MagnetElementName.IsNotNullOrWhiteSpace())
+            var downloadUrl = GetDownloadUrl(item);
+            if (downloadUrl.IsNotNullOrWhiteSpace() && downloadUrl.StartsWith("magnet:"))
             {
-                var magnetURL = item.FindDecendants(MagnetElementName).FirstOrDefault().Value;
-                if (magnetURL.IsNotNullOrWhiteSpace() && magnetURL.StartsWith("magnet:"))
-                {
-                    return magnetURL;
-                }
-            }
-            else
-            {
-                var downloadUrl = GetDownloadUrl(item);
-                if (downloadUrl.IsNotNullOrWhiteSpace() && downloadUrl.StartsWith("magnet:"))
-                {
-                    return downloadUrl;
-                }
+                return downloadUrl;
             }
 
             return null;

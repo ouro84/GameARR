@@ -135,22 +135,6 @@ namespace NzbDrone.Core.Indexers.Newznab
 
                     capabilities.TextSearchEngine = xmlBasicSearch.Attribute("searchEngine")?.Value ?? capabilities.TextSearchEngine;
                 }
-
-                var xmlTvSearch = xmlSearching.Element("tv-search");
-                if (xmlTvSearch == null || xmlTvSearch.Attribute("available").Value != "yes")
-                {
-                    capabilities.SupportedTvSearchParameters = null;
-                }
-                else
-                {
-                    if (xmlTvSearch.Attribute("supportedParams") != null)
-                    {
-                        capabilities.SupportedTvSearchParameters = xmlTvSearch.Attribute("supportedParams").Value.Split(',');
-                        capabilities.SupportsAggregateIdSearch = true;
-                    }
-
-                    capabilities.TvTextSearchEngine = xmlTvSearch.Attribute("searchEngine")?.Value ?? capabilities.TvTextSearchEngine;
-                }
             }
 
             var xmlCategories = xmlRoot.Element("categories");

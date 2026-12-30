@@ -1,8 +1,5 @@
 using System;
-using System.IO;
 using System.Linq;
-using System.Xml;
-using System.Xml.Linq;
 using NLog;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Http;
@@ -42,7 +39,7 @@ namespace NzbDrone.Core.Indexers.TorrentRss
             try
             {
                 var requestGenerator = new TorrentRssIndexerRequestGenerator { Settings = settings };
-                var request = requestGenerator.GetRecentRequests().GetAllTiers().First().First();
+                var request = requestGenerator.GetRecentRequests().GetAll().First().First();
 
                 HttpResponse httpResponse = null;
                 try
@@ -56,59 +53,12 @@ namespace NzbDrone.Core.Indexers.TorrentRss
                 }
 
                 var indexerResponse = new IndexerResponse(request, httpResponse);
-                return GetParserSettings(indexerResponse, settings);
+                return GetGenericTorrentRssParserSettings(indexerResponse, settings);
             }
             catch (Exception ex)
             {
                 ex.WithData("FeedUrl", settings.BaseUrl);
                 throw;
-            }
-        }
-
-        private TorrentRssIndexerParserSettings GetParserSettings(IndexerResponse response, TorrentRssIndexerSettings indexerSettings)
-        {
-            var settings = GetEzrssParserSettings(response, indexerSettings);
-            if (settings != null)
-            {
-                return settings;
-            }
-
-            settings = GetGenericTorrentRssParserSettings(response, indexerSettings);
-            if (settings != null)
-            {
-                return settings;
-            }
-
-            return null;
-        }
-
-        private TorrentRssIndexerParserSettings GetEzrssParserSettings(IndexerResponse response, TorrentRssIndexerSettings indexerSettings)
-        {
-            if (!IsEZTVFeed(response))
-            {
-                return null;
-            }
-
-            _logger.Trace("Feed has Ezrss schema");
-
-            var parser = new EzrssTorrentRssParser();
-            var releases = ParseResponse(parser, response);
-
-            try
-            {
-                ValidateReleases(releases, indexerSettings);
-                ValidateReleaseSize(releases, indexerSettings);
-
-                _logger.Debug("Feed was parseable by Ezrss Parser");
-                return new TorrentRssIndexerParserSettings
-                {
-                    UseEZTVFormat = true
-                };
-            }
-            catch (Exception ex)
-            {
-                _logger.Trace(ex, "Feed wasn't parsable by Ezrss Parser");
-                return null;
             }
         }
 
@@ -196,46 +146,6 @@ namespace NzbDrone.Core.Indexers.TorrentRss
             ValidateReleaseSize(releases, indexerSettings);
 
             return settings;
-        }
-
-        private bool IsEZTVFeed(IndexerResponse response)
-        {
-            var content = XmlCleaner.ReplaceEntities(response.Content);
-            content = XmlCleaner.ReplaceUnicode(content);
-
-            using (var xmlTextReader = XmlReader.Create(new StringReader(content), new XmlReaderSettings { DtdProcessing = DtdProcessing.Parse, ValidationType = ValidationType.None, IgnoreComments = true, XmlResolver = null }))
-            {
-                var document = XDocument.Load(xmlTextReader);
-
-                // Check Namespace
-                if (document.Root == null)
-                {
-                    throw new InvalidDataException("Could not parse IndexerResponse into XML.");
-                }
-
-                var ns = document.Root.GetNamespaceOfPrefix("torrent");
-                if (ns == "http://xmlns.ezrss.it/0.1/")
-                {
-                    _logger.Trace("Identified feed as EZTV compatible by EZTV Namespace");
-                    return true;
-                }
-
-                // Check DTD in DocType
-                if (document.DocumentType != null && document.DocumentType.SystemId == "http://xmlns.ezrss.it/0.1/dtd/")
-                {
-                    _logger.Trace("Identified feed as EZTV compatible by EZTV DTD");
-                    return true;
-                }
-
-                // Check namespaces
-                if (document.Descendants().Any(v => v.GetDefaultNamespace().NamespaceName == "http://xmlns.ezrss.it/0.1/"))
-                {
-                    _logger.Trace("Identified feed as EZTV compatible by EZTV Namespace");
-                    return true;
-                }
-
-                return false;
-            }
         }
 
         private TorrentInfo[] ParseResponse(IParseIndexerResponse parser, IndexerResponse response)

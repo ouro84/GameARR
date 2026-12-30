@@ -20,46 +20,16 @@ namespace NzbDrone.Core.Indexers.FileList
             return pageableRequests;
         }
 
-        public IndexerPageableRequestChain GetSearchRequests(SingleContentSearchCriteria searchCriteria)
+        public IndexerPageableRequestChain GetSearchRequests(SearchCriteriaBase searchCriteria)
         {
             var pageableRequests = new IndexerPageableRequestChain();
 
-            AddImdbRequests(pageableRequests, searchCriteria, "search-torrents", Settings.Categories, $"&season={searchCriteria.PlatformId}&episode={searchCriteria.ContentNumber}");
-
-            pageableRequests.AddTier();
-
-            AddNameRequests(pageableRequests, searchCriteria, "search-torrents", Settings.Categories, $"&season={searchCriteria.PlatformId}&episode={searchCriteria.ContentNumber}");
+            foreach (var title in searchCriteria.SceneTitles.Distinct())
+            {
+                pageableRequests.Add(GetRequest("search-torrents", Settings.Categories, $"&type=name&query={Uri.EscapeDataString(title.Trim())}"));
+            }
 
             return pageableRequests;
-        }
-
-        public IndexerPageableRequestChain GetSearchRequests(PortSearchCriteria searchCriteria)
-        {
-            var pageableRequests = new IndexerPageableRequestChain();
-
-            AddImdbRequests(pageableRequests, searchCriteria, "search-torrents", Settings.Categories, $"&season={searchCriteria.PlatformId}");
-
-            pageableRequests.AddTier();
-
-            AddNameRequests(pageableRequests, searchCriteria, "search-torrents", Settings.Categories, $"&season={searchCriteria.PlatformId}");
-
-            return pageableRequests;
-        }
-
-        private void AddImdbRequests(IndexerPageableRequestChain chain, SearchCriteriaBase searchCriteria, string searchType, IEnumerable<int> categories, string parameters)
-        {
-            if (searchCriteria.Game.ImdbId.IsNotNullOrWhiteSpace())
-            {
-                chain.Add(GetRequest(searchType, categories, string.Format("&type=imdb&query={0}{1}", searchCriteria.Game.ImdbId, parameters)));
-            }
-        }
-
-        private void AddNameRequests(IndexerPageableRequestChain chain, SearchCriteriaBase searchCriteria, string searchType, IEnumerable<int> categories, string parameters)
-        {
-            foreach (var sceneTitle in searchCriteria.SceneTitles)
-            {
-                chain.Add(GetRequest(searchType, categories, string.Format("&type=name&query={0}{1}", Uri.EscapeDataString(sceneTitle.Trim()), parameters)));
-            }
         }
 
         private IEnumerable<IndexerRequest> GetRequest(string searchType, IEnumerable<int> categories, string parameters)

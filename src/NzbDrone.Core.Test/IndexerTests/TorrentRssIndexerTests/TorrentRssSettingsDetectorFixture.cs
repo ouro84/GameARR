@@ -30,24 +30,6 @@ namespace NzbDrone.Core.Test.IndexerTests.TorrentRssIndexerTests
         }
 
         [Test]
-        public void should_detect_rss_settings_for_ezrss()
-        {
-            GivenRecentFeedResponse("TorrentRss/Ezrss.xml");
-
-            var settings = Subject.Detect(_indexerSettings);
-
-            settings.Should().BeEquivalentTo(new TorrentRssIndexerParserSettings
-                {
-                    UseEZTVFormat = true,
-                    UseEnclosureUrl = false,
-                    UseEnclosureLength = false,
-                    ParseSizeInDescription = false,
-                    ParseSeedersInDescription = false,
-                    SizeElementName = null
-                });
-        }
-
-        [Test]
         public void should_detect_rss_settings_for_speed_cd()
         {
             GivenRecentFeedResponse("TorrentRss/speed.cd.xml");
@@ -56,7 +38,6 @@ namespace NzbDrone.Core.Test.IndexerTests.TorrentRssIndexerTests
 
             settings.Should().BeEquivalentTo(new TorrentRssIndexerParserSettings
             {
-                UseEZTVFormat = false,
                 UseEnclosureUrl = false,
                 UseEnclosureLength = false,
                 ParseSizeInDescription = true,
@@ -74,7 +55,6 @@ namespace NzbDrone.Core.Test.IndexerTests.TorrentRssIndexerTests
 
             settings.Should().BeEquivalentTo(new TorrentRssIndexerParserSettings
             {
-                UseEZTVFormat = false,
                 UseEnclosureUrl = false,
                 UseEnclosureLength = false,
                 ParseSizeInDescription = true,
@@ -94,7 +74,6 @@ namespace NzbDrone.Core.Test.IndexerTests.TorrentRssIndexerTests
 
             settings.Should().BeEquivalentTo(new TorrentRssIndexerParserSettings
             {
-                UseEZTVFormat = false,
                 UseEnclosureUrl = true,
                 UseEnclosureLength = false,
                 ParseSizeInDescription = false,
@@ -112,7 +91,6 @@ namespace NzbDrone.Core.Test.IndexerTests.TorrentRssIndexerTests
 
             settings.Should().BeEquivalentTo(new TorrentRssIndexerParserSettings
             {
-                UseEZTVFormat = false,
                 UseEnclosureUrl = true,
                 UseEnclosureLength = false,
                 ParseSizeInDescription = true,
@@ -130,7 +108,6 @@ namespace NzbDrone.Core.Test.IndexerTests.TorrentRssIndexerTests
 
             settings.Should().BeEquivalentTo(new TorrentRssIndexerParserSettings
             {
-                UseEZTVFormat = false,
                 UseEnclosureUrl = false,
                 UseEnclosureLength = false,
                 ParseSizeInDescription = false,
@@ -150,7 +127,6 @@ namespace NzbDrone.Core.Test.IndexerTests.TorrentRssIndexerTests
 
             settings.Should().BeEquivalentTo(new TorrentRssIndexerParserSettings
             {
-                UseEZTVFormat = false,
                 UseEnclosureUrl = true,
                 UseEnclosureLength = false,
                 ParseSizeInDescription = false,
@@ -170,7 +146,6 @@ namespace NzbDrone.Core.Test.IndexerTests.TorrentRssIndexerTests
 
             settings.Should().BeEquivalentTo(new TorrentRssIndexerParserSettings
             {
-                UseEZTVFormat = false,
                 UseEnclosureUrl = true,
                 UseEnclosureLength = true,
                 ParseSizeInDescription = false,
@@ -190,7 +165,6 @@ namespace NzbDrone.Core.Test.IndexerTests.TorrentRssIndexerTests
 
             settings.Should().BeEquivalentTo(new TorrentRssIndexerParserSettings
             {
-                UseEZTVFormat = false,
                 UseEnclosureUrl = true,
                 UseEnclosureLength = true,
                 ParseSizeInDescription = false,
@@ -210,7 +184,6 @@ namespace NzbDrone.Core.Test.IndexerTests.TorrentRssIndexerTests
 
             settings.Should().BeEquivalentTo(new TorrentRssIndexerParserSettings
             {
-                UseEZTVFormat = false,
                 UseEnclosureUrl = false,
                 UseEnclosureLength = false,
                 ParseSizeInDescription = true,
@@ -243,7 +216,6 @@ namespace NzbDrone.Core.Test.IndexerTests.TorrentRssIndexerTests
 
             settings.Should().BeEquivalentTo(new TorrentRssIndexerParserSettings
             {
-                UseEZTVFormat = false,
                 UseEnclosureUrl = true,
                 UseEnclosureLength = false,
                 ParseSizeInDescription = true,

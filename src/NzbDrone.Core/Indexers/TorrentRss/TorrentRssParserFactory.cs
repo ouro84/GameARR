@@ -31,23 +31,16 @@ namespace NzbDrone.Core.Indexers.TorrentRss
             var key = indexerSettings.ToJson();
             var parserSettings = _settingsCache.Get(key, () => DetectParserSettings(indexerSettings), TimeSpan.FromDays(7));
 
-            if (parserSettings.UseEZTVFormat)
+            return new TorrentRssParser
             {
-                return new EzrssTorrentRssParser();
-            }
-            else
-            {
-                return new TorrentRssParser
-                {
-                    UseGuidInfoUrl = false,
-                    ParseSeedersInDescription = parserSettings.ParseSeedersInDescription,
+                UseGuidInfoUrl = false,
+                ParseSeedersInDescription = parserSettings.ParseSeedersInDescription,
 
-                    UseEnclosureUrl = parserSettings.UseEnclosureUrl,
-                    UseEnclosureLength = parserSettings.UseEnclosureLength,
-                    ParseSizeInDescription = parserSettings.ParseSizeInDescription,
-                    SizeElementName = parserSettings.SizeElementName
-                };
-            }
+                UseEnclosureUrl = parserSettings.UseEnclosureUrl,
+                UseEnclosureLength = parserSettings.UseEnclosureLength,
+                ParseSizeInDescription = parserSettings.ParseSizeInDescription,
+                SizeElementName = parserSettings.SizeElementName
+            };
         }
 
         private TorrentRssIndexerParserSettings DetectParserSettings(TorrentRssIndexerSettings indexerSettings)
