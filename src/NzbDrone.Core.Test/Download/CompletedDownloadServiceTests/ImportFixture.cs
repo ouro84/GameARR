@@ -13,6 +13,7 @@ using NzbDrone.Core.MediaFiles.ContentImport;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Platforms;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
 using NzbDrone.Test.Common;
@@ -463,7 +464,7 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
             GivenDownloadClientFiles("Drone.S01E01.HDTV/Drone.S01E01.HDTV.bat");
 
             Mocker.GetMock<IRejectedFileExtensionService>()
-                  .Setup(s => s.GetRejection(It.IsAny<IEnumerable<string>>()))
+                  .Setup(s => s.GetRejection(It.IsAny<IEnumerable<string>>(), It.IsAny<Platform>()))
                   .Returns(new ImportRejection(ImportRejectionReason.ExecutableFile, "Caution: Found executable file with extension: .bat"));
 
             Mocker.GetMock<IRejectedImportService>()
@@ -484,7 +485,7 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
             GivenDownloadClientFiles("Drone.S01E01.HDTV/Drone.S01E01.HDTV.bat");
 
             Mocker.GetMock<IRejectedFileExtensionService>()
-                  .Setup(s => s.GetRejection(It.IsAny<IEnumerable<string>>()))
+                  .Setup(s => s.GetRejection(It.IsAny<IEnumerable<string>>(), It.IsAny<Platform>()))
                   .Returns(new ImportRejection(ImportRejectionReason.ExecutableFile, "Caution: Found executable file with extension: .bat"));
 
             Mocker.GetMock<IRejectedImportService>()
@@ -524,7 +525,7 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
             _trackedDownload.RemoteContent.Release = null;
 
             Mocker.GetMock<IRejectedFileExtensionService>()
-                  .Setup(s => s.GetRejection(It.IsAny<IEnumerable<string>>()))
+                  .Setup(s => s.GetRejection(It.IsAny<IEnumerable<string>>(), It.IsAny<Platform>()))
                   .Returns(new ImportRejection(ImportRejectionReason.ExecutableFile, "Caution: Found executable file with extension: .bat"));
 
             Mocker.GetMock<IRejectedImportService>()

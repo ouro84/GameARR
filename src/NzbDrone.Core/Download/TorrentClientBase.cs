@@ -294,6 +294,7 @@ namespace NzbDrone.Core.Download
                 ? FileExtensions.ParseUserRejectedExtensions(_configService.UserRejectedExtensions)
                 : new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
+            var executableExtensionsOfPlatform = FileExtensions.GetExecutableExtensions(remoteContent.Platform);
             var dangerousExtensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             var executableExtensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             var userRejected = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -313,7 +314,7 @@ namespace NzbDrone.Core.Download
                     dangerousExtensions.Add(extension);
                 }
                 else if (failDownloads.Contains(FailDownloads.Executables) &&
-                    FileExtensions.ExecutableExtensions.Contains(extension))
+                    executableExtensionsOfPlatform.Contains(extension))
                 {
                     executableExtensions.Add(extension);
                 }

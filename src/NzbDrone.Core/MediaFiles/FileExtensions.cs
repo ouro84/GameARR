@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
 using NzbDrone.Common.Extensions;
+using NzbDrone.Core.Platforms;
 
 namespace NzbDrone.Core.MediaFiles
 {
@@ -42,13 +43,24 @@ namespace NzbDrone.Core.MediaFiles
             ".vbs",
             ".zipx"
         };
-        public static HashSet<string> ExecutableExtensions => new(StringComparer.OrdinalIgnoreCase)
+
+        // A PC game is made of programs, a console game never holds one
+        public static HashSet<string> GetExecutableExtensions(Platform platform)
         {
-            ".bat",
-            ".cmd",
-            ".exe",
-            ".sh"
-        };
+            var extensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            {
+                ".bat",
+                ".cmd",
+                ".sh"
+            };
+
+            if (platform?.Key != PlatformCatalog.PcKey)
+            {
+                extensions.Add(".exe");
+            }
+
+            return extensions;
+        }
 
         public static List<string> ParseExtensions(string input)
         {

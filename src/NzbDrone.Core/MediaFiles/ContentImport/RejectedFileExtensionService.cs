@@ -4,12 +4,13 @@ using System.IO;
 using System.Linq;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Configuration;
+using NzbDrone.Core.Platforms;
 
 namespace NzbDrone.Core.MediaFiles.ContentImport;
 
 public interface IRejectedFileExtensionService
 {
-    ImportRejection GetRejection(IEnumerable<string> files);
+    ImportRejection GetRejection(IEnumerable<string> files, Platform platform = null);
 }
 
 public class RejectedFileExtensionService : IRejectedFileExtensionService
@@ -21,7 +22,7 @@ public class RejectedFileExtensionService : IRejectedFileExtensionService
         _configService = configService;
     }
 
-    public ImportRejection GetRejection(IEnumerable<string> files)
+    public ImportRejection GetRejection(IEnumerable<string> files, Platform platform = null)
     {
         var extensions = files.Select(Path.GetExtension)
                               .Where(e => e.IsNotNullOrWhiteSpace())
@@ -34,7 +35,7 @@ public class RejectedFileExtensionService : IRejectedFileExtensionService
             return new ImportRejection(ImportRejectionReason.DangerousFile, $"Caution: Found potentially dangerous file with extension: {string.Join(", ", dangerousExtensions)}");
         }
 
-        var executableExtensions = extensions.Where(FileExtensions.ExecutableExtensions.Contains).ToList();
+        var executableExtensions = extensions.Where(FileExtensions.GetExecutableExtensions(platform).Contains).ToList();
 
         if (executableExtensions.Any())
         {

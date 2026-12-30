@@ -8,9 +8,11 @@ using NzbDrone.Common.EnvironmentInfo;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Download;
+using NzbDrone.Core.Download.TrackedDownloads;
 using NzbDrone.Core.MediaFiles.ContentImport;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Platforms;
 using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.MediaFiles
@@ -34,6 +36,7 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IRuntimeInfo _runtimeInfo;
         private readonly IConfigService _configService;
         private readonly IRejectedFileExtensionService _rejectedFileExtensionService;
+        private readonly ITrackedDownloadService _trackedDownloadService;
         private readonly Logger _logger;
 
         public DownloadedContentsImportService(IDiskProvider diskProvider,
@@ -46,6 +49,7 @@ namespace NzbDrone.Core.MediaFiles
                                                IRuntimeInfo runtimeInfo,
                                                IConfigService configService,
                                                IRejectedFileExtensionService rejectedFileExtensionService,
+                                               ITrackedDownloadService trackedDownloadService,
                                                Logger logger)
         {
             _diskProvider = diskProvider;
@@ -58,6 +62,7 @@ namespace NzbDrone.Core.MediaFiles
             _runtimeInfo = runtimeInfo;
             _configService = configService;
             _rejectedFileExtensionService = rejectedFileExtensionService;
+            _trackedDownloadService = trackedDownloadService;
             _logger = logger;
         }
 
@@ -123,7 +128,7 @@ namespace NzbDrone.Core.MediaFiles
 
                 foreach (var videoFile in videoFiles)
                 {
-                    var contentParseResult = Parser.Parser.ParseTitle(Path.GetFileName(videoFile));
+                    var contentParseResult = GameReleaseParser.Parse(Path.GetFileName(videoFile));
 
                     if (contentParseResult == null)
                     {
@@ -188,9 +193,9 @@ namespace NzbDrone.Core.MediaFiles
                 };
             }
 
-            var folderInfo = Parser.Parser.ParseTitle(directoryInfo.Name);
+            var folderInfo = GameReleaseParser.Parse(directoryInfo.Name);
             var videoFiles = _diskScanService.FilterPaths(directoryInfo.FullName, _diskScanService.GetVideoFiles(directoryInfo.FullName));
-            var downloadClientItemInfo = downloadClientItem == null ? null : Parser.Parser.ParseTitle(downloadClientItem.Title);
+            var downloadClientItemInfo = downloadClientItem == null ? null : GameReleaseParser.Parse(downloadClientItem.Title);
 
             if (downloadClientItem == null)
             {
@@ -231,7 +236,7 @@ namespace NzbDrone.Core.MediaFiles
             }
             else if (importResults.Empty())
             {
-                importResults.AddIfNotNull(CheckEmptyResultForIssue(directoryInfo.FullName));
+                importResults.AddIfNotNull(CheckEmptyResultForIssue(directoryInfo.FullName, GetPlatform(downloadClientItem)));
             }
 
             return importResults;
@@ -278,7 +283,7 @@ namespace NzbDrone.Core.MediaFiles
                 };
             }
 
-            if (FileExtensions.ExecutableExtensions.Contains(extension))
+            if (FileExtensions.GetExecutableExtensions(GetPlatform(downloadClientItem)).Contains(extension))
             {
                 return new List<ImportResult>
                 {
@@ -324,7 +329,7 @@ namespace NzbDrone.Core.MediaFiles
                 }
             }
 
-            var downloadClientItemInfo = downloadClientItem == null ? null : Parser.Parser.ParseTitle(downloadClientItem.Title);
+            var downloadClientItemInfo = downloadClientItem == null ? null : GameReleaseParser.Parse(downloadClientItem.Title);
             var decisions = _importDecisionMaker.GetImportDecisions(new List<string>() { fileInfo.FullName }, game, downloadClientItem, downloadClientItemInfo, null, true);
 
             return _importApprovedContents.Import(decisions, true, downloadClientItem, importMode);
@@ -364,10 +369,15 @@ namespace NzbDrone.Core.MediaFiles
             return new ImportResult(new ImportDecision(null, new ImportRejection(reason, message)), message);
         }
 
-        private ImportResult CheckEmptyResultForIssue(string folder)
+        private Platform GetPlatform(DownloadClientItem downloadClientItem)
+        {
+            return downloadClientItem == null ? null : _trackedDownloadService.Find(downloadClientItem.DownloadId)?.RemoteContent?.Platform;
+        }
+
+        private ImportResult CheckEmptyResultForIssue(string folder, Platform platform)
         {
             var files = _diskProvider.GetFiles(folder, true);
-            var rejection = _rejectedFileExtensionService.GetRejection(files);
+            var rejection = _rejectedFileExtensionService.GetRejection(files, platform);
 
             if (rejection != null)
             {
