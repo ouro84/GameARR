@@ -59,44 +59,50 @@ namespace NzbDrone.Core.IndexerSearch
                 }
             }
 
-            foreach (var group in groups.OrderBy(g => g.Contents.Min(e => e.LastSearchTime ?? DateTime.MinValue)))
+            // The ports of a game are searched in a row, so that they share the releases found
+            foreach (var gameGroups in groups.OrderBy(g => g.Contents.Min(e => e.LastSearchTime ?? DateTime.MinValue)).GroupBy(g => g.GameId))
             {
-                List<DownloadDecision> decisions;
+                var searched = new SearchedReleases();
 
-                var gameId = group.GameId;
-                var platformId = group.PlatformId;
-                var groupContents = group.Contents;
-
-                if (groupContents.Count > 1)
+                foreach (var group in gameGroups)
                 {
-                    try
+                    List<DownloadDecision> decisions;
+
+                    var gameId = group.GameId;
+                    var platformId = group.PlatformId;
+                    var groupContents = group.Contents;
+
+                    if (groupContents.Count > 1)
                     {
-                        decisions = await _releaseSearchService.PortSearch(gameId, platformId, groupContents, monitoredOnly, userInvokedSearch, false);
+                        try
+                        {
+                            decisions = await _releaseSearchService.PortSearch(gameId, platformId, groupContents, monitoredOnly, userInvokedSearch, false, searched);
+                        }
+                        catch (Exception ex)
+                        {
+                            _logger.Error(ex, "Unable to search for contents of platform {0} of [{1}]", platformId, gameId);
+                            continue;
+                        }
                     }
-                    catch (Exception ex)
+                    else
                     {
-                        _logger.Error(ex, "Unable to search for contents of platform {0} of [{1}]", platformId, gameId);
-                        continue;
+                        var content = groupContents.First();
+
+                        try
+                        {
+                            decisions = await _releaseSearchService.ContentSearch(content, userInvokedSearch, false, searched);
+                        }
+                        catch (Exception ex)
+                        {
+                            _logger.Error(ex, "Unable to search for content: [{0}]", content);
+                            continue;
+                        }
                     }
+
+                    var processed = await _processDownloadDecisions.ProcessDecisions(decisions);
+
+                    downloadedCount += processed.Grabbed.Count;
                 }
-                else
-                {
-                    var content = groupContents.First();
-
-                    try
-                    {
-                        decisions = await _releaseSearchService.ContentSearch(content, userInvokedSearch, false);
-                    }
-                    catch (Exception ex)
-                    {
-                        _logger.Error(ex, "Unable to search for content: [{0}]", content);
-                        continue;
-                    }
-                }
-
-                var processed = await _processDownloadDecisions.ProcessDecisions(decisions);
-
-                downloadedCount += processed.Grabbed.Count;
             }
 
             _logger.ProgressInfo("Completed search for {0} contents. {1} reports downloaded.", contents.Count, downloadedCount);
@@ -109,9 +115,11 @@ namespace NzbDrone.Core.IndexerSearch
 
         public void Execute(ContentSearchCommand message)
         {
+            var searched = new SearchedReleases();
+
             foreach (var contentId in message.ContentIds)
             {
-                var decisions = _releaseSearchService.ContentSearch(contentId, message.Trigger == CommandTrigger.Manual, false).GetAwaiter().GetResult();
+                var decisions = _releaseSearchService.ContentSearch(contentId, message.Trigger == CommandTrigger.Manual, false, searched).GetAwaiter().GetResult();
                 var processed = _processDownloadDecisions.ProcessDecisions(decisions).GetAwaiter().GetResult();
 
                 _logger.ProgressInfo("Content search completed. {0} reports downloaded.", processed.Grabbed.Count);

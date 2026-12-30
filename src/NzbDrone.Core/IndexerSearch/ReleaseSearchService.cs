@@ -15,10 +15,11 @@ namespace NzbDrone.Core.IndexerSearch
 {
     public interface ISearchForReleases
     {
-        Task<List<DownloadDecision>> ContentSearch(int contentId, bool userInvokedSearch, bool interactiveSearch);
-        Task<List<DownloadDecision>> ContentSearch(Content content, bool userInvokedSearch, bool interactiveSearch);
-        Task<List<DownloadDecision>> PortSearch(int gameId, int platformId, bool missingOnly, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch);
-        Task<List<DownloadDecision>> PortSearch(int gameId, int platformId, List<Content> contents, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch);
+        // Searches that share a SearchedReleases query each indexer only once per title
+        Task<List<DownloadDecision>> ContentSearch(int contentId, bool userInvokedSearch, bool interactiveSearch, SearchedReleases searched = null);
+        Task<List<DownloadDecision>> ContentSearch(Content content, bool userInvokedSearch, bool interactiveSearch, SearchedReleases searched = null);
+        Task<List<DownloadDecision>> PortSearch(int gameId, int platformId, bool missingOnly, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch, SearchedReleases searched = null);
+        Task<List<DownloadDecision>> PortSearch(int gameId, int platformId, List<Content> contents, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch, SearchedReleases searched = null);
     }
 
     public class ReleaseSearchService : ISearchForReleases
@@ -42,21 +43,21 @@ namespace NzbDrone.Core.IndexerSearch
             _logger = logger;
         }
 
-        public async Task<List<DownloadDecision>> ContentSearch(int contentId, bool userInvokedSearch, bool interactiveSearch)
+        public async Task<List<DownloadDecision>> ContentSearch(int contentId, bool userInvokedSearch, bool interactiveSearch, SearchedReleases searched = null)
         {
             var content = _contentService.GetContent(contentId);
 
-            return await ContentSearch(content, userInvokedSearch, interactiveSearch);
+            return await ContentSearch(content, userInvokedSearch, interactiveSearch, searched);
         }
 
-        public async Task<List<DownloadDecision>> ContentSearch(Content content, bool userInvokedSearch, bool interactiveSearch)
+        public async Task<List<DownloadDecision>> ContentSearch(Content content, bool userInvokedSearch, bool interactiveSearch, SearchedReleases searched = null)
         {
             var game = _gameService.GetGame(content.GameId);
 
-            return await SearchSingle(game, content, false, userInvokedSearch, interactiveSearch);
+            return await SearchSingle(game, content, false, userInvokedSearch, interactiveSearch, searched ?? new SearchedReleases());
         }
 
-        public async Task<List<DownloadDecision>> PortSearch(int gameId, int platformId, bool missingOnly, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch)
+        public async Task<List<DownloadDecision>> PortSearch(int gameId, int platformId, bool missingOnly, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch, SearchedReleases searched = null)
         {
             var contents = _contentService.GetContentsByPort(gameId, platformId);
 
@@ -71,11 +72,13 @@ namespace NzbDrone.Core.IndexerSearch
                 return new List<DownloadDecision>();
             }
 
-            return await PortSearch(gameId, platformId, contents, monitoredOnly, userInvokedSearch, interactiveSearch);
+            return await PortSearch(gameId, platformId, contents, monitoredOnly, userInvokedSearch, interactiveSearch, searched);
         }
 
-        public async Task<List<DownloadDecision>> PortSearch(int gameId, int platformId, List<Content> contents, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch)
+        public async Task<List<DownloadDecision>> PortSearch(int gameId, int platformId, List<Content> contents, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch, SearchedReleases searched = null)
         {
+            searched ??= new SearchedReleases();
+
             var game = _gameService.GetGame(gameId);
 
             var downloadDecisions = new List<DownloadDecision>();
@@ -91,7 +94,7 @@ namespace NzbDrone.Core.IndexerSearch
                     searchSpec.PlatformId = searchPlatformId;
                     searchSpec.ContentNumber = contentsInPort[0].ContentNumber;
 
-                    var decisions = await Dispatch(indexer => indexer.Fetch(searchSpec), searchSpec);
+                    var decisions = await Dispatch(searchSpec, searched);
                     downloadDecisions.AddRange(decisions);
                 }
                 else
@@ -99,7 +102,7 @@ namespace NzbDrone.Core.IndexerSearch
                     var searchSpec = Get<PortSearchCriteria>(game, contentsInPort, monitoredOnly, userInvokedSearch, interactiveSearch);
                     searchSpec.PlatformId = searchPlatformId;
 
-                    var decisions = await Dispatch(indexer => indexer.Fetch(searchSpec), searchSpec);
+                    var decisions = await Dispatch(searchSpec, searched);
                     downloadDecisions.AddRange(decisions);
                 }
             }
@@ -114,13 +117,13 @@ namespace NzbDrone.Core.IndexerSearch
                            .ToList();
         }
 
-        private async Task<List<DownloadDecision>> SearchSingle(Game game, Content content, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch)
+        private async Task<List<DownloadDecision>> SearchSingle(Game game, Content content, bool monitoredOnly, bool userInvokedSearch, bool interactiveSearch, SearchedReleases searched)
         {
             var searchSpec = Get<SingleContentSearchCriteria>(game, new List<Content> { content }, monitoredOnly, userInvokedSearch, interactiveSearch);
             searchSpec.PlatformId = content.PlatformId;
             searchSpec.ContentNumber = content.ContentNumber;
 
-            var downloadDecisions = await Dispatch(indexer => indexer.Fetch(searchSpec), searchSpec);
+            var downloadDecisions = await Dispatch(searchSpec, searched);
 
             return DeDupeDecisions(downloadDecisions);
         }
@@ -140,7 +143,7 @@ namespace NzbDrone.Core.IndexerSearch
             return spec;
         }
 
-        private async Task<List<DownloadDecision>> Dispatch(Func<IIndexer, Task<IList<ReleaseInfo>>> searchAction, SearchCriteriaBase criteriaBase)
+        private async Task<List<DownloadDecision>> Dispatch(SearchCriteriaBase criteriaBase, SearchedReleases searched)
         {
             var indexers = criteriaBase.InteractiveSearch ?
                 _indexerFactory.InteractiveSearchEnabled() :
@@ -151,7 +154,7 @@ namespace NzbDrone.Core.IndexerSearch
 
             _logger.ProgressInfo("Searching indexers for {0}. {1} active indexers", criteriaBase, indexers.Count);
 
-            var tasks = indexers.Select(indexer => DispatchIndexer(searchAction, indexer, criteriaBase));
+            var tasks = indexers.Select(indexer => DispatchIndexer(indexer, criteriaBase, searched));
 
             var batch = await Task.WhenAll(tasks);
 
@@ -172,11 +175,11 @@ namespace NzbDrone.Core.IndexerSearch
             return _makeDownloadDecision.GetSearchDecision(reports, criteriaBase).ToList();
         }
 
-        private async Task<IList<ReleaseInfo>> DispatchIndexer(Func<IIndexer, Task<IList<ReleaseInfo>>> searchAction, IIndexer indexer, SearchCriteriaBase criteriaBase)
+        private async Task<IList<ReleaseInfo>> DispatchIndexer(IIndexer indexer, SearchCriteriaBase criteriaBase, SearchedReleases searched)
         {
             try
             {
-                return await searchAction(indexer);
+                return await searched.Fetch(indexer, criteriaBase);
             }
             catch (Exception ex)
             {

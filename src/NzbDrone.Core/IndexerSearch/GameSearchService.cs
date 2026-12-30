@@ -36,6 +36,7 @@ namespace NzbDrone.Core.IndexerSearch
             var downloadedCount = 0;
             var userInvokedSearch = message.Trigger == CommandTrigger.Manual;
             var profile = game.QualityProfile.Value;
+            var searched = new SearchedReleases();
 
             if (game.Ports.None(s => s.Monitored))
             {
@@ -50,7 +51,7 @@ namespace NzbDrone.Core.IndexerSearch
 
                 foreach (var content in contents)
                 {
-                    var decisions = _releaseSearchService.ContentSearch(content, userInvokedSearch, false).GetAwaiter().GetResult();
+                    var decisions = _releaseSearchService.ContentSearch(content, userInvokedSearch, false, searched).GetAwaiter().GetResult();
                     var processDecisions = _processDownloadDecisions.ProcessDecisions(decisions).GetAwaiter().GetResult();
                     downloadedCount += processDecisions.Grabbed.Count;
                 }
@@ -65,7 +66,7 @@ namespace NzbDrone.Core.IndexerSearch
                         continue;
                     }
 
-                    var decisions = _releaseSearchService.PortSearch(message.GameId, port.PlatformId, !profile.UpgradeAllowed, true, userInvokedSearch, false).GetAwaiter().GetResult();
+                    var decisions = _releaseSearchService.PortSearch(message.GameId, port.PlatformId, !profile.UpgradeAllowed, true, userInvokedSearch, false, searched).GetAwaiter().GetResult();
                     var processDecisions = _processDownloadDecisions.ProcessDecisions(decisions).GetAwaiter().GetResult();
                     downloadedCount += processDecisions.Grabbed.Count;
                 }
