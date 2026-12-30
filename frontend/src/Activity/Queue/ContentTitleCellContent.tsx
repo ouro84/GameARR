@@ -38,9 +38,9 @@ export default function ContentTitleCellContent({
   return (
     <Popover
       anchor={
-        <span className={styles.multiple}>{translate('MultipleEpisodes')}</span>
+        <span className={styles.multiple}>{translate('MultipleContents')}</span>
       }
-      title={translate('EpisodeTitles')}
+      title={translate('ContentTitles')}
       body={
         <>
           {contents.map((content) => {

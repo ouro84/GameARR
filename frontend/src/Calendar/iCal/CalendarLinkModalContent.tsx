@@ -78,7 +78,7 @@ function CalendarLinkModalContent({
           <FormRow>
             <FormLabel>{translate('IncludeUnmonitored')}</FormLabel>
             <FormInputHelpText
-              text={translate('ICalIncludeUnmonitoredEpisodesHelpText')}
+              text={translate('ICalIncludeUnmonitoredContentsHelpText')}
             />
             <FormInput
               type={inputTypes.CHECK}
@@ -103,7 +103,7 @@ function CalendarLinkModalContent({
 
           <FormRow>
             <FormLabel>{translate('Tags')}</FormLabel>
-            <FormInputHelpText text={translate('ICalTagsSeriesHelpText')} />
+            <FormInputHelpText text={translate('ICalTagsGameHelpText')} />
             <FormInput
               type={inputTypes.GAME_TAG}
               name="tags"

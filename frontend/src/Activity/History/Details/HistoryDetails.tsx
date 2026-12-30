@@ -108,7 +108,7 @@ function HistoryDetails(props: HistoryDetailsProps) {
         {gameMatchType ? (
           <DescriptionListItem
             descriptionClassName={styles.description}
-            title={translate('SeriesMatchType')}
+            title={translate('GameMatchType')}
             data={gameMatchType}
           />
         ) : null}

@@ -22,7 +22,6 @@ import styles from './CalendarEvent.module.css';
 
 interface CalendarEventProps {
   id: number;
-  contentId: number;
   gameId: number;
   contentFileId?: number;
   title: string;
@@ -56,7 +55,7 @@ function CalendarEvent(props: CalendarEventProps) {
 
   const { longDateFormat, timeFormat } = useUiSettingsValues();
 
-  const { showEpisodeInformation, showCutoffUnmetIcon, fullColorEvents } =
+  const { showContentInformation, showCutoffUnmetIcon, fullColorEvents } =
     useCalendarOptions();
 
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
@@ -83,14 +82,13 @@ function CalendarEvent(props: CalendarEventProps) {
     hasFile,
     isDownloading,
     startTime,
-    endTime,
     isMonitored
   );
-  const eventLabel = translate('CalendarOpenEpisodeDetails', {
-    series: game.title,
-    episode: `${platformId}x${padNumber(contentNumber, 2)}`,
+  const eventLabel = translate('CalendarOpenContentDetails', {
+    game: game.title,
+    content: `${platformId}x${padNumber(contentNumber, 2)}`,
     title,
-    airDate: formatDateTime(releaseDate, longDateFormat, timeFormat),
+    releaseDate: formatDateTime(releaseDate, longDateFormat, timeFormat),
     status: getCalendarStatusLabel(statusStyle),
   });
 
@@ -145,7 +143,7 @@ function CalendarEvent(props: CalendarEventProps) {
           </div>
         </div>
 
-        {showEpisodeInformation ? (
+        {showContentInformation ? (
           <div className={styles.contentInfo}>
             <div className={styles.contentTitle}>{title}</div>
 

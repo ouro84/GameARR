@@ -15,9 +15,8 @@
     background-image: var(--calendarColorImpairedDiagonalPattern);
   }
 
-  &.onAir,
   &.missing,
-  &.unaired {
+  &.unreleased {
     background-image: var(--calendarColorImpairedPattern);
   }
 }
@@ -49,16 +48,12 @@
     opacity: 0.5;
   }
 
-  &.onAir {
-    background-color: var(--calendarOnAirColor);
-  }
-
   &.missing {
     background-color: var(--calendarMissingColor);
   }
 
-  &.unaired {
-    background-color: var(--calendarUnairedColor);
+  &.unreleased {
+    background-color: var(--calendarUnreleasedColor);
   }
 }
 

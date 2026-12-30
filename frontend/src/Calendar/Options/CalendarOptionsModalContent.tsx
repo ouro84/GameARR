@@ -38,9 +38,9 @@ function CalendarOptionsModalContent({
   onModalClose,
 }: CalendarOptionsModalContentProps) {
   const {
-    collapseMultipleEpisodes,
+    collapseMultipleContents,
     showCoverArt,
-    showEpisodeInformation,
+    showContentInformation,
     showCutoffUnmetIcon,
     fullColorEvents,
   } = useCalendarOptions();
@@ -95,15 +95,15 @@ function CalendarOptionsModalContent({
         <FieldSet legend={translate('Local')}>
           <Form>
             <FormRow>
-              <FormLabel>{translate('CollapseMultipleEpisodes')}</FormLabel>
+              <FormLabel>{translate('CollapseMultipleContents')}</FormLabel>
 
               <FormInputHelpText
-                text={translate('CollapseMultipleEpisodesHelpText')}
+                text={translate('CollapseMultipleContentsHelpText')}
               />
               <FormInput
                 type={inputTypes.CHECK}
-                name="collapseMultipleEpisodes"
-                value={collapseMultipleEpisodes}
+                name="collapseMultipleContents"
+                value={collapseMultipleContents}
                 // @ts-expect-error - The typing for inputs needs more work
                 onChange={handleOptionInputChange}
               />
@@ -123,15 +123,15 @@ function CalendarOptionsModalContent({
             </FormRow>
 
             <FormRow>
-              <FormLabel>{translate('ShowEpisodeInformation')}</FormLabel>
+              <FormLabel>{translate('ShowContentInformation')}</FormLabel>
 
               <FormInputHelpText
-                text={translate('ShowEpisodeInformationHelpText')}
+                text={translate('ShowContentInformationHelpText')}
               />
               <FormInput
                 type={inputTypes.CHECK}
-                name="showEpisodeInformation"
-                value={showEpisodeInformation}
+                name="showContentInformation"
+                value={showContentInformation}
                 // @ts-expect-error - The typing for inputs needs more work
                 onChange={handleOptionInputChange}
               />

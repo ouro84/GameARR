@@ -4,18 +4,6 @@
   min-width: 200px;
 }
 
-.quality {
-  composes: cell from 'Components/Table/Cells/TableRowCell.module.css';
-
-  width: 150px;
-}
-
-.protocol {
-  composes: cell from 'Components/Table/Cells/TableRowCell.module.css';
-
-  width: 100px;
-}
-
 .progress {
   composes: cell from 'Components/Table/Cells/TableRowCell.module.css';
 

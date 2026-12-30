@@ -25,24 +25,24 @@ import getCalendarStatusLabel from './getCalendarStatusLabel';
 import styles from './CalendarEventGroup.module.css';
 
 interface CalendarEventGroupProps {
-  episodeIds: number[];
+  contentIds: number[];
   gameId: number;
   events: CalendarItem[];
   onEventModalOpenToggle: (isOpen: boolean) => void;
 }
 
 function CalendarEventGroup({
-  episodeIds,
+  contentIds,
   gameId,
   events,
   onEventModalOpenToggle,
 }: CalendarEventGroupProps) {
-  const isDownloading = useIsDownloadingContents(episodeIds);
+  const isDownloading = useIsDownloadingContents(contentIds);
   const game = useGame(gameId)!;
 
   const { timeFormat } = useUiSettingsValues();
 
-  const { showEpisodeInformation, fullColorEvents } = useCalendarOptions();
+  const { showContentInformation, fullColorEvents } = useCalendarOptions();
 
   const [isExpanded, setIsExpanded] = useState(false);
   const expandedContentId = useId();
@@ -88,18 +88,17 @@ function CalendarEventGroup({
     allDownloaded,
     anyDownloading,
     startTime,
-    endTime,
     anyMonitored
   );
-  const expandLabel = translate('CalendarExpandEpisodeGroup', {
+  const expandLabel = translate('CalendarExpandContentGroup', {
     count: events.length,
-    series: game.title,
-    season: platformId,
+    game: game.title,
+    port: platformId,
     status: getCalendarStatusLabel(statusStyle),
   });
-  const collapseLabel = translate('CalendarCollapseEpisodeGroup', {
-    series: game.title,
-    season: platformId,
+  const collapseLabel = translate('CalendarCollapseContentGroup', {
+    game: game.title,
+    port: platformId,
   });
 
   const handleExpandPress = useCallback(() => {
@@ -123,7 +122,6 @@ function CalendarEventGroup({
               return (
                 <li key={event.id}>
                   <CalendarEvent
-                    contentId={event.id}
                     {...event}
                     onEventModalOpenToggle={onEventModalOpenToggle}
                   />
@@ -170,7 +168,7 @@ function CalendarEventGroup({
             <Icon
               titleWrapperClassName={styles.statusIcon}
               name={icons.DOWNLOADING}
-              title={translate('AnEpisodeIsDownloading')}
+              title={translate('AContentIsDownloading')}
             />
           ) : null}
         </div>
@@ -184,7 +182,7 @@ function CalendarEventGroup({
           })}
         </div>
 
-        {showEpisodeInformation ? (
+        {showContentInformation ? (
           <div className={styles.contentInfo}>
             {platformId}x{padNumber(firstContent.contentNumber, 2)}-
             {padNumber(lastContent.contentNumber, 2)}
@@ -203,7 +201,7 @@ function CalendarEventGroup({
         )}
       </div>
 
-      {showEpisodeInformation ? (
+      {showContentInformation ? (
         <Link
           id={toggleButtonId}
           className={styles.expandContainer}

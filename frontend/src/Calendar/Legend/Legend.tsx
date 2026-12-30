@@ -12,29 +12,25 @@ function Legend() {
     <div className={styles.legend}>
       <div>
         <LegendItem
-          status="unaired"
-          tooltip={translate('CalendarLegendEpisodeUnairedTooltip')}
+          status="unreleased"
+          name={translate('Unreleased')}
+          tooltip={translate('CalendarLegendContentUnreleasedTooltip')}
           fullColorEvents={fullColorEvents}
         />
 
         <LegendItem
           status="unmonitored"
-          tooltip={translate('CalendarLegendEpisodeUnmonitoredTooltip')}
+          name={translate('Unmonitored')}
+          tooltip={translate('CalendarLegendContentUnmonitoredTooltip')}
           fullColorEvents={fullColorEvents}
         />
       </div>
 
       <div>
         <LegendItem
-          status="onAir"
-          name="On Air"
-          tooltip={translate('CalendarLegendEpisodeOnAirTooltip')}
-          fullColorEvents={fullColorEvents}
-        />
-
-        <LegendItem
           status="missing"
-          tooltip={translate('CalendarLegendEpisodeMissingTooltip')}
+          name={translate('Missing')}
+          tooltip={translate('CalendarLegendContentMissingTooltip')}
           fullColorEvents={fullColorEvents}
         />
       </div>
@@ -42,13 +38,15 @@ function Legend() {
       <div>
         <LegendItem
           status="downloading"
-          tooltip={translate('CalendarLegendEpisodeDownloadingTooltip')}
+          name={translate('Downloading')}
+          tooltip={translate('CalendarLegendContentDownloadingTooltip')}
           fullColorEvents={fullColorEvents}
         />
 
         <LegendItem
           status="downloaded"
-          tooltip={translate('CalendarLegendEpisodeDownloadedTooltip')}
+          name={translate('Downloaded')}
+          tooltip={translate('CalendarLegendContentDownloadedTooltip')}
           fullColorEvents={fullColorEvents}
         />
       </div>
