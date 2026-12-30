@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { useAddGameOptions } from 'AddGame/addGameOptionsStore';
 import { useSelect } from 'App/Select/SelectContext';
 import CheckInput from 'Components/Form/CheckInput';
@@ -9,6 +9,7 @@ import PageContentFooter from 'Components/Page/PageContentFooter';
 import Popover from 'Components/Tooltip/Popover';
 import useGames from 'Game/useGames';
 import { icons, kinds, tooltipPositions } from 'Helpers/Props';
+import MetadataSettingsModal from 'Settings/MetadataSource/MetadataSettingsModal';
 import { CheckInputChanged } from 'typings/inputs';
 import translate from 'Utilities/String/translate';
 import ImportGameDefaults from './ImportGameDefaults';
@@ -170,6 +171,17 @@ function ImportGameFooter() {
     importGames(importableIds);
   }, [importGames, importableIds]);
 
+  const [isMetadataSettingsModalOpen, setIsMetadataSettingsModalOpen] =
+    useState(false);
+
+  const handleMetadataSettingsPress = useCallback(() => {
+    setIsMetadataSettingsModalOpen(true);
+  }, []);
+
+  const handleMetadataSettingsModalClose = useCallback(() => {
+    setIsMetadataSettingsModalOpen(false);
+  }, []);
+
   const handleApplyDefaults = useCallback(() => {
     importableIds.forEach((id) => {
       updateImportGameItem({
@@ -245,6 +257,10 @@ function ImportGameFooter() {
           </div>
 
           <div className={styles.buttonGroup}>
+            <Button kind={kinds.DEFAULT} onPress={handleMetadataSettingsPress}>
+              {translate('MetadataSettings')}
+            </Button>
+
             <div className={styles.importButtonContainer}>
               <SpinnerButton
                 className={styles.importButton}
@@ -310,6 +326,11 @@ function ImportGameFooter() {
           </div>
         </div>
       </div>
+
+      <MetadataSettingsModal
+        isOpen={isMetadataSettingsModalOpen}
+        onModalClose={handleMetadataSettingsModalClose}
+      />
     </PageContentFooter>
   );
 }

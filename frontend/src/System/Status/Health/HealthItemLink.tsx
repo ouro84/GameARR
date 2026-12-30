@@ -44,6 +44,15 @@ function HealthItemLink(props: HealthItemLinkProps) {
           to="/settings/connect"
         />
       );
+    case 'IgdbKeysCheck':
+      return (
+        <IconButton
+          name={icons.SETTINGS}
+          title={translate('MetadataSourceSettings')}
+          aria-label={translate('MetadataSourceSettings')}
+          to="/settings/metadatasource"
+        />
+      );
     case 'RootFolderCheck':
       return (
         <IconButton
