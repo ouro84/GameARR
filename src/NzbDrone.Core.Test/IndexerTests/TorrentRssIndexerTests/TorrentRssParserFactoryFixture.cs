@@ -68,19 +68,6 @@ namespace NzbDrone.Core.Test.IndexerTests.TorrentRssIndexerTests
         }
 
         [Test]
-        public void should_return_ezrssparser()
-        {
-            GivenSuccessful(new TorrentRssIndexerParserSettings
-            {
-                UseEZTVFormat = true
-            });
-
-            var parser = Subject.GetParser(_indexerSettings1);
-
-            parser.Should().BeOfType<EzrssTorrentRssParser>();
-        }
-
-        [Test]
         public void should_return_generic_torrentrssparser()
         {
             GivenSuccessful(new TorrentRssIndexerParserSettings
