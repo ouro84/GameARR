@@ -5,6 +5,7 @@ using NzbDrone.Common.Extensions;
 using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.Download.Aggregation;
 using NzbDrone.Core.Parser;
+using NzbDrone.Core.Platforms;
 using Sonarr.Api.V5.Contents;
 using Sonarr.Api.V5.CustomFormats;
 using Sonarr.Api.V5.Games;
@@ -62,7 +63,8 @@ public class ParseController : Controller
             return TypedResults.Ok(new ParseResource
             {
                 Title = title,
-                ParsedContentInfo = remoteContent.ParsedContentInfo,
+                ParsedContentInfo = parsedContentInfo,
+                PlatformName = parsedContentInfo.PlatformKey == null ? null : PlatformCatalog.GetByKey(parsedContentInfo.PlatformKey).Name,
                 Game = remoteContent.Game?.ToResource(),
                 Contents = remoteContent.Contents.ToResource(),
                 Languages = remoteContent.Languages,

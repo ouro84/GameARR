@@ -5,33 +5,41 @@ import Language from 'Language/Language';
 import { QualityModel } from 'Quality/Quality';
 import { CustomFormat } from 'Settings/CustomFormats/CustomFormats/useCustomFormats';
 
-export interface GameTitleInfo {
-  title: string;
-  titleWithoutYear: string;
-  year: number;
-  allTitles: string[];
-}
+export type Region =
+  | 'unknown'
+  | 'europe'
+  | 'usa'
+  | 'japan'
+  | 'world'
+  | 'france'
+  | 'germany'
+  | 'spain'
+  | 'italy'
+  | 'unitedKingdom'
+  | 'australia'
+  | 'korea'
+  | 'china'
+  | 'brazil';
+
+export type ContentType = 'baseGame' | 'update' | 'dlc';
 
 export interface ParsedContentInfo {
   releaseTitle: string;
   gameTitle: string;
-  gameTitleInfo: GameTitleInfo;
   quality: QualityModel;
-  platformIds: number[] | undefined;
-  contentNumbers: number[];
+  regions: Region[];
   languages: Language[];
-  fullPort: boolean;
-  isPartialPort: boolean;
-  isMultiPort: boolean;
-  isPortExtra: boolean;
-  releaseHash: string;
+  isMultiLanguage: boolean;
+  formats: string[];
+  version?: string;
+  contents: ContentType[];
   releaseGroup?: string;
-  releaseTokens: string;
 }
 
 export interface ParseModel extends ModelBase {
   title: string;
   parsedContentInfo: ParsedContentInfo;
+  platformName?: string;
   game?: Game;
   contents: Content[];
   languages?: Language[];
