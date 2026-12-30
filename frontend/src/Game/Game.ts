@@ -63,17 +63,13 @@ export interface Translation {
 
 interface Game extends ModelBase {
   added: string;
-  certification: string;
   cleanTitle: string;
   ended: boolean;
-  firstAired?: string;
-  lastAired?: string;
   genres: string[];
   images: Image[];
   monitored: boolean;
   monitorNewItems: MonitorNewItems;
   network: string;
-  originalCountry: string;
   originalLanguage: Language;
   language: Language;
   overview: string;

@@ -282,9 +282,6 @@ public class GameController : RestControllerWithSignalR<GameResource, Game>,
 
     private void LinkGameStatistics(GameResource resource, GameStatistics gameStatistics)
     {
-        // Only set last aired from statistics if it's missing from the game itself
-        resource.LastAired ??= gameStatistics.LastAired;
-
         resource.PreviousAiring = gameStatistics.PreviousAiring;
         resource.NextAiring = gameStatistics.NextAiring;
         resource.Statistics = gameStatistics.ToResource(resource.Ports);

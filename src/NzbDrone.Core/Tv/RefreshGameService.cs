@@ -91,7 +91,6 @@ namespace NzbDrone.Core.Tv
             game.Title = gameInfo.Title;
             game.Year = gameInfo.Year;
             game.TitleSlug = gameInfo.TitleSlug;
-            game.AirTime = gameInfo.AirTime;
             game.Overview = gameInfo.Overview;
             game.OriginalLanguage = gameInfo.OriginalLanguage;
             game.Status = gameInfo.Status;
@@ -101,13 +100,8 @@ namespace NzbDrone.Core.Tv
             game.Runtime = gameInfo.Runtime;
             game.Images = gameInfo.Images;
             game.Network = gameInfo.Network;
-            game.FirstAired = gameInfo.FirstAired;
-            game.LastAired = gameInfo.LastAired;
             game.Ratings = gameInfo.Ratings;
-            game.Actors = gameInfo.Actors;
             game.Genres = gameInfo.Genres;
-            game.Certification = gameInfo.Certification;
-            game.OriginalCountry = gameInfo.OriginalCountry;
             game.OriginalTitle = gameInfo.OriginalTitle;
             game.CleanOriginalTitle = gameInfo.CleanOriginalTitle;
 

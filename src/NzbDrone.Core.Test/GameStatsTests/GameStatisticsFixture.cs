@@ -212,7 +212,6 @@ namespace NzbDrone.Core.Test.GameStatsTests
             stats.MonitoredContentCount.Should().Be(1);
             stats.ContentCount.Should().Be(1);
             stats.ContentFileCount.Should().Be(1);
-            stats.LastAired.Should().BeCloseTo(_content.ReleaseDate.Value, TimeSpan.FromMilliseconds(1000));
             stats.SizeOnDisk.Should().Be(100);
             stats.ReleaseGroups.Should().Equal("GROUP");
             stats.ReleaseTypes.Should().Equal(ReleaseType.FullPort);

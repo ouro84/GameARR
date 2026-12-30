@@ -79,8 +79,7 @@ namespace NzbDrone.Core.GameStats
                              SUM(CASE WHEN ""ContentFileId"" > 0 THEN 1 ELSE 0 END) AS ContentFileCount,
                              SUM(CASE WHEN ""Monitored"" = 1 THEN 1 ELSE 0 END) AS MonitoredContentCount,
                              MIN(CASE WHEN ""ReleaseDate"" < @currentDate OR ""Monitored"" = 0 THEN NULL ELSE ""ReleaseDate"" END) AS NextAiringString,
-                             MAX(CASE WHEN ""ReleaseDate"" >= @currentDate OR ""Monitored"" = 0 THEN NULL ELSE ""ReleaseDate"" END) AS PreviousAiringString,
-                             MAX(""ReleaseDate"") AS LastAiredString",
+                             MAX(CASE WHEN ""ReleaseDate"" >= @currentDate OR ""Monitored"" = 0 THEN NULL ELSE ""ReleaseDate"" END) AS PreviousAiringString",
                 parameters)
             .GroupBy<Content>(x => x.GameId)
             .GroupBy<Content>(x => x.PlatformId);

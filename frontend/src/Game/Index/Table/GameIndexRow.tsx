@@ -18,7 +18,6 @@ import GameBanner from 'Game/GameBanner';
 import GameMovePending from 'Game/GameMovePending';
 import { useGameTableOptions } from 'Game/gameOptionsStore';
 import GameTitleLink from 'Game/GameTitleLink';
-import useCountryName from 'Internationalization/useCountryName';
 import { SelectStateInputProps } from 'typings/props';
 import formatBytes from 'Utilities/Number/formatBytes';
 import getSeriesPath from 'Utilities/Series/getSeriesPath';
@@ -52,7 +51,6 @@ function GameIndexRow(props: GameIndexRowProps) {
   const [isEditGameModalOpen, setIsEditGameModalOpen] = useState(false);
   const [isDeleteGameModalOpen, setIsDeleteGameModalOpen] = useState(false);
   const { getIsSelected, toggleSelected } = useSelect();
-  const originalCountryName = useCountryName(game?.originalCountry);
 
   const onRefreshPress = useCallback(() => {
     executeCommand({
@@ -129,7 +127,6 @@ function GameIndexRow(props: GameIndexRowProps) {
     images,
     network,
     originalLanguage,
-    certification,
     year,
     language,
     genres = [],
@@ -225,14 +222,6 @@ function GameIndexRow(props: GameIndexRowProps) {
           return (
             <VirtualTableRowCell key={name} className={styles[name]}>
               {network}
-            </VirtualTableRowCell>
-          );
-        }
-
-        if (name === 'originalCountry') {
-          return (
-            <VirtualTableRowCell key={name} className={styles[name]}>
-              {originalCountryName}
             </VirtualTableRowCell>
           );
         }
@@ -428,14 +417,6 @@ function GameIndexRow(props: GameIndexRowProps) {
           return (
             <VirtualTableRowCell key={name} className={styles[name]}>
               <HeartRating rating={ratings.value} votes={ratings.votes} />
-            </VirtualTableRowCell>
-          );
-        }
-
-        if (name === 'certification') {
-          return (
-            <VirtualTableRowCell key={name} className={styles[name]}>
-              {certification}
             </VirtualTableRowCell>
           );
         }

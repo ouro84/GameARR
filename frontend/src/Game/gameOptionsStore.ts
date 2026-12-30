@@ -124,12 +124,6 @@ const { useOptions, useOption, setOption, setSort, getOptions } =
           isVisible: false,
         },
         {
-          name: 'originalCountry',
-          label: () => translate('OriginalCountry'),
-          isSortable: true,
-          isVisible: false,
-        },
-        {
           name: 'originalLanguage',
           label: () => translate('OriginalLanguage'),
           isSortable: true,
@@ -199,12 +193,6 @@ const { useOptions, useOption, setOption, setSort, getOptions } =
           name: 'ratings',
           label: () => translate('Rating'),
           isSortable: true,
-          isVisible: false,
-        },
-        {
-          name: 'certification',
-          label: () => translate('Certification'),
-          isSortable: false,
           isVisible: false,
         },
         {

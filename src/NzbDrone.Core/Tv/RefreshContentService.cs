@@ -89,13 +89,6 @@ namespace NzbDrone.Core.Tv
 
             UnmonitorReaddedContents(game, newList, hasExisting);
 
-            var allContents = new List<Content>();
-            allContents.AddRange(newList);
-            allContents.AddRange(updateList);
-
-            AdjustMultiContentReleaseTime(game, allContents);
-            AdjustDirectToDvdAirDate(game, allContents);
-
             _contentService.DeleteMany(existingContents);
             _contentService.UpdateMany(updateList);
             _contentService.InsertMany(newList);
@@ -174,42 +167,6 @@ namespace NzbDrone.Core.Tv
                     }
 
                     _logger.Warn("Game {0} ({1}) had {2} old contents appear, unmonitored released contents to prevent unexpected downloads.", game.IgdbId, game.Title, oldContents.Count);
-                }
-            }
-        }
-
-        private void AdjustMultiContentReleaseTime(Game game, IEnumerable<Content> allContents)
-        {
-            var groups = allContents.Where(c => c.ReleaseDate.HasValue)
-                                    .GroupBy(e => new { e.PlatformId, ReleaseDay = e.ReleaseDate.Value.Date })
-                                    .Where(g => g.Count() > 1)
-                                    .ToList();
-
-            foreach (var group in groups)
-            {
-                if (group.Count() > 3)
-                {
-                    _logger.Debug("Not adjusting multi-content release times for game {0} port {1} since more than 3 contents were released on the same day", game.Title, group.Key.PlatformId);
-                    continue;
-                }
-
-                var contentCount = 0;
-
-                foreach (var content in group.OrderBy(e => e.PlatformId).ThenBy(e => e.ContentNumber))
-                {
-                    content.ReleaseDate = content.ReleaseDate.Value.AddMinutes(game.Runtime * contentCount);
-                    contentCount++;
-                }
-            }
-        }
-
-        private void AdjustDirectToDvdAirDate(Game game, IList<Content> allContents)
-        {
-            if (game.Status == GameStatusType.Ended && allContents.All(v => !v.ReleaseDate.HasValue) && game.FirstAired.HasValue)
-            {
-                foreach (var content in allContents)
-                {
-                    content.ReleaseDate = game.FirstAired;
                 }
             }
         }

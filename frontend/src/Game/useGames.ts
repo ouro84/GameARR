@@ -533,11 +533,6 @@ export const FILTER_BUILDER: FilterBuilderProp<Game>[] = [
     type: filterBuilderTypes.NUMBER,
   },
   {
-    name: 'certification',
-    label: () => translate('Certification'),
-    type: filterBuilderTypes.EXACT,
-  },
-  {
     name: 'tags',
     label: () => translate('Tags'),
     type: filterBuilderTypes.ARRAY,

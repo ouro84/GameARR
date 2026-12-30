@@ -11,7 +11,6 @@ namespace NzbDrone.Core.GameStats
         public int GameId { get; set; }
         public DateTime? NextAiring { get; set; }
         public DateTime? PreviousAiring { get; set; }
-        public DateTime? LastAired { get; set; }
         public int ContentFileCount { get; set; }
         public int ContentCount { get; set; }
         public int TotalContentCount { get; set; }

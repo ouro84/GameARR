@@ -18,7 +18,6 @@ public class GameResource : RestResource
     public DateTime? NextAiring { get; set; }
     public DateTime? PreviousAiring { get; set; }
     public string? Network { get; set; }
-    public string? AirTime { get; set; }
     public List<MediaCover>? Images { get; set; }
     public Language? Language { get; set; }
     public Language? OriginalLanguage { get; set; }
@@ -34,8 +33,6 @@ public class GameResource : RestResource
     public NewItemMonitorTypes MonitorNewItems { get; set; }
     public int Runtime { get; set; }
     public int IgdbId { get; set; }
-    public DateTime? FirstAired { get; set; }
-    public DateTime? LastAired { get; set; }
     public string? OriginalTitle { get; set; }
     public string? CleanTitle { get; set; }
     public string? CleanOriginalTitle { get; set; }
@@ -43,9 +40,7 @@ public class GameResource : RestResource
     public string? RootFolderPath { get; set; }
     public string? Folder { get; set; }
     public List<GameFolderResource> Folders { get; set; } = [];
-    public string? Certification { get; set; }
     public List<string>? Genres { get; set; }
-    public string? OriginalCountry { get; set; }
     public HashSet<int>? Tags { get; set; }
     public DateTime Added { get; set; }
     public AddGameOptions? AddOptions { get; set; }
@@ -69,13 +64,11 @@ public static class GameResourceMapper
             Status = model.Status,
             Overview = model.Overview,
             Network = model.Network,
-            AirTime = model.AirTime,
             Images = model.Images?.Select(i => new MediaCover(i.CoverType, i.RemoteUrl) { Url = i.Url }).ToList(),
             Language = model.Language ?? Language.English,
             Ports = model.Ports.ToResource(includePortImages),
             Translations = model.Translations.ToResource(),
             Year = model.Year,
-            OriginalCountry = model.OriginalCountry,
             OriginalLanguage = model.OriginalLanguage,
             Path = model.Path,
             PendingPath = model.PendingPath,
@@ -85,13 +78,10 @@ public static class GameResourceMapper
             MonitorNewItems = model.MonitorNewItems,
             Runtime = model.Runtime,
             IgdbId = model.IgdbId,
-            FirstAired = model.FirstAired,
-            LastAired = model.LastAired,
             OriginalTitle = model.OriginalTitle,
             CleanTitle = model.CleanTitle,
             CleanOriginalTitle = model.CleanOriginalTitle,
             TitleSlug = model.TitleSlug,
-            Certification = model.Certification,
             Genres = model.Genres,
             Tags = model.Tags,
             Added = model.Added,
@@ -110,7 +100,6 @@ public static class GameResourceMapper
             Status = resource.Status,
             Overview = resource.Overview,
             Network = resource.Network,
-            AirTime = resource.AirTime,
             Images = resource.Images,
             Language = resource.Language,
             Ports = resource.Ports?.ToModel() ?? [],
@@ -123,13 +112,11 @@ public static class GameResourceMapper
             MonitorNewItems = resource.MonitorNewItems,
             Runtime = resource.Runtime,
             IgdbId = resource.IgdbId,
-            FirstAired = resource.FirstAired,
             OriginalTitle = resource.OriginalTitle,
             CleanTitle = resource.CleanTitle,
             CleanOriginalTitle = resource.CleanOriginalTitle,
             TitleSlug = resource.TitleSlug,
             RootFolderPath = resource.RootFolderPath,
-            Certification = resource.Certification,
             Genres = resource.Genres,
             Tags = resource.Tags,
             Added = resource.Added,

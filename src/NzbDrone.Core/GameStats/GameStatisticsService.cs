@@ -76,11 +76,9 @@ namespace NzbDrone.Core.GameStats
 
             var nextAiring = portStatistics.Where(s => s.NextAiring != null).MinBy(s => s.NextAiring);
             var previousAiring = portStatistics.Where(s => s.PreviousAiring != null).MaxBy(s => s.PreviousAiring);
-            var lastAired = portStatistics.Where(s => s.LastAired != null).MaxBy(s => s.LastAired);
 
             gameStatistics.NextAiring = nextAiring?.NextAiring;
             gameStatistics.PreviousAiring = previousAiring?.PreviousAiring;
-            gameStatistics.LastAired = lastAired?.LastAired;
 
             return gameStatistics;
         }

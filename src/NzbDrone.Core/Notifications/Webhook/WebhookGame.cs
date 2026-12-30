@@ -17,7 +17,6 @@ namespace NzbDrone.Core.Notifications.Webhook
         public List<WebhookImage> Images { get; set; }
         public List<string> Tags { get; set; }
         public Language OriginalLanguage { get; set; }
-        public string OriginalCountry { get; set; }
 
         public WebhookGame()
         {
@@ -35,7 +34,6 @@ namespace NzbDrone.Core.Notifications.Webhook
             Images = game.Images.Select(i => new WebhookImage(i)).ToList();
             Tags = tags;
             OriginalLanguage = game.OriginalLanguage;
-            OriginalCountry = game.OriginalCountry;
         }
     }
 }
