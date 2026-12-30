@@ -25,6 +25,23 @@ namespace NzbDrone.Core.Parser.Model
         public string ReleaseHash { get; set; }
         public string ReleaseTokens { get; set; }
 
+        // Key of the Platform in PlatformCatalog, null when unknown
+        public string PlatformKey { get; set; }
+
+        // Empty when the name gives no region
+        public List<Region> Regions { get; set; } = [];
+
+        // The name says MULTI without listing the languages
+        public bool IsMultiLanguage { get; set; }
+        public List<string> Formats { get; set; } = [];
+        public string Version { get; set; }
+
+        // Empty for a release that only repairs another one (CRACKFIX)
+        public List<ContentType> Contents { get; set; } = [];
+        public bool HasMultipleGames { get; set; }
+        public bool IsRecomp { get; set; }
+        public bool IsMacOrLinux { get; set; }
+
         public ParsedContentInfo()
         {
             ContentNumbers = Array.Empty<int>();

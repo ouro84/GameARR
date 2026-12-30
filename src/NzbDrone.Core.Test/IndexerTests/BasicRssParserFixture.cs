@@ -46,6 +46,17 @@ namespace NzbDrone.Core.Test.IndexerTests
             return new IndexerResponse(new IndexerRequest(httpRequest), httpResponse);
         }
 
+        // Text categories ("TV > HD") say nothing of the platform
+        [Test]
+        public void should_only_read_numeric_categories()
+        {
+            var xml = ReadAllText("Files/Indexers/encoded_title.xml").Replace("</category>", "</category><category>4000</category>");
+
+            var result = Subject.ParseResponse(CreateResponse("http://my.indexer.com/rss", xml));
+
+            result.First().Categories.Should().Equal(4000);
+        }
+
         [Test]
         public void should_handle_relative_url()
         {

@@ -133,6 +133,13 @@ namespace NzbDrone.Core.Indexers.Newznab
             return results;
         }
 
+        protected override List<int> GetCategories(XElement item)
+        {
+            var categories = ParseCategories(TryGetMultipleNewznabAttributes(item, "category"));
+
+            return categories.Any() ? categories : base.GetCategories(item);
+        }
+
         protected override long GetSize(XElement item)
         {
             var sizeString = TryGetNewznabAttribute(item, "size");

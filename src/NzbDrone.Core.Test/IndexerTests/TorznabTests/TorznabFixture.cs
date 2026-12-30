@@ -46,9 +46,9 @@ namespace NzbDrone.Core.Test.IndexerTests.TorznabTests
         }
 
         [Test]
-        public async Task should_parse_recent_feed_from_torznab_hdaccess_net()
+        public async Task should_parse_recent_feed_of_games()
         {
-            var recentFeed = ReadAllText(@"Files/Indexers/Torznab/torznab_hdaccess_net.xml");
+            var recentFeed = ReadAllText(@"Files/Indexers/Torznab/torznab_games.xml");
 
             Mocker.GetMock<IHttpClient>()
                 .Setup(o => o.ExecuteAsync(It.Is<HttpRequest>(v => v.Method == HttpMethod.Get)))
@@ -61,17 +61,31 @@ namespace NzbDrone.Core.Test.IndexerTests.TorznabTests
             releases.First().Should().BeOfType<TorrentInfo>();
             var releaseInfo = releases.First() as TorrentInfo;
 
-            releaseInfo.Title.Should().Be("Better Call Saul S01E05 Alpine Shepherd 1080p NF WEBRip DD5.1 x264");
+            releaseInfo.Title.Should().Be("[Switch] The.Legend.of.Zelda.Tears.of.the.Kingdom.v1.1.0 [EUR - MULTI] XCI - CLC");
             releaseInfo.DownloadProtocol.Should().Be(DownloadProtocol.Torrent);
-            releaseInfo.DownloadUrl.Should().Be("https://hdaccess.net/download.php?torrent=11515&passkey=123456");
-            releaseInfo.InfoUrl.Should().Be("https://hdaccess.net/details.php?id=11515&hit=1");
-            releaseInfo.CommentUrl.Should().Be("https://hdaccess.net/details.php?id=11515&hit=1#comments");
+            releaseInfo.DownloadUrl.Should().Be("https://indexer.example/download/1");
+            releaseInfo.InfoUrl.Should().Be("https://indexer.example/details/1");
+            releaseInfo.CommentUrl.Should().Be("https://indexer.example/details/1");
             releaseInfo.Indexer.Should().Be(Subject.Definition.Name);
-            releaseInfo.PublishDate.Should().Be(DateTime.Parse("2015/03/14 21:10:42"));
-            releaseInfo.Size.Should().Be(2538463390);
-            releaseInfo.InfoHash.Should().Be("63e07ff523710ca268567dad344ce1e0e6b7e8a3");
-            releaseInfo.Seeders.Should().Be(7);
-            releaseInfo.Peers.Should().Be(7);
+            releaseInfo.PublishDate.Should().Be(new DateTime(2026, 1, 22, 12, 19, 15, DateTimeKind.Utc));
+            releaseInfo.Size.Should().Be(17483453952);
+            releaseInfo.InfoHash.Should().Be("0000000000000000000000000000000000000001");
+            releaseInfo.Seeders.Should().Be(82);
+            releaseInfo.Peers.Should().Be(164);
+        }
+
+        [Test]
+        public async Task should_read_the_categories_of_each_release()
+        {
+            var recentFeed = ReadAllText(@"Files/Indexers/Torznab/torznab_games.xml");
+
+            Mocker.GetMock<IHttpClient>()
+                .Setup(o => o.ExecuteAsync(It.Is<HttpRequest>(v => v.Method == HttpMethod.Get)))
+                .ReturnsAsync((HttpRequest r, CancellationToken _) => new HttpResponse(r, new HttpHeader(), recentFeed));
+
+            var releases = await Subject.FetchRecent();
+
+            releases.SelectMany(r => r.Categories).Should().Equal(1030, 100001, 1180, 100002, 4000, 100003, 4010, 100004, 4070, 100005);
         }
 
         [Test]

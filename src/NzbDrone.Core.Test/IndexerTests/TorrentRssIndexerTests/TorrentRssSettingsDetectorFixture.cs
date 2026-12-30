@@ -226,7 +226,7 @@ namespace NzbDrone.Core.Test.IndexerTests.TorrentRssIndexerTests
 
         [TestCase("IPTorrents/IPTorrents.xml")]
         [TestCase("Nyaa/Nyaa.xml")]
-        [TestCase("Torznab/torznab_hdaccess_net.xml")]
+        [TestCase("Torznab/torznab_games.xml")]
         [TestCase("Torznab/torznab_tpb.xml")]
         [TestCase("Torznab/torznab_animetosho.xml")]
         public void should_detect_recent_feed(string rssXmlFile)

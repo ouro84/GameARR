@@ -82,6 +82,11 @@ public static class PlatformCatalog
         .SelectMany(platform => platform.Labels.Select(label => (label, platform)))
         .ToDictionary(p => p.label, p => p.platform);
 
+    public static PlatformDefinition GetByKey(string key)
+    {
+        return All.Single(p => p.Key == key);
+    }
+
     public static PlatformDefinition FindByLabel(string label)
     {
         var normalizedLabel = string.Concat(label.Where(char.IsLetterOrDigit)).ToUpperInvariant();

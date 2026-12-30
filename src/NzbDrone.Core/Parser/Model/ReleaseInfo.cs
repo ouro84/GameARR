@@ -13,6 +13,7 @@ namespace NzbDrone.Core.Parser.Model
         public ReleaseInfo()
         {
             Languages = new List<Language>();
+            Categories = new List<int>();
         }
 
         public string Guid { get; set; }
@@ -35,6 +36,9 @@ namespace NzbDrone.Core.Parser.Model
         public string Resolution { get; set; }
 
         public List<Language> Languages { get; set; }
+
+        // Newznab categories given by the indexer, empty when it gives none
+        public List<int> Categories { get; set; }
 
         [JsonIgnore]
         public IndexerFlags IndexerFlags { get; set; }
