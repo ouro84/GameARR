@@ -1,6 +1,5 @@
 ﻿using System;
-using System.Linq;
-using FizzWare.NBuilder;
+using System.Collections.Generic;
 using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.Tv;
@@ -12,150 +11,115 @@ namespace NzbDrone.Core.Test.TvTests
     public class ShouldRefreshGameFixture : TestBase<ShouldRefreshGame>
     {
         private Game _game;
+        private List<Content> _contents;
 
         [SetUp]
         public void Setup()
         {
-            _game = Builder<Game>.CreateNew()
-                                     .With(v => v.Status = GameStatusType.Continuing)
-                                     .Build();
+            _game = new Game { Id = 1, Title = "Game", Status = GameStatusType.Continuing };
+            _contents = new List<Content>();
 
             Mocker.GetMock<IContentService>()
                   .Setup(s => s.GetContentByGame(_game.Id))
-                  .Returns(Builder<Content>.CreateListOfSize(2)
-                                           .All()
-                                           .With(e => e.ReleaseDate = DateTime.Today.AddDays(-100))
-                                           .Build()
-                                           .ToList());
+                  .Returns(_contents);
         }
 
-        private void GivenGameIsEnded()
+        private void GivenLastRefresh(double daysAgo)
         {
-            _game.Status = GameStatusType.Ended;
+            _game.LastInfoSync = DateTime.UtcNow.AddDays(-daysAgo);
         }
 
-        private void GivenGameIsDeleted()
+        private void GivenBaseGame(int platformId, double releasedDaysAgo)
         {
-            _game.Status = GameStatusType.Deleted;
+            GivenContent(platformId, 1, releasedDaysAgo);
         }
 
-        private void GivenGameIsUpcoming()
+        private void GivenContent(int platformId, int contentNumber, double releasedDaysAgo)
+        {
+            _contents.Add(new Content
+            {
+                GameId = _game.Id,
+                PlatformId = platformId,
+                ContentNumber = contentNumber,
+                Title = "Content",
+                ReleaseDate = DateTime.UtcNow.AddDays(-releasedDaysAgo)
+            });
+        }
+
+        [TestCase(GameStatusType.Upcoming)]
+        [TestCase(GameStatusType.Continuing)]
+        [TestCase(GameStatusType.Ended)]
+        [TestCase(GameStatusType.Deleted)]
+        public void should_not_refresh_twice_in_six_hours(GameStatusType status)
+        {
+            _game.Status = status;
+            GivenBaseGame(1, 5);
+            GivenLastRefresh(5.9 / 24);
+
+            Subject.ShouldRefresh(_game).Should().BeFalse();
+        }
+
+        [TestCase(0.5, false)]
+        [TestCase(1, true)]
+        public void should_refresh_an_upcoming_game_every_day(double daysAgo, bool expected)
         {
             _game.Status = GameStatusType.Upcoming;
+            GivenLastRefresh(daysAgo);
+
+            Subject.ShouldRefresh(_game).Should().Be(expected);
         }
 
-        private void GivenGameLastRefreshedMonthsAgo()
+        [TestCase(0.5, false)]
+        [TestCase(1, true)]
+        public void should_refresh_a_game_released_in_the_last_30_days_every_day(double daysAgo, bool expected)
         {
-            _game.LastInfoSync = DateTime.UtcNow.AddDays(-90);
+            GivenBaseGame(1, 29);
+            GivenLastRefresh(daysAgo);
+
+            Subject.ShouldRefresh(_game).Should().Be(expected);
         }
 
-        private void GivenGameLastRefreshedYesterday()
+        [TestCase(GameStatusType.Continuing)]
+        [TestCase(GameStatusType.Ended)]
+        [TestCase(GameStatusType.Deleted)]
+        public void should_refresh_an_older_game_every_14_days(GameStatusType status)
         {
-            _game.LastInfoSync = DateTime.UtcNow.AddDays(-1);
-        }
+            _game.Status = status;
+            GivenBaseGame(1, 31);
 
-        private void GivenGameLastRefreshedHalfADayAgo()
-        {
-            _game.LastInfoSync = DateTime.UtcNow.AddHours(-12);
-        }
+            GivenLastRefresh(13.9);
+            Subject.ShouldRefresh(_game).Should().BeFalse();
 
-        private void GivenGameLastRefreshedRecently()
-        {
-            _game.LastInfoSync = DateTime.UtcNow.AddMinutes(-30);
-        }
-
-        private void GivenRecentlyAired()
-        {
-            Mocker.GetMock<IContentService>()
-                              .Setup(s => s.GetContentByGame(_game.Id))
-                              .Returns(Builder<Content>.CreateListOfSize(2)
-                                                       .TheFirst(1)
-                                                       .With(e => e.ReleaseDate = DateTime.Today.AddDays(-7))
-                                                       .TheLast(1)
-                                                       .With(e => e.ReleaseDate = DateTime.Today.AddDays(-100))
-                                                       .Build()
-                                                       .ToList());
-        }
-
-        [Test]
-        public void should_return_true_if_running_game_last_refreshed_more_than_6_hours_ago()
-        {
-            GivenGameLastRefreshedHalfADayAgo();
-
+            GivenLastRefresh(14);
             Subject.ShouldRefresh(_game).Should().BeTrue();
         }
 
         [Test]
-        public void should_return_false_if_running_game_last_refreshed_less_than_6_hours_ago()
+        public void should_date_a_game_from_its_first_release()
         {
-            GivenGameLastRefreshedRecently();
+            // A late port and a new DLC do not make the game a recent one
+            GivenBaseGame(1, 1000);
+            GivenBaseGame(2, 5);
+            GivenContent(1, 2, 5);
+            GivenLastRefresh(2);
 
             Subject.ShouldRefresh(_game).Should().BeFalse();
         }
 
         [Test]
-        public void should_return_false_if_ended_game_last_refreshed_yesterday()
+        public void should_refresh_a_released_game_without_a_date_every_14_days()
         {
-            GivenGameIsEnded();
-            GivenGameLastRefreshedYesterday();
-
+            GivenLastRefresh(2);
             Subject.ShouldRefresh(_game).Should().BeFalse();
-        }
 
-        [Test]
-        public void should_return_true_if_game_last_refreshed_more_than_30_days_ago()
-        {
-            GivenGameIsEnded();
-            GivenGameLastRefreshedMonthsAgo();
-
+            GivenLastRefresh(14);
             Subject.ShouldRefresh(_game).Should().BeTrue();
         }
 
         [Test]
-        public void should_return_true_if_content_released_in_last_30_days()
+        public void should_refresh_a_game_that_never_was()
         {
-            GivenGameIsEnded();
-            GivenGameLastRefreshedYesterday();
-
-            GivenRecentlyAired();
-
-            Subject.ShouldRefresh(_game).Should().BeTrue();
-        }
-
-        [Test]
-        public void should_return_false_when_recently_refreshed_ended_show_has_not_aired_for_30_days()
-        {
-            GivenGameIsEnded();
-            GivenGameLastRefreshedYesterday();
-
-            Subject.ShouldRefresh(_game).Should().BeFalse();
-        }
-
-        [Test]
-        public void should_return_false_when_recently_refreshed_ended_show_aired_in_last_30_days()
-        {
-            GivenGameIsEnded();
-            GivenGameLastRefreshedRecently();
-
-            GivenRecentlyAired();
-
-            Subject.ShouldRefresh(_game).Should().BeFalse();
-        }
-
-        [Test]
-        public void should_return_true_if_deleted_game_last_refreshed_more_than_6_hours_ago()
-        {
-            GivenGameLastRefreshedHalfADayAgo();
-            GivenGameIsDeleted();
-
-            Subject.ShouldRefresh(_game).Should().BeTrue();
-        }
-
-        [Test]
-        public void should_return_true_if_upcoming_game_last_refreshed_more_than_6_hours_ago()
-        {
-            GivenGameLastRefreshedHalfADayAgo();
-            GivenGameIsUpcoming();
+            _game.LastInfoSync = null;
 
             Subject.ShouldRefresh(_game).Should().BeTrue();
         }
