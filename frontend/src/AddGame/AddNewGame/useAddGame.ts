@@ -19,21 +19,18 @@ interface AddGamePayload
 
 const DEFAULT_GAMES: AddGame[] = [];
 
-export const useLookupGames = (
-  query: string,
-  language: Language,
-  isEnabled = true
-) => {
+export const useLookupGames = (query: string, isEnabled = true) => {
   const result = useApiQuery<AddGame[]>({
     path: '/game/lookup',
     queryParams: {
       term: query,
-      language: language.id,
     },
     queryOptions: {
       enabled: isEnabled && !!query,
       // Disable refetch on window focus to prevent refetching when the user switch tabs
       refetchOnWindowFocus: false,
+      // Show at once why IGDB cannot answer (missing or refused keys)
+      retry: false,
     },
   });
 

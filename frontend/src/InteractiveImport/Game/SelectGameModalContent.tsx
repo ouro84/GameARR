@@ -38,8 +38,8 @@ const columns = [
     isVisible: true,
   },
   {
-    name: 'tvdbId',
-    label: () => translate('TvdbId'),
+    name: 'igdbId',
+    label: () => translate('IgdbId'),
     isVisible: true,
   },
   {
@@ -88,7 +88,7 @@ function Row({ index, style, data }: ListChildComponentProps<RowItemData>) {
       <SelectGameRow
         key={game.id}
         title={game.title}
-        tvdbId={game.tvdbId}
+        igdbId={game.igdbId}
         imdbId={game.imdbId}
         year={game.year}
       />
@@ -169,7 +169,7 @@ function SelectGameModalContent(props: SelectGameModalContentProps) {
       sortedGames.filter(
         (item) =>
           item.title.toLowerCase().includes(filter.toLowerCase()) ||
-          item.tvdbId.toString().includes(filter) ||
+          item.igdbId.toString().includes(filter) ||
           item.imdbId?.includes(filter)
       ),
     [sortedGames, filter]

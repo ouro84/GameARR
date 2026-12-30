@@ -98,8 +98,8 @@ function ImportGameList({ items, scrollerRef }: ImportGameListProps) {
 
   useEnsureImportGameItems(items);
 
-  const existingTvdbIds = useMemo(() => {
-    return new Set(existingGames.map((game) => game.tvdbId));
+  const existingIgdbIds = useMemo(() => {
+    return new Set(existingGames.map((game) => game.igdbId));
   }, [existingGames]);
 
   const importGameItemById = useMemo(() => {
@@ -107,8 +107,8 @@ function ImportGameList({ items, scrollerRef }: ImportGameListProps) {
   }, [importGameItems]);
 
   const eligibility = useMemo(
-    () => getImportGameEligibility(importGameItems, existingTvdbIds),
-    [importGameItems, existingTvdbIds]
+    () => getImportGameEligibility(importGameItems, existingIgdbIds),
+    [importGameItems, existingIgdbIds]
   );
 
   const selectedIdSet = useMemo(() => new Set(selectedIds), [selectedIds]);
@@ -116,15 +116,15 @@ function ImportGameList({ items, scrollerRef }: ImportGameListProps) {
   const rows = useMemo(() => {
     return items.map((item) => {
       const importGameItem = importGameItemById.get(item.id);
-      const tvdbId = importGameItem?.selectedGame?.tvdbId;
+      const igdbId = importGameItem?.selectedGame?.igdbId;
       const status = eligibility.eligibilityById.get(item.id) ?? 'unmatched';
 
       return {
         item,
         duplicateIds:
-          tvdbId == null
+          igdbId == null
             ? []
-            : eligibility.duplicateIdsByTvdbId.get(tvdbId) ?? [],
+            : eligibility.duplicateIdsByIgdbId.get(igdbId) ?? [],
         eligibility: status,
         isReady:
           status === 'ready' ||

@@ -6,7 +6,7 @@ import EditImportListExclusionModalContent from './EditImportListExclusionModalC
 interface EditImportListExclusionModalProps {
   id?: number;
   title?: string;
-  tvdbId?: number;
+  igdbId?: number;
   isOpen: boolean;
   onModalClose: () => void;
   onDeleteImportListExclusionPress?: () => void;

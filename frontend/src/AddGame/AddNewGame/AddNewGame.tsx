@@ -3,7 +3,6 @@ import TextInput from 'Components/Form/TextInput';
 import Icon from 'Components/Icon';
 import Button from 'Components/Link/Button';
 import IconButton from 'Components/Link/IconButton';
-import Link from 'Components/Link/Link';
 import LoadingIndicator from 'Components/Loading/LoadingIndicator';
 import PageContent from 'Components/Page/PageContent';
 import PageContentBody from 'Components/Page/PageContentBody';
@@ -12,7 +11,6 @@ import { useHasGames } from 'Game/useGames';
 import useDebounce from 'Helpers/Hooks/useDebounce';
 import useQueryParams from 'Helpers/Hooks/useQueryParams';
 import { icons, kinds } from 'Helpers/Props';
-import { usePreferredMetadataLanguage } from 'Language/useLanguages';
 import MetadataSettingsModal from 'Settings/MetadataSource/MetadataSettingsModal';
 import { InputChanged } from 'typings/inputs';
 import getErrorMessage from 'Utilities/Object/getErrorMessage';
@@ -24,7 +22,6 @@ import styles from './AddNewGame.module.css';
 function AddNewGame() {
   const { term: initialTerm = '' } = useQueryParams<{ term: string }>();
   const hasGames = useHasGames();
-  const language = usePreferredMetadataLanguage();
   const [term, setTerm] = useState(initialTerm);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const [isFetching, setIsFetching] = useState(false);
@@ -54,11 +51,7 @@ function AddNewGame() {
     searchInputRef.current?.focus();
   }, []);
 
-  const {
-    isFetching: isFetchingApi,
-    error,
-    data,
-  } = useLookupGames(query, language);
+  const { isFetching: isFetchingApi, error, data } = useLookupGames(query);
 
   useEffect(() => {
     setIsFetching(isFetchingApi);
@@ -90,7 +83,7 @@ function AddNewGame() {
               className={styles.searchInput}
               name="gameLookup"
               value={term}
-              placeholder="eg. Breaking Bad, tvdb:####"
+              placeholder="eg. Chrono Trigger, igdb:####"
               autoFocus={true}
               onChange={handleSearchInputChange}
             />
@@ -127,7 +120,7 @@ function AddNewGame() {
             </div>
 
             {data.map((item) => (
-              <AddNewGameSearchResult key={item.tvdbId} game={item} />
+              <AddNewGameSearchResult key={item.igdbId} game={item} />
             ))}
           </div>
         ) : null}
@@ -138,15 +131,7 @@ function AddNewGame() {
               {translate('CouldNotFindResults', { term })}
             </div>
             <div className={styles.emptyBody}>
-              {translate('SearchByTvdbId')}
-            </div>
-            <div>
-              <Link
-                className={styles.emptyLink}
-                to="https://wiki.servarr.com/sonarr/faq#why-cant-i-add-a-new-series-when-i-know-the-tvdb-id"
-              >
-                {translate('WhyCantIFindMyGame')}
-              </Link>
+              {translate('SearchByIgdbId')}
             </div>
           </div>
         ) : null}
@@ -157,7 +142,7 @@ function AddNewGame() {
               {translate('AddNewGameHelpText')}
             </div>
             <div className={styles.emptyBody}>
-              {translate('SearchByTvdbId')}
+              {translate('SearchByIgdbId')}
             </div>
 
             {hasGames ? null : (

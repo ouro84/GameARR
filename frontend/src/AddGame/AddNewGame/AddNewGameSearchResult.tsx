@@ -9,6 +9,7 @@ import MetadataAttribution from 'Components/MetadataAttribution';
 import { Statistics } from 'Game/Game';
 import GameGenres from 'Game/GameGenres';
 import GamePoster from 'Game/GamePoster';
+import getIgdbUrl from 'Game/getIgdbUrl';
 import useExistingGame from 'Game/useExistingGame';
 import { icons } from 'Helpers/Props';
 import { useLanguageById } from 'Language/useLanguages';
@@ -39,8 +40,9 @@ interface AddNewGameSearchResultProps {
 
 function AddNewGameSearchResult({ game }: AddNewGameSearchResultProps) {
   const {
-    tvdbId,
+    igdbId,
     title: lookupTitle,
+    titleSlug,
     originalTitle,
     year,
     network,
@@ -57,7 +59,7 @@ function AddNewGameSearchResult({ game }: AddNewGameSearchResultProps) {
 
   const { preferredMetadataLanguage } = useMetadataSourceSettingsValues();
   const language = useLanguageById(preferredMetadataLanguage);
-  const existingGame = useExistingGame(tvdbId);
+  const existingGame = useExistingGame(igdbId);
   const isSmallScreen = useAppDimension('isSmallScreen');
   const [isNewAddGameModalOpen, setIsNewAddGameModalOpen] = useState(false);
 
@@ -74,7 +76,7 @@ function AddNewGameSearchResult({ game }: AddNewGameSearchResultProps) {
     setIsNewAddGameModalOpen(false);
   }, []);
 
-  const handleTvdbLinkPress = useCallback((event: React.SyntheticEvent) => {
+  const handleIgdbLinkPress = useCallback((event: React.SyntheticEvent) => {
     event.stopPropagation();
   }, []);
 
@@ -147,10 +149,10 @@ function AddNewGameSearchResult({ game }: AddNewGameSearchResultProps) {
               ) : null}
 
               <Link
-                className={styles.tvdbLink}
-                to={`https://www.thetvdb.com/?tab=series&id=${tvdbId}`}
-                aria-label={translate('ViewGameOnTvdb', { title })}
-                onPress={handleTvdbLinkPress}
+                className={styles.igdbLink}
+                to={getIgdbUrl(titleSlug)}
+                aria-label={translate('ViewGameOnIgdb', { title })}
+                onPress={handleIgdbLinkPress}
               >
                 <Icon name={icons.EXTERNAL_LINK} size={16} aria-hidden={true} />
               </Link>

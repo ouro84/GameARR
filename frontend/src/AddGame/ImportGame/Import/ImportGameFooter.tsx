@@ -43,8 +43,8 @@ function ImportGameFooter() {
   const isLookingUpGames = useLookupQueueHasItems();
   const { data: existingGames = [] } = useGames();
 
-  const existingTvdbIds = useMemo(() => {
-    return new Set(existingGames.map((game) => game.tvdbId));
+  const existingIgdbIds = useMemo(() => {
+    return new Set(existingGames.map((game) => game.igdbId));
   }, [existingGames]);
 
   const { setItemStates, unselectAll, useSelectedIds } =
@@ -54,8 +54,8 @@ function ImportGameFooter() {
   const { importGames, isImporting, importError } = useImportGames();
 
   const eligibility = useMemo(
-    () => getImportGameEligibility(items, existingTvdbIds),
-    [items, existingTvdbIds]
+    () => getImportGameEligibility(items, existingIgdbIds),
+    [items, existingIgdbIds]
   );
 
   const { importableIds } = useMemo(
@@ -69,7 +69,7 @@ function ImportGameFooter() {
   );
 
   const selectableCount = useMemo(() => {
-    let count = eligibility.duplicateIdsByTvdbId.size;
+    let count = eligibility.duplicateIdsByIgdbId.size;
 
     eligibility.eligibilityById.forEach((status) => {
       if (status === 'ready') {
@@ -135,7 +135,7 @@ function ImportGameFooter() {
         const selectedIdSet = new Set(selectedIds);
         const duplicateChoiceIds = new Set<string>();
 
-        eligibility.duplicateIdsByTvdbId.forEach((ids) => {
+        eligibility.duplicateIdsByIgdbId.forEach((ids) => {
           duplicateChoiceIds.add(
             ids.find((id) => selectedIdSet.has(id)) ?? ids[0]
           );
