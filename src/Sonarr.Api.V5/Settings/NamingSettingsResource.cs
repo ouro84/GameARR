@@ -8,7 +8,6 @@ public class NamingSettingsResource : RestResource
     public bool ReplaceIllegalCharacters { get; set; }
     public int ColonReplacementFormat { get; set; }
     public string? CustomColonReplacementFormat { get; set; }
-    public int MultiContentStyle { get; set; }
     public string? StandardContentFormat { get; set; }
     public string? GameFolderFormat { get; set; }
     public string? PortFolderFormat { get; set; }

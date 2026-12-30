@@ -124,7 +124,7 @@ namespace NzbDrone.Core.Test.TvTests.GameServiceTests
             games.ForEach(s => s.RootFolderPath = newRoot);
 
             Mocker.GetMock<IBuildFileNames>()
-                  .Setup(s => s.GetSeriesFolder(It.IsAny<Game>(), (NamingConfig)null))
+                  .Setup(s => s.GetGameFolder(It.IsAny<Game>(), (NamingConfig)null))
                   .Returns<Game, NamingConfig>((s, n) => s.Title);
 
             Subject.UpdateGames(games, false);

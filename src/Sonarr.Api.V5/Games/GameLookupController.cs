@@ -49,7 +49,7 @@ public class GameLookupController : Controller
                 resource.RemotePoster = poster.RemoteUrl;
             }
 
-            resource.Folder = _fileNameBuilder.GetSeriesFolder(game);
+            resource.Folder = _fileNameBuilder.GetGameFolder(game);
             resource.Statistics = new GameStatistics().ToResource(resource.Ports);
             resource.IsExcluded = _importListExclusionService.FindByIgdbId(game.IgdbId) is not null;
 

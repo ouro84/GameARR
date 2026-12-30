@@ -71,7 +71,7 @@ namespace NzbDrone.Core.MediaFiles
 
         private ContentFile MoveContentFile(ContentFile contentFile, Game game, List<Content> contents)
         {
-            var filePath = _buildFileNames.BuildFilePath(contents, game, contentFile, Path.GetExtension(contentFile.RelativePath));
+            var filePath = _buildFileNames.BuildFilePath(contents.First(), game, contentFile, Path.GetExtension(contentFile.RelativePath));
 
             EnsureContentFolder(contentFile, game, contents.Select(v => v.PlatformId).First(), filePath);
 
@@ -82,7 +82,7 @@ namespace NzbDrone.Core.MediaFiles
 
         public ContentFile MoveContentFile(ContentFile contentFile, LocalContent localContent)
         {
-            var filePath = _buildFileNames.BuildFilePath(localContent.Contents, localContent.Game, contentFile, Path.GetExtension(localContent.Path), null, localContent.CustomFormats);
+            var filePath = _buildFileNames.BuildFilePath(localContent.Contents.First(), localContent.Game, contentFile, Path.GetExtension(localContent.Path), null, localContent.CustomFormats);
 
             EnsureContentFolder(contentFile, localContent, filePath);
 
@@ -93,7 +93,7 @@ namespace NzbDrone.Core.MediaFiles
 
         public ContentFile CopyContentFile(ContentFile contentFile, LocalContent localContent)
         {
-            var filePath = _buildFileNames.BuildFilePath(localContent.Contents, localContent.Game, contentFile, Path.GetExtension(localContent.Path), null, localContent.CustomFormats);
+            var filePath = _buildFileNames.BuildFilePath(localContent.Contents.First(), localContent.Game, contentFile, Path.GetExtension(localContent.Path), null, localContent.CustomFormats);
 
             EnsureContentFolder(contentFile, localContent, filePath);
 
@@ -182,7 +182,7 @@ namespace NzbDrone.Core.MediaFiles
         private void EnsureContentFolder(ContentFile contentFile, Game game, int platformId, string filePath)
         {
             var contentFolder = Path.GetDirectoryName(filePath);
-            var portFolder = _buildFileNames.BuildSeasonPath(game, platformId);
+            var portFolder = _buildFileNames.BuildPortPath(game, platformId);
             var gameFolder = game.Path;
             var rootFolder = _rootFolderService.GetBestRootFolderPath(gameFolder);
 

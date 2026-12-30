@@ -72,7 +72,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport
             var renamedFileName = @"C:\Test\Unsorted\The.Office.S03E115.DVDRip.English.XviD-OSiTV.avi";
 
             Mocker.GetMock<IBuildFileNames>()
-                .Setup(s => s.BuildFileName(It.IsAny<List<Content>>(), It.IsAny<Game>(), It.IsAny<ContentFile>(), "", null, null))
+                .Setup(s => s.BuildFileName(It.IsAny<Content>(), It.IsAny<Game>(), It.IsAny<ContentFile>(), "", null, null))
                 .Returns(renamedFileName);
 
             Subject.ParseContentCustomFormats(_localContent).Should().BeEquivalentTo([_englishCustomFormat]);
@@ -84,7 +84,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport
             var renamedFileName = @"C:\Test\Unsorted\The.Office.S03E115.DVDRip.English.XviD-OSiTV.avi";
 
             Mocker.GetMock<IBuildFileNames>()
-                .Setup(s => s.BuildFileName(It.IsAny<List<Content>>(), It.IsAny<Game>(), It.IsAny<ContentFile>(), "", null, null))
+                .Setup(s => s.BuildFileName(It.IsAny<Content>(), It.IsAny<Game>(), It.IsAny<ContentFile>(), "", null, null))
                 .Returns(renamedFileName);
 
             Subject.UpdateContentCustomFormats(_localContent);

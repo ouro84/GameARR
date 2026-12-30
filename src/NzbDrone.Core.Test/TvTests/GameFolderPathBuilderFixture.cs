@@ -29,7 +29,7 @@ namespace NzbDrone.Core.Test.TvTests
         public void GivenGameFolderName(string name)
         {
             Mocker.GetMock<IBuildFileNames>()
-                  .Setup(s => s.GetSeriesFolder(_game, null))
+                  .Setup(s => s.GetGameFolder(_game, null))
                   .Returns(name);
         }
 

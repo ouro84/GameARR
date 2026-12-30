@@ -55,7 +55,7 @@ namespace NzbDrone.Core.Test.TvTests
                   .Returns<List<Game>>(games => games);
 
             Mocker.GetMock<IBuildFileNames>()
-                  .Setup(s => s.GetSeriesFolder(It.IsAny<Game>(), null))
+                  .Setup(s => s.GetGameFolder(It.IsAny<Game>(), null))
                   .Returns<Game, NamingConfig>((c, n) => c.Title);
 
             Mocker.GetMock<IAddGameValidator>()

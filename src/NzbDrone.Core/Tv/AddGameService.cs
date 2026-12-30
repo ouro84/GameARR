@@ -151,7 +151,7 @@ namespace NzbDrone.Core.Tv
         {
             if (string.IsNullOrWhiteSpace(newGame.Path))
             {
-                var folderName = _fileNameBuilder.GetSeriesFolder(newGame);
+                var folderName = _fileNameBuilder.GetGameFolder(newGame);
                 newGame.Path = Path.Combine(newGame.RootFolderPath, folderName);
             }
 

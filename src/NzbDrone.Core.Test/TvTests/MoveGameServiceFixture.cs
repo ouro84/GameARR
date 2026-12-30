@@ -107,7 +107,7 @@ namespace NzbDrone.Core.Test.TvTests
                   .Verify(v => v.TransferFolder(_command.SourcePath, _command.DestinationPath, TransferMode.Move), Times.Once());
 
             Mocker.GetMock<IBuildFileNames>()
-                  .Verify(v => v.GetSeriesFolder(It.IsAny<Game>(), null), Times.Never());
+                  .Verify(v => v.GetGameFolder(It.IsAny<Game>(), null), Times.Never());
         }
 
         [Test]
@@ -117,7 +117,7 @@ namespace NzbDrone.Core.Test.TvTests
             var expectedPath = Path.Combine(_bulkCommand.DestinationRootFolder, gameFolder);
 
             Mocker.GetMock<IBuildFileNames>()
-                    .Setup(s => s.GetSeriesFolder(It.IsAny<Game>(), null))
+                    .Setup(s => s.GetGameFolder(It.IsAny<Game>(), null))
                     .Returns(gameFolder);
 
             Subject.Execute(_bulkCommand);
@@ -143,7 +143,7 @@ namespace NzbDrone.Core.Test.TvTests
                   .Verify(v => v.TransferFolder(_command.SourcePath, _command.DestinationPath, TransferMode.Move), Times.Never());
 
             Mocker.GetMock<IBuildFileNames>()
-                  .Verify(v => v.GetSeriesFolder(It.IsAny<Game>(), null), Times.Never());
+                  .Verify(v => v.GetGameFolder(It.IsAny<Game>(), null), Times.Never());
 
             Mocker.GetMock<IGameService>()
                   .Verify(v => v.UpdateGame(It.Is<Game>(s => s.Path == _command.DestinationPath), It.IsAny<bool>(), It.IsAny<bool>()), Times.Once());

@@ -15,26 +15,26 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
     [TestFixture]
     public class ColonReplacementFixture : CoreTest<FileNameBuilder>
     {
-        private Game _series;
-        private Content _episode1;
+        private Game _game;
+        private Content _content;
         private ContentFile _contentFile;
         private NamingConfig _namingConfig;
 
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Game>
+            _game = Builder<Game>
                     .CreateNew()
                     .With(s => s.Title = "CSI: Vegas")
                     .Build();
 
             _namingConfig = NamingConfig.Default;
-            _namingConfig.RenameEpisodes = true;
+            _namingConfig.RenameContents = true;
 
             Mocker.GetMock<INamingConfigService>()
                   .Setup(c => c.GetConfig()).Returns(_namingConfig);
 
-            _episode1 = Builder<Content>.CreateNew()
+            _content = Builder<Content>.CreateNew()
                             .With(e => e.Title = "What Happens in Vegas")
                             .With(e => e.PlatformId = 1)
                             .With(e => e.ContentNumber = 6)
@@ -54,9 +54,9 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [Test]
         public void should_replace_colon_followed_by_space_with_space_dash_space_by_default()
         {
-            _namingConfig.StandardEpisodeFormat = "{Series Title}";
+            _namingConfig.StandardContentFormat = "{Game Title}";
 
-            Subject.BuildFileName(new List<Content> { _episode1 }, _series, _contentFile)
+            Subject.BuildFileName(_content, _game, _contentFile)
                    .Should().Be("CSI - Vegas");
         }
 
@@ -65,41 +65,41 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [TestCase("CSI: Vegas", ColonReplacementFormat.Delete, "CSI Vegas")]
         [TestCase("CSI: Vegas", ColonReplacementFormat.SpaceDash, "CSI - Vegas")]
         [TestCase("CSI: Vegas", ColonReplacementFormat.SpaceDashSpace, "CSI - Vegas")]
-        public void should_replace_colon_followed_by_space_with_expected_result(string seriesName, ColonReplacementFormat replacementFormat, string expected)
+        public void should_replace_colon_followed_by_space_with_expected_result(string gameTitle, ColonReplacementFormat replacementFormat, string expected)
         {
-            _series.Title = seriesName;
-            _namingConfig.StandardEpisodeFormat = "{Series Title}";
+            _game.Title = gameTitle;
+            _namingConfig.StandardContentFormat = "{Game Title}";
             _namingConfig.ColonReplacementFormat = replacementFormat;
 
-            Subject.BuildFileName(new List<Content> { _episode1 }, _series, _contentFile)
+            Subject.BuildFileName(_content, _game, _contentFile)
                 .Should().Be(expected);
         }
 
-        [TestCase("Series:Title", ColonReplacementFormat.Smart, "Series-Title")]
-        [TestCase("Series:Title", ColonReplacementFormat.Dash, "Series-Title")]
-        [TestCase("Series:Title", ColonReplacementFormat.Delete, "SeriesTitle")]
-        [TestCase("Series:Title", ColonReplacementFormat.SpaceDash, "Series -Title")]
-        [TestCase("Series:Title", ColonReplacementFormat.SpaceDashSpace, "Series - Title")]
-        public void should_replace_colon_with_expected_result(string seriesName, ColonReplacementFormat replacementFormat, string expected)
+        [TestCase("Game:Title", ColonReplacementFormat.Smart, "Game-Title")]
+        [TestCase("Game:Title", ColonReplacementFormat.Dash, "Game-Title")]
+        [TestCase("Game:Title", ColonReplacementFormat.Delete, "GameTitle")]
+        [TestCase("Game:Title", ColonReplacementFormat.SpaceDash, "Game -Title")]
+        [TestCase("Game:Title", ColonReplacementFormat.SpaceDashSpace, "Game - Title")]
+        public void should_replace_colon_with_expected_result(string gameTitle, ColonReplacementFormat replacementFormat, string expected)
         {
-            _series.Title = seriesName;
-            _namingConfig.StandardEpisodeFormat = "{Series Title}";
+            _game.Title = gameTitle;
+            _namingConfig.StandardContentFormat = "{Game Title}";
             _namingConfig.ColonReplacementFormat = replacementFormat;
 
-            Subject.BuildFileName(new List<Content> { _episode1 }, _series, _contentFile)
+            Subject.BuildFileName(_content, _game, _contentFile)
                 .Should().Be(expected);
         }
 
-        [TestCase("Series: Title", ColonReplacementFormat.Custom, "\ua789", "Series\ua789 Title")]
-        [TestCase("Series: Title", ColonReplacementFormat.Custom, "∶", "Series∶ Title")]
-        public void should_replace_colon_with_custom_format(string seriesName, ColonReplacementFormat replacementFormat, string customFormat, string expected)
+        [TestCase("Game: Title", ColonReplacementFormat.Custom, "\ua789", "Game\ua789 Title")]
+        [TestCase("Game: Title", ColonReplacementFormat.Custom, "∶", "Game∶ Title")]
+        public void should_replace_colon_with_custom_format(string gameTitle, ColonReplacementFormat replacementFormat, string customFormat, string expected)
         {
-            _series.Title = seriesName;
-            _namingConfig.StandardEpisodeFormat = "{Series Title}";
+            _game.Title = gameTitle;
+            _namingConfig.StandardContentFormat = "{Game Title}";
             _namingConfig.ColonReplacementFormat = replacementFormat;
             _namingConfig.CustomColonReplacementFormat = customFormat;
 
-            Subject.BuildFileName(new List<Content> { _episode1 }, _series, _contentFile)
+            Subject.BuildFileName(_content, _game, _contentFile)
                 .Should().Be(expected);
         }
     }

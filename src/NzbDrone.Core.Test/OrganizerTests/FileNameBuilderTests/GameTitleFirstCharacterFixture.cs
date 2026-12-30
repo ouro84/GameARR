@@ -6,24 +6,25 @@ using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
+using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 {
     [TestFixture]
-    public class SeriesTitleFirstCharacterFixture : CoreTest<FileNameBuilder>
+    public class GameTitleFirstCharacterFixture : CoreTest<FileNameBuilder>
     {
-        private Game _series;
+        private Game _game;
         private NamingConfig _namingConfig;
 
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Game>
+            _game = Builder<Game>
                     .CreateNew()
                     .Build();
 
             _namingConfig = NamingConfig.Default;
-            _namingConfig.RenameEpisodes = true;
+            _namingConfig.RenameContents = true;
 
             Mocker.GetMock<INamingConfigService>()
                   .Setup(c => c.GetConfig()).Returns(_namingConfig);
@@ -42,22 +43,22 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [TestCase(".hack", "H\\hack")]
         [TestCase("Ütopya", "U\\Ütopya")]
         [TestCase("Æon Flux", "A\\Æon Flux")]
-
+        [TestCase("+", "_\\+")]
         public void should_get_expected_folder_name_back(string title, string expected)
         {
-            _series.Title = title;
-            _namingConfig.SeriesFolderFormat = "{Series TitleFirstCharacter}\\{Series Title}";
+            _game.Title = title;
+            _namingConfig.GameFolderFormat = "{Game TitleFirstCharacter}\\{Game Title}";
 
-            Subject.GetSeriesFolder(_series).Should().Be(expected);
+            Subject.GetGameFolder(_game).Should().Be(expected.AsOsAgnostic());
         }
 
         [Test]
         public void should_be_able_to_use_lower_case_first_character()
         {
-            _series.Title = "Westworld";
-            _namingConfig.SeriesFolderFormat = "{series titlefirstcharacter}\\{series title}";
+            _game.Title = "Westworld";
+            _namingConfig.GameFolderFormat = "{game titlefirstcharacter}\\{game title}";
 
-            Subject.GetSeriesFolder(_series).Should().Be("w\\westworld");
+            Subject.GetGameFolder(_game).Should().Be("w\\westworld".AsOsAgnostic());
         }
     }
 }

@@ -578,8 +578,8 @@ function GameDetailsPort({
 
       <OrganizePreviewModal
         isOpen={isOrganizeModalOpen}
-        seriesId={gameId}
-        seasonNumber={platformId}
+        gameId={gameId}
+        platformId={platformId}
         onModalClose={handleOrganizeModalClose}
       />
 

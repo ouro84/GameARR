@@ -30,6 +30,10 @@ interface NamingProps {
   }) => void;
 }
 
+function formatExample(example: string) {
+  return `${translate('Example')}: ${example}`;
+}
+
 function Naming({ setChildSave, onChildStateChange }: NamingProps) {
   const {
     settings,
@@ -65,13 +69,12 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
 
     setNamingModalOptions({
       name: 'standardContentFormat',
-      season: true,
-      episode: true,
-      additional: true,
+      platform: true,
+      file: true,
     });
   }, [setNamingModalOpen, setNamingModalOptions]);
 
-  const handleSeriesFolderNamingModalOpenClick = useCallback(() => {
+  const handleGameFolderNamingModalOpenClick = useCallback(() => {
     setNamingModalOpen();
 
     setNamingModalOptions({
@@ -79,28 +82,18 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
     });
   }, [setNamingModalOpen, setNamingModalOptions]);
 
-  const handleSeasonFolderNamingModalOpenClick = useCallback(() => {
+  const handlePortFolderNamingModalOpenClick = useCallback(() => {
     setNamingModalOpen();
 
     setNamingModalOptions({
       name: 'portFolderFormat',
-      season: true,
-      seasonTitle: true,
+      platform: true,
     });
   }, [setNamingModalOpen, setNamingModalOptions]);
 
   const renameContents = hasSettings && settings.renameContents.value;
   const replaceIllegalCharacters =
     hasSettings && settings.replaceIllegalCharacters.value;
-
-  const multiContentStyleOptions: EnhancedSelectInputValue<number>[] = [
-    { key: 0, value: translate('Extend'), hint: 'S01E01-02-03' },
-    { key: 1, value: translate('Duplicate'), hint: 'S01E01.S01E02' },
-    { key: 2, value: translate('Repeat'), hint: 'S01E01E02E03' },
-    { key: 3, value: translate('Scene'), hint: 'S01E01-E02-E03' },
-    { key: 4, value: translate('Range'), hint: 'S01E01-03' },
-    { key: 5, value: translate('PrefixedRange'), hint: 'S01E01-E03' },
-  ];
 
   const colonReplacementOptions: EnhancedSelectInputValue<number>[] = [
     { key: 0, value: translate('Delete') },
@@ -127,38 +120,24 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
   const portFolderFormatErrors = [];
 
   if (examplesPopulated) {
-    if (examples.singleContentExample) {
+    if (examples.contentExamples.length) {
       standardContentFormatHelpTexts.push(
-        `${translate('SingleContent')}: ${examples.singleContentExample}`
+        ...examples.contentExamples.map(formatExample)
       );
     } else {
-      standardContentFormatErrors.push({
-        message: translate('SingleEpisodeInvalidFormat'),
-      });
+      standardContentFormatErrors.push({ message: translate('InvalidFormat') });
     }
 
-    if (examples.multiContentExample) {
-      standardContentFormatHelpTexts.push(
-        `${translate('MultiContent')}: ${examples.multiContentExample}`
-      );
-    } else {
-      standardContentFormatErrors.push({
-        message: translate('MultiEpisodeInvalidFormat'),
-      });
-    }
-
-    if (examples.gameFolderExample) {
+    if (examples.gameFolderExamples.length) {
       gameFolderFormatHelpTexts.push(
-        `${translate('Example')}: ${examples.gameFolderExample}`
+        ...examples.gameFolderExamples.map(formatExample)
       );
     } else {
       gameFolderFormatErrors.push({ message: translate('InvalidFormat') });
     }
 
     if (examples.portFolderExample) {
-      portFolderFormatHelpTexts.push(
-        `${translate('Example')}: ${examples.portFolderExample}`
-      );
+      portFolderFormatHelpTexts.push(formatExample(examples.portFolderExample));
     } else {
       portFolderFormatErrors.push({ message: translate('InvalidFormat') });
     }
@@ -177,8 +156,8 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
 
   return (
     <FieldSet
-      legend={translate('EpisodeNaming')}
-      caption={translate('EpisodeNamingCaption')}
+      legend={translate('ContentNaming')}
+      caption={translate('ContentNamingCaption')}
     >
       {isFetching ? <LoadingIndicator /> : null}
       {!isFetching && error ? (
@@ -189,8 +168,8 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
       {hasSettings && !isFetching && !error ? (
         <Form>
           <FormRow size={sizes.MEDIUM}>
-            <FormLabel>{translate('RenameEpisodes')}</FormLabel>
-            <FormInputHelpText text={translate('RenameEpisodesHelpText')} />
+            <FormLabel>{translate('RenameContents')}</FormLabel>
+            <FormInputHelpText text={translate('RenameContentsHelpText')} />
             <FormInput
               type={inputTypes.CHECK}
               name="renameContents"
@@ -246,11 +225,13 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
 
           {renameContents ? (
             <FormRow size={sizes.LARGE}>
-              <FormLabel>{translate('StandardEpisodeFormat')}</FormLabel>
+              <FormLabel>{translate('StandardContentFormat')}</FormLabel>
 
-              {standardContentFormatHelpTexts.map((text, index) => (
-                <FormInputHelpText key={index} text={text} />
-              ))}
+              <div>
+                {standardContentFormatHelpTexts.map((text, index) => (
+                  <FormInputHelpText key={index} text={text} />
+                ))}
+              </div>
 
               <FormInput
                 inputClassName={styles.namingInput}
@@ -272,22 +253,22 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
           ) : null}
 
           <FormRow size={sizes.MEDIUM}>
-            <FormLabel>{translate('SeriesFolderFormat')}</FormLabel>
+            <FormLabel>{translate('GameFolderFormat')}</FormLabel>
 
-            <FormInputHelpText text={translate('SeriesFolderFormatHelpText')} />
+            <FormInputHelpText text={translate('GameFolderFormatHelpText')} />
 
-            {gameFolderFormatHelpTexts.map((text, index) => (
-              <FormInputHelpText key={index} text={text} />
-            ))}
+            <div>
+              {gameFolderFormatHelpTexts.map((text, index) => (
+                <FormInputHelpText key={index} text={text} />
+              ))}
+            </div>
 
             <FormInput
               inputClassName={styles.namingInput}
               type={inputTypes.TEXT}
               name="gameFolderFormat"
               buttons={
-                <FormInputButton
-                  onPress={handleSeriesFolderNamingModalOpenClick}
-                >
+                <FormInputButton onPress={handleGameFolderNamingModalOpenClick}>
                   ?
                 </FormInputButton>
               }
@@ -301,7 +282,7 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
           </FormRow>
 
           <FormRow size={sizes.MEDIUM}>
-            <FormLabel>{translate('SeasonFolderFormat')}</FormLabel>
+            <FormLabel>{translate('PortFolderFormat')}</FormLabel>
 
             {portFolderFormatHelpTexts.map((text, index) => (
               <FormInputHelpText key={index} text={text} />
@@ -312,9 +293,7 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
               type={inputTypes.TEXT}
               name="portFolderFormat"
               buttons={
-                <FormInputButton
-                  onPress={handleSeasonFolderNamingModalOpenClick}
-                >
+                <FormInputButton onPress={handlePortFolderNamingModalOpenClick}>
                   ?
                 </FormInputButton>
               }
@@ -324,18 +303,6 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
                 ...portFolderFormatErrors,
                 ...settings.portFolderFormat.errors,
               ]}
-            />
-          </FormRow>
-
-          <FormRow size={sizes.MEDIUM}>
-            <FormLabel>{translate('MultiEpisodeStyle')}</FormLabel>
-
-            <FormInput
-              type={inputTypes.SELECT}
-              name="multiContentStyle"
-              values={multiContentStyleOptions}
-              onChange={handleInputChange}
-              {...settings.multiContentStyle}
             />
           </FormRow>
 

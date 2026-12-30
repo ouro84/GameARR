@@ -129,7 +129,7 @@ namespace NzbDrone.Core.Tv
             {
                 var s = gamesToMove[index];
                 var game = _gameService.GetGame(s.GameId);
-                var destinationPath = Path.Combine(destinationRootFolder, _filenameBuilder.GetSeriesFolder(game));
+                var destinationPath = Path.Combine(destinationRootFolder, _filenameBuilder.GetGameFolder(game));
 
                 MoveSingleGame(game, s.SourcePath, destinationPath, index, gamesToMove.Count);
             }

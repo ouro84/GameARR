@@ -15,19 +15,19 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
     [TestFixture]
     public class CleanTitleTheFixture : CoreTest<FileNameBuilder>
     {
-        private Game _series;
-        private Content _episode;
+        private Game _game;
+        private Content _content;
         private ContentFile _contentFile;
         private NamingConfig _namingConfig;
 
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Game>
+            _game = Builder<Game>
                     .CreateNew()
                     .Build();
 
-            _episode = Builder<Content>.CreateNew()
+            _content = Builder<Content>.CreateNew()
                             .With(e => e.Title = "City Sushi")
                             .With(e => e.PlatformId = 15)
                             .With(e => e.ContentNumber = 6)
@@ -36,7 +36,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _contentFile = new ContentFile { Quality = new QualityModel(Quality.HDTV720p), ReleaseGroup = "SonarrTest" };
 
             _namingConfig = NamingConfig.Default;
-            _namingConfig.RenameEpisodes = true;
+            _namingConfig.RenameContents = true;
 
             Mocker.GetMock<INamingConfigService>()
                   .Setup(c => c.GetConfig()).Returns(_namingConfig);
@@ -62,10 +62,10 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [TestCase("The Climax: I (Almost) Got Away With It (2016)", "Climax I Almost Got Away With It, The 2016")]
         public void should_get_expected_title_back(string title, string expected)
         {
-            _series.Title = title;
-            _namingConfig.StandardEpisodeFormat = "{Series CleanTitleThe}";
+            _game.Title = title;
+            _namingConfig.StandardContentFormat = "{Game CleanTitleThe}";
 
-            Subject.BuildFileName(new List<Content> { _episode }, _series, _contentFile)
+            Subject.BuildFileName(_content, _game, _contentFile)
                    .Should().Be(expected);
         }
 
@@ -75,10 +75,10 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [TestCase("3%")]
         public void should_not_change_title(string title)
         {
-            _series.Title = title;
-            _namingConfig.StandardEpisodeFormat = "{Series CleanTitleThe}";
+            _game.Title = title;
+            _namingConfig.StandardContentFormat = "{Game CleanTitleThe}";
 
-            Subject.BuildFileName(new List<Content> { _episode }, _series, _contentFile)
+            Subject.BuildFileName(_content, _game, _contentFile)
                    .Should().Be(title);
         }
     }

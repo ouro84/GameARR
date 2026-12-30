@@ -4,9 +4,8 @@ namespace Sonarr.Api.V5.Settings;
 
 public class NamingExampleResource
 {
-    public string? SingleContentExample { get; set; }
-    public string? MultiContentExample { get; set; }
-    public string? GameFolderExample { get; set; }
+    public List<string> ContentExamples { get; set; } = [];
+    public List<string> GameFolderExamples { get; set; } = [];
     public string? PortFolderExample { get; set; }
 }
 
@@ -18,14 +17,13 @@ public static class NamingConfigResourceMapper
         {
             Id = model.Id,
 
-            RenameContents = model.RenameEpisodes,
+            RenameContents = model.RenameContents,
             ReplaceIllegalCharacters = model.ReplaceIllegalCharacters,
             ColonReplacementFormat = (int)model.ColonReplacementFormat,
             CustomColonReplacementFormat = model.CustomColonReplacementFormat,
-            MultiContentStyle = (int)model.MultiEpisodeStyle,
-            StandardContentFormat = model.StandardEpisodeFormat,
-            GameFolderFormat = model.SeriesFolderFormat,
-            PortFolderFormat = model.SeasonFolderFormat
+            StandardContentFormat = model.StandardContentFormat,
+            GameFolderFormat = model.GameFolderFormat,
+            PortFolderFormat = model.PortFolderFormat
         };
     }
 
@@ -35,14 +33,13 @@ public static class NamingConfigResourceMapper
         {
             Id = resource.Id,
 
-            RenameEpisodes = resource.RenameContents,
+            RenameContents = resource.RenameContents,
             ReplaceIllegalCharacters = resource.ReplaceIllegalCharacters,
-            MultiEpisodeStyle = (MultiEpisodeStyle)resource.MultiContentStyle,
             ColonReplacementFormat = (ColonReplacementFormat)resource.ColonReplacementFormat,
             CustomColonReplacementFormat = resource.CustomColonReplacementFormat ?? "",
-            StandardEpisodeFormat = resource.StandardContentFormat,
-            SeriesFolderFormat = resource.GameFolderFormat,
-            SeasonFolderFormat = resource.PortFolderFormat
+            StandardContentFormat = resource.StandardContentFormat,
+            GameFolderFormat = resource.GameFolderFormat,
+            PortFolderFormat = resource.PortFolderFormat
         };
     }
 }

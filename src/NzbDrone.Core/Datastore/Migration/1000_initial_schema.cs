@@ -246,11 +246,10 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("DownloadClientId").AsInt32().NotNullable().WithDefaultValue(0);
 
             Create.TableForModel("NamingConfig")
-                .WithColumn("MultiEpisodeStyle").AsInt32().NotNullable()
-                .WithColumn("RenameEpisodes").AsBoolean().Nullable()
-                .WithColumn("StandardEpisodeFormat").AsString().Nullable()
-                .WithColumn("SeasonFolderFormat").AsString().Nullable()
-                .WithColumn("SeriesFolderFormat").AsString().Nullable()
+                .WithColumn("RenameContents").AsBoolean().Nullable()
+                .WithColumn("StandardContentFormat").AsString().Nullable()
+                .WithColumn("PortFolderFormat").AsString().Nullable()
+                .WithColumn("GameFolderFormat").AsString().Nullable()
                 .WithColumn("ReplaceIllegalCharacters").AsBoolean().NotNullable().WithDefaultValue(true)
                 .WithColumn("ColonReplacementFormat").AsInt32().NotNullable().WithDefaultValue(4)
                 .WithColumn("CustomColonReplacementFormat").AsString().NotNullable().WithDefaultValue("");

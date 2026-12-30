@@ -27,7 +27,7 @@ public class GameFolderController : Controller
 
         return TypedResults.Ok(new GameFolderResource
         {
-            Folder = _fileNameBuilder.GetSeriesFolder(game)
+            Folder = _fileNameBuilder.GetGameFolder(game)
         });
     }
 }

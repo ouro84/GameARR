@@ -51,10 +51,8 @@ function withFootNotes(
 }
 
 interface TokenFlags {
-  season: boolean;
-  seasonTitle: boolean;
-  episode: boolean;
-  additional: boolean;
+  platform: boolean;
+  file: boolean;
 }
 
 type SeparatorInputOption = Omit<SelectInputOption, 'key'> & {
@@ -115,105 +113,99 @@ const caseOptions: CaseInputOption[] = [
 
 const fileNameTokens = [
   {
-    token:
-      '{Series TitleYear} - S{season:00}E{episode:00} - {Episode CleanTitle} {Quality Full}',
-    example:
-      "The Series Title's! (2010) - S01E01 - Episode Title WEBDL-1080p Proper",
+    token: '{Game Title} ({Game Year})',
+    example: 'The Legend of Zelda - Breath of the Wild (2017)',
   },
   {
-    token:
-      '{Series TitleYear} - {season:0}x{episode:00} - {Episode CleanTitle} {Quality Full}',
-    example:
-      "The Series Title's! (2010) - 1x01 - Episode Title WEBDL-1080p Proper",
+    token: '{Game TitleYear} [{Platform}]',
+    example: 'The Legend of Zelda - Breath of the Wild (2017) [Switch]',
   },
   {
-    token:
-      '{Series.CleanTitleYear}.S{season:00}E{episode:00}.{Episode.CleanTitle}.{Quality.Full}',
-    example: "The.Series.Title's!.2010.S01E01.Episode.Title.WEBDL-1080p.Proper",
+    token: '{Game.CleanTitleYear}.{Platform}',
+    example: 'The.Legend.of.Zelda.Breath.of.the.Wild.2017.Switch',
   },
 ];
 
-const seriesTokens = [
-  { token: '{Series Title}', example: "The Series Title's!", footNotes: '1' },
+const gameTokens = [
   {
-    token: '{Series CleanTitle}',
-    example: "The Series Title's!",
+    token: '{Game Title}',
+    example: 'The Legend of Zelda - Breath of the Wild',
     footNotes: '1',
   },
   {
-    token: '{Series TitleYear}',
-    example: "The Series Title's! (2010)",
+    token: '{Game CleanTitle}',
+    example: 'The Legend of Zelda Breath of the Wild',
     footNotes: '1',
   },
   {
-    token: '{Series CleanTitleYear}',
-    example: "The Series Title's! 2010",
+    token: '{Game TitleYear}',
+    example: 'The Legend of Zelda - Breath of the Wild (2017)',
     footNotes: '1',
   },
   {
-    token: '{Series TitleWithoutYear}',
-    example: "The Series Title's!",
+    token: '{Game CleanTitleYear}',
+    example: 'The Legend of Zelda Breath of the Wild 2017',
     footNotes: '1',
   },
   {
-    token: '{Series CleanTitleWithoutYear}',
-    example: "The Series Title's!",
+    token: '{Game TitleWithoutYear}',
+    example: 'The Legend of Zelda - Breath of the Wild',
     footNotes: '1',
   },
   {
-    token: '{Series TitleThe}',
-    example: "Series Title's!, The",
+    token: '{Game CleanTitleWithoutYear}',
+    example: 'The Legend of Zelda Breath of the Wild',
     footNotes: '1',
   },
   {
-    token: '{Series CleanTitleThe}',
-    example: "Series Title's!, The",
+    token: '{Game TitleThe}',
+    example: 'Legend of Zelda - Breath of the Wild, The',
     footNotes: '1',
   },
   {
-    token: '{Series TitleTheYear}',
-    example: "Series Title's!, The (2010)",
+    token: '{Game CleanTitleThe}',
+    example: 'Legend of Zelda Breath of the Wild, The',
     footNotes: '1',
   },
   {
-    token: '{Series CleanTitleTheYear}',
-    example: "Series Title's!, The 2010",
+    token: '{Game TitleTheYear}',
+    example: 'Legend of Zelda - Breath of the Wild, The (2017)',
     footNotes: '1',
   },
   {
-    token: '{Series TitleTheWithoutYear}',
-    example: "Series Title's!, The",
+    token: '{Game CleanTitleTheYear}',
+    example: 'Legend of Zelda Breath of the Wild, The 2017',
     footNotes: '1',
   },
   {
-    token: '{Series CleanTitleTheWithoutYear}',
-    example: "Series Title's!, The",
+    token: '{Game TitleTheWithoutYear}',
+    example: 'Legend of Zelda - Breath of the Wild, The',
     footNotes: '1',
   },
-  { token: '{Series TitleFirstCharacter}', example: 'S', footNotes: '1' },
-  { token: '{Series Year}', example: '2010' },
+  {
+    token: '{Game CleanTitleTheWithoutYear}',
+    example: 'Legend of Zelda Breath of the Wild, The',
+    footNotes: '1',
+  },
+  { token: '{Game TitleFirstCharacter}', example: 'L', footNotes: '1' },
+  { token: '{Game Year}', example: '2017', footNotes: '2' },
 ];
 
-const seriesIdTokens = [{ token: '{IgdbId}', example: '12345' }];
+const gameIdTokens = [{ token: '{IgdbId}', example: '7346' }];
 
-const seasonTokens = [
-  { token: '{season:0}', example: '1' },
-  { token: '{season:00}', example: '01' },
-];
+const platformTokens = [{ token: '{Platform}', example: 'Switch' }];
 
-const seasonTitleTokens = [
-  { token: '{Season Title}', example: 'Part 1!' },
-  { token: '{Season CleanTitle}', example: 'Part 1' },
-];
-
-const episodeTokens = [
-  { token: '{episode:0}', example: '1' },
-  { token: '{episode:00}', example: '01' },
-];
-
-const episodeTitleTokens = [
-  { token: '{Episode Title}', example: "Episode's Title", footNotes: '1' },
-  { token: '{Episode CleanTitle}', example: 'Episodes Title', footNotes: '1' },
+const contentTitleTokens = [
+  {
+    token: '{Content Title}',
+    example: "The Champions' Ballad",
+    footNotes: '1',
+  },
+  {
+    token: '{Content CleanTitle}',
+    example: 'The Champions Ballad',
+    footNotes: '1',
+  },
 ];
 
 const qualityTokens = [
@@ -221,36 +213,12 @@ const qualityTokens = [
   { token: '{Quality Title}', example: 'WEBDL-1080p' },
 ];
 
-const mediaInfoTokens = [
-  { token: '{MediaInfo Simple}', example: 'x264 DTS' },
-  { token: '{MediaInfo Full}', example: 'x264 DTS [EN+DE]', footNotes: '1' },
-
-  { token: '{MediaInfo AudioCodec}', example: 'DTS' },
-  { token: '{MediaInfo AudioChannels}', example: '5.1' },
-  {
-    token: '{MediaInfo AudioLanguages}',
-    example: '[EN+DE]',
-    footNotes: '1,2',
-  },
-  {
-    token: '{MediaInfo AudioLanguagesAll}',
-    example: '[EN]',
-    footNotes: '1',
-  },
-  { token: '{MediaInfo SubtitleLanguages}', example: '[DE]', footNotes: '1' },
-
-  { token: '{MediaInfo VideoCodec}', example: 'x264' },
-  { token: '{MediaInfo VideoBitDepth}', example: '10' },
-  { token: '{MediaInfo VideoDynamicRange}', example: 'HDR' },
-  { token: '{MediaInfo VideoDynamicRangeType}', example: 'DV HDR10' },
-];
-
 const otherTokens = [
   { token: '{Release Group}', example: 'Rls Grp', footNotes: '1' },
-  { token: '{Custom Formats}', example: 'iNTERNAL' },
+  { token: '{Custom Formats}', example: 'Verified Dump' },
   {
     token: '{Custom Format:FormatName}',
-    example: 'Surround Sound',
+    example: 'Verified Dump',
     footNotes: '2',
   },
   { token: '{Release Hash}', example: 'ABCDEFGH' },
@@ -259,23 +227,18 @@ const otherTokens = [
 const originalTokens = [
   {
     token: '{Original Title}',
-    example: "The.Series.Title's!.S01E01.WEBDL.1080p.x264-EVOLVE",
+    example: 'The.Legend.of.Zelda.Breath.of.the.Wild.NSW-RlsGrp',
   },
   {
     token: '{Original Filename}',
-    example: "the.series.title's!.s01e01.webdl.1080p.x264-EVOLVE",
+    example: 'the.legend.of.zelda.breath.of.the.wild.nsw-rlsgrp',
   },
 ];
 
-function getNamingTokenGroups({
-  season,
-  seasonTitle,
-  episode,
-  additional,
-}: TokenFlags): TokenGroup[] {
+function getNamingTokenGroups({ platform, file }: TokenFlags): TokenGroup[] {
   const groups: TokenGroup[] = [];
 
-  if (episode) {
+  if (file) {
     groups.push({
       legend: translate('Presets'),
       caption: translate('NamingPresetsHelpText'),
@@ -286,43 +249,28 @@ function getNamingTokenGroups({
   }
 
   groups.push({
-    legend: translate('SeriesSingular'),
-    tokens: withFootNotes(seriesTokens, { 1: translate('SeriesFootNote') }),
+    legend: translate('Game'),
+    tokens: withFootNotes(gameTokens, {
+      1: translate('GameFootNote'),
+      2: translate('GameYearFootNote'),
+    }),
   });
 
-  groups.push({ legend: translate('SeriesID'), tokens: seriesIdTokens });
+  groups.push({ legend: translate('IgdbId'), tokens: gameIdTokens });
 
-  if (season || seasonTitle) {
-    groups.push({
-      legend: translate('Season'),
-      tokens: [
-        ...(season ? seasonTokens : []),
-        ...(seasonTitle ? seasonTitleTokens : []),
-      ],
-    });
+  if (platform) {
+    groups.push({ legend: translate('Platform'), tokens: platformTokens });
   }
 
-  if (episode) {
-    groups.push({ legend: translate('Content'), tokens: episodeTokens });
-  }
-
-  if (additional) {
+  if (file) {
     groups.push({
-      legend: translate('EpisodeTitle'),
-      tokens: withFootNotes(episodeTitleTokens, {
-        1: translate('EpisodeTitleFootNote'),
+      legend: translate('ContentTitle'),
+      tokens: withFootNotes(contentTitleTokens, {
+        1: translate('ContentTitleFootNote'),
       }),
     });
 
     groups.push({ legend: translate('Quality'), tokens: qualityTokens });
-
-    groups.push({
-      legend: translate('MediaInfo'),
-      tokens: withFootNotes(mediaInfoTokens, {
-        1: translate('MediaInfoFootNote'),
-        2: translate('MediaInfoFootNote2'),
-      }),
-    });
 
     groups.push({
       legend: translate('Other'),
@@ -347,10 +295,8 @@ export interface NamingModalOptions {
     NamingSettingsModel,
     'standardContentFormat' | 'gameFolderFormat' | 'portFolderFormat'
   >;
-  season?: boolean;
-  seasonTitle?: boolean;
-  episode?: boolean;
-  additional?: boolean;
+  platform?: boolean;
+  file?: boolean;
 }
 
 interface NamingModalProps extends NamingModalOptions {
@@ -365,10 +311,8 @@ function NamingModal(props: NamingModalProps) {
     isOpen,
     name,
     value,
-    season = false,
-    seasonTitle = false,
-    episode = false,
-    additional = false,
+    platform = false,
+    file = false,
     onInputChange,
     onModalClose,
   } = props;
@@ -430,20 +374,13 @@ function NamingModal(props: NamingModalProps) {
     [name, value, selectionEnd, selectionStart, onInputChange]
   );
 
-  const tokenGroups = getNamingTokenGroups({
-    season,
-    seasonTitle,
-    episode,
-    additional,
-  });
+  const tokenGroups = getNamingTokenGroups({ platform, file });
 
   return (
     <Modal isOpen={isOpen} onModalClose={onModalClose}>
       <ModalContent onModalClose={onModalClose}>
         <ModalHeader>
-          {episode
-            ? translate('FileNameTokens')
-            : translate('FolderNameTokens')}
+          {file ? translate('FileNameTokens') : translate('FolderNameTokens')}
         </ModalHeader>
 
         <ModalBody>

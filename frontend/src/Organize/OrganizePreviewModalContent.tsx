@@ -32,14 +32,14 @@ function getValue(allSelected: boolean, allUnselected: boolean) {
 }
 
 export interface OrganizePreviewModalContentProps {
-  seriesId: number;
-  seasonNumber?: number;
+  gameId: number;
+  platformId?: number;
   onModalClose: () => void;
 }
 
 function OrganizePreviewModalContentInner({
-  seriesId,
-  seasonNumber,
+  gameId,
+  platformId,
   onModalClose,
 }: OrganizePreviewModalContentProps) {
   const executeCommand = useExecuteCommand();
@@ -48,7 +48,7 @@ function OrganizePreviewModalContentInner({
     isFetching: isPreviewFetching,
     isFetched: isPreviewFetched,
     error: previewError,
-  } = useOrganizePreview(seriesId, seasonNumber);
+  } = useOrganizePreview(gameId, platformId);
 
   const {
     isFetching: isNamingFetching,
@@ -57,7 +57,7 @@ function OrganizePreviewModalContentInner({
     data: naming,
   } = useNamingSettings();
 
-  const series = useGame(seriesId)!;
+  const game = useGame(gameId)!;
 
   const { allSelected, allUnselected, getSelectedIds, selectAll, unselectAll } =
     useSelect<OrganizePreviewModel>();
@@ -66,7 +66,7 @@ function OrganizePreviewModalContentInner({
   const isPopulated = isPreviewFetched && isNamingFetched;
   const error = previewError || namingError;
   const { renameContents } = naming;
-  const episodeFormat = naming.standardContentFormat;
+  const contentFormat = naming.standardContentFormat;
 
   const selectAllValue = getValue(allSelected, allUnselected);
 
@@ -87,19 +87,19 @@ function OrganizePreviewModalContentInner({
     executeCommand({
       name: CommandNames.RenameFiles,
       files,
-      gameId: seriesId,
+      gameId,
     });
 
     onModalClose();
-  }, [seriesId, getSelectedIds, executeCommand, onModalClose]);
+  }, [gameId, getSelectedIds, executeCommand, onModalClose]);
 
   return (
     <ModalContent onModalClose={onModalClose}>
       <ModalHeader>
-        {seasonNumber == null
+        {platformId == null
           ? translate('OrganizeModalHeader')
-          : translate('OrganizeModalHeaderSeason', {
-              season: formatPort(seasonNumber),
+          : translate('OrganizeModalHeaderPort', {
+              port: formatPort(platformId),
             })}
       </ModalHeader>
 
@@ -126,7 +126,7 @@ function OrganizePreviewModalContentInner({
               <div>
                 <InlineMarkdown
                   data={translate('OrganizeRelativePaths', {
-                    path: series.path,
+                    path: game.path,
                   })}
                   blockClassName={styles.path}
                 />
@@ -134,8 +134,8 @@ function OrganizePreviewModalContentInner({
 
               <div>
                 <InlineMarkdown
-                  data={translate('OrganizeNamingPattern', { episodeFormat })}
-                  blockClassName={styles.episodeFormat}
+                  data={translate('OrganizeNamingPattern', { contentFormat })}
+                  blockClassName={styles.contentFormat}
                 />
               </div>
             </Alert>
@@ -179,17 +179,17 @@ function OrganizePreviewModalContentInner({
 }
 
 function OrganizePreviewModalContent({
-  seriesId,
-  seasonNumber,
+  gameId,
+  platformId,
   onModalClose,
 }: OrganizePreviewModalContentProps) {
-  const { items } = useOrganizePreview(seriesId, seasonNumber);
+  const { items } = useOrganizePreview(gameId, platformId);
 
   return (
     <SelectProvider<OrganizePreviewModel> items={items}>
       <OrganizePreviewModalContentInner
-        seriesId={seriesId}
-        seasonNumber={seasonNumber}
+        gameId={gameId}
+        platformId={platformId}
         onModalClose={onModalClose}
       />
     </SelectProvider>

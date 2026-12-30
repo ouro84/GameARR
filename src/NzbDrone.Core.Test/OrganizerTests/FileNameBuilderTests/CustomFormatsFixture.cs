@@ -16,8 +16,8 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
     public class CustomFormatsFixture : CoreTest<FileNameBuilder>
     {
-        private Game _series;
-        private Content _episode1;
+        private Game _game;
+        private Content _content;
         private ContentFile _contentFile;
         private NamingConfig _namingConfig;
 
@@ -26,18 +26,18 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Game>
+            _game = Builder<Game>
                     .CreateNew()
                     .With(s => s.Title = "South Park")
                     .Build();
 
             _namingConfig = NamingConfig.Default;
-            _namingConfig.RenameEpisodes = true;
+            _namingConfig.RenameContents = true;
 
             Mocker.GetMock<INamingConfigService>()
                   .Setup(c => c.GetConfig()).Returns(_namingConfig);
 
-            _episode1 = Builder<Content>.CreateNew()
+            _content = Builder<Content>.CreateNew()
                             .With(e => e.Title = "City Sushi")
                             .With(e => e.PlatformId = 15)
                             .With(e => e.ContentNumber = 6)
@@ -77,18 +77,18 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [TestCase("{Custom Formats}", "INTERNAL AMZN NAME WITH SPACES")]
         public void should_replace_custom_formats(string format, string expected)
         {
-            _namingConfig.StandardEpisodeFormat = format;
+            _namingConfig.StandardContentFormat = format;
 
-            Subject.BuildFileName(new List<Content> { _episode1 }, _series, _contentFile, customFormats: _customFormats)
+            Subject.BuildFileName(_content, _game, _contentFile, customFormats: _customFormats)
                    .Should().Be(expected);
         }
 
         [TestCase("{Custom Formats}", "")]
         public void should_replace_custom_formats_with_no_custom_formats(string format, string expected)
         {
-            _namingConfig.StandardEpisodeFormat = format;
+            _namingConfig.StandardContentFormat = format;
 
-            Subject.BuildFileName(new List<Content> { _episode1 }, _series, _contentFile, customFormats: new List<CustomFormat>())
+            Subject.BuildFileName(_content, _game, _contentFile, customFormats: new List<CustomFormat>())
                    .Should().Be(expected);
         }
 
@@ -100,9 +100,9 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [TestCase("{Custom Formats:INTERNAL,NAME WITH SPACES}", "INTERNAL NAME WITH SPACES")]
         public void should_replace_custom_formats_with_filtered_names(string format, string expected)
         {
-            _namingConfig.StandardEpisodeFormat = format;
+            _namingConfig.StandardContentFormat = format;
 
-            Subject.BuildFileName(new List<Content> { _episode1 }, _series, _contentFile, customFormats: _customFormats)
+            Subject.BuildFileName(_content, _game, _contentFile, customFormats: _customFormats)
                    .Should().Be(expected);
         }
 
@@ -110,9 +110,9 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [TestCase("{Custom Formats:}", "{Custom Formats:}")]
         public void should_not_replace_custom_formats_due_to_invalid_token(string format, string expected)
         {
-            _namingConfig.StandardEpisodeFormat = format;
+            _namingConfig.StandardContentFormat = format;
 
-            Subject.BuildFileName(new List<Content> { _episode1 }, _series, _contentFile, customFormats: _customFormats)
+            Subject.BuildFileName(_content, _game, _contentFile, customFormats: _customFormats)
                    .Should().Be(expected);
         }
 
@@ -125,9 +125,9 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [TestCase("{Custom Format:AMZN} - {Custom Format:INTERNAL}", "AMZN - INTERNAL")]
         public void should_replace_custom_format(string format, string expected)
         {
-            _namingConfig.StandardEpisodeFormat = format;
+            _namingConfig.StandardContentFormat = format;
 
-            Subject.BuildFileName(new List<Content> { _episode1 }, _series, _contentFile, customFormats: _customFormats)
+            Subject.BuildFileName(_content, _game, _contentFile, customFormats: _customFormats)
                    .Should().Be(expected);
         }
 
@@ -136,9 +136,9 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [TestCase("{Custom Format:AMZN}", "")]
         public void should_replace_custom_format_with_no_custom_formats(string format, string expected)
         {
-            _namingConfig.StandardEpisodeFormat = format;
+            _namingConfig.StandardContentFormat = format;
 
-            Subject.BuildFileName(new List<Content> { _episode1 }, _series, _contentFile, customFormats: new List<CustomFormat>())
+            Subject.BuildFileName(_content, _game, _contentFile, customFormats: new List<CustomFormat>())
                    .Should().Be(expected);
         }
     }

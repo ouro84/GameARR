@@ -44,7 +44,7 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Specifications
                 return ImportSpecDecision.Accept();
             }
 
-            if (!_buildFileNames.RequiresEpisodeTitle(localContent.Game, localContent.Contents))
+            if (!_buildFileNames.RequiresContentTitle())
             {
                 _logger.Debug("File name format does not require content title, skipping check");
                 return ImportSpecDecision.Accept();
