@@ -201,10 +201,6 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("Title").AsString().NotNullable()
                 .WithColumn("IgdbId").AsInt32().NotNullable()
                 .WithColumn("Year").AsInt32().Nullable()
-                .WithColumn("TmdbId").AsInt32().Nullable()
-                .WithColumn("ImdbId").AsString().Nullable()
-                .WithColumn("MalId").AsInt32().Nullable()
-                .WithColumn("AniListId").AsInt32().Nullable()
                 .WithColumn("ReleaseDate").AsDateTimeOffset().Nullable();
 
             Create.TableForModel("ImportListStatus")
@@ -362,8 +358,6 @@ namespace NzbDrone.Core.Datastore.Migration
 
             Create.TableForModel("Games")
                 .WithColumn("IgdbId").AsInt32().NotNullable().Unique()
-                .WithColumn("TvRageId").AsInt32().NotNullable()
-                .WithColumn("ImdbId").AsString().Nullable()
                 .WithColumn("Title").AsString().NotNullable()
                 .WithColumn("TitleSlug").AsString().Nullable()
                 .WithColumn("CleanTitle").AsString().NotNullable()
@@ -389,16 +383,12 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("Tags").AsString().Nullable()
                 .WithColumn("Added").AsDateTimeOffset().Nullable()
                 .WithColumn("AddOptions").AsString().Nullable()
-                .WithColumn("TvMazeId").AsInt32().NotNullable()
                 .WithColumn("OriginalLanguage").AsInt32().NotNullable()
                 .WithColumn("LastAired").AsDateTimeOffset().Nullable()
                 .WithColumn("MonitorNewItems").AsInt32().NotNullable()
-                .WithColumn("TmdbId").AsInt32().NotNullable()
                 .WithColumn("Language").AsInt32().Nullable()
                 .WithColumn("OriginalTitle").AsString().Nullable()
                 .WithColumn("CleanOriginalTitle").AsString().Nullable()
-                .WithColumn("MalIds").AsString().NotNullable()
-                .WithColumn("AniListIds").AsString().NotNullable()
                 .WithColumn("OriginalCountry").AsString().Nullable()
                 .WithColumn("PendingPath").AsString().Nullable();
 
@@ -413,15 +403,6 @@ namespace NzbDrone.Core.Datastore.Migration
 
             Create.Index("IX_Games_TitleSlug").OnTable("Games")
                 .OnColumn("TitleSlug").Ascending();
-
-            Create.Index("IX_Games_TmdbId").OnTable("Games")
-                .OnColumn("TmdbId").Ascending();
-
-            Create.Index("IX_Games_TvMazeId").OnTable("Games")
-                .OnColumn("TvMazeId").Ascending();
-
-            Create.Index("IX_Games_TvRageId").OnTable("Games")
-                .OnColumn("TvRageId").Ascending();
 
             Create.TableForModel("GameTranslations")
                 .WithColumn("GameId").AsInt32().NotNullable()

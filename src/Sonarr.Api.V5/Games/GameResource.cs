@@ -34,17 +34,11 @@ public class GameResource : RestResource
     public NewItemMonitorTypes MonitorNewItems { get; set; }
     public int Runtime { get; set; }
     public int IgdbId { get; set; }
-    public int TvRageId { get; set; }
-    public int TvMazeId { get; set; }
-    public int TmdbId { get; set; }
-    public HashSet<int>? MalIds { get; set; }
-    public HashSet<int>? AniListIds { get; set; }
     public DateTime? FirstAired { get; set; }
     public DateTime? LastAired { get; set; }
     public string? OriginalTitle { get; set; }
     public string? CleanTitle { get; set; }
     public string? CleanOriginalTitle { get; set; }
-    public string? ImdbId { get; set; }
     public string? TitleSlug { get; set; }
     public string? RootFolderPath { get; set; }
     public string? Folder { get; set; }
@@ -91,17 +85,11 @@ public static class GameResourceMapper
             MonitorNewItems = model.MonitorNewItems,
             Runtime = model.Runtime,
             IgdbId = model.IgdbId,
-            TvRageId = model.TvRageId,
-            TvMazeId = model.TvMazeId,
-            TmdbId = model.TmdbId,
-            MalIds = model.MalIds,
-            AniListIds = model.AniListIds,
             FirstAired = model.FirstAired,
             LastAired = model.LastAired,
             OriginalTitle = model.OriginalTitle,
             CleanTitle = model.CleanTitle,
             CleanOriginalTitle = model.CleanOriginalTitle,
-            ImdbId = model.ImdbId,
             TitleSlug = model.TitleSlug,
             Certification = model.Certification,
             Genres = model.Genres,
@@ -135,16 +123,10 @@ public static class GameResourceMapper
             MonitorNewItems = resource.MonitorNewItems,
             Runtime = resource.Runtime,
             IgdbId = resource.IgdbId,
-            TvRageId = resource.TvRageId,
-            TvMazeId = resource.TvMazeId,
-            TmdbId = resource.TmdbId,
-            MalIds = resource.MalIds,
-            AniListIds = resource.AniListIds,
             FirstAired = resource.FirstAired,
             OriginalTitle = resource.OriginalTitle,
             CleanTitle = resource.CleanTitle,
             CleanOriginalTitle = resource.CleanOriginalTitle,
-            ImdbId = resource.ImdbId,
             TitleSlug = resource.TitleSlug,
             RootFolderPath = resource.RootFolderPath,
             Certification = resource.Certification,

@@ -17,8 +17,7 @@
   flex: 0 0 70px;
 }
 
-.igdbId,
-.imdbId {
+.igdbId {
   composes: cell;
 
   flex: 0 0 110px;

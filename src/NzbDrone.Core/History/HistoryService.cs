@@ -169,8 +169,6 @@ namespace NzbDrone.Core.History
                 history.Data.Add("Size", message.RemoteContent.Release.Size.ToString());
                 history.Data.Add("DownloadUrl", message.RemoteContent.Release.DownloadUrl);
                 history.Data.Add("Guid", message.RemoteContent.Release.Guid);
-                history.Data.Add("TvRageId", message.RemoteContent.Release.TvRageId.ToString());
-                history.Data.Add("ImdbId", message.RemoteContent.Release.ImdbId);
                 history.Data.Add("Protocol", ((int)message.RemoteContent.Release.DownloadProtocol).ToString());
                 history.Data.Add("CustomFormatScore", message.RemoteContent.CustomFormatScore.ToString());
                 history.Data.Add("GameMatchType", message.RemoteContent.GameMatchType.ToString());

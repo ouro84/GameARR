@@ -116,13 +116,13 @@ namespace NzbDrone.Core.Test.ImportListTests
         }
 
         [Test]
-        public void should_not_deduplicate_items_with_same_title_but_different_tmdb_id()
+        public void should_not_deduplicate_items_with_same_title_but_different_igdb_id()
         {
             var games = new List<ImportListItemInfo>
             {
-                new() { Title = "Doctor Who", IgdbId = 0, TmdbId = 1 },
-                new() { Title = "Doctor Who", IgdbId = 0, TmdbId = 2 },
-                new() { Title = "Doctor Who", IgdbId = 0, TmdbId = 3 }
+                new() { Title = "Doctor Who", IgdbId = 1 },
+                new() { Title = "Doctor Who", IgdbId = 2 },
+                new() { Title = "Doctor Who", IgdbId = 3 }
             };
 
             WithList(1, true, true, new ImportListFetchResult { Games = games });
@@ -131,12 +131,12 @@ namespace NzbDrone.Core.Test.ImportListTests
         }
 
         [Test]
-        public void should_deduplicate_items_with_same_tmdb_id_and_title()
+        public void should_deduplicate_items_with_same_igdb_id_and_title()
         {
             var games = new List<ImportListItemInfo>
             {
-                new() { Title = "Doctor Who", IgdbId = 0, TmdbId = 1 },
-                new() { Title = "Doctor Who", IgdbId = 0, TmdbId = 1 }
+                new() { Title = "Doctor Who", IgdbId = 1 },
+                new() { Title = "Doctor Who", IgdbId = 1 }
             };
 
             WithList(1, true, true, new ImportListFetchResult { Games = games });

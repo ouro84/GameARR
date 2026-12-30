@@ -21,9 +21,6 @@ namespace NzbDrone.Core.Tv
         Game AddGame(Game newGame);
         List<Game> AddGames(List<Game> newGames);
         Game FindByIgdbId(int igdbId);
-        List<Game> FindByTvRageId(int tvRageId);
-        List<Game> FindByImdbId(string imdbId);
-        List<Game> FindByTmdbId(int tmdbId);
         List<Game> FindAllByTitle(string title);
         List<Game> FindAllByTitle(string title, int year);
         Game FindByPath(string path);
@@ -105,21 +102,6 @@ namespace NzbDrone.Core.Tv
         public Game FindByIgdbId(int igdbId)
         {
             return _gameRepository.FindByIgdbId(igdbId);
-        }
-
-        public List<Game> FindByTvRageId(int tvRageId)
-        {
-            return _gameRepository.FindByTvRageId(tvRageId);
-        }
-
-        public List<Game> FindByImdbId(string imdbId)
-        {
-            return _gameRepository.FindByImdbId(imdbId);
-        }
-
-        public List<Game> FindByTmdbId(int tmdbId)
-        {
-            return _gameRepository.FindByTmdbId(tmdbId);
         }
 
         public List<Game> FindAllByTitle(string title)

@@ -99,48 +99,6 @@ namespace NzbDrone.Core.Test.TvTests
         }
 
         [Test]
-        public void should_update_tvrage_id_if_changed()
-        {
-            var newGameInfo = _game.JsonClone();
-            newGameInfo.TvRageId = _game.TvRageId + 1;
-
-            GivenNewGameInfo(newGameInfo);
-
-            Subject.Execute(new RefreshGameCommand(new List<int> { _game.Id }));
-
-            Mocker.GetMock<IGameService>()
-                .Verify(v => v.UpdateGame(It.Is<Game>(s => s.TvRageId == newGameInfo.TvRageId), It.IsAny<bool>(), It.IsAny<bool>()));
-        }
-
-        [Test]
-        public void should_update_tvmaze_id_if_changed()
-        {
-            var newGameInfo = _game.JsonClone();
-            newGameInfo.TvMazeId = _game.TvMazeId + 1;
-
-            GivenNewGameInfo(newGameInfo);
-
-            Subject.Execute(new RefreshGameCommand(new List<int> { _game.Id }));
-
-            Mocker.GetMock<IGameService>()
-                .Verify(v => v.UpdateGame(It.Is<Game>(s => s.TvMazeId == newGameInfo.TvMazeId), It.IsAny<bool>(), It.IsAny<bool>()));
-        }
-
-        [Test]
-        public void should_update_tmdb_id_if_changed()
-        {
-            var newGameInfo = _game.JsonClone();
-            newGameInfo.TmdbId = _game.TmdbId + 1;
-
-            GivenNewGameInfo(newGameInfo);
-
-            Subject.Execute(new RefreshGameCommand(new List<int> { _game.Id }));
-
-            Mocker.GetMock<IGameService>()
-                .Verify(v => v.UpdateGame(It.Is<Game>(s => s.TmdbId == newGameInfo.TmdbId), It.IsAny<bool>(), It.IsAny<bool>()));
-        }
-
-        [Test]
         public void should_mark_as_deleted_if_igdb_no_longer_has_the_game()
         {
             GameStatusType? savedStatus = null;

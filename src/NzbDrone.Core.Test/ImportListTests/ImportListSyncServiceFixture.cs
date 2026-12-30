@@ -42,46 +42,22 @@ namespace NzbDrone.Core.Test.ImportListTests
             _existingGames = Builder<Game>.CreateListOfSize(3)
                 .TheFirst(1)
                 .With(s => s.IgdbId = 6)
-                .With(s => s.ImdbId = "6")
-                .With(s => s.TmdbId = 6)
-                .With(s => s.MalIds = new HashSet<int> { 6 })
-                .With(s => s.AniListIds = new HashSet<int> { 6 })
                 .With(s => s.Monitored = true)
                 .TheNext(1)
                 .With(s => s.IgdbId = 7)
-                .With(s => s.ImdbId = "7")
-                .With(s => s.TmdbId = 7)
-                .With(s => s.MalIds = new HashSet<int> { 7 })
-                .With(s => s.AniListIds = new HashSet<int> { 7 })
                 .With(s => s.Monitored = true)
                 .TheNext(1)
                 .With(s => s.IgdbId = 8)
-                .With(s => s.ImdbId = "8")
-                .With(s => s.TmdbId = 8)
-                .With(s => s.MalIds = new HashSet<int> { 8 })
-                .With(s => s.AniListIds = new HashSet<int> { 8 })
                 .With(s => s.Monitored = true)
                 .Build().ToList();
 
             _list2Games = Builder<ImportListItemInfo>.CreateListOfSize(3)
                 .TheFirst(1)
                 .With(s => s.IgdbId = 6)
-                .With(s => s.ImdbId = "6")
-                .With(s => s.TmdbId = 6)
-                .With(s => s.MalId = 6)
-                .With(s => s.AniListId = 6)
                 .TheNext(1)
                 .With(s => s.IgdbId = 7)
-                .With(s => s.ImdbId = "7")
-                .With(s => s.TmdbId = 7)
-                .With(s => s.MalId = 7)
-                .With(s => s.AniListId = 7)
                 .TheNext(1)
                 .With(s => s.IgdbId = 8)
-                .With(s => s.ImdbId = "8")
-                .With(s => s.TmdbId = 8)
-                .With(s => s.MalId = 8)
-                .With(s => s.AniListId = 8)
                 .Build().ToList();
 
             _importListFetch = new ImportListFetchResult(_list1Games, false);
@@ -384,9 +360,6 @@ namespace NzbDrone.Core.Test.ImportListTests
             WithCleanLevel(ListSyncLevelType.KeepAndUnmonitor);
             _importListFetch.Games.ForEach(m => m.ImportListId = 1);
 
-            // IGDB gives none of the other identifiers: neither the games nor the items have one
-            _existingGames.ForEach(g => (g.ImdbId, g.TmdbId, g.MalIds, g.AniListIds) = (null, 0, [], []));
-
             Mocker.GetMock<IImportListItemService>()
                 .Setup(s => s.All())
                 .Returns(new List<ImportListItemInfo> { new() { IgdbId = _existingGames[0].IgdbId } });
@@ -395,82 +368,6 @@ namespace NzbDrone.Core.Test.ImportListTests
 
             Mocker.GetMock<IGameService>()
                   .Verify(v => v.UpdateGames(It.Is<List<Game>>(s => s.Count == 2 && s.All(m => !m.Monitored)), false), Times.Once());
-        }
-
-        [Test]
-        public void should_not_clean_on_clean_library_if_imdb_match()
-        {
-            WithList(1, true);
-            WithCleanLevel(ListSyncLevelType.KeepAndUnmonitor);
-            var importListItems = WithImportListItems(_existingGames.Count - 1);
-            _importListFetch.Games.ForEach(m => m.ImportListId = 1);
-
-            for (var i = 0; i < importListItems.Count; i++)
-            {
-                importListItems[i].ImdbId = _existingGames[i].ImdbId;
-            }
-
-            Subject.Execute(_commandAll);
-
-            Mocker.GetMock<IGameService>()
-                  .Verify(v => v.UpdateGames(It.Is<List<Game>>(s => s.Count == 1 && s.All(m => !m.Monitored)), false), Times.Once());
-        }
-
-        [Test]
-        public void should_not_clean_on_clean_library_if_tmdb_match()
-        {
-            WithList(1, true);
-            WithCleanLevel(ListSyncLevelType.KeepAndUnmonitor);
-            var importListItems = WithImportListItems(_existingGames.Count - 1);
-            _importListFetch.Games.ForEach(m => m.ImportListId = 1);
-
-            for (var i = 0; i < importListItems.Count; i++)
-            {
-                importListItems[i].TmdbId = _existingGames[i].TmdbId;
-            }
-
-            Subject.Execute(_commandAll);
-
-            Mocker.GetMock<IGameService>()
-                .Verify(v => v.UpdateGames(It.Is<List<Game>>(s => s.Count == 1 && s.All(m => !m.Monitored)), false), Times.Once());
-        }
-
-        [Test]
-        public void should_not_clean_on_clean_library_if_malid_match()
-        {
-            WithList(1, true);
-            WithCleanLevel(ListSyncLevelType.KeepAndUnmonitor);
-            var importListItems = WithImportListItems(_existingGames.Count - 1);
-            _importListFetch.Games.ForEach(m => m.ImportListId = 1);
-
-            for (var i = 0; i < importListItems.Count; i++)
-            {
-                importListItems[i].MalId = _existingGames[i].MalIds.First();
-            }
-
-            Subject.Execute(_commandAll);
-
-            Mocker.GetMock<IGameService>()
-                .Verify(v => v.UpdateGames(It.Is<List<Game>>(s => s.Count == 1 && s.All(m => !m.Monitored)), false), Times.Once());
-        }
-
-        [Test]
-        public void should_not_clean_on_clean_library_if_anilistid_match()
-        {
-            WithList(1, true);
-            WithCleanLevel(ListSyncLevelType.KeepAndUnmonitor);
-            var importListItems = WithImportListItems(_existingGames.Count - 1);
-            _importListFetch.Games.ForEach(m => m.ImportListId = 1);
-
-            for (var i = 0; i < importListItems.Count; i++)
-            {
-                importListItems[i].AniListId = _existingGames[i].AniListIds.First();
-            }
-
-            Subject.Execute(_commandAll);
-
-            Mocker.GetMock<IGameService>()
-                .Verify(v => v.UpdateGames(It.Is<List<Game>>(s => s.Count == 1 && s.All(m => !m.Monitored)), false), Times.Once());
         }
 
         [Test]
@@ -671,8 +568,6 @@ namespace NzbDrone.Core.Test.ImportListTests
         [Test]
         public void should_not_add_an_item_without_an_igdb_id()
         {
-            _list1Games.First().ImdbId = "tt0496424";
-            _list1Games.First().TmdbId = 1396;
             _importListFetch.Games.ForEach(m => m.ImportListId = 1);
             WithList(1, true);
 

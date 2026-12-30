@@ -87,7 +87,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         [Test]
         public void should_find_content()
         {
-            Subject.Map(_parsedContentInfo, _game.TvRageId, _game.ImdbId, _game.TmdbId);
+            Subject.Map(_parsedContentInfo);
 
             Mocker.GetMock<IContentService>()
                 .Verify(v => v.FindContent(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>()), Times.Once());
@@ -96,7 +96,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         [Test]
         public void should_match_content_with_search_criteria()
         {
-            Subject.Map(_parsedContentInfo, _game.TvRageId, _game.ImdbId, _game.TmdbId, _singleContentSearchCriteria);
+            Subject.Map(_parsedContentInfo, _singleContentSearchCriteria);
 
             Mocker.GetMock<IContentService>()
                 .Verify(v => v.FindContent(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>()), Times.Never());
@@ -107,7 +107,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         {
             _contents.First().ContentNumber = 10;
 
-            Subject.Map(_parsedContentInfo, _game.TvRageId, _game.ImdbId, _game.TmdbId, _singleContentSearchCriteria);
+            Subject.Map(_parsedContentInfo, _singleContentSearchCriteria);
 
             Mocker.GetMock<IContentService>()
                 .Verify(v => v.FindContent(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>()), Times.Once());
@@ -194,7 +194,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             _parsedContentInfo.ContentNumbers = new int[] { 0 };
             _parsedContentInfo.ReleaseTitle = "Series.Title.S01E00.Episode.Title.1080p.AMZN.WEB-DL.DDP5.1.H264-TEPES";
 
-            Subject.Map(_parsedContentInfo, _game.TvRageId, _game.ImdbId, _game.TmdbId);
+            Subject.Map(_parsedContentInfo);
 
             Mocker.GetMock<IContentService>()
                   .Verify(v => v.FindContent(_game.IgdbId, _parsedContentInfo.PlatformIds.First(), _parsedContentInfo.ContentNumbers.First()), Times.Once());

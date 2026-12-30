@@ -70,7 +70,6 @@ interface Game extends ModelBase {
   lastAired?: string;
   genres: string[];
   images: Image[];
-  imdbId?: string;
   monitored: boolean;
   monitorNewItems: MonitorNewItems;
   network: string;
@@ -96,9 +95,6 @@ interface Game extends ModelBase {
   originalTitle?: string;
   titleSlug: string;
   igdbId: number;
-  tvMazeId: number;
-  tvRageId: number;
-  tmdbId: number;
   translations: Translation[];
   year: number;
   addOptions: GameAddOptions;

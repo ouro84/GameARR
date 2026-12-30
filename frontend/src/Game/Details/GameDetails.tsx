@@ -405,9 +405,6 @@ function GameDetails({ gameId }: GameDetailsProps) {
 
   const {
     igdbId,
-    tvMazeId,
-    imdbId,
-    tmdbId,
     title,
     titleSlug,
     runtime,
@@ -677,9 +674,6 @@ function GameDetails({ gameId }: GameDetailsProps) {
                         <GameDetailsLinks
                           igdbId={igdbId}
                           titleSlug={titleSlug}
-                          tvMazeId={tvMazeId}
-                          imdbId={imdbId}
-                          tmdbId={tmdbId}
                         />
                       }
                       kind={kinds.DEFAULT}

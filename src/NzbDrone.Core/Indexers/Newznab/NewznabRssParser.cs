@@ -88,9 +88,6 @@ namespace NzbDrone.Core.Indexers.Newznab
         {
             releaseInfo = base.ProcessItem(item, releaseInfo);
 
-            releaseInfo.TvRageId = GetTvRageId(item);
-            releaseInfo.ImdbId = GetImdbId(item);
-            releaseInfo.TmdbId = GetTmdbId(item);
             releaseInfo.IndexerFlags = GetFlags(item);
 
             return releaseInfo;
@@ -158,42 +155,6 @@ namespace NzbDrone.Core.Indexers.Newznab
             }
 
             return base.GetPublishDate(item);
-        }
-
-        protected virtual int GetTvRageId(XElement item)
-        {
-            var tvRageIdString = TryGetNewznabAttribute(item, "rageid");
-
-            if (!tvRageIdString.IsNullOrWhiteSpace() && int.TryParse(tvRageIdString, out var tvRageId))
-            {
-                return tvRageId;
-            }
-
-            return 0;
-        }
-
-        protected virtual string GetImdbId(XElement item)
-        {
-            var imdbIdString = TryGetNewznabAttribute(item, "imdb");
-
-            if (!imdbIdString.IsNullOrWhiteSpace() && int.TryParse(imdbIdString, out var imdbId) && imdbId > 0)
-            {
-                return $"tt{imdbId:D7}";
-            }
-
-            return null;
-        }
-
-        protected virtual int GetTmdbId(XElement item)
-        {
-            var tmdbIdString = TryGetNewznabAttribute(item, "tmdbid");
-
-            if (!tmdbIdString.IsNullOrWhiteSpace() && int.TryParse(tmdbIdString, out var tmdbId))
-            {
-                return tmdbId;
-            }
-
-            return 0;
         }
 
         protected IndexerFlags GetFlags(XElement item)

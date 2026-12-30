@@ -13,9 +13,6 @@ public class ReleaseInfoResource
     public int IndexerId { get; set; }
     public string? Indexer { get; set; }
     public string? Title { get; set; }
-    public int TvRageId { get; set; }
-    public string? ImdbId { get; set; }
-    public int TmdbId { get; set; }
     public DateTime PublishDate { get; set; }
     public string? CommentUrl { get; set; }
     public string? DownloadUrl { get; set; }
@@ -45,9 +42,6 @@ public static class ReleaseInfoResourceMapper
             IndexerId = releaseInfo.IndexerId,
             Indexer = releaseInfo.Indexer,
             Title = releaseInfo.Title,
-            TvRageId = releaseInfo.TvRageId,
-            ImdbId = releaseInfo.ImdbId,
-            TmdbId = releaseInfo.TmdbId,
             PublishDate = releaseInfo.PublishDate,
             CommentUrl = releaseInfo.CommentUrl,
             DownloadUrl = releaseInfo.DownloadUrl,

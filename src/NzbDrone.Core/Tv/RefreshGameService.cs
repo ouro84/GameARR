@@ -91,12 +91,6 @@ namespace NzbDrone.Core.Tv
             game.Title = gameInfo.Title;
             game.Year = gameInfo.Year;
             game.TitleSlug = gameInfo.TitleSlug;
-            game.TvRageId = gameInfo.TvRageId;
-            game.TvMazeId = gameInfo.TvMazeId;
-            game.TmdbId = gameInfo.TmdbId;
-            game.ImdbId = gameInfo.ImdbId;
-            game.MalIds = gameInfo.MalIds;
-            game.AniListIds = gameInfo.AniListIds;
             game.AirTime = gameInfo.AirTime;
             game.Overview = gameInfo.Overview;
             game.OriginalLanguage = gameInfo.OriginalLanguage;

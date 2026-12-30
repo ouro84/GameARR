@@ -54,9 +54,6 @@ export interface SuggestedSeries
     | 'images'
     | 'translations'
     | 'igdbId'
-    | 'tvMazeId'
-    | 'imdbId'
-    | 'tmdbId'
   > {
   firstCharacter: string;
   tags: Tag[];
@@ -93,9 +90,6 @@ function useSeriesSuggestions(tagList: ReadonlyArray<Tag>) {
         images,
         translations = [],
         igdbId,
-        tvMazeId,
-        imdbId,
-        tmdbId,
         tags = [],
       } = series;
 
@@ -107,9 +101,6 @@ function useSeriesSuggestions(tagList: ReadonlyArray<Tag>) {
         images,
         translations,
         igdbId,
-        tvMazeId,
-        imdbId,
-        tmdbId,
         firstCharacter: title.charAt(0).toLowerCase(),
         tags: tags.reduce<Tag[]>((acc, id) => {
           const matchingTag = tagList.find((tag) => tag.id === id);

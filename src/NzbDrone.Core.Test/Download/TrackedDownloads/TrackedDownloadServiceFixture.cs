@@ -9,6 +9,7 @@ using NzbDrone.Core.Download.TrackedDownloads;
 using NzbDrone.Core.History;
 using NzbDrone.Core.Indexers;
 using NzbDrone.Core.Indexers.TorrentRss;
+using NzbDrone.Core.IndexerSearch.Definitions;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
@@ -127,7 +128,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             };
 
             Mocker.GetMock<IParsingService>()
-                .Setup(s => s.Map(It.IsAny<ParsedContentInfo>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), null))
+                .Setup(s => s.Map(It.IsAny<ParsedContentInfo>(), (SearchCriteriaBase)null))
                 .Returns(remoteContent);
 
             var client = new DownloadClientDefinition()
@@ -174,7 +175,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                                 };
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.Map(It.IsAny<ParsedContentInfo>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), null))
+                  .Setup(s => s.Map(It.IsAny<ParsedContentInfo>(), (SearchCriteriaBase)null))
                   .Returns(remoteContent);
 
             Mocker.GetMock<IHistoryService>()
@@ -204,7 +205,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             Subject.GetTrackedDownloads().Should().HaveCount(1);
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.Map(It.IsAny<ParsedContentInfo>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), null))
+                  .Setup(s => s.Map(It.IsAny<ParsedContentInfo>(), (SearchCriteriaBase)null))
                   .Returns(default(RemoteContent));
 
             Subject.Handle(new ContentInfoRefreshedEvent(remoteContent.Game, new List<Content>(), new List<Content>(), remoteContent.Contents));
@@ -232,7 +233,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             };
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.Map(It.IsAny<ParsedContentInfo>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), null))
+                  .Setup(s => s.Map(It.IsAny<ParsedContentInfo>(), (SearchCriteriaBase)null))
                   .Returns(default(RemoteContent));
 
             Mocker.GetMock<IHistoryService>()
@@ -262,7 +263,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             Subject.GetTrackedDownloads().Should().HaveCount(1);
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.Map(It.IsAny<ParsedContentInfo>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), null))
+                  .Setup(s => s.Map(It.IsAny<ParsedContentInfo>(), (SearchCriteriaBase)null))
                   .Returns(default(RemoteContent));
 
             Subject.Handle(new ContentInfoRefreshedEvent(remoteContent.Game, new List<Content>(), new List<Content>(), remoteContent.Contents));
@@ -290,7 +291,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             };
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.Map(It.IsAny<ParsedContentInfo>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), null))
+                  .Setup(s => s.Map(It.IsAny<ParsedContentInfo>(), (SearchCriteriaBase)null))
                   .Returns(default(RemoteContent));
 
             Mocker.GetMock<IHistoryService>()
@@ -320,7 +321,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             Subject.GetTrackedDownloads().Should().HaveCount(1);
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.Map(It.IsAny<ParsedContentInfo>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), null))
+                  .Setup(s => s.Map(It.IsAny<ParsedContentInfo>(), (SearchCriteriaBase)null))
                   .Returns(default(RemoteContent));
 
             Subject.Handle(new GameDeletedEvent([remoteContent.Game], true, true));
@@ -507,7 +508,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                                 };
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.Map(It.IsAny<ParsedContentInfo>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), null))
+                  .Setup(s => s.Map(It.IsAny<ParsedContentInfo>(), (SearchCriteriaBase)null))
                   .Returns(remoteContent);
 
             Mocker.GetMock<IHistoryService>()
@@ -536,7 +537,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             Subject.TrackDownload(client, item);
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.Map(It.IsAny<ParsedContentInfo>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), null))
+                  .Setup(s => s.Map(It.IsAny<ParsedContentInfo>(), (SearchCriteriaBase)null))
                   .Returns(new RemoteContent { Contents = [] });
         }
 
@@ -549,7 +550,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             GivenTrackedDownloadForGame(null, [game, otherGame]);
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.Map(It.IsAny<ParsedContentInfo>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), null))
+                  .Setup(s => s.Map(It.IsAny<ParsedContentInfo>(), (SearchCriteriaBase)null))
                   .Returns(new RemoteContent { Game = game, Contents = [] });
 
             Subject.Handle(new GameDeletedEvent([otherGame], false, false));
@@ -566,7 +567,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             GivenTrackedDownloadForGame(game);
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.Map(It.IsAny<ParsedContentInfo>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), null))
+                  .Setup(s => s.Map(It.IsAny<ParsedContentInfo>(), (SearchCriteriaBase)null))
                   .Returns(new RemoteContent { AmbiguousGames = [game, addedGame], Contents = [] });
 
             Subject.Handle(new GameAddedEvent(addedGame));

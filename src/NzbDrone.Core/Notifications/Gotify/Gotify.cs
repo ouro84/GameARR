@@ -4,7 +4,6 @@ using System.Linq;
 using System.Text;
 using FluentValidation.Results;
 using NLog;
-using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Localization;
 using NzbDrone.Core.MediaCover;
 using NzbDrone.Core.Tv;
@@ -85,7 +84,6 @@ namespace NzbDrone.Core.Notifications.Gotify
 
             try
             {
-                var isMarkdown = false;
                 const string title = "Test Notification";
 
                 var sb = new StringBuilder();
@@ -99,23 +97,16 @@ namespace NzbDrone.Core.Notifications.Gotify
 
                 if (Settings.IncludeGamePoster)
                 {
-                    isMarkdown = true;
-
                     sb.AppendLine($"\r![]({SonarrImageUrl})");
                     payload.SetImage(SonarrImageUrl);
                 }
 
-                if (Settings.MetadataLinks.Any())
-                {
-                    isMarkdown = true;
-
-                    sb.AppendLine("");
-                    sb.AppendLine("[Sonarr.tv](https://sonarr.tv)");
-                    payload.SetClickUrl("https://sonarr.tv");
-                }
+                sb.AppendLine("");
+                sb.AppendLine("[Sonarr.tv](https://sonarr.tv)");
+                payload.SetClickUrl("https://sonarr.tv");
 
                 payload.Message = sb.ToString();
-                payload.SetContentType(isMarkdown);
+                payload.SetContentType(true);
 
                 _proxy.SendNotification(payload, Settings);
             }
@@ -155,47 +146,12 @@ namespace NzbDrone.Core.Notifications.Gotify
                     }
                 }
 
-                if (Settings.MetadataLinks.Any())
+                foreach (var link in NotificationMetadataLinkGenerator.GenerateLinks(game))
                 {
                     isMarkdown = true;
                     sb.AppendLine("");
-
-                    foreach (var link in Settings.MetadataLinks)
-                    {
-                        var linkType = (MetadataLinkType)link;
-                        var linkText = "";
-                        var linkUrl = "";
-
-                        if (linkType == MetadataLinkType.Imdb && game.ImdbId.IsNotNullOrWhiteSpace())
-                        {
-                            linkText = "IMDb";
-                            linkUrl = $"https://www.imdb.com/title/{game.ImdbId}";
-                        }
-
-                        if (linkType == MetadataLinkType.Igdb && game.TitleSlug.IsNotNullOrWhiteSpace())
-                        {
-                            linkText = "IGDB";
-                            linkUrl = NotificationMetadataLinkGenerator.GetIgdbUrl(game);
-                        }
-
-                        if (linkType == MetadataLinkType.Tvmaze && game.TvMazeId > 0)
-                        {
-                            linkText = "TVMaze";
-                            linkUrl = $"http://www.tvmaze.com/shows/{game.TvMazeId}/_";
-                        }
-
-                        if (linkUrl.IsNullOrWhiteSpace())
-                        {
-                            continue;
-                        }
-
-                        sb.AppendLine($"[{linkText}]({linkUrl})");
-
-                        if (link == Settings.PreferredMetadataLink)
-                        {
-                            payload.SetClickUrl(linkUrl);
-                        }
-                    }
+                    sb.AppendLine($"[{link.Label}]({link.Link})");
+                    payload.SetClickUrl(link.Link);
                 }
             }
 

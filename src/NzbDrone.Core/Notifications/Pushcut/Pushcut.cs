@@ -86,7 +86,7 @@ namespace NzbDrone.Core.Notifications.Pushcut
 
         private List<NotificationMetadataLink> GetLinks(Game game)
         {
-            return NotificationMetadataLinkGenerator.GenerateLinks(game, Settings.MetadataLinks);
+            return NotificationMetadataLinkGenerator.GenerateLinks(game);
         }
     }
 }

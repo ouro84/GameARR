@@ -194,12 +194,7 @@ const seriesTokens = [
   { token: '{Series Year}', example: '2010' },
 ];
 
-const seriesIdTokens = [
-  { token: '{ImdbId}', example: 'tt12345' },
-  { token: '{IgdbId}', example: '12345' },
-  { token: '{TmdbId}', example: '11223' },
-  { token: '{TvMazeId}', example: '54321' },
-];
+const seriesIdTokens = [{ token: '{IgdbId}', example: '12345' }];
 
 const seasonTokens = [
   { token: '{season:0}', example: '1' },

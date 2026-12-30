@@ -132,7 +132,7 @@ namespace NzbDrone.Core.Test.HistoryTests
 
             var remoteContent = new RemoteContent
             {
-                GameMatchType = GameMatchType.Id,
+                GameMatchType = GameMatchType.Alias,
                 ParsedContentInfo = new ParsedContentInfo { Quality = new QualityModel(Quality.Bluray1080p), FullPort = true },
                 Release = new ReleaseInfo { Title = "Game.Title.S01" },
                 Contents = [new Content { Id = 1, GameId = 2 }],
@@ -143,7 +143,7 @@ namespace NzbDrone.Core.Test.HistoryTests
 
             var stored = Subject.All().Single();
 
-            stored.Data[ContentHistory.GAME_MATCH_TYPE].Should().Be("Id");
+            stored.Data[ContentHistory.GAME_MATCH_TYPE].Should().Be("Alias");
             new GrabbedReleaseInfo([stored]).ReleaseType.Should().Be(ReleaseType.FullPort);
         }
     }

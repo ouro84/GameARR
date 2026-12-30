@@ -16,8 +16,7 @@ interface SeriesSearchResultProps extends SuggestedSeries {
 }
 
 function SeriesSearchResult(props: SeriesSearchResultProps) {
-  const { match, title, images, igdbId, tvMazeId, imdbId, tmdbId, tags } =
-    props;
+  const { match, title, images, igdbId, tags } = props;
 
   let tag: Tag | null = null;
 
@@ -40,18 +39,6 @@ function SeriesSearchResult(props: SeriesSearchResultProps) {
 
         {match.key === 'igdbId' && igdbId ? (
           <div className={styles.alternateTitle}>IgdbId: {igdbId}</div>
-        ) : null}
-
-        {match.key === 'tvMazeId' && tvMazeId ? (
-          <div className={styles.alternateTitle}>TvMazeId: {tvMazeId}</div>
-        ) : null}
-
-        {match.key === 'imdbId' && imdbId ? (
-          <div className={styles.alternateTitle}>ImdbId: {imdbId}</div>
-        ) : null}
-
-        {match.key === 'tmdbId' && tmdbId ? (
-          <div className={styles.alternateTitle}>TmdbId: {tmdbId}</div>
         ) : null}
 
         {tag ? (

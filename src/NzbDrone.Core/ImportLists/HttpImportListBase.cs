@@ -170,7 +170,7 @@ namespace NzbDrone.Core.ImportLists
 
         protected virtual bool IsValidItem(ImportListItemInfo listItem)
         {
-            if (listItem.Title.IsNullOrWhiteSpace() && listItem.ImdbId.IsNullOrWhiteSpace() && listItem.TmdbId == 0)
+            if (listItem.Title.IsNullOrWhiteSpace() && listItem.IgdbId == 0)
             {
                 return false;
             }

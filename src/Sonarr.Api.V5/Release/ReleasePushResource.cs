@@ -11,9 +11,6 @@ public class ReleasePushResource : RestResource
     public int IndexerId { get; set; }
     public string? Indexer { get; set; }
     public string? Title { get; set; }
-    public int TvRageId { get; set; }
-    public string? ImdbId { get; set; }
-    public int TmdbId { get; set; }
     public IEnumerable<string> Rejections { get; set; } = [];
     public DateTime PublishDate { get; set; }
     public string? CommentUrl { get; set; }
@@ -59,9 +56,6 @@ public static class ReleasePushResourceMapper
         model.IndexerId = resource.IndexerId;
         model.Indexer = resource.Indexer;
         model.DownloadProtocol = resource.Protocol;
-        model.TvRageId = resource.TvRageId;
-        model.ImdbId = resource.ImdbId;
-        model.TmdbId = resource.TmdbId;
         model.PublishDate = resource.PublishDate.ToUniversalTime();
         model.IndexerFlags = (IndexerFlags)resource.IndexerFlags;
 

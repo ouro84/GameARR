@@ -20,7 +20,6 @@ namespace NzbDrone.Core.Parser.Model
     {
         Unknown = 0,
         Title = 1,
-        Alias = 2,
-        Id = 3
+        Alias = 2
     }
 }

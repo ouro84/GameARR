@@ -19,9 +19,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _series = Builder<Game>
                       .CreateNew()
                       .With(s => s.Title = "Series Title")
-                      .With(s => s.ImdbId = "tt12345")
                       .With(s => s.IgdbId = 12345)
-                      .With(s => s.TvRageId = 54321)
                       .Build();
 
             _namingConfig = NamingConfig.Default;
@@ -31,39 +29,12 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         }
 
         [Test]
-        public void should_add_imdb_id()
-        {
-            _namingConfig.SeriesFolderFormat = "{Series Title} ({ImdbId})";
-
-            Subject.GetSeriesFolder(_series)
-                   .Should().Be($"Series Title ({_series.ImdbId})");
-        }
-
-        [Test]
         public void should_add_igdb_id()
         {
             _namingConfig.SeriesFolderFormat = "{Series Title} ({IgdbId})";
 
             Subject.GetSeriesFolder(_series)
                    .Should().Be($"Series Title ({_series.IgdbId})");
-        }
-
-        [Test]
-        public void should_add_tvmaze_id()
-        {
-            _namingConfig.SeriesFolderFormat = "{Series Title} ({TvMazeId})";
-
-            Subject.GetSeriesFolder(_series)
-                   .Should().Be($"Series Title ({_series.TvMazeId})");
-        }
-
-        [Test]
-        public void should_add_tmdb_id()
-        {
-            _namingConfig.SeriesFolderFormat = "{Series Title} ({TmdbId})";
-
-            Subject.GetSeriesFolder(_series)
-                .Should().Be($"Series Title ({_series.TmdbId})");
         }
     }
 }

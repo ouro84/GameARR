@@ -42,11 +42,6 @@ const columns = [
     label: () => translate('IgdbId'),
     isVisible: true,
   },
-  {
-    name: 'imdbId',
-    label: () => translate('ImdbId'),
-    isVisible: true,
-  },
 ];
 
 const bodyPadding = dimensions.pageContentBodyPadding;
@@ -89,7 +84,6 @@ function Row({ index, style, data }: ListChildComponentProps<RowItemData>) {
         key={game.id}
         title={game.title}
         igdbId={game.igdbId}
-        imdbId={game.imdbId}
         year={game.year}
       />
     </VirtualTableRowButton>
@@ -169,8 +163,7 @@ function SelectGameModalContent(props: SelectGameModalContentProps) {
       sortedGames.filter(
         (item) =>
           item.title.toLowerCase().includes(filter.toLowerCase()) ||
-          item.igdbId.toString().includes(filter) ||
-          item.imdbId?.includes(filter)
+          item.igdbId.toString().includes(filter)
       ),
     [sortedGames, filter]
   );

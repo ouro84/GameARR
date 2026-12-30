@@ -95,7 +95,7 @@ namespace NzbDrone.Core.ImportLists
 
             Task.WaitAll(taskList.ToArray());
 
-            result.Games = result.Games.DistinctBy(r => new { r.IgdbId, r.TmdbId, r.ImdbId, r.Title }).ToList();
+            result.Games = result.Games.DistinctBy(r => new { r.IgdbId, r.Title }).ToList();
 
             _logger.Debug("Found {0} total reports from {1} lists", result.Games.Count, importLists.Count);
 
