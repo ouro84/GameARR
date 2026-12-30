@@ -345,12 +345,12 @@ function MissingContent() {
               <ConfirmModal
                 isOpen={isConfirmSearchAllModalOpen}
                 kind={kinds.DANGER}
-                title={translate('SearchForAllMissingEpisodes')}
+                title={translate('SearchForAllMissingContents')}
                 message={
                   <div>
                     <div>
                       {translate(
-                        'SearchForAllMissingEpisodesConfirmationCount',
+                        'SearchForAllMissingContentsConfirmationCount',
                         {
                           totalRecords,
                         }

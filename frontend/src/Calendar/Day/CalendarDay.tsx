@@ -140,7 +140,7 @@ function CalendarDay({
         </div>
       )}
       {!events.length && view === calendarViews.DAY ? (
-        <div className={styles.noEvents}>{translate('NoEpisodesAiring')}</div>
+        <div className={styles.noEvents}>{translate('NoContentsReleased')}</div>
       ) : null}
       <div>
         {events.map((event) => {

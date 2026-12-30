@@ -90,15 +90,15 @@ function CalendarEventGroup({
     startTime,
     anyMonitored
   );
-  const expandLabel = translate('CalendarExpandEpisodeGroup', {
+  const expandLabel = translate('CalendarExpandContentGroup', {
     count: events.length,
-    series: game.title,
-    season: platformId,
+    game: game.title,
+    port: platformId,
     status: getCalendarStatusLabel(statusStyle),
   });
-  const collapseLabel = translate('CalendarCollapseEpisodeGroup', {
-    series: game.title,
-    season: platformId,
+  const collapseLabel = translate('CalendarCollapseContentGroup', {
+    game: game.title,
+    port: platformId,
   });
 
   const handleExpandPress = useCallback(() => {
@@ -169,7 +169,7 @@ function CalendarEventGroup({
             <Icon
               titleWrapperClassName={styles.statusIcon}
               name={icons.DOWNLOADING}
-              title={translate('AnEpisodeIsDownloading')}
+              title={translate('AContentIsDownloading')}
             />
           ) : null}
         </div>

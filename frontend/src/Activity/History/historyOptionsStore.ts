@@ -26,7 +26,7 @@ const { useOptions, useOption, setOptions, setOption, setSort } =
         },
         {
           name: 'games.sortTitle',
-          label: () => translate('SeriesSingular'),
+          label: () => translate('Game'),
           isSortable: true,
           isVisible: true,
         },
@@ -37,7 +37,7 @@ const { useOptions, useOption, setOptions, setOption, setSort } =
         },
         {
           name: 'contents.title',
-          label: () => translate('EpisodeTitle'),
+          label: () => translate('ContentTitle'),
           isVisible: true,
         },
         {
