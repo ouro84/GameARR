@@ -27,11 +27,11 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Manual
         public void Setup()
         {
             _game = Builder<Game>.CreateNew()
-                .With(s => s.Path = @"C:\TV\Game Title".AsOsAgnostic())
+                .With(s => s.Path = @"C:\Games\Game Title".AsOsAgnostic())
                 .With(s => s.OriginalLanguage = Language.English)
                 .Build();
 
-            _path = @"C:\Downloads\Game.Title.S01-S03\Game.Title.E05.mkv".AsOsAgnostic();
+            _path = @"C:\Downloads\Game.Title-GROUP\game.mkv".AsOsAgnostic();
 
             Mocker.GetMock<IGameService>()
                   .Setup(s => s.GetGame(_game.Id))
@@ -39,7 +39,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Manual
 
             Mocker.GetMock<IContentService>()
                   .Setup(s => s.GetContents(It.IsAny<IEnumerable<int>>()))
-                  .Returns(new List<Content> { new Content { Id = 1, PlatformId = 2, ContentNumber = 5 } });
+                  .Returns(new List<Content> { new Content { Id = 1, PlatformId = 2, ContentNumber = 1 } });
 
             Mocker.GetMock<IAggregationService>()
                   .Setup(s => s.Augment(It.IsAny<LocalContent>(), It.IsAny<DownloadClientItem>()))
@@ -59,18 +59,9 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Manual
         }
 
         [Test]
-        public void should_drop_multi_port_rejection_when_contents_were_picked()
+        public void should_keep_the_rejections_when_contents_were_picked()
         {
-            GivenRejections(new ImportRejection(ImportRejectionReason.MultiPort, "Unable to determine port"));
-
-            Reprocess().Rejections.Should().BeEmpty();
-        }
-
-        [Test]
-        public void should_keep_other_rejections_when_contents_were_picked()
-        {
-            GivenRejections(new ImportRejection(ImportRejectionReason.MultiPort, "Unable to determine port"),
-                            new ImportRejection(ImportRejectionReason.Sample, "Sample"));
+            GivenRejections(new ImportRejection(ImportRejectionReason.Sample, "Sample"));
 
             Reprocess().Rejections.Select(r => r.Reason).Should().Equal(ImportRejectionReason.Sample);
         }

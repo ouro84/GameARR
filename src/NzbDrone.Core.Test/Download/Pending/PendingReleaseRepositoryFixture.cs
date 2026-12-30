@@ -42,16 +42,17 @@ namespace NzbDrone.Core.Test.Download.Pending
                 .With(r => r.Id = 0)
                 .With(r => r.ParsedContentInfo = new ParsedContentInfo
                 {
-                    ReleaseTitle = "Game.Title.S01-S03",
-                    GameTitle = "Game Title",
-                    GameTitleInfo = new GameTitleInfo { Title = "Game Title", Year = 2001 },
-                    PlatformIds = [1, 2, 3],
-                    ContentNumbers = [4, 5],
-                    FullPort = true,
-                    IsPartialPort = true,
-                    IsPortExtra = true,
-                    IsSplitContent = true,
-                    HasDefaultPlatform = true,
+                    ReleaseTitle = "[PS2] Resident Evil 4 [EU-MULTI] ISO",
+                    GameTitle = "Resident Evil 4",
+                    PlatformKey = "ps2",
+                    Regions = [Region.Europe],
+                    IsMultiLanguage = true,
+                    Formats = ["ISO"],
+                    Version = "1.02",
+                    Contents = [ContentType.BaseGame, ContentType.Update],
+                    HasMultipleGames = true,
+                    IsRecomp = true,
+                    IsMacOrLinux = true,
                     Quality = new QualityModel(Quality.Bluray1080p),
                     Languages = [Language.French]
                 })

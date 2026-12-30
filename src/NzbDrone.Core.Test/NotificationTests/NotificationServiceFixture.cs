@@ -8,6 +8,7 @@ using NzbDrone.Core.Download.TrackedDownloads;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Notifications;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
 using NzbDrone.Test.Common;
@@ -37,12 +38,12 @@ namespace NzbDrone.Core.Test.NotificationTests
                   .Returns([_notification.Object]);
         }
 
-        private RemoteContent GivenRemoteContent(string title, params int[] platformIds)
+        private RemoteContent GivenRemoteContent(params int[] platformIds)
         {
             return new RemoteContent
             {
                 Game = _game,
-                ParsedContentInfo = Parser.Parser.ParseTitle(title),
+                ParsedContentInfo = new ParsedContentInfo { Quality = new QualityModel(Quality.Bluray1080p) },
                 Contents = platformIds
                     .SelectMany(s => Enumerable.Range(1, 2).Select(e => new Content { PlatformId = s, ContentNumber = e, Title = $"Content {e}" }))
                     .ToList()
@@ -70,12 +71,12 @@ namespace NzbDrone.Core.Test.NotificationTests
         }
 
         [Test]
-        public void should_show_port_range_when_grabbing_multi_port_pack()
+        public void should_show_the_ports_when_grabbing_several_ports()
         {
             GrabMessage sent = null;
             _notification.Setup(n => n.OnGrab(It.IsAny<GrabMessage>())).Callback<GrabMessage>(m => sent = m);
 
-            Subject.Handle(new ContentGrabbedEvent(GivenRemoteContent("Game.Title.S01-S03.1080p.BluRay.x264-RlsGrp", 1, 2, 3)));
+            Subject.Handle(new ContentGrabbedEvent(GivenRemoteContent(1, 2, 3)));
 
             sent.Message.Should().Be("Game Title - Ports 1-3 [Bluray-1080p]");
         }
@@ -86,30 +87,23 @@ namespace NzbDrone.Core.Test.NotificationTests
             GrabMessage sent = null;
             _notification.Setup(n => n.OnGrab(It.IsAny<GrabMessage>())).Callback<GrabMessage>(m => sent = m);
 
-            Subject.Handle(new ContentGrabbedEvent(GivenRemoteContent("Game.Title.S02E01E02.1080p.BluRay.x264-RlsGrp", 2)));
+            Subject.Handle(new ContentGrabbedEvent(GivenRemoteContent(2)));
 
             sent.Message.Should().Be("Game Title - 2x01x02 - Content 1 + Content 2 [Bluray-1080p]");
         }
 
         [Test]
-        public void should_show_port_range_when_multi_port_pack_is_imported()
+        public void should_show_the_ports_when_several_ports_are_imported()
         {
-            GivenImportCompleteMessage(GivenRemoteContent("Game.Title.S01-S03.1080p.BluRay.x264-RlsGrp", 1, 2, 3))
+            GivenImportCompleteMessage(GivenRemoteContent(1, 2, 3))
                 .Should().Be("Game Title - Ports 1-3 [Bluray-1080p]");
         }
 
         [Test]
         public void should_list_ports_when_imported_ports_are_not_contiguous()
         {
-            GivenImportCompleteMessage(GivenRemoteContent("Game.Title.S01-S03.1080p.BluRay.x264-RlsGrp", 1, 3))
+            GivenImportCompleteMessage(GivenRemoteContent(1, 3))
                 .Should().Be("Game Title - Ports 1, 3 [Bluray-1080p]");
-        }
-
-        [Test]
-        public void should_show_port_when_port_pack_is_imported()
-        {
-            GivenImportCompleteMessage(GivenRemoteContent("Game.Title.S02.1080p.BluRay.x264-RlsGrp", 2))
-                .Should().Be("Game Title - Port 2 [Bluray-1080p]");
         }
     }
 }

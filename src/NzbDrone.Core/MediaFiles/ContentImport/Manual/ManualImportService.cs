@@ -158,7 +158,7 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
             {
                 var downloadClientItem = GetTrackedDownload(downloadId)?.DownloadItem;
                 var contents = _contentService.GetContents(contentIds);
-                var finalReleaseGroup = releaseGroup ?? Parser.ReleaseGroupParser.ParseReleaseGroup(path);
+                var finalReleaseGroup = releaseGroup ?? Parser.Parser.ParsePath(path)?.ReleaseGroup;
                 var finalQuality = quality.Quality == Quality.Unknown ? QualityParser.ParseQuality(path) : quality;
                 var finalLanguages =
                     languages?.Count <= 1 && (languages?.SingleOrDefault() ?? Language.Unknown) == Language.Unknown
@@ -195,10 +195,7 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
 
                 var decision = _importDecisionMaker.GetDecision(localContent, downloadClientItem);
 
-                // The user picked the contents, so the port no longer has to come from the file name
-                var rejections = decision.Rejections.Where(r => r.Reason != ImportRejectionReason.MultiPort).ToArray();
-
-                return MapItem(new ImportDecision(localContent, rejections), rootFolder, downloadId, null);
+                return MapItem(decision, rootFolder, downloadId, null);
             }
 
             // This case will happen if the user selected a port, but didn't select the contents in the port then changed the language or quality.
@@ -221,7 +218,7 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
                     SceneSource = SceneSource(game, rootFolder),
                     ExistingFile = game.Path.IsParentPath(path),
                     Size = _diskProvider.GetFileSize(path),
-                    ReleaseGroup = releaseGroup ?? Parser.ReleaseGroupParser.ParseReleaseGroup(path),
+                    ReleaseGroup = releaseGroup ?? Parser.Parser.ParsePath(path)?.ReleaseGroup,
                     Languages = languages?.Count <= 1 && (languages?.SingleOrDefault() ?? Language.Unknown) == Language.Unknown ? LanguageParser.ParseLanguages(path) : languages,
                     Quality = quality.Quality == Quality.Unknown ? QualityParser.ParseQuality(path) : quality,
                     IndexerFlags = (IndexerFlags)indexerFlags
@@ -342,7 +339,7 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
                 {
                     var localContent = new LocalContent();
                     localContent.Path = file;
-                    localContent.ReleaseGroup = Parser.ReleaseGroupParser.ParseReleaseGroup(file);
+                    localContent.ReleaseGroup = Parser.Parser.ParsePath(file)?.ReleaseGroup;
                     localContent.Quality = QualityParser.ParseQuality(file);
                     localContent.Languages = LanguageParser.ParseLanguages(file);
                     localContent.Size = _diskProvider.GetFileSize(file);

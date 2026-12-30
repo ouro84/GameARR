@@ -12,8 +12,6 @@ public enum ImportRejectionReason
     GameFolder,
     InvalidFilePath,
     UnsupportedExtension,
-    PartialPort,
-    PortExtra,
     InvalidPortOrContent,
     UnableToParse,
     Error,
@@ -23,7 +21,6 @@ public enum ImportRejectionReason
     TitleMissing,
     TitleTba,
     MinimumFreeSpace,
-    FullPort,
     NoAudio,
     ContentUnexpected,
     ContentNotFoundInRelease,
@@ -31,11 +28,9 @@ public enum ImportRejectionReason
     SampleIndeterminate,
     Unpacking,
     ExistingFileHasMoreContents,
-    SplitContent,
     NotQualityUpgrade,
     NotRevisionUpgrade,
     NotCustomFormatUpgrade,
     NotCustomFormatUpgradeAfterRename,
-    MultiPort,
     MultipleGames
 }

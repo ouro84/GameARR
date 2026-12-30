@@ -45,10 +45,6 @@ namespace NzbDrone.Core.Test.IndexerTests
                 {
                     DownloadProtocol = DownloadProtocol.Torrent,
                     IndexerId = 1
-                },
-                ParsedContentInfo = new ParsedContentInfo
-                {
-                    FullPort = true
                 }
             });
 
@@ -56,44 +52,11 @@ namespace NzbDrone.Core.Test.IndexerTests
         }
 
         [Test]
-        public void should_return_port_time_for_port_packs()
+        public void should_return_the_seed_goals_of_the_indexer()
         {
             var settings = new TorznabSettings();
-            settings.SeedCriteria.PortPackSeedGoal = (int)PortPackSeedGoal.UsePortPackSeedGoal;
-            settings.SeedCriteria.PortPackSeedTime = 10;
-
-            Mocker.GetMock<ICachedIndexerSettingsProvider>()
-                     .Setup(v => v.GetSettings(It.IsAny<int>()))
-                     .Returns(new CachedIndexerSettings
-                     {
-                         FailDownloads = new HashSet<FailDownloads> { FailDownloads.Executables },
-                         SeedCriteriaSettings = settings.SeedCriteria
-                     });
-
-            var result = Subject.GetSeedConfiguration(new RemoteContent
-            {
-                Release = new ReleaseInfo
-                {
-                    DownloadProtocol = DownloadProtocol.Torrent,
-                    IndexerId = 1
-                },
-                ParsedContentInfo = new ParsedContentInfo
-                {
-                    FullPort = true
-                }
-            });
-
-            result.Should().NotBeNull();
-            result.SeedTime.Should().Be(TimeSpan.FromMinutes(10));
-        }
-
-        [Test]
-        public void should_return_port_ratio_for_port_packs_when_set()
-        {
-            var settings = new TorznabSettings();
-            settings.SeedCriteria.PortPackSeedGoal = (int)PortPackSeedGoal.UsePortPackSeedGoal;
             settings.SeedCriteria.SeedRatio = 1.0;
-            settings.SeedCriteria.PortPackSeedRatio = 10.0;
+            settings.SeedCriteria.SeedTime = 10;
 
             Mocker.GetMock<ICachedIndexerSettingsProvider>()
                 .Setup(v => v.GetSettings(It.IsAny<int>()))
@@ -109,48 +72,12 @@ namespace NzbDrone.Core.Test.IndexerTests
                 {
                     DownloadProtocol = DownloadProtocol.Torrent,
                     IndexerId = 1
-                },
-                ParsedContentInfo = new ParsedContentInfo
-                {
-                    FullPort = true
-                }
-            });
-
-            result.Should().NotBeNull();
-            result.Ratio.Should().Be(10.0);
-        }
-
-        [Test]
-        public void should_return_standard_ratio_for_port_packs_when_not_set()
-        {
-            var settings = new TorznabSettings();
-            settings.SeedCriteria.PortPackSeedGoal = (int)PortPackSeedGoal.UseStandardSeedGoal;
-            settings.SeedCriteria.SeedRatio = 1.0;
-            settings.SeedCriteria.PortPackSeedRatio = 10.0;
-
-            Mocker.GetMock<ICachedIndexerSettingsProvider>()
-                .Setup(v => v.GetSettings(It.IsAny<int>()))
-                .Returns(new CachedIndexerSettings
-                {
-                    FailDownloads = new HashSet<FailDownloads> { FailDownloads.Executables },
-                    SeedCriteriaSettings = settings.SeedCriteria
-                });
-
-            var result = Subject.GetSeedConfiguration(new RemoteContent
-            {
-                Release = new ReleaseInfo
-                {
-                    DownloadProtocol = DownloadProtocol.Torrent,
-                    IndexerId = 1
-                },
-                ParsedContentInfo = new ParsedContentInfo
-                {
-                    FullPort = true
                 }
             });
 
             result.Should().NotBeNull();
             result.Ratio.Should().Be(1.0);
+            result.SeedTime.Should().Be(TimeSpan.FromMinutes(10));
         }
     }
 }

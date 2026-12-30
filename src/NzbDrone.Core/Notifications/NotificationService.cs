@@ -53,7 +53,7 @@ namespace NzbDrone.Core.Notifications
 
             if (contents.Select(e => e.PlatformId).Distinct().Count() > 1)
             {
-                return GetFullPortMessage(game, contents, quality);
+                return $"{game.Title} - {PlatformIdsFormatter.Format(contents.Select(e => e.PlatformId))} [{qualityString}]";
             }
 
             var contentNumbers = string.Concat(contents.Select(e => $"x{e.ContentNumber:00}"));
@@ -61,13 +61,6 @@ namespace NzbDrone.Core.Notifications
             var contentTitles = string.Join(" + ", contents.Select(e => e.Title));
 
             return $"{game.Title} - {contents.First().PlatformId}{contentNumbers} - {contentTitles} [{qualityString}]";
-        }
-
-        private string GetFullPortMessage(Game game, List<Content> contents, QualityModel quality)
-        {
-            var qualityString = GetQualityString(quality);
-
-            return $"{game.Title} - {PlatformIdsFormatter.Format(contents.Select(e => e.PlatformId))} [{qualityString}]";
         }
 
         private string GetQualityString(QualityModel quality)
@@ -203,9 +196,7 @@ namespace NzbDrone.Core.Notifications
 
             var downloadMessage = new ImportCompleteMessage
             {
-                Message = parsedContentInfo.FullPort
-                    ? GetFullPortMessage(game, contents, parsedContentInfo.Quality)
-                    : GetMessage(game, contents, parsedContentInfo.Quality),
+                Message = GetMessage(game, contents, parsedContentInfo.Quality),
                 Game = game,
                 Contents = contents,
                 ContentFiles = message.ContentFiles,
@@ -247,9 +238,7 @@ namespace NzbDrone.Core.Notifications
 
             var downloadMessage = new ImportCompleteMessage
             {
-                Message = parsedContentInfo.FullPort
-                    ? GetFullPortMessage(game, contents, parsedContentInfo.Quality)
-                    : GetMessage(game, contents, parsedContentInfo.Quality),
+                Message = GetMessage(game, contents, parsedContentInfo.Quality),
                 Game = game,
                 Contents = contents,
                 ContentFiles = message.ContentFiles,

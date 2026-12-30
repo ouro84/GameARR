@@ -19,15 +19,14 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport
     public class GetSceneNameFixture : CoreTest
     {
         private LocalContent _localContent;
-        private string _portName = "game.title.s02.dvdrip.x264-ingot";
-        private string _contentName = "game.title.s02e23.dvdrip.x264-ingot";
+        private string _releaseName = "Lost.Soul.Aside.v1.103-RUNE";
 
         [SetUp]
         public void Setup()
         {
             var game = Builder<Game>.CreateNew()
                                         .With(e => e.QualityProfile = new QualityProfile { Items = Qualities.QualityFixture.GetDefaultQualities() })
-                                        .With(s => s.Path = @"C:\Test\TV\Game Title".AsOsAgnostic())
+                                        .With(s => s.Path = @"C:\Test\Games\Lost Soul Aside".AsOsAgnostic())
                                         .Build();
 
             var content = Builder<Content>.CreateNew()
@@ -37,7 +36,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport
                             {
                                 Game = game,
                                 Contents = new List<Content> { content },
-                                Path = Path.Combine(game.Path, "Game Title - S02E23 - Content Title.mkv"),
+                                Path = Path.Combine(game.Path, "Lost Soul Aside.mkv"),
                                 Quality = new QualityModel(Quality.Bluray720p),
                                 ReleaseGroup = "DRONE"
                             };
@@ -55,27 +54,11 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport
         {
             _localContent.DownloadClientContentInfo = new ParsedContentInfo
                                                       {
-                                                          ReleaseTitle = _contentName
+                                                          ReleaseTitle = _releaseName
                                                       };
 
             SceneNameCalculator.GetSceneName(_localContent).Should()
-                               .Be(_contentName);
-        }
-
-        [Test]
-        public void should_not_use_download_client_item_title_as_scene_name_if_full_port()
-        {
-            _localContent.DownloadClientContentInfo = new ParsedContentInfo
-                                                      {
-                                                          ReleaseTitle = _portName,
-                                                          FullPort = true
-                                                      };
-
-            _localContent.Path = Path.Combine(@"C:\Test\Unsorted TV", _portName, _contentName)
-                                     .AsOsAgnostic();
-
-            SceneNameCalculator.GetSceneName(_localContent).Should()
-                               .BeNull();
+                               .Be(_releaseName);
         }
 
         [Test]
@@ -84,11 +67,10 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport
             _localContent.OtherVideoFiles = true;
             _localContent.DownloadClientContentInfo = new ParsedContentInfo
                                                       {
-                                                          ReleaseTitle = _portName,
-                                                          FullPort = false
+                                                          ReleaseTitle = _releaseName
                                                       };
 
-            _localContent.Path = Path.Combine(@"C:\Test\Unsorted TV", _portName, _contentName)
+            _localContent.Path = Path.Combine(@"C:\Test\Unsorted", _releaseName, _releaseName)
                                      .AsOsAgnostic();
 
             SceneNameCalculator.GetSceneName(_localContent).Should()
@@ -98,17 +80,17 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport
         [Test]
         public void should_use_file_name_as_scenename_only_if_it_looks_like_scenename()
         {
-            _localContent.Path = Path.Combine(@"C:\Test\Unsorted TV", _portName, _contentName + ".mkv")
+            _localContent.Path = Path.Combine(@"C:\Test\Unsorted", _releaseName, _releaseName + ".mkv")
                                      .AsOsAgnostic();
 
             SceneNameCalculator.GetSceneName(_localContent).Should()
-                               .Be(_contentName);
+                               .Be(_releaseName);
         }
 
         [Test]
         public void should_not_use_file_name_as_scenename_if_it_doesnt_look_like_scenename()
         {
-            _localContent.Path = Path.Combine(@"C:\Test\Unsorted TV", _contentName, "aaaaa.mkv")
+            _localContent.Path = Path.Combine(@"C:\Test\Unsorted", _releaseName, "aaaaa.mkv")
                                      .AsOsAgnostic();
 
             SceneNameCalculator.GetSceneName(_localContent).Should()
@@ -120,17 +102,17 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport
         {
             _localContent.FolderContentInfo = new ParsedContentInfo
                                               {
-                                                  ReleaseTitle = _contentName
+                                                  ReleaseTitle = _releaseName
                                               };
 
             SceneNameCalculator.GetSceneName(_localContent).Should()
-                               .Be(_contentName);
+                               .Be(_releaseName);
         }
 
         [Test]
         public void should_not_use_folder_name_as_scenename_if_it_doesnt_look_like_scenename()
         {
-            _localContent.Path = Path.Combine(@"C:\Test\Unsorted TV", _contentName, "aaaaa.mkv")
+            _localContent.Path = Path.Combine(@"C:\Test\Unsorted", _releaseName, "aaaaa.mkv")
                                      .AsOsAgnostic();
 
             _localContent.FolderContentInfo = new ParsedContentInfo
@@ -143,58 +125,15 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport
         }
 
         [Test]
-        public void should_not_use_folder_name_as_scenename_if_it_is_for_a_full_port()
-        {
-            _localContent.Path = Path.Combine(@"C:\Test\Unsorted TV", _contentName, "aaaaa.mkv")
-                                     .AsOsAgnostic();
-
-            _localContent.FolderContentInfo = new ParsedContentInfo
-                                              {
-                                                  ReleaseTitle = _portName,
-                                                  FullPort = true
-                                              };
-
-            SceneNameCalculator.GetSceneName(_localContent).Should()
-                               .BeNull();
-        }
-
-        [Test]
-        public void should_not_use_folder_name_as_scenename_if_it_is_for_batch()
-        {
-            var batchName = "[HorribleSubs] Game Title (01-62) [1080p] (Batch)";
-
-            _localContent.DownloadClientContentInfo = new ParsedContentInfo
-                                                      {
-                                                          FullPort = false,
-                                                          ReleaseTitle = batchName
-                                                      };
-
-            _localContent.Path = Path.Combine(@"C:\Test\Unsorted TV", batchName, "[HorribleSubs] Game Title - 14 [1080p].mkv")
-                                     .AsOsAgnostic();
-
-            _localContent.OtherVideoFiles = true;
-
-            _localContent.FolderContentInfo = new ParsedContentInfo
-                                              {
-                                                  ReleaseTitle = _portName,
-                                                  FullPort = false
-                                              };
-
-            SceneNameCalculator.GetSceneName(_localContent).Should()
-                               .BeNull();
-        }
-
-        [Test]
         public void should_not_use_folder_name_as_scenename_if_there_are_other_video_files()
         {
             _localContent.OtherVideoFiles = true;
-            _localContent.Path = Path.Combine(@"C:\Test\Unsorted TV", _contentName, "aaaaa.mkv")
+            _localContent.Path = Path.Combine(@"C:\Test\Unsorted", _releaseName, "aaaaa.mkv")
                                      .AsOsAgnostic();
 
             _localContent.FolderContentInfo = new ParsedContentInfo
                                               {
-                                                  ReleaseTitle = _portName,
-                                                  FullPort = false
+                                                  ReleaseTitle = _releaseName
                                               };
 
             SceneNameCalculator.GetSceneName(_localContent).Should()
@@ -208,11 +147,11 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport
         {
             _localContent.DownloadClientContentInfo = new ParsedContentInfo
                                                       {
-                                                          ReleaseTitle = _contentName + extension
+                                                          ReleaseTitle = _releaseName + extension
                                                       };
 
             SceneNameCalculator.GetSceneName(_localContent).Should()
-                               .Be(_contentName);
+                               .Be(_releaseName);
         }
     }
 }

@@ -7,11 +7,7 @@ public class ParsedContentInfoResource
 {
     public QualityModel? Quality { get; set; }
     public string? ReleaseGroup { get; set; }
-    public string? ReleaseHash { get; set; }
-    public bool FullPort { get; set; }
-    public List<int> PlatformIds { get; set; } = [];
     public string? GameTitle { get; set; }
-    public int[] ContentNumbers { get; set; } = [];
 }
 
 public static class ParsedContentInfoResourceMapper
@@ -22,11 +18,7 @@ public static class ParsedContentInfoResourceMapper
         {
             Quality = parsedContentInfo.Quality,
             ReleaseGroup = parsedContentInfo.ReleaseGroup,
-            ReleaseHash = parsedContentInfo.ReleaseHash,
-            FullPort = parsedContentInfo.FullPort,
-            PlatformIds = parsedContentInfo.PlatformIds,
             GameTitle = parsedContentInfo.GameTitle,
-            ContentNumbers = parsedContentInfo.ContentNumbers,
         };
     }
 }

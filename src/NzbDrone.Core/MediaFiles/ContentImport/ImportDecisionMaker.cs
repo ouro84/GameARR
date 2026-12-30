@@ -121,18 +121,7 @@ namespace NzbDrone.Core.MediaFiles.ContentImport
 
                 if (localContent.Contents.Empty())
                 {
-                    if (IsPartialPort(localContent))
-                    {
-                        decision = new ImportDecision(localContent, new ImportRejection(ImportRejectionReason.PartialPort, "Partial port packs are not supported"));
-                    }
-                    else if (IsPortExtra(localContent))
-                    {
-                        decision = new ImportDecision(localContent, new ImportRejection(ImportRejectionReason.PortExtra, "Extras are not supported"));
-                    }
-                    else
-                    {
-                        decision = new ImportDecision(localContent, new ImportRejection(ImportRejectionReason.InvalidPortOrContent, "Invalid port or content"));
-                    }
+                    decision = new ImportDecision(localContent, new ImportRejection(ImportRejectionReason.InvalidPortOrContent, "Invalid port or content"));
                 }
                 else
                 {
@@ -213,54 +202,6 @@ namespace NzbDrone.Core.MediaFiles.ContentImport
 
                 return true;
             });
-        }
-
-        private bool IsPartialPort(LocalContent localContent)
-        {
-            var downloadClientContentInfo = localContent.DownloadClientContentInfo;
-            var folderContentInfo = localContent.FolderContentInfo;
-            var fileContentInfo = localContent.FileContentInfo;
-
-            if (downloadClientContentInfo != null && downloadClientContentInfo.IsPartialPort)
-            {
-                return true;
-            }
-
-            if (folderContentInfo != null && folderContentInfo.IsPartialPort)
-            {
-                return true;
-            }
-
-            if (fileContentInfo != null && fileContentInfo.IsPartialPort)
-            {
-                return true;
-            }
-
-            return false;
-        }
-
-        private bool IsPortExtra(LocalContent localContent)
-        {
-            var downloadClientContentInfo = localContent.DownloadClientContentInfo;
-            var folderContentInfo = localContent.FolderContentInfo;
-            var fileContentInfo = localContent.FileContentInfo;
-
-            if (downloadClientContentInfo != null && downloadClientContentInfo.IsPortExtra)
-            {
-                return true;
-            }
-
-            if (folderContentInfo != null && folderContentInfo.IsPortExtra)
-            {
-                return true;
-            }
-
-            if (fileContentInfo != null && fileContentInfo.IsPortExtra)
-            {
-                return true;
-            }
-
-            return false;
         }
     }
 }

@@ -7,7 +7,7 @@ namespace NzbDrone.Core.Indexers
     public interface ISeedConfigProvider
     {
         TorrentSeedConfiguration GetSeedConfiguration(RemoteContent release);
-        TorrentSeedConfiguration GetSeedConfiguration(int indexerId, bool fullPort);
+        TorrentSeedConfiguration GetSeedConfiguration(int indexerId);
     }
 
     public class SeedConfigProvider : ISeedConfigProvider
@@ -31,10 +31,10 @@ namespace NzbDrone.Core.Indexers
                 return null;
             }
 
-            return GetSeedConfiguration(remoteContent.Release.IndexerId, remoteContent.ParsedContentInfo.FullPort);
+            return GetSeedConfiguration(remoteContent.Release.IndexerId);
         }
 
-        public TorrentSeedConfiguration GetSeedConfiguration(int indexerId, bool fullPort)
+        public TorrentSeedConfiguration GetSeedConfiguration(int indexerId)
         {
             if (indexerId == 0)
             {
@@ -49,19 +49,11 @@ namespace NzbDrone.Core.Indexers
                 return null;
             }
 
-            var usePortPackSeedGoal = (PortPackSeedGoal)seedCriteria.PortPackSeedGoal == PortPackSeedGoal.UsePortPackSeedGoal;
+            var seedConfig = new TorrentSeedConfiguration { Ratio = seedCriteria.SeedRatio };
 
-            var seedConfig = new TorrentSeedConfiguration
+            if (seedCriteria.SeedTime.HasValue)
             {
-                Ratio = (fullPort && usePortPackSeedGoal)
-                    ? seedCriteria.PortPackSeedRatio
-                    : seedCriteria.SeedRatio
-            };
-
-            var seedTime = (fullPort && usePortPackSeedGoal) ? seedCriteria.PortPackSeedTime : seedCriteria.SeedTime;
-            if (seedTime.HasValue)
-            {
-                seedConfig.SeedTime = TimeSpan.FromMinutes(seedTime.Value);
+                seedConfig.SeedTime = TimeSpan.FromMinutes(seedCriteria.SeedTime.Value);
             }
 
             return seedConfig;

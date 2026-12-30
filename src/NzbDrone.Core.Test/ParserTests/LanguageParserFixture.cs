@@ -451,10 +451,10 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series.Title.2023.S01E01.German.DL.EAC3.1080p.DSNP.WEB.H264-RlsGrp")]
         public void should_add_original_language_to_german_release_with_dl_tag(string postTitle)
         {
-            var result = Parser.Parser.ParseTitle(postTitle);
-            result.Languages.Count.Should().Be(2);
-            result.Languages.Should().Contain(Language.German);
-            result.Languages.Should().Contain(Language.Original);
+            var result = LanguageParser.ParseLanguages(postTitle);
+            result.Count.Should().Be(2);
+            result.Should().Contain(Language.German);
+            result.Should().Contain(Language.Original);
         }
 
         [TestCase("Series.Title.2023.S01E01.GERMAN.1080P.WEB-DL.H264-RlsGrp")]
@@ -463,19 +463,19 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series.Title.2023.S01E01.GERMAN.1080P.WEBDL.H264-RlsGrp")]
         public void should_not_add_original_language_to_german_release_when_title_contains_web_dl(string postTitle)
         {
-            var result = Parser.Parser.ParseTitle(postTitle);
-            result.Languages.Count.Should().Be(1);
-            result.Languages.Should().Contain(Language.German);
+            var result = LanguageParser.ParseLanguages(postTitle);
+            result.Count.Should().Be(1);
+            result.Should().Contain(Language.German);
         }
 
         [TestCase("Series.Title.2023.S01.German.ML.EAC3.1080p.NF.WEB.H264-RlsGrp")]
         public void should_add_original_language_and_english_to_german_release_with_ml_tag(string postTitle)
         {
-            var result = Parser.Parser.ParseTitle(postTitle);
-            result.Languages.Count.Should().Be(3);
-            result.Languages.Should().Contain(Language.German);
-            result.Languages.Should().Contain(Language.Original);
-            result.Languages.Should().Contain(Language.English);
+            var result = LanguageParser.ParseLanguages(postTitle);
+            result.Count.Should().Be(3);
+            result.Should().Contain(Language.German);
+            result.Should().Contain(Language.Original);
+            result.Should().Contain(Language.English);
         }
 
         [TestCase("Series.Title.S01E01.Original.1080P.WEB.H264-RlsGrp")]
@@ -483,9 +483,9 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Series / S1E1-10 of 10 [2023, HEVC, HDR10, Dolby Vision, WEB-DL 2160p] [Hybrid] 3 XX + Original")]
         public void should_parse_original_title_from_release_name(string postTitle)
         {
-            var result = Parser.Parser.ParseTitle(postTitle);
-            result.Languages.Count.Should().Be(1);
-            result.Languages.Should().Contain(Language.Original);
+            var result = LanguageParser.ParseLanguages(postTitle);
+            result.Count.Should().Be(1);
+            result.Should().Contain(Language.Original);
         }
 
         [TestCase("Остання серія (Сезон 1) / The Last Series (Season 1) (2024) WEB-DLRip-AVC 2xUkr/Eng | Sub Ukr/Eng")]
@@ -493,37 +493,37 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Серія (Сезон 1-3) / The Series (Seasons 1-3) (2019-2022) BDRip-AVC 4xUkr/Eng | Sub 2xUkr/Eng")]
         public void should_parse_english_and_ukranian(string postTitle)
         {
-            var result = Parser.Parser.ParseTitle(postTitle);
-            result.Languages.Count.Should().Be(2);
-            result.Languages.Should().Contain(Language.Ukrainian);
-            result.Languages.Should().Contain(Language.English);
+            var result = LanguageParser.ParseLanguages(postTitle);
+            result.Count.Should().Be(2);
+            result.Should().Contain(Language.Ukrainian);
+            result.Should().Contain(Language.English);
         }
 
         [TestCase("Серія (Сезон 1, серії 01-26 із 51) / Seri S01E01-26 (2018) WEBRip-AVC 2Ukr/Tur")]
         public void should_parse_turkish_and_ukranian(string postTitle)
         {
-            var result = Parser.Parser.ParseTitle(postTitle);
-            result.Languages.Count.Should().Be(2);
-            result.Languages.Should().Contain(Language.Ukrainian);
-            result.Languages.Should().Contain(Language.Turkish);
+            var result = LanguageParser.ParseLanguages(postTitle);
+            result.Count.Should().Be(2);
+            result.Should().Contain(Language.Ukrainian);
+            result.Should().Contain(Language.Turkish);
         }
 
         [TestCase("series.title.s01e01.2023.[Azerbaijan.Dubbed].1080p.WEB-DLRip.TeeWee")]
         [TestCase("Series s02e04 (2023) [Azerbaijani Dubbed] 1080p WEB-DLRip TeeWee")]
         public void should_parse_azerbaijani(string postTitle)
         {
-            var result = Parser.Parser.ParseTitle(postTitle);
-            result.Languages.Count.Should().Be(1);
-            result.Languages.Should().Contain(Language.Azerbaijani);
+            var result = LanguageParser.ParseLanguages(postTitle);
+            result.Count.Should().Be(1);
+            result.Should().Contain(Language.Azerbaijani);
         }
 
         [TestCase("series.title.s01e01.2023.[Uzbekistan.Dubbed].1080p.WEB-DLRip.TeeWee")]
         [TestCase("Sweet.Series.S02E08.2023.[Uzbek.Dubbed].1080p.WEB-DLRip.TeeWee")]
         public void should_parse_uzbek(string postTitle)
         {
-            var result = Parser.Parser.ParseTitle(postTitle);
-            result.Languages.Count.Should().Be(1);
-            result.Languages.Should().Contain(Language.Uzbek);
+            var result = LanguageParser.ParseLanguages(postTitle);
+            result.Count.Should().Be(1);
+            result.Should().Contain(Language.Uzbek);
         }
 
         [TestCase("Title.the.Series.2009.S01E14.Urdu.HDTV.XviD-LOL")]

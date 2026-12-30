@@ -2,6 +2,7 @@
 using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.MediaFiles.ContentImport.Aggregation.Aggregators;
+using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
@@ -21,53 +22,17 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Aggregation.Aggregators
         }
 
         [Test]
-        public void should_not_use_downloadclient_for_full_port()
-        {
-            var fileContentInfo = Parser.Parser.ParseTitle("Game.Title.S01E01.WEB-DL-Wizzy");
-            var downloadClientContentInfo = Parser.Parser.ParseTitle("Game.Title.S01.WEB-DL-Viva");
-            var localContent = new LocalContent
-            {
-                FileContentInfo = fileContentInfo,
-                DownloadClientContentInfo = downloadClientContentInfo,
-                Path = @"C:\Test\Unsorted TV\Game.Title.S01\Game.Title.S01E01.WEB-DL.mkv".AsOsAgnostic(),
-                Game = _game
-            };
-
-            Subject.Aggregate(localContent, null);
-
-            localContent.ReleaseGroup.Should().Be("Wizzy");
-        }
-
-        [Test]
-        public void should_not_use_folder_for_full_port()
-        {
-            var fileContentInfo = Parser.Parser.ParseTitle("Game.Title.S01E01.WEB-DL-Wizzy");
-            var folderContentInfo = Parser.Parser.ParseTitle("Game.Title.S01.WEB-DL-Drone");
-            var localContent = new LocalContent
-            {
-                FileContentInfo = fileContentInfo,
-                FolderContentInfo = folderContentInfo,
-                Path = @"C:\Test\Unsorted TV\Game.Title.S01\Game.Title.S01E01.WEB-DL.mkv".AsOsAgnostic(),
-                Game = _game
-            };
-
-            Subject.Aggregate(localContent, null);
-
-            localContent.ReleaseGroup.Should().Be("Wizzy");
-        }
-
-        [Test]
         public void should_prefer_downloadclient()
         {
-            var fileContentInfo = Parser.Parser.ParseTitle("Game.Title.S01E01.WEB-DL-Wizzy");
-            var folderContentInfo = Parser.Parser.ParseTitle("Game.Title.S01E01.WEB-DL-Drone");
-            var downloadClientContentInfo = Parser.Parser.ParseTitle("Game.Title.S01E01.WEB-DL-Viva");
+            var fileContentInfo = GameReleaseParser.Parse("Game.Title-Wizzy");
+            var folderContentInfo = GameReleaseParser.Parse("Game.Title-Drone");
+            var downloadClientContentInfo = GameReleaseParser.Parse("Game.Title-Viva");
             var localContent = new LocalContent
             {
                 FileContentInfo = fileContentInfo,
                 FolderContentInfo = folderContentInfo,
                 DownloadClientContentInfo = downloadClientContentInfo,
-                Path = @"C:\Test\Unsorted TV\Game.Title.S01\Game.Title.S01E01.WEB-DL.mkv".AsOsAgnostic(),
+                Path = @"C:\Test\Unsorted\Game.Title\game.mkv".AsOsAgnostic(),
                 Game = _game
             };
 
@@ -79,15 +44,15 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Aggregation.Aggregators
         [Test]
         public void should_prefer_folder()
         {
-            var fileContentInfo = Parser.Parser.ParseTitle("Game.Title.S01E01.WEB-DL-Wizzy");
-            var folderContentInfo = Parser.Parser.ParseTitle("Game.Title.S01E01.WEB-DL-Drone");
-            var downloadClientContentInfo = Parser.Parser.ParseTitle("Game.Title.S01E01.WEB-DL");
+            var fileContentInfo = GameReleaseParser.Parse("Game.Title-Wizzy");
+            var folderContentInfo = GameReleaseParser.Parse("Game.Title-Drone");
+            var downloadClientContentInfo = GameReleaseParser.Parse("Game.Title");
             var localContent = new LocalContent
             {
                 FileContentInfo = fileContentInfo,
                 FolderContentInfo = folderContentInfo,
                 DownloadClientContentInfo = downloadClientContentInfo,
-                Path = @"C:\Test\Unsorted TV\Game.Title.S01\Game.Title.S01E01.WEB-DL.mkv".AsOsAgnostic(),
+                Path = @"C:\Test\Unsorted\Game.Title\game.mkv".AsOsAgnostic(),
                 Game = _game
             };
 
@@ -99,15 +64,15 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Aggregation.Aggregators
         [Test]
         public void should_fallback_to_file()
         {
-            var fileContentInfo = Parser.Parser.ParseTitle("Game.Title.S01E01.WEB-DL-Wizzy");
-            var folderContentInfo = Parser.Parser.ParseTitle("Game.Title.S01E01.WEB-DL");
-            var downloadClientContentInfo = Parser.Parser.ParseTitle("Game.Title.S01E01.WEB-DL");
+            var fileContentInfo = GameReleaseParser.Parse("Game.Title-Wizzy");
+            var folderContentInfo = GameReleaseParser.Parse("Game.Title");
+            var downloadClientContentInfo = GameReleaseParser.Parse("Game.Title");
             var localContent = new LocalContent
             {
                 FileContentInfo = fileContentInfo,
                 FolderContentInfo = folderContentInfo,
                 DownloadClientContentInfo = downloadClientContentInfo,
-                Path = @"C:\Test\Unsorted TV\Game.Title.S01\Game.Title.S01E01.mkv".AsOsAgnostic(),
+                Path = @"C:\Test\Unsorted\Game.Title\game.mkv".AsOsAgnostic(),
                 Game = _game
             };
 

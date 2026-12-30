@@ -86,7 +86,7 @@ namespace NzbDrone.Core.Indexers
             result.ForEach(c =>
             {
                 // Use multi languages from setting if ReleaseInfo languages is empty
-                if (c.Languages.Empty() && settings.MultiLanguages.Any() && Parser.Parser.HasMultipleLanguages(c.Title))
+                if (c.Languages.Empty() && settings.MultiLanguages.Any() && GameReleaseParser.Parse(c.Title)?.IsMultiLanguage == true)
                 {
                     c.Languages = settings.MultiLanguages.Select(i => (Language)i).ToList();
                 }

@@ -98,15 +98,6 @@ namespace NzbDrone.Core.DecisionEngine
 
         private int CompareEpisodeCount(DownloadDecision x, DownloadDecision y)
         {
-            var seasonPackCompare = CompareBy(x.RemoteContent,
-                y.RemoteContent,
-                remoteContent => remoteContent.ParsedContentInfo.FullPort);
-
-            if (seasonPackCompare != 0)
-            {
-                return seasonPackCompare;
-            }
-
             return CompareByReverse(x.RemoteContent, y.RemoteContent, remoteContent => remoteContent.Contents.Count);
         }
 

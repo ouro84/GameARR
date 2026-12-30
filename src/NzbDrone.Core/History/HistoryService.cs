@@ -175,11 +175,6 @@ namespace NzbDrone.Core.History
                 history.Data.Add("ReleaseSource", message.RemoteContent.ReleaseSource.ToString());
                 history.Data.Add("IndexerFlags", message.RemoteContent.Release.IndexerFlags.ToString());
 
-                if (!message.RemoteContent.ParsedContentInfo.ReleaseHash.IsNullOrWhiteSpace())
-                {
-                    history.Data.Add("ReleaseHash", message.RemoteContent.ParsedContentInfo.ReleaseHash);
-                }
-
                 if (message.RemoteContent.Release is TorrentInfo torrentRelease)
                 {
                     history.Data.Add("TorrentInfoHash", torrentRelease.InfoHash);

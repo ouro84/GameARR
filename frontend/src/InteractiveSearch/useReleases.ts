@@ -58,11 +58,7 @@ export interface Release extends ModelBase {
 export interface ParsedInfo {
   quality: QualityModel;
   releaseGroup: string;
-  releaseHash: string;
-  fullPort: boolean;
-  platformIds: number[];
   gameTitle: string;
-  contentNumbers: number[];
 }
 
 export interface ReleaseInfo {
@@ -103,28 +99,6 @@ export const FILTERS: Filter[] = [
     key: 'all',
     label: () => translate('All'),
     filters: [],
-  },
-  {
-    key: 'port-pack',
-    label: () => translate('PortPack'),
-    filters: [
-      {
-        key: 'fullPort',
-        value: [true],
-        type: 'equal',
-      },
-    ],
-  },
-  {
-    key: 'not-port-pack',
-    label: () => translate('NotPortPack'),
-    filters: [
-      {
-        key: 'fullPort',
-        value: [false],
-        type: 'equal',
-      },
-    ],
   },
 ];
 
@@ -216,18 +190,6 @@ export const FILTER_BUILDER: FilterBuilderProp<Release>[] = [
     },
   },
   {
-    name: 'fullPort',
-    label: () => translate('PortPack'),
-    type: filterBuilderTypes.EXACT,
-    valueType: filterBuilderValueTypes.BOOL,
-  },
-  {
-    name: 'multiPort',
-    label: () => translate('MultiPortPack'),
-    type: filterBuilderTypes.EXACT,
-    valueType: filterBuilderValueTypes.BOOL,
-  },
-  {
     name: 'contentRequested',
     label: () => translate('ContentRequested'),
     type: filterBuilderTypes.EXACT,
@@ -242,18 +204,6 @@ const FILTER_PREDICATES = {
 
   contentRequested: (item: Release, value: boolean, type: FilterType) => {
     return applyFilterPredicate(item.contentRequested, value, type);
-  },
-
-  fullPort: (item: Release, value: boolean, type: FilterType) => {
-    return applyFilterPredicate(item.parsedInfo.fullPort, value, type);
-  },
-
-  multiPort: (item: Release, value: boolean, type: FilterType) => {
-    return applyFilterPredicate(
-      item.parsedInfo.fullPort && item.parsedInfo.platformIds.length > 1,
-      value,
-      type
-    );
   },
 
   indexerId: (item: Release, value: number, type: FilterType) => {

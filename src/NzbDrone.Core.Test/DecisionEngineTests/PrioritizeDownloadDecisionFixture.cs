@@ -304,22 +304,6 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_prefer_season_pack_above_single_episode()
-        {
-            var remoteContent1 = GivenRemoteContent(new List<Content> { GivenEpisode(1), GivenEpisode(2) }, new QualityModel(Quality.HDTV720p), Language.English);
-            var remoteContent2 = GivenRemoteContent(new List<Content> { GivenEpisode(1) }, new QualityModel(Quality.HDTV720p), Language.English);
-
-            remoteContent1.ParsedContentInfo.FullPort = true;
-
-            var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteContent1));
-            decisions.Add(new DownloadDecision(remoteContent2));
-
-            var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteContent.ParsedContentInfo.FullPort.Should().BeTrue();
-        }
-
-        [Test]
         public void should_prefer_single_episode_over_multi_episode()
         {
             var remoteContent1 = GivenRemoteContent(new List<Content> { GivenEpisode(1), GivenEpisode(2) }, new QualityModel(Quality.HDTV720p), Language.English);
