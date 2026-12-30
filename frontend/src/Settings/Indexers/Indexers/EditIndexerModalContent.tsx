@@ -65,7 +65,6 @@ function EditIndexerModalContent({
     tags,
     fields,
     priority,
-    portSearchMaximumSingleContentAge,
     protocol,
     downloadClientId,
   } = item;
@@ -221,23 +220,6 @@ function EditIndexerModalContent({
               min={1}
               max={50}
               {...priority}
-              onChange={handleInputChange}
-            />
-          </FormRow>
-
-          <FormRow>
-            <FormLabel>{translate('MaximumSingleContentAge')}</FormLabel>
-
-            <FormInputHelpText
-              text={translate('MaximumSingleContentAgeHelpText')}
-            />
-
-            <FormInput
-              type={inputTypes.NUMBER}
-              name="portSearchMaximumSingleContentAge"
-              min={0}
-              unit={translate('UnitDays')}
-              {...portSearchMaximumSingleContentAge}
               onChange={handleInputChange}
             />
           </FormRow>

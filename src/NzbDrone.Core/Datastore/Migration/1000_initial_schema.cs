@@ -243,8 +243,7 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("EnableInteractiveSearch").AsBoolean().NotNullable()
                 .WithColumn("Priority").AsInt32().NotNullable().WithDefaultValue(25)
                 .WithColumn("Tags").AsString().Nullable()
-                .WithColumn("DownloadClientId").AsInt32().NotNullable().WithDefaultValue(0)
-                .WithColumn("PortSearchMaximumSingleContentAge").AsInt32().NotNullable().WithDefaultValue(0);
+                .WithColumn("DownloadClientId").AsInt32().NotNullable().WithDefaultValue(0);
 
             Create.TableForModel("NamingConfig")
                 .WithColumn("MultiEpisodeStyle").AsInt32().NotNullable()
@@ -336,8 +335,7 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("ExcludedTags").AsString().NotNullable()
                 .WithColumn("IndexerIds").AsString().NotNullable()
                 .WithColumn("AirDateRestriction").AsBoolean().NotNullable().WithDefaultValue(false)
-                .WithColumn("AirDateGracePeriod").AsInt32().NotNullable().WithDefaultValue(0)
-                .WithColumn("AllowSeasonPackWithoutAllEpisodesAired").AsBoolean().NotNullable().WithDefaultValue(false);
+                .WithColumn("AirDateGracePeriod").AsInt32().NotNullable().WithDefaultValue(0);
 
             Create.TableForModel("RemotePathMappings")
                 .WithColumn("Host").AsString().NotNullable()

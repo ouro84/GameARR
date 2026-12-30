@@ -28,7 +28,6 @@ export interface IndexerModel extends Provider {
   enableInteractiveSearch: boolean;
   supportsRss: boolean;
   supportsSearch: boolean;
-  portSearchMaximumSingleContentAge: number;
   protocol: DownloadProtocol;
   priority: number;
   downloadClientId: number;

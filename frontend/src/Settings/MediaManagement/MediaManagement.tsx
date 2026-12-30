@@ -111,54 +111,6 @@ const fileDateOptions: EnhancedSelectInputValue<string>[] = [
   },
 ];
 
-const portPackUpgradeOptions: EnhancedSelectInputValue<string>[] = [
-  {
-    key: 'all',
-    get value() {
-      return translate('All');
-    },
-  },
-  {
-    key: 'threshold',
-    get value() {
-      return translate('Threshold');
-    },
-  },
-  {
-    key: 'any',
-    get value() {
-      return translate('Any');
-    },
-  },
-];
-
-const portPackUpgradeThresholdExampleTotals = [8, 12, 24];
-
-function getPortPackUpgradeThresholdExamples(threshold: number) {
-  if (typeof threshold !== 'number' || threshold < 0 || threshold > 100) {
-    return undefined;
-  }
-
-  const examples = portPackUpgradeThresholdExampleTotals.map(
-    (totalContents) => {
-      let numberContents = 0;
-
-      while ((numberContents / totalContents) * 100 < threshold) {
-        numberContents++;
-      }
-
-      return translate('PortPackUpgradeThresholdHelpTextExample', {
-        numberContents,
-        totalContents,
-      });
-    }
-  );
-
-  return translate('PortPackUpgradeThresholdHelpTextExamples', {
-    examples: examples.join(', '),
-  });
-}
-
 function MediaManagement() {
   const showAdvancedSettings = useShowAdvancedSettings();
   const isWindows = useIsWindows();
@@ -417,56 +369,6 @@ function MediaManagement() {
                     {...settings.userRejectedExtensions}
                   />
                 </FormRow>
-
-                <FormRow size={sizes.MEDIUM}>
-                  <FormLabel>
-                    {translate('PortPackUpgradeAllowLabel')}
-                  </FormLabel>
-                  <FormInputHelpText
-                    text={translate('PortPackUpgradeAllowHelpText')}
-                  />
-                  <FormInputHelpText
-                    text={
-                      settings.portPackUpgrade.value === 'any'
-                        ? translate('PortPackUpgradeAllowAnyWarning')
-                        : undefined
-                    }
-                    isWarning={true}
-                  />
-                  <FormInput
-                    type={inputTypes.SELECT}
-                    name="portPackUpgrade"
-                    values={portPackUpgradeOptions}
-                    onChange={handleInputChange}
-                    {...settings.portPackUpgrade}
-                  />
-                </FormRow>
-
-                {settings.portPackUpgrade.value === 'threshold' ? (
-                  <FormRow size={sizes.MEDIUM}>
-                    <FormLabel>
-                      {translate('PortPackUpgradeThresholdLabel')}
-                    </FormLabel>
-                    <FormInputHelpText
-                      text={translate('PortPackUpgradeThresholdHelpText')}
-                    />
-                    <FormInputHelpText
-                      text={getPortPackUpgradeThresholdExamples(
-                        settings.portPackUpgradeThreshold.value
-                      )}
-                    />
-                    <FormInput
-                      type={inputTypes.FLOAT}
-                      name="portPackUpgradeThreshold"
-                      unit="%"
-                      step={0.01}
-                      min={0}
-                      max={100}
-                      onChange={handleInputChange}
-                      {...settings.portPackUpgradeThreshold}
-                    />
-                  </FormRow>
-                ) : null}
               </FieldSet>
 
               <FieldSet

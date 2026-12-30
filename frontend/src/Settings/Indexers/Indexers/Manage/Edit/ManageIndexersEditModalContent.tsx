@@ -1,6 +1,5 @@
 import React, { useCallback, useState } from 'react';
 import FormInput from 'Components/Form/FormInput';
-import FormInputHelpText from 'Components/Form/FormInputHelpText';
 import FormLabel from 'Components/Form/FormLabel';
 import FormRow from 'Components/Form/FormRow';
 import { EnhancedSelectInputValue } from 'Components/Form/Select/EnhancedSelectInput';
@@ -20,7 +19,6 @@ interface SavePayload {
   enableAutomaticSearch?: boolean;
   enableInteractiveSearch?: boolean;
   priority?: number;
-  portSearchMaximumSingleContentAge?: number;
 }
 
 interface ManageIndexersEditModalContentProps {
@@ -63,10 +61,6 @@ function ManageIndexersEditModalContent(
   const [enableInteractiveSearch, setEnableInteractiveSearch] =
     useState(NO_CHANGE);
   const [priority, setPriority] = useState<null | number>(null);
-  const [
-    portSearchMaximumSingleContentAge,
-    setPortSearchMaximumSingleContentAge,
-  ] = useState<null | number>(null);
 
   const save = useCallback(() => {
     let hasChanges = false;
@@ -92,12 +86,6 @@ function ManageIndexersEditModalContent(
       payload.priority = priority as number;
     }
 
-    if (portSearchMaximumSingleContentAge !== null) {
-      hasChanges = true;
-      payload.portSearchMaximumSingleContentAge =
-        portSearchMaximumSingleContentAge as number;
-    }
-
     if (hasChanges) {
       onSavePress(payload);
     }
@@ -108,7 +96,6 @@ function ManageIndexersEditModalContent(
     enableAutomaticSearch,
     enableInteractiveSearch,
     priority,
-    portSearchMaximumSingleContentAge,
     onSavePress,
     onModalClose,
   ]);
@@ -126,9 +113,6 @@ function ManageIndexersEditModalContent(
         break;
       case 'priority':
         setPriority(value as number);
-        break;
-      case 'portSearchMaximumSingleContentAge':
-        setPortSearchMaximumSingleContentAge(value as number);
         break;
       default:
         console.warn(`EditIndexersModalContent Unknown Input: '${name}'`);
@@ -190,21 +174,6 @@ function ManageIndexersEditModalContent(
             value={priority}
             min={1}
             max={50}
-            onChange={onInputChange}
-          />
-        </FormRow>
-
-        <FormRow>
-          <FormLabel>{translate('MaximumSingleContentAge')}</FormLabel>
-          <FormInputHelpText
-            text={translate('MaximumSingleContentAgeHelpText')}
-          />
-          <FormInput
-            type={inputTypes.NUMBER}
-            name="portSearchMaximumSingleContentAge"
-            value={portSearchMaximumSingleContentAge}
-            min={0}
-            unit={translate('UnitDays')}
             onChange={onInputChange}
           />
         </FormRow>

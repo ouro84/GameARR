@@ -43,8 +43,6 @@ namespace NzbDrone.Core.Configuration
         string UserRejectedExtensions { get; set; }
 
         // Season Pack Upgrade (Media Management)
-        PortPackUpgradeType PortPackUpgrade { get; set; }
-        double PortPackUpgradeThreshold { get; set; }
 
         // Permissions (Media Management)
         bool SetPermissionsLinux { get; set; }
