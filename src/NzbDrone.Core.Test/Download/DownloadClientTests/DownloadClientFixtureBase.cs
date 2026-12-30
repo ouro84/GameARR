@@ -34,7 +34,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests
                 .Returns(30);
 
             Mocker.GetMock<IParsingService>()
-                .Setup(s => s.Map(It.IsAny<ParsedContentInfo>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), null))
+                .Setup(s => s.Map(It.IsAny<ParsedContentInfo>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int>(), null))
                 .Returns(() => CreateRemoteContent());
 
             Mocker.GetMock<IHttpClient>()

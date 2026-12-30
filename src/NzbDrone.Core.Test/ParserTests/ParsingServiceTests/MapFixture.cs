@@ -83,13 +83,6 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
                   .Returns(new List<Game> { _game });
         }
 
-        private void GivenMatchByTvdbId()
-        {
-            Mocker.GetMock<IGameService>()
-                  .Setup(s => s.FindByTvdbId(It.IsAny<int>()))
-                  .Returns(_game);
-        }
-
         private void GivenMatchByTvRageId()
         {
             Mocker.GetMock<IGameService>()
@@ -107,21 +100,10 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         {
             GivenMatchByGameTitle();
 
-            Subject.Map(_parsedContentInfo, _game.TvdbId, _game.TvRageId, _game.ImdbId, _game.TmdbId);
+            Subject.Map(_parsedContentInfo, _game.TvRageId, _game.ImdbId, _game.TmdbId);
 
             Mocker.GetMock<IGameService>()
                   .Verify(v => v.FindAllByTitle(It.IsAny<string>()), Times.Once());
-        }
-
-        [Test]
-        public void should_use_tvdbid_when_game_title_lookup_fails()
-        {
-            GivenMatchByTvdbId();
-
-            Subject.Map(_parsedContentInfo, _game.TvdbId, _game.TvRageId, _game.ImdbId, _game.TmdbId);
-
-            Mocker.GetMock<IGameService>()
-                  .Verify(v => v.FindByTvdbId(It.IsAny<int>()), Times.Once());
         }
 
         [Test]
@@ -129,7 +111,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         {
             GivenMatchByTvRageId();
 
-            Subject.Map(_parsedContentInfo, 0, _game.TvRageId, null, 0);
+            Subject.Map(_parsedContentInfo, _game.TvRageId, null, 0);
 
             Mocker.GetMock<IGameService>()
                   .Verify(v => v.FindByTvRageId(It.IsAny<int>()), Times.Once());
@@ -140,7 +122,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         {
             GivenMatchByGameTitle();
 
-            Subject.Map(_parsedContentInfo, _game.TvdbId, _game.TvRageId, _game.ImdbId, _game.TmdbId, _singleContentSearchCriteria);
+            Subject.Map(_parsedContentInfo, _game.TvRageId, _game.ImdbId, _game.TmdbId, _singleContentSearchCriteria);
 
             Mocker.GetMock<IGameService>()
                   .Verify(v => v.FindAllByTitle(It.IsAny<string>()), Times.Never());
@@ -151,7 +133,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         {
             GivenParseResultGameDoesntMatchSearchCriteria();
 
-            Subject.Map(_parsedContentInfo, 10, 10, null, 0, _singleContentSearchCriteria);
+            Subject.Map(_parsedContentInfo, 10, null, 0, _singleContentSearchCriteria);
 
             Mocker.GetMock<IGameService>()
                   .Verify(v => v.FindAllByTitle(It.IsAny<string>()), Times.Once());
@@ -173,21 +155,10 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
                   .Setup(s => s.FindAllByTitle(_parsedContentInfo.GameTitleInfo.TitleWithoutYear, _parsedContentInfo.GameTitleInfo.Year))
                   .Returns(new List<Game> { _game });
 
-            Subject.Map(_parsedContentInfo, 10, 10, null, 0, _singleContentSearchCriteria);
+            Subject.Map(_parsedContentInfo, 10, null, 0, _singleContentSearchCriteria);
 
             Mocker.GetMock<IGameService>()
                   .Verify(v => v.FindAllByTitle(It.IsAny<string>(), It.IsAny<int>()), Times.Once());
-        }
-
-        [Test]
-        public void should_FindByTvdbId_when_search_criteria_and_FindByTitle_matching_fails()
-        {
-            GivenParseResultGameDoesntMatchSearchCriteria();
-
-            Subject.Map(_parsedContentInfo, 10, 10, null, 0, _singleContentSearchCriteria);
-
-            Mocker.GetMock<IGameService>()
-                  .Verify(v => v.FindByTvdbId(It.IsAny<int>()), Times.Once());
         }
 
         [Test]
@@ -195,21 +166,10 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         {
             GivenParseResultGameDoesntMatchSearchCriteria();
 
-            Subject.Map(_parsedContentInfo, 0, 10, null, 0, _singleContentSearchCriteria);
+            Subject.Map(_parsedContentInfo, 10, null, 0, _singleContentSearchCriteria);
 
             Mocker.GetMock<IGameService>()
                   .Verify(v => v.FindByTvRageId(It.IsAny<int>()), Times.Once());
-        }
-
-        [Test]
-        public void should_not_FindByTvRageId_when_search_criteria_and_FindByTitle_matching_fails_and_tvdb_id_is_specified()
-        {
-            GivenParseResultGameDoesntMatchSearchCriteria();
-
-            Subject.Map(_parsedContentInfo, 10, 10, null, 0, _singleContentSearchCriteria);
-
-            Mocker.GetMock<IGameService>()
-                .Verify(v => v.FindByTvRageId(It.IsAny<int>()), Times.Never());
         }
 
         [Test]
@@ -217,21 +177,10 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         {
             GivenParseResultGameDoesntMatchSearchCriteria();
 
-            Subject.Map(_parsedContentInfo, 0, 0, "tt12345", 0, _singleContentSearchCriteria);
+            Subject.Map(_parsedContentInfo, 0, "tt12345", 0, _singleContentSearchCriteria);
 
             Mocker.GetMock<IGameService>()
                 .Verify(v => v.FindByImdbId(It.IsAny<string>()), Times.Once());
-        }
-
-        [Test]
-        public void should_not_FindByImdbId_when_search_criteria_and_FindByTitle_matching_fails_and_tvdb_id_is_specified()
-        {
-            GivenParseResultGameDoesntMatchSearchCriteria();
-
-            Subject.Map(_parsedContentInfo, 10, 10, "tt12345", 0, _singleContentSearchCriteria);
-
-            Mocker.GetMock<IGameService>()
-                .Verify(v => v.FindByImdbId(It.IsAny<string>()), Times.Never());
         }
 
         [Test]
@@ -239,21 +188,10 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         {
             GivenParseResultGameDoesntMatchSearchCriteria();
 
-            Subject.Map(_parsedContentInfo, 0, 0, null, 12345, _singleContentSearchCriteria);
+            Subject.Map(_parsedContentInfo, 0, null, 12345, _singleContentSearchCriteria);
 
             Mocker.GetMock<IGameService>()
                 .Verify(v => v.FindByTmdbId(12345), Times.Once());
-        }
-
-        [Test]
-        public void should_not_FindByTmdbId_when_tvdb_id_is_specified()
-        {
-            GivenParseResultGameDoesntMatchSearchCriteria();
-
-            Subject.Map(_parsedContentInfo, 10, 0, null, 12345, _singleContentSearchCriteria);
-
-            Mocker.GetMock<IGameService>()
-                .Verify(v => v.FindByTmdbId(It.IsAny<int>()), Times.Never());
         }
 
         [Test]
@@ -263,7 +201,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
 
             _singleContentSearchCriteria.Game.TmdbId = 12345;
 
-            var result = Subject.Map(_parsedContentInfo, 0, 0, null, 12345, _singleContentSearchCriteria);
+            var result = Subject.Map(_parsedContentInfo, 0, null, 12345, _singleContentSearchCriteria);
 
             result.Game.Should().Be(_singleContentSearchCriteria.Game);
             result.GameMatchType.Should().Be(GameMatchType.Id);
@@ -276,7 +214,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
                   .Setup(s => s.FindByTmdbId(12345))
                   .Returns(new List<Game> { _game });
 
-            var result = Subject.Map(_parsedContentInfo, 0, 0, null, 12345);
+            var result = Subject.Map(_parsedContentInfo, 0, null, 12345);
 
             result.Game.Should().Be(_game);
             result.GameMatchType.Should().Be(GameMatchType.Id);
@@ -299,7 +237,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
                   .Setup(s => s.FindByTmdbId(12345))
                   .Returns(new List<Game> { game, otherGame });
 
-            var result = Subject.Map(_parsedContentInfo, 0, 0, null, 12345);
+            var result = Subject.Map(_parsedContentInfo, 0, null, 12345);
 
             result.Game.Should().BeNull();
             result.AmbiguousGames.Should().BeEquivalentTo(new[] { game, otherGame });
@@ -310,7 +248,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         {
             GivenParseResultGameDoesntMatchSearchCriteria();
 
-            Subject.Map(_parsedContentInfo, _game.TvdbId, _game.TvRageId, _game.ImdbId, _game.TmdbId, _singleContentSearchCriteria);
+            Subject.Map(_parsedContentInfo, _game.TvRageId, _game.ImdbId, _game.TmdbId, _singleContentSearchCriteria);
 
             Mocker.GetMock<IGameService>()
                   .Verify(v => v.FindAllByTitle(It.IsAny<string>()), Times.Never());
@@ -333,7 +271,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
                 .Setup(s => s.FindAllByTitle(title, _game.Year))
                 .Returns(new List<Game> { _game });
 
-            var result = Subject.Map(_parsedContentInfo, 0, 0, "", 0, null);
+            var result = Subject.Map(_parsedContentInfo, 0, "", 0, null);
 
             result.Game.Should().Be(_game);
         }
@@ -355,7 +293,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
                 .Setup(s => s.FindAllByTitle($"{title} {_game.Year}"))
                 .Returns(new List<Game> { _game });
 
-            var result = Subject.Map(_parsedContentInfo, 0, 0, "", 0, null);
+            var result = Subject.Map(_parsedContentInfo, 0, "", 0, null);
 
             result.Game.Should().Be(_game);
         }
@@ -371,7 +309,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
                   .Setup(s => s.FindAllByTitle(It.IsAny<string>()))
                   .Returns(new List<Game> { _game, otherGame });
 
-            var result = Subject.Map(_parsedContentInfo, 0, 0, null, 0);
+            var result = Subject.Map(_parsedContentInfo, 0, null, 0);
 
             result.Game.Should().BeNull();
             result.AmbiguousGames.Should().BeEquivalentTo(new[] { _game, otherGame });
@@ -384,17 +322,17 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
                                              .With(s => s.Id = 2)
                                              .Build();
 
-            _game.TvdbId = 81189;
+            _game.TmdbId = 81189;
 
             Mocker.GetMock<IGameService>()
                   .Setup(s => s.FindAllByTitle(It.IsAny<string>()))
                   .Returns(new List<Game> { _game, otherGame });
 
             Mocker.GetMock<IGameService>()
-                  .Setup(s => s.FindByTvdbId(81189))
-                  .Returns(_game);
+                  .Setup(s => s.FindByTmdbId(81189))
+                  .Returns(new List<Game> { _game });
 
-            var result = Subject.Map(_parsedContentInfo, 81189, 0, null, 0);
+            var result = Subject.Map(_parsedContentInfo, 0, null, 81189);
 
             result.Game.Should().Be(_game);
             result.GameMatchType.Should().Be(GameMatchType.Id);
@@ -414,7 +352,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
                   .Setup(s => s.FindByImdbId("tt0496424"))
                   .Returns(new List<Game> { otherGame, _game });
 
-            var result = Subject.Map(_parsedContentInfo, 0, 0, "tt0496424", 0);
+            var result = Subject.Map(_parsedContentInfo, 0, "tt0496424", 0);
 
             result.Game.Should().Be(_game);
         }
@@ -436,7 +374,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
                   .Setup(s => s.FindByImdbId("tt0496424"))
                   .Returns(new List<Game> { game, otherGame });
 
-            var result = Subject.Map(_parsedContentInfo, 0, 0, "tt0496424", 0);
+            var result = Subject.Map(_parsedContentInfo, 0, "tt0496424", 0);
 
             result.Game.Should().BeNull();
             result.AmbiguousGames.Should().BeEquivalentTo(new[] { game, otherGame });
@@ -459,7 +397,7 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
                   .Setup(s => s.FindByTvRageId(12345))
                   .Returns(new List<Game> { game, otherGame });
 
-            var result = Subject.Map(_parsedContentInfo, 0, 12345, null, 0);
+            var result = Subject.Map(_parsedContentInfo, 12345, null, 0);
 
             result.Game.Should().BeNull();
             result.AmbiguousGames.Should().BeEquivalentTo(new[] { game, otherGame });

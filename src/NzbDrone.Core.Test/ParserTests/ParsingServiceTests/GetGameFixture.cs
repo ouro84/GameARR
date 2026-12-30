@@ -63,8 +63,8 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         [Test]
         public void should_report_ambiguous_games_when_title_matches_multiple_games()
         {
-            var game = new Game { Id = 1, Title = "30 Stone", TvdbId = 100 };
-            var otherGame = new Game { Id = 2, Title = "30 Stone", TvdbId = 200 };
+            var game = new Game { Id = 1, Title = "30 Stone", IgdbId = 100 };
+            var otherGame = new Game { Id = 2, Title = "30 Stone", IgdbId = 200 };
 
             Mocker.GetMock<IGameService>().Setup(v => v.FindAllByTitle("30 Stone")).Returns(new List<Game> { game, otherGame });
 
@@ -77,19 +77,19 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         [Test]
         public void should_parse_concatenated_title()
         {
-            var game = new Game { TvdbId = 100 };
+            var game = new Game { IgdbId = 100 };
             Mocker.GetMock<IGameService>().Setup(v => v.FindAllByTitle("Welcome")).Returns(new List<Game> { game });
 
             var result = Subject.GetGame("Welcome (Mairimashita).S01E01.720p.WEB-DL-Viva");
 
             result.Should().NotBeNull();
-            result.TvdbId.Should().Be(100);
+            result.IgdbId.Should().Be(100);
         }
 
         [Test]
         public void should_report_title_match_type_when_matched_by_title()
         {
-            var game = new Game { Id = 1, TvdbId = 100 };
+            var game = new Game { Id = 1, IgdbId = 100 };
 
             Mocker.GetMock<IGameService>().Setup(v => v.FindAllByTitle("30 Stone")).Returns(new List<Game> { game });
 

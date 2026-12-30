@@ -50,7 +50,7 @@ public class ParseController : Controller
             });
         }
 
-        var remoteContent = _parsingService.Map(parsedContentInfo, 0, 0, null, 0);
+        var remoteContent = _parsingService.Map(parsedContentInfo, 0, null, 0);
 
         if (remoteContent != null)
         {
