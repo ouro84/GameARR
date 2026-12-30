@@ -15,6 +15,6 @@ public class TelegramLinkPreviewOptions
     public TelegramLinkPreviewOptions(List<NotificationMetadataLink> links, TelegramSettings settings)
     {
         IsDisabled = (MetadataLinkPreviewType)settings.LinkPreview == MetadataLinkPreviewType.None;
-        Url = links.FirstOrDefault(l => l.Type.HasValue && (int)l.Type.Value == settings.LinkPreview)?.Link;
+        Url = IsDisabled ? null : links.FirstOrDefault()?.Link;
     }
 }

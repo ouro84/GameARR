@@ -56,8 +56,8 @@ public class StatisticsRepository : IStatisticsRepository
             GameCount = gameCounts.GameCount,
             MonitoredGameCount = gameCounts.MonitoredGameCount,
             CompletedGameCount = completedGameCounts.CompletedGameCount,
-            ContinuingGameCount = gameCounts.ContinuingGameCount,
-            EndedGameCount = gameCounts.EndedGameCount,
+            ReleasedGameCount = gameCounts.ReleasedGameCount,
+            CancelledGameCount = gameCounts.CancelledGameCount,
             UpcomingGameCount = gameCounts.UpcomingGameCount,
             DeletedGameCount = gameCounts.DeletedGameCount,
             PortCount = portCounts.PortCount,
@@ -273,16 +273,16 @@ public class StatisticsRepository : IStatisticsRepository
     private SqlBuilder GamesBuilder(GameFilter gameFilter)
     {
         var parameters = new DynamicParameters();
-        parameters.Add("continuing", (int)GameStatusType.Continuing, null);
-        parameters.Add("ended", (int)GameStatusType.Ended, null);
+        parameters.Add("released", (int)GameStatusType.Released, null);
+        parameters.Add("cancelled", (int)GameStatusType.Cancelled, null);
         parameters.Add("upcoming", (int)GameStatusType.Upcoming, null);
         parameters.Add("deleted", (int)GameStatusType.Deleted, null);
 
         var builder = new SqlBuilder()
             .Select(@"COUNT(*) AS GameCount,
                          COALESCE(SUM(CASE WHEN ""Monitored"" = 1 THEN 1 ELSE 0 END), 0) AS MonitoredGameCount,
-                         COALESCE(SUM(CASE WHEN ""Status"" = @continuing THEN 1 ELSE 0 END), 0) AS ContinuingGameCount,
-                         COALESCE(SUM(CASE WHEN ""Status"" = @ended THEN 1 ELSE 0 END), 0) AS EndedGameCount,
+                         COALESCE(SUM(CASE WHEN ""Status"" = @released THEN 1 ELSE 0 END), 0) AS ReleasedGameCount,
+                         COALESCE(SUM(CASE WHEN ""Status"" = @cancelled THEN 1 ELSE 0 END), 0) AS CancelledGameCount,
                          COALESCE(SUM(CASE WHEN ""Status"" = @upcoming THEN 1 ELSE 0 END), 0) AS UpcomingGameCount,
                          COALESCE(SUM(CASE WHEN ""Status"" = @deleted THEN 1 ELSE 0 END), 0) AS DeletedGameCount",
                 parameters);
@@ -439,8 +439,8 @@ public class StatisticsRepository : IStatisticsRepository
     {
         public int GameCount { get; set; }
         public int MonitoredGameCount { get; set; }
-        public int ContinuingGameCount { get; set; }
-        public int EndedGameCount { get; set; }
+        public int ReleasedGameCount { get; set; }
+        public int CancelledGameCount { get; set; }
         public int UpcomingGameCount { get; set; }
         public int DeletedGameCount { get; set; }
     }

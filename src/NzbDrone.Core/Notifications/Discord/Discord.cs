@@ -695,17 +695,7 @@ namespace NzbDrone.Core.Notifications.Discord
                 return null;
             }
 
-            var links = new List<string>
-            {
-                $"[IGDB]({NotificationMetadataLinkGenerator.GetIgdbUrl(game)})"
-            };
-
-            if (game.ImdbId.IsNotNullOrWhiteSpace())
-            {
-                links.Add($"[IMDB](https://imdb.com/title/{game.ImdbId}/)");
-            }
-
-            return string.Join(" / ", links);
+            return $"[IGDB]({NotificationMetadataLinkGenerator.GetIgdbUrl(game)})";
         }
 
         private string GetTitle(Game game, List<Content> contents)

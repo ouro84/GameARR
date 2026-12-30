@@ -49,7 +49,7 @@ function GameIndexOverviewOptionsModalContent({
     detailedProgressBar,
     size,
     showMonitored,
-    showNetwork,
+    showPublisher,
     showQualityProfile,
     showPreviousAiring,
     showAdded,
@@ -109,12 +109,12 @@ function GameIndexOverviewOptionsModalContent({
           </FormRow>
 
           <FormRow>
-            <FormLabel>{translate('ShowNetwork')}</FormLabel>
-            <FormInputHelpText text={translate('ShowNetworkHelpText')} />
+            <FormLabel>{translate('ShowPublisher')}</FormLabel>
+            <FormInputHelpText text={translate('ShowPublisherHelpText')} />
             <FormInput
               type={inputTypes.CHECK}
-              name="showNetwork"
-              value={showNetwork}
+              name="showPublisher"
+              value={showPublisher}
               onChange={onOverviewOptionChange}
             />
           </FormRow>

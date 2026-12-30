@@ -13,28 +13,17 @@ namespace NzbDrone.Core.Tv
         {
             Images = new List<MediaCover.MediaCover>();
             Genres = new List<string>();
-            Actors = new List<Actor>();
-            Translations = new List<GameTranslation>();
             Ports = new List<Port>();
             Tags = new HashSet<int>();
             OriginalLanguage = Language.English;
-            MalIds = new HashSet<int>();
-            AniListIds = new HashSet<int>();
         }
 
         public int IgdbId { get; set; }
-        public int TvRageId { get; set; }
-        public int TvMazeId { get; set; }
-        public string ImdbId { get; set; }
-        public int TmdbId { get; set; }
-        public HashSet<int> MalIds { get; set; }
-        public HashSet<int> AniListIds { get; set; }
         public string Title { get; set; }
         public string CleanTitle { get; set; }
         public string SortTitle { get; set; }
         public GameStatusType Status { get; set; }
         public string Overview { get; set; }
-        public string AirTime { get; set; }
         public bool Monitored { get; set; }
         public NewItemMonitorTypes MonitorNewItems { get; set; }
         public int QualityProfileId { get; set; }
@@ -42,26 +31,19 @@ namespace NzbDrone.Core.Tv
         public DateTime? LastInfoSync { get; set; }
         public int Runtime { get; set; }
         public List<MediaCover.MediaCover> Images { get; set; }
-        public string Network { get; set; }
+        public string Publisher { get; set; }
         public string TitleSlug { get; set; }
         public string Path { get; set; }
         public string PendingPath { get; set; }
         public int Year { get; set; }
         public Ratings Ratings { get; set; }
         public List<string> Genres { get; set; }
-        public List<Actor> Actors { get; set; }
-        public string Certification { get; set; }
         public string RootFolderPath { get; set; }
         public DateTime Added { get; set; }
-        public DateTime? FirstAired { get; set; }
-        public DateTime? LastAired { get; set; }
         public LazyLoaded<QualityProfile> QualityProfile { get; set; }
-        public Language Language { get; set; }
         public Language OriginalLanguage { get; set; }
-        public string OriginalCountry { get; set; }
         public string OriginalTitle { get; set; }
         public string CleanOriginalTitle { get; set; }
-        public List<GameTranslation> Translations { get; set; }
         public List<Port> Ports { get; set; }
         public HashSet<int> Tags { get; set; }
         public AddGameOptions AddOptions { get; set; }
@@ -86,8 +68,6 @@ namespace NzbDrone.Core.Tv
             RootFolderPath = otherGame.RootFolderPath;
             Tags = otherGame.Tags;
             AddOptions = otherGame.AddOptions;
-
-            Language = otherGame.Language;
         }
     }
 }

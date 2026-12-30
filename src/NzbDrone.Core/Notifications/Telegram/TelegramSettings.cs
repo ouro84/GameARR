@@ -1,6 +1,4 @@
 using System;
-using System.Collections.Generic;
-using System.Linq;
 using FluentValidation;
 using NzbDrone.Core.Annotations;
 using NzbDrone.Core.Validation;
@@ -14,17 +12,6 @@ namespace NzbDrone.Core.Notifications.Telegram
             RuleFor(c => c.ChatId).NotEmpty();
             RuleFor(c => c.TopicId).Must(topicId => !topicId.HasValue || topicId > 1)
                                    .WithMessage("Topic ID must be greater than 1 or empty");
-            RuleFor(c => c.MetadataLinks).Custom((links, context) =>
-            {
-                foreach (var link in links)
-                {
-                    if (!Enum.IsDefined(typeof(MetadataLinkType), link))
-                    {
-                        context.AddFailure("MetadataLinks", $"MetadataLink is not valid: {link}");
-                    }
-                }
-            });
-
             RuleFor(c => c.LinkPreview).Custom((link, context) =>
             {
                 if (!Enum.IsDefined(typeof(MetadataLinkPreviewType), link))
@@ -32,12 +19,6 @@ namespace NzbDrone.Core.Notifications.Telegram
                     context.AddFailure("LinkPreview", $"Selected value is not valid: {link}");
                 }
             });
-
-            // Ensure the select value is one of the selected metadata links
-            RuleFor(c => c.LinkPreview)
-                .Must((model, field) => model.MetadataLinks.Any(link => link == field))
-                .Unless(c => c.LinkPreview == (int)MetadataLinkPreviewType.None)
-                .WithMessage("Link Preview must be one of the selected Metadata Links");
         }
     }
 
@@ -47,7 +28,6 @@ namespace NzbDrone.Core.Notifications.Telegram
 
         public TelegramSettings()
         {
-            MetadataLinks = Enumerable.Empty<int>();
             LinkPreview = (int)MetadataLinkPreviewType.None;
         }
 
@@ -69,10 +49,7 @@ namespace NzbDrone.Core.Notifications.Telegram
         [FieldDefinition(5, Label = "NotificationsTelegramSettingsIncludeInstanceName", Type = FieldType.Checkbox, HelpText = "NotificationsTelegramSettingsIncludeInstanceNameHelpText")]
         public bool IncludeInstanceNameInTitle { get; set; }
 
-        [FieldDefinition(6, Label = "NotificationsTelegramSettingsMetadataLinks", Type = FieldType.Select, SelectOptions = typeof(MetadataLinkType), HelpText = "NotificationsTelegramSettingsMetadataLinksHelpText")]
-        public IEnumerable<int> MetadataLinks { get; set; }
-
-        [FieldDefinition(7, Label = "NotificationsTelegramSettingsLinkPreview", Type = FieldType.Select, SelectOptions = typeof(MetadataLinkPreviewType), HelpText = "NotificationsTelegramSettingsLinkPreviewHelpText")]
+        [FieldDefinition(6, Label = "NotificationsTelegramSettingsLinkPreview", Type = FieldType.Select, SelectOptions = typeof(MetadataLinkPreviewType), HelpText = "NotificationsTelegramSettingsLinkPreviewHelpText")]
         public int LinkPreview { get; set; }
 
         public override NzbDroneValidationResult Validate()

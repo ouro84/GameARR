@@ -50,18 +50,8 @@ public class GameLookupController : Controller
             }
 
             resource.Folder = _fileNameBuilder.GetSeriesFolder(game);
-            resource.Folders = [];
             resource.Statistics = new GameStatistics().ToResource(resource.Ports);
             resource.IsExcluded = _importListExclusionService.FindByIgdbId(game.IgdbId) is not null;
-
-            foreach (var translation in game.Translations)
-            {
-                resource.Folders.Add(new GameFolderResource
-                {
-                    Language = translation.Language,
-                    Folder = _fileNameBuilder.GetSeriesFolder(game, translation.Title)
-                });
-            }
 
             yield return resource;
         }

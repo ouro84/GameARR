@@ -41,10 +41,10 @@ namespace NzbDrone.Core.Tv
 
             // A new content can be released on any port, so monitor every port when:
             // - Set to monitor all contents
-            // - Set to monitor future contents and the game is continuing or not yet released
+            // - Set to monitor future contents and the game is released or upcoming
             // Otherwise monitor a port if it has any monitored contents
             var monitorEveryPort = monitoringOptions.Monitor == MonitorTypes.All ||
-                                   (monitoringOptions.Monitor == MonitorTypes.Future && game.Status is GameStatusType.Continuing or GameStatusType.Upcoming);
+                                   (monitoringOptions.Monitor == MonitorTypes.Future && game.Status is GameStatusType.Released or GameStatusType.Upcoming);
 
             foreach (var port in game.Ports)
             {

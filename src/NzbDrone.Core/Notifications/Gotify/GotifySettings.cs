@@ -1,8 +1,4 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using FluentValidation;
-using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Annotations;
 using NzbDrone.Core.Validation;
 
@@ -14,30 +10,6 @@ namespace NzbDrone.Core.Notifications.Gotify
         {
             RuleFor(c => c.Server).IsValidUrl();
             RuleFor(c => c.AppToken).NotEmpty();
-
-            RuleFor(c => c.MetadataLinks).Custom((links, context) =>
-            {
-                foreach (var link in links)
-                {
-                    if (!Enum.IsDefined(typeof(MetadataLinkType), link))
-                    {
-                        context.AddFailure("MetadataLinks", $"MetadataLink is not valid: {link}");
-                    }
-                }
-            });
-
-            RuleFor(c => c).Custom((c, context) =>
-            {
-                if (c.MetadataLinks.Empty())
-                {
-                    return;
-                }
-
-                if (!c.MetadataLinks.Contains(c.PreferredMetadataLink))
-                {
-                    context.AddFailure("PreferredMetadataLink", "Must be a selected link");
-                }
-            });
         }
     }
 
@@ -48,8 +20,6 @@ namespace NzbDrone.Core.Notifications.Gotify
         public GotifySettings()
         {
             Priority = 5;
-            MetadataLinks = Enumerable.Empty<int>();
-            PreferredMetadataLink = (int)MetadataLinkType.Igdb;
         }
 
         [FieldDefinition(0, Label = "NotificationsGotifySettingsServer", HelpText = "NotificationsGotifySettingsServerHelpText")]
@@ -63,12 +33,6 @@ namespace NzbDrone.Core.Notifications.Gotify
 
         [FieldDefinition(3, Label = "NotificationsGotifySettingIncludeGamePoster", Type = FieldType.Checkbox, HelpText = "NotificationsGotifySettingIncludeGamePosterHelpText")]
         public bool IncludeGamePoster { get; set; }
-
-        [FieldDefinition(4, Label = "NotificationsGotifySettingsMetadataLinks", Type = FieldType.Select, SelectOptions = typeof(MetadataLinkType), HelpText = "NotificationsGotifySettingsMetadataLinksHelpText")]
-        public IEnumerable<int> MetadataLinks { get; set; }
-
-        [FieldDefinition(5, Label = "NotificationsGotifySettingsPreferredMetadataLink", Type = FieldType.Select, SelectOptions = typeof(MetadataLinkType), HelpText = "NotificationsGotifySettingsPreferredMetadataLinkHelpText")]
-        public int PreferredMetadataLink { get; set; }
 
         public override NzbDroneValidationResult Validate()
         {

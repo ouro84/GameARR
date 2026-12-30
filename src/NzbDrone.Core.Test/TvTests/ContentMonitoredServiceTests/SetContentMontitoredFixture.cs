@@ -17,7 +17,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
         public void Setup()
         {
             _game = Builder<Game>.CreateNew()
-                                     .With(s => s.Status = GameStatusType.Continuing)
+                                     .With(s => s.Status = GameStatusType.Released)
                                      .With(s => s.Ports = new List<Port>
                                                             {
                                                                 new Port { PlatformId = 0, Monitored = true },
@@ -85,9 +85,9 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
                   .Verify(v => v.SetContentMonitoredByGame(_game.Id, MonitorTypes.Missing), Times.Once());
         }
 
-        [TestCase(GameStatusType.Continuing)]
+        [TestCase(GameStatusType.Released)]
         [TestCase(GameStatusType.Upcoming)]
-        [TestCase(GameStatusType.Ended)]
+        [TestCase(GameStatusType.Cancelled)]
         [TestCase(GameStatusType.Deleted)]
         public void should_monitor_every_port_when_monitoring_all(GameStatusType status)
         {
@@ -103,7 +103,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
             VerifyPortMonitored(2);
         }
 
-        [TestCase(GameStatusType.Continuing)]
+        [TestCase(GameStatusType.Released)]
         [TestCase(GameStatusType.Upcoming)]
         public void should_monitor_every_port_when_monitoring_future_and_game_can_get_new_contents(GameStatusType status)
         {
@@ -119,7 +119,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentMonitoredServiceTests
             VerifyPortMonitored(2);
         }
 
-        [TestCase(GameStatusType.Ended)]
+        [TestCase(GameStatusType.Cancelled)]
         [TestCase(GameStatusType.Deleted)]
         public void should_only_monitor_ports_with_monitored_contents_when_monitoring_future_and_game_is_over(GameStatusType status)
         {

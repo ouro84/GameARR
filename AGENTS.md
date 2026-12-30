@@ -150,8 +150,8 @@ non vérifié s'écrit « À CONFIRMER ».
   générée sous Linux.
 - Un type C# exposé par une ressource v5 (énumération, objet imbriqué)
   donne son nom à un schéma d'`openapi.json` : le renommer change
-  l'API, même si le JSON échangé reste le même. `SeriesStatusType` et
-  `AddSeriesOptions` (`Core/Tv`) sont dans ce cas (mesuré le
+  l'API, même si le JSON échangé reste le même. `GameStatusType` et
+  `AddGameOptions` (`Core/Tv`) sont dans ce cas (mesuré le
   2026-12-15).
 - Renommer un champ de l'API v5 casse le frontend à des endroits que
   `yarn typecheck` laisse passer (mesuré le 2026-12-22 sur #16). À

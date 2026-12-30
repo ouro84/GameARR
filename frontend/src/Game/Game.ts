@@ -11,7 +11,7 @@ export type GameMonitor =
   | 'recent'
   | 'none';
 
-export type GameStatus = 'continuing' | 'ended' | 'upcoming' | 'deleted';
+export type GameStatus = 'released' | 'cancelled' | 'upcoming' | 'deleted';
 
 export type MonitorNewItems = 'all' | 'none';
 
@@ -55,28 +55,15 @@ export interface GameAddOptions {
   searchForCutoffUnmetContents: boolean;
 }
 
-export interface Translation {
-  language: Language;
-  title: string;
-  overview: string;
-}
-
 interface Game extends ModelBase {
   added: string;
-  certification: string;
   cleanTitle: string;
-  ended: boolean;
-  firstAired?: string;
-  lastAired?: string;
   genres: string[];
   images: Image[];
-  imdbId?: string;
   monitored: boolean;
   monitorNewItems: MonitorNewItems;
-  network: string;
-  originalCountry: string;
+  publisher: string;
   originalLanguage: Language;
-  language: Language;
   overview: string;
   path: string;
   pendingPath?: string;
@@ -96,10 +83,6 @@ interface Game extends ModelBase {
   originalTitle?: string;
   titleSlug: string;
   igdbId: number;
-  tvMazeId: number;
-  tvRageId: number;
-  tmdbId: number;
-  translations: Translation[];
   year: number;
   addOptions: GameAddOptions;
 }

@@ -56,7 +56,6 @@ function EditGameModalContent({
     monitorNewItems,
     seasonFolder,
     qualityProfileId,
-    language,
     path,
     pendingPath,
     tags,
@@ -89,7 +88,6 @@ function EditGameModalContent({
         monitorNewItems,
         seasonFolder,
         qualityProfileId,
-        language,
         path,
         tags,
       },
@@ -101,7 +99,6 @@ function EditGameModalContent({
     monitorNewItems,
     seasonFolder,
     qualityProfileId,
-    language,
     path,
     tags,
     pendingChanges,
@@ -233,18 +230,6 @@ function EditGameModalContent({
           </FormRow>
 
           <FormRow size={sizes.MEDIUM}>
-            <FormLabel>{translate('Language')}</FormLabel>
-
-            <FormInputHelpText text={translate('GameLanguageHelpText')} />
-            <FormInput
-              type={inputTypes.LANGUAGE_SELECT}
-              name="language"
-              {...settings.language}
-              onChange={handleInputChange}
-            />
-          </FormRow>
-
-          <FormRow size={sizes.MEDIUM}>
             <FormLabel>
               {translate('Path')}
 
@@ -311,7 +296,6 @@ function EditGameModalContent({
       <RootFolderModal
         isOpen={isRootFolderModalOpen}
         gameId={gameId}
-        languageId={settings.language.value.id}
         rootFolderPath={rootFolderPath}
         onSavePress={handleRootFolderChange}
         onModalClose={handleRootFolderModalClose}

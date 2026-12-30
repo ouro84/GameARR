@@ -74,7 +74,6 @@ export interface ReleaseInfo {
   indexerId: number;
   indexer: string;
   title: string;
-  tvRageId: number;
   publishDate: string;
   commentUrl: string;
   downloadUrl: string;

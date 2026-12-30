@@ -10,7 +10,6 @@
   flex: 0 0 70px;
 }
 
-.imdbId,
 .igdbId {
   composes: headerCell  from 'Components/Table/VirtualTableHeaderCell.module.css';
 

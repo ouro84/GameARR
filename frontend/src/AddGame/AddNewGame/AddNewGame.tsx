@@ -11,7 +11,6 @@ import { useHasGames } from 'Game/useGames';
 import useDebounce from 'Helpers/Hooks/useDebounce';
 import useQueryParams from 'Helpers/Hooks/useQueryParams';
 import { icons, kinds } from 'Helpers/Props';
-import MetadataSettingsModal from 'Settings/MetadataSource/MetadataSettingsModal';
 import { InputChanged } from 'typings/inputs';
 import getErrorMessage from 'Utilities/Object/getErrorMessage';
 import translate from 'Utilities/String/translate';
@@ -25,8 +24,6 @@ function AddNewGame() {
   const [term, setTerm] = useState(initialTerm);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const [isFetching, setIsFetching] = useState(false);
-  const [isMetadataSettingsModalOpen, setIsMetadataSettingsModalOpen] =
-    useState(false);
   const query = useDebounce(term, term ? 300 : 0);
 
   const handleSearchInputChange = useCallback(
@@ -36,14 +33,6 @@ function AddNewGame() {
     },
     []
   );
-
-  const handleMetadataSettingsPress = useCallback(() => {
-    setIsMetadataSettingsModalOpen(true);
-  }, []);
-
-  const handleMetadataSettingsModalClose = useCallback(() => {
-    setIsMetadataSettingsModalOpen(false);
-  }, []);
 
   const handleClearGameLookupPress = useCallback(() => {
     setTerm('');
@@ -67,11 +56,6 @@ function AddNewGame() {
         <PageHeading
           scope={translate('Media')}
           title={translate('AddNewGame')}
-          actions={
-            <Button onPress={handleMetadataSettingsPress}>
-              {translate('MetadataSettings')}
-            </Button>
-          }
         />
 
         <div className={styles.searchSticky}>
@@ -158,11 +142,6 @@ function AddNewGame() {
             )}
           </div>
         )}
-
-        <MetadataSettingsModal
-          isOpen={isMetadataSettingsModalOpen}
-          onModalClose={handleMetadataSettingsModalClose}
-        />
       </PageContentBody>
     </PageContent>
   );

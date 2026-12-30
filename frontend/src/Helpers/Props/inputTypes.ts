@@ -13,7 +13,6 @@ export const PATH = 'path';
 export const QUALITY_PROFILE_SELECT = 'qualityProfileSelect';
 export const INDEXER_SELECT = 'indexerSelect';
 export const INDEXER_FLAGS_SELECT = 'indexerFlagsSelect';
-export const LANGUAGE_SELECT = 'languageSelect';
 export const DOWNLOAD_CLIENT_SELECT = 'downloadClientSelect';
 export const ROOT_FOLDER_SELECT = 'rootFolderSelect';
 export const SELECT = 'select';
@@ -43,7 +42,6 @@ export const all = [
   INDEXER_SELECT,
   DOWNLOAD_CLIENT_SELECT,
   ROOT_FOLDER_SELECT,
-  LANGUAGE_SELECT,
   SELECT,
   GAME_TAG,
   DYNAMIC_SELECT,
@@ -73,7 +71,6 @@ export type InputType =
   | 'qualityProfileSelect'
   | 'indexerSelect'
   | 'indexerFlagsSelect'
-  | 'languageSelect'
   | 'downloadClientSelect'
   | 'rootFolderSelect'
   | 'select'

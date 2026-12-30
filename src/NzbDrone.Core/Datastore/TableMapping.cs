@@ -106,10 +106,7 @@ namespace NzbDrone.Core.Datastore
 
             Mapper.Entity<Game>("Games").RegisterModel()
                   .Ignore(s => s.RootFolderPath)
-                  .Ignore(s => s.Translations)
                   .HasOne(s => s.QualityProfile, s => s.QualityProfileId);
-
-            Mapper.Entity<GameTranslation>("GameTranslations").RegisterModel();
 
             Mapper.Entity<ContentFile>("ContentFiles").RegisterModel()
                   .HasOne(f => f.Game, f => f.GameId)

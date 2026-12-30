@@ -38,7 +38,7 @@ namespace NzbDrone.Core.Indexers.FileList
             {
                 var id = result.Id;
 
-                var torrentInfo = new TorrentInfo
+                torrentInfos.Add(new TorrentInfo
                 {
                     Guid = $"FileList-{id}",
                     Title = result.Name,
@@ -49,14 +49,7 @@ namespace NzbDrone.Core.Indexers.FileList
                     Peers = result.Leechers + result.Seeders,
                     PublishDate = result.UploadDate.ToUniversalTime(),
                     IndexerFlags = GetIndexerFlags(result)
-                };
-
-                if (result.ImdbId is { Length: > 2 } && int.TryParse(result.ImdbId.TrimStart('t'), out var imdbId) && imdbId > 0)
-                {
-                    torrentInfo.ImdbId = $"tt{imdbId:D7}";
-                }
-
-                torrentInfos.Add(torrentInfo);
+                });
             }
 
             return torrentInfos.ToArray();

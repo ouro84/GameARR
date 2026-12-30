@@ -9,20 +9,12 @@ interface RootFolderModalProps extends RootFolderModalContentProps {
 }
 
 function RootFolderModal(props: RootFolderModalProps) {
-  const {
-    isOpen,
-    rootFolderPath,
-    gameId,
-    languageId,
-    onSavePress,
-    onModalClose,
-  } = props;
+  const { isOpen, rootFolderPath, gameId, onSavePress, onModalClose } = props;
 
   return (
     <Modal isOpen={isOpen} onModalClose={onModalClose}>
       <RootFolderModalContent
         gameId={gameId}
-        languageId={languageId}
         rootFolderPath={rootFolderPath}
         onSavePress={onSavePress}
         onModalClose={onModalClose}

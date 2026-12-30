@@ -17,10 +17,6 @@ namespace NzbDrone.Core.Parser.Model
         public string Title { get; set; }
         public int Year { get; set; }
         public int IgdbId { get; set; }
-        public int TmdbId { get; set; }
-        public string ImdbId { get; set; }
-        public int MalId { get; set; }
-        public int AniListId { get; set; }
         public DateTime ReleaseDate { get; set; }
         public List<Port> Seasons { get; set; }
 

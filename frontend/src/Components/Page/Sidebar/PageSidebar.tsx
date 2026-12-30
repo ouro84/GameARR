@@ -62,7 +62,7 @@ const GROUPS: SidebarGroup[] = [
         isHidden: true,
       },
       {
-        iconName: icons.SERIES_CONTINUING,
+        iconName: icons.GAME,
         title: () => translate('Games'),
         to: '/game',
         children: [
@@ -151,10 +151,6 @@ const GROUPS: SidebarGroup[] = [
             to: '/settings/importlists',
           },
           { title: () => translate('Connect'), to: '/settings/connect' },
-          {
-            title: () => translate('MetadataSource'),
-            to: '/settings/metadatasource',
-          },
           { title: () => translate('Tags'), to: '/settings/tags' },
           { title: () => translate('General'), to: '/settings/general' },
           { title: () => translate('Ui'), to: '/settings/ui' },

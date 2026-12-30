@@ -2,7 +2,7 @@ import Column from 'Components/Table/Column';
 import { createOptionsStore } from 'Helpers/Hooks/useOptionsStore';
 import translate from 'Utilities/String/translate';
 
-export type ShowStatusMode = 'deleted' | 'continuing' | 'upcoming' | 'ended';
+export type ShowStatusMode = 'deleted' | 'released' | 'upcoming' | 'cancelled';
 
 export interface GameOptions {
   selectedFilterKey: string | number;
@@ -24,7 +24,7 @@ export interface GameOptions {
     detailedProgressBar: boolean;
     size: 'small' | 'medium' | 'large';
     showMonitored: boolean;
-    showNetwork: boolean;
+    showPublisher: boolean;
     showQualityProfile: boolean;
     showPreviousAiring: boolean;
     showAdded: boolean;
@@ -66,7 +66,7 @@ const { useOptions, useOption, setOption, setSort, getOptions } =
         detailedProgressBar: true,
         size: 'medium',
         showMonitored: true,
-        showNetwork: true,
+        showPublisher: true,
         showQualityProfile: true,
         showPreviousAiring: false,
         showAdded: false,
@@ -100,8 +100,8 @@ const { useOptions, useOption, setOption, setSort, getOptions } =
           isModifiable: 'disabled',
         },
         {
-          name: 'network',
-          label: () => translate('Network'),
+          name: 'publisher',
+          label: () => translate('Publisher'),
           isSortable: true,
           isVisible: true,
         },
@@ -120,12 +120,6 @@ const { useOptions, useOption, setOption, setSort, getOptions } =
         {
           name: 'previousAiring',
           label: () => translate('PreviousAiring'),
-          isSortable: true,
-          isVisible: false,
-        },
-        {
-          name: 'originalCountry',
-          label: () => translate('OriginalCountry'),
           isSortable: true,
           isVisible: false,
         },
@@ -202,12 +196,6 @@ const { useOptions, useOption, setOption, setSort, getOptions } =
           isVisible: false,
         },
         {
-          name: 'certification',
-          label: () => translate('Certification'),
-          isSortable: false,
-          isVisible: false,
-        },
-        {
           name: 'releaseGroups',
           label: () => translate('ReleaseGroups'),
           isSortable: false,
@@ -234,12 +222,6 @@ const { useOptions, useOption, setOption, setSort, getOptions } =
         {
           name: 'monitorNewItems',
           label: () => translate('MonitorNewPorts'),
-          isSortable: true,
-          isVisible: false,
-        },
-        {
-          name: 'language',
-          label: () => translate('Language'),
           isSortable: true,
           isVisible: false,
         },

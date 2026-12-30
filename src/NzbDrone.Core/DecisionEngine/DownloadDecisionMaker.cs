@@ -77,7 +77,7 @@ namespace NzbDrone.Core.DecisionEngine
 
                     if (parsedContentInfo != null && !parsedContentInfo.GameTitle.IsNullOrWhiteSpace())
                     {
-                        var remoteContent = _parsingService.Map(parsedContentInfo, report.TvRageId, report.ImdbId, report.TmdbId, searchCriteria);
+                        var remoteContent = _parsingService.Map(parsedContentInfo, searchCriteria);
                         remoteContent.Release = report;
                         remoteContent.ReleaseSource = GetReleaseSource(pushedRelease, searchCriteria);
 

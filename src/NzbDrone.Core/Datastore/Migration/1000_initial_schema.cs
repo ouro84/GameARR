@@ -201,10 +201,6 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("Title").AsString().NotNullable()
                 .WithColumn("IgdbId").AsInt32().NotNullable()
                 .WithColumn("Year").AsInt32().Nullable()
-                .WithColumn("TmdbId").AsInt32().Nullable()
-                .WithColumn("ImdbId").AsString().Nullable()
-                .WithColumn("MalId").AsInt32().Nullable()
-                .WithColumn("AniListId").AsInt32().Nullable()
                 .WithColumn("ReleaseDate").AsDateTimeOffset().Nullable();
 
             Create.TableForModel("ImportListStatus")
@@ -229,7 +225,6 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("SeasonFolder").AsBoolean().NotNullable()
                 .WithColumn("SearchForMissingContents").AsBoolean().NotNullable()
                 .WithColumn("MonitorNewItems").AsInt32().NotNullable()
-                .WithColumn("Language").AsInt32().Nullable()
                 .WithColumn("TagExisting").AsInt32().NotNullable().WithDefaultValue(0);
 
             Create.TableForModel("IndexerStatus")
@@ -362,44 +357,31 @@ namespace NzbDrone.Core.Datastore.Migration
 
             Create.TableForModel("Games")
                 .WithColumn("IgdbId").AsInt32().NotNullable().Unique()
-                .WithColumn("TvRageId").AsInt32().NotNullable()
-                .WithColumn("ImdbId").AsString().Nullable()
                 .WithColumn("Title").AsString().NotNullable()
                 .WithColumn("TitleSlug").AsString().Nullable()
                 .WithColumn("CleanTitle").AsString().NotNullable()
                 .WithColumn("Status").AsInt32().NotNullable()
                 .WithColumn("Overview").AsString().Nullable()
-                .WithColumn("AirTime").AsString().Nullable()
                 .WithColumn("Images").AsString().NotNullable()
                 .WithColumn("Path").AsString().NotNullable()
                 .WithColumn("Monitored").AsBoolean().NotNullable()
                 .WithColumn("SeasonFolder").AsBoolean().NotNullable()
                 .WithColumn("LastInfoSync").AsDateTimeOffset().Nullable()
                 .WithColumn("Runtime").AsInt32().NotNullable()
-                .WithColumn("Network").AsString().Nullable()
-                .WithColumn("FirstAired").AsDateTimeOffset().Nullable()
+                .WithColumn("Publisher").AsString().Nullable()
                 .WithColumn("Year").AsInt32().Nullable()
                 .WithColumn("Ports").AsString().Nullable()
-                .WithColumn("Actors").AsString().Nullable()
                 .WithColumn("Ratings").AsString().Nullable()
                 .WithColumn("Genres").AsString().Nullable()
-                .WithColumn("Certification").AsString().Nullable()
                 .WithColumn("SortTitle").AsString().Nullable()
                 .WithColumn("QualityProfileId").AsInt32().Nullable()
                 .WithColumn("Tags").AsString().Nullable()
                 .WithColumn("Added").AsDateTimeOffset().Nullable()
                 .WithColumn("AddOptions").AsString().Nullable()
-                .WithColumn("TvMazeId").AsInt32().NotNullable()
                 .WithColumn("OriginalLanguage").AsInt32().NotNullable()
-                .WithColumn("LastAired").AsDateTimeOffset().Nullable()
                 .WithColumn("MonitorNewItems").AsInt32().NotNullable()
-                .WithColumn("TmdbId").AsInt32().NotNullable()
-                .WithColumn("Language").AsInt32().Nullable()
                 .WithColumn("OriginalTitle").AsString().Nullable()
                 .WithColumn("CleanOriginalTitle").AsString().Nullable()
-                .WithColumn("MalIds").AsString().NotNullable()
-                .WithColumn("AniListIds").AsString().NotNullable()
-                .WithColumn("OriginalCountry").AsString().Nullable()
                 .WithColumn("PendingPath").AsString().Nullable();
 
             Create.Index("IX_Games_CleanOriginalTitle").OnTable("Games")
@@ -413,25 +395,6 @@ namespace NzbDrone.Core.Datastore.Migration
 
             Create.Index("IX_Games_TitleSlug").OnTable("Games")
                 .OnColumn("TitleSlug").Ascending();
-
-            Create.Index("IX_Games_TmdbId").OnTable("Games")
-                .OnColumn("TmdbId").Ascending();
-
-            Create.Index("IX_Games_TvMazeId").OnTable("Games")
-                .OnColumn("TvMazeId").Ascending();
-
-            Create.Index("IX_Games_TvRageId").OnTable("Games")
-                .OnColumn("TvRageId").Ascending();
-
-            Create.TableForModel("GameTranslations")
-                .WithColumn("GameId").AsInt32().NotNullable()
-                .WithColumn("Title").AsString().Nullable()
-                .WithColumn("CleanTitle").AsString().Nullable()
-                .WithColumn("Overview").AsString().Nullable()
-                .WithColumn("Language").AsInt32().NotNullable();
-
-            Create.Index("IX_GameTranslations_GameId").OnTable("GameTranslations")
-                .OnColumn("GameId").Ascending();
 
             Create.TableForModel("Tags")
                 .WithColumn("Label").AsString().NotNullable().Unique();

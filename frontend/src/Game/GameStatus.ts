@@ -4,26 +4,26 @@ import translate from 'Utilities/String/translate';
 
 export function getGameStatusDetails(status: GameStatus) {
   let statusDetails = {
-    icon: icons.SERIES_CONTINUING,
-    title: translate('Continuing'),
-    message: translate('ContinuingGameDescription'),
+    icon: icons.GAME,
+    title: translate('Released'),
+    message: translate('ReleasedGameDescription'),
   };
 
   if (status === 'deleted') {
     statusDetails = {
-      icon: icons.SERIES_DELETED,
+      icon: icons.GAME_DELETED,
       title: translate('Deleted'),
       message: translate('DeletedGameDescription'),
     };
-  } else if (status === 'ended') {
+  } else if (status === 'cancelled') {
     statusDetails = {
-      icon: icons.SERIES_ENDED,
-      title: translate('Ended'),
-      message: translate('EndedGameDescription'),
+      icon: icons.GAME_CANCELLED,
+      title: translate('Cancelled'),
+      message: translate('CancelledGameDescription'),
     };
   } else if (status === 'upcoming') {
     statusDetails = {
-      icon: icons.SERIES_CONTINUING,
+      icon: icons.GAME,
       title: translate('Upcoming'),
       message: translate('UpcomingGameDescription'),
     };

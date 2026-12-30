@@ -400,11 +400,7 @@ namespace NzbDrone.Core.Notifications.CustomScript
             environmentVariables.Add("Sonarr_Game_TitleSlug", game.TitleSlug);
             environmentVariables.Add("Sonarr_Game_Path", game.Path);
             environmentVariables.Add("Sonarr_Game_IgdbId", game.IgdbId.ToString());
-            environmentVariables.Add("Sonarr_Game_TvMazeId", game.TvMazeId.ToString());
-            environmentVariables.Add("Sonarr_Game_TmdbId", game.TmdbId.ToString());
-            environmentVariables.Add("Sonarr_Game_ImdbId", game.ImdbId ?? string.Empty);
             environmentVariables.Add("Sonarr_Game_Year", game.Year.ToString());
-            environmentVariables.Add("Sonarr_Game_OriginalCountry", game.OriginalCountry);
             environmentVariables.Add("Sonarr_Game_OriginalLanguage", IsoLanguages.Get(game.OriginalLanguage).ThreeLetterCode);
             environmentVariables.Add("Sonarr_Game_Genres", string.Join("|", game.Genres));
             environmentVariables.Add("Sonarr_Game_Tags", string.Join("|", GetTagLabels(game)));

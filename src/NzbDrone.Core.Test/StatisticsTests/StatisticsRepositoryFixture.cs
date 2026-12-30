@@ -25,7 +25,7 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
     private int _nextQualityProfileNumber = 1;
 
     private Game GivenGame(bool monitored = true,
-                               GameStatusType status = GameStatusType.Continuing,
+                               GameStatusType status = GameStatusType.Released,
                                int qualityProfileId = 1,
                                string path = null,
                                HashSet<int> tags = null)
@@ -106,8 +106,8 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
         stats.CompletedGameCount.Should().Be(0);
         stats.PortCount.Should().Be(0);
         stats.CompletedPortCount.Should().Be(0);
-        stats.ContinuingGameCount.Should().Be(0);
-        stats.EndedGameCount.Should().Be(0);
+        stats.ReleasedGameCount.Should().Be(0);
+        stats.CancelledGameCount.Should().Be(0);
         stats.UpcomingGameCount.Should().Be(0);
         stats.DeletedGameCount.Should().Be(0);
         stats.TotalContentCount.Should().Be(0);
@@ -125,8 +125,8 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
     [Test]
     public void should_count_games_by_monitored_and_status()
     {
-        GivenGame(monitored: true, status: GameStatusType.Continuing);
-        GivenGame(monitored: false, status: GameStatusType.Ended);
+        GivenGame(monitored: true, status: GameStatusType.Released);
+        GivenGame(monitored: false, status: GameStatusType.Cancelled);
         GivenGame(monitored: true, status: GameStatusType.Upcoming);
         GivenGame(monitored: false, status: GameStatusType.Deleted);
 
@@ -134,8 +134,8 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
 
         stats.GameCount.Should().Be(4);
         stats.MonitoredGameCount.Should().Be(2);
-        stats.ContinuingGameCount.Should().Be(1);
-        stats.EndedGameCount.Should().Be(1);
+        stats.ReleasedGameCount.Should().Be(1);
+        stats.CancelledGameCount.Should().Be(1);
         stats.UpcomingGameCount.Should().Be(1);
         stats.DeletedGameCount.Should().Be(1);
     }

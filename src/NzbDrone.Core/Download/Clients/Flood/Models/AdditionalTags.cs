@@ -22,7 +22,7 @@ namespace NzbDrone.Core.Download.Clients.Flood.Models
         [FieldOption(Hint = "Torznab")]
         Indexer = 5,
 
-        [FieldOption(Hint = "C-SPAN")]
-        Network = 6
+        [FieldOption(Hint = "Nintendo")]
+        Publisher = 6
     }
 }

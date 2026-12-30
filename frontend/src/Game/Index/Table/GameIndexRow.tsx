@@ -18,7 +18,6 @@ import GameBanner from 'Game/GameBanner';
 import GameMovePending from 'Game/GameMovePending';
 import { useGameTableOptions } from 'Game/gameOptionsStore';
 import GameTitleLink from 'Game/GameTitleLink';
-import useCountryName from 'Internationalization/useCountryName';
 import { SelectStateInputProps } from 'typings/props';
 import formatBytes from 'Utilities/Number/formatBytes';
 import getSeriesPath from 'Utilities/Series/getSeriesPath';
@@ -52,7 +51,6 @@ function GameIndexRow(props: GameIndexRowProps) {
   const [isEditGameModalOpen, setIsEditGameModalOpen] = useState(false);
   const [isDeleteGameModalOpen, setIsDeleteGameModalOpen] = useState(false);
   const { getIsSelected, toggleSelected } = useSelect();
-  const originalCountryName = useCountryName(game?.originalCountry);
 
   const onRefreshPress = useCallback(() => {
     executeCommand({
@@ -127,11 +125,9 @@ function GameIndexRow(props: GameIndexRowProps) {
     statistics = {} as Statistics,
     seasonFolder,
     images,
-    network,
+    publisher,
     originalLanguage,
-    certification,
     year,
-    language,
     genres = [],
     ratings,
     ports = [],
@@ -221,18 +217,10 @@ function GameIndexRow(props: GameIndexRowProps) {
           );
         }
 
-        if (name === 'network') {
+        if (name === 'publisher') {
           return (
             <VirtualTableRowCell key={name} className={styles[name]}>
-              {network}
-            </VirtualTableRowCell>
-          );
-        }
-
-        if (name === 'originalCountry') {
-          return (
-            <VirtualTableRowCell key={name} className={styles[name]}>
-              {originalCountryName}
+              {publisher}
             </VirtualTableRowCell>
           );
         }
@@ -432,14 +420,6 @@ function GameIndexRow(props: GameIndexRowProps) {
           );
         }
 
-        if (name === 'certification') {
-          return (
-            <VirtualTableRowCell key={name} className={styles[name]}>
-              {certification}
-            </VirtualTableRowCell>
-          );
-        }
-
         if (name === 'releaseGroups') {
           const joinedReleaseGroups = releaseGroups.join(', ');
           const truncatedReleaseGroups =
@@ -502,14 +482,6 @@ function GameIndexRow(props: GameIndexRowProps) {
               {monitorNewItems === 'all'
                 ? translate('PortsMonitoredAll')
                 : translate('PortsMonitoredNone')}
-            </VirtualTableRowCell>
-          );
-        }
-
-        if (name === 'language') {
-          return (
-            <VirtualTableRowCell key={name} className={styles[name]}>
-              {language.name}
             </VirtualTableRowCell>
           );
         }

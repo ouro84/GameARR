@@ -50,23 +50,23 @@ export const FILTERS: Filter[] = [
     ],
   },
   {
-    key: 'continuing',
-    label: () => translate('ContinuingOnly'),
+    key: 'released',
+    label: () => translate('ReleasedOnly'),
     filters: [
       {
         key: 'status',
-        value: 'continuing',
+        value: 'released',
         type: 'equal',
       },
     ],
   },
   {
-    key: 'ended',
-    label: () => translate('EndedOnly'),
+    key: 'cancelled',
+    label: () => translate('CancelledOnly'),
     filters: [
       {
         key: 'status',
-        value: 'ended',
+        value: 'cancelled',
         type: 'equal',
       },
     ],
@@ -92,7 +92,7 @@ const SORT_PREDICATES = {
       result += 2;
     }
 
-    if (item.status === 'continuing') {
+    if (item.status === 'released') {
       result++;
     }
 
@@ -111,10 +111,10 @@ const SORT_PREDICATES = {
       : 0;
   },
 
-  network: (item: Game, _: SortDirection) => {
-    const { network } = item;
+  publisher: (item: Game, _: SortDirection) => {
+    const { publisher } = item;
 
-    return network?.toLowerCase() ?? '';
+    return publisher?.toLowerCase() ?? '';
   },
 
   nextAiring: (item: Game, direction: SortDirection) => {
@@ -164,12 +164,6 @@ const SORT_PREDICATES = {
     const { originalLanguage } = item;
 
     return originalLanguage?.name ?? '';
-  },
-
-  language: (item: Game, _: SortDirection) => {
-    const { language } = item;
-
-    return language?.name ?? '';
   },
 
   ratings: (item: Game, _: SortDirection) => {
@@ -384,16 +378,16 @@ export const FILTER_BUILDER: FilterBuilderProp<Game>[] = [
     type: filterBuilderTypes.STRING,
   },
   {
-    name: 'network',
-    label: () => translate('Network'),
+    name: 'publisher',
+    label: () => translate('Publisher'),
     type: filterBuilderTypes.ARRAY,
     optionsSelector: function (items: ReadonlyArray<Game>) {
       const tagList = items.reduce<FilterBuilderTag<string, string>[]>(
         (acc, game) => {
-          if (game.network) {
+          if (game.publisher) {
             acc.push({
-              id: game.network,
-              name: game.network,
+              id: game.publisher,
+              name: game.publisher,
             });
           }
 
@@ -531,11 +525,6 @@ export const FILTER_BUILDER: FilterBuilderProp<Game>[] = [
     name: 'ratingVotes',
     label: () => translate('RatingVotes'),
     type: filterBuilderTypes.NUMBER,
-  },
-  {
-    name: 'certification',
-    label: () => translate('Certification'),
-    type: filterBuilderTypes.EXACT,
   },
   {
     name: 'tags',
@@ -756,7 +745,7 @@ export const useSaveGame = () => {
 
   const saveGame = useCallback(
     (
-      { images, ports, statistics, translations, ...payload }: SaveGamePayload,
+      { images, ports, statistics, ...payload }: SaveGamePayload,
       moveFiles = false
     ) => {
       mutate({

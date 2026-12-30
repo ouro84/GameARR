@@ -18,16 +18,16 @@
   border-radius: 8px;
 }
 
-.continuing {
-  composes: legendItemColor;
-
-  background-color: var(--progressBarPrimaryColor);
-}
-
-.ended {
+.complete {
   composes: legendItemColor;
 
   background-color: var(--progressBarSuccessColor);
+}
+
+.upcoming {
+  composes: legendItemColor;
+
+  background-color: var(--progressBarPrimaryColor);
 }
 
 .missingMonitored {

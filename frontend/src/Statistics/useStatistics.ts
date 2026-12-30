@@ -37,8 +37,8 @@ export interface Statistics {
   gameCount: number;
   monitoredGameCount: number;
   completedGameCount: number;
-  continuingGameCount: number;
-  endedGameCount: number;
+  releasedGameCount: number;
+  cancelledGameCount: number;
   upcomingGameCount: number;
   deletedGameCount: number;
   portCount: number;

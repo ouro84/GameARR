@@ -370,13 +370,6 @@ namespace NzbDrone.Core.Configuration
             set { SetValue("UILanguage", value); }
         }
 
-        public int PreferredMetadataLanguage
-        {
-            get { return GetValueInt("PreferredMetadataLanguage", (int)Language.English); }
-
-            set { SetValue("PreferredMetadataLanguage", value); }
-        }
-
         public string IgdbClientId
         {
             get { return GetValue("IgdbClientId", string.Empty); }

@@ -313,18 +313,6 @@ namespace NzbDrone.Core.Test.TvTests
         }
 
         [Test]
-        public void should_override_empty_release_dates_of_an_ended_game()
-        {
-            _game.Status = GameStatusType.Ended;
-            _game.FirstAired = new DateTime(2017, 3, 3, 0, 0, 0, DateTimeKind.Utc);
-            _remoteContents.ForEach(c => c.ReleaseDate = null);
-
-            Refresh();
-
-            _insertedContents.Should().HaveCount(6).And.OnlyContain(c => c.ReleaseDate == _game.FirstAired);
-        }
-
-        [Test]
         public void should_use_tba_for_content_title_when_null()
         {
             Remote(Switch, MasterTrials).Title = null;
@@ -335,7 +323,7 @@ namespace NzbDrone.Core.Test.TvTests
         }
 
         [Test]
-        public void should_update_release_date_when_multiple_contents_are_released_on_the_same_day()
+        public void should_keep_the_release_date_of_contents_released_on_the_same_day()
         {
             var releaseDate = new DateTime(2017, 6, 30, 0, 0, 0, DateTimeKind.Utc);
             _game.Runtime = 30;
@@ -344,22 +332,17 @@ namespace NzbDrone.Core.Test.TvTests
 
             Refresh();
 
-            _insertedContents.OrderBy(c => c.ContentNumber).Select(c => c.ReleaseDate)
-                .Should().Equal(releaseDate, releaseDate.AddMinutes(30), releaseDate.AddMinutes(60));
+            _insertedContents.Should().HaveCount(3).And.OnlyContain(c => c.ReleaseDate == releaseDate);
         }
 
         [Test]
-        public void should_not_update_release_date_when_more_than_three_contents_are_released_on_the_same_day()
+        public void should_leave_the_release_date_empty_when_igdb_gives_none()
         {
-            var releaseDate = new DateTime(2017, 6, 30, 0, 0, 0, DateTimeKind.Utc);
-            _game.Runtime = 30;
-            GivenNewDlc(Switch, 500, releaseDate);
-            _remoteContents.RemoveAll(c => c.PlatformId != Switch);
-            _remoteContents.ForEach(c => c.ReleaseDate = releaseDate);
+            _remoteContents.ForEach(c => c.ReleaseDate = null);
 
             Refresh();
 
-            _insertedContents.Should().HaveCount(4).And.OnlyContain(c => c.ReleaseDate == releaseDate);
+            _insertedContents.Should().HaveCount(6).And.OnlyContain(c => c.ReleaseDate == null);
         }
     }
 }

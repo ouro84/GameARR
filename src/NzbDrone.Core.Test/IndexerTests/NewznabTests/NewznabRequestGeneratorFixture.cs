@@ -33,7 +33,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
 
             _singleContentSearchCriteria = new SingleContentSearchCriteria
             {
-                Game = new Tv.Game { TvRageId = 10, TvMazeId = 30, ImdbId = "t40", TmdbId = 50 },
+                Game = new Tv.Game(),
                 SceneTitles = new List<string> { "Monkey Island" },
                 PlatformId = 1,
                 ContentNumber = 2
@@ -41,7 +41,7 @@ namespace NzbDrone.Core.Test.IndexerTests.NewznabTests
 
             _portSearchCriteria = new PortSearchCriteria
             {
-                Game = new Tv.Game { TvRageId = 10, TvMazeId = 30, ImdbId = "t40", TmdbId = 50 },
+                Game = new Tv.Game(),
                 SceneTitles = new List<string> { "Monkey Island" },
                 PlatformId = 1,
             };

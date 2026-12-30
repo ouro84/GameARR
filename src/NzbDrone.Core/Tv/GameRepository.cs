@@ -12,9 +12,6 @@ namespace NzbDrone.Core.Tv
         List<Game> FindAllByTitle(string cleanTitle);
         List<Game> FindAllByTitle(string cleanTitle, int year);
         Game FindByIgdbId(int igdbId);
-        List<Game> FindByTvRageId(int tvRageId);
-        List<Game> FindByImdbId(string imdbId);
-        List<Game> FindByTmdbId(int tmdbId);
         Game FindByPath(string path);
         List<Game> FindByIds(List<int> ids);
         List<Game> FindByStatus(GameStatusType status);
@@ -58,21 +55,6 @@ namespace NzbDrone.Core.Tv
         public Game FindByIgdbId(int igdbId)
         {
             return Query(s => s.IgdbId == igdbId).SingleOrDefault();
-        }
-
-        public List<Game> FindByTvRageId(int tvRageId)
-        {
-            return Query(s => s.TvRageId == tvRageId).ToList();
-        }
-
-        public List<Game> FindByImdbId(string imdbId)
-        {
-            return Query(s => s.ImdbId == imdbId).ToList();
-        }
-
-        public List<Game> FindByTmdbId(int tmdbId)
-        {
-            return Query(s => s.TmdbId == tmdbId).ToList();
         }
 
         public Game FindByPath(string path)

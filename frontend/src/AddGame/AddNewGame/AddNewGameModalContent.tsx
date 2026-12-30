@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import AddGame from 'AddGame/AddGame';
 import {
   AddGameOptions,
@@ -13,7 +13,6 @@ import FormInput from 'Components/Form/FormInput';
 import FormInputHelpText from 'Components/Form/FormInputHelpText';
 import FormLabel from 'Components/Form/FormLabel';
 import FormRow from 'Components/Form/FormRow';
-import { LanguageSelectInputOnChangeProps } from 'Components/Form/Select/LanguageSelectInput';
 import Icon from 'Components/Icon';
 import Button from 'Components/Link/Button';
 import SpinnerErrorButton from 'Components/Link/SpinnerErrorButton';
@@ -24,9 +23,6 @@ import ModalHeader from 'Components/Modal/ModalHeader';
 import Popover from 'Components/Tooltip/Popover';
 import GamePoster from 'Game/GamePoster';
 import { icons, inputTypes, kinds, tooltipPositions } from 'Helpers/Props';
-import Language, { DEFAULT_LANGUAGE } from 'Language/Language';
-import { useLanguageById } from 'Language/useLanguages';
-import { useMetadataSourceSettingsValues } from 'Settings/MetadataSource/useMetadataSourceSettings';
 import { useIsWindows } from 'System/Status/useSystemStatus';
 import { InputChanged } from 'typings/inputs';
 import selectSettings from 'Utilities/selectSettings';
@@ -43,36 +39,8 @@ function AddNewGameModalContent({
   game,
   onModalClose,
 }: AddNewGameModalContentProps) {
-  const {
-    title: lookupTitle,
-    originalTitle,
-    year,
-    overview: lookupOverview,
-    images,
-    translations,
-    folder: originalFolder,
-    folders,
-  } = game;
+  const { title, year, overview, images, folder } = game;
   const options = useAddGameOptions();
-  const { preferredMetadataLanguage } = useMetadataSourceSettingsValues();
-  const resolvedLanguage = useLanguageById(preferredMetadataLanguage);
-  const [language, setLanguage] = useState<Language>(
-    resolvedLanguage ?? DEFAULT_LANGUAGE
-  );
-
-  useEffect(() => {
-    if (resolvedLanguage) {
-      setLanguage(resolvedLanguage);
-    }
-  }, [resolvedLanguage]);
-
-  const handleLanguageChange = useCallback(
-    ({ value }: LanguageSelectInputOnChangeProps) => {
-      setLanguage(value as Language);
-    },
-    []
-  );
-
   const isSmallScreen = useAppDimension('isSmallScreen');
   const isWindows = useIsWindows();
 
@@ -91,13 +59,6 @@ function AddNewGameModalContent({
     seasonFolder,
     tags,
   } = settings;
-
-  const translation = translations.find((t) => t.language.id === language.id);
-  const title = translation?.title ?? originalTitle ?? lookupTitle;
-  const overview = translation?.overview ?? lookupOverview;
-  const folder =
-    folders.find((f) => f.language.id === language.id)?.folder ??
-    originalFolder;
 
   const handleInputChange = useCallback(
     ({ name, value }: InputChanged<string | number | boolean | number[]>) => {
@@ -123,14 +84,12 @@ function AddNewGameModalContent({
         searchForCutoffUnmetContents: searchForCutoffUnmetContents.value,
       },
       qualityProfileId: qualityProfileId.value,
-      language,
       seasonFolder: seasonFolder.value,
       tags: tags.value,
     });
   }, [
     game,
     rootFolderPath,
-    language,
     monitor,
     qualityProfileId,
     seasonFolder,
@@ -243,19 +202,6 @@ function AddNewGameModalContent({
                   name="qualityProfileId"
                   onChange={handleQualityProfileIdChange}
                   {...qualityProfileId}
-                />
-              </FormRow>
-
-              <FormRow>
-                <FormLabel>{translate('Language')}</FormLabel>
-
-                <FormInputHelpText text={translate('GameLanguageHelpText')} />
-                <FormInput
-                  type={inputTypes.LANGUAGE_SELECT}
-                  name="language"
-                  value={language}
-                  includeAny={false}
-                  onChange={handleLanguageChange}
                 />
               </FormRow>
             </Form>

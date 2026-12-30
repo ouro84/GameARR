@@ -22,7 +22,7 @@ namespace NzbDrone.Core.Test.IndexerTests.FileListTests
 
             _singleContentSearchCriteria = new SingleContentSearchCriteria
             {
-                Game = new Tv.Game { ImdbId = "tt0000040" },
+                Game = new Tv.Game(),
                 SceneTitles = new List<string> { "Ratchet & Clank" },
                 PlatformId = 1,
                 ContentNumber = 2
@@ -30,7 +30,7 @@ namespace NzbDrone.Core.Test.IndexerTests.FileListTests
 
             _portSearchCriteria = new PortSearchCriteria
             {
-                Game = new Tv.Game { ImdbId = "tt0000040" },
+                Game = new Tv.Game(),
                 SceneTitles = new List<string> { "Ratchet & Clank" },
                 PlatformId = 1
             };

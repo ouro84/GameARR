@@ -72,7 +72,6 @@ namespace NzbDrone.Core.Configuration
         bool EnableColorImpairedMode { get; set; }
         string HeaderColor { get; set; }
         int UILanguage { get; set; }
-        int PreferredMetadataLanguage { get; set; }
 
         // IGDB, without the environment variables: read them through IIgdbKeysProvider
         string IgdbClientId { get; set; }

@@ -170,10 +170,10 @@ namespace NzbDrone.Core.Test.MetadataSource.Igdb
             game.Overview.Should().StartWith("The Legend of Zelda: Breath of the Wild is the first 3D open-world game");
             game.Year.Should().Be(2017);
             game.Genres.Should().Equal("Puzzle", "Adventure");
-            game.Network.Should().Be("Nintendo");
+            game.Publisher.Should().Be("Nintendo");
             game.Ratings.Value.Should().Be(9.5m);
             game.Ratings.Votes.Should().Be(3069);
-            game.Status.Should().Be(GameStatusType.Continuing);
+            game.Status.Should().Be(GameStatusType.Released);
             game.Monitored.Should().BeTrue();
         }
 
@@ -322,13 +322,20 @@ namespace NzbDrone.Core.Test.MetadataSource.Igdb
             Subject.GetGameInfo(Zelda).Item2.Where(c => c.IgdbId == MasterTrials).Should().OnlyContain(c => c.ReleaseDate == null);
         }
 
-        [TestCase("Cancelled")]
-        [TestCase("Delisted")]
-        public void should_end_a_game_that_is_no_longer_sold(string status)
+        [Test]
+        public void should_mark_a_cancelled_game_as_cancelled()
         {
-            Igdb.Entry(Zelda)["game_status"] = new JObject { ["status"] = status };
+            Igdb.Entry(Zelda)["game_status"] = new JObject { ["status"] = "Cancelled" };
 
-            Subject.GetGameInfo(Zelda).Item1.Status.Should().Be(GameStatusType.Ended);
+            Subject.GetGameInfo(Zelda).Item1.Status.Should().Be(GameStatusType.Cancelled);
+        }
+
+        [Test]
+        public void should_keep_a_game_removed_from_sale_as_released()
+        {
+            Igdb.Entry(Zelda)["game_status"] = new JObject { ["status"] = "Delisted" };
+
+            Subject.GetGameInfo(Zelda).Item1.Status.Should().Be(GameStatusType.Released);
         }
 
         [Test]

@@ -6,11 +6,10 @@ import styles from './SelectGameRow.module.css';
 interface SelectGameRowProps {
   title: string;
   igdbId: number;
-  imdbId?: string;
   year: number;
 }
 
-function SelectGameRow({ title, year, igdbId, imdbId }: SelectGameRowProps) {
+function SelectGameRow({ title, year, igdbId }: SelectGameRowProps) {
   return (
     <>
       <VirtualTableRowCell className={styles.title}>
@@ -21,10 +20,6 @@ function SelectGameRow({ title, year, igdbId, imdbId }: SelectGameRowProps) {
 
       <VirtualTableRowCell className={styles.igdbId}>
         <Label>{igdbId}</Label>
-      </VirtualTableRowCell>
-
-      <VirtualTableRowCell className={styles.imdbId}>
-        {imdbId ? <Label>{imdbId}</Label> : null}
       </VirtualTableRowCell>
     </>
   );

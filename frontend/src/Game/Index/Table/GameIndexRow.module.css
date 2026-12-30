@@ -67,14 +67,13 @@
   font-size: 11px;
 }
 
-.network {
+.publisher {
   composes: cell;
 
   flex: 2 0 90px;
   color: var(--inkMuted);
 }
 
-.originalCountry,
 .originalLanguage,
 .qualityProfileId {
   composes: cell;
@@ -108,12 +107,6 @@
   composes: cell;
 
   flex: 0 0 80px;
-}
-
-.certification {
-  composes: cell;
-
-  flex: 0 0 100px;
 }
 
 .seasonFolder {
@@ -205,12 +198,6 @@
   composes: cell;
 
   flex: 0 0 175px;
-}
-
-.language {
-  composes: cell;
-
-  flex: 0 0 130px;
 }
 
 .actions {

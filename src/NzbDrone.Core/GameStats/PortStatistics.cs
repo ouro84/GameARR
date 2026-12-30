@@ -15,7 +15,6 @@ namespace NzbDrone.Core.GameStats
         public int PlatformId { get; set; }
         public string NextAiringString { get; set; }
         public string PreviousAiringString { get; set; }
-        public string LastAiredString { get; set; }
         public int ContentFileCount { get; set; }
         public int ContentCount { get; set; }
         public int TotalContentCount { get; set; }
@@ -68,29 +67,6 @@ namespace NzbDrone.Core.GameStats
                 }
 
                 return previousAiring;
-            }
-        }
-
-        public DateTime? LastAired
-        {
-            get
-            {
-                DateTime lastAired;
-
-                try
-                {
-                    if (!DateTime.TryParse(LastAiredString, DateTimeFormatInfo.InvariantInfo, DateTimeStyles.AssumeUniversal, out lastAired))
-                    {
-                        return null;
-                    }
-                }
-                catch (ArgumentOutOfRangeException)
-                {
-                    // GHI 3518: Can throw on mono (6.x?) despite being a Try*
-                    return null;
-                }
-
-                return lastAired;
             }
         }
 

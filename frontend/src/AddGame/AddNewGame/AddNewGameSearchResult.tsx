@@ -12,8 +12,6 @@ import GamePoster from 'Game/GamePoster';
 import getIgdbUrl from 'Game/getIgdbUrl';
 import useExistingGame from 'Game/useExistingGame';
 import { icons } from 'Helpers/Props';
-import { useLanguageById } from 'Language/useLanguages';
-import { useMetadataSourceSettingsValues } from 'Settings/MetadataSource/useMetadataSourceSettings';
 import getSeriesPath from 'Utilities/Series/getSeriesPath';
 import translate from 'Utilities/String/translate';
 import AddNewGameModal from './AddNewGameModal';
@@ -21,14 +19,14 @@ import styles from './AddNewGameSearchResult.module.css';
 
 function getStatusChip(status: string) {
   switch (status) {
-    case 'continuing':
-      return { dot: styles.chipDotAiring, label: translate('Continuing') };
+    case 'released':
+      return { dot: styles.chipDotReleased, label: translate('Released') };
     case 'upcoming':
       return { dot: styles.chipDotUpcoming, label: translate('Upcoming') };
-    case 'ended':
-      return { dot: styles.chipDotEnded, label: translate('Ended') };
+    case 'cancelled':
+      return { dot: styles.chipDotCancelled, label: translate('Cancelled') };
     case 'deleted':
-      return { dot: styles.chipDotFinished, label: translate('Deleted') };
+      return { dot: styles.chipDotDeleted, label: translate('Deleted') };
     default:
       return null;
   }
@@ -41,32 +39,25 @@ interface AddNewGameSearchResultProps {
 function AddNewGameSearchResult({ game }: AddNewGameSearchResultProps) {
   const {
     igdbId,
-    title: lookupTitle,
+    title,
     titleSlug,
-    originalTitle,
     year,
-    network,
+    publisher,
     originalLanguage,
     genres = [],
     status,
     statistics = {} as Statistics,
     ratings,
-    overview: lookupOverview,
-    translations,
+    overview,
     images,
     isExcluded,
   } = game;
 
-  const { preferredMetadataLanguage } = useMetadataSourceSettingsValues();
-  const language = useLanguageById(preferredMetadataLanguage);
   const existingGame = useExistingGame(igdbId);
   const isSmallScreen = useAppDimension('isSmallScreen');
   const [isNewAddGameModalOpen, setIsNewAddGameModalOpen] = useState(false);
 
   const portCount = statistics.portCount;
-  const translation = translations.find((t) => t.language.id === language?.id);
-  const title = translation?.title ?? originalTitle ?? lookupTitle;
-  const overview = translation?.overview ?? lookupOverview;
 
   const handlePress = useCallback(() => {
     setIsNewAddGameModalOpen(true);
@@ -177,7 +168,9 @@ function AddNewGameSearchResult({ game }: AddNewGameSearchResultProps) {
               </span>
             ) : null}
 
-            {network ? <span className={styles.chip}>{network}</span> : null}
+            {publisher ? (
+              <span className={styles.chip}>{publisher}</span>
+            ) : null}
 
             {originalLanguage?.name ? (
               <span className={styles.chip}>{originalLanguage.name}</span>

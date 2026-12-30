@@ -18,13 +18,12 @@
   flex-grow: 1;
 }
 
-.network {
+.publisher {
   composes: headerCell from 'Components/Table/VirtualTableHeaderCell.module.css';
 
   flex: 2 0 90px;
 }
 
-.originalCountry,
 .originalLanguage,
 .qualityProfileId {
   composes: headerCell from 'Components/Table/VirtualTableHeaderCell.module.css';
@@ -58,12 +57,6 @@
   composes: headerCell from 'Components/Table/VirtualTableHeaderCell.module.css';
 
   flex: 0 0 80px;
-}
-
-.certification {
-  composes: headerCell from 'Components/Table/VirtualTableHeaderCell.module.css';
-
-  flex: 0 0 100px;
 }
 
 .seasonFolder {
@@ -124,12 +117,6 @@
   composes: headerCell from 'Components/Table/VirtualTableHeaderCell.module.css';
 
   flex: 0 0 175px;
-}
-
-.language {
-  composes: headerCell from 'Components/Table/VirtualTableHeaderCell.module.css';
-
-  flex: 0 0 130px;
 }
 
 .actions {

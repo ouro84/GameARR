@@ -71,7 +71,6 @@ function EditImportListModalContent({
     rootFolderPath,
     monitorNewItems,
     qualityProfileId,
-    language,
     seasonFolder,
     tags,
     tagExisting,
@@ -234,18 +233,6 @@ function EditImportListModalContent({
                 name="qualityProfileId"
                 {...qualityProfileId}
                 onChange={handleInputChange}
-              />
-            </FormRow>
-
-            <FormRow>
-              <FormLabel>{translate('Language')}</FormLabel>
-              <FormInputHelpText text={translate('ListLanguageHelpText')} />
-              <FormInput
-                type={inputTypes.LANGUAGE_SELECT}
-                name="language"
-                includeAny={false}
-                onChange={handleInputChange}
-                {...language}
               />
             </FormRow>
 

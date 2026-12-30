@@ -205,11 +205,9 @@
 
 .sizeOnDisk,
 .qualityProfileName,
-.originalCountry,
 .originalLanguageName,
-.languageName,
 .statusName,
-.network,
+.publisher,
 .links,
 .tags,
 .monitoredText {

@@ -81,9 +81,6 @@ namespace NzbDrone.Core.Indexers.Torznab
 
             if (torrentInfo != null)
             {
-                torrentInfo.TvRageId = GetTvRageId(item);
-                releaseInfo.ImdbId = GetImdbId(item);
-                torrentInfo.TmdbId = GetTmdbId(item);
                 torrentInfo.IndexerFlags = GetFlags(item);
             }
 
@@ -152,42 +149,6 @@ namespace NzbDrone.Core.Indexers.Torznab
             }
 
             return url;
-        }
-
-        protected virtual int GetTvRageId(XElement item)
-        {
-            var tvRageIdString = TryGetTorznabAttribute(item, "rageid");
-
-            if (!tvRageIdString.IsNullOrWhiteSpace() && int.TryParse(tvRageIdString, out var tvRageId))
-            {
-                return tvRageId;
-            }
-
-            return 0;
-        }
-
-        protected virtual string GetImdbId(XElement item)
-        {
-            var imdbIdString = TryGetTorznabAttribute(item, "imdb");
-
-            if (!imdbIdString.IsNullOrWhiteSpace() && int.TryParse(imdbIdString, out var imdbId) && imdbId > 0)
-            {
-                return $"tt{imdbId:D7}";
-            }
-
-            return null;
-        }
-
-        protected virtual int GetTmdbId(XElement item)
-        {
-            var tmdbIdString = TryGetTorznabAttribute(item, "tmdbid");
-
-            if (!tmdbIdString.IsNullOrWhiteSpace() && int.TryParse(tmdbIdString, out var tmdbId))
-            {
-                return tmdbId;
-            }
-
-            return 0;
         }
 
         protected override string GetInfoHash(XElement item)

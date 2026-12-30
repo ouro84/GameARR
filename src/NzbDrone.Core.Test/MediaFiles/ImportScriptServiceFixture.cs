@@ -150,7 +150,7 @@ namespace NzbDrone.Core.Test.MediaFiles
                 SourcePath = _sourcePath
             });
 
-            importNames.Should().HaveCount(33);
+            importNames.Should().HaveCount(30);
             _variables.Keys.Cast<string>().Should().Contain(importNames);
         }
     }

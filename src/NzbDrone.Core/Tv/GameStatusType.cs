@@ -3,8 +3,8 @@
     public enum GameStatusType
     {
         Deleted = -1,
-        Continuing = 0,
-        Ended = 1,
+        Released = 0,
+        Cancelled = 1,
         Upcoming = 2
     }
 }

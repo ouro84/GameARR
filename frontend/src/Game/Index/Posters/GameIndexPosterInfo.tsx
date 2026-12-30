@@ -2,7 +2,6 @@ import React from 'react';
 import HeartRating from 'Components/HeartRating';
 import { Ratings } from 'Game/Game';
 import GameIndexTags from 'Game/Index/GameIndexTags';
-import useCountryName from 'Internationalization/useCountryName';
 import Language from 'Language/Language';
 import { QualityProfileModel } from 'Settings/Profiles/Quality/useQualityProfiles';
 import formatDateTime from 'Utilities/Date/formatDateTime';
@@ -12,9 +11,8 @@ import translate from 'Utilities/String/translate';
 import styles from './GameIndexPosterInfo.module.css';
 
 interface GameIndexPosterInfoProps {
-  originalCountry?: string;
   originalLanguage?: Language;
-  network?: string;
+  publisher?: string;
   showQualityProfile: boolean;
   qualityProfile?: QualityProfileModel;
   previousAiring?: string;
@@ -34,9 +32,8 @@ interface GameIndexPosterInfoProps {
 
 function GameIndexPosterInfo(props: GameIndexPosterInfoProps) {
   const {
-    originalCountry,
     originalLanguage,
-    network,
+    publisher,
     qualityProfile,
     showQualityProfile,
     previousAiring,
@@ -54,20 +51,10 @@ function GameIndexPosterInfo(props: GameIndexPosterInfoProps) {
     showTags,
   } = props;
 
-  const originalCountryName = useCountryName(originalCountry);
-
-  if (sortKey === 'network' && network) {
+  if (sortKey === 'publisher' && publisher) {
     return (
-      <div className={styles.info} title={translate('Network')}>
-        {network}
-      </div>
-    );
-  }
-
-  if (sortKey === 'originalCountry' && !!originalCountryName) {
-    return (
-      <div className={styles.info} title={translate('OriginalCountry')}>
-        {originalCountryName}
+      <div className={styles.info} title={translate('Publisher')}>
+        {publisher}
       </div>
     );
   }

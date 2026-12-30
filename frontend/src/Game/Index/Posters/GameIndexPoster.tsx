@@ -34,16 +34,16 @@ function getStatusBadge(status: GameStatus, showStatuses: ShowStatusMode[]) {
     return { label: translate('Deleted'), statusClass: styles.deleted };
   }
 
-  if (status === 'continuing' && showStatuses.includes('continuing')) {
-    return { label: translate('Continuing'), statusClass: styles.continuing };
+  if (status === 'released' && showStatuses.includes('released')) {
+    return { label: translate('Released'), statusClass: styles.released };
   }
 
   if (status === 'upcoming' && showStatuses.includes('upcoming')) {
     return { label: translate('Upcoming'), statusClass: styles.upcoming };
   }
 
-  if (status === 'ended' && showStatuses.includes('ended')) {
-    return { label: translate('Ended'), statusClass: styles.ended };
+  if (status === 'cancelled' && showStatuses.includes('cancelled')) {
+    return { label: translate('Cancelled'), statusClass: styles.cancelled };
   }
 
   return null;
@@ -122,9 +122,8 @@ function GameIndexPoster(props: GameIndexPosterProps) {
     status,
     path,
     titleSlug,
-    originalCountry,
     originalLanguage,
-    network,
+    publisher,
     nextAiring,
     previousAiring,
     added,
@@ -259,9 +258,8 @@ function GameIndexPoster(props: GameIndexPosterProps) {
       ) : null}
 
       <GameIndexPosterInfo
-        originalCountry={originalCountry}
         originalLanguage={originalLanguage}
-        network={network}
+        publisher={publisher}
         previousAiring={previousAiring}
         added={added}
         portCount={portCount}

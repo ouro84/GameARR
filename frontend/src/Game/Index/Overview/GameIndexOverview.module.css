@@ -92,7 +92,7 @@
   white-space: nowrap;
 }
 
-.ended::before {
+.cancelled::before {
   background: var(--statusFinished);
 }
 
@@ -100,7 +100,7 @@
   background: var(--statusHiatus);
 }
 
-.continuing::before {
+.released::before {
   background: var(--statusAiring);
 }
 

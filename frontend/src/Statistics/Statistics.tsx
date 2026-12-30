@@ -108,13 +108,13 @@ function Statistics() {
 
     return [
       {
-        label: translate('Continuing'),
-        value: data.continuingGameCount,
+        label: translate('Released'),
+        value: data.releasedGameCount,
         color: colors.successColor,
       },
       {
-        label: translate('Ended'),
-        value: data.endedGameCount,
+        label: translate('Cancelled'),
+        value: data.cancelledGameCount,
         color: colors.bar,
       },
       {

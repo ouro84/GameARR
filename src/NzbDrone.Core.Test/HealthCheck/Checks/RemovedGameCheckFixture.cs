@@ -25,14 +25,14 @@ namespace NzbDrone.Core.Test.HealthCheck.Checks
             {
                 games = Builder<Game>.CreateListOfSize(amount)
                     .All()
-                    .With(v => v.Status = GameStatusType.Continuing)
+                    .With(v => v.Status = GameStatusType.Released)
                     .BuildList();
             }
             else
             {
                 games = Builder<Game>.CreateListOfSize(amount)
                     .All()
-                    .With(v => v.Status = GameStatusType.Continuing)
+                    .With(v => v.Status = GameStatusType.Released)
                     .Random(deleted)
                     .With(v => v.Status = GameStatusType.Deleted)
                     .BuildList();

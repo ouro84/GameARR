@@ -15,7 +15,7 @@ interface ImportGameSearchResultProps {
   title: string;
   titleSlug: string;
   year: number;
-  network?: string;
+  publisher?: string;
   isHighlighted: boolean;
   onPress: (igdbId: number) => void;
 }
@@ -26,7 +26,7 @@ function ImportGameSearchResult({
   title,
   titleSlug,
   year,
-  network,
+  publisher,
   isHighlighted,
   onPress,
 }: ImportGameSearchResultProps) {
@@ -60,7 +60,7 @@ function ImportGameSearchResult({
           <ImportGameTitle
             title={title}
             year={year}
-            network={network}
+            publisher={publisher}
             isExistingGame={!!existingGame}
           />
         </Link>

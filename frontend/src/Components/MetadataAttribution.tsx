@@ -6,7 +6,7 @@ import styles from './MetadataAttribution.module.css';
 export default function MetadataAttribution() {
   return (
     <div className={styles.container}>
-      <Link className={styles.attribution} to="/settings/metadatasource">
+      <Link className={styles.attribution} to="https://www.igdb.com">
         {translate('MetadataProvidedBy', { provider: 'IGDB' })}
       </Link>
     </div>

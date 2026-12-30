@@ -58,7 +58,7 @@ namespace NzbDrone.Core.Test.Download.Pending
                 .With(r => r.Release = new ReleaseInfo())
                 .With(r => r.AdditionalInfo = new PendingReleaseAdditionalInfo
                 {
-                    GameMatchType = GameMatchType.Id,
+                    GameMatchType = GameMatchType.Alias,
                     ReleaseSource = ReleaseSourceType.Rss
                 })
                 .Build();

@@ -38,21 +38,12 @@ function GameIndexSortMenu(props: GameIndexSortMenuProps) {
         </SortMenuItem>
 
         <SortMenuItem
-          name="network"
+          name="publisher"
           sortKey={sortKey}
           sortDirection={sortDirection}
           onPress={onSortSelect}
         >
-          {translate('Network')}
-        </SortMenuItem>
-
-        <SortMenuItem
-          name="originalCountry"
-          sortKey={sortKey}
-          sortDirection={sortDirection}
-          onPress={onSortSelect}
-        >
-          {translate('OriginalCountry')}
+          {translate('Publisher')}
         </SortMenuItem>
 
         <SortMenuItem

@@ -12,19 +12,15 @@ public class GameResource : RestResource
     public string? Title { get; set; }
     public string? SortTitle { get; set; }
     public GameStatusType Status { get; set; }
-    public bool Ended => Status == GameStatusType.Ended;
     public string? ProfileName { get; set; }
     public string? Overview { get; set; }
     public DateTime? NextAiring { get; set; }
     public DateTime? PreviousAiring { get; set; }
-    public string? Network { get; set; }
-    public string? AirTime { get; set; }
+    public string? Publisher { get; set; }
     public List<MediaCover>? Images { get; set; }
-    public Language? Language { get; set; }
     public Language? OriginalLanguage { get; set; }
     public string? RemotePoster { get; set; }
     public List<PortResource> Ports { get; set; } = [];
-    public List<GameTranslationResource> Translations { get; set; } = [];
     public int Year { get; set; }
     public string? Path { get; set; }
     public string? PendingPath { get; set; }
@@ -34,24 +30,13 @@ public class GameResource : RestResource
     public NewItemMonitorTypes MonitorNewItems { get; set; }
     public int Runtime { get; set; }
     public int IgdbId { get; set; }
-    public int TvRageId { get; set; }
-    public int TvMazeId { get; set; }
-    public int TmdbId { get; set; }
-    public HashSet<int>? MalIds { get; set; }
-    public HashSet<int>? AniListIds { get; set; }
-    public DateTime? FirstAired { get; set; }
-    public DateTime? LastAired { get; set; }
     public string? OriginalTitle { get; set; }
     public string? CleanTitle { get; set; }
     public string? CleanOriginalTitle { get; set; }
-    public string? ImdbId { get; set; }
     public string? TitleSlug { get; set; }
     public string? RootFolderPath { get; set; }
     public string? Folder { get; set; }
-    public List<GameFolderResource> Folders { get; set; } = [];
-    public string? Certification { get; set; }
     public List<string>? Genres { get; set; }
-    public string? OriginalCountry { get; set; }
     public HashSet<int>? Tags { get; set; }
     public DateTime Added { get; set; }
     public AddGameOptions? AddOptions { get; set; }
@@ -74,14 +59,10 @@ public static class GameResourceMapper
             SortTitle = model.SortTitle,
             Status = model.Status,
             Overview = model.Overview,
-            Network = model.Network,
-            AirTime = model.AirTime,
+            Publisher = model.Publisher,
             Images = model.Images?.Select(i => new MediaCover(i.CoverType, i.RemoteUrl) { Url = i.Url }).ToList(),
-            Language = model.Language ?? Language.English,
             Ports = model.Ports.ToResource(includePortImages),
-            Translations = model.Translations.ToResource(),
             Year = model.Year,
-            OriginalCountry = model.OriginalCountry,
             OriginalLanguage = model.OriginalLanguage,
             Path = model.Path,
             PendingPath = model.PendingPath,
@@ -91,19 +72,10 @@ public static class GameResourceMapper
             MonitorNewItems = model.MonitorNewItems,
             Runtime = model.Runtime,
             IgdbId = model.IgdbId,
-            TvRageId = model.TvRageId,
-            TvMazeId = model.TvMazeId,
-            TmdbId = model.TmdbId,
-            MalIds = model.MalIds,
-            AniListIds = model.AniListIds,
-            FirstAired = model.FirstAired,
-            LastAired = model.LastAired,
             OriginalTitle = model.OriginalTitle,
             CleanTitle = model.CleanTitle,
             CleanOriginalTitle = model.CleanOriginalTitle,
-            ImdbId = model.ImdbId,
             TitleSlug = model.TitleSlug,
-            Certification = model.Certification,
             Genres = model.Genres,
             Tags = model.Tags,
             Added = model.Added,
@@ -121,10 +93,8 @@ public static class GameResourceMapper
             SortTitle = resource.SortTitle,
             Status = resource.Status,
             Overview = resource.Overview,
-            Network = resource.Network,
-            AirTime = resource.AirTime,
+            Publisher = resource.Publisher,
             Images = resource.Images,
-            Language = resource.Language,
             Ports = resource.Ports?.ToModel() ?? [],
             Year = resource.Year,
             OriginalLanguage = resource.OriginalLanguage,
@@ -135,19 +105,11 @@ public static class GameResourceMapper
             MonitorNewItems = resource.MonitorNewItems,
             Runtime = resource.Runtime,
             IgdbId = resource.IgdbId,
-            TvRageId = resource.TvRageId,
-            TvMazeId = resource.TvMazeId,
-            TmdbId = resource.TmdbId,
-            MalIds = resource.MalIds,
-            AniListIds = resource.AniListIds,
-            FirstAired = resource.FirstAired,
             OriginalTitle = resource.OriginalTitle,
             CleanTitle = resource.CleanTitle,
             CleanOriginalTitle = resource.CleanOriginalTitle,
-            ImdbId = resource.ImdbId,
             TitleSlug = resource.TitleSlug,
             RootFolderPath = resource.RootFolderPath,
-            Certification = resource.Certification,
             Genres = resource.Genres,
             Tags = resource.Tags,
             Added = resource.Added,

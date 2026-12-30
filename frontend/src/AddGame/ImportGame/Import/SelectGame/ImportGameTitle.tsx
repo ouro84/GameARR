@@ -7,14 +7,14 @@ import styles from './ImportGameTitle.module.css';
 interface ImportGameTitleProps {
   title: string;
   year: number;
-  network?: string;
+  publisher?: string;
   isExistingGame: boolean;
 }
 
 function ImportGameTitle({
   title,
   year,
-  network,
+  publisher,
   isExistingGame,
 }: ImportGameTitleProps) {
   return (
@@ -25,7 +25,7 @@ function ImportGameTitle({
         <span className={styles.year}>({year})</span>
       ) : null}
 
-      {network ? <Label dot={false}>{network}</Label> : null}
+      {publisher ? <Label dot={false}>{publisher}</Label> : null}
 
       {isExistingGame ? (
         <Label kind={kinds.WARNING}>{translate('Existing')}</Label>

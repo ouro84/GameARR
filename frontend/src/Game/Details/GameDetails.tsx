@@ -1,5 +1,4 @@
 import classNames from 'classnames';
-import moment from 'moment-timezone';
 import React, {
   useCallback,
   useEffect,
@@ -29,7 +28,7 @@ import useContents from 'Content/useContents';
 import useContentFiles from 'ContentFile/useContentFiles';
 import DeleteGameModal from 'Game/Delete/DeleteGameModal';
 import EditGameModal from 'Game/Edit/EditGameModal';
-import { GameStatus, Image, Statistics } from 'Game/Game';
+import { Image, Statistics } from 'Game/Game';
 import GameGenres from 'Game/GameGenres';
 import GamePoster from 'Game/GamePoster';
 import { getGameStatusDetails } from 'Game/GameStatus';
@@ -40,7 +39,6 @@ import usePrevious from 'Helpers/Hooks/usePrevious';
 import { icons, kinds, sizes, tooltipPositions } from 'Helpers/Props';
 import InteractiveImportModal from 'InteractiveImport/InteractiveImportModal';
 import { manageContentsOptionsStore } from 'InteractiveImport/interactiveImportOptionsStore';
-import useCountryName from 'Internationalization/useCountryName';
 import OrganizePreviewModal from 'Organize/OrganizePreviewModal';
 import QualityProfileName from 'Settings/Profiles/Quality/QualityProfileName';
 import { findCommand, isCommandExecuting } from 'Utilities/Command';
@@ -62,24 +60,6 @@ import styles from './GameDetails.module.css';
 
 function getFanartUrl(images: Image[]) {
   return images.find((image) => image.coverType === 'fanart')?.url;
-}
-
-function getDateYear(date: string) {
-  return moment.utc(date).format('YYYY');
-}
-
-function getRunningYears(
-  status: GameStatus,
-  year: number,
-  lastAired: string | undefined
-) {
-  if (year === 0) {
-    return null;
-  }
-
-  return status === 'ended' && lastAired
-    ? `${year}-${getDateYear(lastAired)}`
-    : `${year}-`;
 }
 
 interface ExpandedState {
@@ -348,8 +328,6 @@ function GameDetails({ gameId }: GameDetailsProps) {
     refetchContentFiles();
   }, [refetchContents, refetchContentFiles]);
 
-  const originalCountryName = useCountryName(game?.originalCountry);
-
   useEffect(() => {
     populate();
   }, [populate]);
@@ -405,9 +383,6 @@ function GameDetails({ gameId }: GameDetailsProps) {
 
   const {
     igdbId,
-    tvMazeId,
-    imdbId,
-    tmdbId,
     title,
     titleSlug,
     runtime,
@@ -416,9 +391,8 @@ function GameDetails({ gameId }: GameDetailsProps) {
     pendingPath,
     statistics = {} as Statistics,
     qualityProfileId,
-    language,
     status,
-    network,
+    publisher,
     originalLanguage,
     overview,
     images,
@@ -426,13 +400,11 @@ function GameDetails({ gameId }: GameDetailsProps) {
     genres,
     tags,
     year,
-    lastAired,
   } = game;
 
   const { contentCount = 0, contentFileCount = 0, sizeOnDisk = 0 } = statistics;
 
   const statusDetails = getGameStatusDetails(status);
-  const runningYears = getRunningYears(status, year, lastAired);
 
   let contentFilesCountMessage = translate('GameDetailsNoContentFiles');
 
@@ -633,7 +605,7 @@ function GameDetails({ gameId }: GameDetailsProps) {
                     <GameGenres className={styles.genres} genres={genres} />
                   ) : null}
 
-                  {runningYears ? <span>{runningYears}</span> : null}
+                  {year > 0 ? <span>{year}</span> : null}
                 </div>
 
                 <div className={styles.detailsChips}>
@@ -677,9 +649,6 @@ function GameDetails({ gameId }: GameDetailsProps) {
                         <GameDetailsLinks
                           igdbId={igdbId}
                           titleSlug={titleSlug}
-                          tvMazeId={tvMazeId}
-                          imdbId={imdbId}
-                          tmdbId={tmdbId}
                         />
                       }
                       kind={kinds.DEFAULT}
@@ -749,17 +718,6 @@ function GameDetails({ gameId }: GameDetailsProps) {
 
                     <Label
                       className={styles.detailsLabel}
-                      title={translate('Language')}
-                      size={sizes.LARGE}
-                      icon={icons.LANGUAGE}
-                    >
-                      <span className={styles.languageName}>
-                        {language.name}
-                      </span>
-                    </Label>
-
-                    <Label
-                      className={styles.detailsLabel}
                       title={statusDetails.message}
                       size={sizes.LARGE}
                       kind={status === 'deleted' ? kinds.INVERSE : undefined}
@@ -783,27 +741,14 @@ function GameDetails({ gameId }: GameDetailsProps) {
                       </Label>
                     ) : null}
 
-                    {originalCountryName ? (
+                    {publisher ? (
                       <Label
                         className={styles.detailsLabel}
-                        title={translate('OriginalCountry')}
+                        title={translate('Publisher')}
                         size={sizes.LARGE}
-                        icon={icons.GLOBE}
+                        icon={icons.PUBLISHER}
                       >
-                        <span className={styles.originalCountry}>
-                          {originalCountryName}
-                        </span>
-                      </Label>
-                    ) : null}
-
-                    {network ? (
-                      <Label
-                        className={styles.detailsLabel}
-                        title={translate('Network')}
-                        size={sizes.LARGE}
-                        icon={icons.NETWORK}
-                      >
-                        <span className={styles.network}>{network}</span>
+                        <span className={styles.publisher}>{publisher}</span>
                       </Label>
                     ) : null}
                   </div>

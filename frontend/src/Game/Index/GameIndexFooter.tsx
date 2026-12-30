@@ -11,8 +11,10 @@ export default function GameIndexFooter() {
   const count = games.length;
   let contents = 0;
   let contentFiles = 0;
-  let ended = 0;
-  let continuing = 0;
+  let released = 0;
+  let upcoming = 0;
+  let cancelled = 0;
+  let deleted = 0;
   let monitored = 0;
   let totalFileSize = 0;
 
@@ -30,10 +32,14 @@ export default function GameIndexFooter() {
     contents += contentCount;
     contentFiles += contentFileCount;
 
-    if (s.status === 'ended') {
-      ended++;
+    if (s.status === 'released') {
+      released++;
+    } else if (s.status === 'upcoming') {
+      upcoming++;
+    } else if (s.status === 'cancelled') {
+      cancelled++;
     } else {
-      continuing++;
+      deleted++;
     }
 
     if (s.monitored) {
@@ -47,13 +53,13 @@ export default function GameIndexFooter() {
     <div className={styles.footer}>
       <div>
         <div className={styles.legendItem}>
-          <div className={styles.continuing} />
-          <div>{translate('GameIndexFooterContinuing')}</div>
+          <div className={styles.complete} />
+          <div>{translate('GameIndexFooterComplete')}</div>
         </div>
 
         <div className={styles.legendItem}>
-          <div className={styles.ended} />
-          <div>{translate('GameIndexFooterEnded')}</div>
+          <div className={styles.upcoming} />
+          <div>{translate('GameIndexFooterUpcoming')}</div>
         </div>
 
         <div className={styles.legendItem}>
@@ -76,12 +82,16 @@ export default function GameIndexFooter() {
         <DescriptionList>
           <DescriptionListItem title={translate('Games')} data={count} />
 
-          <DescriptionListItem title={translate('Ended')} data={ended} />
+          <DescriptionListItem title={translate('Released')} data={released} />
+
+          <DescriptionListItem title={translate('Upcoming')} data={upcoming} />
 
           <DescriptionListItem
-            title={translate('Continuing')}
-            data={continuing}
+            title={translate('Cancelled')}
+            data={cancelled}
           />
+
+          <DescriptionListItem title={translate('Deleted')} data={deleted} />
         </DescriptionList>
 
         <DescriptionList>

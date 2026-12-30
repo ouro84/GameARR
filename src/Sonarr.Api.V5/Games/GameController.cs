@@ -11,7 +11,6 @@ using NzbDrone.Core.MediaCover;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging.Events;
-using NzbDrone.Core.Parser;
 using NzbDrone.Core.RootFolders;
 using NzbDrone.Core.Tv;
 using NzbDrone.Core.Tv.Events;
@@ -39,7 +38,6 @@ public class GameController : RestControllerWithSignalR<GameResource, Game>,
     private readonly IGameService _gameService;
     private readonly IAddGameService _addGameService;
     private readonly IGameStatisticsService _gameStatisticsService;
-    private readonly IGameTranslationService _gameTranslationService;
     private readonly IMapCoversToLocal _coverMapper;
     private readonly IRootFolderService _rootFolderService;
 
@@ -49,7 +47,6 @@ public class GameController : RestControllerWithSignalR<GameResource, Game>,
                         IGameService gameService,
                         IAddGameService addGameService,
                         IGameStatisticsService gameStatisticsService,
-                        IGameTranslationService gameTranslationService,
                         IMapCoversToLocal coverMapper,
                         IRootFolderService rootFolderService,
                         RootFolderValidator rootFolderValidator,
@@ -66,8 +63,6 @@ public class GameController : RestControllerWithSignalR<GameResource, Game>,
         _gameService = gameService;
         _addGameService = addGameService;
         _gameStatisticsService = gameStatisticsService;
-        _gameTranslationService = gameTranslationService;
-
         _coverMapper = coverMapper;
         _rootFolderService = rootFolderService;
 
@@ -99,11 +94,6 @@ public class GameController : RestControllerWithSignalR<GameResource, Game>,
             .ValidId()
             .SetValidator(qualityProfileExistsValidator);
 
-        SharedValidator.RuleFor(s => s.Language).Cascade(CascadeMode.Stop)
-            .NotNull()
-            .Must(l => IsoLanguages.Get(l!) != null)
-            .WithMessage("Invalid Language value");
-
         PostValidator.RuleFor(s => s.Title).NotEmpty();
         PostValidator.RuleFor(s => s.IgdbId).GreaterThan(0).SetValidator(gameExistsValidator);
     }
@@ -127,7 +117,6 @@ public class GameController : RestControllerWithSignalR<GameResource, Game>,
 
         MapCoversToLocal(gameResources.ToArray());
         LinkGameStatistics(gameResources, gameStats.ToDictionary(x => x.GameId));
-        PopulateTranslations(gameResources);
         gameResources.ForEach(LinkRootFolderPath);
 
         return TypedResults.Ok(gameResources);
@@ -250,7 +239,6 @@ public class GameController : RestControllerWithSignalR<GameResource, Game>,
         var resource = game.ToResource(includePortImages);
         MapCoversToLocal(resource);
         FetchAndLinkGameStatistics(resource);
-        PopulateTranslations(resource);
         LinkRootFolderPath(resource);
 
         return resource;
@@ -282,9 +270,6 @@ public class GameController : RestControllerWithSignalR<GameResource, Game>,
 
     private void LinkGameStatistics(GameResource resource, GameStatistics gameStatistics)
     {
-        // Only set last aired from statistics if it's missing from the game itself
-        resource.LastAired ??= gameStatistics.LastAired;
-
         resource.PreviousAiring = gameStatistics.PreviousAiring;
         resource.NextAiring = gameStatistics.NextAiring;
         resource.Statistics = gameStatistics.ToResource(resource.Ports);
@@ -296,32 +281,6 @@ public class GameController : RestControllerWithSignalR<GameResource, Game>,
                 port.Statistics = gameStatistics.PortStatistics?.SingleOrDefault(s => s.PlatformId == port.PlatformId)?.ToResource();
             }
         }
-    }
-
-    private void PopulateTranslations(List<GameResource> resources)
-    {
-        var translations = _gameTranslationService.GetTranslations()
-            .GroupBy(t => t.GameId)
-            .ToDictionary(g => g.Key, g => g.ToList());
-
-        foreach (var resource in resources)
-        {
-            if (translations.TryGetValue(resource.Id, out var gameTranslations))
-            {
-                resource.Translations = gameTranslations
-                    .Select(t => new GameTranslationResource
-                    {
-                        Language = t.Language,
-                        Title = t.Title
-                    })
-                    .ToList();
-            }
-        }
-    }
-
-    private void PopulateTranslations(GameResource resource)
-    {
-        resource.Translations = _gameTranslationService.GetTranslations(resource.Id).ToResource();
     }
 
     private void LinkRootFolderPath(GameResource resource)

@@ -1,13 +1,9 @@
 import { useEffect } from 'react';
 import { create } from 'zustand';
 import { useShallow } from 'zustand/react/shallow';
-import {
-  useAddGameLanguage,
-  useAddGameOptions,
-} from 'AddGame/addGameOptionsStore';
+import { useAddGameOptions } from 'AddGame/addGameOptionsStore';
 import Game, { GameMonitor } from 'Game/Game';
 import { createOptionsStore } from 'Helpers/Hooks/useOptionsStore';
-import Language from 'Language/Language';
 import { UnmappedFolder } from 'RootFolder/useRootFolders';
 
 interface ImportGameViewOptions {
@@ -32,7 +28,6 @@ export interface UnamppedFolderItem extends UnmappedFolder {
 
 export interface ImportGameItem {
   id: string;
-  language: Language;
   monitor: GameMonitor;
   path: string;
   qualityProfileId: number;
@@ -61,7 +56,6 @@ export const useEnsureImportGameItems = (
   unmappedFolders: UnamppedFolderItem[]
 ) => {
   const { monitor, qualityProfileId, seasonFolder } = useAddGameOptions();
-  const language = useAddGameLanguage();
 
   useEffect(() => {
     unmappedFolders.forEach((unmappedFolder) => {
@@ -73,7 +67,6 @@ export const useEnsureImportGameItems = (
 
       const newItem: ImportGameItem = {
         ...unmappedFolder,
-        language,
         monitor,
         qualityProfileId,
         seasonFolder,
@@ -87,7 +80,7 @@ export const useEnsureImportGameItems = (
         },
       }));
     });
-  }, [unmappedFolders, language, monitor, qualityProfileId, seasonFolder]);
+  }, [unmappedFolders, monitor, qualityProfileId, seasonFolder]);
 };
 
 export const updateImportGameItem = (
@@ -174,12 +167,6 @@ export const useIsCurrentLookupQueueItem = (id: string) => {
 
 export const useIsCurrentItemQueued = (id: string) => {
   return importGameStore((state) => state.lookupQueue.includes(id));
-};
-
-export const useHasSearchedItems = () => {
-  return importGameStore((state) =>
-    Object.values(state.items).some((item) => item.hasSearched)
-  );
 };
 
 export const useLookupQueueHasItems = () => {

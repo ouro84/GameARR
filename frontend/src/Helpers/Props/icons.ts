@@ -8,6 +8,7 @@ import {
   BookmarkX,
   BookOpen,
   Bug,
+  Building2,
   Calculator,
   Calendar,
   CalendarDays,
@@ -53,7 +54,6 @@ import {
   FolderOpen,
   FolderPen,
   FolderTree,
-  Globe,
   GripVertical,
   Group,
   Hammer,
@@ -148,8 +148,10 @@ export const FLAG = Flag;
 export const FOOTNOTE = Asterisk;
 export const FOLDER = Folder;
 export const FOLDER_OPEN = FolderOpen;
+export const GAME = Play;
+export const GAME_CANCELLED = CircleStop;
+export const GAME_DELETED = TriangleAlert;
 export const GENRE = Drama;
-export const GLOBE = Globe;
 export const GRIP = GripVertical;
 export const GROUP = Group;
 export const HEALTH = HeartPulse;
@@ -184,6 +186,7 @@ export const PAUSED = Pause;
 export const PENDING = Clock;
 export const PROFILE = User;
 export const POSTER = LayoutGrid;
+export const PUBLISHER = Building2;
 export const QUEUED = Cloud;
 export const QUICK = Rocket;
 export const REFRESH = RefreshCw;
@@ -197,9 +200,6 @@ export const SAVE = Save;
 export const SCHEDULED = Clock;
 export const SCORE = UserPlus;
 export const SEARCH = Search;
-export const SERIES_CONTINUING = Play;
-export const SERIES_ENDED = CircleStop;
-export const SERIES_DELETED = TriangleAlert;
 export const SETTINGS = Settings;
 export const SHUTDOWN = Power;
 export const SORT = ArrowUpDown;

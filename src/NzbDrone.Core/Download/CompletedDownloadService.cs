@@ -123,18 +123,6 @@ namespace NzbDrone.Core.Download
 
                     return;
                 }
-
-                Enum.TryParse(historyItem.Data.GetValueOrDefault(ContentHistory.GAME_MATCH_TYPE, GameMatchType.Unknown.ToString()), out GameMatchType gameMatchType);
-                Enum.TryParse(historyItem.Data.GetValueOrDefault(ContentHistory.RELEASE_SOURCE, ReleaseSourceType.Unknown.ToString()), out ReleaseSourceType releaseSource);
-
-                // Show a warning if the release was matched by ID and the source is not interactive search
-                if (gameMatchType == GameMatchType.Id && releaseSource != ReleaseSourceType.InteractiveSearch)
-                {
-                    trackedDownload.Warn("Found matching game via grab history, but release was matched to game by ID. Automatic import is not possible. See the FAQ for details.");
-                    SetStateToImportBlocked(trackedDownload);
-
-                    return;
-                }
             }
 
             trackedDownload.State = TrackedDownloadState.ImportPending;

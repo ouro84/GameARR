@@ -2,18 +2,15 @@ import React, { useCallback, useMemo } from 'react';
 import {
   AddGameOptions,
   setAddGameOption,
-  useAddGameLanguage,
   useAddGameOptions,
 } from 'AddGame/addGameOptionsStore';
 import EnhancedSelectInput, {
   EnhancedSelectInputValue,
 } from 'Components/Form/Select/EnhancedSelectInput';
-import LanguageSelectInput from 'Components/Form/Select/LanguageSelectInput';
 import MonitorEpisodesSelectInput from 'Components/Form/Select/MonitorEpisodesSelectInput';
 import QualityProfileSelectInput from 'Components/Form/Select/QualityProfileSelectInput';
 import Button from 'Components/Link/Button';
 import { kinds } from 'Helpers/Props';
-import Language from 'Language/Language';
 import { InputChanged } from 'typings/inputs';
 import translate from 'Utilities/String/translate';
 import styles from './ImportGameDefaults.module.css';
@@ -28,7 +25,6 @@ function ImportGameDefaults({
   onApplyDefaults,
 }: ImportGameDefaultsProps) {
   const { monitor, qualityProfileId, seasonFolder } = useAddGameOptions();
-  const language = useAddGameLanguage();
 
   const portFolderOptions: EnhancedSelectInputValue<boolean>[] = useMemo(
     () => [
@@ -39,10 +35,7 @@ function ImportGameDefaults({
   );
 
   const handleInputChange = useCallback(
-    ({
-      name,
-      value,
-    }: InputChanged<string | number | boolean | number[] | Language>) => {
+    ({ name, value }: InputChanged<string | number | boolean | number[]>) => {
       setAddGameOption(name as keyof AddGameOptions, value);
     },
     []
@@ -73,19 +66,6 @@ function ImportGameDefaults({
             name="qualityProfileId"
             value={qualityProfileId}
             modalTitle={translate('QualityProfile')}
-            onChange={handleInputChange}
-          />
-        </div>
-
-        <div className={styles.setting}>
-          <div className={styles.settingLabel}>
-            {translate('MetadataLanguage')}
-          </div>
-          <LanguageSelectInput
-            name="language"
-            value={language}
-            modalTitle={translate('MetadataLanguage')}
-            includeAny={false}
             onChange={handleInputChange}
           />
         </div>

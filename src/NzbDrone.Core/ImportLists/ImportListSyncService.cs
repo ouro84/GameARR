@@ -187,7 +187,6 @@ namespace NzbDrone.Core.ImportLists
                         MonitorNewItems = importList.MonitorNewItems,
                         RootFolderPath = importList.RootFolderPath,
                         QualityProfileId = importList.QualityProfileId,
-                        Language = importList.Language,
                         SeasonFolder = importList.SeasonFolder,
                         Ports = item.Seasons,
                         Tags = new HashSet<int>(importList.Tags),
@@ -303,9 +302,9 @@ namespace NzbDrone.Core.ImportLists
                 return;
             }
 
-            var itemsByList = _importListItemService.GetAllForLists(importLists.Select(l => l.Id).ToList())
+            var igdbIdsByList = _importListItemService.GetAllForLists(importLists.Select(l => l.Id).ToList())
                 .GroupBy(i => i.ImportListId)
-                .ToDictionary(g => g.Key, g => new ListItemIds(g));
+                .ToDictionary(g => g.Key, g => g.Select(i => i.IgdbId).ToHashSet());
 
             var gamesWithUpdatedTags = new List<Game>();
 
@@ -313,7 +312,7 @@ namespace NzbDrone.Core.ImportLists
             {
                 var tagsToRemove = game.Tags
                     .Where(tag => tagsToSync.Contains(tag) &&
-                                  !listsByTag[tag].Any(l => itemsByList.TryGetValue(l.Id, out var items) && items.Contains(game)))
+                                  !listsByTag[tag].Any(l => igdbIdsByList.TryGetValue(l.Id, out var igdbIds) && igdbIds.Contains(game.IgdbId)))
                     .ToList();
 
                 if (tagsToRemove.Empty())
@@ -335,35 +334,6 @@ namespace NzbDrone.Core.ImportLists
             var status = _importListStatusService.GetListStatus(importListId);
 
             return !status.DisabledTill.HasValue && status.LastInfoSync.HasValue;
-        }
-
-        private class ListItemIds
-        {
-            private readonly HashSet<int> _igdbIds;
-            private readonly HashSet<string> _imdbIds;
-            private readonly HashSet<int> _tmdbIds;
-            private readonly HashSet<int> _malIds;
-            private readonly HashSet<int> _aniListIds;
-
-            public ListItemIds(IEnumerable<ImportListItemInfo> listItems)
-            {
-                var items = listItems.ToList();
-
-                _igdbIds = items.Select(l => l.IgdbId).ToHashSet();
-                _imdbIds = items.Where(l => l.ImdbId.IsNotNullOrWhiteSpace()).Select(l => l.ImdbId).ToHashSet();
-                _tmdbIds = items.Where(l => l.TmdbId > 0).Select(l => l.TmdbId).ToHashSet();
-                _malIds = items.Select(l => l.MalId).ToHashSet();
-                _aniListIds = items.Select(l => l.AniListId).ToHashSet();
-            }
-
-            public bool Contains(Game game)
-            {
-                return _igdbIds.Contains(game.IgdbId) ||
-                       (game.ImdbId.IsNotNullOrWhiteSpace() && _imdbIds.Contains(game.ImdbId)) ||
-                       _tmdbIds.Contains(game.TmdbId) ||
-                       game.MalIds.Overlaps(_malIds) ||
-                       game.AniListIds.Overlaps(_aniListIds);
-            }
         }
 
         public void Execute(ImportListSyncCommand message)
@@ -400,11 +370,11 @@ namespace NzbDrone.Core.ImportLists
 
             var gamesToUpdate = new List<Game>();
             var gamesInLibrary = _gameService.GetAllGames();
-            var allListItems = new ListItemIds(_importListItemService.All());
+            var listedIgdbIds = _importListItemService.All().Select(i => i.IgdbId).ToHashSet();
 
             foreach (var game in gamesInLibrary)
             {
-                if (!allListItems.Contains(game))
+                if (!listedIgdbIds.Contains(game.IgdbId))
                 {
                     switch (_configService.ListSyncLevel)
                     {
