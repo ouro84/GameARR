@@ -40,9 +40,9 @@ import InteractiveImportRowCellPlaceholder from './InteractiveImportRowCellPlace
 import styles from './InteractiveImportRow.module.css';
 
 type SelectType =
-  | 'series'
-  | 'season'
-  | 'episode'
+  | 'game'
+  | 'port'
+  | 'content'
   | 'releaseGroup'
   | 'quality'
   | 'language'
@@ -109,7 +109,7 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
   const { updateInteractiveImportItem } = useUpdateInteractiveImportItem();
 
   const isGameColumnVisible = useMemo(
-    () => columns.find((c) => c.name === 'series')?.isVisible ?? false,
+    () => columns.find((c) => c.name === 'game')?.isVisible ?? false,
     [columns]
   );
   const isIndexerFlagsColumnVisible = useMemo(
@@ -195,7 +195,7 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
   }, [setSelectModalOpen]);
 
   const onSelectGamePress = useCallback(() => {
-    setSelectModalOpen('series');
+    setSelectModalOpen('game');
   }, [setSelectModalOpen]);
 
   const onGameSelect = useCallback(
@@ -220,7 +220,7 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
   );
 
   const onSelectPortPress = useCallback(() => {
-    setSelectModalOpen('season');
+    setSelectModalOpen('port');
   }, [setSelectModalOpen]);
 
   const onPortSelect = useCallback(
@@ -244,7 +244,7 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
   );
 
   const onSelectContentPress = useCallback(() => {
-    setSelectModalOpen('episode');
+    setSelectModalOpen('content');
   }, [setSelectModalOpen]);
 
   const onContentsSelect = useCallback(
@@ -408,7 +408,7 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
       {isGameColumnVisible ? (
         <TableRowCellButton
           isDisabled={!allowGameChange}
-          title={allowGameChange ? translate('ClickToChangeSeries') : undefined}
+          title={allowGameChange ? translate('ClickToChangeGame') : undefined}
           onPress={onSelectGamePress}
         >
           {showGamePlaceholder ? (
@@ -421,7 +421,7 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
 
       <TableRowCellButton
         isDisabled={!game}
-        title={game ? translate('ClickToChangeSeason') : undefined}
+        title={game ? translate('ClickToChangePort') : undefined}
         onPress={onSelectPortPress}
       >
         {showPlatformIdPlaceholder ? (
@@ -439,7 +439,7 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
         isDisabled={!game || requiresPlatformId}
         title={
           game && !requiresPlatformId
-            ? translate('ClickToChangeEpisode')
+            ? translate('ClickToChangeContent')
             : undefined
         }
         onPress={onSelectContentPress}
@@ -555,14 +555,14 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
       </TableRowCell>
 
       <SelectGameModal
-        isOpen={selectModalOpen === 'series'}
+        isOpen={selectModalOpen === 'game'}
         modalTitle={modalTitle}
         onGameSelect={onGameSelect}
         onModalClose={onSelectModalClose}
       />
 
       <SelectPortModal
-        isOpen={selectModalOpen === 'season'}
+        isOpen={selectModalOpen === 'port'}
         gameId={game?.id}
         modalTitle={modalTitle}
         onPortSelect={onPortSelect}
@@ -570,7 +570,7 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
       />
 
       <SelectContentModal
-        isOpen={selectModalOpen === 'episode'}
+        isOpen={selectModalOpen === 'content'}
         selectedIds={[id]}
         gameId={game?.id}
         platformIds={platformId == null ? undefined : [platformId]}

@@ -32,9 +32,9 @@ import styles from './OverrideMatchModalContent.module.css';
 
 type SelectType =
   | 'select'
-  | 'series'
-  | 'season'
-  | 'episode'
+  | 'game'
+  | 'port'
+  | 'content'
   | 'quality'
   | 'language'
   | 'downloadClient';
@@ -100,7 +100,7 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
   }, [setSelectModalOpen]);
 
   const onSelectGamePress = useCallback(() => {
-    setSelectModalOpen('series');
+    setSelectModalOpen('game');
   }, [setSelectModalOpen]);
 
   const onGameSelect = useCallback(
@@ -114,7 +114,7 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
   );
 
   const onSelectPortPress = useCallback(() => {
-    setSelectModalOpen('season');
+    setSelectModalOpen('port');
   }, [setSelectModalOpen]);
 
   const onPortsSelect = useCallback(
@@ -127,7 +127,7 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
   );
 
   const onSelectContentPress = useCallback(() => {
-    setSelectModalOpen('episode');
+    setSelectModalOpen('content');
   }, [setSelectModalOpen]);
 
   const onContentsSelect = useCallback(
@@ -176,10 +176,10 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
 
   const onGrabPress = useCallback(() => {
     if (!gameId) {
-      setError(translate('OverrideGrabNoSeries'));
+      setError(translate('OverrideGrabNoGame'));
       return;
     } else if (!contents.length) {
-      setError(translate('OverrideGrabNoEpisode'));
+      setError(translate('OverrideGrabNoContent'));
       return;
     } else if (!quality) {
       setError(translate('OverrideGrabNoQuality'));
@@ -228,7 +228,7 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
         <DescriptionList>
           <DescriptionListItem
             className={styles.item}
-            title={translate('SeriesSingular')}
+            title={translate('Game')}
             data={
               <OverrideMatchData
                 value={game?.title}
@@ -239,7 +239,7 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
 
           <DescriptionListItem
             className={styles.item}
-            title={translate('SeasonNumber')}
+            title={translate('PortSingular')}
             data={
               <OverrideMatchData
                 value={
@@ -330,14 +330,14 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
       </ModalFooter>
 
       <SelectGameModal
-        isOpen={selectModalOpen === 'series'}
+        isOpen={selectModalOpen === 'game'}
         modalTitle={modalTitle}
         onGameSelect={onGameSelect}
         onModalClose={onSelectModalClose}
       />
 
       <SelectPortModal
-        isOpen={selectModalOpen === 'season'}
+        isOpen={selectModalOpen === 'port'}
         modalTitle={modalTitle}
         gameId={gameId}
         selectedPlatformIds={platformIds}
@@ -346,7 +346,7 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
       />
 
       <SelectContentModal
-        isOpen={selectModalOpen === 'episode'}
+        isOpen={selectModalOpen === 'content'}
         selectedIds={[guid]}
         gameId={gameId}
         platformIds={platformIds}

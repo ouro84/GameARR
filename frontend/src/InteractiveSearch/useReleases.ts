@@ -107,7 +107,7 @@ export const FILTERS: Filter[] = [
     filters: [],
   },
   {
-    key: 'season-pack',
+    key: 'port-pack',
     label: () => translate('PortPack'),
     filters: [
       {
@@ -118,8 +118,8 @@ export const FILTERS: Filter[] = [
     ],
   },
   {
-    key: 'not-season-pack',
-    label: () => translate('NotSeasonPack'),
+    key: 'not-port-pack',
+    label: () => translate('NotPortPack'),
     filters: [
       {
         key: 'fullPort',
@@ -231,7 +231,7 @@ export const FILTER_BUILDER: FilterBuilderProp<Release>[] = [
   },
   {
     name: 'contentRequested',
-    label: () => translate('EpisodeRequested'),
+    label: () => translate('ContentRequested'),
     type: filterBuilderTypes.EXACT,
     valueType: filterBuilderValueTypes.BOOL,
   },

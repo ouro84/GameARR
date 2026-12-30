@@ -65,9 +65,9 @@ import styles from './InteractiveImportModalContent.module.css';
 
 type SelectType =
   | 'select'
-  | 'series'
-  | 'season'
-  | 'episode'
+  | 'game'
+  | 'port'
+  | 'content'
   | 'releaseGroup'
   | 'quality'
   | 'language'
@@ -87,18 +87,18 @@ const COLUMNS = [
     isVisible: true,
   },
   {
-    name: 'series',
-    label: () => translate('SeriesSingular'),
+    name: 'game',
+    label: () => translate('Game'),
     isSortable: true,
     isVisible: true,
   },
   {
-    name: 'season',
-    label: () => translate('Season'),
+    name: 'platformId',
+    label: () => translate('PortSingular'),
     isVisible: true,
   },
   {
-    name: 'episodes',
+    name: 'contents',
     label: () => translate('Contents'),
     isVisible: true,
   },
@@ -304,7 +304,7 @@ function InteractiveImportModalContentInner(
     const result: Column[] = cloneDeep(COLUMNS);
 
     if (!showGame) {
-      const gameColumn = result.find((c) => c.name === 'series');
+      const gameColumn = result.find((c) => c.name === 'game');
 
       if (gameColumn) {
         gameColumn.isVisible = false;
@@ -358,13 +358,13 @@ function InteractiveImportModalContentInner(
         disabled: true,
       },
       {
-        key: 'season',
-        value: translate('SelectSeason'),
+        key: 'port',
+        value: translate('SelectPort'),
         disabled: portSelectDisabled,
       },
       {
-        key: 'episode',
-        value: translate('SelectEpisodes'),
+        key: 'content',
+        value: translate('SelectContents'),
         disabled: contentSelectDisabled,
       },
       {
@@ -391,8 +391,8 @@ function InteractiveImportModalContentInner(
 
     if (allowGameChange) {
       options.splice(1, 0, {
-        key: 'series',
-        value: translate('SelectSeries'),
+        key: 'game',
+        value: translate('SelectGame'),
       });
     }
 
@@ -999,14 +999,14 @@ function InteractiveImportModalContentInner(
       </ModalFooter>
 
       <SelectGameModal
-        isOpen={selectModalOpen === 'series'}
+        isOpen={selectModalOpen === 'game'}
         modalTitle={modalTitle}
         onGameSelect={handleGameSelect}
         onModalClose={handleSelectModalClose}
       />
 
       <SelectPortModal
-        isOpen={selectModalOpen === 'season'}
+        isOpen={selectModalOpen === 'port'}
         gameId={selectedItem?.game?.id}
         modalTitle={modalTitle}
         onPortSelect={handlePortSelect}
@@ -1014,7 +1014,7 @@ function InteractiveImportModalContentInner(
       />
 
       <SelectContentModal
-        isOpen={selectModalOpen === 'episode'}
+        isOpen={selectModalOpen === 'content'}
         selectedIds={orderedSelectedIds}
         gameId={selectedItem?.game?.id}
         platformIds={

@@ -14,7 +14,6 @@ interface SelectContentRowProps {
   contentNumber: number;
   title: string;
   releaseDate?: string;
-  isSelected?: boolean;
 }
 
 function SelectContentRow({

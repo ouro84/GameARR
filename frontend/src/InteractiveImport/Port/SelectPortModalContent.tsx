@@ -58,7 +58,7 @@ function SelectPortModalContent(props: SelectPortModalContentProps) {
     <ModalContent onModalClose={onModalClose}>
       <ModalHeader>
         {translate(
-          onPortsSelect ? 'SelectSeasonsModalTitle' : 'SelectSeasonModalTitle',
+          onPortsSelect ? 'SelectPortsModalTitle' : 'SelectPortModalTitle',
           { modalTitle }
         )}
       </ModalHeader>
@@ -87,7 +87,7 @@ function SelectPortModalContent(props: SelectPortModalContentProps) {
             isDisabled={!selected.length}
             onPress={handlePortsSelectPress}
           >
-            {translate('SelectSeasons')}
+            {translate('SelectPorts')}
           </Button>
         ) : null}
       </ModalFooter>
