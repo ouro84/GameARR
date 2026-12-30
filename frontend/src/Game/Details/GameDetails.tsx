@@ -837,7 +837,7 @@ function GameDetails({ gameId }: GameDetailsProps) {
 
           <OrganizePreviewModal
             isOpen={isOrganizeModalOpen}
-            seriesId={gameId}
+            gameId={gameId}
             onModalClose={handleOrganizeModalClose}
           />
 

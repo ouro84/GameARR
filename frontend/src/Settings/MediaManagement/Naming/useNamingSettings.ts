@@ -13,17 +13,15 @@ export interface NamingSettingsModel {
   replaceIllegalCharacters: boolean;
   colonReplacementFormat: number;
   customColonReplacementFormat: string;
-  multiContentStyle: number;
   standardContentFormat: string;
   gameFolderFormat: string;
   portFolderFormat: string;
 }
 
 export interface NamingExamples {
-  singleContentExample: string;
-  multiContentExample: string;
-  gameFolderExample: string;
-  portFolderExample: string;
+  contentExamples: string[];
+  gameFolderExamples: string[];
+  portFolderExample?: string;
 }
 
 export const useNamingSettings = () => {
