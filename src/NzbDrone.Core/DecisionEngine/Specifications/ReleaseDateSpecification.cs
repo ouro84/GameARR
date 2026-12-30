@@ -6,13 +6,13 @@ using NzbDrone.Core.Profiles.Releases;
 
 namespace NzbDrone.Core.DecisionEngine.Specifications
 {
-    public class AirDateSpecification : IDownloadDecisionEngineSpecification
+    public class ReleaseDateSpecification : IDownloadDecisionEngineSpecification
     {
         private readonly Logger _logger;
         private readonly IReleaseProfileService _releaseProfileService;
         private readonly ITermMatcherService _termMatcherService;
 
-        public AirDateSpecification(ITermMatcherService termMatcherService, IReleaseProfileService releaseProfileService, Logger logger)
+        public ReleaseDateSpecification(ITermMatcherService termMatcherService, IReleaseProfileService releaseProfileService, Logger logger)
         {
             _logger = logger;
             _releaseProfileService = releaseProfileService;
@@ -24,7 +24,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
 
         public virtual DownloadSpecDecision IsSatisfiedBy(RemoteContent subject, ReleaseDecisionInformation information)
         {
-            _logger.Debug("Checking if release meets air date restrictions: {0}", subject);
+            _logger.Debug("Checking if release meets release date restrictions: {0}", subject);
 
             var releaseProfiles = _releaseProfileService.EnabledForTags(subject.Game.Tags, subject.Release.IndexerId);
 
@@ -45,28 +45,28 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                 return DownloadSpecDecision.Accept();
             }
 
-            var releaseDate = subject.Release.PublishDate;
+            var publishDate = subject.Release.PublishDate;
             var gracePeriod = bestProfile.AirDateGracePeriod;
 
-            foreach (var episode in subject.Contents)
+            foreach (var content in subject.Contents)
             {
-                var airDate = episode.ReleaseDate;
+                var releaseDate = content.ReleaseDate;
 
-                if (!airDate.HasValue)
+                if (!releaseDate.HasValue)
                 {
-                    _logger.Debug("No air date available, rejecting");
-                    return DownloadSpecDecision.Reject(DownloadRejectionReason.BeforeAirDate, "No air date available");
+                    _logger.Debug("No release date available, rejecting");
+                    return DownloadSpecDecision.Reject(DownloadRejectionReason.BeforeReleaseDate, "No release date available");
                 }
 
-                var adjustedAirDate = airDate.Value.AddHours(gracePeriod);
+                var earliestPublishDate = releaseDate.Value.AddHours(gracePeriod);
 
-                if (releaseDate < adjustedAirDate)
+                if (publishDate < earliestPublishDate)
                 {
-                    return DownloadSpecDecision.Reject(DownloadRejectionReason.BeforeAirDate, "Release date {0} is before adjusted air date of {1} (Air Date: {2}. Grace period {3} hours)", releaseDate, adjustedAirDate, airDate, gracePeriod);
+                    return DownloadSpecDecision.Reject(DownloadRejectionReason.BeforeReleaseDate, "Published {0}, before {1} (release date {2}, grace period {3} hours)", publishDate, earliestPublishDate, releaseDate, gracePeriod);
                 }
             }
 
-            _logger.Debug("All episodes within air date limitations, allowing");
+            _logger.Debug("All contents within release date limitations, allowing");
             return DownloadSpecDecision.Accept();
         }
     }

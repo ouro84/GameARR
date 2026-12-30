@@ -20,7 +20,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [SetUp]
         public void Setup()
         {
-            _remoteContent = new RemoteContent() { Release = new ReleaseInfo(), Game = new Game { Path = @"C:\Test\TV\Series".AsOsAgnostic() } };
+            _remoteContent = new RemoteContent() { Release = new ReleaseInfo(), Game = new Game { Path = @"C:\Test\Games\Hades".AsOsAgnostic() } };
         }
 
         private void WithMinimumFreeSpace(int size)

@@ -24,7 +24,7 @@ namespace NzbDrone.Core.DecisionEngine
         public List<DownloadDecision> PrioritizeDecisions(List<DownloadDecision> decisions)
         {
             return decisions.Where(c => c.RemoteContent.Game != null)
-                            .GroupBy(c => c.RemoteContent.Game.Id, (seriesId, downloadDecisions) =>
+                            .GroupBy(c => c.RemoteContent.Game.Id, (_, downloadDecisions) =>
                                 {
                                     return downloadDecisions.OrderByDescending(decision => decision, new DownloadDecisionComparer(_configService, _delayProfileService));
                                 })

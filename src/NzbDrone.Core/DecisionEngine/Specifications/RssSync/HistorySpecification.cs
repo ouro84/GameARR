@@ -45,10 +45,10 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
 
             _logger.Debug("Performing history status check on report");
 
-            foreach (var episode in subject.Contents)
+            foreach (var content in subject.Contents)
             {
-                _logger.Debug("Checking current status of episode [{0}] in history", episode.Id);
-                var mostRecent = _historyService.MostRecentForContent(episode.Id);
+                _logger.Debug("Checking current status of content [{0}] in history", content.Id);
+                var mostRecent = _historyService.MostRecentForContent(content.Id);
 
                 if (mostRecent != null && mostRecent.EventType == ContentHistoryEventType.Grabbed)
                 {
@@ -61,8 +61,8 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
 
                     var customFormats = _formatService.ParseCustomFormat(mostRecent, subject.Game);
 
-                    // The series will be the same as the one in history since it's the same episode.
-                    // Instead of fetching the series from the DB reuse the known series.
+                    // The game is the same as the one in history since it's the same content.
+                    // Instead of fetching the game from the DB reuse the known game.
                     var cutoffUnmet = _upgradableSpecification.CutoffNotMet(
                         subject.Game.QualityProfile,
                         mostRecent.Quality,

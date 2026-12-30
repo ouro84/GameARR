@@ -30,7 +30,6 @@ namespace NzbDrone.Core.Parser.Model
 
         public string Origin { get; set; }
         public string Source { get; set; }
-        public string Container { get; set; }
         public string Codec { get; set; }
         public string Resolution { get; set; }
 

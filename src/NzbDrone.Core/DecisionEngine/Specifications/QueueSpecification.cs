@@ -36,12 +36,12 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
         public DownloadSpecDecision IsSatisfiedBy(RemoteContent subject, ReleaseDecisionInformation information)
         {
             var queue = _queueService.GetQueue();
-            var matchingEpisode = queue.Where(q => q.RemoteContent?.Game != null &&
+            var matchingContent = queue.Where(q => q.RemoteContent?.Game != null &&
                                                    q.RemoteContent.Game.Id == subject.Game.Id &&
                                                    q.RemoteContent.Contents.Select(e => e.Id).Intersect(subject.Contents.Select(e => e.Id)).Any())
                                        .ToList();
 
-            foreach (var queueItem in matchingEpisode)
+            foreach (var queueItem in matchingContent)
             {
                 var remoteContent = queueItem.RemoteContent;
                 var qualityProfile = subject.Game.QualityProfile.Value;

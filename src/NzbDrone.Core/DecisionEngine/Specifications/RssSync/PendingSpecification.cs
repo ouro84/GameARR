@@ -37,15 +37,15 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
 
             var pending = _pendingReleaseService.GetPendingQueue();
 
-            var matchingEpisode = pending.Where(q => q.RemoteContent?.Game != null &&
+            var matchingContent = pending.Where(q => q.RemoteContent?.Game != null &&
                                                      q.RemoteContent.Game.Id == subject.Game.Id &&
                                                      q.RemoteContent.Contents.Select(e => e.Id).Intersect(subject.Contents.Select(e => e.Id)).Any())
                                        .ToList();
 
-            if (matchingEpisode.Any())
+            if (matchingContent.Any())
             {
-                _logger.Debug("Release containing at least one matching episode is already pending. Delaying pushed release");
-                return DownloadSpecDecision.Reject(DownloadRejectionReason.MinimumAgeDelayPushed, "Release containing at least one matching episode is already pending, delaying pushed release");
+                _logger.Debug("A release for this content is already pending. Delaying pushed release");
+                return DownloadSpecDecision.Reject(DownloadRejectionReason.MinimumAgeDelayPushed, "A release for this content is already pending");
             }
 
             return DownloadSpecDecision.Accept();

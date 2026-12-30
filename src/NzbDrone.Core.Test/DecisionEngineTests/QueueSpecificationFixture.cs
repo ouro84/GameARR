@@ -23,12 +23,12 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
     [TestFixture]
     public class QueueSpecificationFixture : CoreTest<QueueSpecification>
     {
-        private Game _series;
-        private Content _episode;
+        private Game _game;
+        private Content _content;
         private RemoteContent _remoteContent;
 
-        private Game _otherSeries;
-        private Content _otherEpisode;
+        private Game _otherGame;
+        private Content _otherContent;
 
         private ReleaseInfo _releaseInfo;
 
@@ -39,7 +39,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             CustomFormatsTestHelpers.GivenCustomFormats();
 
-            _series = Builder<Game>.CreateNew()
+            _game = Builder<Game>.CreateNew()
                                      .With(e => e.QualityProfile = new QualityProfile
                                                                 {
                                                                     UpgradeAllowed = true,
@@ -49,16 +49,16 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                                                 })
                                      .Build();
 
-            _episode = Builder<Content>.CreateNew()
-                                       .With(e => e.GameId = _series.Id)
+            _content = Builder<Content>.CreateNew()
+                                       .With(e => e.GameId = _game.Id)
                                        .Build();
 
-            _otherSeries = Builder<Game>.CreateNew()
+            _otherGame = Builder<Game>.CreateNew()
                                           .With(s => s.Id = 2)
                                           .Build();
 
-            _otherEpisode = Builder<Content>.CreateNew()
-                                            .With(e => e.GameId = _otherSeries.Id)
+            _otherContent = Builder<Content>.CreateNew()
+                                            .With(e => e.GameId = _otherGame.Id)
                                             .With(e => e.Id = 2)
                                             .With(e => e.PlatformId = 2)
                                             .With(e => e.ContentNumber = 2)
@@ -68,8 +68,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                                .Build();
 
             _remoteContent = Builder<RemoteContent>.CreateNew()
-                                                   .With(r => r.Game = _series)
-                                                   .With(r => r.Contents = new List<Content> { _episode })
+                                                   .With(r => r.Game = _game)
+                                                   .With(r => r.Contents = new List<Content> { _content })
                                                    .With(r => r.ParsedContentInfo = new ParsedContentInfo { Quality = new QualityModel(Quality.DVD), Languages = new List<Language> { Language.Spanish } })
                                                    .With(r => r.CustomFormats = new List<CustomFormat>())
                                                    .Build();
@@ -114,11 +114,11 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_return_true_when_series_doesnt_match()
+        public void should_return_true_when_game_doesnt_match()
         {
             var remoteContent = Builder<RemoteContent>.CreateNew()
-                                                      .With(r => r.Game = _otherSeries)
-                                                      .With(r => r.Contents = new List<Content> { _episode })
+                                                      .With(r => r.Game = _otherGame)
+                                                      .With(r => r.Contents = new List<Content> { _content })
                                                       .With(r => r.Release = _releaseInfo)
                                                       .With(r => r.CustomFormats = new List<CustomFormat>())
                                                       .Build();
@@ -130,11 +130,11 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_return_false_if_everything_is_the_same()
         {
-            _series.QualityProfile.Value.Cutoff = Quality.Bluray1080p.Id;
+            _game.QualityProfile.Value.Cutoff = Quality.Bluray1080p.Id;
 
             var remoteContent = Builder<RemoteContent>.CreateNew()
-                .With(r => r.Game = _series)
-                .With(r => r.Contents = new List<Content> { _episode })
+                .With(r => r.Game = _game)
+                .With(r => r.Contents = new List<Content> { _content })
                 .With(r => r.ParsedContentInfo = new ParsedContentInfo
                 {
                     Quality = new QualityModel(Quality.DVD),
@@ -152,11 +152,11 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_return_true_when_quality_in_queue_is_lower()
         {
-            _series.QualityProfile.Value.Cutoff = Quality.Bluray1080p.Id;
+            _game.QualityProfile.Value.Cutoff = Quality.Bluray1080p.Id;
 
             var remoteContent = Builder<RemoteContent>.CreateNew()
-                                                      .With(r => r.Game = _series)
-                                                      .With(r => r.Contents = new List<Content> { _episode })
+                                                      .With(r => r.Game = _game)
+                                                      .With(r => r.Contents = new List<Content> { _content })
                                                       .With(r => r.ParsedContentInfo = new ParsedContentInfo
                                                                                        {
                                                                                            Quality = new QualityModel(Quality.SDTV),
@@ -173,11 +173,11 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_return_true_when_quality_in_queue_is_lower_but_language_is_higher()
         {
-            _series.QualityProfile.Value.Cutoff = Quality.Bluray1080p.Id;
+            _game.QualityProfile.Value.Cutoff = Quality.Bluray1080p.Id;
 
             var remoteContent = Builder<RemoteContent>.CreateNew()
-                                                      .With(r => r.Game = _series)
-                                                      .With(r => r.Contents = new List<Content> { _episode })
+                                                      .With(r => r.Game = _game)
+                                                      .With(r => r.Contents = new List<Content> { _content })
                                                       .With(r => r.ParsedContentInfo = new ParsedContentInfo
                                                       {
                                                           Quality = new QualityModel(Quality.SDTV),
@@ -192,11 +192,11 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_return_true_when_episode_doesnt_match()
+        public void should_return_true_when_content_doesnt_match()
         {
             var remoteContent = Builder<RemoteContent>.CreateNew()
-                                                      .With(r => r.Game = _series)
-                                                      .With(r => r.Contents = new List<Content> { _otherEpisode })
+                                                      .With(r => r.Game = _game)
+                                                      .With(r => r.Contents = new List<Content> { _otherContent })
                                                       .With(r => r.ParsedContentInfo = new ParsedContentInfo
                                                                                        {
                                                                                            Quality = new QualityModel(Quality.DVD)
@@ -218,13 +218,13 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             CustomFormatsTestHelpers.GivenCustomFormats(_remoteContent.CustomFormats.First(), lowFormat.First());
 
-            _series.QualityProfile.Value.FormatItems = CustomFormatsTestHelpers.GetSampleFormatItems("My Format");
+            _game.QualityProfile.Value.FormatItems = CustomFormatsTestHelpers.GetSampleFormatItems("My Format");
 
             GivenQueueFormats(lowFormat);
 
             var remoteContent = Builder<RemoteContent>.CreateNew()
-                .With(r => r.Game = _series)
-                .With(r => r.Contents = new List<Content> { _episode })
+                .With(r => r.Game = _game)
+                .With(r => r.Contents = new List<Content> { _content })
                 .With(r => r.ParsedContentInfo = new ParsedContentInfo
                 {
                     Quality = new QualityModel(Quality.DVD),
@@ -242,8 +242,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_return_false_when_qualities_are_the_same_and_languages_are_the_same()
         {
             var remoteContent = Builder<RemoteContent>.CreateNew()
-                                                      .With(r => r.Game = _series)
-                                                      .With(r => r.Contents = new List<Content> { _episode })
+                                                      .With(r => r.Game = _game)
+                                                      .With(r => r.Contents = new List<Content> { _content })
                                                       .With(r => r.ParsedContentInfo = new ParsedContentInfo
                                                                                        {
                                                                                            Quality = new QualityModel(Quality.DVD),
@@ -260,11 +260,11 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_return_false_when_quality_in_queue_is_better()
         {
-            _series.QualityProfile.Value.Cutoff = Quality.Bluray1080p.Id;
+            _game.QualityProfile.Value.Cutoff = Quality.Bluray1080p.Id;
 
             var remoteContent = Builder<RemoteContent>.CreateNew()
-                                                      .With(r => r.Game = _series)
-                                                      .With(r => r.Contents = new List<Content> { _episode })
+                                                      .With(r => r.Game = _game)
+                                                      .With(r => r.Contents = new List<Content> { _content })
                                                       .With(r => r.ParsedContentInfo = new ParsedContentInfo
                                                                                        {
                                                                                            Quality = new QualityModel(Quality.HDTV720p),
@@ -279,11 +279,11 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_return_false_if_matching_multi_episode_is_in_queue()
+        public void should_return_false_if_matching_multi_content_is_in_queue()
         {
             var remoteContent = Builder<RemoteContent>.CreateNew()
-                                                      .With(r => r.Game = _series)
-                                                      .With(r => r.Contents = new List<Content> { _episode, _otherEpisode })
+                                                      .With(r => r.Game = _game)
+                                                      .With(r => r.Contents = new List<Content> { _content, _otherContent })
                                                       .With(r => r.ParsedContentInfo = new ParsedContentInfo
                                                       {
                                                           Quality = new QualityModel(Quality.HDTV720p),
@@ -298,11 +298,11 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_return_false_if_multi_episode_has_one_episode_in_queue()
+        public void should_return_false_if_multi_content_has_one_content_in_queue()
         {
             var remoteContent = Builder<RemoteContent>.CreateNew()
-                                                      .With(r => r.Game = _series)
-                                                      .With(r => r.Contents = new List<Content> { _episode })
+                                                      .With(r => r.Game = _game)
+                                                      .With(r => r.Contents = new List<Content> { _content })
                                                       .With(r => r.ParsedContentInfo = new ParsedContentInfo
                                                       {
                                                           Quality = new QualityModel(Quality.HDTV720p),
@@ -312,18 +312,18 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                                       .With(r => r.CustomFormats = new List<CustomFormat>())
                                                       .Build();
 
-            _remoteContent.Contents.Add(_otherEpisode);
+            _remoteContent.Contents.Add(_otherContent);
 
             GivenQueue(new List<RemoteContent> { remoteContent });
             Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
-        public void should_return_false_if_multi_part_episode_is_already_in_queue()
+        public void should_return_false_if_multi_part_content_is_already_in_queue()
         {
             var remoteContent = Builder<RemoteContent>.CreateNew()
-                                                      .With(r => r.Game = _series)
-                                                      .With(r => r.Contents = new List<Content> { _episode, _otherEpisode })
+                                                      .With(r => r.Game = _game)
+                                                      .With(r => r.Contents = new List<Content> { _content, _otherContent })
                                                       .With(r => r.ParsedContentInfo = new ParsedContentInfo
                                                       {
                                                           Quality = new QualityModel(Quality.HDTV720p),
@@ -333,18 +333,18 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                                       .With(r => r.CustomFormats = new List<CustomFormat>())
                                                       .Build();
 
-            _remoteContent.Contents.Add(_otherEpisode);
+            _remoteContent.Contents.Add(_otherContent);
 
             GivenQueue(new List<RemoteContent> { remoteContent });
             Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeFalse();
         }
 
         [Test]
-        public void should_return_false_if_multi_part_episode_has_two_episodes_in_queue()
+        public void should_return_false_if_multi_part_content_has_two_contents_in_queue()
         {
             var remoteContents = Builder<RemoteContent>.CreateListOfSize(2)
                                                        .All()
-                                                       .With(r => r.Game = _series)
+                                                       .With(r => r.Game = _game)
                                                        .With(r => r.CustomFormats = new List<CustomFormat>())
                                                        .With(r => r.ParsedContentInfo = new ParsedContentInfo
                                                                                         {
@@ -355,12 +355,12 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                                                                         })
                                                        .With(r => r.Release = _releaseInfo)
                                                        .TheFirst(1)
-                                                       .With(r => r.Contents = new List<Content> { _episode })
+                                                       .With(r => r.Contents = new List<Content> { _content })
                                                        .TheNext(1)
-                                                       .With(r => r.Contents = new List<Content> { _otherEpisode })
+                                                       .With(r => r.Contents = new List<Content> { _otherContent })
                                                        .Build();
 
-            _remoteContent.Contents.Add(_otherEpisode);
+            _remoteContent.Contents.Add(_otherContent);
             GivenQueue(remoteContents);
             Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeFalse();
         }
@@ -368,11 +368,11 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_return_false_if_quality_in_queue_meets_cutoff()
         {
-            _series.QualityProfile.Value.Cutoff = _remoteContent.ParsedContentInfo.Quality.Quality.Id;
+            _game.QualityProfile.Value.Cutoff = _remoteContent.ParsedContentInfo.Quality.Quality.Id;
 
             var remoteContent = Builder<RemoteContent>.CreateNew()
-                                                      .With(r => r.Game = _series)
-                                                      .With(r => r.Contents = new List<Content> { _episode })
+                                                      .With(r => r.Game = _game)
+                                                      .With(r => r.Contents = new List<Content> { _content })
                                                       .With(r => r.ParsedContentInfo = new ParsedContentInfo
                                                       {
                                                           Quality = new QualityModel(Quality.HDTV720p),
@@ -391,8 +391,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_return_false_when_quality_are_the_same_language_is_better_and_upgrade_allowed_is_false_for_language_profile()
         {
             var remoteContent = Builder<RemoteContent>.CreateNew()
-                .With(r => r.Game = _series)
-                .With(r => r.Contents = new List<Content> { _episode })
+                .With(r => r.Game = _game)
+                .With(r => r.Contents = new List<Content> { _content })
                 .With(r => r.ParsedContentInfo = new ParsedContentInfo
                 {
                     Quality = new QualityModel(Quality.DVD),
@@ -409,12 +409,12 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_return_false_when_quality_is_better_languages_are_the_same_and_upgrade_allowed_is_false_for_quality_profile()
         {
-            _series.QualityProfile.Value.Cutoff = Quality.Bluray1080p.Id;
-            _series.QualityProfile.Value.UpgradeAllowed = false;
+            _game.QualityProfile.Value.Cutoff = Quality.Bluray1080p.Id;
+            _game.QualityProfile.Value.UpgradeAllowed = false;
 
             var remoteContent = Builder<RemoteContent>.CreateNew()
-                .With(r => r.Game = _series)
-                .With(r => r.Contents = new List<Content> { _episode })
+                .With(r => r.Game = _game)
+                .With(r => r.Contents = new List<Content> { _content })
                 .With(r => r.ParsedContentInfo = new ParsedContentInfo
                 {
                     Quality = new QualityModel(Quality.Bluray1080p),
@@ -431,11 +431,11 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_return_true_if_everything_is_the_same_for_failed_pending()
         {
-            _series.QualityProfile.Value.Cutoff = Quality.Bluray1080p.Id;
+            _game.QualityProfile.Value.Cutoff = Quality.Bluray1080p.Id;
 
             var remoteContent = Builder<RemoteContent>.CreateNew()
-                .With(r => r.Game = _series)
-                .With(r => r.Contents = new List<Content> { _episode })
+                .With(r => r.Game = _game)
+                .With(r => r.Contents = new List<Content> { _content })
                 .With(r => r.ParsedContentInfo = new ParsedContentInfo
                 {
                     Quality = new QualityModel(Quality.DVD),
@@ -454,15 +454,15 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_return_false_if_same_quality_non_proper_in_queue_and_download_propers_is_do_not_upgrade()
         {
             _remoteContent.ParsedContentInfo.Quality = new QualityModel(Quality.HDTV720p, new Revision(2));
-            _series.QualityProfile.Value.Cutoff = _remoteContent.ParsedContentInfo.Quality.Quality.Id;
+            _game.QualityProfile.Value.Cutoff = _remoteContent.ParsedContentInfo.Quality.Quality.Id;
 
             Mocker.GetMock<IConfigService>()
                 .Setup(s => s.DownloadPropersAndRepacks)
                 .Returns(ProperDownloadTypes.DoNotUpgrade);
 
             var remoteContent = Builder<RemoteContent>.CreateNew()
-                .With(r => r.Game = _series)
-                .With(r => r.Contents = new List<Content> { _episode })
+                .With(r => r.Game = _game)
+                .With(r => r.Contents = new List<Content> { _content })
                 .With(r => r.ParsedContentInfo = new ParsedContentInfo
                 {
                     Quality = new QualityModel(Quality.HDTV720p),

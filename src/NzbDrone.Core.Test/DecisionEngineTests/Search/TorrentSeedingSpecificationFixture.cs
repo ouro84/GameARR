@@ -15,22 +15,22 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.Search
     [TestFixture]
     public class TorrentSeedingSpecificationFixture : TestBase<TorrentSeedingSpecification>
     {
-        private Game _series;
+        private Game _game;
         private RemoteContent _remoteContent;
         private IndexerDefinition _indexerDefinition;
 
         [SetUp]
         public void Setup()
         {
-            _series = Builder<Game>.CreateNew().With(s => s.Id = 1).Build();
+            _game = Builder<Game>.CreateNew().With(s => s.Id = 1).Build();
 
             _remoteContent = new RemoteContent
             {
-                Game = _series,
+                Game = _game,
                 Release = new TorrentInfo
                 {
                     IndexerId = 1,
-                    Title = "Series.Title.S01.720p.BluRay.X264-RlsGrp",
+                    Title = "Hades.PS5-RlsGrp",
                     Seeders = 0
                 }
             };
@@ -56,7 +56,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.Search
             _remoteContent.Release = new ReleaseInfo
             {
                 IndexerId = 1,
-                Title = "Series.Title.S01.720p.BluRay.X264-RlsGrp"
+                Title = "Hades.PS5-RlsGrp"
             };
 
             Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeTrue();

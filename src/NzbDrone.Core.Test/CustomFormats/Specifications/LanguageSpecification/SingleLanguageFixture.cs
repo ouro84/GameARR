@@ -22,13 +22,13 @@ namespace NzbDrone.Core.Test.CustomFormats.Specifications.LanguageSpecification
             _input = new CustomFormatInput
             {
                 ContentInfo = Builder<ParsedContentInfo>.CreateNew().Build(),
-                Series = Builder<Game>.CreateNew().With(s => s.OriginalLanguage = Language.English).Build(),
+                Game = Builder<Game>.CreateNew().With(s => s.OriginalLanguage = Language.English).Build(),
                 Size = 100.Megabytes(),
                 Languages = new List<Language>
                 {
                     Language.French
                 },
-                Filename = "Series.Title.S01E01"
+                Filename = "Hollow.Knight.NSW-SUXXORS"
             };
         }
 

@@ -21,12 +21,12 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
     [TestFixture]
     public class PendingSpecificationFixture : CoreTest<PendingSpecification>
     {
-        private Game _series;
-        private Content _episode;
+        private Game _game;
+        private Content _content;
         private RemoteContent _remoteContent;
 
-        private Game _otherSeries;
-        private Content _otherEpisode;
+        private Game _otherGame;
+        private Content _otherContent;
 
         private ReleaseInfo _releaseInfo;
         private ReleaseDecisionInformation _information = new(false, null);
@@ -36,7 +36,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         {
             CustomFormatsTestHelpers.GivenCustomFormats();
 
-            _series = Builder<Game>.CreateNew()
+            _game = Builder<Game>.CreateNew()
                                      .With(e => e.QualityProfile = new QualityProfile
                                                                 {
                                                                     UpgradeAllowed = true,
@@ -46,16 +46,16 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
                                                                 })
                                      .Build();
 
-            _episode = Builder<Content>.CreateNew()
-                                       .With(e => e.GameId = _series.Id)
+            _content = Builder<Content>.CreateNew()
+                                       .With(e => e.GameId = _game.Id)
                                        .Build();
 
-            _otherSeries = Builder<Game>.CreateNew()
+            _otherGame = Builder<Game>.CreateNew()
                                           .With(s => s.Id = 2)
                                           .Build();
 
-            _otherEpisode = Builder<Content>.CreateNew()
-                                            .With(e => e.GameId = _otherSeries.Id)
+            _otherContent = Builder<Content>.CreateNew()
+                                            .With(e => e.GameId = _otherGame.Id)
                                             .With(e => e.Id = 2)
                                             .With(e => e.PlatformId = 2)
                                             .With(e => e.ContentNumber = 2)
@@ -65,8 +65,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
                                                .Build();
 
             _remoteContent = Builder<RemoteContent>.CreateNew()
-                                                   .With(r => r.Game = _series)
-                                                   .With(r => r.Contents = new List<Content> { _episode })
+                                                   .With(r => r.Game = _game)
+                                                   .With(r => r.Contents = new List<Content> { _content })
                                                    .With(r => r.ParsedContentInfo = new ParsedContentInfo { Quality = new QualityModel(Quality.DVD), Languages = new List<Language> { Language.Spanish } })
                                                    .With(r => r.CustomFormats = new List<CustomFormat>())
                                                    .Build();
@@ -120,7 +120,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         }
 
         [Test]
-        public void should_return_true_when_series_and_episode_is_not_pending()
+        public void should_return_true_when_game_and_content_is_not_pending()
         {
             GivenEmptyPendingQueue();
 
@@ -132,8 +132,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
                     {
                         RemoteContent = new RemoteContent
                         {
-                            Game = _otherSeries,
-                            Contents = new List<Content> { _otherEpisode }
+                            Game = _otherGame,
+                            Contents = new List<Content> { _otherContent }
                         }
                     }
                 });
@@ -145,11 +145,11 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         }
 
         [Test]
-        public void should_return_true_when_episode_is_not_pending()
+        public void should_return_true_when_content_is_not_pending()
         {
             GivenEmptyPendingQueue();
 
-            _otherEpisode.GameId = _series.Id;
+            _otherContent.GameId = _game.Id;
 
             Mocker.GetMock<IPendingReleaseService>()
                 .Setup(s => s.GetPendingQueue())
@@ -159,8 +159,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
                     {
                         RemoteContent = new RemoteContent
                         {
-                            Game = _series,
-                            Contents = new List<Content> { _otherEpisode }
+                            Game = _game,
+                            Contents = new List<Content> { _otherContent }
                         }
                     }
                 });
@@ -172,7 +172,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         }
 
         [Test]
-        public void should_return_false_when_episode_is_pending()
+        public void should_return_false_when_content_is_pending()
         {
             GivenEmptyPendingQueue();
 
@@ -184,8 +184,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
                     {
                         RemoteContent = new RemoteContent
                         {
-                            Game = _series,
-                            Contents = new List<Content> { _episode }
+                            Game = _game,
+                            Contents = new List<Content> { _content }
                         }
                     }
                 });

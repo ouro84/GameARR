@@ -37,15 +37,15 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
             }
 
             _logger.Debug("Performing already imported check on report");
-            foreach (var episode in subject.Contents)
+            foreach (var content in subject.Contents)
             {
-                if (!episode.HasFile)
+                if (!content.HasFile)
                 {
-                    _logger.Debug("Skipping already imported check for episode without file");
+                    _logger.Debug("Skipping already imported check for content without file");
                     continue;
                 }
 
-                var historyForContent = _historyService.FindByContentId(episode.Id);
+                var historyForContent = _historyService.FindByContentId(content.Id);
                 var lastGrabbed = historyForContent.FirstOrDefault(h => h.EventType == ContentHistoryEventType.Grabbed);
 
                 if (lastGrabbed == null)

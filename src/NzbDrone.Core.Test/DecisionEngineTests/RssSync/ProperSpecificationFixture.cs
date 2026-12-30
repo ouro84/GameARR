@@ -34,25 +34,25 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
             _firstFile = new ContentFile { Quality = new QualityModel(Quality.Bluray1080p, new Revision(version: 1)), DateAdded = DateTime.Now };
             _secondFile = new ContentFile { Quality = new QualityModel(Quality.Bluray1080p, new Revision(version: 1)), DateAdded = DateTime.Now };
 
-            var singleEpisodeList = new List<Content> { new Content { ContentFile = _firstFile, ContentFileId = 1 }, new Content { ContentFile = null } };
-            var doubleEpisodeList = new List<Content> { new Content { ContentFile = _firstFile, ContentFileId = 1 }, new Content { ContentFile = _secondFile, ContentFileId = 1 }, new Content { ContentFile = null } };
+            var singleContentList = new List<Content> { new Content { ContentFile = _firstFile, ContentFileId = 1 }, new Content { ContentFile = null } };
+            var doubleContentList = new List<Content> { new Content { ContentFile = _firstFile, ContentFileId = 1 }, new Content { ContentFile = _secondFile, ContentFileId = 1 }, new Content { ContentFile = null } };
 
-            var fakeSeries = Builder<Game>.CreateNew()
+            var fakeGame = Builder<Game>.CreateNew()
                          .With(c => c.QualityProfile = new QualityProfile { Cutoff = Quality.Bluray1080p.Id })
                          .Build();
 
             _parseResultMulti = new RemoteContent
             {
-                Game = fakeSeries,
+                Game = fakeGame,
                 ParsedContentInfo = new ParsedContentInfo { Quality = new QualityModel(Quality.DVD, new Revision(version: 2)) },
-                Contents = doubleEpisodeList
+                Contents = doubleContentList
             };
 
             _parseResultSingle = new RemoteContent
             {
-                Game = fakeSeries,
+                Game = fakeGame,
                 ParsedContentInfo = new ParsedContentInfo { Quality = new QualityModel(Quality.DVD, new Revision(version: 2)) },
-                Contents = singleEpisodeList
+                Contents = singleContentList
             };
         }
 
