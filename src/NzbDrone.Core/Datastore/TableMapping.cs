@@ -25,6 +25,7 @@ using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Notifications;
 using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Platforms;
 using NzbDrone.Core.Profiles;
 using NzbDrone.Core.Profiles.Delay;
 using NzbDrone.Core.Profiles.Qualities;
@@ -122,6 +123,8 @@ namespace NzbDrone.Core.Datastore
                   .Ignore(e => e.Game)
                   .Ignore(e => e.HasFile)
                   .HasOne(s => s.ContentFile, s => s.ContentFileId);
+
+            Mapper.Entity<Platform>("Platforms").RegisterModel();
 
             Mapper.Entity<QualityDefinition>("QualityDefinitions").RegisterModel()
                   .Ignore(d => d.GroupName)

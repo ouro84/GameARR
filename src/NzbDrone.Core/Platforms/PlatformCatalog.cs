@@ -4,76 +4,78 @@ using System.Linq;
 namespace NzbDrone.Core.Platforms;
 
 // Platforms and formats come from docs/prd/0001-v1.md. A label counts as measured when it
-// was seen in the indexer titles recorded on issue #4 on 2026-12-29.
+// was seen in the indexer titles recorded on issue #4 on 2026-12-29. The IGDB identifiers
+// were measured on 2026-12-30. The Platforms table is filled from this list and matched
+// on Key: never change the Key of a Platform.
 public static class PlatformCatalog
 {
     public const string PcKey = "pc";
 
     public static readonly IReadOnlyList<PlatformDefinition> All =
     [
-        new(PcKey, "PC", ["WIN", "WINX64", "PC", "WINDOWS"], []), // "PC" and "WINDOWS" not measured
+        new(PcKey, "PC", ["WIN", "WINX64", "PC", "WINDOWS"], [], [6]), // "PC" and "WINDOWS" not measured
 
         // Not measured
-        new("nes", "NES", ["NES", "FAMICOM"], ["NES", "ZIP", "7Z"]),
+        new("nes", "NES", ["NES", "FAMICOM"], ["NES", "ZIP", "7Z"], [18, 99]),
 
         // Not measured
-        new("snes", "SNES", ["SNES", "SFC", "SUPERFAMICOM"], ["SFC", "SMC", "ZIP", "7Z"]),
+        new("snes", "SNES", ["SNES", "SFC", "SUPERFAMICOM"], ["SFC", "SMC", "ZIP", "7Z"], [19, 58]),
 
         // Only "N64" measured
-        new("n64", "N64", ["N64", "NINTENDO64"], ["N64", "Z64", "V64", "ZIP", "7Z"]),
+        new("n64", "N64", ["N64", "NINTENDO64"], ["N64", "Z64", "V64", "ZIP", "7Z"], [4]),
 
         // "GC" and "GCN" not measured
-        new("gamecube", "GameCube", ["NGC", "GAMECUBE", "GC", "GCN"], ["ISO", "RVZ", "CISO", "GCZ"]),
-        new("wii", "Wii", ["WII"], ["WBFS", "ISO", "RVZ"]),
-        new("wiiu", "Wii U", ["WIIU"], ["WUA", "WUX", "WUD", "RPX"]),
-        new("switch", "Switch", ["SWITCH", "NSW"], ["NSP", "XCI", "NSZ", "XCZ"]),
+        new("gamecube", "GameCube", ["NGC", "GAMECUBE", "GC", "GCN"], ["ISO", "RVZ", "CISO", "GCZ"], [21]),
+        new("wii", "Wii", ["WII"], ["WBFS", "ISO", "RVZ"], [5]),
+        new("wiiu", "Wii U", ["WIIU"], ["WUA", "WUX", "WUD", "RPX"], [41]),
+        new("switch", "Switch", ["SWITCH", "NSW"], ["NSP", "XCI", "NSZ", "XCZ"], [130]),
 
         // Not measured
-        new("gb", "Game Boy", ["GB", "GAMEBOY"], ["GB", "ZIP", "7Z"]),
+        new("gb", "Game Boy", ["GB", "GAMEBOY"], ["GB", "ZIP", "7Z"], [33]),
 
         // Not measured
-        new("gbc", "Game Boy Color", ["GBC", "GAMEBOYCOLOR"], ["GBC", "ZIP", "7Z"]),
+        new("gbc", "Game Boy Color", ["GBC", "GAMEBOYCOLOR"], ["GBC", "ZIP", "7Z"], [22]),
 
         // Not measured
-        new("gba", "Game Boy Advance", ["GBA", "GAMEBOYADVANCE"], ["GBA", "ZIP", "7Z"]),
+        new("gba", "Game Boy Advance", ["GBA", "GAMEBOYADVANCE"], ["GBA", "ZIP", "7Z"], [24]),
 
         // "DS" and "NINTENDODS" not measured
-        new("ds", "DS", ["NDS", "DS", "NINTENDODS"], ["NDS"]),
+        new("ds", "DS", ["NDS", "DS", "NINTENDODS"], ["NDS"], [20]),
 
         // "N3DS" and "NINTENDO3DS" not measured
-        new("3ds", "3DS", ["3DS", "N3DS", "NINTENDO3DS"], ["3DS", "CIA", "CCI"]),
+        new("3ds", "3DS", ["3DS", "N3DS", "NINTENDO3DS"], ["3DS", "CIA", "CCI"], [37]),
 
         // "PSX" and "PSONE" not measured
-        new("ps1", "PS1", ["PS1", "PSX", "PSONE"], ["BIN/CUE", "CHD", "PBP"]),
-        new("ps2", "PS2", ["PS2"], ["ISO", "CHD", "IMG", "CSO"]),
-        new("ps3", "PS3", ["PS3"], ["ISO", "PKG", "JB"]),
-        new("psp", "PSP", ["PSP"], ["ISO", "CSO", "CHD", "PBP"]),
+        new("ps1", "PS1", ["PS1", "PSX", "PSONE"], ["BIN/CUE", "CHD", "PBP"], [7]),
+        new("ps2", "PS2", ["PS2"], ["ISO", "CHD", "IMG", "CSO"], [8]),
+        new("ps3", "PS3", ["PS3"], ["ISO", "PKG", "JB"], [9]),
+        new("psp", "PSP", ["PSP"], ["ISO", "CSO", "CHD", "PBP"], [38]),
 
         // Not measured
-        new("psvita", "PS Vita", ["PSVITA", "PSV", "VITA"], ["VPK", "PKG"]),
+        new("psvita", "PS Vita", ["PSVITA", "PSV", "VITA"], ["VPK", "PKG"], [46]),
 
         // Not measured
-        new("mastersystem", "Master System", ["MASTERSYSTEM", "SMS"], ["SMS", "ZIP", "7Z"]),
+        new("mastersystem", "Master System", ["MASTERSYSTEM", "SMS"], ["SMS", "ZIP", "7Z"], [64]),
 
         // Not measured
-        new("megadrive", "Mega Drive", ["MEGADRIVE", "MD", "GENESIS"], ["MD", "GEN", "SMD", "ZIP", "7Z"]),
+        new("megadrive", "Mega Drive", ["MEGADRIVE", "MD", "GENESIS"], ["MD", "GEN", "SMD", "ZIP", "7Z"], [29]),
 
         // Not measured
-        new("saturn", "Saturn", ["SATURN", "SS"], ["CHD", "BIN/CUE", "GDI", "CDI"]),
+        new("saturn", "Saturn", ["SATURN", "SS"], ["CHD", "BIN/CUE", "GDI", "CDI"], [32]),
 
         // Not measured
-        new("dreamcast", "Dreamcast", ["DREAMCAST", "DC"], ["CHD", "BIN/CUE", "GDI", "CDI"]),
+        new("dreamcast", "Dreamcast", ["DREAMCAST", "DC"], ["CHD", "BIN/CUE", "GDI", "CDI"], [23]),
 
         // Not measured
-        new("xbox", "Xbox", ["XBOX"], ["ISO", "XEX", "GOD"]),
+        new("xbox", "Xbox", ["XBOX"], ["ISO", "XEX", "GOD"], [11]),
 
         // "X360" not measured
-        new("xbox360", "Xbox 360", ["XBOX360", "X360"], ["ISO", "XEX", "GOD"]),
+        new("xbox360", "Xbox 360", ["XBOX360", "X360"], ["ISO", "XEX", "GOD"], [12]),
 
         // Recognised so that they never pass for another Platform. Their formats are the measured ones.
-        new("switch2", "Switch 2", ["SWITCH2", "NSW2"], ["NUP"], IsSupported: false),
-        new("ps4", "PS4", ["PS4"], ["PKG", "FPKG"], IsSupported: false),
-        new("ps5", "PS5", ["PS5"], ["PKG", "FPKG"], IsSupported: false)
+        new("switch2", "Switch 2", ["SWITCH2", "NSW2"], ["NUP"], [508], IsSupported: false),
+        new("ps4", "PS4", ["PS4"], ["PKG", "FPKG"], [48], IsSupported: false),
+        new("ps5", "PS5", ["PS5"], ["PKG", "FPKG"], [167], IsSupported: false)
     ];
 
     private static readonly Dictionary<string, PlatformDefinition> ByLabel = All

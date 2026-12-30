@@ -44,6 +44,46 @@ namespace NzbDrone.Core.Test.PlatformTests
             PlatformCatalog.All.Select(p => p.Key).Should().OnlyHaveUniqueItems();
         }
 
+        // Identifiers measured on IGDB on 2026-12-30
+        [TestCase("pc", 6)]
+        [TestCase("nes", 18, 99)]
+        [TestCase("snes", 19, 58)]
+        [TestCase("n64", 4)]
+        [TestCase("gamecube", 21)]
+        [TestCase("wii", 5)]
+        [TestCase("wiiu", 41)]
+        [TestCase("switch", 130)]
+        [TestCase("gb", 33)]
+        [TestCase("gbc", 22)]
+        [TestCase("gba", 24)]
+        [TestCase("ds", 20)]
+        [TestCase("3ds", 37)]
+        [TestCase("ps1", 7)]
+        [TestCase("ps2", 8)]
+        [TestCase("ps3", 9)]
+        [TestCase("psp", 38)]
+        [TestCase("psvita", 46)]
+        [TestCase("mastersystem", 64)]
+        [TestCase("megadrive", 29)]
+        [TestCase("saturn", 32)]
+        [TestCase("dreamcast", 23)]
+        [TestCase("xbox", 11)]
+        [TestCase("xbox360", 12)]
+        [TestCase("switch2", 508)]
+        [TestCase("ps4", 48)]
+        [TestCase("ps5", 167)]
+        public void should_give_the_igdb_identifiers_of_a_platform(string key, params int[] expected)
+        {
+            PlatformCatalog.All.Single(p => p.Key == key).IgdbIds.Should().Equal(expected);
+        }
+
+        [Test]
+        public void should_have_unique_igdb_identifiers()
+        {
+            PlatformCatalog.All.Should().OnlyContain(p => p.IgdbIds.Any());
+            PlatformCatalog.All.SelectMany(p => p.IgdbIds).Should().OnlyHaveUniqueItems();
+        }
+
         [Test]
         public void should_find_each_platform_by_its_labels()
         {
