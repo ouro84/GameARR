@@ -44,7 +44,7 @@ namespace NzbDrone.Core.Notifications.Discord
                     Name = Settings.Author.IsNullOrWhiteSpace() ? _configFileProvider.InstanceName : Settings.Author,
                     IconUrl = "https://raw.githubusercontent.com/Sonarr/Sonarr/develop/Logo/256.png"
                 },
-                Url = $"http://thetvdb.com/?tab=series&id={game.TvdbId}",
+                Url = NotificationMetadataLinkGenerator.GetIgdbUrl(game),
                 Description = "Content Grabbed",
                 Title = GetTitle(game, contents),
                 Color = (int)DiscordColors.Standard,
@@ -147,7 +147,7 @@ namespace NzbDrone.Core.Notifications.Discord
                     Name = Settings.Author.IsNullOrWhiteSpace() ? _configFileProvider.InstanceName : Settings.Author,
                     IconUrl = "https://raw.githubusercontent.com/Sonarr/Sonarr/develop/Logo/256.png"
                 },
-                Url = $"http://thetvdb.com/?tab=series&id={game.TvdbId}",
+                Url = NotificationMetadataLinkGenerator.GetIgdbUrl(game),
                 Description = isUpgrade ? "Content Upgraded" : "Content Imported",
                 Title = GetTitle(game, contents),
                 Color = isUpgrade ? (int)DiscordColors.Upgrade : (int)DiscordColors.Success,
@@ -261,7 +261,7 @@ namespace NzbDrone.Core.Notifications.Discord
                     Name = Settings.Author.IsNullOrWhiteSpace() ? _configFileProvider.InstanceName : Settings.Author,
                     IconUrl = "https://raw.githubusercontent.com/Sonarr/Sonarr/develop/Logo/256.png"
                 },
-                Url = $"http://thetvdb.com/?tab=series&id={game.TvdbId}",
+                Url = NotificationMetadataLinkGenerator.GetIgdbUrl(game),
                 Description = "Import Complete",
                 Title = GetTitle(game, contents),
                 Color = (int)DiscordColors.Success,
@@ -368,7 +368,7 @@ namespace NzbDrone.Core.Notifications.Discord
                     Name = Settings.Author.IsNullOrWhiteSpace() ? _configFileProvider.InstanceName : Settings.Author,
                     IconUrl = "https://raw.githubusercontent.com/Sonarr/Sonarr/develop/Logo/256.png"
                 },
-                Url = $"http://thetvdb.com/?tab=series&id={game.TvdbId}",
+                Url = NotificationMetadataLinkGenerator.GetIgdbUrl(game),
                 Title = GetTitle(game, contents),
                 Description = "Content Deleted",
                 Color = (int)DiscordColors.Danger,
@@ -395,7 +395,7 @@ namespace NzbDrone.Core.Notifications.Discord
                     Name = Settings.Author.IsNullOrWhiteSpace() ? _configFileProvider.InstanceName : Settings.Author,
                     IconUrl = "https://raw.githubusercontent.com/Sonarr/Sonarr/develop/Logo/256.png"
                 },
-                Url = $"http://thetvdb.com/?tab=series&id={game.TvdbId}",
+                Url = NotificationMetadataLinkGenerator.GetIgdbUrl(game),
                 Title = game.Title,
                 Description = "Game Added",
                 Color = (int)DiscordColors.Success,
@@ -434,7 +434,7 @@ namespace NzbDrone.Core.Notifications.Discord
                     Name = Settings.Author.IsNullOrWhiteSpace() ? _configFileProvider.InstanceName : Settings.Author,
                     IconUrl = "https://raw.githubusercontent.com/Sonarr/Sonarr/develop/Logo/256.png"
                 },
-                Url = $"http://thetvdb.com/?tab=series&id={game.TvdbId}",
+                Url = NotificationMetadataLinkGenerator.GetIgdbUrl(game),
                 Title = game.Title,
                 Description = deleteMessage.DeletedFilesMessage,
                 Color = (int)DiscordColors.Danger,
@@ -546,7 +546,7 @@ namespace NzbDrone.Core.Notifications.Discord
                     Name = Settings.Author.IsNullOrWhiteSpace() ? _configFileProvider.InstanceName : Settings.Author,
                     IconUrl = "https://raw.githubusercontent.com/Sonarr/Sonarr/develop/Logo/256.png"
                 },
-                Url = game?.TvdbId > 0 ? $"http://thetvdb.com/?tab=series&id={game.TvdbId}" : null,
+                Url = game == null ? null : NotificationMetadataLinkGenerator.GetIgdbUrl(game),
                 Description = "Manual interaction needed",
                 Title = GetTitle(game, contents),
                 Color = (int)DiscordColors.Standard,
@@ -697,8 +697,7 @@ namespace NzbDrone.Core.Notifications.Discord
 
             var links = new List<string>
             {
-                $"[The TVDB](https://thetvdb.com/?tab=series&id={game.TvdbId})",
-                $"[Trakt](https://trakt.tv/search/tvdb/{game.TvdbId}?id_type=show)"
+                $"[IGDB]({NotificationMetadataLinkGenerator.GetIgdbUrl(game)})"
             };
 
             if (game.ImdbId.IsNotNullOrWhiteSpace())

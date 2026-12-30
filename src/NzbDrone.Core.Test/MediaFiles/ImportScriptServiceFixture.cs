@@ -111,6 +111,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             variables["Sonarr_TransferMode"].Should().Be("Move");
             variables["Sonarr_Game_Id"].Should().Be(_game.Id.ToString());
             variables["Sonarr_Game_Title"].Should().Be(_game.Title);
+            variables["Sonarr_Game_IgdbId"].Should().Be(_game.IgdbId.ToString());
             variables["Sonarr_Game_Path"].Should().Be(_game.Path);
             variables["Sonarr_Game_Genres"].Should().Be("Action|Puzzle");
             variables["Sonarr_ContentFile_ContentCount"].Should().Be("2");
