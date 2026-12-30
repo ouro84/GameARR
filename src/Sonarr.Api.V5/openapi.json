@@ -8551,9 +8551,6 @@
             "format": "int32",
             "nullable": true
           },
-          "releaseType": {
-            "$ref": "#/components/schemas/ReleaseType"
-          },
           "mediaInfo": {
             "$ref": "#/components/schemas/MediaInfoResource"
           },
@@ -8702,6 +8699,14 @@
           "always",
           "bulkPortReleases",
           "never"
+        ],
+        "type": "string"
+      },
+      "ContentType": {
+        "enum": [
+          "baseGame",
+          "update",
+          "dlc"
         ],
         "type": "string"
       },
@@ -9084,8 +9089,16 @@
       "DownloadRejectionReason": {
         "enum": [
           "unknown",
-          "unknownSeries",
-          "unknownEpisode",
+          "unknownGame",
+          "ambiguousGame",
+          "notAGame",
+          "multipleGames",
+          "noBaseGame",
+          "macOrLinux",
+          "recomp",
+          "unknownPlatform",
+          "unsupportedPlatform",
+          "missingPort",
           "unableToParse",
           "error",
           "decisionError",
@@ -9106,9 +9119,8 @@
           "propersDisabled",
           "properForOldFile",
           "wrongEpisode",
-          "wrongSeason",
+          "wrongPort",
           "wrongSeries",
-          "fullSeason",
           "unknownRuntime",
           "belowMinimumSize",
           "aboveMaximumSize",
@@ -9118,11 +9130,9 @@
           "blocklisted",
           "customFormatMinimumScore",
           "minimumFreeSpace",
-          "fullSeasonNotAired",
           "maximumSizeExceeded",
           "minimumAge",
           "maximumAge",
-          "multiSeason",
           "sample",
           "protocolDisabled",
           "qualityNotWanted",
@@ -9142,8 +9152,6 @@
           "repackUnknownReleaseGroup",
           "repackReleaseGroupDoesNotMatch",
           "existingFileHasMoreEpisodes",
-          "notSeasonPack",
-          "splitEpisode",
           "minimumSeeders",
           "diskHigherPreference",
           "diskHigherRevision",
@@ -9152,9 +9160,7 @@
           "diskCustomFormatScore",
           "diskCustomFormatScoreIncrement",
           "diskUpgradesNotAllowed",
-          "diskNotUpgrade",
-          "beforeAirDate",
-          "multipleSeries"
+          "beforeAirDate"
         ],
         "type": "string"
       },
@@ -9598,13 +9604,6 @@
             },
             "nullable": true
           },
-          "releaseTypes": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ReleaseType"
-            },
-            "nullable": true
-          },
           "contentFileQualities": {
             "type": "array",
             "items": {
@@ -9634,31 +9633,6 @@
           "portImages"
         ],
         "type": "string"
-      },
-      "GameTitleInfo": {
-        "type": "object",
-        "properties": {
-          "title": {
-            "type": "string",
-            "nullable": true
-          },
-          "titleWithoutYear": {
-            "type": "string",
-            "nullable": true
-          },
-          "year": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "allTitles": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
       },
       "GeneralSettingsResource": {
         "type": "object",
@@ -10297,8 +10271,6 @@
           "gameFolder",
           "invalidFilePath",
           "unsupportedExtension",
-          "partialPort",
-          "portExtra",
           "invalidPortOrContent",
           "unableToParse",
           "error",
@@ -10308,7 +10280,6 @@
           "titleMissing",
           "titleTba",
           "minimumFreeSpace",
-          "fullPort",
           "noAudio",
           "contentUnexpected",
           "contentNotFoundInRelease",
@@ -10316,12 +10287,10 @@
           "sampleIndeterminate",
           "unpacking",
           "existingFileHasMoreContents",
-          "splitContent",
           "notQualityUpgrade",
           "notRevisionUpgrade",
           "notCustomFormatUpgrade",
           "notCustomFormatUpgradeAfterRename",
-          "multiPort",
           "multipleGames"
         ],
         "type": "string"
@@ -10377,11 +10346,6 @@
             "nullable": true
           },
           "priority": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
-          },
-          "portSearchMaximumSingleContentAge": {
             "type": "integer",
             "format": "int32",
             "nullable": true
@@ -10480,10 +10444,6 @@
             "$ref": "#/components/schemas/DownloadProtocol"
           },
           "priority": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "portSearchMaximumSingleContentAge": {
             "type": "integer",
             "format": "int32"
           },
@@ -10764,9 +10724,6 @@
             "type": "integer",
             "format": "int32"
           },
-          "releaseType": {
-            "$ref": "#/components/schemas/ReleaseType"
-          },
           "rejections": {
             "type": "array",
             "items": {
@@ -10860,9 +10817,6 @@
           "indexerFlags": {
             "type": "integer",
             "format": "int32"
-          },
-          "releaseType": {
-            "$ref": "#/components/schemas/ReleaseType"
           },
           "rejections": {
             "type": "array",
@@ -11098,14 +11052,6 @@
           "userRejectedExtensions": {
             "type": "string",
             "nullable": true
-          },
-          "portPackUpgrade": {
-            "$ref": "#/components/schemas/PortPackUpgradeType"
-          },
-          "portPackUpgradeThreshold": {
-            "type": "number",
-            "format": "double",
-            "nullable": true
           }
         },
         "additionalProperties": false
@@ -11280,6 +11226,10 @@
           "parsedContentInfo": {
             "$ref": "#/components/schemas/ParsedContentInfo"
           },
+          "platformName": {
+            "type": "string",
+            "nullable": true
+          },
           "game": {
             "$ref": "#/components/schemas/GameResource"
           },
@@ -11322,27 +11272,8 @@
             "type": "string",
             "nullable": true
           },
-          "gameTitleInfo": {
-            "$ref": "#/components/schemas/GameTitleInfo"
-          },
           "quality": {
             "$ref": "#/components/schemas/QualityModel"
-          },
-          "platformIds": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "format": "int32"
-            },
-            "nullable": true
-          },
-          "contentNumbers": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "format": "int32"
-            },
-            "nullable": true
           },
           "languages": {
             "type": "array",
@@ -11351,39 +11282,50 @@
             },
             "nullable": true
           },
-          "fullPort": {
-            "type": "boolean"
-          },
-          "isPartialPort": {
-            "type": "boolean"
-          },
-          "isMultiPort": {
-            "type": "boolean",
-            "readOnly": true
-          },
-          "isPortExtra": {
-            "type": "boolean"
-          },
-          "isSplitContent": {
-            "type": "boolean"
-          },
-          "hasDefaultPlatform": {
-            "type": "boolean"
-          },
           "releaseGroup": {
             "type": "string",
             "nullable": true
           },
-          "releaseHash": {
+          "platformKey": {
             "type": "string",
             "nullable": true
           },
-          "releaseTokens": {
+          "regions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Region"
+            },
+            "nullable": true
+          },
+          "isMultiLanguage": {
+            "type": "boolean"
+          },
+          "formats": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "version": {
             "type": "string",
             "nullable": true
           },
-          "releaseType": {
-            "$ref": "#/components/schemas/ReleaseType"
+          "contents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ContentType"
+            },
+            "nullable": true
+          },
+          "hasMultipleGames": {
+            "type": "boolean"
+          },
+          "isRecomp": {
+            "type": "boolean"
+          },
+          "isMacOrLinux": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -11398,31 +11340,8 @@
             "type": "string",
             "nullable": true
           },
-          "releaseHash": {
-            "type": "string",
-            "nullable": true
-          },
-          "fullPort": {
-            "type": "boolean"
-          },
-          "platformIds": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "format": "int32"
-            },
-            "nullable": true
-          },
           "gameTitle": {
             "type": "string",
-            "nullable": true
-          },
-          "contentNumbers": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "format": "int32"
-            },
             "nullable": true
           }
         },
@@ -11474,14 +11393,6 @@
           }
         },
         "additionalProperties": false
-      },
-      "PortPackUpgradeType": {
-        "enum": [
-          "all",
-          "threshold",
-          "any"
-        ],
-        "type": "string"
       },
       "PortResource": {
         "type": "object",
@@ -11547,13 +11458,6 @@
             "type": "array",
             "items": {
               "type": "string"
-            },
-            "nullable": true
-          },
-          "releaseTypes": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ReleaseType"
             },
             "nullable": true
           },
@@ -12074,9 +11978,6 @@
           "contentsWithFilesCount": {
             "type": "integer",
             "format": "int32"
-          },
-          "isFullPort": {
-            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -12182,6 +12083,25 @@
           }
         },
         "additionalProperties": false
+      },
+      "Region": {
+        "enum": [
+          "unknown",
+          "europe",
+          "usa",
+          "japan",
+          "world",
+          "france",
+          "germany",
+          "spain",
+          "italy",
+          "unitedKingdom",
+          "australia",
+          "korea",
+          "china",
+          "brazil"
+        ],
+        "type": "string"
       },
       "RejectionType": {
         "enum": [
@@ -12389,9 +12309,6 @@
             "format": "int32",
             "nullable": true
           },
-          "allowSeasonPackWithoutAllEpisodesAired": {
-            "type": "boolean"
-          },
           "indexerIds": {
             "type": "array",
             "items": {
@@ -12586,16 +12503,6 @@
           }
         },
         "additionalProperties": false
-      },
-      "ReleaseType": {
-        "enum": [
-          "unknown",
-          "singleContent",
-          "multiContent",
-          "fullPort",
-          "multiPort"
-        ],
-        "type": "string"
       },
       "RemotePathMappingResource": {
         "type": "object",
