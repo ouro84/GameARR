@@ -179,7 +179,8 @@ non vérifié s'écrit « À CONFIRMER ».
 - `RefreshContentService` donne son `ContentNumber` à un Contenu au
   premier enregistrement : 1 pour le jeu de base
   (`Content.BaseGameNumber`), puis 2, 3… par Portage pour les DLC. Le
-  numéro nomme les fichiers : il ne change plus ensuite. IGDB ne numérote
+  numéro ne change plus ensuite et n'entre dans aucun nom de fichier
+  (décidé le 2026-12-30 sur #7). IGDB ne numérote
   pas les DLC, le fournisseur les rend donc avec le numéro 0 ; un DLC se
   retrouve par (`PlatformId`, `IgdbId`), jamais par ce 0 (décidé le
   2026-12-30 sur #3).
@@ -198,10 +199,9 @@ non vérifié s'écrit « À CONFIRMER ».
   erreur un nom inconnu : renomme ensemble la propriété de la
   ressource, celle de `ConfigService`, sa clé en chaîne et ses
   appelants. `SettingsResourceConfigKeyFixture` le vérifie. Le
-  `PropertyName` d'une `ValidationFailure` écrite dans `Core`
-  (`FileNameValidationService`) suit le nom du champ de la ressource,
-  sinon l'erreur ne s'affiche sous aucun champ (mesuré le 2026-12-22
-  sur #16).
+  `PropertyName` d'une `ValidationFailure` écrite dans `Core` suit le
+  nom du champ de la ressource, sinon l'erreur ne s'affiche sous aucun
+  champ (mesuré le 2026-12-22 sur #16).
 - Le nom d'un fichier `*.module.css` sort du frontend : Vite en tire le
   nom de la classe (`[name]_[local]_[hash]`), que `MainPagesTest.cs`
   (`Automation.Test`) cherche par `div[class*='GameIndex']`. Une classe
