@@ -11,7 +11,7 @@ import translate from 'Utilities/String/translate';
 import styles from './GameIndexOverviewInfo.module.css';
 
 interface GameIndexOverviewInfoProps {
-  showNetwork: boolean;
+  showPublisher: boolean;
   showMonitored: boolean;
   showQualityProfile: boolean;
   showPreviousAiring: boolean;
@@ -22,7 +22,7 @@ interface GameIndexOverviewInfoProps {
   showTags: boolean;
   monitored: boolean;
   nextAiring?: string;
-  network?: string;
+  publisher?: string;
   qualityProfile?: QualityProfileModel;
   previousAiring?: string;
   added?: string;
@@ -38,7 +38,7 @@ const GameIndexOverviewInfo = forwardRef<
   GameIndexOverviewInfoProps
 >((props, ref) => {
   const {
-    showNetwork,
+    showPublisher,
     showMonitored,
     showQualityProfile,
     showPreviousAiring,
@@ -49,7 +49,7 @@ const GameIndexOverviewInfo = forwardRef<
     showTags,
     monitored,
     nextAiring,
-    network,
+    publisher,
     qualityProfile,
     previousAiring,
     added,
@@ -85,10 +85,10 @@ const GameIndexOverviewInfo = forwardRef<
     );
   }
 
-  if (network && (showNetwork || sortKey === 'network')) {
+  if (publisher && (showPublisher || sortKey === 'publisher')) {
     chips.push(
-      <span key="network" className={styles.chip}>
-        {network}
+      <span key="publisher" className={styles.chip}>
+        {publisher}
       </span>
     );
   }

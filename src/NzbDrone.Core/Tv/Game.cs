@@ -31,7 +31,7 @@ namespace NzbDrone.Core.Tv
         public DateTime? LastInfoSync { get; set; }
         public int Runtime { get; set; }
         public List<MediaCover.MediaCover> Images { get; set; }
-        public string Network { get; set; }
+        public string Publisher { get; set; }
         public string TitleSlug { get; set; }
         public string Path { get; set; }
         public string PendingPath { get; set; }

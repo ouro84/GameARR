@@ -368,7 +368,7 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("SeasonFolder").AsBoolean().NotNullable()
                 .WithColumn("LastInfoSync").AsDateTimeOffset().Nullable()
                 .WithColumn("Runtime").AsInt32().NotNullable()
-                .WithColumn("Network").AsString().Nullable()
+                .WithColumn("Publisher").AsString().Nullable()
                 .WithColumn("Year").AsInt32().Nullable()
                 .WithColumn("Ports").AsString().Nullable()
                 .WithColumn("Ratings").AsString().Nullable()

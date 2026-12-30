@@ -132,7 +132,7 @@ function GameIndexOverview(props: GameIndexOverviewProps) {
     statistics = {} as Statistics,
     images,
     tags,
-    network,
+    publisher,
   } = game;
 
   const {
@@ -228,7 +228,7 @@ function GameIndexOverview(props: GameIndexOverviewProps) {
           <GameIndexOverviewInfo
             ref={chipStripRef}
             monitored={monitored}
-            network={network}
+            publisher={publisher}
             nextAiring={nextAiring}
             previousAiring={previousAiring}
             added={added}
@@ -237,7 +237,7 @@ function GameIndexOverview(props: GameIndexOverviewProps) {
             sizeOnDisk={sizeOnDisk}
             path={path}
             sortKey={sortKey}
-            showNetwork={overviewOptions.showNetwork}
+            showPublisher={overviewOptions.showPublisher}
             showMonitored={overviewOptions.showMonitored}
             showQualityProfile={overviewOptions.showQualityProfile}
             showPreviousAiring={overviewOptions.showPreviousAiring}

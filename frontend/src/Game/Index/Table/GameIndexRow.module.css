@@ -67,7 +67,7 @@
   font-size: 11px;
 }
 
-.network {
+.publisher {
   composes: cell;
 
   flex: 2 0 90px;

@@ -125,7 +125,7 @@ function GameIndexRow(props: GameIndexRowProps) {
     statistics = {} as Statistics,
     seasonFolder,
     images,
-    network,
+    publisher,
     originalLanguage,
     year,
     genres = [],
@@ -217,10 +217,10 @@ function GameIndexRow(props: GameIndexRowProps) {
           );
         }
 
-        if (name === 'network') {
+        if (name === 'publisher') {
           return (
             <VirtualTableRowCell key={name} className={styles[name]}>
-              {network}
+              {publisher}
             </VirtualTableRowCell>
           );
         }

@@ -32,7 +32,7 @@ function ContentSummary({
   contentFileId,
 }: ContentSummaryProps) {
   const queryClient = useQueryClient();
-  const { qualityProfileId, network } = useGame(gameId) as Game;
+  const { qualityProfileId, publisher } = useGame(gameId) as Game;
 
   const { releaseDate, overview } = useContent(
     contentId,
@@ -92,10 +92,10 @@ function ContentSummary({
           </span>
         </div>
 
-        {network ? (
+        {publisher ? (
           <div className={styles.metaItem}>
-            <span className={styles.metaLabel}>{translate('Network')}</span>
-            <span className={styles.metaValue}>{network}</span>
+            <span className={styles.metaLabel}>{translate('Publisher')}</span>
+            <span className={styles.metaValue}>{publisher}</span>
           </div>
         ) : null}
 

@@ -96,7 +96,7 @@ namespace NzbDrone.Core.Tv
             game.LastInfoSync = DateTime.UtcNow;
             game.Runtime = gameInfo.Runtime;
             game.Images = gameInfo.Images;
-            game.Network = gameInfo.Network;
+            game.Publisher = gameInfo.Publisher;
             game.Ratings = gameInfo.Ratings;
             game.Genres = gameInfo.Genres;
             game.OriginalTitle = gameInfo.OriginalTitle;

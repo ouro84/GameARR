@@ -24,7 +24,7 @@ export interface GameOptions {
     detailedProgressBar: boolean;
     size: 'small' | 'medium' | 'large';
     showMonitored: boolean;
-    showNetwork: boolean;
+    showPublisher: boolean;
     showQualityProfile: boolean;
     showPreviousAiring: boolean;
     showAdded: boolean;
@@ -66,7 +66,7 @@ const { useOptions, useOption, setOption, setSort, getOptions } =
         detailedProgressBar: true,
         size: 'medium',
         showMonitored: true,
-        showNetwork: true,
+        showPublisher: true,
         showQualityProfile: true,
         showPreviousAiring: false,
         showAdded: false,
@@ -100,8 +100,8 @@ const { useOptions, useOption, setOption, setSort, getOptions } =
           isModifiable: 'disabled',
         },
         {
-          name: 'network',
-          label: () => translate('Network'),
+          name: 'publisher',
+          label: () => translate('Publisher'),
           isSortable: true,
           isVisible: true,
         },

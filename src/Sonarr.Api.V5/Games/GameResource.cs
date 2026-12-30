@@ -17,7 +17,7 @@ public class GameResource : RestResource
     public string? Overview { get; set; }
     public DateTime? NextAiring { get; set; }
     public DateTime? PreviousAiring { get; set; }
-    public string? Network { get; set; }
+    public string? Publisher { get; set; }
     public List<MediaCover>? Images { get; set; }
     public Language? OriginalLanguage { get; set; }
     public string? RemotePoster { get; set; }
@@ -60,7 +60,7 @@ public static class GameResourceMapper
             SortTitle = model.SortTitle,
             Status = model.Status,
             Overview = model.Overview,
-            Network = model.Network,
+            Publisher = model.Publisher,
             Images = model.Images?.Select(i => new MediaCover(i.CoverType, i.RemoteUrl) { Url = i.Url }).ToList(),
             Ports = model.Ports.ToResource(includePortImages),
             Year = model.Year,
@@ -94,7 +94,7 @@ public static class GameResourceMapper
             SortTitle = resource.SortTitle,
             Status = resource.Status,
             Overview = resource.Overview,
-            Network = resource.Network,
+            Publisher = resource.Publisher,
             Images = resource.Images,
             Ports = resource.Ports?.ToModel() ?? [],
             Year = resource.Year,

@@ -12,7 +12,7 @@ import styles from './GameIndexPosterInfo.module.css';
 
 interface GameIndexPosterInfoProps {
   originalLanguage?: Language;
-  network?: string;
+  publisher?: string;
   showQualityProfile: boolean;
   qualityProfile?: QualityProfileModel;
   previousAiring?: string;
@@ -33,7 +33,7 @@ interface GameIndexPosterInfoProps {
 function GameIndexPosterInfo(props: GameIndexPosterInfoProps) {
   const {
     originalLanguage,
-    network,
+    publisher,
     qualityProfile,
     showQualityProfile,
     previousAiring,
@@ -51,10 +51,10 @@ function GameIndexPosterInfo(props: GameIndexPosterInfoProps) {
     showTags,
   } = props;
 
-  if (sortKey === 'network' && network) {
+  if (sortKey === 'publisher' && publisher) {
     return (
-      <div className={styles.info} title={translate('Network')}>
-        {network}
+      <div className={styles.info} title={translate('Publisher')}>
+        {publisher}
       </div>
     );
   }

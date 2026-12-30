@@ -333,7 +333,7 @@ function ImportGameSelectGame({
                     title={item.title}
                     titleSlug={item.titleSlug}
                     year={item.year}
-                    network={item.network}
+                    publisher={item.publisher}
                     isHighlighted={index === highlightedIndex}
                     onPress={handleGameSelect}
                   />

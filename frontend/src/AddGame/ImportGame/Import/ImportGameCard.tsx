@@ -164,7 +164,7 @@ function ImportGameCard({
 
               <div className={styles.source}>
                 <span className={styles.folder}>{relativePath}</span>
-                {selectedGame.network ? ` · ${selectedGame.network}` : null}
+                {selectedGame.publisher ? ` · ${selectedGame.publisher}` : null}
               </div>
             </>
           ) : (

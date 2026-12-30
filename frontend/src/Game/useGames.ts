@@ -111,10 +111,10 @@ const SORT_PREDICATES = {
       : 0;
   },
 
-  network: (item: Game, _: SortDirection) => {
-    const { network } = item;
+  publisher: (item: Game, _: SortDirection) => {
+    const { publisher } = item;
 
-    return network?.toLowerCase() ?? '';
+    return publisher?.toLowerCase() ?? '';
   },
 
   nextAiring: (item: Game, direction: SortDirection) => {
@@ -378,16 +378,16 @@ export const FILTER_BUILDER: FilterBuilderProp<Game>[] = [
     type: filterBuilderTypes.STRING,
   },
   {
-    name: 'network',
-    label: () => translate('Network'),
+    name: 'publisher',
+    label: () => translate('Publisher'),
     type: filterBuilderTypes.ARRAY,
     optionsSelector: function (items: ReadonlyArray<Game>) {
       const tagList = items.reduce<FilterBuilderTag<string, string>[]>(
         (acc, game) => {
-          if (game.network) {
+          if (game.publisher) {
             acc.push({
-              id: game.network,
-              name: game.network,
+              id: game.publisher,
+              name: game.publisher,
             });
           }
 

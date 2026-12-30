@@ -63,7 +63,7 @@ interface Game extends ModelBase {
   images: Image[];
   monitored: boolean;
   monitorNewItems: MonitorNewItems;
-  network: string;
+  publisher: string;
   originalLanguage: Language;
   overview: string;
   path: string;

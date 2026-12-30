@@ -170,7 +170,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Igdb
             game.Overview.Should().StartWith("The Legend of Zelda: Breath of the Wild is the first 3D open-world game");
             game.Year.Should().Be(2017);
             game.Genres.Should().Equal("Puzzle", "Adventure");
-            game.Network.Should().Be("Nintendo");
+            game.Publisher.Should().Be("Nintendo");
             game.Ratings.Value.Should().Be(9.5m);
             game.Ratings.Votes.Should().Be(3069);
             game.Status.Should().Be(GameStatusType.Continuing);

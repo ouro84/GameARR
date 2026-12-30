@@ -32,7 +32,7 @@ public static class IgdbGameMapper
             Overview = entry.Summary,
             Year = entry.FirstReleaseDate.HasValue ? ToDate(entry.FirstReleaseDate.Value).Year : 0,
             Genres = entry.Genres.SelectList(g => g.Name),
-            Network = entry.InvolvedCompanies.FirstOrDefault(c => c.Publisher)?.Company.Name,
+            Publisher = entry.InvolvedCompanies.FirstOrDefault(c => c.Publisher)?.Company.Name,
             Ratings = MapRatings(entry),
             Status = MapStatus(entry),
             Images = MapImages(entry),

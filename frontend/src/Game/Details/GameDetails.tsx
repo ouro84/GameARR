@@ -392,7 +392,7 @@ function GameDetails({ gameId }: GameDetailsProps) {
     statistics = {} as Statistics,
     qualityProfileId,
     status,
-    network,
+    publisher,
     originalLanguage,
     overview,
     images,
@@ -741,14 +741,14 @@ function GameDetails({ gameId }: GameDetailsProps) {
                       </Label>
                     ) : null}
 
-                    {network ? (
+                    {publisher ? (
                       <Label
                         className={styles.detailsLabel}
-                        title={translate('Network')}
+                        title={translate('Publisher')}
                         size={sizes.LARGE}
-                        icon={icons.NETWORK}
+                        icon={icons.PUBLISHER}
                       >
-                        <span className={styles.network}>{network}</span>
+                        <span className={styles.publisher}>{publisher}</span>
                       </Label>
                     ) : null}
                   </div>

@@ -8,6 +8,7 @@ import {
   BookmarkX,
   BookOpen,
   Bug,
+  Building2,
   Calculator,
   Calendar,
   CalendarDays,
@@ -182,6 +183,7 @@ export const PAUSED = Pause;
 export const PENDING = Clock;
 export const PROFILE = User;
 export const POSTER = LayoutGrid;
+export const PUBLISHER = Building2;
 export const QUEUED = Cloud;
 export const QUICK = Rocket;
 export const REFRESH = RefreshCw;
