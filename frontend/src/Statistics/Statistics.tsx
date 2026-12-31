@@ -75,7 +75,7 @@ function Statistics() {
         )}`,
       },
       {
-        label: translate('TotalEpisodes'),
+        label: translate('TotalContents'),
         value: data.totalContentCount.toLocaleString(),
         secondary: `${data.monitoredContentCount.toLocaleString()} ${translate(
           'Monitored'
@@ -256,7 +256,7 @@ function Statistics() {
 
             <div className={styles.charts}>
               <DoughnutChart
-                title={translate('SeriesByStatus')}
+                title={translate('GamesByStatus')}
                 items={statusItems}
               />
 
@@ -273,12 +273,12 @@ function Statistics() {
               />
 
               <BarChart
-                title={translate('EpisodeQualities')}
+                title={translate('ContentQualities')}
                 items={qualityItems}
               />
 
               {tagItems.length ? (
-                <BarChart title={translate('SeriesTags')} items={tagItems} />
+                <BarChart title={translate('GameTags')} items={tagItems} />
               ) : null}
             </div>
           </div>

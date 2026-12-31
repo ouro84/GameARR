@@ -151,7 +151,7 @@ function GameSearchInput() {
 
     if (suggestions.length || isLoading.current) {
       result.push({
-        title: translate('ExistingSeries'),
+        title: translate('ExistingGames'),
         loading: isLoading.current,
         suggestions,
       });

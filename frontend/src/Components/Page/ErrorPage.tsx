@@ -41,7 +41,7 @@ function ErrorPage(props: ErrorPageProps) {
   } else if (gamesError) {
     errorMessage = getErrorMessage(
       gamesError,
-      translate('FailedToLoadSeriesFromApi')
+      translate('FailedToLoadGamesFromApi')
     );
   } else if (customFiltersError) {
     errorMessage = getErrorMessage(
