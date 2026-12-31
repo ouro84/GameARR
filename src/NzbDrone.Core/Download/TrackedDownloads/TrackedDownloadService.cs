@@ -409,7 +409,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
                 return false;
             }
 
-            return cleanTitle == game.CleanTitle || cleanTitle == game.CleanOriginalTitle;
+            return cleanTitle == game.CleanTitle;
         }
     }
 }

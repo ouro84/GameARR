@@ -224,9 +224,7 @@ namespace NzbDrone.Core.Parser
 
         private static bool HasTitle(Game game, string title)
         {
-            var cleanTitle = title.CleanGameTitle();
-
-            return game.CleanTitle == cleanTitle || (game.CleanOriginalTitle.IsNotNullOrWhiteSpace() && game.CleanOriginalTitle == cleanTitle);
+            return game.CleanTitle == title.CleanGameTitle();
         }
 
         private static bool HasPort(Game game, Platform platform)

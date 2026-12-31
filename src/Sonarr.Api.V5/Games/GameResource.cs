@@ -30,9 +30,7 @@ public class GameResource : RestResource
     public NewItemMonitorTypes MonitorNewItems { get; set; }
     public int Runtime { get; set; }
     public int IgdbId { get; set; }
-    public string? OriginalTitle { get; set; }
     public string? CleanTitle { get; set; }
-    public string? CleanOriginalTitle { get; set; }
     public string? TitleSlug { get; set; }
     public string? RootFolderPath { get; set; }
     public string? Folder { get; set; }
@@ -72,9 +70,7 @@ public static class GameResourceMapper
             MonitorNewItems = model.MonitorNewItems,
             Runtime = model.Runtime,
             IgdbId = model.IgdbId,
-            OriginalTitle = model.OriginalTitle,
             CleanTitle = model.CleanTitle,
-            CleanOriginalTitle = model.CleanOriginalTitle,
             TitleSlug = model.TitleSlug,
             Genres = model.Genres,
             Tags = model.Tags,
@@ -105,9 +101,7 @@ public static class GameResourceMapper
             MonitorNewItems = resource.MonitorNewItems,
             Runtime = resource.Runtime,
             IgdbId = resource.IgdbId,
-            OriginalTitle = resource.OriginalTitle,
             CleanTitle = resource.CleanTitle,
-            CleanOriginalTitle = resource.CleanOriginalTitle,
             TitleSlug = resource.TitleSlug,
             RootFolderPath = resource.RootFolderPath,
             Genres = resource.Genres,

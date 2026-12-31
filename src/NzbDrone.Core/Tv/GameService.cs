@@ -124,8 +124,7 @@ namespace NzbDrone.Core.Tv
             }
 
             return _gameRepository.FindAllByTitlePrefix(cleanTitle)
-                                  .Where(g => GameVariant.Remove(g.Title).CleanGameTitle() == cleanTitle ||
-                                              GameVariant.Remove(g.OriginalTitle).CleanGameTitle() == cleanTitle)
+                                  .Where(g => GameVariant.Remove(g.Title).CleanGameTitle() == cleanTitle)
                                   .ToList();
         }
 

@@ -15,6 +15,7 @@ namespace NzbDrone.Core.Tv
             Genres = new List<string>();
             Ports = new List<Port>();
             Tags = new HashSet<int>();
+            AlternativeTitles = new List<AlternativeTitle>();
             OriginalLanguage = Language.English;
         }
 
@@ -42,8 +43,7 @@ namespace NzbDrone.Core.Tv
         public DateTime Added { get; set; }
         public LazyLoaded<QualityProfile> QualityProfile { get; set; }
         public Language OriginalLanguage { get; set; }
-        public string OriginalTitle { get; set; }
-        public string CleanOriginalTitle { get; set; }
+        public List<AlternativeTitle> AlternativeTitles { get; set; }
         public List<Port> Ports { get; set; }
         public HashSet<int> Tags { get; set; }
         public AddGameOptions AddOptions { get; set; }

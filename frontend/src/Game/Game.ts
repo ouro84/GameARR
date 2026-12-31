@@ -78,7 +78,6 @@ interface Game extends ModelBase {
   status: GameStatus;
   tags: number[];
   title: string;
-  originalTitle?: string;
   titleSlug: string;
   igdbId: number;
   year: number;

@@ -99,8 +99,6 @@ namespace NzbDrone.Core.Tv
             game.Publisher = gameInfo.Publisher;
             game.Ratings = gameInfo.Ratings;
             game.Genres = gameInfo.Genres;
-            game.OriginalTitle = gameInfo.OriginalTitle;
-            game.CleanOriginalTitle = gameInfo.CleanOriginalTitle;
 
             try
             {

@@ -41,8 +41,6 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
                 .With(g => g.IgdbId = AllStoredModels.Count + 1)
                 .With(g => g.Title = title)
                 .With(g => g.CleanTitle = title.CleanGameTitle())
-                .With(g => g.OriginalTitle = null)
-                .With(g => g.CleanOriginalTitle = null)
                 .With(g => g.Year = year)
                 .With(g => g.Ports = platforms.Select(p => new Port { PlatformId = PlatformId(p) }).ToList())
                 .BuildNew();
