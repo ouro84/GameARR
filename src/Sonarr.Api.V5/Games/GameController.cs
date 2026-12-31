@@ -34,6 +34,7 @@ public class GameController : RestControllerWithSignalR<GameResource, Game>,
                             IHandle<GameContentsMonitoredChangedEvent>
 {
     private readonly IGameService _gameService;
+    private readonly IContentService _contentService;
     private readonly IAddGameService _addGameService;
     private readonly IGameStatisticsService _gameStatisticsService;
     private readonly IMapCoversToLocal _coverMapper;
@@ -42,6 +43,7 @@ public class GameController : RestControllerWithSignalR<GameResource, Game>,
 
     public GameController(IBroadcastSignalRMessage signalRBroadcaster,
                         IGameService gameService,
+                        IContentService contentService,
                         IAddGameService addGameService,
                         IGameStatisticsService gameStatisticsService,
                         IMapCoversToLocal coverMapper,
@@ -49,6 +51,7 @@ public class GameController : RestControllerWithSignalR<GameResource, Game>,
         : base(signalRBroadcaster)
     {
         _gameService = gameService;
+        _contentService = contentService;
         _addGameService = addGameService;
         _gameStatisticsService = gameStatisticsService;
         _coverMapper = coverMapper;
@@ -168,6 +171,9 @@ public class GameController : RestControllerWithSignalR<GameResource, Game>,
 
             port.Monitored = portResource.Monitored;
 
+            // UpdateGame skips the contents of a port whose own flag does not change,
+            // although its base game can be unmonitored while the port is monitored
+            _contentService.SetContentMonitoredByPort(id, port.PlatformId, port.Monitored);
             _gameService.UpdateGame(game);
 
             BroadcastResourceChange(ModelAction.Updated, GetGameResource(game, false)!);
