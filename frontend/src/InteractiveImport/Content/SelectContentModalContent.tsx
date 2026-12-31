@@ -113,8 +113,9 @@ function SelectContentModalContentInner(props: SelectContentModalContentProps) {
   const filterContentNumber = parseInt(filter);
   const errorMessage = getErrorMessage(error, translate('ContentsLoadError'));
   const selectedCount = selectedIds.length;
+  // A file or a folder holds a single content
   const selectionIsValid =
-    selectedContentsCount > 0 && selectedContentsCount % selectedCount === 0;
+    selectedContentsCount > 0 && selectedContentsCount === selectedCount;
 
   const onFilterChange = useCallback(
     ({ value }: InputChanged<string>) => {
@@ -155,21 +156,14 @@ function SelectContentModalContentInner(props: SelectContentModalContentProps) {
       return acc;
     }, []);
 
-    const contentsPerFile = selectedContents.length / selectedIds.length;
     const sortedContents = selectedContents.sort((a, b) => {
       return a.platformId - b.platformId;
     });
 
     const mappedContents = selectedIds.map((id, index): SelectedContent => {
-      const startingIndex = index * contentsPerFile;
-      const contents = sortedContents.slice(
-        startingIndex,
-        startingIndex + contentsPerFile
-      );
-
       return {
         id: id as number,
-        contents,
+        contents: [sortedContents[index]],
       };
     });
 
