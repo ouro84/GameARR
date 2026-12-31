@@ -1,5 +1,4 @@
 enum CommandNames {
-  ApplicationUpdate = 'ApplicationUpdate',
   Backup = 'Backup',
   ClearBlocklist = 'ClearBlocklist',
   ClearLog = 'ClearLog',
@@ -7,7 +6,6 @@ enum CommandNames {
   CutoffUnmetContentSearch = 'CutoffUnmetContentSearch',
   DeleteGameFiles = 'DeleteGameFiles',
   DeleteLogFiles = 'DeleteLogFiles',
-  DeleteUpdateLogFiles = 'DeleteUpdateLogFiles',
   DownloadedContentsScan = 'DownloadedContentsScan',
   GameSearch = 'GameSearch',
   ManualImport = 'ManualImport',

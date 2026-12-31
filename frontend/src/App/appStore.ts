@@ -35,7 +35,6 @@ interface Dimensions {
 interface AppState {
   dimensions: Dimensions;
   version: string;
-  prevVersion?: string;
   isUpdated: boolean;
   isConnected: boolean;
   isReconnecting: boolean;
@@ -183,10 +182,6 @@ export const setVersion = ({ version }: { version: string }) => {
     };
 
     if (state.version !== version) {
-      if (!state.prevVersion) {
-        newState.prevVersion = state.version;
-      }
-
       newState.isUpdated = true;
     }
 

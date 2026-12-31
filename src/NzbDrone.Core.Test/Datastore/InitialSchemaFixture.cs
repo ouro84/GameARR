@@ -11,7 +11,7 @@ namespace NzbDrone.Core.Test.Datastore
 {
     public abstract class InitialSchemaFixtureBase : DbTest
     {
-        protected static readonly HashSet<string> LogTables = new HashSet<string> { "Logs", "UpdateHistory" };
+        protected static readonly HashSet<string> LogTables = new HashSet<string> { "Logs" };
 
         protected List<string> GetColumns(string table)
         {

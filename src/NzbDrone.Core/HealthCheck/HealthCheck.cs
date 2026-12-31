@@ -114,10 +114,6 @@ namespace NzbDrone.Core.HealthCheck
         RemovedGameSingle,
         RootFolderEmpty,
         RootFolderMissing,
-        RootFolderMultipleMissing,
-        UpdateAvailable,
-        UpdateStartupNotWritable,
-        UpdateStartupTranslocation,
-        UpdateUiNotWritable
+        RootFolderMultipleMissing
     }
 }

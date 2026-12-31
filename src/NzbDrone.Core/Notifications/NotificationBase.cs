@@ -18,7 +18,6 @@ namespace NzbDrone.Core.Notifications
         protected const string GAME_DELETED_TITLE = "Game Deleted";
         protected const string HEALTH_ISSUE_TITLE = "Health Check Failure";
         protected const string HEALTH_RESTORED_TITLE = "Health Check Restored";
-        protected const string APPLICATION_UPDATE_TITLE = "Application Updated";
         protected const string MANUAL_INTERACTION_REQUIRED_TITLE = "Manual Interaction";
 
         protected const string CONTENT_GRABBED_TITLE_BRANDED = "Sonarr - " + CONTENT_GRABBED_TITLE;
@@ -29,7 +28,6 @@ namespace NzbDrone.Core.Notifications
         protected const string GAME_DELETED_TITLE_BRANDED = "Sonarr - " + GAME_DELETED_TITLE;
         protected const string HEALTH_ISSUE_TITLE_BRANDED = "Sonarr - " + HEALTH_ISSUE_TITLE;
         protected const string HEALTH_RESTORED_TITLE_BRANDED = "Sonarr - " + HEALTH_RESTORED_TITLE;
-        protected const string APPLICATION_UPDATE_TITLE_BRANDED = "Sonarr - " + APPLICATION_UPDATE_TITLE;
         protected const string MANUAL_INTERACTION_REQUIRED_TITLE_BRANDED = "Sonarr - " + MANUAL_INTERACTION_REQUIRED_TITLE;
 
         public abstract string Name { get; }
@@ -81,10 +79,6 @@ namespace NzbDrone.Core.Notifications
         {
         }
 
-        public virtual void OnApplicationUpdate(ApplicationUpdateMessage updateMessage)
-        {
-        }
-
         public virtual void OnManualInteractionRequired(ManualInteractionRequiredMessage message)
         {
         }
@@ -100,7 +94,6 @@ namespace NzbDrone.Core.Notifications
         public bool SupportsOnContentFileDeleteForUpgrade => SupportsOnContentFileDelete;
         public bool SupportsOnHealthIssue => HasConcreteImplementation(nameof(OnHealthIssue));
         public bool SupportsOnHealthRestored => HasConcreteImplementation(nameof(OnHealthRestored));
-        public bool SupportsOnApplicationUpdate => HasConcreteImplementation(nameof(OnApplicationUpdate));
         public bool SupportsOnManualInteractionRequired => HasConcreteImplementation(nameof(OnManualInteractionRequired));
 
         protected TSettings Settings => (TSettings)Definition.Settings;

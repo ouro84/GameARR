@@ -62,15 +62,6 @@ function HealthItemLink(props: HealthItemLinkProps) {
           to="/game"
         />
       );
-    case 'UpdateCheck':
-      return (
-        <IconButton
-          name={icons.UPDATE}
-          title={translate('Updates')}
-          aria-label={translate('Updates')}
-          to="/system/updates"
-        />
-      );
     default:
       return null;
   }

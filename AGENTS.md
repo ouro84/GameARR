@@ -239,11 +239,9 @@ non vérifié s'écrit « À CONFIRMER ».
   `FakeServices` répond à la place de Twitch, d'IGDB (`IGDB_TOKEN_URL`,
   `IGDB_GAMES_URL`) et d'un indexeur Torznab. Il est aussi le proxy de
   l'application : une requête vers un autre hôte n'atteint pas Internet et
-  fait échouer le test avec son URL, sauf vers `images.igdb.com` et
-  `services.sonarr.tv`, que l'application appelle d'elle-même et qui sont
-  refusés sans bruit (mesuré le 2026-12-31 sur #28). `services.sonarr.tv`
-  n'est plus appelé que par la recherche de mises à jour, d'un build de
-  plus de 14 jours (relevé dans le code le 2026-12-31 sur #116).
+  fait échouer le test avec son URL, sauf vers `images.igdb.com`, que
+  l'application appelle d'elle-même et qui est refusé sans bruit (mesuré le
+  2026-12-31 sur #28).
 - `HttpClient` lève une exception sur un statut 4xx ou 5xx, sauf avec
   `SuppressHttpError` : un test du statut après `Execute` sans lui est
   du code mort. En HTTPS, le refus d'un proxy est aussi une exception

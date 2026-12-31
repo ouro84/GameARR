@@ -77,7 +77,6 @@ public class SystemController : Controller
             IsWindows = OsInfo.IsWindows,
             IsDocker = _osInfo.IsDocker,
             Mode = _runtimeInfo.Mode,
-            Branch = _configFileProvider.Branch,
             Authentication = _configFileProvider.AuthenticationMethod,
             DatabaseVersion = _database.Version,
             MigrationVersion = _database.Migration,
@@ -87,8 +86,6 @@ public class SystemController : Controller
             StartTime = _runtimeInfo.StartTime,
             PackageVersion = _deploymentInfoProvider.PackageVersion,
             PackageAuthor = _deploymentInfoProvider.PackageAuthor,
-            PackageUpdateMechanism = _deploymentInfoProvider.PackageUpdateMechanism,
-            PackageUpdateMechanismMessage = _deploymentInfoProvider.PackageUpdateMechanismMessage
         });
     }
 

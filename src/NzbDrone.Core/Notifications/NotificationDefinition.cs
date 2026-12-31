@@ -20,6 +20,8 @@ namespace NzbDrone.Core.Notifications
         public bool OnHealthIssue { get; set; }
         public bool IncludeHealthWarnings { get; set; }
         public bool OnHealthRestored { get; set; }
+
+        // Still a column of the initial schema, unused since the built-in updates are gone
         public bool OnApplicationUpdate { get; set; }
         public bool OnManualInteractionRequired { get; set; }
 
@@ -57,13 +59,10 @@ namespace NzbDrone.Core.Notifications
         public bool SupportsOnHealthRestored { get; set; }
 
         [MemberwiseEqualityIgnore]
-        public bool SupportsOnApplicationUpdate { get; set; }
-
-        [MemberwiseEqualityIgnore]
         public bool SupportsOnManualInteractionRequired { get; set; }
 
         [MemberwiseEqualityIgnore]
-        public override bool Enable => OnGrab || OnDownload || (OnDownload && OnUpgrade) || OnImportComplete || OnRename || OnGameAdd || OnGameDelete || OnContentFileDelete || (OnContentFileDelete && OnContentFileDeleteForUpgrade) || OnHealthIssue || OnHealthRestored || OnApplicationUpdate || OnManualInteractionRequired;
+        public override bool Enable => OnGrab || OnDownload || (OnDownload && OnUpgrade) || OnImportComplete || OnRename || OnGameAdd || OnGameDelete || OnContentFileDelete || (OnContentFileDelete && OnContentFileDeleteForUpgrade) || OnHealthIssue || OnHealthRestored || OnManualInteractionRequired;
 
         public bool Equals(NotificationDefinition other)
         {

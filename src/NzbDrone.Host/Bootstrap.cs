@@ -107,7 +107,6 @@ namespace NzbDrone.Host
                     services.Configure<AuthOptions>(config.GetSection("Sonarr:Auth"));
                     services.Configure<ServerOptions>(config.GetSection("Sonarr:Server"));
                     services.Configure<LogOptions>(config.GetSection("Sonarr:Log"));
-                    services.Configure<UpdateOptions>(config.GetSection("Sonarr:Update"));
                     services.Configure<IgdbOptions>(config);
                 })
                 .Build();
@@ -128,7 +127,7 @@ namespace NzbDrone.Host
                 if (shouldRestart)
                 {
                     Logger.Info("Application restart requested, reinitializing host");
-                    NzbDroneLogger.ResetAllTargets(startupContext, false, true);
+                    NzbDroneLogger.ResetAllTargets(startupContext, true);
                     Thread.Sleep(1000);
                 }
             }
@@ -184,7 +183,6 @@ namespace NzbDrone.Host
                     services.Configure<AuthOptions>(config.GetSection("Sonarr:Auth"));
                     services.Configure<ServerOptions>(config.GetSection("Sonarr:Server"));
                     services.Configure<LogOptions>(config.GetSection("Sonarr:Log"));
-                    services.Configure<UpdateOptions>(config.GetSection("Sonarr:Update"));
                     services.Configure<IgdbOptions>(config);
                 })
                 .ConfigureWebHost(builder =>

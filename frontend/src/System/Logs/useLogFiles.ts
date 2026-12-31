@@ -6,9 +6,3 @@ export default function useLogFiles() {
     path: '/log/file',
   });
 }
-
-export function useUpdateLogFiles() {
-  return useApiQuery<LogFile[]>({
-    path: '/log/file/update',
-  });
-}

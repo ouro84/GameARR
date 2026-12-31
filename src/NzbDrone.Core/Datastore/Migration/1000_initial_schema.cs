@@ -437,14 +437,6 @@ namespace NzbDrone.Core.Datastore.Migration
 
             Create.Index("IX_Logs_Time").OnTable("Logs")
                 .OnColumn("Time").Ascending();
-
-            Create.TableForModel("UpdateHistory")
-                .WithColumn("Date").AsDateTimeOffset().NotNullable()
-                .WithColumn("Version").AsString().NotNullable()
-                .WithColumn("EventType").AsInt32().NotNullable();
-
-            Create.Index("IX_UpdateHistory_Date").OnTable("UpdateHistory")
-                .OnColumn("Date").Ascending();
         }
     }
 }

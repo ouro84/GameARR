@@ -4,13 +4,6 @@ import {
   useSettings,
 } from 'Settings/useSettings';
 
-export type UpdateMechanism =
-  | 'builtIn'
-  | 'script'
-  | 'external'
-  | 'apt'
-  | 'docker';
-
 export interface GeneralSettingsModel {
   bindAddress: string;
   port: number;
@@ -31,7 +24,6 @@ export interface GeneralSettingsModel {
   logLevel: string;
   logSizeLimit: number;
   consoleLogLevel: string;
-  branch: string;
   apiKey: string;
   sslCertPath: string;
   sslKeyPath: string;
@@ -40,9 +32,6 @@ export interface GeneralSettingsModel {
   trustedNetworks: string;
   instanceName: string;
   applicationUrl: string;
-  updateAutomatically: boolean;
-  updateMechanism: UpdateMechanism;
-  updateScriptPath: string;
   proxyEnabled: boolean;
   proxyType: string;
   proxyHostname: string;
