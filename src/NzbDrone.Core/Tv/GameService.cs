@@ -36,7 +36,6 @@ namespace NzbDrone.Core.Tv
         Game UpdateGame(Game game, bool updateContentsToMatchPort = true, bool publishUpdatedEvent = true);
         List<Game> UpdateGames(List<Game> games, bool moveFiles);
         Game UpdateGame(Game game, string sourcePath, string destinationPath, bool moveFiles);
-        bool GamePathExists(string folder);
         void RemoveAddOptions(Game game);
         bool UpdateAutoTaggingTags(Game game);
         void UpdateTags(List<Game> games);
@@ -390,11 +389,6 @@ namespace NzbDrone.Core.Tv
             }
 
             _gameRepository.SetFields(staleGames, s => s.PendingPath);
-        }
-
-        public bool GamePathExists(string folder)
-        {
-            return _gameRepository.GamePathExists(folder);
         }
 
         public void RemoveAddOptions(Game game)

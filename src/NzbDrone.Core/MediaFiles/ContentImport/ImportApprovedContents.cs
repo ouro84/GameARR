@@ -71,7 +71,7 @@ namespace NzbDrone.Core.MediaFiles.ContentImport
                     }
 
                     var contentFile = localContent.ToContentFile();
-                    contentFile.Size = _diskProvider.GetFileSize(localContent.Path);
+                    contentFile.Size = _diskProvider.GetElementSize(localContent.Path);
 
                     if (downloadClientItem?.DownloadId.IsNotNullOrWhiteSpace() == true)
                     {

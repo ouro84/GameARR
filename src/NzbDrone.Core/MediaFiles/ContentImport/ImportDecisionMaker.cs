@@ -8,16 +8,17 @@ using NzbDrone.Core.Download;
 using NzbDrone.Core.Download.TrackedDownloads;
 using NzbDrone.Core.MediaFiles.ContentImport.Aggregation;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Platforms;
 using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.MediaFiles.ContentImport
 {
     public interface IMakeImportDecision
     {
-        List<ImportDecision> GetImportDecisions(List<string> videoFiles, Game game);
-        List<ImportDecision> GetImportDecisions(List<string> videoFiles, Game game, bool filterExistingFiles);
-        List<ImportDecision> GetImportDecisions(List<string> videoFiles, Game game, DownloadClientItem downloadClientItem, ParsedContentInfo downloadClientItemInfo, ParsedContentInfo folderInfo, bool sceneSource);
-        List<ImportDecision> GetImportDecisions(List<string> videoFiles, Game game, DownloadClientItem downloadClientItem, ParsedContentInfo downloadClientItemInfo, ParsedContentInfo folderInfo, bool sceneSource, bool filterExistingFiles);
+        List<ImportDecision> GetImportDecisions(List<string> paths, Game game);
+        List<ImportDecision> GetImportDecisions(List<string> paths, Game game, bool filterExistingFiles);
+        List<ImportDecision> GetImportDecisions(List<string> paths, Game game, DownloadClientItem downloadClientItem, ParsedContentInfo downloadClientItemInfo, ParsedContentInfo folderInfo, bool sceneSource);
+        List<ImportDecision> GetImportDecisions(List<string> paths, Game game, DownloadClientItem downloadClientItem, ParsedContentInfo downloadClientItemInfo, ParsedContentInfo folderInfo, bool sceneSource, bool filterExistingFiles);
         ImportDecision GetDecision(LocalContent localContent, DownloadClientItem downloadClientItem);
     }
 
@@ -27,7 +28,9 @@ namespace NzbDrone.Core.MediaFiles.ContentImport
         private readonly IMediaFileService _mediaFileService;
         private readonly IAggregationService _aggregationService;
         private readonly IDiskProvider _diskProvider;
-        private readonly IDetectSample _detectSample;
+        private readonly IDiskElementService _diskElementService;
+        private readonly IRejectedFileExtensionService _rejectedFileExtensionService;
+        private readonly IPlatformService _platformService;
         private readonly ITrackedDownloadService _trackedDownloadService;
         private readonly ILocalContentCustomFormatCalculationService _formatCalculator;
         private readonly Logger _logger;
@@ -36,7 +39,9 @@ namespace NzbDrone.Core.MediaFiles.ContentImport
                                    IMediaFileService mediaFileService,
                                    IAggregationService aggregationService,
                                    IDiskProvider diskProvider,
-                                   IDetectSample detectSample,
+                                   IDiskElementService diskElementService,
+                                   IRejectedFileExtensionService rejectedFileExtensionService,
+                                   IPlatformService platformService,
                                    ITrackedDownloadService trackedDownloadService,
                                    ILocalContentCustomFormatCalculationService formatCalculator,
                                    Logger logger)
@@ -45,36 +50,34 @@ namespace NzbDrone.Core.MediaFiles.ContentImport
             _mediaFileService = mediaFileService;
             _aggregationService = aggregationService;
             _diskProvider = diskProvider;
-            _detectSample = detectSample;
+            _diskElementService = diskElementService;
+            _rejectedFileExtensionService = rejectedFileExtensionService;
+            _platformService = platformService;
             _trackedDownloadService = trackedDownloadService;
             _formatCalculator = formatCalculator;
             _logger = logger;
         }
 
-        public List<ImportDecision> GetImportDecisions(List<string> videoFiles, Game game)
+        public List<ImportDecision> GetImportDecisions(List<string> paths, Game game)
         {
-            return GetImportDecisions(videoFiles, game, false);
+            return GetImportDecisions(paths, game, false);
         }
 
-        public List<ImportDecision> GetImportDecisions(List<string> videoFiles, Game game, bool filterExistingFiles)
+        public List<ImportDecision> GetImportDecisions(List<string> paths, Game game, bool filterExistingFiles)
         {
-            return GetImportDecisions(videoFiles, game, null, null, null, false, filterExistingFiles);
+            return GetImportDecisions(paths, game, null, null, null, false, filterExistingFiles);
         }
 
-        public List<ImportDecision> GetImportDecisions(List<string> videoFiles, Game game, DownloadClientItem downloadClientItem, ParsedContentInfo downloadClientItemInfo, ParsedContentInfo folderInfo, bool sceneSource)
+        public List<ImportDecision> GetImportDecisions(List<string> paths, Game game, DownloadClientItem downloadClientItem, ParsedContentInfo downloadClientItemInfo, ParsedContentInfo folderInfo, bool sceneSource)
         {
-            return GetImportDecisions(videoFiles, game, downloadClientItem, downloadClientItemInfo, folderInfo, sceneSource, true);
+            return GetImportDecisions(paths, game, downloadClientItem, downloadClientItemInfo, folderInfo, sceneSource, true);
         }
 
-        public List<ImportDecision> GetImportDecisions(List<string> videoFiles, Game game, DownloadClientItem downloadClientItem, ParsedContentInfo downloadClientItemInfo, ParsedContentInfo folderInfo, bool sceneSource, bool filterExistingFiles)
+        public List<ImportDecision> GetImportDecisions(List<string> paths, Game game, DownloadClientItem downloadClientItem, ParsedContentInfo downloadClientItemInfo, ParsedContentInfo folderInfo, bool sceneSource, bool filterExistingFiles)
         {
-            var newFiles = filterExistingFiles ? _mediaFileService.FilterExistingFiles(videoFiles.ToList(), game) : videoFiles.ToList();
+            var newFiles = filterExistingFiles ? _mediaFileService.FilterExistingFiles(paths.ToList(), game) : paths.ToList();
 
-            _logger.Debug("Analyzing {0}/{1} files.", newFiles.Count, videoFiles.Count);
-
-            // If not importing from a scene source (game folder for example), then assume all files are not samples
-            // to avoid using media info on every file needlessly (especially if Analyse Media Files is disabled).
-            var nonSampleVideoFileCount = sceneSource ? GetNonSampleVideoFileCount(newFiles, game) : videoFiles.Count;
+            _logger.Debug("Analyzing {0}/{1} files.", newFiles.Count, paths.Count);
 
             var decisions = new List<ImportDecision>();
 
@@ -88,11 +91,10 @@ namespace NzbDrone.Core.MediaFiles.ContentImport
                     FolderContentInfo = folderInfo,
                     Path = file,
                     SceneSource = sceneSource,
-                    ExistingFile = game.Path.IsParentPath(file),
-                    OtherVideoFiles = nonSampleVideoFileCount > 1
+                    ExistingFile = game.Path.IsParentPath(file)
                 };
 
-                decisions.AddIfNotNull(GetDecision(localContent, downloadClientItem, nonSampleVideoFileCount > 1));
+                decisions.AddIfNotNull(MakeDecision(localContent, downloadClientItem));
             }
 
             return decisions;
@@ -100,28 +102,60 @@ namespace NzbDrone.Core.MediaFiles.ContentImport
 
         public ImportDecision GetDecision(LocalContent localContent, DownloadClientItem downloadClientItem)
         {
-            var reasons = _specifications.Select(c => EvaluateSpec(c, localContent, downloadClientItem))
-                                         .Where(c => c != null);
-
-            return new ImportDecision(localContent, reasons.ToArray());
+            return new ImportDecision(localContent, GetElementRejections(localContent)
+                .Concat(_specifications.Select(c => EvaluateSpec(c, localContent, downloadClientItem)))
+                .Where(c => c != null)
+                .ToArray());
         }
 
-        private ImportDecision GetDecision(LocalContent localContent, DownloadClientItem downloadClientItem, bool otherFiles)
+        // The platform is known for sure only once the Content is: the element is read again with it
+        private List<ImportRejection> GetElementRejections(LocalContent localContent)
+        {
+            var platform = localContent.Contents.Empty() ? null : _platformService.GetById(localContent.Contents.First().PlatformId);
+            var path = localContent.Path;
+            var element = _diskElementService.Find(path, platform?.Key ?? localContent.FileContentInfo?.PlatformKey);
+
+            localContent.Path = element.Path;
+            localContent.IsFolder = element.IsFolder;
+
+            var rejections = new List<ImportRejection>();
+
+            if (!localContent.ExistingFile && element.Rejection?.Reason != ImportRejectionReason.GameFolder)
+            {
+                // All the files of a download, not only the one that is the game
+                var files = _diskProvider.FolderExists(path) ? _diskProvider.GetFiles(path, true) : [path];
+
+                rejections.AddIfNotNull(_rejectedFileExtensionService.GetRejection(files, platform));
+            }
+
+            rejections.AddIfNotNull(element.Rejection);
+
+            if (element.Rejection == null)
+            {
+                localContent.Size = _diskProvider.GetElementSize(element.Path);
+            }
+
+            return rejections;
+        }
+
+        private ImportDecision MakeDecision(LocalContent localContent, DownloadClientItem downloadClientItem)
         {
             ImportDecision decision = null;
 
             try
             {
-                var fileContentInfo = Parser.Parser.ParsePath(localContent.Path);
-
-                localContent.FileContentInfo = fileContentInfo;
-                localContent.Size = _diskProvider.GetFileSize(localContent.Path);
+                localContent.IsFolder = _diskProvider.FolderExists(localContent.Path);
+                localContent.FileContentInfo = Parser.Parser.ParsePath(localContent.Path, localContent.IsFolder);
+                localContent.Size = _diskProvider.GetElementSize(localContent.Path);
 
                 _aggregationService.Augment(localContent, downloadClientItem);
 
                 if (localContent.Contents.Empty())
                 {
-                    decision = new ImportDecision(localContent, new ImportRejection(ImportRejectionReason.InvalidPortOrContent, "Invalid port or content"));
+                    var rejections = GetElementRejections(localContent);
+                    rejections.Add(new ImportRejection(ImportRejectionReason.InvalidPortOrContent, "Invalid port or content"));
+
+                    decision = new ImportDecision(localContent, rejections.ToArray());
                 }
                 else
                 {
@@ -187,21 +221,6 @@ namespace NzbDrone.Core.MediaFiles.ContentImport
             }
 
             return null;
-        }
-
-        private int GetNonSampleVideoFileCount(List<string> videoFiles, Game game)
-        {
-            return videoFiles.Count(file =>
-            {
-                var sample = _detectSample.IsSample(game, file);
-
-                if (sample == DetectSampleResult.Sample)
-                {
-                    return false;
-                }
-
-                return true;
-            });
         }
     }
 }

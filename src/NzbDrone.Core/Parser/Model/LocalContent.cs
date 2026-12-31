@@ -15,6 +15,9 @@ namespace NzbDrone.Core.Parser.Model
     public class LocalContent
     {
         public string Path { get; set; }
+
+        // The game is a whole folder (ADR 0007)
+        public bool IsFolder { get; set; }
         public long Size { get; set; }
         public ParsedContentInfo FileContentInfo { get; set; }
         public ParsedContentInfo DownloadClientContentInfo { get; set; }
@@ -34,7 +37,6 @@ namespace NzbDrone.Core.Parser.Model
         public bool SceneSource { get; set; }
         public string ReleaseGroup { get; set; }
         public string SceneName { get; set; }
-        public bool OtherVideoFiles { get; set; }
         public List<CustomFormat> CustomFormats { get; set; } = [];
         public int CustomFormatScore { get; set; }
         public GrabbedReleaseInfo Release { get; set; }
@@ -75,10 +77,15 @@ namespace NzbDrone.Core.Parser.Model
 
             if (Path.IsNotNullOrWhiteSpace())
             {
-                return System.IO.Path.GetFileNameWithoutExtension(Path);
+                return GetNameOnDisk();
             }
 
             return string.Empty;
+        }
+
+        public string GetNameOnDisk()
+        {
+            return IsFolder ? System.IO.Path.GetFileName(Path) : System.IO.Path.GetFileNameWithoutExtension(Path);
         }
 
         public ContentFile ToContentFile()
@@ -88,6 +95,7 @@ namespace NzbDrone.Core.Parser.Model
                 DateAdded = DateTime.UtcNow,
                 GameId = Game.Id,
                 Path = Path.CleanFilePath(),
+                IsFolder = IsFolder,
                 Quality = Quality,
                 MediaInfo = MediaInfo,
                 Game = Game,
@@ -111,6 +119,11 @@ namespace NzbDrone.Core.Parser.Model
 
         private string GetOriginalFilePath()
         {
+            if (IsFolder)
+            {
+                return System.IO.Path.GetFileName(Path);
+            }
+
             if (FolderContentInfo != null)
             {
                 var folderPath = Path.GetAncestorPath(FolderContentInfo.ReleaseTitle);

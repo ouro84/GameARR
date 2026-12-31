@@ -14,7 +14,6 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
     public interface IVideoFileInfoReader
     {
         MediaInfoModel GetMediaInfo(string filename);
-        TimeSpan? GetRunTime(string filename);
     }
 
     public class VideoFileInfoReader : IVideoFileInfoReader
@@ -25,6 +24,7 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
         public const int MINIMUM_MEDIA_INFO_SCHEMA_REVISION = 14;
         public const int CURRENT_MEDIA_INFO_SCHEMA_REVISION = 14;
 
+        private static readonly string[] UnreadableExtensions = [".img", ".iso", ".vob", ".m3u", ".strm"];
         private static readonly string[] ValidHdrColourPrimaries = { "bt2020" };
         private static readonly string[] HlgTransferFunctions = { "arib-std-b67" };
         private static readonly string[] PqTransferFunctions = { "smpte2084" };
@@ -47,9 +47,7 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
                 throw new FileNotFoundException("Media file does not exist: " + filename);
             }
 
-            if (MediaFileExtensions.DiskExtensions
-                .Concat(MediaFileExtensions.StreamingExtensions)
-                .Contains(Path.GetExtension(filename)))
+            if (UnreadableExtensions.Contains(Path.GetExtension(filename), StringComparer.OrdinalIgnoreCase))
             {
                 return null;
             }
@@ -182,13 +180,6 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
             }
 
             return null;
-        }
-
-        public TimeSpan? GetRunTime(string filename)
-        {
-            var info = GetMediaInfo(filename);
-
-            return info?.RunTime;
         }
 
         private static TimeSpan GetBestRuntime(TimeSpan? audio, TimeSpan? video, TimeSpan general)

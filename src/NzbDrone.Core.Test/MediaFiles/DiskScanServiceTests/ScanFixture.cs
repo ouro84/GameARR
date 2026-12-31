@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using FizzWare.NBuilder;
 using Moq;
 using NUnit.Framework;
@@ -9,8 +8,6 @@ using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.ContentImport;
-using NzbDrone.Core.MediaFiles.Events;
-using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.RootFolders;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
@@ -75,18 +72,6 @@ namespace NzbDrone.Core.Test.MediaFiles.DiskScanServiceTests
             }
         }
 
-        private void GivenGameFolder()
-        {
-            GivenRootFolder(_game.Path);
-        }
-
-        private void GivenFiles(IEnumerable<string> files)
-        {
-            Mocker.GetMock<IDiskProvider>()
-                  .Setup(s => s.GetFiles(It.IsAny<string>(), true))
-                  .Returns(files.ToArray());
-        }
-
         [Test]
         public void should_not_scan_if_root_folder_does_not_exist()
         {
@@ -101,7 +86,7 @@ namespace NzbDrone.Core.Test.MediaFiles.DiskScanServiceTests
                   .Verify(v => v.CreateFolder(_game.Path), Times.Never());
 
             Mocker.GetMock<IMediaFileTableCleanupService>()
-                  .Verify(v => v.Clean(It.IsAny<Game>(), It.IsAny<List<string>>()), Times.Never());
+                  .Verify(v => v.Clean(It.IsAny<Game>()), Times.Never());
         }
 
         [Test]
@@ -120,7 +105,7 @@ namespace NzbDrone.Core.Test.MediaFiles.DiskScanServiceTests
                   .Verify(v => v.CreateFolder(_game.Path), Times.Never());
 
             Mocker.GetMock<IMediaFileTableCleanupService>()
-                  .Verify(v => v.Clean(It.IsAny<Game>(), It.IsAny<List<string>>()), Times.Never());
+                  .Verify(v => v.Clean(It.IsAny<Game>()), Times.Never());
 
             Mocker.GetMock<IMakeImportDecision>()
                   .Verify(v => v.GetImportDecisions(It.IsAny<List<string>>(), _game, false), Times.Never());
@@ -167,55 +152,10 @@ namespace NzbDrone.Core.Test.MediaFiles.DiskScanServiceTests
                   .Verify(v => v.FolderExists(_game.Path), Times.Once());
 
             Mocker.GetMock<IMediaFileTableCleanupService>()
-                  .Verify(v => v.Clean(It.IsAny<Game>(), It.IsAny<List<string>>()), Times.Once());
+                  .Verify(v => v.Clean(It.IsAny<Game>()), Times.Once());
 
             Mocker.GetMock<IMakeImportDecision>()
                   .Verify(v => v.GetImportDecisions(It.IsAny<List<string>>(), _game, false), Times.Never());
-        }
-
-        [Test]
-        public void should_not_scan_various_extras_subfolders()
-        {
-            GivenGameFolder();
-
-            GivenFiles(new List<string>
-                       {
-                           Path.Combine(_game.Path, "Behind the Scenes", "file1.mkv").AsOsAgnostic(),
-                           Path.Combine(_game.Path, "Deleted Scenes", "file2.mkv").AsOsAgnostic(),
-                           Path.Combine(_game.Path, "Featurettes", "file3.mkv").AsOsAgnostic(),
-                           Path.Combine(_game.Path, "Interviews", "file4.mkv").AsOsAgnostic(),
-                           Path.Combine(_game.Path, "Samples", "file5.mkv").AsOsAgnostic(),
-                           Path.Combine(_game.Path, "Scenes", "file6.mkv").AsOsAgnostic(),
-                           Path.Combine(_game.Path, "Shorts", "file7.mkv").AsOsAgnostic(),
-                           Path.Combine(_game.Path, "Trailers", "file8.mkv").AsOsAgnostic(),
-                           Path.Combine(_game.Path, "Other", "file9.mkv").AsOsAgnostic(),
-                           Path.Combine(_game.Path, "Game Title (1080p BluRay x265 10bit Tigole).mkv").AsOsAgnostic(),
-                       });
-
-            Subject.Scan(_game);
-
-            Mocker.GetMock<IMakeImportDecision>()
-                  .Verify(v => v.GetImportDecisions(It.Is<List<string>>(l => l.Count == 1), _game, false), Times.Once());
-        }
-
-        [Test]
-        public void should_not_scan_featurettes_subfolders()
-        {
-            GivenGameFolder();
-
-            GivenFiles(new List<string>
-                       {
-                           Path.Combine(_game.Path, "Featurettes", "An Epic Reborn.mkv").AsOsAgnostic(),
-                           Path.Combine(_game.Path, "Featurettes", "Deleted & Alternate Scenes.mkv").AsOsAgnostic(),
-                           Path.Combine(_game.Path, "Featurettes", "En Garde - Multi-Angle Dailies.mkv").AsOsAgnostic(),
-                           Path.Combine(_game.Path, "Featurettes", "Layer-By-Layer - Sound Design - Multiple Audio.mkv").AsOsAgnostic(),
-                           Path.Combine(_game.Path, "Game Title (1080p BluRay x265 10bit Tigole).mkv").AsOsAgnostic(),
-                       });
-
-            Subject.Scan(_game);
-
-            Mocker.GetMock<IMakeImportDecision>()
-                  .Verify(v => v.GetImportDecisions(It.Is<List<string>>(l => l.Count == 1), _game, false), Times.Once());
         }
 
         [Test]
@@ -230,256 +170,10 @@ namespace NzbDrone.Core.Test.MediaFiles.DiskScanServiceTests
             Subject.Scan(_game);
 
             Mocker.GetMock<IMediaFileTableCleanupService>()
-                  .Verify(v => v.Clean(It.IsAny<Game>(), It.IsAny<List<string>>()), Times.Once());
+                  .Verify(v => v.Clean(It.IsAny<Game>()), Times.Once());
 
             Mocker.GetMock<IMakeImportDecision>()
                   .Verify(v => v.GetImportDecisions(It.IsAny<List<string>>(), _game, false), Times.Never());
-        }
-
-        [Test]
-        public void should_find_files_at_root_of_game_folder()
-        {
-            GivenGameFolder();
-
-            GivenFiles(new List<string>
-                       {
-                           Path.Combine(_game.Path, "file1.mkv").AsOsAgnostic(),
-                           Path.Combine(_game.Path, "s01e01.mkv").AsOsAgnostic()
-                       });
-
-            Subject.Scan(_game);
-
-            Mocker.GetMock<IMakeImportDecision>()
-                  .Verify(v => v.GetImportDecisions(It.Is<List<string>>(l => l.Count == 2), _game, false), Times.Once());
-        }
-
-        [Test]
-        public void should_not_scan_extras_subfolder()
-        {
-            GivenGameFolder();
-
-            GivenFiles(new List<string>
-                       {
-                           Path.Combine(_game.Path, "EXTRAS", "file1.mkv").AsOsAgnostic(),
-                           Path.Combine(_game.Path, "Extras", "file2.mkv").AsOsAgnostic(),
-                           Path.Combine(_game.Path, "EXTRAs", "file3.mkv").AsOsAgnostic(),
-                           Path.Combine(_game.Path, "ExTrAs", "file4.mkv").AsOsAgnostic(),
-                           Path.Combine(_game.Path, "Port 1", "s01e01.mkv").AsOsAgnostic()
-                       });
-
-            Subject.Scan(_game);
-
-            Mocker.GetMock<IDiskProvider>()
-                  .Verify(v => v.GetFiles(It.IsAny<string>(), It.IsAny<bool>()), Times.Once());
-
-            Mocker.GetMock<IMakeImportDecision>()
-                  .Verify(v => v.GetImportDecisions(It.Is<List<string>>(l => l.Count == 1), _game, false), Times.Once());
-        }
-
-        [Test]
-        public void should_not_scan_AppleDouble_subfolder()
-        {
-            GivenGameFolder();
-
-            GivenFiles(new List<string>
-                       {
-                           Path.Combine(_game.Path, ".AppleDouble", "file1.mkv").AsOsAgnostic(),
-                           Path.Combine(_game.Path, ".appledouble", "file2.mkv").AsOsAgnostic(),
-                           Path.Combine(_game.Path, "Port 1", "s01e01.mkv").AsOsAgnostic()
-                       });
-
-            Subject.Scan(_game);
-
-            Mocker.GetMock<IMakeImportDecision>()
-                  .Verify(v => v.GetImportDecisions(It.Is<List<string>>(l => l.Count == 1), _game, false), Times.Once());
-        }
-
-        [Test]
-        public void should_scan_extras_game_and_subfolders()
-        {
-            _game.Path = @"C:\Test\TV\Extras".AsOsAgnostic();
-
-            GivenGameFolder();
-
-            GivenFiles(new List<string>
-                       {
-                           Path.Combine(_game.Path, "Extras", "file1.mkv").AsOsAgnostic(),
-                           Path.Combine(_game.Path, ".AppleDouble", "file2.mkv").AsOsAgnostic(),
-                           Path.Combine(_game.Path, "Port 1", "s01e01.mkv").AsOsAgnostic(),
-                           Path.Combine(_game.Path, "Port 1", "s01e02.mkv").AsOsAgnostic(),
-                           Path.Combine(_game.Path, "Port 2", "s02e01.mkv").AsOsAgnostic(),
-                           Path.Combine(_game.Path, "Port 2", "s02e02.mkv").AsOsAgnostic(),
-                       });
-
-            Subject.Scan(_game);
-
-            Mocker.GetMock<IMakeImportDecision>()
-                  .Verify(v => v.GetImportDecisions(It.Is<List<string>>(l => l.Count == 4), _game, false), Times.Once());
-        }
-
-        [Test]
-        public void should_not_scan_subfolders_that_start_with_period()
-        {
-            GivenGameFolder();
-
-            GivenFiles(new List<string>
-                       {
-                           Path.Combine(_game.Path, ".@__thumb", "file1.mkv").AsOsAgnostic(),
-                           Path.Combine(_game.Path, ".@__THUMB", "file2.mkv").AsOsAgnostic(),
-                           Path.Combine(_game.Path, ".hidden", "file2.mkv").AsOsAgnostic(),
-                           Path.Combine(_game.Path, "Port 1", "s01e01.mkv").AsOsAgnostic()
-                       });
-
-            Subject.Scan(_game);
-
-            Mocker.GetMock<IMakeImportDecision>()
-                  .Verify(v => v.GetImportDecisions(It.Is<List<string>>(l => l.Count == 1), _game, false), Times.Once());
-        }
-
-        [Test]
-        public void should_scan_files_that_start_with_period()
-        {
-            GivenGameFolder();
-
-            GivenFiles(new List<string>
-                       {
-                           Path.Combine(_game.Path, "Port 1", ".s01e01.mkv").AsOsAgnostic()
-                       });
-
-            Subject.Scan(_game);
-
-            Mocker.GetMock<IMakeImportDecision>()
-                  .Verify(v => v.GetImportDecisions(It.Is<List<string>>(l => l.Count == 1), _game, false), Times.Once());
-        }
-
-        [Test]
-        public void should_not_scan_subfolder_of_port_folder_that_starts_with_a_period()
-        {
-            GivenGameFolder();
-
-            GivenFiles(new List<string>
-                       {
-                           Path.Combine(_game.Path, "Port 1", ".@__thumb", "file1.mkv").AsOsAgnostic(),
-                           Path.Combine(_game.Path, "Port 1", ".@__THUMB", "file2.mkv").AsOsAgnostic(),
-                           Path.Combine(_game.Path, "Port 1", ".hidden", "file2.mkv").AsOsAgnostic(),
-                           Path.Combine(_game.Path, "Port 1", ".AppleDouble", "s01e01.mkv").AsOsAgnostic(),
-                           Path.Combine(_game.Path, "Port 1", "s01e01.mkv").AsOsAgnostic()
-                       });
-
-            Subject.Scan(_game);
-
-            Mocker.GetMock<IMakeImportDecision>()
-                  .Verify(v => v.GetImportDecisions(It.Is<List<string>>(l => l.Count == 1), _game, false), Times.Once());
-        }
-
-        [Test]
-        public void should_not_scan_Synology_eaDir()
-        {
-            GivenGameFolder();
-
-            GivenFiles(new List<string>
-                       {
-                           Path.Combine(_game.Path, "@eaDir", "file1.mkv").AsOsAgnostic(),
-                           Path.Combine(_game.Path, "Port 1", "s01e01.mkv").AsOsAgnostic()
-                       });
-
-            Subject.Scan(_game);
-
-            Mocker.GetMock<IMakeImportDecision>()
-                  .Verify(v => v.GetImportDecisions(It.Is<List<string>>(l => l.Count == 1), _game, false), Times.Once());
-        }
-
-        [Test]
-        public void should_not_scan_thumb_folder()
-        {
-            GivenGameFolder();
-
-            GivenFiles(new List<string>
-                       {
-                           Path.Combine(_game.Path, ".@__thumb", "file1.mkv").AsOsAgnostic(),
-                           Path.Combine(_game.Path, "Port 1", "s01e01.mkv").AsOsAgnostic()
-                       });
-
-            Subject.Scan(_game);
-
-            Mocker.GetMock<IMakeImportDecision>()
-                  .Verify(v => v.GetImportDecisions(It.Is<List<string>>(l => l.Count == 1), _game, false), Times.Once());
-        }
-
-        [Test]
-        public void should_scan_dotHack_folder()
-        {
-            _game.Path = @"C:\Test\TV\.hack".AsOsAgnostic();
-
-            GivenGameFolder();
-
-            GivenFiles(new List<string>
-                       {
-                           Path.Combine(_game.Path, "Port 1", "file1.mkv").AsOsAgnostic(),
-                           Path.Combine(_game.Path, "Port 1", "s01e01.mkv").AsOsAgnostic()
-                       });
-
-            Subject.Scan(_game);
-
-            Mocker.GetMock<IMakeImportDecision>()
-                  .Verify(v => v.GetImportDecisions(It.Is<List<string>>(l => l.Count == 2), _game, false), Times.Once());
-        }
-
-        [Test]
-        public void should_exclude_inline_extra_files()
-        {
-            GivenGameFolder();
-
-            GivenFiles(new List<string>
-                       {
-                           Path.Combine(_game.Path, "Game Title.mkv").AsOsAgnostic(),
-                           Path.Combine(_game.Path, "Deleted Scenes-deleted.mkv").AsOsAgnostic(),
-                           Path.Combine(_game.Path, "The World of Pandora-other.mkv").AsOsAgnostic()
-                       });
-
-            Subject.Scan(_game);
-
-            Mocker.GetMock<IMakeImportDecision>()
-                  .Verify(v => v.GetImportDecisions(It.Is<List<string>>(l => l.Count == 1), _game, false), Times.Once());
-        }
-
-        [Test]
-        public void should_exclude_osx_metadata_files()
-        {
-            GivenGameFolder();
-
-            GivenFiles(new List<string>
-                       {
-                           Path.Combine(_game.Path, "._24 The Status Quo Combustion.mp4").AsOsAgnostic(),
-                           Path.Combine(_game.Path, "24 The Status Quo Combustion.mkv").AsOsAgnostic()
-                       });
-
-            Subject.Scan(_game);
-
-            Mocker.GetMock<IMakeImportDecision>()
-                  .Verify(v => v.GetImportDecisions(It.Is<List<string>>(l => l.Count == 1), _game, false), Times.Once());
-        }
-
-        [Test]
-        public void should_not_scan_excluded_files()
-        {
-            GivenGameFolder();
-
-            GivenFiles(new List<string>
-            {
-                Path.Combine(_game.Path, ".DS_Store").AsOsAgnostic(),
-                Path.Combine(_game.Path, ".unmanic").AsOsAgnostic(),
-                Path.Combine(_game.Path, ".unmanic.part").AsOsAgnostic(),
-                Path.Combine(_game.Path, "24 The Status Quo Combustion.mkv").AsOsAgnostic()
-            });
-
-            Subject.Scan(_game);
-
-            Mocker.GetMock<IMakeImportDecision>()
-                .Verify(v => v.GetImportDecisions(It.Is<List<string>>(l => l.Count == 1), _game, false), Times.Once());
-
-            Mocker.GetMock<IEventAggregator>()
-                .Verify(v => v.PublishEvent(It.Is<GameScannedEvent>(c => c.Game != null)), Times.Once());
         }
     }
 }

@@ -11,6 +11,7 @@ namespace NzbDrone.Core.MediaFiles
     {
         void SetFilePermissions(string path);
         void SetFolderPermissions(string path);
+        void SetGameFolderPermissions(string path);
         void SetFolderLastWriteTime(string path, DateTime time);
     }
 
@@ -63,6 +64,27 @@ namespace NzbDrone.Core.MediaFiles
             if (OsInfo.IsNotWindows)
             {
                 SetMonoPermissions(path);
+            }
+        }
+
+        public void SetGameFolderPermissions(string path)
+        {
+            // On Windows, what the folder inherits goes down to its files
+            SetFilePermissions(path);
+
+            if (OsInfo.IsWindows)
+            {
+                return;
+            }
+
+            foreach (var file in _diskProvider.GetFiles(path, false))
+            {
+                SetMonoPermissions(file);
+            }
+
+            foreach (var folder in _diskProvider.GetDirectories(path))
+            {
+                SetGameFolderPermissions(folder);
             }
         }
 

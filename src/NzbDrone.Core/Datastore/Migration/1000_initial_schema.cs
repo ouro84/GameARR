@@ -125,6 +125,7 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("ReleaseGroup").AsString().Nullable()
                 .WithColumn("MediaInfo").AsString().Nullable()
                 .WithColumn("RelativePath").AsString().Nullable()
+                .WithColumn("IsFolder").AsBoolean().NotNullable()
                 .WithColumn("OriginalFilePath").AsString().Nullable()
                 .WithColumn("Languages").AsString().NotNullable()
                 .WithColumn("Criteria").AsString().Nullable()

@@ -53,19 +53,52 @@ namespace NzbDrone.Core.MediaFiles
                 return false;
             }
 
-            return _configService.FileDate switch
+            DateTime? localDate = _configService.FileDate switch
             {
-                FileDateType.LocalReleaseDate =>
-                    ChangeFileDateToLocalDate(contentFilePath, releaseDate.Value.ToLocalTime()),
+                FileDateType.LocalReleaseDate => releaseDate.Value.ToLocalTime(),
 
                 // Intentionally pass UTC as local per user preference
-                FileDateType.UtcReleaseDate =>
-                    ChangeFileDateToLocalDate(
-                        contentFilePath,
-                        DateTime.SpecifyKind(releaseDate.Value, DateTimeKind.Local)),
+                FileDateType.UtcReleaseDate => DateTime.SpecifyKind(releaseDate.Value, DateTimeKind.Local),
 
-                _ => false,
+                _ => null,
             };
+
+            if (!localDate.HasValue)
+            {
+                return false;
+            }
+
+            return contentFile.IsFolder
+                ? ChangeFolderDateToLocalDate(contentFilePath, localDate.Value)
+                : ChangeFileDateToLocalDate(contentFilePath, localDate.Value);
+        }
+
+        // Only the folder: its files may be hard links to those that a torrent client is seeding
+        private bool ChangeFolderDateToLocalDate(string folderPath, DateTime localDate)
+        {
+            try
+            {
+                _diskProvider.FolderSetLastWriteTime(folderPath, LimitToEpoch(localDate).ToUniversalTime());
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _logger.Warn(ex, "Unable to set date of folder [" + folderPath + "]");
+            }
+
+            return false;
+        }
+
+        private DateTime LimitToEpoch(DateTime localDate)
+        {
+            if (OsInfo.IsNotWindows && localDate.ToUniversalTime() < DateTimeExtensions.EpochTime)
+            {
+                _logger.Debug("Setting date of file to 1970-01-01 as actual release date is before that time and will not be set properly");
+                return DateTimeExtensions.EpochTime.ToLocalTime();
+            }
+
+            return localDate;
         }
 
         private bool ChangeFileDateToLocalDate(string filePath, DateTime localDate)
@@ -73,11 +106,7 @@ namespace NzbDrone.Core.MediaFiles
             // FileGetLastWrite returns UTC; convert to local to compare
             var oldLastWrite = _diskProvider.FileGetLastWrite(filePath).ToLocalTime();
 
-            if (OsInfo.IsNotWindows && localDate.ToUniversalTime() < DateTimeExtensions.EpochTime)
-            {
-                _logger.Debug("Setting date of file to 1970-01-01 as actual release date is before that time and will not be set properly");
-                localDate = DateTimeExtensions.EpochTime.ToLocalTime();
-            }
+            localDate = LimitToEpoch(localDate);
 
             if (!DateTime.Equals(localDate.WithoutTicks(), oldLastWrite.WithoutTicks()))
             {

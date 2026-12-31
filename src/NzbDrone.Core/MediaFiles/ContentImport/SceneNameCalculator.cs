@@ -1,4 +1,3 @@
-using System.IO;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
@@ -9,15 +8,14 @@ namespace NzbDrone.Core.MediaFiles.ContentImport
     {
         public static string GetSceneName(LocalContent localContent)
         {
-            var otherVideoFiles = localContent.OtherVideoFiles;
             var downloadClientInfo = localContent.DownloadClientContentInfo;
 
-            if (!otherVideoFiles && downloadClientInfo != null)
+            if (downloadClientInfo != null)
             {
                 return FileExtensions.RemoveFileExtension(downloadClientInfo.ReleaseTitle);
             }
 
-            var fileName = Path.GetFileNameWithoutExtension(localContent.Path.CleanFilePath());
+            var fileName = localContent.GetNameOnDisk();
 
             if (SceneChecker.IsSceneTitle(fileName))
             {
@@ -26,9 +24,7 @@ namespace NzbDrone.Core.MediaFiles.ContentImport
 
             var folderTitle = localContent.FolderContentInfo?.ReleaseTitle;
 
-            if (!otherVideoFiles &&
-                folderTitle.IsNotNullOrWhiteSpace() &&
-                SceneChecker.IsSceneTitle(folderTitle))
+            if (folderTitle.IsNotNullOrWhiteSpace() && SceneChecker.IsSceneTitle(folderTitle))
             {
                 return folderTitle;
             }

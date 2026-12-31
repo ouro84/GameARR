@@ -23,7 +23,6 @@ namespace NzbDrone.Core.MediaFiles
     public class ImportScriptService : IImportScript
     {
         private readonly IConfigFileProvider _configFileProvider;
-        private readonly IVideoFileInfoReader _videoFileInfoReader;
         private readonly IProcessProvider _processProvider;
         private readonly IConfigService _configService;
         private readonly ITagRepository _tagRepository;
@@ -31,7 +30,6 @@ namespace NzbDrone.Core.MediaFiles
         private readonly Logger _logger;
 
         public ImportScriptService(IProcessProvider processProvider,
-                                   IVideoFileInfoReader videoFileInfoReader,
                                    IConfigService configService,
                                    IConfigFileProvider configFileProvider,
                                    ITagRepository tagRepository,
@@ -39,7 +37,6 @@ namespace NzbDrone.Core.MediaFiles
                                    Logger logger)
         {
             _processProvider = processProvider;
-            _videoFileInfoReader = videoFileInfoReader;
             _configService = configService;
             _configFileProvider = configFileProvider;
             _tagRepository = tagRepository;
@@ -67,11 +64,7 @@ namespace NzbDrone.Core.MediaFiles
 
                     mediaFile = match.Groups["fileName"].Value;
 
-                    if (!MediaFileExtensions.Extensions.Contains(Path.GetExtension(mediaFile)))
-                    {
-                        throw new ScriptImportException("Script output contains invalid media file: {0}", mediaFile);
-                    }
-                    else if (!_diskProvider.FileExists(mediaFile))
+                    if (!_diskProvider.ElementExists(mediaFile))
                     {
                         throw new ScriptImportException("Script output contains non-existent media file: {0}", mediaFile);
                     }
@@ -193,6 +186,11 @@ namespace NzbDrone.Core.MediaFiles
             contentFile.RelativePath = game.Path.GetRelativePath(mediaFile);
             contentFile.Path = mediaFile;
 
+            if (scriptImportInfo.MediaFile != null)
+            {
+                contentFile.IsFolder = _diskProvider.FolderExists(mediaFile);
+            }
+
             var exitCode = processOutput.ExitCode;
 
             if (scriptImportInfo.Decision != ScriptImportDecision.DeferMove)
@@ -202,7 +200,6 @@ namespace NzbDrone.Core.MediaFiles
 
             if (scriptImportInfo.Decision == ScriptImportDecision.RenameRequested)
             {
-                contentFile.MediaInfo = _videoFileInfoReader.GetMediaInfo(mediaFile);
                 contentFile.Path = null;
             }
 

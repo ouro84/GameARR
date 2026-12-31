@@ -8,7 +8,6 @@ namespace NzbDrone.Core.Tv
 {
     public interface IGameRepository : IBasicRepository<Game>
     {
-        bool GamePathExists(string path);
         List<Game> FindAllByTitle(string cleanTitle);
         List<Game> FindAllByTitlePrefix(string cleanTitle);
         List<Game> FindAllByAlternativeTitlePrefix(string cleanTitle);
@@ -27,11 +26,6 @@ namespace NzbDrone.Core.Tv
         public GameRepository(IMainDatabase database, IEventAggregator eventAggregator)
             : base(database, eventAggregator)
         {
-        }
-
-        public bool GamePathExists(string path)
-        {
-            return Query(c => c.Path == path).Any();
         }
 
         public List<Game> FindAllByTitle(string cleanTitle)

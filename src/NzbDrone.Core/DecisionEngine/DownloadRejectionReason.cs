@@ -46,7 +46,6 @@ public enum DownloadRejectionReason
     QueueUpgradesNotAllowed,
     MustContainMissing,
     MustNotContainPresent,
-    ExistingFileHasMoreContents,
     MinimumSeeders,
     DiskUnknownCriteria,
     DiskHigherPreference,

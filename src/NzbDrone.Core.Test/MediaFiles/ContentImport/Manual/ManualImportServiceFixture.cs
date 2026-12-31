@@ -70,9 +70,9 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Manual
         [Test]
         public void should_keep_the_rejections_when_contents_were_picked()
         {
-            GivenRejections(new ImportRejection(ImportRejectionReason.Sample, "Sample"));
+            GivenRejections(new ImportRejection(ImportRejectionReason.NoGameFile, "No game file"));
 
-            Reprocess().Rejections.Select(r => r.Reason).Should().Equal(ImportRejectionReason.Sample);
+            Reprocess().Rejections.Select(r => r.Reason).Should().Equal(ImportRejectionReason.NoGameFile);
         }
 
         [Test]

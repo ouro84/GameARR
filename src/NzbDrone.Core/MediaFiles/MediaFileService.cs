@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using NLog;
 using NzbDrone.Common;
+using NzbDrone.Common.Extensions;
 using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Tv;
@@ -22,6 +23,7 @@ namespace NzbDrone.Core.MediaFiles
         List<ContentFile> GetFiles(IEnumerable<int> ids);
         List<ContentFile> GetFilesWithoutMediaInfo();
         List<string> FilterExistingFiles(List<string> files, Game game);
+        List<string> GetFolderPaths(Game game);
         ContentFile Get(int id);
         List<ContentFile> Get(IEnumerable<int> ids);
         List<ContentFile> GetFilesWithRelativePath(int gameId, string relativePath);
@@ -99,6 +101,11 @@ namespace NzbDrone.Core.MediaFiles
             return FilterExistingFiles(files, gameFiles, game);
         }
 
+        public List<string> GetFolderPaths(Game game)
+        {
+            return GetFolderPaths(GetFilesByGame(game.Id), game);
+        }
+
         public ContentFile Get(int id)
         {
             return _mediaFileRepository.Get(id);
@@ -128,7 +135,17 @@ namespace NzbDrone.Core.MediaFiles
                 return files;
             }
 
-            return files.Except(gameFilePaths, PathEqualityComparer.Instance).ToList();
+            var gameFolderPaths = GetFolderPaths(gameFiles, game);
+
+            // The files inside the folder of a game are that game, not another one
+            return files.Except(gameFilePaths, PathEqualityComparer.Instance)
+                        .Where(file => !gameFolderPaths.Any(folder => folder.IsParentPath(file)))
+                        .ToList();
+        }
+
+        private static List<string> GetFolderPaths(IEnumerable<ContentFile> gameFiles, Game game)
+        {
+            return gameFiles.Where(f => f.IsFolder).Select(f => Path.Combine(game.Path, f.RelativePath)).ToList();
         }
     }
 }

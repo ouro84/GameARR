@@ -59,11 +59,11 @@ public class MediaManagementSettingsController : SettingsController<MediaManagem
                 context.AddFailure($"Rejected extensions may not include valid archive extensions: {string.Join(", ", matchingArchiveExtensions)}");
             }
 
-            var matchingMediaFileExtensions = userRejectedExtensions.Where(ext => MediaFileExtensions.Extensions.Contains(ext)).ToList();
+            var matchingGameFileExtensions = userRejectedExtensions.Where(ext => GameFileExtensions.All.Contains(ext)).ToList();
 
-            if (matchingMediaFileExtensions.Count > 0)
+            if (matchingGameFileExtensions.Count > 0)
             {
-                context.AddFailure($"Rejected extensions may not include valid media file extensions: {string.Join(", ", matchingMediaFileExtensions)}");
+                context.AddFailure($"Rejected extensions may not include valid game file extensions: {string.Join(", ", matchingGameFileExtensions)}");
             }
         });
     }

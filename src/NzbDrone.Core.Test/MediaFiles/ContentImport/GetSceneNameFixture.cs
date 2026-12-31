@@ -62,19 +62,13 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport
         }
 
         [Test]
-        public void should_not_use_download_client_item_title_as_scene_name_if_there_are_other_video_files()
+        public void should_use_the_whole_name_of_a_folder_as_scene_name()
         {
-            _localContent.OtherVideoFiles = true;
-            _localContent.DownloadClientContentInfo = new ParsedContentInfo
-                                                      {
-                                                          ReleaseTitle = _releaseName
-                                                      };
-
-            _localContent.Path = Path.Combine(@"C:\Test\Unsorted", _releaseName, _releaseName)
-                                     .AsOsAgnostic();
+            _localContent.IsFolder = true;
+            _localContent.Path = Path.Combine(@"C:\Test\Unsorted", "Hades.v1.38-TENOKE").AsOsAgnostic();
 
             SceneNameCalculator.GetSceneName(_localContent).Should()
-                               .BeNull();
+                               .Be("Hades.v1.38-TENOKE");
         }
 
         [Test]
@@ -124,23 +118,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport
                                .BeNull();
         }
 
-        [Test]
-        public void should_not_use_folder_name_as_scenename_if_there_are_other_video_files()
-        {
-            _localContent.OtherVideoFiles = true;
-            _localContent.Path = Path.Combine(@"C:\Test\Unsorted", _releaseName, "aaaaa.mkv")
-                                     .AsOsAgnostic();
-
-            _localContent.FolderContentInfo = new ParsedContentInfo
-                                              {
-                                                  ReleaseTitle = _releaseName
-                                              };
-
-            SceneNameCalculator.GetSceneName(_localContent).Should()
-                               .BeNull();
-        }
-
-        [TestCase(".mkv")]
+        [TestCase(".iso")]
         [TestCase(".par2")]
         [TestCase(".nzb")]
         public void should_remove_extension_from_nzb_title_for_scene_name(string extension)

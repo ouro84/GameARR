@@ -54,11 +54,6 @@ namespace NzbDrone.Core.Test.MediaFiles
                   .Returns(_contents);
         }
 
-        private List<string> FilesOnDisk(IEnumerable<ContentFile> contentFiles)
-        {
-            return contentFiles.Select(e => Path.Combine(_game.Path, e.RelativePath)).ToList();
-        }
-
         [Test]
         public void should_skip_files_that_exist_in_disk()
         {
@@ -67,7 +62,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             GivenContentFiles(contentFiles);
 
-            Subject.Clean(_game, FilesOnDisk(contentFiles));
+            Subject.Clean(_game);
 
             Mocker.GetMock<IContentService>().Verify(c => c.UpdateContent(It.IsAny<Content>()), Times.Never());
         }
@@ -82,9 +77,27 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             GivenContentFiles(contentFiles);
 
-            Subject.Clean(_game, FilesOnDisk(contentFiles.Where(e => e.RelativePath != DELETED_PATH)));
+            Subject.Clean(_game);
 
             Mocker.GetMock<IMediaFileService>().Verify(c => c.Delete(It.Is<ContentFile>(e => e.RelativePath == DELETED_PATH), DeleteMediaFileReason.MissingFromDisk), Times.Exactly(2));
+        }
+
+        [TestCase(1, false)]
+        [TestCase(0, true)]
+        public void should_only_keep_the_folder_of_a_game_with_files(int fileCount, bool deleted)
+        {
+            var path = Path.Combine(_game.Path, "PC", "Hades");
+
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.FileExists(path)).Returns(false);
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.FolderExists(path)).Returns(true);
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.GetFiles(path, true)).Returns(Enumerable.Repeat("hades.exe", fileCount));
+
+            GivenContentFiles([new ContentFile { Id = _contents.First().ContentFileId, IsFolder = true, RelativePath = Path.Combine("PC", "Hades") }]);
+
+            Subject.Clean(_game);
+
+            Mocker.GetMock<IMediaFileService>()
+                  .Verify(c => c.Delete(It.IsAny<ContentFile>(), DeleteMediaFileReason.MissingFromDisk), Times.Exactly(deleted ? 1 : 0));
         }
 
         [Test]
@@ -98,7 +111,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             GivenContentFiles(contentFiles);
             GivenFilesAreNotAttachedToContent();
 
-            Subject.Clean(_game, FilesOnDisk(contentFiles));
+            Subject.Clean(_game);
 
             Mocker.GetMock<IMediaFileService>().Verify(c => c.Delete(It.IsAny<ContentFile>(), DeleteMediaFileReason.NoLinkedContents), Times.Exactly(10));
         }
@@ -108,7 +121,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             GivenContentFiles(new List<ContentFile>());
 
-            Subject.Clean(_game, new List<string>());
+            Subject.Clean(_game);
 
             Mocker.GetMock<IContentService>().Verify(c => c.UpdateContent(It.Is<Content>(e => e.ContentFileId == 0)), Times.Exactly(10));
         }
@@ -123,7 +136,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             GivenContentFiles(contentFiles);
 
-            Subject.Clean(_game, FilesOnDisk(contentFiles));
+            Subject.Clean(_game);
 
             Mocker.GetMock<IContentService>().Verify(c => c.UpdateContent(It.IsAny<Content>()), Times.Never());
         }

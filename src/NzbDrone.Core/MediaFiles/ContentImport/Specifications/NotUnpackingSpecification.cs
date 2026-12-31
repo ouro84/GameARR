@@ -32,7 +32,7 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Specifications
 
             foreach (var workingFolder in _configService.DownloadClientWorkingFolders.Split('|'))
             {
-                var parent = Directory.GetParent(localContent.Path);
+                var parent = localContent.IsFolder ? new DirectoryInfo(localContent.Path) : Directory.GetParent(localContent.Path);
                 while (parent != null)
                 {
                     if (parent.Name.StartsWith(workingFolder))
@@ -43,7 +43,7 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Specifications
                             return ImportSpecDecision.Reject(ImportRejectionReason.Unpacking, "File is still being unpacked");
                         }
 
-                        if (_diskProvider.FileGetLastWrite(localContent.Path) > DateTime.UtcNow.AddMinutes(-5))
+                        if (GetLastWrite(localContent) > DateTime.UtcNow.AddMinutes(-5))
                         {
                             _logger.Debug("{0} appears to be unpacking still", localContent.Path);
                             return ImportSpecDecision.Reject(ImportRejectionReason.Unpacking, "File is still being unpacked");
@@ -55,6 +55,11 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Specifications
             }
 
             return ImportSpecDecision.Accept();
+        }
+
+        private DateTime GetLastWrite(LocalContent localContent)
+        {
+            return localContent.IsFolder ? _diskProvider.FolderGetLastWrite(localContent.Path) : _diskProvider.FileGetLastWrite(localContent.Path);
         }
     }
 }

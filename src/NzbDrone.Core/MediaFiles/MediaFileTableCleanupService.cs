@@ -1,8 +1,7 @@
 using System;
-using System.Collections.Generic;
 using System.IO;
 using NLog;
-using NzbDrone.Common;
+using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Tv;
 
@@ -10,30 +9,31 @@ namespace NzbDrone.Core.MediaFiles
 {
     public interface IMediaFileTableCleanupService
     {
-        void Clean(Game game, List<string> filesOnDisk);
+        void Clean(Game game);
     }
 
     public class MediaFileTableCleanupService : IMediaFileTableCleanupService
     {
         private readonly IMediaFileService _mediaFileService;
         private readonly IContentService _contentService;
+        private readonly IDiskProvider _diskProvider;
         private readonly Logger _logger;
 
         public MediaFileTableCleanupService(IMediaFileService mediaFileService,
                                             IContentService contentService,
+                                            IDiskProvider diskProvider,
                                             Logger logger)
         {
             _mediaFileService = mediaFileService;
             _contentService = contentService;
+            _diskProvider = diskProvider;
             _logger = logger;
         }
 
-        public void Clean(Game game, List<string> filesOnDisk)
+        public void Clean(Game game)
         {
             var gameFiles = _mediaFileService.GetFilesByGame(game.Id);
             var contents = _contentService.GetContentByGame(game.Id);
-
-            var filesOnDiskKeys = new HashSet<string>(filesOnDisk, PathEqualityComparer.Instance);
 
             foreach (var gameFile in gameFiles)
             {
@@ -42,7 +42,7 @@ namespace NzbDrone.Core.MediaFiles
 
                 try
                 {
-                    if (!filesOnDiskKeys.Contains(contentFilePath))
+                    if (!_diskProvider.ElementExists(contentFilePath))
                     {
                         _logger.Debug("File [{0}] no longer exists on disk, removing from db", contentFilePath);
                         _mediaFileService.Delete(gameFile, DeleteMediaFileReason.MissingFromDisk);

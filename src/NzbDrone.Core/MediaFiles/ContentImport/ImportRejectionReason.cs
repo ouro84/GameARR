@@ -21,15 +21,13 @@ public enum ImportRejectionReason
     TitleMissing,
     TitleTba,
     MinimumFreeSpace,
-    NoAudio,
     ContentUnexpected,
     ContentNotFoundInRelease,
-    Sample,
-    SampleIndeterminate,
     Unpacking,
-    ExistingFileHasMoreContents,
     ExistingFileUnknownCriteria,
     NotPreferred,
     UpgradesNotAllowed,
-    MultipleGames
+    MultipleGames,
+    MultipleContents,
+    NoGameFile
 }

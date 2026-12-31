@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.History;
+using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.ContentImport.Aggregation.Aggregators;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
@@ -28,6 +29,8 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Aggregation.Aggregators
             };
 
             GivenPlatform("ps2");
+
+            Mocker.SetConstant<IDiskElementService>(Mocker.Resolve<DiskElementService>());
         }
 
         private void GivenPlatform(string key)
@@ -89,7 +92,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Aggregation.Aggregators
         }
 
         [TestCase("ps2", "sh2.iso", "ISO")]
-        [TestCase("ps1", "ff7.cue", "BIN/CUE")]
+        [TestCase("ps1", "ff7.cue", Description = "An index without its images is not a game")]
         [TestCase("ps2", "readme.txt")]
         [TestCase("switch", "game.iso", Description = "ISO is not a Switch format")]
         [TestCase("pc", "game.iso")]
