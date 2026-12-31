@@ -16,7 +16,7 @@ export interface DelayProfile extends ModelBase {
   preferredProtocol: 'usenet' | 'torrent';
   usenetDelay: number;
   torrentDelay: number;
-  bypassIfHighestQuality: boolean;
+  bypassIfBestCriteria: boolean;
   bypassIfAboveCustomFormatScore: boolean;
   minimumCustomFormatScore: number;
   order: number;
@@ -37,7 +37,7 @@ const DEFAULT_DELAY_PROFILE: DelayProfile = {
   preferredProtocol: 'usenet',
   usenetDelay: 0,
   torrentDelay: 0,
-  bypassIfHighestQuality: false,
+  bypassIfBestCriteria: false,
   bypassIfAboveCustomFormatScore: false,
   minimumCustomFormatScore: 0,
   order: 0,

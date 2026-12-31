@@ -71,7 +71,7 @@ namespace NzbDrone.Core.Test.Datastore
             Convert.ToInt64(profiles[0]["TorrentDelay"]).Should().Be(0);
             Convert.ToInt64(profiles[0]["Order"]).Should().Be(int.MaxValue);
             profiles[0]["Tags"].Should().Be("[]");
-            Convert.ToInt64(profiles[0]["BypassIfHighestQuality"]).Should().Be(1);
+            Convert.ToInt64(profiles[0]["BypassIfBestCriteria"]).Should().Be(1);
             Convert.ToInt64(profiles[0]["BypassIfAboveCustomFormatScore"]).Should().Be(0);
         }
 

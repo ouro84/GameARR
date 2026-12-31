@@ -11,7 +11,7 @@ public class DelayProfileResource : RestResource
     public DownloadProtocol PreferredProtocol { get; set; }
     public int UsenetDelay { get; set; }
     public int TorrentDelay { get; set; }
-    public bool BypassIfHighestQuality { get; set; }
+    public bool BypassIfBestCriteria { get; set; }
     public bool BypassIfAboveCustomFormatScore { get; set; }
     public int MinimumCustomFormatScore { get; set; }
     public int Order { get; set; }
@@ -30,7 +30,7 @@ public static class DelayProfileResourceMapper
             PreferredProtocol = model.PreferredProtocol,
             UsenetDelay = model.UsenetDelay,
             TorrentDelay = model.TorrentDelay,
-            BypassIfHighestQuality = model.BypassIfHighestQuality,
+            BypassIfBestCriteria = model.BypassIfBestCriteria,
             BypassIfAboveCustomFormatScore = model.BypassIfAboveCustomFormatScore,
             MinimumCustomFormatScore = model.MinimumCustomFormatScore,
             Order = model.Order,
@@ -48,7 +48,7 @@ public static class DelayProfileResourceMapper
             PreferredProtocol = resource.PreferredProtocol,
             UsenetDelay = resource.UsenetDelay,
             TorrentDelay = resource.TorrentDelay,
-            BypassIfHighestQuality = resource.BypassIfHighestQuality,
+            BypassIfBestCriteria = resource.BypassIfBestCriteria,
             BypassIfAboveCustomFormatScore = resource.BypassIfAboveCustomFormatScore,
             MinimumCustomFormatScore = resource.MinimumCustomFormatScore,
             Order = resource.Order,

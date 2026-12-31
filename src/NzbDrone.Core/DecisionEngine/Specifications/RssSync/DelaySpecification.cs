@@ -46,7 +46,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
             _logger.Debug("Delay Profile requires a waiting period of {0} minutes for {1}", delay, subject.Release.DownloadProtocol);
 
             // No later release can be better
-            if (delayProfile.BypassIfHighestQuality && isPreferredProtocol)
+            if (delayProfile.BypassIfBestCriteria && isPreferredProtocol)
             {
                 if (new ReleaseCriteriaComparer(subject.Platform.PreferenceProfile).IsBest(subject.ParsedContentInfo.Criteria))
                 {

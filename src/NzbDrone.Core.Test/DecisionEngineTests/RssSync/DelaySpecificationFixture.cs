@@ -95,7 +95,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         public void should_be_true_when_release_is_the_best_of_the_profile_and_bypass_enabled()
         {
             _delayProfile.UsenetDelay = 720;
-            _delayProfile.BypassIfHighestQuality = true;
+            _delayProfile.BypassIfBestCriteria = true;
 
             _remoteContent.Release.PublishDate = DateTime.UtcNow;
             _remoteContent.ParsedContentInfo.Criteria.Languages = new List<Language> { Language.French };
@@ -107,7 +107,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         public void should_be_false_when_a_better_release_can_come_and_bypass_enabled()
         {
             _delayProfile.UsenetDelay = 720;
-            _delayProfile.BypassIfHighestQuality = true;
+            _delayProfile.BypassIfBestCriteria = true;
 
             _remoteContent.Release.PublishDate = DateTime.UtcNow;
 

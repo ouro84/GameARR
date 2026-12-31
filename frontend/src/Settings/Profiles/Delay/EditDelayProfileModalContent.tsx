@@ -75,7 +75,7 @@ function EditDelayProfileModalContent({
     preferredProtocol,
     usenetDelay,
     torrentDelay,
-    bypassIfHighestQuality,
+    bypassIfBestCriteria,
     bypassIfAboveCustomFormatScore,
     minimumCustomFormatScore,
     tags,
@@ -200,14 +200,14 @@ function EditDelayProfileModalContent({
 
           <ModalSection title={translate('ProfileSectionBypass')}>
             <FormRow>
-              <FormLabel>{translate('BypassDelayIfHighestQuality')}</FormLabel>
+              <FormLabel>{translate('BypassDelayIfBestCriteria')}</FormLabel>
               <FormInputHelpText
-                text={translate('BypassDelayIfHighestQualityHelpText')}
+                text={translate('BypassDelayIfBestCriteriaHelpText')}
               />
               <FormInput
                 type={inputTypes.CHECK}
-                name="bypassIfHighestQuality"
-                {...bypassIfHighestQuality}
+                name="bypassIfBestCriteria"
+                {...bypassIfBestCriteria}
                 onChange={handleInputChange}
               />
             </FormRow>
