@@ -48,11 +48,6 @@
   /* Modal */
   --modalBodyPadding: 30px;
 
-  /* Series index */
-  --gameIndexColumnPadding: 12px;
-  --gameIndexColumnPaddingSmallScreen: 6px;
-  --seriesIndexOverviewInfoRowHeight: 21px;
-
   /* Font families */
   --defaultFontFamily: "Inter", ui-sans-serif, system-ui, "Helvetica Neue", Helvetica, Arial, sans-serif;
   --editorialFontFamily: "Fraunces", "Iowan Old Style", Georgia, serif;

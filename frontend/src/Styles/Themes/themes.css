@@ -186,7 +186,6 @@
   --calendarColorImpairedFullColorPattern: none;
   --calendarColorImpairedFullColorDiagonalPattern: none;
   --tableRowHoverBackgroundColor: oklch(0% 0 0 / 0.04);
-  --addSeriesBackgroundColor: var(--paperWarm);
   --gameBackgroundColor: var(--paperWarm);
 
   /* Sit on artwork, so theme-independent: no dark-block override */
@@ -402,7 +401,6 @@
   --colorImpairedGradient: oklch(33% 0.015 260);
   --calendarColorImpairedFullColorGradient: oklch(97% 0.002 247 / 0.07);
   --tableRowHoverBackgroundColor: oklch(100% 0 0 / 0.04);
-  --addSeriesBackgroundColor: oklch(27% 0.014 260);
   --gameBackgroundColor: oklch(27% 0.014 260);
   --searchIconContainerBackgroundColor: oklch(27% 0.014 260);
   --collapseButtonBackgroundColor: oklch(27% 0.014 260);
