@@ -4,6 +4,7 @@ using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.Blocklisting;
 using NzbDrone.Core.Download;
+using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 
@@ -41,6 +42,17 @@ namespace NzbDrone.Core.Test.Blocklisting
 
             Mocker.GetMock<IBlocklistRepository>()
                 .Verify(v => v.Insert(It.Is<Blocklist>(b => b.ContentIds == _event.ContentIds)), Times.Once());
+        }
+
+        [Test]
+        public void should_keep_the_criteria_of_the_release()
+        {
+            _event.Criteria = new ReleaseCriteria { Regions = [Region.Europe] };
+
+            Subject.Handle(_event);
+
+            Mocker.GetMock<IBlocklistRepository>()
+                .Verify(v => v.Insert(It.Is<Blocklist>(b => b.Criteria == _event.Criteria)), Times.Once());
         }
 
         [Test]

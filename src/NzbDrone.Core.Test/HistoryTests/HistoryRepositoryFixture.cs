@@ -48,6 +48,20 @@ namespace NzbDrone.Core.Test.HistoryTests
         }
 
         [Test]
+        public void should_read_back_the_criteria()
+        {
+            var history = Builder<ContentHistory>.CreateNew()
+                .With(c => c.Languages = new List<Language> { Language.English })
+                .With(c => c.Quality = new QualityModel())
+                .With(c => c.Criteria = new ReleaseCriteria { Regions = [Region.Europe], Formats = ["ISO"] })
+                .BuildNew();
+
+            Subject.Insert(history);
+
+            StoredModel.Criteria.Should().BeEquivalentTo(history.Criteria);
+        }
+
+        [Test]
         public void should_get_history_of_a_content()
         {
             var game = Builder<Game>.CreateNew().BuildNew();

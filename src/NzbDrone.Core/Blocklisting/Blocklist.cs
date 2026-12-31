@@ -26,5 +26,6 @@ namespace NzbDrone.Core.Blocklisting
         public string Source { get; set; }
         public string TorrentInfoHash { get; set; }
         public List<Language> Languages { get; set; }
+        public ReleaseCriteria Criteria { get; set; }
     }
 }

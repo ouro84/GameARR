@@ -128,6 +128,9 @@ namespace NzbDrone.Core.MediaFiles.ContentImport
 
                         foreach (var previousFile in previousFiles)
                         {
+                            // The names on disk do not give back the criteria of the release that brought the file
+                            contentFile.Criteria ??= previousFile.Criteria;
+
                             _mediaFileService.Delete(previousFile, DeleteMediaFileReason.ManualOverride);
                         }
                     }

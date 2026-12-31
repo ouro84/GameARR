@@ -25,6 +25,9 @@ namespace NzbDrone.Core.Parser.Model
         public List<DeletedContentFile> OldFiles { get; set; }
         public QualityModel Quality { get; set; }
         public List<Language> Languages { get; set; } = [];
+
+        // Null when the release of the file is not known, as after a disk scan
+        public ReleaseCriteria Criteria { get; set; }
         public IndexerFlags IndexerFlags { get; set; }
         public MediaInfoModel MediaInfo { get; set; }
         public bool ExistingFile { get; set; }
@@ -95,6 +98,7 @@ namespace NzbDrone.Core.Parser.Model
                 Contents = Contents,
                 ReleaseGroup = ReleaseGroup,
                 Languages = Languages,
+                Criteria = Criteria,
                 IndexerFlags = IndexerFlags,
                 SceneName = SceneName,
                 OriginalFilePath = GetOriginalFilePath()

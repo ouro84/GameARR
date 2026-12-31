@@ -30,6 +30,7 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("Message").AsString().Nullable()
                 .WithColumn("TorrentInfoHash").AsString().Nullable()
                 .WithColumn("Languages").AsString().NotNullable()
+                .WithColumn("Criteria").AsString().Nullable()
                 .WithColumn("IndexerFlags").AsInt32().NotNullable().WithDefaultValue(0)
                 .WithColumn("Source").AsString().Nullable();
 
@@ -126,6 +127,7 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("RelativePath").AsString().Nullable()
                 .WithColumn("OriginalFilePath").AsString().Nullable()
                 .WithColumn("Languages").AsString().NotNullable()
+                .WithColumn("Criteria").AsString().Nullable()
                 .WithColumn("IndexerFlags").AsInt32().NotNullable().WithDefaultValue(0)
                 .WithColumn("ReleaseHash").AsString().Nullable();
 
@@ -167,7 +169,8 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("Data").AsString().NotNullable()
                 .WithColumn("EventType").AsInt32().Nullable()
                 .WithColumn("DownloadId").AsString().Nullable()
-                .WithColumn("Languages").AsString().NotNullable();
+                .WithColumn("Languages").AsString().NotNullable()
+                .WithColumn("Criteria").AsString().Nullable();
 
             Create.Index("IX_History_Date").OnTable("History")
                 .OnColumn("Date").Ascending();
@@ -299,7 +302,8 @@ namespace NzbDrone.Core.Datastore.Migration
             Create.TableForModel("Platforms")
                 .WithColumn("Key").AsString().NotNullable().Unique()
                 .WithColumn("Name").AsString().NotNullable()
-                .WithColumn("IgdbIds").AsString().NotNullable();
+                .WithColumn("IgdbIds").AsString().NotNullable()
+                .WithColumn("PreferenceProfile").AsString().NotNullable();
 
             Create.TableForModel("QualityDefinitions")
                 .WithColumn("Quality").AsInt32().NotNullable().Unique()

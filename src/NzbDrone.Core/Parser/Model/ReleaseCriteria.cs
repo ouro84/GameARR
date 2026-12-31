@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json.Serialization;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Datastore;
 using NzbDrone.Core.Languages;
@@ -19,6 +20,9 @@ public class ReleaseCriteria : IEmbeddedDocument
 
     // False means that the name says nothing: no name calls its own dump a bad one
     public bool IsVerifiedDump { get; set; }
+
+    [JsonIgnore]
+    public bool IsEmpty => Languages.Empty() && !IsMultiLanguage && Regions.Empty() && Formats.Empty() && !IsVerifiedDump;
 
     public override string ToString()
     {

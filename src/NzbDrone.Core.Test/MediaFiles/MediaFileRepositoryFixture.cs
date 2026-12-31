@@ -5,6 +5,7 @@ using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
@@ -47,6 +48,35 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             gameFiles.Should().HaveCount(4);
             gameFiles.Should().OnlyContain(c => c.GameId == 12);
+        }
+
+        // No criteria (null) means that the release is unknown, empty criteria that its name says nothing
+        [Test]
+        public void should_tell_unknown_criteria_from_empty_ones()
+        {
+            var files = Builder<ContentFile>.CreateListOfSize(3)
+                .All()
+                .With(c => c.Languages = new List<Language> { Language.English })
+                .With(c => c.Quality = new QualityModel(Quality.Bluray720p))
+                .With(c => c.Criteria = null)
+                .TheFirst(1)
+                .With(c => c.Criteria = new ReleaseCriteria())
+                .TheNext(1)
+                .With(c => c.Criteria = new ReleaseCriteria
+                {
+                    Languages = [Language.French],
+                    IsMultiLanguage = true,
+                    Regions = [Region.Europe],
+                    Formats = ["ISO"],
+                    IsVerifiedDump = true
+                })
+                .BuildListOfNew();
+
+            Db.InsertMany(files);
+
+            Subject.Get(files[0].Id).Criteria.Should().BeEquivalentTo(new ReleaseCriteria());
+            Subject.Get(files[1].Id).Criteria.Should().BeEquivalentTo(files[1].Criteria);
+            Subject.Get(files[2].Id).Criteria.Should().BeNull();
         }
 
         [Test]

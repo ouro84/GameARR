@@ -152,6 +152,7 @@ namespace NzbDrone.Core.Download
                 Data = historyItem.Data,
                 TrackedDownload = trackedDownload,
                 Languages = historyItem.Languages,
+                Criteria = historyItem.Criteria,
                 SkipRedownload = skipRedownload,
                 ReleaseSource = releaseSource,
             };

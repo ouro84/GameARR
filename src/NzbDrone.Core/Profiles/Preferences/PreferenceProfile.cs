@@ -51,6 +51,13 @@ public class PreferenceProfile : IEmbeddedDocument
         AddMissing(Formats, platform.Formats, true);
     }
 
+    public void AddMissingCustomFormats(IEnumerable<CustomFormat> customFormats)
+    {
+        var missing = customFormats.Where(c => CustomFormatItems.All(i => i.Format.Id != c.Id));
+
+        CustomFormatItems.InsertRange(0, missing.Select(c => new ProfileFormatItem { Format = c, Score = 0 }).ToList());
+    }
+
     public int CalculateCustomFormatScore(List<CustomFormat> formats)
     {
         return CustomFormatItems.Where(x => formats.Contains(x.Format)).Sum(x => x.Score);

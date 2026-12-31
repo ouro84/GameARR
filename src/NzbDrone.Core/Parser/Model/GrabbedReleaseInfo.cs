@@ -11,6 +11,7 @@ namespace NzbDrone.Core.Parser.Model
         public string Indexer { get; set; }
         public long Size { get; set; }
         public IndexerFlags IndexerFlags { get; set; }
+        public ReleaseCriteria Criteria { get; set; }
 
         public List<int> ContentIds { get; set; }
 
@@ -29,6 +30,7 @@ namespace NzbDrone.Core.Parser.Model
             Size = size;
             ContentIds = contentIds;
             IndexerFlags = indexerFlags;
+            Criteria = grabbedHistory.Criteria;
         }
     }
 }

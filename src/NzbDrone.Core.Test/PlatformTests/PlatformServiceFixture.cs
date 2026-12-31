@@ -1,9 +1,13 @@
 using System.Linq;
 using FluentAssertions;
+using Moq;
 using NUnit.Framework;
+using NzbDrone.Core.CustomFormats;
+using NzbDrone.Core.CustomFormats.Events;
 using NzbDrone.Core.Datastore;
 using NzbDrone.Core.Lifecycle;
 using NzbDrone.Core.Platforms;
+using NzbDrone.Core.Profiles.Preferences;
 using NzbDrone.Core.Test.Framework;
 
 namespace NzbDrone.Core.Test.PlatformTests
@@ -14,7 +18,19 @@ namespace NzbDrone.Core.Test.PlatformTests
         [SetUp]
         public void Setup()
         {
+            GivenCustomFormats();
+
             Mocker.SetConstant<IPlatformRepository>(Mocker.Resolve<PlatformRepository>());
+        }
+
+        private void GivenCustomFormats(params CustomFormat[] customFormats)
+        {
+            Mocker.GetMock<ICustomFormatService>().Setup(s => s.All()).Returns(customFormats.ToList());
+        }
+
+        private Platform GetStored(string key)
+        {
+            return Subject.All().Single(p => p.Key == key);
         }
 
         private void Start()
@@ -65,6 +81,107 @@ namespace NzbDrone.Core.Test.PlatformTests
             Start();
 
             AllStoredModels.Single(p => p.Key == "gone").Should().BeEquivalentTo(stored);
+        }
+
+        [Test]
+        public void should_give_each_platform_the_default_preference_profile_on_first_start()
+        {
+            Start();
+
+            foreach (var definition in PlatformCatalog.All)
+            {
+                GetStored(definition.Key).PreferenceProfile.Should().BeEquivalentTo(PreferenceProfile.CreateDefault(definition), o => o.WithStrictOrdering());
+            }
+        }
+
+        [Test]
+        public void should_keep_a_modified_preference_profile_on_restart()
+        {
+            Start();
+
+            var ps2 = GetStored("ps2");
+            ps2.PreferenceProfile.Languages.Reverse();
+            ps2.PreferenceProfile.Regions[0].Allowed = false;
+            ps2.PreferenceProfile.Formats.Reverse();
+            ps2.PreferenceProfile.Formats[0].Allowed = false;
+            ps2.PreferenceProfile.PreferVerifiedDump = false;
+            ps2.PreferenceProfile.UpgradeAllowed = false;
+            ps2.PreferenceProfile.MinCustomFormatScore = 10;
+            Subject.Update(ps2);
+
+            Start();
+
+            GetStored("ps2").PreferenceProfile.Should().BeEquivalentTo(ps2.PreferenceProfile, o => o.WithStrictOrdering());
+        }
+
+        [Test]
+        public void should_add_a_format_new_to_the_catalog_last_and_allowed_on_restart()
+        {
+            Start();
+
+            var ps2 = GetStored("ps2");
+            ps2.PreferenceProfile.Formats.RemoveAll(f => f.Value == "ISO");
+            Subject.Update(ps2);
+
+            Start();
+
+            var formats = GetStored("ps2").PreferenceProfile.Formats;
+            formats.Select(f => f.Value).Should().Equal("CHD", "IMG", "CSO", "ISO");
+            formats.Last().Allowed.Should().BeTrue();
+        }
+
+        [Test]
+        public void should_list_every_custom_format_without_a_score_on_start()
+        {
+            Start();
+            GivenCustomFormats(new CustomFormat("Repack") { Id = 1 });
+
+            Start();
+
+            GetStored("pc").PreferenceProfile.CustomFormatItems.Should().ContainSingle(i => i.Format.Name == "Repack" && i.Score == 0);
+        }
+
+        [Test]
+        public void should_add_a_new_custom_format_to_every_profile()
+        {
+            Start();
+            var customFormat = new CustomFormat("Repack") { Id = 1 };
+            GivenCustomFormats(customFormat);
+
+            Subject.Handle(new CustomFormatAddedEvent(customFormat));
+
+            Subject.All().Should().OnlyContain(p => p.PreferenceProfile.CustomFormatItems.Single().Format.Id == 1);
+            VerifyEventPublished<PreferenceProfilesUpdatedEvent>(Times.Once());
+        }
+
+        [Test]
+        public void should_remove_a_deleted_custom_format_and_an_unreachable_minimum_score()
+        {
+            var customFormat = new CustomFormat("Repack") { Id = 1 };
+            GivenCustomFormats(customFormat);
+            Start();
+
+            var pc = GetStored("pc");
+            pc.PreferenceProfile.CustomFormatItems.Single().Score = 10;
+            pc.PreferenceProfile.MinCustomFormatScore = 10;
+            Subject.Update(pc);
+            GetStored("pc").PreferenceProfile.CalculateCustomFormatScore([customFormat]).Should().Be(10);
+
+            Subject.Handle(new CustomFormatDeletedEvent(customFormat));
+
+            GetStored("pc").PreferenceProfile.CustomFormatItems.Should().BeEmpty();
+            GetStored("pc").PreferenceProfile.MinCustomFormatScore.Should().Be(0);
+        }
+
+        [Test]
+        public void should_publish_an_event_when_a_platform_is_updated()
+        {
+            Start();
+            var pc = GetStored("pc");
+
+            Subject.Update(pc);
+
+            VerifyEventPublished<PreferenceProfilesUpdatedEvent>(Times.Once());
         }
 
         [Test]
