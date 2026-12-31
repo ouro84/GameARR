@@ -45,6 +45,7 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
         private readonly ILocalContentCustomFormatCalculationService _localContentFormatCalculator;
         private readonly IPlatformService _platformService;
         private readonly IEventAggregator _eventAggregator;
+        private readonly IPlatformPathService _platformPathService;
         private readonly Logger _logger;
 
         public ManualImportService(IDiskProvider diskProvider,
@@ -63,6 +64,7 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
                                    ICustomFormatCalculationService formatCalculator,
                                    IPlatformService platformService,
                                    IEventAggregator eventAggregator,
+                                   IPlatformPathService platformPathService,
                                    Logger logger)
         {
             _diskProvider = diskProvider;
@@ -81,6 +83,7 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
             _formatCalculator = formatCalculator;
             _platformService = platformService;
             _eventAggregator = eventAggregator;
+            _platformPathService = platformPathService;
             _logger = logger;
         }
 
@@ -476,7 +479,7 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
         {
             var item = new ManualImportItem();
 
-            item.Path = Path.Combine(game.Path, contentFile.RelativePath);
+            item.Path = _platformPathService.GetPath(game, contentFile);
             item.FolderName = folderName;
             item.RelativePath = contentFile.RelativePath;
             item.Name = GetName(item.Path, contentFile.IsFolder);

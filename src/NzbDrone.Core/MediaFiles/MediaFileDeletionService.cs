@@ -1,5 +1,4 @@
 using System;
-using System.IO;
 using System.Linq;
 using System.Net;
 using NLog;
@@ -13,6 +12,7 @@ using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging;
 using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Messaging.Events;
+using NzbDrone.Core.Platforms;
 using NzbDrone.Core.RootFolders;
 using NzbDrone.Core.Tv;
 using NzbDrone.Core.Tv.Events;
@@ -37,6 +37,7 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IDiskElementService _diskElementService;
         private readonly IConfigService _configService;
         private readonly ICommandResultReporter _commandResultReporter;
+        private readonly IPlatformPathService _platformPathService;
         private readonly Logger _logger;
 
         public MediaFileDeletionService(IDiskProvider diskProvider,
@@ -47,6 +48,7 @@ namespace NzbDrone.Core.MediaFiles
                                         IDiskElementService diskElementService,
                                         IConfigService configService,
                                         ICommandResultReporter commandResultReporter,
+                                        IPlatformPathService platformPathService,
                                         Logger logger)
         {
             _diskProvider = diskProvider;
@@ -57,6 +59,7 @@ namespace NzbDrone.Core.MediaFiles
             _diskElementService = diskElementService;
             _configService = configService;
             _commandResultReporter = commandResultReporter;
+            _platformPathService = platformPathService;
             _logger = logger;
         }
 
@@ -161,7 +164,7 @@ namespace NzbDrone.Core.MediaFiles
 
         private bool DeleteFromDisk(Game game, ContentFile contentFile)
         {
-            var path = Path.Combine(game.Path, contentFile.RelativePath);
+            var path = _platformPathService.GetPath(game, contentFile);
 
             if (!_diskElementService.CanRemove(game, path))
             {

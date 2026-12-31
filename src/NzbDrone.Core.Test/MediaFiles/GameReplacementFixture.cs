@@ -13,6 +13,7 @@ using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Platforms;
 using NzbDrone.Core.RootFolders;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
@@ -272,6 +273,7 @@ namespace NzbDrone.Core.Test.MediaFiles
                 Mocker.Resolve<IRootFolderService>(),
                 Mocker.Resolve<IEventAggregator>(),
                 config,
+                Mocker.Resolve<IPlatformPathService>(),
                 TestLogger);
 
             return new UpgradeMediaFileService(new RecycleBinProvider(transfer, disk, config, TestLogger),
@@ -279,6 +281,7 @@ namespace NzbDrone.Core.Test.MediaFiles
                 mover,
                 disk,
                 GetElementService(disk),
+                Mocker.Resolve<IPlatformPathService>(),
                 TestLogger);
         }
 
@@ -407,7 +410,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             var transfer = new DiskElementTransferService(_realDisk, new DiskTransferService(_realDisk, TestLogger), TestLogger);
 
-            new AbandonedElementService(_realDisk, Mocker.Resolve<IMediaFileService>(), transfer, TestLogger).Recover(_game);
+            new AbandonedElementService(_realDisk, Mocker.Resolve<IMediaFileService>(), transfer, Mocker.Resolve<IPlatformPathService>(), TestLogger).Recover(_game);
         }
 
         [Test]

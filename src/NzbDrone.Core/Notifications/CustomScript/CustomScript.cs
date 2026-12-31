@@ -12,6 +12,7 @@ using NzbDrone.Core.Configuration;
 using NzbDrone.Core.HealthCheck;
 using NzbDrone.Core.Localization;
 using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.Platforms;
 using NzbDrone.Core.Tags;
 using NzbDrone.Core.ThingiProvider;
 using NzbDrone.Core.Tv;
@@ -27,6 +28,7 @@ namespace NzbDrone.Core.Notifications.CustomScript
         private readonly IProcessProvider _processProvider;
         private readonly ITagRepository _tagRepository;
         private readonly ILocalizationService _localizationService;
+        private readonly IPlatformPathService _platformPathService;
         private readonly Logger _logger;
 
         public CustomScript(IConfigFileProvider configFileProvider,
@@ -35,6 +37,7 @@ namespace NzbDrone.Core.Notifications.CustomScript
             IProcessProvider processProvider,
             ITagRepository tagRepository,
             ILocalizationService localizationService,
+            IPlatformPathService platformPathService,
             Logger logger)
         {
             _configFileProvider = configFileProvider;
@@ -43,6 +46,7 @@ namespace NzbDrone.Core.Notifications.CustomScript
             _processProvider = processProvider;
             _tagRepository = tagRepository;
             _localizationService = localizationService;
+            _platformPathService = platformPathService;
             _logger = logger;
         }
 
@@ -97,7 +101,7 @@ namespace NzbDrone.Core.Notifications.CustomScript
             environmentVariables.Add("Sonarr_ContentFile_Id", contentFile.Id.ToString());
             environmentVariables.Add("Sonarr_ContentFile_ContentCount", contentFile.Contents.Value.Count.ToString());
             environmentVariables.Add("Sonarr_ContentFile_RelativePath", contentFile.RelativePath);
-            environmentVariables.Add("Sonarr_ContentFile_Path", Path.Combine(game.Path, contentFile.RelativePath));
+            environmentVariables.Add("Sonarr_ContentFile_Path", _platformPathService.GetPath(game, contentFile));
             environmentVariables.Add("Sonarr_ContentFile_ContentIds", string.Join(",", contentFile.Contents.Value.Select(e => e.Id)));
             environmentVariables.Add("Sonarr_ContentFile_PlatformId", contentFile.PlatformId.ToString());
             environmentVariables.Add("Sonarr_ContentFile_ContentNumbers", string.Join(",", contentFile.Contents.Value.Select(e => e.ContentNumber)));
@@ -122,7 +126,7 @@ namespace NzbDrone.Core.Notifications.CustomScript
             if (message.OldFiles.Any())
             {
                 environmentVariables.Add("Sonarr_DeletedRelativePaths", string.Join("|", message.OldFiles.Select(e => e.ContentFile.RelativePath)));
-                environmentVariables.Add("Sonarr_DeletedPaths", string.Join("|", message.OldFiles.Select(e => Path.Combine(game.Path, e.ContentFile.RelativePath))));
+                environmentVariables.Add("Sonarr_DeletedPaths", string.Join("|", message.OldFiles.Select(e => _platformPathService.GetPath(game, e.ContentFile))));
                 environmentVariables.Add("Sonarr_DeletedDateAdded", string.Join("|", message.OldFiles.Select(e => e.ContentFile.DateAdded)));
                 environmentVariables.Add("Sonarr_DeletedRecycleBinPaths", string.Join("|", message.OldFiles.Select(e => e.RecycleBinPath ?? string.Empty)));
             }
@@ -144,7 +148,7 @@ namespace NzbDrone.Core.Notifications.CustomScript
             environmentVariables.Add("Sonarr_ContentFile_Ids", string.Join("|", contentFiles.Select(f => f.Id)));
             environmentVariables.Add("Sonarr_ContentFile_Count", message.ContentFiles.Count.ToString());
             environmentVariables.Add("Sonarr_ContentFile_RelativePaths", string.Join("|", contentFiles.Select(f => f.RelativePath)));
-            environmentVariables.Add("Sonarr_ContentFile_Paths", string.Join("|", contentFiles.Select(f => Path.Combine(game.Path, f.RelativePath))));
+            environmentVariables.Add("Sonarr_ContentFile_Paths", string.Join("|", contentFiles.Select(f => _platformPathService.GetPath(game, f))));
             environmentVariables.Add("Sonarr_ContentFile_ContentIds", string.Join(",", contents.Select(e => e.Id)));
             environmentVariables.Add("Sonarr_ContentFile_PlatformId", contents.First().PlatformId.ToString());
             environmentVariables.Add("Sonarr_ContentFile_ContentNumbers", string.Join(",", contents.Select(e => e.ContentNumber)));
@@ -180,7 +184,7 @@ namespace NzbDrone.Core.Notifications.CustomScript
 
             environmentVariables.Add("Sonarr_ContentFile_Ids", string.Join(",", renamedFiles.Select(e => e.ContentFile.Id)));
             environmentVariables.Add("Sonarr_ContentFile_RelativePaths", string.Join("|", renamedFiles.Select(e => e.ContentFile.RelativePath)));
-            environmentVariables.Add("Sonarr_ContentFile_Paths", string.Join("|", renamedFiles.Select(e => Path.Combine(game.Path, e.ContentFile.RelativePath))));
+            environmentVariables.Add("Sonarr_ContentFile_Paths", string.Join("|", renamedFiles.Select(e => _platformPathService.GetPath(game, e.ContentFile))));
             environmentVariables.Add("Sonarr_ContentFile_PreviousRelativePaths", string.Join("|", renamedFiles.Select(e => e.PreviousRelativePath)));
             environmentVariables.Add("Sonarr_ContentFile_PreviousPaths", string.Join("|", renamedFiles.Select(e => e.PreviousPath)));
 
@@ -200,7 +204,7 @@ namespace NzbDrone.Core.Notifications.CustomScript
             environmentVariables.Add("Sonarr_ContentFile_Id", contentFile.Id.ToString());
             environmentVariables.Add("Sonarr_ContentFile_ContentCount", contentFile.Contents.Value.Count.ToString());
             environmentVariables.Add("Sonarr_ContentFile_RelativePath", contentFile.RelativePath);
-            environmentVariables.Add("Sonarr_ContentFile_Path", Path.Combine(game.Path, contentFile.RelativePath));
+            environmentVariables.Add("Sonarr_ContentFile_Path", _platformPathService.GetPath(game, contentFile));
             environmentVariables.Add("Sonarr_ContentFile_ContentIds", string.Join(",", contentFile.Contents.Value.Select(e => e.Id)));
             environmentVariables.Add("Sonarr_ContentFile_PlatformId", contentFile.PlatformId.ToString());
             environmentVariables.Add("Sonarr_ContentFile_ContentNumbers", string.Join(",", contentFile.Contents.Value.Select(e => e.ContentNumber)));

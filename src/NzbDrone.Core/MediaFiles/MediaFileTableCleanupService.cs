@@ -1,8 +1,8 @@
 using System;
-using System.IO;
 using NLog;
 using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
+using NzbDrone.Core.Platforms;
 using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.MediaFiles
@@ -17,16 +17,19 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IMediaFileService _mediaFileService;
         private readonly IContentService _contentService;
         private readonly IDiskProvider _diskProvider;
+        private readonly IPlatformPathService _platformPathService;
         private readonly Logger _logger;
 
         public MediaFileTableCleanupService(IMediaFileService mediaFileService,
                                             IContentService contentService,
                                             IDiskProvider diskProvider,
+                                            IPlatformPathService platformPathService,
                                             Logger logger)
         {
             _mediaFileService = mediaFileService;
             _contentService = contentService;
             _diskProvider = diskProvider;
+            _platformPathService = platformPathService;
             _logger = logger;
         }
 
@@ -38,10 +41,11 @@ namespace NzbDrone.Core.MediaFiles
             foreach (var gameFile in gameFiles)
             {
                 var contentFile = gameFile;
-                var contentFilePath = Path.Combine(game.Path, contentFile.RelativePath);
 
                 try
                 {
+                    var contentFilePath = _platformPathService.GetPath(game, contentFile);
+
                     if (!_diskProvider.ElementExists(contentFilePath))
                     {
                         _logger.Debug("File [{0}] no longer exists on disk, removing from db", contentFilePath);

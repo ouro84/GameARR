@@ -24,8 +24,9 @@ namespace Sonarr.Api.V5.Calendar
                             IUpgradableSpecification upgradableSpecification,
                             ITagService tagService,
                             ICustomFormatCalculationService formatCalculator,
-                            IPlatformService platformService)
-            : base(contentService, gameService, upgradableSpecification, formatCalculator, platformService, signalR)
+                            IPlatformService platformService,
+                            IPlatformPathService platformPathService)
+            : base(contentService, gameService, upgradableSpecification, formatCalculator, platformService, platformPathService, signalR)
         {
             _tagService = tagService;
         }

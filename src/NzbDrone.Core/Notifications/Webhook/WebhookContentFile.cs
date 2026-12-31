@@ -12,11 +12,11 @@ namespace NzbDrone.Core.Notifications.Webhook
         {
         }
 
-        public WebhookContentFile(ContentFile contentFile)
+        public WebhookContentFile(ContentFile contentFile, string path)
         {
             Id = contentFile.Id;
             RelativePath = contentFile.RelativePath;
-            Path = System.IO.Path.Combine(contentFile.Game.Value.Path, contentFile.RelativePath);
+            Path = path;
             Criteria = contentFile.Criteria;
             ReleaseGroup = contentFile.ReleaseGroup;
             SceneName = contentFile.SceneName;

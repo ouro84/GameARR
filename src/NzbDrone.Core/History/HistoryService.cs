@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using NLog;
 using NzbDrone.Common.Extensions;
@@ -10,6 +9,7 @@ using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Platforms;
 using NzbDrone.Core.Tv.Events;
 
 namespace NzbDrone.Core.History
@@ -40,11 +40,13 @@ namespace NzbDrone.Core.History
                                   IHandle<DownloadIgnoredEvent>
     {
         private readonly IHistoryRepository _historyRepository;
+        private readonly IPlatformPathService _platformPathService;
         private readonly Logger _logger;
 
-        public HistoryService(IHistoryRepository historyRepository, Logger logger)
+        public HistoryService(IHistoryRepository historyRepository, IPlatformPathService platformPathService, Logger logger)
         {
             _historyRepository = historyRepository;
+            _platformPathService = platformPathService;
             _logger = logger;
         }
 
@@ -218,7 +220,7 @@ namespace NzbDrone.Core.History
 
                 history.Data.Add("FileId", message.ImportedContent.Id.ToString());
                 history.Data.Add("DroppedPath", message.ContentInfo.Path);
-                history.Data.Add("ImportedPath", Path.Combine(message.ContentInfo.Game.Path, message.ImportedContent.RelativePath));
+                history.Data.Add("ImportedPath", _platformPathService.GetPath(message.ContentInfo.Game, message.ImportedContent));
                 history.Data.Add("DownloadClient", message.DownloadClientInfo?.Type);
                 history.Data.Add("DownloadClientName", message.DownloadClientInfo?.Name);
                 history.Data.Add("ReleaseGroup", message.ContentInfo.ReleaseGroup);
@@ -297,7 +299,7 @@ namespace NzbDrone.Core.History
         {
             var sourcePath = message.OriginalPath;
             var sourceRelativePath = message.Game.Path.GetRelativePath(message.OriginalPath);
-            var path = Path.Combine(message.Game.Path, message.ContentFile.RelativePath);
+            var path = _platformPathService.GetPath(message.Game, message.ContentFile);
             var relativePath = message.ContentFile.RelativePath;
 
             foreach (var content in message.ContentFile.Contents.Value)

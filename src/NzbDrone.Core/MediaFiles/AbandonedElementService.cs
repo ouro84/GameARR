@@ -5,6 +5,7 @@ using System.Linq;
 using NLog;
 using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
+using NzbDrone.Core.Platforms;
 using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.MediaFiles
@@ -21,22 +22,25 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IDiskProvider _diskProvider;
         private readonly IMediaFileService _mediaFileService;
         private readonly IDiskElementTransferService _transferService;
+        private readonly IPlatformPathService _platformPathService;
         private readonly Logger _logger;
 
         public AbandonedElementService(IDiskProvider diskProvider,
                                        IMediaFileService mediaFileService,
                                        IDiskElementTransferService transferService,
+                                       IPlatformPathService platformPathService,
                                        Logger logger)
         {
             _diskProvider = diskProvider;
             _mediaFileService = mediaFileService;
             _transferService = transferService;
+            _platformPathService = platformPathService;
             _logger = logger;
         }
 
         public void Recover(Game game)
         {
-            var linkedPaths = _mediaFileService.GetFilesByGame(game.Id).Select(f => Path.Combine(game.Path, f.RelativePath)).ToList();
+            var linkedPaths = _mediaFileService.GetFilesByGame(game.Id).Select(f => _platformPathService.GetPath(game, f)).ToList();
 
             foreach (var folder in FindTemporaryFolders(game.Path, linkedPaths).ToList())
             {

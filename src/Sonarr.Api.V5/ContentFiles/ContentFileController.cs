@@ -32,6 +32,7 @@ public class ContentFileController : RestControllerWithSignalR<ContentFileResour
     private readonly ICustomFormatCalculationService _formatCalculator;
     private readonly IUpgradableSpecification _upgradableSpecification;
     private readonly IPlatformService _platformService;
+    private readonly IPlatformPathService _platformPathService;
 
     public ContentFileController(IBroadcastSignalRMessage signalRBroadcaster,
                          IMediaFileService mediaFileService,
@@ -39,7 +40,8 @@ public class ContentFileController : RestControllerWithSignalR<ContentFileResour
                          IGameService gameService,
                          ICustomFormatCalculationService formatCalculator,
                          IUpgradableSpecification upgradableSpecification,
-                         IPlatformService platformService)
+                         IPlatformService platformService,
+                         IPlatformPathService platformPathService)
         : base(signalRBroadcaster)
     {
         _mediaFileService = mediaFileService;
@@ -48,6 +50,7 @@ public class ContentFileController : RestControllerWithSignalR<ContentFileResour
         _formatCalculator = formatCalculator;
         _upgradableSpecification = upgradableSpecification;
         _platformService = platformService;
+        _platformPathService = platformPathService;
     }
 
     protected override ContentFileResource GetResourceById(int id)
@@ -62,7 +65,7 @@ public class ContentFileController : RestControllerWithSignalR<ContentFileResour
 
     private ContentFileResource MapToResource(ContentFile contentFile, Game game)
     {
-        return contentFile.ToResource(game, _platformService.GetById(contentFile.PlatformId).PreferenceProfile, _upgradableSpecification, _formatCalculator);
+        return contentFile.ToResource(game, _platformService.GetById(contentFile.PlatformId).PreferenceProfile, _upgradableSpecification, _formatCalculator, _platformPathService);
     }
 
     [HttpGet]

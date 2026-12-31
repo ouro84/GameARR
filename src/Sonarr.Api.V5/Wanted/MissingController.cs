@@ -21,8 +21,9 @@ public class MissingController : ContentControllerWithSignalR
                          IUpgradableSpecification upgradableSpecification,
                          ICustomFormatCalculationService formatCalculator,
                          IPlatformService platformService,
+                         IPlatformPathService platformPathService,
                          IBroadcastSignalRMessage signalRBroadcaster)
-        : base(contentService, gameService, upgradableSpecification, formatCalculator, platformService, signalRBroadcaster)
+        : base(contentService, gameService, upgradableSpecification, formatCalculator, platformService, platformPathService, signalRBroadcaster)
     {
     }
 

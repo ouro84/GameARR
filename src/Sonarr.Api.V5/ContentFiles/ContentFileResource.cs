@@ -3,6 +3,7 @@ using NzbDrone.Core.DecisionEngine.Specifications;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Platforms;
 using NzbDrone.Core.Profiles.Preferences;
 using NzbDrone.Core.Tv;
 using Sonarr.Api.V5.CustomFormats;
@@ -33,7 +34,7 @@ namespace Sonarr.Api.V5.ContentFiles
 
     public static class ContentFileResourceMapper
     {
-        public static ContentFileResource ToResource(this ContentFile model, Game game, PreferenceProfile profile, IUpgradableSpecification upgradableSpecification, ICustomFormatCalculationService formatCalculationService)
+        public static ContentFileResource ToResource(this ContentFile model, Game game, PreferenceProfile profile, IUpgradableSpecification upgradableSpecification, ICustomFormatCalculationService formatCalculationService, IPlatformPathService platformPathService)
         {
             model.Game = game;
             var customFormats = formatCalculationService?.ParseCustomFormat(model, model.Game) ?? [];
@@ -46,7 +47,7 @@ namespace Sonarr.Api.V5.ContentFiles
                 GameId = model.GameId,
                 PlatformId = model.PlatformId,
                 RelativePath = model.RelativePath,
-                Path = Path.Combine(game.Path, model.RelativePath),
+                Path = platformPathService.GetPath(game, model),
                 Size = model.Size,
                 DateAdded = model.DateAdded,
                 SceneName = model.SceneName,
