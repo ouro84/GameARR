@@ -56,10 +56,6 @@ function Menu({
   }, [menuButtonId]);
 
   const focusMenuButton = useCallback(() => {
-    if (document.activeElement !== document.body) {
-      return;
-    }
-
     document
       .getElementById(menuButtonId)
       ?.querySelector<HTMLElement>('button, a[href]')
@@ -69,7 +65,11 @@ function Menu({
   useEffect(() => {
     if (!isMenuOpen && shouldRestoreFocus.current) {
       shouldRestoreFocus.current = false;
-      const focusTimeout = window.setTimeout(focusMenuButton, 100);
+      const focusTimeout = window.setTimeout(() => {
+        if (document.activeElement === document.body) {
+          focusMenuButton();
+        }
+      }, 100);
 
       return () => window.clearTimeout(focusTimeout);
     }
@@ -128,11 +128,12 @@ function Menu({
     (isOpen: boolean, _event?: Event, reason?: string) => {
       setIsMenuOpen(isOpen);
 
+      // Right away, or the focus lock of a modal would take the focus first
       if (!isOpen && reason === 'escape-key') {
-        shouldRestoreFocus.current = true;
+        focusMenuButton();
       }
     },
-    []
+    [focusMenuButton]
   );
 
   const { refs, context, floatingStyles } = useFloating({

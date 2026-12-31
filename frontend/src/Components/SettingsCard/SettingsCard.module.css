@@ -96,11 +96,6 @@
   color: var(--inkFaint);
 }
 
-.statusValue {
-  color: var(--ink);
-  text-transform: none;
-}
-
 .labels {
   display: flex;
   flex-wrap: wrap;

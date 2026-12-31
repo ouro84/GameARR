@@ -1,9 +1,12 @@
 import classNames from 'classnames';
 import React, {
   ButtonHTMLAttributes,
+  ForwardedRef,
+  forwardRef,
   MouseEvent,
   RefCallback,
   useCallback,
+  useRef,
 } from 'react';
 import Icon from 'Components/Icon';
 import Menu from 'Components/Menu/Menu';
@@ -31,20 +34,22 @@ interface SortableHandleButtonProps
   onPress?: () => void;
 }
 
-function SortableHandleButton({
-  onPress,
-  ...props
-}: SortableHandleButtonProps) {
-  const handleClick = useCallback(
-    (event: MouseEvent<HTMLButtonElement>) => {
-      event.stopPropagation();
-      onPress?.();
-    },
-    [onPress]
-  );
+const SortableHandleButton = forwardRef(
+  (
+    { onPress, ...props }: SortableHandleButtonProps,
+    ref: ForwardedRef<HTMLButtonElement>
+  ) => {
+    const handleClick = useCallback(
+      (event: MouseEvent<HTMLButtonElement>) => {
+        event.stopPropagation();
+        onPress?.();
+      },
+      [onPress]
+    );
 
-  return <button onClick={handleClick} {...props} />;
-}
+    return <button ref={ref} onClick={handleClick} {...props} />;
+  }
+);
 
 function SortableHandle({
   className,
@@ -52,6 +57,17 @@ function SortableHandle({
   label,
   options,
 }: SortableHandleProps) {
+  const buttonRef = useRef<HTMLButtonElement>(null);
+
+  // The focus stays on the moved item. In a modal, the focus lock would send it to the first button.
+  const moveOptions = options.map((option) => ({
+    ...option,
+    onPress: () => {
+      option.onPress();
+      buttonRef.current?.focus();
+    },
+  }));
+
   return (
     <div className={classNames(styles.controls, className)}>
       <span
@@ -67,6 +83,7 @@ function SortableHandle({
 
       <Menu className={styles.menu} alignMenu="right">
         <SortableHandleButton
+          ref={buttonRef}
           className={styles.button}
           type="button"
           aria-label={translate('MoveItem', { item: label })}
@@ -75,7 +92,7 @@ function SortableHandle({
         </SortableHandleButton>
 
         <MenuContent>
-          {options.map((option) => (
+          {moveOptions.map((option) => (
             <MenuItem
               key={option.label}
               isDisabled={option.isDisabled}

@@ -1,0 +1,53 @@
+.heading {
+  margin: 0 0 12px;
+  color: var(--inkSoft);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 500;
+  font-size: 12px;
+  font-family: var(--defaultFontFamily);
+}
+
+.list {
+  overflow: hidden;
+  border: 1px solid var(--borderColor);
+  border-radius: 12px;
+  background-color: var(--paperWarm);
+  user-select: none;
+}
+
+.refusedHeading {
+  display: flex;
+  align-items: center;
+  padding: 12px 0 8px;
+  color: var(--inkMuted);
+  font-size: 13px;
+  gap: 6px;
+}
+
+.refusedButton {
+  composes: refusedHeading;
+
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--accent);
+  }
+}
+
+.refusedList {
+  composes: list;
+
+  overflow-y: auto;
+  margin-top: 8px;
+  max-height: 260px;
+}
+
+.noMatch {
+  margin: 8px 0 0;
+  color: var(--inkMuted);
+  font-size: 13px;
+}

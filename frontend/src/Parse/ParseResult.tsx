@@ -2,46 +2,14 @@ import React from 'react';
 import FieldSet from 'Components/FieldSet';
 import ContentFormats from 'Content/ContentFormats';
 import GameTitleLink from 'Game/GameTitleLink';
+import getRegionName from 'Region/getRegionName';
 import translate from 'Utilities/String/translate';
-import { ContentType, ParseModel, Region } from './ParseModel';
+import { ContentType, ParseModel } from './ParseModel';
 import ParseResultItem from './ParseResultItem';
 import styles from './ParseResult.module.css';
 
 interface ParseResultProps {
   item: ParseModel;
-}
-
-function getRegionName(region: Region) {
-  switch (region) {
-    case 'europe':
-      return translate('RegionEurope');
-    case 'usa':
-      return translate('RegionUsa');
-    case 'japan':
-      return translate('RegionJapan');
-    case 'world':
-      return translate('RegionWorld');
-    case 'france':
-      return translate('RegionFrance');
-    case 'germany':
-      return translate('RegionGermany');
-    case 'spain':
-      return translate('RegionSpain');
-    case 'italy':
-      return translate('RegionItaly');
-    case 'unitedKingdom':
-      return translate('RegionUnitedKingdom');
-    case 'australia':
-      return translate('RegionAustralia');
-    case 'korea':
-      return translate('RegionKorea');
-    case 'china':
-      return translate('RegionChina');
-    case 'brazil':
-      return translate('RegionBrazil');
-    default:
-      return translate('Unknown');
-  }
 }
 
 function getContentTypeName(contentType: ContentType) {

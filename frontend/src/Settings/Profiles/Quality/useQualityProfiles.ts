@@ -1,12 +1,7 @@
 import ModelBase from 'App/ModelBase';
 import useApiQuery from 'Helpers/Hooks/useApiQuery';
 import Quality from 'Quality/Quality';
-import {
-  useDeleteProvider,
-  useManageProviderSettings,
-  useProviderSettings,
-} from 'Settings/useProviderSettings';
-import translate from 'Utilities/String/translate';
+import { useProviderSettings } from 'Settings/useProviderSettings';
 
 export interface QualityProfileQualityItem {
   quality: Quality;
@@ -60,50 +55,6 @@ export const useQualityProfiles = () => {
       staleTime: 30 * 1000,
     },
   });
-};
-
-export const useManageQualityProfile = (
-  id: number | undefined,
-  cloneId: number | undefined
-) => {
-  const { schema, isSchemaLoading, isSchemaFetched, schemaError } =
-    useQualityProfileSchema(cloneId == null);
-
-  const profile = useQualityProfile(cloneId);
-
-  if (cloneId && !profile) {
-    throw new Error(`Quality Profile with ID ${cloneId} not found`);
-  }
-
-  const manage = useManageProviderSettings<QualityProfileModel>(
-    id,
-    cloneId && profile
-      ? {
-          ...profile,
-          id: 0,
-          name: translate('DefaultNameCopiedProfile', {
-            name: profile.name,
-          }),
-        }
-      : schema,
-    PATH
-  );
-
-  return {
-    ...manage,
-    isSchemaLoading: cloneId ? false : isSchemaLoading,
-    isSchemaFetched: cloneId ? true : isSchemaFetched,
-    schemaError: cloneId ? undefined : schemaError,
-  };
-};
-
-export const useDeleteQualityProfile = (id: number) => {
-  const result = useDeleteProvider<QualityProfileModel>(id, PATH);
-
-  return {
-    ...result,
-    deleteQualityProfile: result.deleteProvider,
-  };
 };
 
 export const useQualityProfileSchema = (enabled: boolean) => {
