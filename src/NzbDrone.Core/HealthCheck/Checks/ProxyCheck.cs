@@ -2,9 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
+using Microsoft.Extensions.Options;
 using NLog;
-using NzbDrone.Common.Cloud;
 using NzbDrone.Common.Http;
+using NzbDrone.Common.Options;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Configuration.Events;
 using NzbDrone.Core.Localization;
@@ -17,17 +18,15 @@ namespace NzbDrone.Core.HealthCheck.Checks
         private readonly Logger _logger;
         private readonly IConfigService _configService;
         private readonly IHttpClient _client;
+        private readonly IgdbOptions _igdbOptions;
 
-        private readonly IHttpRequestBuilderFactory _cloudRequestBuilder;
-
-        public ProxyCheck(ISonarrCloudRequestBuilder cloudRequestBuilder, IConfigService configService, IHttpClient client, Logger logger, ILocalizationService localizationService)
+        public ProxyCheck(IOptions<IgdbOptions> igdbOptions, IConfigService configService, IHttpClient client, Logger logger, ILocalizationService localizationService)
             : base(localizationService)
         {
             _configService = configService;
             _client = client;
             _logger = logger;
-
-            _cloudRequestBuilder = cloudRequestBuilder.Services;
+            _igdbOptions = igdbOptions.Value;
         }
 
         public override HealthCheck Check()
@@ -51,28 +50,16 @@ namespace NzbDrone.Core.HealthCheck.Checks
                     "#proxy-failed-resolve-ip");
             }
 
-            var request = _cloudRequestBuilder.Create()
-                .Resource("/ping")
-                .Build();
+            var request = new HttpRequestBuilder(_igdbOptions.TokenUrl).Build();
+
+            // No key is sent, so Twitch answers with an error, which proves that the proxy works as well
+            // as a success. Over HTTPS a proxy cannot answer in its place: when it refuses the request,
+            // it refuses the tunnel, which throws.
+            request.SuppressHttpError = true;
 
             try
             {
-                var response = _client.Execute(request);
-
-                // We only care about 400 responses, other error codes can be ignored
-                if (response.StatusCode == HttpStatusCode.BadRequest)
-                {
-                    _logger.Error("Proxy Health Check failed: {0}", response.StatusCode);
-
-                    return new HealthCheck(GetType(),
-                        HealthCheckResult.Error,
-                        HealthCheckReason.ProxyBadRequest,
-                        _localizationService.GetLocalizedString("ProxyBadRequestHealthCheckMessage", new Dictionary<string, object>
-                        {
-                            { "statusCode", response.StatusCode }
-                        }),
-                        "#proxy-failed-test");
-                }
+                _client.Execute(request);
             }
             catch (Exception ex)
             {
