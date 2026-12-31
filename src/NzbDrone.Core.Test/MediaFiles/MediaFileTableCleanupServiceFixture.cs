@@ -17,6 +17,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         private const string DELETED_PATH = "ANY FILE WITH THIS PATH IS CONSIDERED DELETED!";
         private List<Content> _contents;
         private Game _game;
+        private string _folder;
 
         [SetUp]
         public void SetUp()
@@ -25,8 +26,10 @@ namespace NzbDrone.Core.Test.MediaFiles
                   .Build()
                   .ToList();
 
+            _folder = @"C:\Test\pc".AsOsAgnostic();
+            GivenPlatformFolders(_folder);
+
             _game = Builder<Game>.CreateNew()
-                                     .With(s => s.Path = @"C:\Test\TV\Game".AsOsAgnostic())
                                      .Build();
 
             Mocker.GetMock<IDiskProvider>()
@@ -58,6 +61,8 @@ namespace NzbDrone.Core.Test.MediaFiles
         public void should_skip_files_that_exist_in_disk()
         {
             var contentFiles = Builder<ContentFile>.CreateListOfSize(10)
+                .All()
+                .With(c => c.PlatformId = 1)
                 .Build();
 
             GivenContentFiles(contentFiles);
@@ -71,6 +76,8 @@ namespace NzbDrone.Core.Test.MediaFiles
         public void should_delete_non_existent_files()
         {
             var contentFiles = Builder<ContentFile>.CreateListOfSize(10)
+                .All()
+                .With(c => c.PlatformId = 1)
                 .Random(2)
                 .With(c => c.RelativePath = DELETED_PATH)
                 .Build();
@@ -86,13 +93,13 @@ namespace NzbDrone.Core.Test.MediaFiles
         [TestCase(0, true)]
         public void should_only_keep_the_folder_of_a_game_with_files(int fileCount, bool deleted)
         {
-            var path = Path.Combine(_game.Path, "PC", "Hades");
+            var path = Path.Combine(_folder, "Hades");
 
             Mocker.GetMock<IDiskProvider>().Setup(s => s.FileExists(path)).Returns(false);
             Mocker.GetMock<IDiskProvider>().Setup(s => s.FolderExists(path)).Returns(true);
             Mocker.GetMock<IDiskProvider>().Setup(s => s.GetFiles(path, true)).Returns(Enumerable.Repeat("hades.exe", fileCount));
 
-            GivenContentFiles([new ContentFile { Id = _contents.First().ContentFileId, IsFolder = true, RelativePath = Path.Combine("PC", "Hades") }]);
+            GivenContentFiles([new ContentFile { Id = _contents.First().ContentFileId, PlatformId = 1, IsFolder = true, RelativePath = "Hades" }]);
 
             Subject.Clean(_game);
 
@@ -104,7 +111,8 @@ namespace NzbDrone.Core.Test.MediaFiles
         public void should_delete_files_that_dont_belong_to_any_contents()
         {
             var contentFiles = Builder<ContentFile>.CreateListOfSize(10)
-                                .Random(10)
+                                .All()
+                                .With(c => c.PlatformId = 1)
                                 .With(c => c.RelativePath = "ExistingPath")
                                 .Build();
 
@@ -130,7 +138,8 @@ namespace NzbDrone.Core.Test.MediaFiles
         public void should_not_update_content_when_contentFile_exists()
         {
             var contentFiles = Builder<ContentFile>.CreateListOfSize(10)
-                                .Random(10)
+                                .All()
+                                .With(c => c.PlatformId = 1)
                                 .With(c => c.RelativePath = "ExistingPath")
                                 .Build();
 
@@ -139,6 +148,22 @@ namespace NzbDrone.Core.Test.MediaFiles
             Subject.Clean(_game);
 
             Mocker.GetMock<IContentService>().Verify(c => c.UpdateContent(It.IsAny<Content>()), Times.Never());
+        }
+
+        // Its disk is unplugged, its folder is not set any more, or its row names nothing in that folder
+        [TestCase(1, DELETED_PATH)]
+        [TestCase(2, DELETED_PATH)]
+        [TestCase(1, "")]
+        [TestCase(1, "..")]
+        public void should_keep_a_file_when_nothing_tells_that_it_is_missing(int platformId, string relativePath)
+        {
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.FolderExists(_folder)).Returns(false);
+
+            GivenContentFiles([new ContentFile { Id = 1, PlatformId = platformId, RelativePath = relativePath }]);
+
+            Subject.Clean(_game);
+
+            Mocker.GetMock<IMediaFileService>().Verify(c => c.Delete(It.IsAny<ContentFile>(), It.IsAny<DeleteMediaFileReason>()), Times.Never());
         }
     }
 }
