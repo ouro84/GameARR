@@ -32,7 +32,7 @@ namespace NzbDrone.Core.Test.Datastore
         [TestCase("date", null, "Date")]
         [TestCase("contents.releaseDate", "Contents", "ReleaseDate")]
         [TestCase("games.sortTitle", "Games", "SortTitle")]
-        [TestCase("series.title", "series", "Title")]
+        [TestCase("movies.title", "movies", "Title")]
         [TestCase("unknown.column", "unknown", "column")]
         public void should_resolve_other_sort_keys_unchanged(string sortKey, string table, string column)
         {

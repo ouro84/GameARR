@@ -693,7 +693,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.SabnzbdTests
         [Test]
         public void should_remove_output_path_folder_when_deleting_a_completed_item_and_delete_data_is_true()
         {
-            var path = @"C:\Test\Series.Title.S01E01".AsOsAgnostic();
+            var path = @"C:\Test\Game.Title.v1.0".AsOsAgnostic();
             _downloadClientItem.OutputPath = new OsPath(path);
 
             Mocker.GetMock<IDiskProvider>()
@@ -717,7 +717,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.SabnzbdTests
         [Test]
         public void should_remove_output_path_file_when_deleting_a_completed_item_and_delete_data_is_true()
         {
-            var path = @"C:\Test\Series.Title.S01E01.mkv".AsOsAgnostic();
+            var path = @"C:\Test\Game.Title.v1.0.iso".AsOsAgnostic();
             _downloadClientItem.OutputPath = new OsPath(path);
 
             Mocker.GetMock<IDiskProvider>()
@@ -745,7 +745,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.SabnzbdTests
         [Test]
         public void should_not_remove_output_path_file_when_deleting_a_completed_item_and_delete_data_is_true_if_it_does_not_exist()
         {
-            var path = @"C:\Test\Series.Title.S01E01.mkv".AsOsAgnostic();
+            var path = @"C:\Test\Game.Title.v1.0.iso".AsOsAgnostic();
 
             Mocker.GetMock<IDiskProvider>()
                   .Setup(s => s.FolderExists(path))
@@ -772,7 +772,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.SabnzbdTests
         [Test]
         public void should_not_remove_output_path_file_when_deleting_a_completed_item_and_delete_data_is_false()
         {
-            var path = @"C:\Test\Series.Title.S01E01.mkv".AsOsAgnostic();
+            var path = @"C:\Test\Game.Title.v1.0.iso".AsOsAgnostic();
 
             Mocker.GetMock<IDiskProvider>()
                   .Setup(s => s.FolderExists(path))

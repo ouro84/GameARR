@@ -99,7 +99,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.Blackhole
             torrentInfo.Title = remoteContent.Release.Title;
             torrentInfo.DownloadUrl = remoteContent.Release.DownloadUrl;
             torrentInfo.DownloadProtocol = remoteContent.Release.DownloadProtocol;
-            torrentInfo.MagnetUrl = "magnet:?xt=urn:btih:755248817d32b00cc853e633ecdc48e4c21bff15&dn=Series.S05E10.PROPER.HDTV.x264-DEFiNE%5Brartv%5D&tr=http%3A%2F%2Ftracker.trackerfix.com%3A80%2Fannounce&tr=udp%3A%2F%2F9.rarbg.me%3A2710&tr=udp%3A%2F%2F9.rarbg.to%3A2710";
+            torrentInfo.MagnetUrl = "magnet:?xt=urn:btih:755248817d32b00cc853e633ecdc48e4c21bff15&dn=Game.Title.v1.0.PROPER-DEFiNE%5Brartv%5D&tr=http%3A%2F%2Ftracker.trackerfix.com%3A80%2Fannounce&tr=udp%3A%2F%2F9.rarbg.me%3A2710&tr=udp%3A%2F%2F9.rarbg.to%3A2710";
 
             remoteContent.Release = torrentInfo;
 

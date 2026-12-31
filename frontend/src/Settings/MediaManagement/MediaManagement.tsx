@@ -27,7 +27,7 @@ import {
   useManageMediaManagementSettings,
 } from './useMediaManagementSettings';
 
-const episodeTitleRequiredOptions: EnhancedSelectInputValue<string>[] = [
+const contentTitleRequiredOptions: EnhancedSelectInputValue<string>[] = [
   {
     key: 'always',
     get value() {
@@ -220,7 +220,7 @@ function MediaManagement() {
                   <FormInput
                     type={inputTypes.SELECT}
                     name="contentTitleRequired"
-                    values={episodeTitleRequiredOptions}
+                    values={contentTitleRequiredOptions}
                     onChange={handleInputChange}
                     {...settings.contentTitleRequired}
                   />
