@@ -36,7 +36,7 @@
   position: relative;
   overflow: hidden;
   border-radius: 8px;
-  background-color: var(--seriesBackgroundColor);
+  background-color: var(--gameBackgroundColor);
 }
 
 .posterImage {
@@ -47,7 +47,7 @@
   composes: link from 'Components/Link/Link.module.css';
 
   display: block;
-  background-color: var(--seriesBackgroundColor);
+  background-color: var(--gameBackgroundColor);
 
   &:hover {
     color: var(--defaultColor);
@@ -65,8 +65,8 @@
   padding: 3px 8px;
   max-width: calc(100% - 14px);
   border-radius: 999px;
-  background: var(--seriesOverlayBackdrop);
-  color: var(--seriesOverlayInk);
+  background: var(--gameOverlayBackdrop);
+  color: var(--gameOverlayInk);
   text-transform: uppercase;
   letter-spacing: 0.055em;
   font-weight: 600;

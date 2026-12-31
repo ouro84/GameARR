@@ -5,21 +5,21 @@ import FilterBuilderRowValue, {
   FilterBuilderRowValueProps,
 } from './FilterBuilderRowValue';
 
-type SeriesFilterBuilderRowValueProps<T> = Omit<
+type GameFilterBuilderRowValueProps<T> = Omit<
   FilterBuilderRowValueProps<T, number, string>,
   'tagList'
 >;
 
-function SeriesFilterBuilderRowValue<T>(
-  props: SeriesFilterBuilderRowValueProps<T>
+function GameFilterBuilderRowValue<T>(
+  props: GameFilterBuilderRowValueProps<T>
 ) {
-  const { data: allSeries = [] } = useGames();
+  const { data: allGames = [] } = useGames();
 
-  const tagList = allSeries
-    .map((series) => ({ id: series.id, name: series.title }))
+  const tagList = allGames
+    .map((game) => ({ id: game.id, name: game.title }))
     .sort(sortByProp('name'));
 
   return <FilterBuilderRowValue {...props} tagList={tagList} />;
 }
 
-export default SeriesFilterBuilderRowValue;
+export default GameFilterBuilderRowValue;

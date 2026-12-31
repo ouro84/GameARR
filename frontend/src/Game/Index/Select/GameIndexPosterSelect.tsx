@@ -4,7 +4,7 @@ import { useSelect } from 'App/Select/SelectContext';
 import Icon from 'Components/Icon';
 import Link from 'Components/Link/Link';
 import { icons } from 'Helpers/Props';
-import getSeriesPath from 'Utilities/Series/getSeriesPath';
+import getGamePath from 'Utilities/Game/getGamePath';
 import styles from './GameIndexPosterSelect.module.css';
 
 interface GameIndexPosterSelectProps {
@@ -23,7 +23,7 @@ function GameIndexPosterSelect({
     (event: SyntheticEvent<HTMLElement, PointerEvent>) => {
       if (event.nativeEvent.ctrlKey || event.nativeEvent.metaKey) {
         window.open(
-          `${window.Sonarr.urlBase}${getSeriesPath({
+          `${window.Sonarr.urlBase}${getGamePath({
             id: gameId,
             titleSlug,
           })}`,

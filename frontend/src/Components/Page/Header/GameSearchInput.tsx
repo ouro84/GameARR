@@ -27,10 +27,10 @@ import useGames from 'Game/useGames';
 import useKeyboardShortcuts from 'Helpers/Hooks/useKeyboardShortcuts';
 import { icons } from 'Helpers/Props';
 import { Tag, useTagList } from 'Tags/useTags';
-import getSeriesPath from 'Utilities/Series/getSeriesPath';
+import getGamePath from 'Utilities/Game/getGamePath';
 import translate from 'Utilities/String/translate';
-import SeriesSearchResult from './SeriesSearchResult';
-import styles from './SeriesSearchInput.module.css';
+import GameSearchResult from './GameSearchResult';
+import styles from './GameSearchInput.module.css';
 
 const ADD_NEW_TYPE = 'addNew';
 
@@ -39,12 +39,12 @@ interface Match {
   refIndex: number;
 }
 
-interface AddNewSeriesSuggestion {
+interface AddNewGameSuggestion {
   type: 'addNew';
   title: string;
 }
 
-export interface SuggestedSeries
+export interface SuggestedGame
   extends Pick<
     Game,
     'id' | 'title' | 'titleSlug' | 'sortTitle' | 'images' | 'igdbId'
@@ -53,10 +53,10 @@ export interface SuggestedSeries
   tags: Tag[];
 }
 
-interface SeriesSuggestion {
+interface GameSuggestion {
   title: string;
   indices: number[];
-  item: SuggestedSeries;
+  item: SuggestedGame;
   matches: Match[];
   refIndex: number;
 }
@@ -64,18 +64,18 @@ interface SeriesSuggestion {
 interface Section {
   title: string;
   loading?: boolean;
-  suggestions: SeriesSuggestion[] | AddNewSeriesSuggestion[];
+  suggestions: GameSuggestion[] | AddNewGameSuggestion[];
 }
 
 function isModifiedClick(event: MouseEvent) {
   return event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
 }
 
-function useSeriesSuggestions(tagList: ReadonlyArray<Tag>) {
-  const { data: allSeries = [] } = useGames();
+function useGameSuggestions(tagList: ReadonlyArray<Tag>) {
+  const { data: allGames = [] } = useGames();
 
   return useMemo(() => {
-    return allSeries.map((series): SuggestedSeries => {
+    return allGames.map((game): SuggestedGame => {
       const {
         id,
         title,
@@ -84,7 +84,7 @@ function useSeriesSuggestions(tagList: ReadonlyArray<Tag>) {
         images,
         igdbId,
         tags = [],
-      } = series;
+      } = game;
 
       return {
         id,
@@ -105,19 +105,19 @@ function useSeriesSuggestions(tagList: ReadonlyArray<Tag>) {
         }, []),
       };
     });
-  }, [allSeries, tagList]);
+  }, [allGames, tagList]);
 }
 
-function SeriesSearchInput() {
+function GameSearchInput() {
   const tagList = useTagList();
-  const series = useSeriesSuggestions(tagList);
+  const games = useGameSuggestions(tagList);
   const navigate = useNavigate();
   const { bindShortcut, unbindShortcut } = useKeyboardShortcuts();
   const sectionId = useId();
 
   const [value, setValue] = useState('');
   const [requestLoading, setRequestLoading] = useState(false);
-  const [suggestions, setSuggestions] = useState<SeriesSuggestion[]>([]);
+  const [suggestions, setSuggestions] = useState<GameSuggestion[]>([]);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
 
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -173,7 +173,7 @@ function SeriesSearchInput() {
   const addNewPath = `/add/new?term=${encodeURIComponent(value)}`;
 
   const handleSuggestionsReceived = useCallback(
-    (message: { data: { value: string; suggestions: SeriesSuggestion[] } }) => {
+    (message: { data: { value: string; suggestions: GameSuggestion[] } }) => {
       const { value, suggestions } = message.data;
 
       if (!isLoading.current) {
@@ -267,13 +267,13 @@ function SeriesSearchInput() {
         return;
       }
 
-      // If a suggestion is not selected go to the first series,
-      // otherwise go to the selected series.
+      // If a suggestion is not selected go to the first game,
+      // otherwise go to the selected game.
 
       const selectedSuggestion =
         activeIndex == null ? suggestions[0] : suggestions[activeIndex];
 
-      navigate(getSeriesPath(selectedSuggestion.item));
+      navigate(getGamePath(selectedSuggestion.item));
 
       inputRef.current?.blur();
       reset();
@@ -334,8 +334,8 @@ function SeriesSearchInput() {
   }, []);
 
   useEffect(() => {
-    worker.current?.postMessage({ series });
-  }, [series]);
+    worker.current?.postMessage({ games });
+  }, [games]);
 
   useEffect(() => {
     worker.current?.addEventListener(
@@ -356,10 +356,10 @@ function SeriesSearchInput() {
   }, [handleSuggestionsReceived]);
 
   useEffect(() => {
-    bindShortcut('focusSeriesSearchInput', focusInput);
+    bindShortcut('focusGameSearchInput', focusInput);
 
     return () => {
-      unbindShortcut('focusSeriesSearchInput');
+      unbindShortcut('focusGameSearchInput');
     };
   }, [bindShortcut, unbindShortcut, focusInput]);
 
@@ -376,7 +376,7 @@ function SeriesSearchInput() {
               ref: setInputRef,
               className: styles.input,
               type: 'text',
-              name: 'seriesSearch',
+              name: 'gameSearch',
               value,
               placeholder: translate('Search'),
               autoComplete: 'off',
@@ -396,7 +396,7 @@ function SeriesSearchInput() {
               <div
                 {...getFloatingProps({
                   ref: refs.setFloating,
-                  className: styles.seriesContainer,
+                  className: styles.gameContainer,
                 })}
               >
                 {suggestionGroups.map((section, sectionIndex) => {
@@ -438,18 +438,16 @@ function SeriesSearchInput() {
                             className={classNames(
                               styles.listItem,
                               isActive && styles.highlighted,
-                              isAddNew && styles.addNewSeriesSuggestion
+                              isAddNew && styles.addNewGameSuggestion
                             )}
-                            to={
-                              isAddNew ? addNewPath : getSeriesPath(item.item)
-                            }
+                            to={isAddNew ? addNewPath : getGamePath(item.item)}
                             tabIndex={-1}
                             onClick={handleSuggestionClick}
                           >
                             {isAddNew ? (
                               translate('SearchForQuery', { query: value })
                             ) : (
-                              <SeriesSearchResult
+                              <GameSearchResult
                                 {...item.item}
                                 match={item.matches[0]}
                               />
@@ -469,4 +467,4 @@ function SeriesSearchInput() {
   );
 }
 
-export default SeriesSearchInput;
+export default GameSearchInput;

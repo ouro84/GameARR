@@ -14,6 +14,8 @@ import translate from 'Utilities/String/translate';
 import BoolFilterBuilderRowValue from './BoolFilterBuilderRowValue';
 import DateFilterBuilderRowValue from './DateFilterBuilderRowValue';
 import DefaultFilterBuilderRowValue from './DefaultFilterBuilderRowValue';
+import GameFilterBuilderRowValue from './GameFilterBuilderRowValue';
+import GameStatusFilterBuilderRowValue from './GameStatusFilterBuilderRowValue';
 import HistoryEventTypeFilterBuilderRowValue from './HistoryEventTypeFilterBuilderRowValue';
 import IndexerFilterBuilderRowValue from './IndexerFilterBuilderRowValue';
 import LanguageFilterBuilderRowValue from './LanguageFilterBuilderRowValue';
@@ -22,8 +24,6 @@ import ProtocolFilterBuilderRowValue from './ProtocolFilterBuilderRowValue';
 import QualityFilterBuilderRowValue from './QualityFilterBuilderRowValue';
 import QualityProfileFilterBuilderRowValue from './QualityProfileFilterBuilderRowValue';
 import QueueStatusFilterBuilderRowValue from './QueueStatusFilterBuilderRowValue';
-import SeriesFilterBuilderRowValue from './SeriesFilterBuilderRowValue';
-import SeriesStatusFilterBuilderRowValue from './SeriesStatusFilterBuilderRowValue';
 import TagFilterBuilderRowValue from './TagFilterBuilderRowValue';
 import styles from './FilterBuilderRow.module.css';
 
@@ -112,11 +112,11 @@ function getRowValueConnector<T>(
     case filterBuilderValueTypes.MONITORED_STATUS:
       return MonitoredStatusFilterBuilderRowValue;
 
-    case filterBuilderValueTypes.SERIES:
-      return SeriesFilterBuilderRowValue;
+    case filterBuilderValueTypes.GAME:
+      return GameFilterBuilderRowValue;
 
     case filterBuilderValueTypes.GAME_STATUS:
-      return SeriesStatusFilterBuilderRowValue;
+      return GameStatusFilterBuilderRowValue;
 
     case filterBuilderValueTypes.TAG:
       return TagFilterBuilderRowValue;

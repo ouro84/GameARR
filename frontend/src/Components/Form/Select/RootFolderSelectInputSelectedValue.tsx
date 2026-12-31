@@ -8,7 +8,7 @@ import styles from './RootFolderSelectInputSelectedValue.module.css';
 interface RootFolderSelectInputSelectedValueProps {
   selectedValue: string;
   values: RootFolderSelectInputValue[];
-  seriesFolder?: string;
+  gameFolder?: string;
   isWindows?: boolean;
   includeFreeSpace?: boolean;
 }
@@ -16,7 +16,7 @@ interface RootFolderSelectInputSelectedValueProps {
 function RootFolderSelectInputSelectedValue({
   selectedValue,
   values,
-  seriesFolder,
+  gameFolder,
   includeFreeSpace = true,
   isWindows,
   ...otherProps
@@ -34,10 +34,10 @@ function RootFolderSelectInputSelectedValue({
       <div className={styles.pathContainer}>
         <div className={styles.path}>{value}</div>
 
-        {seriesFolder ? (
-          <div className={styles.seriesFolder}>
+        {gameFolder ? (
+          <div className={styles.gameFolder}>
             {slashCharacter}
-            {seriesFolder}
+            {gameFolder}
           </div>
         ) : null}
       </div>

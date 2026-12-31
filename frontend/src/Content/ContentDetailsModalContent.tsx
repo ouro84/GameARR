@@ -24,7 +24,7 @@ import {
   hasFetchedReleases,
   useClearReleasesOnUnmount,
 } from 'InteractiveSearch/useReleases';
-import getSeriesPath from 'Utilities/Series/getSeriesPath';
+import getGamePath from 'Utilities/Game/getGamePath';
 import translate from 'Utilities/String/translate';
 import ContentHistory from './History/ContentHistory';
 import PortContentNumber from './PortContentNumber';
@@ -116,7 +116,7 @@ function ContentDetailsModalContent({
     setIsInteractiveSearchOpen(true);
   }, []);
 
-  const gameLink = getSeriesPath({ id: gameId, titleSlug });
+  const gameLink = getGamePath({ id: gameId, titleSlug });
 
   return (
     <ModalContent onModalClose={onModalClose}>

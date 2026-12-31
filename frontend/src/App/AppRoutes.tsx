@@ -45,7 +45,7 @@ export function appRouteElements() {
       <Route path="/" element={<Navigate to="/game" replace={true} />} />
 
       {/*
-        Series
+        Games
       */}
 
       <Route path="/game" element={<GameIndex />} />

@@ -210,8 +210,8 @@ function CutoffUnmetContent() {
 
     registerPagePopulator(repopulate, [
       'gameUpdated',
-      'episodeFileUpdated',
-      'episodeFileDeleted',
+      'contentFileUpdated',
+      'contentFileDeleted',
     ]);
 
     return () => {

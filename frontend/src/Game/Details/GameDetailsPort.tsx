@@ -446,7 +446,7 @@ function GameDetailsPort({
               >
                 <Icon
                   className={styles.actionMenuIcon}
-                  name={icons.EPISODE_FILE}
+                  name={icons.CONTENT_FILE}
                 />
 
                 {translate('ManageContents')}
@@ -508,7 +508,7 @@ function GameDetailsPort({
 
             <IconButton
               className={styles.actionButton}
-              name={icons.EPISODE_FILE}
+              name={icons.CONTENT_FILE}
               title={manageContentsLabel}
               aria-label={manageContentsLabel}
               size={20}

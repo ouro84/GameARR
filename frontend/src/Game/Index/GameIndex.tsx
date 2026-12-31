@@ -95,7 +95,7 @@ function GameIndexBody({ gameIndex }: GameIndexBodyProps) {
 
   const executeCommand = useExecuteCommand();
   const isRssSyncExecuting = useCommandExecuting(CommandNames.RssSync);
-  const isRefreshingGame = useCommandExecuting(CommandNames.RefreshSeries);
+  const isRefreshingGame = useCommandExecuting(CommandNames.RefreshGame);
   const isSmallScreen = useAppDimension('isSmallScreen');
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [isOptionsModalOpen, setIsOptionsModalOpen] = useState(false);
@@ -118,7 +118,7 @@ function GameIndexBody({ gameIndex }: GameIndexBodyProps) {
       isSelectMode && anySelected ? getSelectedIds() : data.map((m) => m.id);
 
     executeCommand({
-      name: CommandNames.RefreshSeries,
+      name: CommandNames.RefreshGame,
       gameIds: gamesToRefresh,
     });
   }, [executeCommand, anySelected, isSelectMode, data, getSelectedIds]);

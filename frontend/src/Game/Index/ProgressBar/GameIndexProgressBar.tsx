@@ -3,7 +3,7 @@ import { useQueueDetailsForGame } from 'Activity/Queue/Details/QueueDetailsProvi
 import ProgressBar from 'Components/ProgressBar';
 import { GameStatus } from 'Game/Game';
 import { sizes } from 'Helpers/Props';
-import getProgressBarKind from 'Utilities/Series/getProgressBarKind';
+import getProgressBarKind from 'Utilities/Game/getProgressBarKind';
 import translate from 'Utilities/String/translate';
 import styles from './GameIndexProgressBar.module.css';
 

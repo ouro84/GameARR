@@ -138,11 +138,11 @@ function AddNewGameModalContent({
                   type={inputTypes.ROOT_FOLDER_SELECT}
                   name="rootFolderPath"
                   valueOptions={{
-                    seriesFolder: folder,
+                    gameFolder: folder,
                     isWindows,
                   }}
                   selectedValueOptions={{
-                    seriesFolder: folder,
+                    gameFolder: folder,
                     isWindows,
                   }}
                   onChange={handleInputChange}
@@ -176,7 +176,7 @@ function AddNewGameModalContent({
                 </FormLabel>
 
                 <FormInput
-                  type={inputTypes.MONITOR_EPISODES_SELECT}
+                  type={inputTypes.MONITOR_CONTENTS_SELECT}
                   name="monitor"
                   onChange={handleInputChange}
                   {...monitor}

@@ -31,15 +31,15 @@ const statusTagList = [
   },
 ];
 
-type SeriesStatusFilterBuilderRowValueProps<T> = Omit<
+type GameStatusFilterBuilderRowValueProps<T> = Omit<
   FilterBuilderRowValueProps<T, string, string>,
   'tagList'
 >;
 
-function SeriesStatusFilterBuilderRowValue<T>(
-  props: SeriesStatusFilterBuilderRowValueProps<T>
+function GameStatusFilterBuilderRowValue<T>(
+  props: GameStatusFilterBuilderRowValueProps<T>
 ) {
   return <FilterBuilderRowValue tagList={statusTagList} {...props} />;
 }
 
-export default SeriesStatusFilterBuilderRowValue;
+export default GameStatusFilterBuilderRowValue;

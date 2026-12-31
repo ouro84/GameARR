@@ -25,7 +25,7 @@ export default {
   // Jump Bar
   jumpBarItemHeight: 25,
 
-  // Series
-  seriesIndexColumnPadding: 12,
-  seriesIndexColumnPaddingSmallScreen: 6,
+  // Games
+  gameIndexColumnPadding: 12,
+  gameIndexColumnPaddingSmallScreen: 6,
 };

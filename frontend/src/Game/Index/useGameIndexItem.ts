@@ -7,7 +7,7 @@ export function useGameIndexItem(gameId: number) {
   const game = useGame(gameId);
   const qualityProfile = useGameQualityProfile(game);
 
-  const isRefreshingGame = useCommandExecuting(CommandNames.RefreshSeries, {
+  const isRefreshingGame = useCommandExecuting(CommandNames.RefreshGame, {
     gameIds: [gameId],
   });
 

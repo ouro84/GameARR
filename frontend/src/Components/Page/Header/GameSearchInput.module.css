@@ -93,13 +93,13 @@
   transform: translateX(-50%);
 }
 
-.seriesContainer {
+.gameContainer {
   @add-mixin scrollbar;
   @add-mixin scrollbarTrack;
   @add-mixin scrollbarThumb;
 }
 
-.dropdown .seriesContainer {
+.dropdown .gameContainer {
   overflow-y: auto;
   max-height: 368px;
 }
@@ -128,7 +128,7 @@
   font-size: 11px;
 }
 
-.addNewSeriesSuggestion {
+.addNewGameSuggestion {
   padding: 10px;
   border-radius: 8px;
   color: var(--inkSoft);

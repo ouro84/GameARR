@@ -42,12 +42,12 @@ import { manageContentsOptionsStore } from 'InteractiveImport/interactiveImportO
 import OrganizePreviewModal from 'Organize/OrganizePreviewModal';
 import QualityProfileName from 'Settings/Profiles/Quality/QualityProfileName';
 import { findCommand, isCommandExecuting } from 'Utilities/Command';
+import getGamePath from 'Utilities/Game/getGamePath';
 import formatBytes from 'Utilities/Number/formatBytes';
 import {
   registerPagePopulator,
   unregisterPagePopulator,
 } from 'Utilities/pagePopulator';
-import getSeriesPath from 'Utilities/Series/getSeriesPath';
 import translate from 'Utilities/String/translate';
 import toggleSelected from 'Utilities/Table/toggleSelected';
 import GameDetailsLinks from './GameDetailsLinks';
@@ -109,7 +109,7 @@ function GameDetails({ gameId }: GameDetailsProps) {
 
   const { isRefreshing, isRenaming, isSearching } = useMemo(() => {
     const gameRefreshingCommand = findCommand(commands, {
-      name: CommandNames.RefreshSeries,
+      name: CommandNames.RefreshGame,
     });
 
     const isGameRefreshingCommandExecuting = isCommandExecuting(
@@ -311,7 +311,7 @@ function GameDetails({ gameId }: GameDetailsProps) {
 
   const handleRefreshPress = useCallback(() => {
     executeCommand({
-      name: CommandNames.RefreshSeries,
+      name: CommandNames.RefreshGame,
       gameId,
     });
   }, [gameId, executeCommand]);
@@ -471,7 +471,7 @@ function GameDetails({ gameId }: GameDetailsProps) {
             priority={1}
             groupId="left-b"
             label={translate('ManageContents')}
-            iconName={icons.EPISODE_FILE}
+            iconName={icons.CONTENT_FILE}
             onPress={handleManageContentsPress}
           />
 
@@ -569,7 +569,7 @@ function GameDetails({ gameId }: GameDetailsProps) {
                         aria-label={translate('GameDetailsGoTo', {
                           title: previousGame.title,
                         })}
-                        to={getSeriesPath(previousGame)}
+                        to={getGamePath(previousGame)}
                       />
                     ) : null}
 
@@ -584,7 +584,7 @@ function GameDetails({ gameId }: GameDetailsProps) {
                         aria-label={translate('GameDetailsGoTo', {
                           title: nextGame.title,
                         })}
-                        to={getSeriesPath(nextGame)}
+                        to={getGamePath(nextGame)}
                       />
                     ) : null}
                   </div>

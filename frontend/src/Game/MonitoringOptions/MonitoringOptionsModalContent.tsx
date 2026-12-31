@@ -85,7 +85,7 @@ function MonitoringOptionsModalContent({
             </FormLabel>
 
             <FormInput
-              type="monitorEpisodesSelect"
+              type="monitorContentsSelect"
               name="monitor"
               value={monitor}
               includeNoChange={true}

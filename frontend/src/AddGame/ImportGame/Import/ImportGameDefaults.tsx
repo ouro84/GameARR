@@ -7,7 +7,7 @@ import {
 import EnhancedSelectInput, {
   EnhancedSelectInputValue,
 } from 'Components/Form/Select/EnhancedSelectInput';
-import MonitorEpisodesSelectInput from 'Components/Form/Select/MonitorEpisodesSelectInput';
+import MonitorContentsSelectInput from 'Components/Form/Select/MonitorContentsSelectInput';
 import QualityProfileSelectInput from 'Components/Form/Select/QualityProfileSelectInput';
 import Button from 'Components/Link/Button';
 import { kinds } from 'Helpers/Props';
@@ -50,7 +50,7 @@ function ImportGameDefaults({
 
         <div className={styles.setting}>
           <div className={styles.settingLabel}>{translate('Monitor')}</div>
-          <MonitorEpisodesSelectInput
+          <MonitorContentsSelectInput
             name="monitor"
             value={monitor}
             modalTitle={translate('Monitor')}

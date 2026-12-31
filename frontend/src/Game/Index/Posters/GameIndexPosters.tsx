@@ -10,8 +10,8 @@ import dimensions from 'Styles/Variables/dimensions';
 import getIndexOfFirstCharacter from 'Utilities/Array/getIndexOfFirstCharacter';
 
 const bodyPaddingSmallScreen = dimensions.pageContentBodyPaddingSmallScreen;
-const columnPadding = dimensions.seriesIndexColumnPadding;
-const columnPaddingSmallScreen = dimensions.seriesIndexColumnPaddingSmallScreen;
+const columnPadding = dimensions.gameIndexColumnPadding;
+const columnPaddingSmallScreen = dimensions.gameIndexColumnPaddingSmallScreen;
 const progressBarHeight = dimensions.progressBarSmallHeight;
 const detailedProgressBarHeight = dimensions.progressBarMediumHeight;
 

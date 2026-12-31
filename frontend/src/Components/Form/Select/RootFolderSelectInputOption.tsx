@@ -13,7 +13,7 @@ interface RootFolderSelectInputOptionProps
   value: string;
   freeSpace?: number;
   isMissing?: boolean;
-  seriesFolder?: string;
+  gameFolder?: string;
   isMobile: boolean;
   isWindows?: boolean;
 }
@@ -23,7 +23,7 @@ function RootFolderSelectInputOption({
   value,
   freeSpace,
   isMissing,
-  seriesFolder,
+  gameFolder,
   isMobile,
   isWindows,
   ...otherProps
@@ -38,10 +38,10 @@ function RootFolderSelectInputOption({
         <div className={styles.value}>
           {value}
 
-          {seriesFolder && id !== 'addNew' ? (
-            <div className={styles.seriesFolder}>
+          {gameFolder && id !== 'addNew' ? (
+            <div className={styles.gameFolder}>
               {slashCharacter}
-              {seriesFolder}
+              {gameFolder}
             </div>
           ) : null}
         </div>

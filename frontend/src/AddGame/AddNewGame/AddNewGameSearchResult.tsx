@@ -12,7 +12,7 @@ import GamePoster from 'Game/GamePoster';
 import getIgdbUrl from 'Game/getIgdbUrl';
 import useExistingGame from 'Game/useExistingGame';
 import { icons } from 'Helpers/Props';
-import getSeriesPath from 'Utilities/Series/getSeriesPath';
+import getGamePath from 'Utilities/Game/getGamePath';
 import translate from 'Utilities/String/translate';
 import AddNewGameModal from './AddNewGameModal';
 import styles from './AddNewGameSearchResult.module.css';
@@ -72,7 +72,7 @@ function AddNewGameSearchResult({ game }: AddNewGameSearchResultProps) {
   }, []);
 
   const linkProps = existingGame
-    ? { to: getSeriesPath(existingGame) }
+    ? { to: getGamePath(existingGame) }
     : { onPress: handlePress };
   let ports = translate('OnePort');
 

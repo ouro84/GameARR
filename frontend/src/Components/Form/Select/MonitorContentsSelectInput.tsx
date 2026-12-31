@@ -1,12 +1,12 @@
 import React from 'react';
-import monitorOptions from 'Utilities/Series/monitorOptions';
+import monitorOptions from 'Utilities/Game/monitorOptions';
 import translate from 'Utilities/String/translate';
 import EnhancedSelectInput, {
   EnhancedSelectInputProps,
   EnhancedSelectInputValue,
 } from './EnhancedSelectInput';
 
-export interface MonitorEpisodesSelectInputProps
+export interface MonitorContentsSelectInputProps
   extends Omit<
     EnhancedSelectInputProps<EnhancedSelectInputValue<string>, string>,
     'values'
@@ -15,7 +15,7 @@ export interface MonitorEpisodesSelectInputProps
   includeMixed?: boolean;
 }
 
-function MonitorEpisodesSelectInput(props: MonitorEpisodesSelectInputProps) {
+function MonitorContentsSelectInput(props: MonitorContentsSelectInputProps) {
   const {
     includeNoChange = false,
     includeMixed = false,
@@ -47,4 +47,4 @@ function MonitorEpisodesSelectInput(props: MonitorEpisodesSelectInputProps) {
   return <EnhancedSelectInput {...otherProps} values={values} />;
 }
 
-export default MonitorEpisodesSelectInput;
+export default MonitorContentsSelectInput;

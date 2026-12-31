@@ -18,8 +18,8 @@ import GameMovePending from 'Game/GameMovePending';
 import { useGameTableOptions } from 'Game/gameOptionsStore';
 import GameTitleLink from 'Game/GameTitleLink';
 import { SelectStateInputProps } from 'typings/props';
+import getGamePath from 'Utilities/Game/getGamePath';
 import formatBytes from 'Utilities/Number/formatBytes';
-import getSeriesPath from 'Utilities/Series/getSeriesPath';
 import translate from 'Utilities/String/translate';
 import GameIndexActions from '../GameIndexActions';
 import GameIndexProgressBar from '../ProgressBar/GameIndexProgressBar';
@@ -53,7 +53,7 @@ function GameIndexRow(props: GameIndexRowProps) {
 
   const onRefreshPress = useCallback(() => {
     executeCommand({
-      name: CommandNames.RefreshSeries,
+      name: CommandNames.RefreshGame,
       gameIds: [gameId],
     });
   }, [gameId, executeCommand]);
@@ -188,7 +188,7 @@ function GameIndexRow(props: GameIndexRowProps) {
               {showBanners ? (
                 <Link
                   className={styles.link}
-                  to={getSeriesPath({ id: gameId, titleSlug })}
+                  to={getGamePath({ id: gameId, titleSlug })}
                 >
                   <GameBanner
                     className={styles.bannerImage}

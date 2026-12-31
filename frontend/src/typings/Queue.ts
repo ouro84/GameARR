@@ -22,7 +22,7 @@ export interface StatusMessage {
   messages: string[];
 }
 
-export interface QueueSeason {
+export interface QueuePort {
   platformId: number;
   contentCount: number;
   contentsWithFilesCount: number;
@@ -51,7 +51,7 @@ interface Queue extends ModelBase {
   contentsWithFilesCount: number;
   gameId?: number;
   contentIds: number[];
-  ports: QueueSeason[];
+  ports: QueuePort[];
   downloadClientHasPostImportCategory: boolean;
   contents?: Content[];
 }

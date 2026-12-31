@@ -130,7 +130,7 @@ function Statistics() {
     ];
   }, [colors, data]);
 
-  const episodeItems = useMemo<DoughnutChartItem[]>(() => {
+  const contentItems = useMemo<DoughnutChartItem[]>(() => {
     if (!data) {
       return [];
     }
@@ -262,7 +262,7 @@ function Statistics() {
 
               <DoughnutChart
                 title={translate('Contents')}
-                items={episodeItems}
+                items={contentItems}
               />
             </div>
 

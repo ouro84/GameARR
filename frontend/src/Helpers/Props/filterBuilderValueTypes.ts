@@ -10,7 +10,7 @@ export const QUALITY = 'quality';
 export const QUALITY_PROFILE = 'qualityProfile';
 export const QUEUE_STATUS = 'queueStatus';
 export const MONITORED_STATUS = 'monitoredStatus';
-export const SERIES = 'series';
+export const GAME = 'game';
 export const GAME_STATUS = 'gameStatus';
 export const TAG = 'tag';
 
@@ -27,6 +27,6 @@ export type FilterBuildValueType =
   | 'qualityProfile'
   | 'queueStatus'
   | 'monitoredStatus'
-  | 'series'
+  | 'game'
   | 'gameStatus'
   | 'tag';
