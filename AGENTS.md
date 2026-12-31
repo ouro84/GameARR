@@ -231,6 +231,20 @@ non vérifié s'écrit « À CONFIRMER ».
   (« index … already exists », mesuré le 2026-12-15).
 - Tests unitaires sans réseau, sur des fixtures de vraies réponses
   (IGDB, indexeurs).
+- Les tests d'intégration (`src/NzbDrone.Integration.Test`) lancent
+  l'application du dernier build et parlent à l'API v5. Après le build de
+  `check.sh`, depuis `_tests/net10.0/<runtime>/publish` :
+  `bash <dépôt>/scripts/test-lock.sh dotnet test
+  ./Sonarr.Integration.Test.dll --filter "TestCategory=IntegrationTest"`.
+  `FakeServices` répond à la place de Twitch, d'IGDB (`IGDB_TOKEN_URL`,
+  `IGDB_GAMES_URL`) et d'un indexeur Torznab. Il est aussi le proxy de
+  l'application : une requête vers un autre hôte n'atteint pas Internet et
+  fait échouer le test avec son URL, sauf vers `images.igdb.com` et
+  `services.sonarr.tv`, que l'application appelle d'elle-même et qui sont
+  refusés sans bruit (mesuré le 2026-12-31 sur #28).
+- Une action v5 qui rend `TypedResults` ignore l'en-tête `Accept` :
+  `system/status` répond 200 en JSON à `Accept: text/html`, jamais 406
+  (mesuré le 2026-12-31 sur #28).
 - Un secret peut fuir dans les logs par quatre chemins hérités :
   `HttpRequestBuilder` recopie le formulaire envoyé dans
   `ContentSummary`, que `HttpClient` écrit en Trace ; `Json.Deserialize`

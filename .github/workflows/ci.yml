@@ -104,6 +104,12 @@ jobs:
           chmod +x Sonarr.Test.Dummy ffprobe
           dotnet test ./Sonarr.*.Test.dll --filter "$UNIT_TEST_FILTER" --logger "GitHubActions;summary.includeSkippedTests=true"
 
+      # They run the application built above, against fake services: no
+      # request leaves the machine.
+      - name: Integration tests
+        working-directory: _tests/${{ env.FRAMEWORK }}/${{ env.RUNTIME }}/publish
+        run: dotnet test ./Sonarr.Integration.Test.dll --filter "TestCategory=IntegrationTest" --logger "GitHubActions;summary.includeSkippedTests=true"
+
   # openapi.json is generated: regenerate it and fail if the committed file
   # differs. A pull request that changes the API commits the new file.
   openapi:

@@ -64,6 +64,9 @@ check_backend() {
     [[ "$platform" == Posix ]] && chmod +x Sonarr.Test.Dummy ffprobe
     bash "$test_lock" "$dotnet" test ./Sonarr.*.Test.dll \
       --filter "TestCategory!=ManualTest&TestCategory!=$excluded_os&TestCategory!=IntegrationTest&TestCategory!=AutomationTest"
+
+    step "Backend integration tests"
+    bash "$test_lock" "$dotnet" test ./Sonarr.Integration.Test.dll --filter "TestCategory=IntegrationTest"
   )
 
   # The CI job builds in Debug; the Release build above yields the same
