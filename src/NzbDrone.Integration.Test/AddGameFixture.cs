@@ -1,4 +1,3 @@
-using System.IO;
 using System.Linq;
 using System.Net;
 using FluentAssertions;
@@ -11,7 +10,7 @@ namespace NzbDrone.Integration.Test
     {
         private const int ChronoTrigger = 1802;
 
-        private static readonly string[] Platforms = ["SNES", "Wii", "PS1", "PS3", "PSP", "DS"];
+        private static readonly string[] PortTitles = ["SNES", "Wii", "PS1", "PS3", "PSP", "DS"];
 
         protected override void InitializeTestTarget()
         {
@@ -49,7 +48,7 @@ namespace NzbDrone.Integration.Test
             game.IgdbId.Should().Be(ChronoTrigger);
             game.Title.Should().Be("Chrono Trigger");
             game.Id.Should().Be(0);
-            game.Ports.Select(p => p.Title).Should().BeEquivalentTo(Platforms);
+            game.Ports.Select(p => p.Title).Should().BeEquivalentTo(PortTitles);
         }
 
         [Test]
@@ -58,8 +57,7 @@ namespace NzbDrone.Integration.Test
             var game = AddGame(Games.Lookup("Chrono Trigger").First(), "SNES", "DS");
 
             game.IgdbId.Should().Be(ChronoTrigger);
-            game.Path.Should().Be(Path.Combine(LibraryFolder, Path.GetFileName(game.Path)));
-            game.Ports.Select(p => p.Title).Should().BeEquivalentTo(Platforms);
+            game.Ports.Select(p => p.Title).Should().BeEquivalentTo(PortTitles);
             game.Ports.Where(p => p.Monitored).Select(p => p.Title).Should().BeEquivalentTo("SNES", "DS");
 
             var contents = Contents.All(ForGame(game.Id));

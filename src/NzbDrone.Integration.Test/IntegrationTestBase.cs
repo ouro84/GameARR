@@ -18,8 +18,8 @@ using Sonarr.Api.V5.ContentFiles;
 using Sonarr.Api.V5.Contents;
 using Sonarr.Api.V5.DownloadClient;
 using Sonarr.Api.V5.Indexers;
+using Sonarr.Api.V5.Platforms;
 using Sonarr.Api.V5.Queue;
-using Sonarr.Api.V5.RootFolders;
 using Sonarr.Api.V5.Settings;
 
 namespace NzbDrone.Integration.Test
@@ -34,7 +34,7 @@ namespace NzbDrone.Integration.Test
         public GameClient Games;
         public ClientBase<ContentResource> Contents;
         public ClientBase<ContentFileResource> ContentFiles;
-        public ClientBase<RootFolderResource> RootFolders;
+        public ClientBase<PlatformResource> Platforms;
         public ClientBase<MetadataSourceSettingsResource> MetadataSourceSettings;
         public ProviderClient<IndexerResource> Indexers;
         public ProviderClient<DownloadClientResource> DownloadClients;
@@ -89,7 +89,7 @@ namespace NzbDrone.Integration.Test
             Games = new GameClient(RestClient, ApiKey);
             Contents = new ClientBase<ContentResource>(RestClient, ApiKey);
             ContentFiles = new ClientBase<ContentFileResource>(RestClient, ApiKey);
-            RootFolders = new ClientBase<RootFolderResource>(RestClient, ApiKey);
+            Platforms = new ClientBase<PlatformResource>(RestClient, ApiKey);
             MetadataSourceSettings = new ClientBase<MetadataSourceSettingsResource>(RestClient, ApiKey, "settings/metadata");
             Indexers = new ProviderClient<IndexerResource>(RestClient, ApiKey);
             DownloadClients = new ProviderClient<DownloadClientResource>(RestClient, ApiKey);
