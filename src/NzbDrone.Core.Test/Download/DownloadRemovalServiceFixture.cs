@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using FizzWare.NBuilder;
 using Moq;
 using NUnit.Framework;
@@ -27,13 +26,7 @@ namespace NzbDrone.Core.Test.Download
                   .Setup(s => s.All())
                   .Returns([new RootFolder { Path = @"C:\Games".AsOsAgnostic() }]);
 
-            Mocker.GetMock<IGameService>()
-                  .Setup(s => s.GetAllGamePaths())
-                  .Returns(new Dictionary<int, string>
-                  {
-                      { 1, @"C:\Games\Hades (2020)".AsOsAgnostic() },
-                      { 2, @"D:\Elsewhere\Celeste (2018)".AsOsAgnostic() }
-                  });
+            GivenPlatformFolders(@"C:\Games\pc".AsOsAgnostic(), @"D:\Elsewhere\ps2".AsOsAgnostic());
         }
 
         private static DownloadClientItem GivenItem(string path)
@@ -49,7 +42,7 @@ namespace NzbDrone.Core.Test.Download
         }
 
         [TestCase(@"C:\Downloads\Hades-GOG")]
-        [TestCase(@"C:\Games\Hades (2020) GOG")]
+        [TestCase(@"C:\Games\pc GOG")]
         [TestCase(@"C:\Games\downloads\Hades-GOG")]
         public void should_remove_a_download_with_its_data(string path)
         {
@@ -73,10 +66,11 @@ namespace NzbDrone.Core.Test.Download
         [TestCase(@"C:\Games")]
         [TestCase(@"C:\Games\")]
         [TestCase(@"C:\")]
-        [TestCase(@"C:\Games\Hades (2020)")]
-        [TestCase(@"C:\Games\Hades (2020)\Hades (2020).iso")]
+        [TestCase(@"C:\Games\pc")]
+        [TestCase(@"C:\Games\pc\Hades (2020)")]
+        [TestCase(@"C:\Games\pc\Hades (2020)\data")]
         [TestCase(@"D:\Elsewhere")]
-        [TestCase(@"D:\Elsewhere\Celeste (2018)")]
+        [TestCase(@"D:\Elsewhere\ps2\Celeste (2018).iso")]
         public void should_never_remove_a_download_that_is_in_the_library(string path)
         {
             Assert.Throws<DownloadInLibraryException>(() => Subject.Remove(_downloadClient.Object, GivenItem(path.AsOsAgnostic())));
@@ -115,6 +109,7 @@ namespace NzbDrone.Core.Test.Download
         [Test]
         public void should_keep_an_imported_download_that_is_in_the_library()
         {
+            GivenPlatformFolders(@"C:\Games".AsOsAgnostic());
             Mocker.SetConstant<IDownloadRemovalService>(Subject);
 
             Mocker.GetMock<IProvideDownloadClient>()

@@ -2,14 +2,12 @@ using System;
 using System.Net;
 using NLog;
 using NzbDrone.Common.Disk;
-using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Instrumentation.Extensions;
 using NzbDrone.Core.Exceptions;
 using NzbDrone.Core.MediaFiles.Commands;
 using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Platforms;
-using NzbDrone.Core.RootFolders;
 using NzbDrone.Core.Tv;
 using NzbDrone.Core.Tv.Events;
 
@@ -17,7 +15,7 @@ namespace NzbDrone.Core.MediaFiles
 {
     public interface IDeleteMediaFiles
     {
-        void DeleteContentFile(Game game, ContentFile contentFile);
+        void DeleteContentFile(ContentFile contentFile);
     }
 
     public class MediaFileDeletionService : IDeleteMediaFiles,
@@ -28,7 +26,6 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IRecycleBinProvider _recycleBinProvider;
         private readonly IMediaFileService _mediaFileService;
         private readonly IGameService _gameService;
-        private readonly IRootFolderService _rootFolderService;
         private readonly IDiskElementService _diskElementService;
         private readonly ICommandResultReporter _commandResultReporter;
         private readonly IPlatformPathService _platformPathService;
@@ -38,7 +35,6 @@ namespace NzbDrone.Core.MediaFiles
                                         IRecycleBinProvider recycleBinProvider,
                                         IMediaFileService mediaFileService,
                                         IGameService gameService,
-                                        IRootFolderService rootFolderService,
                                         IDiskElementService diskElementService,
                                         ICommandResultReporter commandResultReporter,
                                         IPlatformPathService platformPathService,
@@ -48,39 +44,28 @@ namespace NzbDrone.Core.MediaFiles
             _recycleBinProvider = recycleBinProvider;
             _mediaFileService = mediaFileService;
             _gameService = gameService;
-            _rootFolderService = rootFolderService;
             _diskElementService = diskElementService;
             _commandResultReporter = commandResultReporter;
             _platformPathService = platformPathService;
             _logger = logger;
         }
 
-        public void DeleteContentFile(Game game, ContentFile contentFile)
+        // The message of each error is shown to the user
+        public void DeleteContentFile(ContentFile contentFile)
         {
-            contentFile.Game = game;
-
-            var rootFolder = _rootFolderService.GetBestRootFolderPath(game.Path);
-
-            if (!_diskProvider.FolderExists(rootFolder))
-            {
-                _logger.Warn("Game's root folder ({0}) doesn't exist.", rootFolder);
-                throw new NzbDroneClientException(HttpStatusCode.Conflict, "Game's root folder ({0}) doesn't exist.", rootFolder);
-            }
-
-            if (_diskProvider.GetDirectories(rootFolder).Empty())
-            {
-                _logger.Warn("Game's root folder ({0}) is empty.", rootFolder);
-                throw new NzbDroneClientException(HttpStatusCode.Conflict, "Game's root folder ({0}) is empty.", rootFolder);
-            }
-
             try
             {
                 DeleteFromDisk(contentFile);
             }
+            catch (DeletionRefusedException e)
+            {
+                _logger.Warn(e.Message);
+                throw new NzbDroneClientException(HttpStatusCode.Conflict, "{0}", e.Message);
+            }
             catch (Exception e)
             {
-                _logger.Error(e, "Unable to delete content file");
-                throw new NzbDroneClientException(HttpStatusCode.InternalServerError, "Unable to delete content file");
+                _logger.Error(e, "Unable to delete '{0}'", contentFile.RelativePath);
+                throw new NzbDroneClientException(HttpStatusCode.InternalServerError, "'{0}' was not deleted: {1}", contentFile.RelativePath, e.Message);
             }
 
             // Delete the content file from the database to clean it up even if the file was already deleted
@@ -104,29 +89,6 @@ namespace NzbDrone.Core.MediaFiles
                         continue;
                     }
 
-                    var rootFolder = _rootFolderService.GetBestRootFolderPath(game.Path);
-
-                    if (!_diskProvider.FolderExists(rootFolder))
-                    {
-                        _logger.Warn("Game's root folder ({0}) doesn't exist.", rootFolder);
-                        _commandResultReporter.Report(CommandResult.Indeterminate);
-                        continue;
-                    }
-
-                    if (_diskProvider.GetDirectories(rootFolder).Empty())
-                    {
-                        _logger.Warn("Game's root folder ({0}) is empty.", rootFolder);
-                        _commandResultReporter.Report(CommandResult.Indeterminate);
-                        continue;
-                    }
-
-                    if (!_diskProvider.FolderExists(game.Path))
-                    {
-                        _logger.Warn("Game's folder ({0}) does not exist.", game.Path);
-                        _commandResultReporter.Report(CommandResult.Indeterminate);
-                        continue;
-                    }
-
                     foreach (var contentFile in mediaFiles)
                     {
                         contentFile.Game = game;
@@ -140,7 +102,7 @@ namespace NzbDrone.Core.MediaFiles
                         }
                         catch (Exception e)
                         {
-                            _logger.Error(e, "Unable to delete content file");
+                            _logger.Error(e, "Unable to delete '{0}' of {1}", contentFile.RelativePath, game.Title);
                             _commandResultReporter.Report(CommandResult.Indeterminate);
                             continue;
                         }
@@ -163,27 +125,24 @@ namespace NzbDrone.Core.MediaFiles
         {
             if (!_diskElementService.CanRemove(contentFile, out var refusal, deletion))
             {
-                throw new InvalidOperationException($"'{contentFile.RelativePath}' is not deleted: {refusal}");
+                throw new DeletionRefusedException($"'{contentFile.RelativePath}' is not deleted: {refusal}");
             }
 
-            var game = contentFile.Game.Value;
-            var path = _platformPathService.GetPath(game, contentFile);
+            var path = _platformPathService.GetPath(contentFile);
 
-            if (!_diskProvider.FolderExists(game.Path) || !_diskProvider.ElementExists(path, contentFile.IsFolder))
+            if (!_diskProvider.ElementExists(path, contentFile.IsFolder))
             {
                 return false;
             }
 
             _logger.Info("Deleting content file: {0}", path);
 
-            var subfolder = _diskProvider.GetParentFolder(game.Path).GetRelativePath(_diskProvider.GetParentFolder(path));
-
-            _recycleBinProvider.Delete(path, subfolder);
+            _recycleBinProvider.Delete(path);
 
             return true;
         }
 
-        // Only what is linked to the games leaves the disk: their folders stay, with everything else in them
+        // Only what is linked to the games leaves the disk: the rest of the folder of their platform stays
         public void HandleAsync(GameDeletedEvent message)
         {
             if (!message.DeleteFiles)
@@ -199,12 +158,12 @@ namespace NzbDrone.Core.MediaFiles
                 {
                     if (!DeleteFromDisk(contentFile, message))
                     {
-                        _logger.Info("Nothing to delete for {0}, '{1}' is not in '{2}'", game.Title, contentFile.RelativePath, game.Path);
+                        _logger.Info("Nothing to delete for {0}, '{1}' is no longer in the folder of its platform", game.Title, contentFile.RelativePath);
                     }
                 }
                 catch (Exception ex)
                 {
-                    var path = _platformPathService.TryGetPath(game, contentFile, out var fullPath) ? fullPath : contentFile.RelativePath;
+                    var path = _platformPathService.TryGetPath(contentFile, out var fullPath) ? fullPath : contentFile.RelativePath;
 
                     _logger.Warn(ex, "'{0}' was not deleted with {1}: {2}", path, game.Title, ex.Message);
                 }

@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Concurrent;
-using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -68,6 +67,8 @@ namespace NzbDrone.Core.MediaFiles
             sourcePath = sourcePath.GetCleanPath();
             destinationPath = destinationPath.GetCleanPath();
 
+            EnsureFolderExists(destinationPath.GetParentPath());
+
             var replacedPaths = replacement?.Paths ?? [];
 
             // Without case sensitivity the destination is the source itself: only Place can tell
@@ -75,7 +76,7 @@ namespace NzbDrone.Core.MediaFiles
 
             if (!changesOnlyCase)
             {
-                if (IsTaken(destinationPath) && !replacedPaths.Any(path => IsSameOrParent(path, destinationPath)))
+                if (IsTaken(destinationPath) && !replacedPaths.Any(path => path.PathEquals(destinationPath)))
                 {
                     throw new DestinationAlreadyExistsException($"Destination {destinationPath} already exists.");
                 }
@@ -98,7 +99,7 @@ namespace NzbDrone.Core.MediaFiles
                 }
             }
 
-            var arrival = Prepare(sourcePath, destinationPath, mode, replacedPaths);
+            var arrival = Prepare(sourcePath, destinationPath, mode);
 
             try
             {
@@ -175,8 +176,8 @@ namespace NzbDrone.Core.MediaFiles
                     throw new DestinationAlreadyExistsException($"Destination {path} already exists.");
                 }
 
+                EnsureFolderExists(path.GetParentPath());
                 DeleteEmptyFolder(path);
-                _diskProvider.EnsureFolder(path.GetParentPath());
                 Rename(asidePath, path);
                 _logger.Warn("The game was put back: {0}", path);
 
@@ -216,16 +217,10 @@ namespace NzbDrone.Core.MediaFiles
             }
         }
 
-        private Arrival Prepare(string sourcePath, string destinationPath, TransferMode mode, IReadOnlyCollection<string> replacedPaths)
+        private Arrival Prepare(string sourcePath, string destinationPath, TransferMode mode)
         {
             var name = Path.GetFileName(destinationPath);
             var parent = destinationPath.GetParentPath();
-
-            // What is inside the previous game leaves with it
-            while (replacedPaths.Any(path => IsSameOrParent(path, parent)))
-            {
-                parent = parent.GetParentPath();
-            }
 
             if (mode == TransferMode.Move)
             {
@@ -254,6 +249,8 @@ namespace NzbDrone.Core.MediaFiles
 
         private Arrival Copy(string sourcePath, string parent, string name, TransferMode mode)
         {
+            EnsureFolderExists(parent);
+
             var folder = Path.Combine(parent, CopyingPrefix + HashConverter.GetHash(sourcePath + "|" + name).ToHexString()[..16]);
             var path = Path.Combine(folder, name);
 
@@ -313,15 +310,6 @@ namespace NzbDrone.Core.MediaFiles
                 throw new DestinationAlreadyExistsException($"Destination {destinationPath} already exists.");
             }
 
-            var parent = destinationPath.GetParentPath();
-
-            // The previous game may have been the folder that holds the new one
-            if (!_diskProvider.FolderExists(parent))
-            {
-                _diskProvider.CreateFolder(parent);
-                arrival.CreatedFolder = parent;
-            }
-
             DeleteEmptyFolder(destinationPath);
             Rename(arrival.CurrentPath, destinationPath);
             arrival.CurrentPath = destinationPath;
@@ -345,11 +333,6 @@ namespace NzbDrone.Core.MediaFiles
                 {
                     _logger.Error(ex, "The new game could not be put back to [{0}], it is in [{1}]", arrival.SourcePath, arrival.CurrentPath);
                 }
-            }
-
-            if (arrival.CreatedFolder != null)
-            {
-                DeleteEmptyFolder(arrival.CreatedFolder);
             }
 
             Release(arrival.TemporaryFolder);
@@ -394,8 +377,19 @@ namespace NzbDrone.Core.MediaFiles
             }
         }
 
+        // Creating it would hide that a disk is not plugged in, and fill the disk that holds its mount point
+        private void EnsureFolderExists(string folder)
+        {
+            if (!_diskProvider.FolderExists(folder))
+            {
+                throw new DirectoryNotFoundException($"Folder {folder} does not exist.");
+            }
+        }
+
         private string CreateTemporaryFolder(string parent, string prefix)
         {
+            EnsureFolderExists(parent);
+
             var folder = Path.Combine(parent, prefix + Guid.NewGuid().ToString("N")[..16]);
 
             _foldersInUse[folder] = true;
@@ -473,11 +467,6 @@ namespace NzbDrone.Core.MediaFiles
                    _diskProvider.GetPathRoot(firstPath).EqualsIgnoreCase(_diskProvider.GetPathRoot(secondPath));
         }
 
-        private static bool IsSameOrParent(string path, string otherPath)
-        {
-            return path.PathEquals(otherPath) || path.IsParentPath(otherPath);
-        }
-
         private class Arrival
         {
             public Arrival(string sourcePath, string temporaryFolder, string currentPath, bool isMoved)
@@ -492,7 +481,6 @@ namespace NzbDrone.Core.MediaFiles
             public string TemporaryFolder { get; }
             public string CurrentPath { get; set; }
             public bool IsMoved { get; }
-            public string CreatedFolder { get; set; }
         }
     }
 }

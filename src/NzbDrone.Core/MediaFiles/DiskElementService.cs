@@ -10,7 +10,6 @@ using NzbDrone.Core.MediaFiles.ContentImport;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Platforms;
 using NzbDrone.Core.RootFolders;
-using NzbDrone.Core.Tv;
 using NzbDrone.Core.Tv.Events;
 
 namespace NzbDrone.Core.MediaFiles
@@ -18,10 +17,11 @@ namespace NzbDrone.Core.MediaFiles
     public interface IDiskElementService
     {
         DiskElement Find(string path, string platformKey);
+        DiskElement FindInLibrary(string path, string platformKey);
         DiskElement FindByName(string path, string defaultPlatformKey = null);
         List<string> GetCandidates(string folder);
         List<string> GetCandidateFolders(string folder);
-        List<string> GetCandidateFiles(string folder);
+        List<string> GetCandidateFiles(string folder, string platformKey = null);
         bool HoldsOnlyAccessories(string folder);
         bool CanRemove(ContentFile file, out string refusal, GameDeletedEvent deletion = null);
     }
@@ -61,24 +61,24 @@ namespace NzbDrone.Core.MediaFiles
         private static readonly Regex ArchivePartRegex = new(@"^\.(?:[rsz]\d{2}|\d{3})$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
         private readonly IDiskProvider _diskProvider;
-        private readonly IGameService _gameService;
         private readonly IRootFolderService _rootFolderService;
+        private readonly IPlatformService _platformService;
         private readonly IPlatformFolderService _platformFolderService;
         private readonly IPlatformPathService _platformPathService;
         private readonly IMediaFileService _mediaFileService;
         private readonly IConfigService _configService;
 
         public DiskElementService(IDiskProvider diskProvider,
-                                  IGameService gameService,
                                   IRootFolderService rootFolderService,
+                                  IPlatformService platformService,
                                   IPlatformFolderService platformFolderService,
                                   IPlatformPathService platformPathService,
                                   IMediaFileService mediaFileService,
                                   IConfigService configService)
         {
             _diskProvider = diskProvider;
-            _gameService = gameService;
             _rootFolderService = rootFolderService;
+            _platformService = platformService;
             _platformFolderService = platformFolderService;
             _platformPathService = platformPathService;
             _mediaFileService = mediaFileService;
@@ -96,7 +96,7 @@ namespace NzbDrone.Core.MediaFiles
 
             if (HoldsLibrary(path))
             {
-                return Refuse(path, true, ImportRejectionReason.GameFolder, "Import path holds a game folder, a root folder or a platform folder");
+                return Refuse(path, true, ImportRejectionReason.GameFolder, "Import path holds a root folder or a platform folder");
             }
 
             // Taken as a whole, this folder would carry away what may be the only copy of another game
@@ -108,6 +108,14 @@ namespace NzbDrone.Core.MediaFiles
             return platform == null || platform.Key == PlatformCatalog.PcKey
                 ? FindInFreeFolder(path, platform)
                 : FindInConsoleFolder(path, platform);
+        }
+
+        // What is linked is directly in the folder of the Platform: a folder is the element, even with one image in it
+        public DiskElement FindInLibrary(string path, string platformKey)
+        {
+            var element = Find(path, platformKey);
+
+            return element.Path.PathEquals(path) ? element : element with { Path = path, IsFolder = true };
         }
 
         public DiskElement FindByName(string path, string defaultPlatformKey = null)
@@ -129,10 +137,12 @@ namespace NzbDrone.Core.MediaFiles
                 .ToList();
         }
 
-        public List<string> GetCandidateFiles(string folder)
+        public List<string> GetCandidateFiles(string folder, string platformKey = null)
         {
+            var platform = platformKey == null ? null : PlatformCatalog.GetByKey(platformKey);
+
             return _diskProvider.GetFiles(folder, false)
-                .Where(path => FindFile(path, null).Rejection == null)
+                .Where(path => FindFile(path, platform).Rejection == null)
                 .ToList();
         }
 
@@ -154,35 +164,30 @@ namespace NzbDrone.Core.MediaFiles
 
         private string FindRefusal(ContentFile file, GameDeletedEvent deletion)
         {
-            var game = file.Game?.Value;
+            // On a disk that is not plugged in, nothing tells what the path really holds
+            var unusableReason = _platformPathService.FindUnusableReason(file.PlatformId);
 
-            if (game == null || game.Id != file.GameId)
+            if (unusableReason != null)
             {
-                return "its game is not known";
+                return unusableReason;
             }
 
-            if (game.Path.IsNullOrWhiteSpace())
+            if (!_platformPathService.TryGetPath(file, out var elementPath))
             {
-                return "its game has no folder";
+                return "it is not the name of a file or a folder of its platform";
             }
 
-            var path = GetFullPath(game, file);
-
-            if (path == null || !game.Path.IsParentPath(path))
-            {
-                return $"it is not inside the folder of its game, '{game.Path}'";
-            }
+            // Windows ignores the dots at the end of a name: two different texts may be the same element
+            var path = Path.GetFullPath(elementPath);
 
             if (Holds(path, _configService.RecycleBin))
             {
                 return $"it holds the recycling bin, '{_configService.RecycleBin}'";
             }
 
-            var otherGames = deletion?.Games.Where(g => g.Id != game.Id) ?? [];
-
-            if (HoldsLibrary(path) || otherGames.Any(g => Holds(path, g.Path)))
+            if (HoldsLibrary(path))
             {
-                return "it holds the folder of another game, a root folder or the folder of a platform";
+                return "it holds a root folder or the folder of a platform";
             }
 
             var otherPath = GetOtherPaths(file, path, deletion).FirstOrDefault(other => Holds(path, other) || Holds(other, path));
@@ -190,25 +195,20 @@ namespace NzbDrone.Core.MediaFiles
             return otherPath == null ? null : $"another content file is linked to '{otherPath}'";
         }
 
-        // Only a game whose folder is around this path can have an element that overlaps it
         private IEnumerable<string> GetOtherPaths(ContentFile file, string path, GameDeletedEvent deletion)
         {
-            var games = _gameService.GetAllGamePaths()
-                .Where(gamePath => Holds(gamePath.Value, path))
-                .ToDictionary(gamePath => gamePath.Key, gamePath => new Game { Id = gamePath.Key, Path = gamePath.Value });
-            var files = _mediaFileService.GetFilesByGameIds(games.Keys.ToList()).Select(f => (Game: games[f.GameId], File: f));
-            var deletedFiles = deletion?.ContentFiles.Select(f => (Game: f.Game.Value, File: f)) ?? [];
+            var folders = _platformService.GetFolders().Where(folder => Holds(folder.Path, path)).ToList();
 
-            return files.Concat(deletedFiles)
-                .Where(other => other.File.Id != file.Id)
-                .Select(other => GetFullPath(other.Game, other.File))
-                .Where(otherPath => otherPath != null);
+            return folders.SelectMany(folder => _mediaFileService.GetFilesByPlatform(folder.PlatformId)
+                .Concat(deletion?.ContentFiles.Where(f => f.PlatformId == folder.PlatformId) ?? [])
+                .Where(other => other.Id != file.Id && other.RelativePath.IsNotNullOrWhiteSpace())
+                .Select(other => GetLinkedPath(folder, other)));
         }
 
-        // Windows ignores the dots at the end of a name: two different texts may be the same element
-        private string GetFullPath(Game game, ContentFile file)
+        // Not the path to use: a row that names something deeper than an element protects that element too
+        private static string GetLinkedPath(PlatformFolder folder, ContentFile file)
         {
-            return _platformPathService.TryGetPath(game, file, out var path) ? Path.GetFullPath(path) : null;
+            return Path.GetFullPath(Path.Combine(folder.Path, file.RelativePath.Replace('\\', Path.DirectorySeparatorChar)));
         }
 
         // OsPath compares whole names, and gives true for the same path and false for an empty one
@@ -318,9 +318,7 @@ namespace NzbDrone.Core.MediaFiles
         // Inside the folder of a Platform is not refused here: its own elements are read and removed too
         private bool HoldsLibrary(string folder)
         {
-            return _gameService.GetAllGamePaths().Values
-                .Concat(_rootFolderService.All().Select(rootFolder => rootFolder.Path))
-                .Any(path => folder.PathEquals(path) || folder.IsParentPath(path)) ||
+            return _rootFolderService.All().Any(rootFolder => folder.PathEquals(rootFolder.Path) || folder.IsParentPath(rootFolder.Path)) ||
                    _platformFolderService.FindHeldBy(folder) != null;
         }
 

@@ -10,7 +10,6 @@ using NzbDrone.Common.EnvironmentInfo;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.MediaFiles;
-using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Platforms;
@@ -69,6 +68,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         private string _destination;
         private Game _game;
         private ContentFile _oldFile;
+        private ContentFile _otherFile;
         private LocalContent _localContent;
         private Import _import;
         private Bin _binType;
@@ -87,9 +87,9 @@ namespace NzbDrone.Core.Test.MediaFiles
         private void Arrange(bool oldIsFolder, bool newIsFolder, Import import, Bin bin, bool sameName)
         {
             _root = Path.Combine(TempFolder, $"run{++_runs}");
-            _library = Path.Combine(_root, "library");
+            _library = Path.Combine(_root, "library", "pc");
             _bin = Path.Combine(_root, "bin");
-            _game = new Game { Id = 1, Title = "Hades", Path = Path.Combine(_library, "Hades") };
+            _game = new Game { Id = 1, Title = "Hades" };
             _import = import;
             _binType = bin;
             _isDeletedFromDatabase = false;
@@ -98,11 +98,14 @@ namespace NzbDrone.Core.Test.MediaFiles
             var newName = "Hades" + (newIsFolder ? "" : ".iso");
 
             _source = Path.Combine(_root, "downloads", newIsFolder ? "Hades-TENOKE" : "hades-tenoke.iso");
-            _destination = Path.Combine(_game.Path, "PC", newName);
-            _oldFile = new ContentFile { Id = 9, GameId = 1, IsFolder = oldIsFolder, RelativePath = Path.Combine("PC", oldName) };
+            _destination = Path.Combine(_library, newName);
+            _oldFile = new ContentFile { Id = 9, GameId = 1, PlatformId = 1, IsFolder = oldIsFolder, RelativePath = oldName };
+            _otherFile = new ContentFile { Id = 10, GameId = 2, PlatformId = 1, IsFolder = true, RelativePath = "Celeste (2018)" };
 
             Directory.CreateDirectory(_bin);
-            WriteGame(Path.Combine(_game.Path, _oldFile.RelativePath), oldIsFolder, "old");
+            WriteGame(Path.Combine(_library, _oldFile.RelativePath), oldIsFolder, "old");
+            WriteGame(OtherPath, true, "other game");
+            WriteGame(UnknownPath, false, "unknown");
             WriteGame(_source, newIsFolder, "new");
 
             _localContent = new LocalContent
@@ -110,23 +113,25 @@ namespace NzbDrone.Core.Test.MediaFiles
                 Game = _game,
                 Path = _source,
                 IsFolder = newIsFolder,
-                Contents = [new Content { Id = 3, PlatformId = 5, ContentFileId = 9, ContentFile = _oldFile }]
+                Contents = [new Content { Id = 3, PlatformId = 1, ContentFileId = 9, ContentFile = _oldFile }]
             };
 
             Mocker.GetMock<IConfigService>().Setup(s => s.RecycleBin).Returns(bin == Bin.None ? "" : _bin);
             Mocker.GetMock<IConfigService>().Setup(s => s.CopyUsingHardlinks).Returns(import == Import.HardLink);
-            Mocker.GetMock<IGameService>().Setup(s => s.GetAllGamePaths()).Returns(new Dictionary<int, string> { { 1, _game.Path } });
-            Mocker.GetMock<IMediaFileService>().Setup(s => s.GetFilesByGameIds(It.IsAny<List<int>>())).Returns(() => [_oldFile]);
-            Mocker.GetMock<IRootFolderService>().Setup(s => s.All()).Returns([new RootFolder { Path = _library }]);
-            Mocker.GetMock<IRootFolderService>().Setup(s => s.GetBestRootFolderPath(It.IsAny<string>())).Returns(_library);
-            Mocker.GetMock<IBuildFileNames>().Setup(s => s.BuildPortPath(It.IsAny<Game>(), 5)).Returns(Path.Combine(_game.Path, "PC"));
+            Mocker.GetMock<IMediaFileService>().Setup(s => s.GetFilesByPlatform(1)).Returns(() => _isDeletedFromDatabase ? [_otherFile] : [_oldFile, _otherFile]);
+            Mocker.GetMock<IRootFolderService>().Setup(s => s.All()).Returns([new RootFolder { Path = Path.GetDirectoryName(_library) }]);
             Mocker.GetMock<IBuildFileNames>()
                   .Setup(s => s.BuildFilePath(It.IsAny<Content>(), It.IsAny<Game>(), It.IsAny<ContentFile>(), It.IsAny<string>(), null, It.IsAny<List<CustomFormat>>()))
                   .Returns(_destination);
             Mocker.GetMock<IImportScript>()
                   .Setup(s => s.TryImport(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<LocalContent>(), It.IsAny<ContentFile>(), It.IsAny<TransferMode>()))
                   .Returns(ScriptImportDecision.DeferMove);
+
+            GivenPlatformFolders(_library);
         }
+
+        private string OtherPath => Path.Combine(_library, "Celeste (2018)");
+        private string UnknownPath => Path.Combine(_library, "Tunic (2022).iso");
 
         private static void WriteGame(string path, bool isFolder, string text)
         {
@@ -160,7 +165,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             return Directory.GetFileSystemEntries(folder, "*", SearchOption.AllDirectories).Any(path => IsComplete(path, isFolder, text));
         }
 
-        private bool OldIsInPlace => IsComplete(Path.Combine(_game.Path, _oldFile.RelativePath), _oldFile.IsFolder, "old");
+        private bool OldIsInPlace => IsComplete(Path.Combine(_library, _oldFile.RelativePath), _oldFile.IsFolder, "old");
         private bool NewIsInPlace => IsComplete(_destination, _localContent.IsFolder, "new");
         private bool SourceIsIntact => IsComplete(_source, _localContent.IsFolder, "new");
 
@@ -271,13 +276,12 @@ namespace NzbDrone.Core.Test.MediaFiles
                 disk,
                 Mocker.Resolve<IMediaFileAttributeService>(),
                 Mocker.Resolve<IImportScript>(),
-                Mocker.Resolve<IRootFolderService>(),
-                Mocker.Resolve<IEventAggregator>(),
+                new LibraryElementService(Mocker.Resolve<IMediaFileService>(), GetElementService(disk), Mocker.Resolve<IPlatformPathService>(), disk),
                 config,
                 Mocker.Resolve<IPlatformPathService>(),
                 TestLogger);
 
-            return new UpgradeMediaFileService(new RecycleBinProvider(transfer, disk, config, Mocker.Resolve<IPlatformFolderService>(), TestLogger),
+            return new UpgradeMediaFileService(new RecycleBinProvider(transfer, disk, config, Mocker.Resolve<IPlatformFolderService>(), Mocker.Resolve<IPlatformPathService>(), TestLogger),
                 Mocker.Resolve<IMediaFileService>(),
                 mover,
                 disk,
@@ -289,8 +293,8 @@ namespace NzbDrone.Core.Test.MediaFiles
         private DiskElementService GetElementService(IDiskProvider disk)
         {
             return new DiskElementService(disk,
-                Mocker.Resolve<IGameService>(),
                 Mocker.Resolve<IRootFolderService>(),
+                Mocker.Resolve<IPlatformService>(),
                 Mocker.Resolve<IPlatformFolderService>(),
                 Mocker.Resolve<IPlatformPathService>(),
                 Mocker.Resolve<IMediaFileService>(),
@@ -306,9 +310,17 @@ namespace NzbDrone.Core.Test.MediaFiles
             return steps;
         }
 
+        // The folder of the Platform is shared
+        private void VerifyOthersAreIntact(string context)
+        {
+            IsComplete(OtherPath, true, "other game").Should().BeTrue(context);
+            IsComplete(UnknownPath, false, "unknown").Should().BeTrue(context);
+        }
+
         private void VerifyReplaced(string context)
         {
             NewIsInPlace.Should().BeTrue(context);
+            VerifyOthersAreIntact(context);
             _isDeletedFromDatabase.Should().BeTrue(context);
 
             if (_binType != Bin.None)
@@ -331,7 +343,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             VerifyReplaced("nothing failed");
             TemporaryFolders.Should().BeEmpty();
-            Directory.GetFileSystemEntries(Path.Combine(_game.Path, "PC")).Should().Equal(_destination);
+            Directory.GetFileSystemEntries(_library).Should().BeEquivalentTo(_destination, OtherPath, UnknownPath);
             IsCompleteSomewhere(_root, oldIsFolder, "old").Should().Be(bin != Bin.None);
             (File.Exists(_source) || Directory.Exists(_source)).Should().Be(import is Import.Copy or Import.HardLink);
             calls.Should().BeGreaterThan(5);
@@ -382,7 +394,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
                 VerifyNothingLost($"everything stopped at step {lastStep}");
 
-                GetElementService(_realDisk).GetCandidates(Path.Combine(_game.Path, "PC"))
+                GetElementService(_realDisk).GetCandidates(_library)
                                             .Should().NotContain(path => DiskElementTransferService.IsTemporaryFolder(Path.GetFileName(path)));
 
                 Recover();
@@ -400,6 +412,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
         private void VerifyNothingLost(string context)
         {
+            VerifyOthersAreIntact(context);
             IsCompleteSomewhere(_root, _localContent.IsFolder, "new").Should().BeTrue(context);
 
             if (_binType != Bin.None || !_isDeletedFromDatabase)
@@ -411,13 +424,9 @@ namespace NzbDrone.Core.Test.MediaFiles
         // As the first scan after a restart
         private void Recover()
         {
-            Mocker.GetMock<IMediaFileService>()
-                  .Setup(s => s.GetFilesByGame(1))
-                  .Returns(_isDeletedFromDatabase ? [] : [_oldFile]);
-
             var transfer = new DiskElementTransferService(_realDisk, new DiskTransferService(_realDisk, TestLogger), TestLogger);
 
-            new AbandonedElementService(_realDisk, Mocker.Resolve<IMediaFileService>(), transfer, Mocker.Resolve<IPlatformPathService>(), TestLogger).Recover(_game);
+            new AbandonedElementService(_realDisk, Mocker.Resolve<IMediaFileService>(), transfer, TestLogger).Recover(new PlatformFolder { PlatformId = 1, Path = _library });
         }
 
         [Test]
@@ -452,33 +461,14 @@ namespace NzbDrone.Core.Test.MediaFiles
             Directory.GetFileSystemEntries(_bin).Should().BeEmpty();
         }
 
-        [TestCase(Bin.None)]
-        [TestCase(Bin.SameDisk)]
-        [TestCase(Bin.OtherDisk)]
-        public void should_replace_a_folder_by_a_file_that_goes_inside_the_same_path(Bin bin)
-        {
-            Arrange(true, false, Import.Move, bin, true);
-            _destination = Path.Combine(_game.Path, "PC", "Hades", "Hades.iso");
-            Mocker.GetMock<IBuildFileNames>()
-                  .Setup(s => s.BuildFilePath(It.IsAny<Content>(), It.IsAny<Game>(), It.IsAny<ContentFile>(), It.IsAny<string>(), null, It.IsAny<List<CustomFormat>>()))
-                  .Returns(_destination);
-
-            TryUpgrade(_ => false, out var _).Should().BeTrue();
-
-            VerifyReplaced("nothing failed");
-            Directory.GetFileSystemEntries(Path.GetDirectoryName(_destination)).Should().Equal(_destination);
-        }
-
         [Test]
         public void should_never_replace_a_folder_that_holds_the_element_of_another_file()
         {
             Arrange(true, true, Import.Move, Bin.SameDisk, false);
 
-            var otherFile = new ContentFile { Id = 10, GameId = 1, RelativePath = Path.Combine(_oldFile.RelativePath, "data", "level.bin") };
+            _otherFile.RelativePath = Path.Combine(_oldFile.RelativePath, "data", "level.bin");
 
-            Mocker.GetMock<IMediaFileService>().Setup(s => s.GetFilesByGameIds(It.IsAny<List<int>>())).Returns([_oldFile, otherFile]);
-
-            Assert.Throws<InvalidOperationException>(() =>
+            Assert.Throws<DeletionRefusedException>(() =>
                 GetUpgradeService(_realDisk).UpgradeContentFile(_localContent.ToContentFile(), _localContent));
 
             OldIsInPlace.Should().BeTrue();
@@ -489,32 +479,32 @@ namespace NzbDrone.Core.Test.MediaFiles
         [TestCase(".")]
         [TestCase("..")]
         [TestCase("../..")]
-        [TestCase("PC/../..")]
+        [TestCase("Hades old/../..")]
         [TestCase("../Another")]
-        public void should_never_replace_the_game_folder_nor_what_is_outside_of_it(string relativePath)
+        [TestCase("Hades old/data")]
+        public void should_never_replace_the_platform_folder_nor_what_is_not_directly_in_it(string relativePath)
         {
             Arrange(true, true, Import.Move, Bin.None, false);
-            WriteGame(Path.Combine(_library, "Another"), true, "another game");
+            WriteGame(Path.Combine(_root, "library", "Another"), true, "another game");
             _oldFile.RelativePath = relativePath;
 
-            Assert.Throws<InvalidOperationException>(() =>
+            Assert.Throws<DeletionRefusedException>(() =>
                 GetUpgradeService(_realDisk).UpgradeContentFile(_localContent.ToContentFile(), _localContent));
 
-            IsComplete(Path.Combine(_game.Path, "PC", "Hades old"), true, "old").Should().BeTrue();
-            IsComplete(Path.Combine(_library, "Another"), true, "another game").Should().BeTrue();
+            IsComplete(Path.Combine(_library, "Hades old"), true, "old").Should().BeTrue();
+            IsComplete(Path.Combine(_root, "library", "Another"), true, "another game").Should().BeTrue();
             SourceIsIntact.Should().BeTrue();
+            VerifyOthersAreIntact("nothing was replaced");
             _isDeletedFromDatabase.Should().BeFalse();
         }
 
         [Test]
-        public void should_never_replace_a_folder_that_holds_another_game()
+        public void should_never_replace_a_folder_that_holds_the_folder_of_another_platform()
         {
             Arrange(true, true, Import.Move, Bin.None, false);
-            Mocker.GetMock<IGameService>()
-                  .Setup(s => s.GetAllGamePaths())
-                  .Returns(new Dictionary<int, string> { { 1, _game.Path }, { 2, Path.Combine(_game.Path, "PC", "Hades old", "Another") } });
+            GivenPlatformFolders(_library, Path.Combine(_library, "Hades old", "data"));
 
-            Assert.Throws<InvalidOperationException>(() =>
+            Assert.Throws<DeletionRefusedException>(() =>
                 GetUpgradeService(_realDisk).UpgradeContentFile(_localContent.ToContentFile(), _localContent));
 
             OldIsInPlace.Should().BeTrue();
@@ -529,7 +519,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             WindowsOnly();
             Arrange(true, true, Import.Move, bin, true);
 
-            using (File.Open(Path.Combine(_game.Path, "PC", "Hades", "data", "level.bin"), FileMode.Open, FileAccess.Read, FileShare.Read))
+            using (File.Open(Path.Combine(_library, "Hades", "data", "level.bin"), FileMode.Open, FileAccess.Read, FileShare.Read))
             {
                 Assert.Catch<IOException>(() =>
                     GetUpgradeService(DiskProbe<IDiskProvider>.Create(_realDisk, CallDisk)).UpgradeContentFile(_localContent.ToContentFile(), _localContent));
@@ -578,7 +568,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             Arrange(true, true, import, bin, false);
 
-            var readOnlyFolder = oldIsReadOnly ? Path.Combine(_game.Path, _oldFile.RelativePath) : _source;
+            var readOnlyFolder = oldIsReadOnly ? Path.Combine(_library, _oldFile.RelativePath) : _source;
             var isReplaced = false;
 
             SetReadOnly(readOnlyFolder, true);
@@ -643,8 +633,10 @@ namespace NzbDrone.Core.Test.MediaFiles
             _source = Path.Combine(_root, "downloads", "newer");
             WriteGame(_source, isFolder, "newer");
             _localContent.Path = _source;
-            _oldFile = new ContentFile { Id = 10, GameId = 1, IsFolder = isFolder, RelativePath = _oldFile.RelativePath };
+            _isDeletedFromDatabase = false;
+            _oldFile = new ContentFile { Id = 11, GameId = 1, PlatformId = 1, IsFolder = isFolder, RelativePath = _oldFile.RelativePath };
             _localContent.Contents.Single().ContentFile = _oldFile;
+            _localContent.Contents.Single().ContentFileId = _oldFile.Id;
             service.UpgradeContentFile(_localContent.ToContentFile(), _localContent);
 
             IsComplete(_destination, isFolder, "newer").Should().BeTrue();
