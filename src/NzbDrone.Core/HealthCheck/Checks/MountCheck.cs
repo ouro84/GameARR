@@ -2,27 +2,27 @@ using System;
 using System.Linq;
 using NzbDrone.Common.Disk;
 using NzbDrone.Core.Localization;
-using NzbDrone.Core.Tv;
+using NzbDrone.Core.Platforms;
 
 namespace NzbDrone.Core.HealthCheck.Checks
 {
     public class MountCheck : HealthCheckBase
     {
         private readonly IDiskProvider _diskProvider;
-        private readonly IGameService _gameService;
+        private readonly IPlatformService _platformService;
 
-        public MountCheck(IDiskProvider diskProvider, IGameService gameService, ILocalizationService localizationService)
+        public MountCheck(IDiskProvider diskProvider, IPlatformService platformService, ILocalizationService localizationService)
             : base(localizationService)
         {
             _diskProvider = diskProvider;
-            _gameService = gameService;
+            _platformService = platformService;
         }
 
         public override HealthCheck Check()
         {
-            // Not best for optimization but due to possible symlinks and junctions, we get mounts based on game path so internals can handle mount resolution.
-            var mounts = _gameService.GetAllGamePaths()
-                .Select(p => new Tuple<IMount, string>(_diskProvider.GetMount(p.Value), p.Value))
+            // Not best for optimization but due to possible symlinks and junctions, we get mounts based on platform folder so internals can handle mount resolution.
+            var mounts = _platformService.GetFolders()
+                .Select(p => new Tuple<IMount, string>(_diskProvider.GetMount(p.Path), p.Path))
                 .Where(m => m.Item1 is { MountOptions.IsReadOnly: true })
                 .DistinctBy(m => m.Item1.RootDirectory)
                 .ToList();

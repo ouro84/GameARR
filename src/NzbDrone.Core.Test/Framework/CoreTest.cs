@@ -1,7 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using DryIoc;
+using Moq;
 using NUnit.Framework;
 using NzbDrone.Common.Cache;
 using NzbDrone.Common.Disk;
@@ -12,6 +14,7 @@ using NzbDrone.Common.Http.Proxy;
 using NzbDrone.Common.TPL;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Http;
+using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Platforms;
 using NzbDrone.Core.Security;
 using NzbDrone.Test.Common;
@@ -20,19 +23,40 @@ namespace NzbDrone.Core.Test.Framework
 {
     public abstract class CoreTest : TestBase
     {
+        private bool _usesRealDisk;
+
         [SetUp]
         public void SetupElementPaths()
         {
+            _usesRealDisk = false;
+
             // A mock would give no path at all, where most tests only expect the one of the file
-            Mocker.SetConstant<IPlatformPathService>(new PlatformPathService());
+            Mocker.GetMock<IPlatformService>().Setup(s => s.GetFolders()).Returns(new List<PlatformFolder>());
+            Mocker.GetMock<IMediaFileRepository>().Setup(s => s.GetFilesByPlatform(It.IsAny<int>())).Returns([]);
+            SetPlatformPathService();
         }
 
-        // To call first before anything that uses it is created, a later call only changes the folders
+        // Created again for each disk provider: it asks it whether a folder can be used
+        private void SetPlatformPathService()
+        {
+            Mocker.SetConstant<IPlatformPathService>(new PlatformPathService(Mocker.GetMock<IPlatformService>().Object,
+                Mocker.GetMock<IMediaFileRepository>().Object,
+                Mocker.Resolve<IDiskProvider>(),
+                TestLogger));
+        }
+
+        // To call first before anything that uses it is created, a later call only changes the folders. The id of a
+        // Platform is the rank of its folder, from 1. With a mock of the disk, the folders exist and are not empty.
         protected void GivenPlatformFolders(params string[] paths)
         {
             Mocker.GetMock<IPlatformService>()
                   .Setup(s => s.GetFolders())
                   .Returns(paths.Select((path, index) => new PlatformFolder { PlatformId = index + 1, PlatformName = $"Platform {index + 1}", Path = path }).ToList());
+
+            if (!_usesRealDisk)
+            {
+                paths.ToList().ForEach(path => Mocker.GetMock<IDiskProvider>().Setup(d => d.FolderExists(path)).Returns(true));
+            }
 
             Mocker.SetConstant<IPlatformFolderService>(Mocker.Resolve<PlatformFolderService>());
         }
@@ -73,6 +97,9 @@ namespace NzbDrone.Core.Test.Framework
 
             Mocker.SetConstant((IDiskProvider)Mocker.Container.Resolve(type));
             Mocker.SetConstant<IDiskTransferService>(Mocker.Resolve<DiskTransferService>());
+
+            _usesRealDisk = true;
+            SetPlatformPathService();
         }
     }
 

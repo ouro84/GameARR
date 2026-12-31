@@ -1,13 +1,10 @@
 using System.Collections.Generic;
-using System.Linq;
 using FluentAssertions;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Common.Disk;
 using NzbDrone.Core.DiskSpace;
-using NzbDrone.Core.RootFolders;
 using NzbDrone.Core.Test.Framework;
-using NzbDrone.Core.Tv;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.DiskSpace
@@ -15,16 +12,14 @@ namespace NzbDrone.Core.Test.DiskSpace
     [TestFixture]
     public class DiskSpaceServiceFixture : CoreTest<DiskSpaceService>
     {
-        private string _gameFolder;
-        private string _gameFolder2;
-        private string _rootFolder;
+        private string _folder;
+        private string _folder2;
 
         [SetUp]
         public void SetUp()
         {
-            _gameFolder = @"G:\fasdlfsdf\games".AsOsAgnostic();
-            _gameFolder2 = @"G:\fasdlfsdf\games2".AsOsAgnostic();
-            _rootFolder = @"G:\fasdlfsdf".AsOsAgnostic();
+            _folder = @"G:\fasdlfsdf\pc".AsOsAgnostic();
+            _folder2 = @"G:\fasdlfsdf\snes".AsOsAgnostic();
 
             Mocker.GetMock<IDiskProvider>()
                   .Setup(v => v.GetMounts())
@@ -41,48 +36,19 @@ namespace NzbDrone.Core.Test.DiskSpace
             Mocker.GetMock<IDiskProvider>()
                   .Setup(v => v.GetTotalSize(It.IsAny<string>()))
                   .Returns(0);
-
-            GivenGames();
         }
 
-        private void GivenGames(params string[] gamePaths)
-        {
-            Mocker.GetMock<IGameService>()
-                .Setup(v => v.GetAllGamePaths())
-                .Returns(new Dictionary<int, string>(gamePaths.Select((value, i) => new KeyValuePair<int, string>(i, value))));
-        }
-
-        private void GivenRootFolder(string gamePath, string rootFolderPath)
-        {
-            Mocker.GetMock<IRootFolderService>()
-                .Setup(v => v.GetBestRootFolderPath(gamePath))
-                .Returns(rootFolderPath);
-        }
-
-        private void GivenExistingFolder(string folder)
+        private void GivenExistingFolder(string folder, bool exists = true)
         {
             Mocker.GetMock<IDiskProvider>()
                   .Setup(v => v.FolderExists(folder))
-                  .Returns(true);
-        }
-
-        [Test]
-        public void should_check_diskspace_for_game_folders()
-        {
-            GivenGames(_gameFolder);
-            GivenRootFolder(_gameFolder, _rootFolder);
-            GivenExistingFolder(_rootFolder);
-
-            var freeSpace = Subject.GetFreeSpace();
-
-            freeSpace.Should().NotBeEmpty();
+                  .Returns(exists);
         }
 
         [Test]
         public void should_check_diskspace_for_platform_folders()
         {
-            GivenPlatformFolders(_gameFolder, _gameFolder2);
-            GivenExistingFolder(_gameFolder);
+            GivenPlatformFolders(_folder);
 
             Subject.GetFreeSpace().Should().ContainSingle();
         }
@@ -90,18 +56,16 @@ namespace NzbDrone.Core.Test.DiskSpace
         [Test]
         public void should_not_check_diskspace_for_missing_platform_folders()
         {
-            GivenPlatformFolders(_gameFolder);
+            GivenPlatformFolders(_folder);
+            GivenExistingFolder(_folder, false);
 
             Subject.GetFreeSpace().Should().BeEmpty();
         }
 
         [Test]
-        public void should_check_diskspace_for_same_root_folder_only_once()
+        public void should_check_diskspace_for_the_same_disk_only_once()
         {
-            GivenGames(_gameFolder, _gameFolder2);
-            GivenRootFolder(_gameFolder, _rootFolder);
-            GivenRootFolder(_gameFolder2, _rootFolder);
-            GivenExistingFolder(_rootFolder);
+            GivenPlatformFolders(_folder, _folder2);
 
             var freeSpace = Subject.GetFreeSpace();
 
@@ -109,20 +73,6 @@ namespace NzbDrone.Core.Test.DiskSpace
 
             Mocker.GetMock<IDiskProvider>()
                   .Verify(v => v.GetAvailableSpace(It.IsAny<string>()), Times.Once());
-        }
-
-        [Test]
-        public void should_not_check_diskspace_for_missing_game_root_folders()
-        {
-            GivenGames(_gameFolder);
-            GivenRootFolder(_gameFolder, _rootFolder);
-
-            var freeSpace = Subject.GetFreeSpace();
-
-            freeSpace.Should().BeEmpty();
-
-            Mocker.GetMock<IDiskProvider>()
-                  .Verify(v => v.GetAvailableSpace(It.IsAny<string>()), Times.Never());
         }
 
         [TestCase("/boot")]

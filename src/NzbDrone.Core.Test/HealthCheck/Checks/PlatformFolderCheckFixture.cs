@@ -11,7 +11,6 @@ using NzbDrone.Core.HealthCheck.Checks;
 using NzbDrone.Core.Localization;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Test.Framework;
-using NzbDrone.Core.Tv;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.HealthCheck.Checks
@@ -25,22 +24,12 @@ namespace NzbDrone.Core.Test.HealthCheck.Checks
         public void Setup()
         {
             GivenPlatformFolders(_platformFolder);
-            GivenGames();
 
             Mocker.GetMock<IDiskProvider>().Setup(s => s.FolderExists(_platformFolder)).Returns(true);
 
             Mocker.GetMock<ILocalizationService>()
                   .Setup(s => s.GetLocalizedString(It.IsAny<string>(), It.IsAny<Dictionary<string, object>>()))
                   .Returns<string, Dictionary<string, object>>((key, tokens) => string.Join(" ", tokens.Values.Prepend(key)));
-        }
-
-        private void GivenGames(params string[] paths)
-        {
-            Mocker.GetMock<IGameService>()
-                  .Setup(s => s.GetAllGamePaths())
-                  .Returns(paths.Select((path, index) => (path, index)).ToDictionary(g => g.index + 1, g => g.path.AsOsAgnostic()));
-
-            Mocker.GetMock<IMediaFileService>().Setup(s => s.GetFilesByGame(It.IsAny<int>())).Returns([]);
         }
 
         private void GivenEmptyFolder()
@@ -94,8 +83,7 @@ namespace NzbDrone.Core.Test.HealthCheck.Checks
         public void should_return_error_if_the_folder_is_empty_but_holds_games()
         {
             GivenEmptyFolder();
-            GivenGames(@"D:\Jeux\snes\Chrono Trigger");
-            Mocker.GetMock<IMediaFileService>().Setup(s => s.GetFilesByGame(1)).Returns([new ContentFile()]);
+            Mocker.GetMock<IMediaFileRepository>().Setup(s => s.GetFilesByPlatform(1)).Returns([new ContentFile()]);
 
             AssertError(HealthCheckReason.PlatformFolderUnplugged);
         }
@@ -104,8 +92,7 @@ namespace NzbDrone.Core.Test.HealthCheck.Checks
         public void should_return_ok_if_the_folder_is_empty_and_holds_no_game()
         {
             GivenEmptyFolder();
-            GivenGames(@"D:\Jeux\snes\Chrono Trigger", @"D:\Jeux\snes2\Hades");
-            Mocker.GetMock<IMediaFileService>().Setup(s => s.GetFilesByGame(2)).Returns([new ContentFile()]);
+            Mocker.GetMock<IMediaFileRepository>().Setup(s => s.GetFilesByPlatform(2)).Returns([new ContentFile()]);
 
             Subject.Check().ShouldBeOk();
         }
