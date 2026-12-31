@@ -11,7 +11,6 @@ using NzbDrone.Core.DecisionEngine.Specifications.RssSync;
 using NzbDrone.Core.IndexerSearch.Definitions;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Parser.Model;
-using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
 using NzbDrone.Test.Common;
@@ -33,14 +32,12 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
             {
                 Id = 1,
                 RelativePath = "Hollow Knight.nsp",
-                Quality = new QualityModel(Quality.Bluray1080p, new Revision(version: 1)),
                 DateAdded = DateTime.Now
             };
             _secondFile = new ContentFile
             {
                 Id = 2,
                 RelativePath = "Hades.nsp",
-                Quality = new QualityModel(Quality.Bluray1080p, new Revision(version: 1)),
                 DateAdded = DateTime.Now
             };
 
@@ -58,14 +55,14 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
             _parseResultMulti = new RemoteContent
             {
                 Game = fakeGame,
-                ParsedContentInfo = new ParsedContentInfo { Quality = new QualityModel(Quality.DVD, new Revision(version: 2)) },
+                ParsedContentInfo = new ParsedContentInfo(),
                 Contents = doubleContentList
             };
 
             _parseResultSingle = new RemoteContent
             {
                 Game = fakeGame,
-                ParsedContentInfo = new ParsedContentInfo { Quality = new QualityModel(Quality.DVD, new Revision(version: 2)) },
+                ParsedContentInfo = new ParsedContentInfo(),
                 Contents = singleContentList
             };
 

@@ -3,7 +3,6 @@ using NzbDrone.Common.Messaging;
 using NzbDrone.Core.Download.TrackedDownloads;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Parser.Model;
-using NzbDrone.Core.Qualities;
 
 namespace NzbDrone.Core.Download
 {
@@ -16,7 +15,6 @@ namespace NzbDrone.Core.Download
 
         public int GameId { get; set; }
         public List<int> ContentIds { get; set; }
-        public QualityModel Quality { get; set; }
         public string SourceTitle { get; set; }
         public string DownloadClient { get; set; }
         public string DownloadId { get; set; }

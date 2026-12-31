@@ -5,7 +5,6 @@ using NUnit.Framework;
 using NzbDrone.Core.Download.Pending;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Parser.Model;
-using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 
 namespace NzbDrone.Core.Test.Download.Pending
@@ -58,7 +57,6 @@ namespace NzbDrone.Core.Test.Download.Pending
                     HasMultipleGames = true,
                     IsRecomp = true,
                     IsMacOrLinux = true,
-                    Quality = new QualityModel(Quality.Bluray1080p)
                 })
                 .With(r => r.Release = new ReleaseInfo())
                 .With(r => r.AdditionalInfo = new PendingReleaseAdditionalInfo

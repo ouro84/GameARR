@@ -7,7 +7,6 @@ using NUnit.Framework;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.ContentImport;
 using NzbDrone.Core.Parser.Model;
-using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
 using NzbDrone.Test.Common;
@@ -35,7 +34,6 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport
                                 Game = game,
                                 Contents = new List<Content> { content },
                                 Path = Path.Combine(game.Path, "Lost Soul Aside.mkv"),
-                                Quality = new QualityModel(Quality.Bluray720p),
                                 ReleaseGroup = "DRONE"
                             };
         }

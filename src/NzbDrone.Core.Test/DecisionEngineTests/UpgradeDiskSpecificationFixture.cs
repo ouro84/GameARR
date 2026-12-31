@@ -9,7 +9,6 @@ using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Profiles;
-using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Test.Profiles.Preferences;
 using NzbDrone.Core.Tv;
@@ -127,17 +126,6 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _remoteContent.Platform.PreferenceProfile.UpgradeAllowed = false;
 
             AssertRejected(DownloadRejectionReason.DiskUpgradesNotAllowed);
-        }
-
-        [Test]
-        public void should_not_replace_a_file_for_a_better_quality_or_revision()
-        {
-            _firstFile.Quality = new QualityModel(Quality.SDTV);
-            _secondFile.Quality = new QualityModel(Quality.SDTV);
-            _remoteContent.ParsedContentInfo.Criteria = PreferenceProfileTestHelpers.GetCriteria(Language.English);
-            _remoteContent.ParsedContentInfo.Quality = new QualityModel(Quality.Bluray1080p, new Revision(version: 2));
-
-            AssertRejected(DownloadRejectionReason.DiskHigherPreference);
         }
 
         [Test]

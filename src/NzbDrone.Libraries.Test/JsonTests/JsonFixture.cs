@@ -19,10 +19,10 @@ namespace NzbDrone.Libraries.Test.JsonTests
         [Test]
         public void should_be_able_to_deserialize_numbers()
         {
-            var quality = new TypeWithNumbers { Int32 = int.MaxValue, Int64 = long.MaxValue, nullableWithValue = 12 };
-            var result = Json.Deserialize<TypeWithNumbers>(quality.ToJson());
+            var numbers = new TypeWithNumbers { Int32 = int.MaxValue, Int64 = long.MaxValue, nullableWithValue = 12 };
+            var result = Json.Deserialize<TypeWithNumbers>(numbers.ToJson());
 
-            result.Should().BeEquivalentTo(quality, o => o.IncludingAllRuntimeProperties());
+            result.Should().BeEquivalentTo(numbers, o => o.IncludingAllRuntimeProperties());
         }
     }
 }

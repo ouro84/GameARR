@@ -12,7 +12,6 @@ using NzbDrone.Core.Languages;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Platforms;
 using NzbDrone.Core.Profiles.Delay;
-using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Test.Profiles.Preferences;
 using NzbDrone.Core.Tv;
@@ -375,15 +374,14 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_ignore_quality_and_revision()
+        public void should_not_prefer_a_repack_or_a_proper()
         {
             var younger = GivenRemoteContent(new List<Content> { GivenContent(1) }, Language.English, age: 5);
-            var betterQuality = GivenRemoteContent(new List<Content> { GivenContent(1) }, Language.English, age: 100);
+            var repack = GivenRemoteContent(new List<Content> { GivenContent(1) }, Language.English, age: 100);
 
-            younger.ParsedContentInfo.Quality = new QualityModel(Quality.SDTV);
-            betterQuality.ParsedContentInfo.Quality = new QualityModel(Quality.Bluray1080p, new Revision(version: 2));
+            repack.ParsedContentInfo.ReleaseTitle = "Game.Title.PROPER.REPACK-GROUP";
 
-            Subject.PrioritizeDecisions([new DownloadDecision(betterQuality), new DownloadDecision(younger)])
+            Subject.PrioritizeDecisions([new DownloadDecision(repack), new DownloadDecision(younger)])
                 .First().RemoteContent.Should().Be(younger);
         }
 

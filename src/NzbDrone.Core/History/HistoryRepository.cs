@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using NzbDrone.Core.Datastore;
 using NzbDrone.Core.Messaging.Events;
-using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.History
@@ -17,10 +16,10 @@ namespace NzbDrone.Core.History
         List<ContentHistory> GetByGame(int gameId, ContentHistoryEventType? eventType);
         List<ContentHistory> GetByPort(int gameId, int platformId, ContentHistoryEventType? eventType);
         List<ContentHistory> GetByContent(int contentId, ContentHistoryEventType? eventType);
-        List<ContentHistory> FindDownloadHistory(int gameId, QualityModel quality);
+        List<ContentHistory> FindDownloadHistory(int gameId);
         void DeleteForGames(List<int> gameIds);
         List<ContentHistory> Since(DateTime date, ContentHistoryEventType? eventType);
-        PagingSpec<ContentHistory> GetPaged(PagingSpec<ContentHistory> pagingSpec, int[] languages, int[] qualities);
+        PagingSpec<ContentHistory> GetPaged(PagingSpec<ContentHistory> pagingSpec, int[] languages);
     }
 
     public class HistoryRepository : BasicRepository<ContentHistory>, IHistoryRepository
@@ -108,11 +107,10 @@ namespace NzbDrone.Core.History
             return Query(builder).OrderByDescending(h => h.Date).ToList();
         }
 
-        public List<ContentHistory> FindDownloadHistory(int gameId, QualityModel quality)
+        public List<ContentHistory> FindDownloadHistory(int gameId)
         {
             return Query(h =>
                  h.GameId == gameId &&
-                 h.Quality == quality &&
                  (h.EventType == ContentHistoryEventType.Grabbed ||
                  h.EventType == ContentHistoryEventType.DownloadFailed ||
                  h.EventType == ContentHistoryEventType.DownloadFolderImported))
@@ -144,17 +142,17 @@ namespace NzbDrone.Core.History
             }).OrderBy(h => h.Date).ToList();
         }
 
-        public PagingSpec<ContentHistory> GetPaged(PagingSpec<ContentHistory> pagingSpec, int[] languages, int[] qualities)
+        public PagingSpec<ContentHistory> GetPaged(PagingSpec<ContentHistory> pagingSpec, int[] languages)
         {
-            pagingSpec.Records = GetPagedRecords(PagedBuilder(languages, qualities), pagingSpec, PagedQuery);
+            pagingSpec.Records = GetPagedRecords(PagedBuilder(languages), pagingSpec, PagedQuery);
 
             var countTemplate = $"SELECT COUNT(*) FROM (SELECT /**select**/ FROM \"{TableMapping.Mapper.TableNameMapping(typeof(ContentHistory))}\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/) AS \"Inner\"";
-            pagingSpec.TotalRecords = GetPagedRecordCount(PagedBuilder(languages, qualities).Select(typeof(ContentHistory)), pagingSpec, countTemplate);
+            pagingSpec.TotalRecords = GetPagedRecordCount(PagedBuilder(languages).Select(typeof(ContentHistory)), pagingSpec, countTemplate);
 
             return pagingSpec;
         }
 
-        private SqlBuilder PagedBuilder(int[] languages, int[] qualities)
+        private SqlBuilder PagedBuilder(int[] languages)
         {
             var builder = Builder()
                 .Join<ContentHistory, Game>((h, a) => h.GameId == a.Id)
@@ -163,11 +161,6 @@ namespace NzbDrone.Core.History
             if (languages is { Length: > 0 })
             {
                 builder.Where($"({BuildLanguageWhereClause(languages)})");
-            }
-
-            if (qualities is { Length: > 0 })
-            {
-                builder.Where($"({BuildQualityWhereClause(qualities)})");
             }
 
             return builder;
@@ -196,18 +189,6 @@ namespace NzbDrone.Core.History
                 clauses.Add($"\"{TableMapping.Mapper.TableNameMapping(typeof(ContentHistory))}\".\"Languages\" LIKE '[% {language}' || CHAR(13) || '%]'");
                 clauses.Add($"\"{TableMapping.Mapper.TableNameMapping(typeof(ContentHistory))}\".\"Languages\" LIKE '[% {language}' || CHAR(10) || '%]'");
                 clauses.Add($"\"{TableMapping.Mapper.TableNameMapping(typeof(ContentHistory))}\".\"Languages\" LIKE '[{language}]'");
-            }
-
-            return $"({string.Join(" OR ", clauses)})";
-        }
-
-        private string BuildQualityWhereClause(int[] qualities)
-        {
-            var clauses = new List<string>();
-
-            foreach (var quality in qualities)
-            {
-                clauses.Add($"\"{TableMapping.Mapper.TableNameMapping(typeof(ContentHistory))}\".\"Quality\" LIKE '%_quality_: {quality},%'");
             }
 
             return $"({string.Join(" OR ", clauses)})";

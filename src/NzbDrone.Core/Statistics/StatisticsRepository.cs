@@ -4,7 +4,6 @@ using System.Linq;
 using Dapper;
 using NzbDrone.Core.Datastore;
 using NzbDrone.Core.MediaFiles;
-using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.Statistics;
@@ -44,7 +43,6 @@ public class StatisticsRepository : IStatisticsRepository
             @"COUNT(*) AS PortCount, COALESCE(SUM(CASE WHEN ""ContentCount"" > 0 AND ""ContentCount"" = ""ContentFileCount"" THEN 1 ELSE 0 END), 0) AS CompletedPortCount");
         var contentCounts = QuerySingle<ContentCounts>(ContentsBuilder(currentDate, gameFilter), _selectContentsTemplate);
         var contentFileCounts = QuerySingle<ContentFileCounts>(ContentFilesBuilder(gameFilter), _selectContentFilesTemplate);
-        var qualityCounts = Query<QualityCounts>(ContentFilesPerQualityBuilder(gameFilter), _selectContentFilesTemplate);
         var tagCounts = Query<TagCounts>(TagsBuilder(gameFilter), _selectTagsTemplate);
         var tagFileCounts = Query<TagFileCounts>(ContentFilesPerTagBuilder(gameFilter), _selectContentFilesTemplate);
 
@@ -66,7 +64,6 @@ public class StatisticsRepository : IStatisticsRepository
             UnreleasedContentCount = contentCounts.UnreleasedContentCount,
             ContentFileCount = contentFileCounts.ContentFileCount,
             SizeOnDisk = contentFileCounts.SizeOnDisk,
-            QualityStatistics = MapQualityStatistics(qualityCounts),
             TagStatistics = MapTagStatistics(tagCounts, tagFileCounts)
         };
     }
@@ -156,18 +153,6 @@ public class StatisticsRepository : IStatisticsRepository
                 SizeOnDisk = files?.SizeOnDisk ?? 0
             };
         }).ToList();
-    }
-
-    private static List<QualityStatistics> MapQualityStatistics(List<QualityCounts> qualityCounts)
-    {
-        return qualityCounts.OrderBy(q => q.QualityId)
-                            .Select(q => new QualityStatistics
-                            {
-                                Quality = Quality.FindById(q.QualityId),
-                                ContentFileCount = q.ContentFileCount,
-                                SizeOnDisk = q.SizeOnDisk
-                            })
-                            .ToList();
     }
 
     private T QuerySingle<T>(SqlBuilder builder, string template)
@@ -338,25 +323,6 @@ public class StatisticsRepository : IStatisticsRepository
         return builder;
     }
 
-    private SqlBuilder ContentFilesPerQualityBuilder(GameFilter gameFilter)
-    {
-        const string qualityExpression = @"CAST(JSON_EXTRACT(""ContentFiles"".""Quality"", '$.quality') AS INTEGER)";
-
-        var builder = new SqlBuilder()
-            .Select($@"{qualityExpression} AS QualityId,
-                        COUNT(*) AS ContentFileCount,
-                        COALESCE(SUM(COALESCE(""ContentFiles"".""Size"", 0)), 0) AS SizeOnDisk")
-            .GroupBy(qualityExpression);
-
-        if (gameFilter != null)
-        {
-            builder.Join<ContentFile, Game>((f, s) => f.GameId == s.Id)
-                   .Where(gameFilter.Condition, gameFilter.Parameters);
-        }
-
-        return builder;
-    }
-
     private class GameFilter
     {
         public string Condition { get; set; }
@@ -395,13 +361,6 @@ public class StatisticsRepository : IStatisticsRepository
 
     private class ContentFileCounts
     {
-        public int ContentFileCount { get; set; }
-        public long SizeOnDisk { get; set; }
-    }
-
-    private class QualityCounts
-    {
-        public int QualityId { get; set; }
         public int ContentFileCount { get; set; }
         public long SizeOnDisk { get; set; }
     }

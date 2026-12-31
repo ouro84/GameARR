@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using NzbDrone.Core.Qualities;
 
 namespace NzbDrone.Core.Parser.Model
 {
@@ -7,7 +6,6 @@ namespace NzbDrone.Core.Parser.Model
     {
         public string ReleaseTitle { get; set; }
         public string GameTitle { get; set; }
-        public QualityModel Quality { get; set; }
         public ReleaseCriteria Criteria { get; set; } = new();
         public string ReleaseGroup { get; set; }
 
@@ -24,7 +22,7 @@ namespace NzbDrone.Core.Parser.Model
 
         public override string ToString()
         {
-            return $"{GameTitle} - {PlatformKey ?? "[Unknown Platform]"} {Quality}";
+            return $"{GameTitle} - {PlatformKey ?? "[Unknown Platform]"} [{Criteria}]";
         }
     }
 }

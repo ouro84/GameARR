@@ -6,7 +6,6 @@ using NzbDrone.Core.Download.TrackedDownloads;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Messaging.Events;
-using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.Queue
@@ -62,7 +61,6 @@ namespace NzbDrone.Core.Queue
                 Game = trackedDownload.RemoteContent?.Game,
                 Contents = contents,
                 Languages = trackedDownload.RemoteContent?.Languages ?? new List<Language> { Language.Unknown },
-                Quality = trackedDownload.RemoteContent?.ParsedContentInfo.Quality ?? new QualityModel(Quality.Unknown),
                 Title = FileExtensions.RemoveFileExtension(trackedDownload.DownloadItem.Title),
                 Size = trackedDownload.DownloadItem.TotalSize,
                 SizeLeft = trackedDownload.DownloadItem.RemainingSize,

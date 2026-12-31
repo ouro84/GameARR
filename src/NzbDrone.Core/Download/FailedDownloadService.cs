@@ -143,7 +143,6 @@ namespace NzbDrone.Core.Download
             {
                 GameId = historyItem.GameId,
                 ContentIds = contentIds,
-                Quality = historyItem.Quality,
                 SourceTitle = historyItem.SourceTitle,
                 DownloadClient = historyItem.Data.GetValueOrDefault(ContentHistory.DOWNLOAD_CLIENT),
                 DownloadId = historyItem.DownloadId,

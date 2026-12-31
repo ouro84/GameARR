@@ -1,5 +1,4 @@
 using NzbDrone.Core.GameStats;
-using NzbDrone.Core.Qualities;
 
 namespace Sonarr.Api.V5.Games;
 
@@ -12,7 +11,6 @@ public class GameStatisticsResource
     public int MonitoredContentCount { get; set; }
     public long SizeOnDisk { get; set; }
     public List<string>? ReleaseGroups { get; set; }
-    public List<Quality>? ContentFileQualities { get; set; }
 
     public decimal PercentOfContents
     {
@@ -40,8 +38,7 @@ public static class GameStatisticsResourceMapper
             TotalContentCount = model.TotalContentCount,
             MonitoredContentCount = model.MonitoredContentCount,
             SizeOnDisk = model.SizeOnDisk,
-            ReleaseGroups = model.ReleaseGroups,
-            ContentFileQualities = model.ContentFileQualities
+            ReleaseGroups = model.ReleaseGroups
         };
     }
 }

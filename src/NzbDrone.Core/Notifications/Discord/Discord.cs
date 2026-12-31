@@ -86,10 +86,10 @@ namespace NzbDrone.Core.Notifications.Discord
                         discordField.Name = "Genres";
                         discordField.Value = game.Genres.Take(5).Join(", ");
                         break;
-                    case DiscordGrabFieldType.Quality:
-                        discordField.Name = "Quality";
+                    case DiscordGrabFieldType.Criteria:
+                        discordField.Name = "Criteria";
                         discordField.Inline = true;
-                        discordField.Value = message.Quality.Quality.Name;
+                        discordField.Value = message.RemoteContent.ParsedContentInfo.Criteria.GetSummary();
                         break;
                     case DiscordGrabFieldType.Group:
                         discordField.Name = "Group";
@@ -189,10 +189,10 @@ namespace NzbDrone.Core.Notifications.Discord
                         discordField.Name = "Genres";
                         discordField.Value = game.Genres.Take(5).Join(", ");
                         break;
-                    case DiscordImportFieldType.Quality:
-                        discordField.Name = "Quality";
+                    case DiscordImportFieldType.Criteria:
+                        discordField.Name = "Criteria";
                         discordField.Inline = true;
-                        discordField.Value = message.ContentFile.Quality.Quality.Name;
+                        discordField.Value = message.ContentFile.Criteria?.GetSummary();
                         break;
                     case DiscordImportFieldType.Group:
                         discordField.Name = "Group";
@@ -291,10 +291,10 @@ namespace NzbDrone.Core.Notifications.Discord
                         discordField.Name = "Genres";
                         discordField.Value = game.Genres.Take(5).Join(", ");
                         break;
-                    case DiscordImportFieldType.Quality:
-                        discordField.Name = "Quality";
+                    case DiscordImportFieldType.Criteria:
+                        discordField.Name = "Criteria";
                         discordField.Inline = true;
-                        discordField.Value = message.ReleaseQuality.Quality.Name;
+                        discordField.Value = message.Criteria?.GetSummary();
                         break;
                     case DiscordImportFieldType.Group:
                         discordField.Name = "Group";
@@ -544,10 +544,10 @@ namespace NzbDrone.Core.Notifications.Discord
                         discordField.Name = "Genres";
                         discordField.Value = game?.Genres.Take(5).Join(", ");
                         break;
-                    case DiscordManualInteractionFieldType.Quality:
-                        discordField.Name = "Quality";
+                    case DiscordManualInteractionFieldType.Criteria:
+                        discordField.Name = "Criteria";
                         discordField.Inline = true;
-                        discordField.Value = message.Quality?.Quality?.Name;
+                        discordField.Value = message.RemoteContent?.ParsedContentInfo?.Criteria.GetSummary();
                         break;
                     case DiscordManualInteractionFieldType.Group:
                         discordField.Name = "Group";

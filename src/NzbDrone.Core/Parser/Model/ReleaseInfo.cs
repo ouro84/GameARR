@@ -29,9 +29,6 @@ namespace NzbDrone.Core.Parser.Model
         public DateTime PublishDate { get; set; }
 
         public string Origin { get; set; }
-        public string Source { get; set; }
-        public string Codec { get; set; }
-        public string Resolution { get; set; }
 
         public List<Language> Languages { get; set; }
 

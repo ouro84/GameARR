@@ -4,7 +4,6 @@ using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Profiles.Preferences;
-using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Tv;
 using Sonarr.Api.V5.CustomFormats;
 using Sonarr.Http.REST;
@@ -22,7 +21,6 @@ namespace Sonarr.Api.V5.ContentFiles
         public string? SceneName { get; set; }
         public string? ReleaseGroup { get; set; }
         public List<Language> Languages { get; set; } = [];
-        public QualityModel? Quality { get; set; }
 
         // Null when the release of the file is not known
         public ReleaseCriteria? Criteria { get; set; }
@@ -30,7 +28,7 @@ namespace Sonarr.Api.V5.ContentFiles
         public int CustomFormatScore { get; set; }
         public int? IndexerFlags { get; set; }
 
-        public bool QualityCutoffNotMet { get; set; }
+        public bool CutoffNotMet { get; set; }
     }
 
     public static class ContentFileResourceMapper
@@ -54,9 +52,8 @@ namespace Sonarr.Api.V5.ContentFiles
                 SceneName = model.SceneName,
                 ReleaseGroup = model.ReleaseGroup,
                 Languages = model.Languages,
-                Quality = model.Quality,
                 Criteria = model.Criteria,
-                QualityCutoffNotMet = upgradableSpecification.CutoffNotMet(profile, model.Criteria),
+                CutoffNotMet = upgradableSpecification.CutoffNotMet(profile, model.Criteria),
                 CustomFormats = customFormats.ToResource(false),
                 CustomFormatScore = customFormatScore,
                 IndexerFlags = (int)model.IndexerFlags,

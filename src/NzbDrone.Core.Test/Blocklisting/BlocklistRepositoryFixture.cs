@@ -8,7 +8,6 @@ using NzbDrone.Core.Blocklisting;
 using NzbDrone.Core.Datastore;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Parser.Model;
-using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
 
@@ -28,7 +27,6 @@ namespace NzbDrone.Core.Test.Blocklisting
                      {
                          GameId = 12345,
                          ContentIds = new List<int> { 1 },
-                         Quality = new QualityModel(Quality.Bluray720p),
                          Languages = new List<Language> { Language.English },
                          SourceTitle = "game.title",
                          Date = DateTime.UtcNow
@@ -94,7 +92,6 @@ namespace NzbDrone.Core.Test.Blocklisting
             var releases = Builder<Blocklist>.CreateListOfSize(3)
                 .All()
                 .With(c => c.GameId = game.Id)
-                .With(c => c.Quality = new QualityModel())
                 .With(c => c.Languages = new List<Language>())
                 .With(c => c.ContentIds = new List<int> { 1 })
                 .BuildListOfNew();
@@ -123,7 +120,6 @@ namespace NzbDrone.Core.Test.Blocklisting
                 .TheRest()
                 .With(c => c.GameId = _game1.Id)
                 .All()
-                .With(c => c.Quality = new QualityModel())
                 .With(c => c.Languages = new List<Language>())
                 .With(c => c.ContentIds = new List<int> { 1 })
                 .BuildListOfNew();

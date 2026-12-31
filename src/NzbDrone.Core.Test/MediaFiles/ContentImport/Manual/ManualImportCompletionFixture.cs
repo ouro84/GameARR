@@ -14,7 +14,6 @@ using NzbDrone.Core.MediaFiles.ContentImport.Manual;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Platforms;
-using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
 using NzbDrone.Test.Common;
@@ -103,7 +102,6 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Manual
                 Path = @"C:\Test\Downloads\".AsOsAgnostic() + downloadId + "/Game.S01E01.720p.HDTV-Sonarr.mkv",
                 GameId = gameId,
                 ContentIds = new List<int> { gameId },
-                Quality = new QualityModel(Quality.HDTV720p),
                 DownloadId = downloadId
             };
         }

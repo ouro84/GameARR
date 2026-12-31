@@ -3,7 +3,7 @@ using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles.ContentImport;
 using NzbDrone.Core.MediaFiles.ContentImport.Manual;
-using NzbDrone.Core.Qualities;
+using NzbDrone.Core.Parser.Model;
 using Sonarr.Api.V5.Contents;
 using Sonarr.Api.V5.CustomFormats;
 using Sonarr.Api.V5.Games;
@@ -23,9 +23,10 @@ public class ManualImportResource : RestResource
     public List<ContentResource> Contents { get; set; } = [];
     public int? ContentFileId { get; set; }
     public string? ReleaseGroup { get; set; }
-    public QualityModel? Quality { get; set; }
     public List<Language> Languages { get; set; } = [];
-    public int QualityWeight { get; set; }
+
+    // Null when the release is not known
+    public ReleaseCriteria? Criteria { get; set; }
     public string? DownloadId { get; set; }
     public List<CustomFormatResource> CustomFormats { get; set; } = [];
     public int CustomFormatScore { get; set; }
@@ -52,12 +53,10 @@ public static class ManualImportResourceMapper
             Contents = model.Contents?.ToResource() ?? [],
             ContentFileId = model.ContentFileId,
             ReleaseGroup = model.ReleaseGroup,
-            Quality = model.Quality,
             Languages = model.Languages,
+            Criteria = model.Criteria,
             CustomFormats = customFormats.ToResource(false),
             CustomFormatScore = model.CustomFormatScore,
-
-            // QualityWeight
             DownloadId = model.DownloadId,
             IndexerFlags = model.IndexerFlags,
             Rejections = model.Rejections.Select(r => r.ToResource())

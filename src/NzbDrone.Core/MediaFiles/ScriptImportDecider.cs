@@ -120,8 +120,7 @@ namespace NzbDrone.Core.MediaFiles
             environmentVariables.Add("Sonarr_ContentFile_ContentReleaseDates", string.Join(",", localContent.Contents.Select(e => e.ReleaseDate)));
             environmentVariables.Add("Sonarr_ContentFile_ContentTitles", string.Join("|", localContent.Contents.Select(e => e.Title)));
             environmentVariables.Add("Sonarr_ContentFile_ContentOverviews", string.Join("|", localContent.Contents.Select(e => e.Overview)));
-            environmentVariables.Add("Sonarr_ContentFile_Quality", localContent.Quality.Quality.Name);
-            environmentVariables.Add("Sonarr_ContentFile_QualityVersion", localContent.Quality.Revision.Version.ToString());
+            environmentVariables.Add("Sonarr_ContentFile_Criteria", localContent.Criteria?.GetSummary() ?? string.Empty);
             environmentVariables.Add("Sonarr_ContentFile_ReleaseGroup", localContent.ReleaseGroup ?? string.Empty);
             environmentVariables.Add("Sonarr_ContentFile_SceneName", localContent.SceneName ?? string.Empty);
             environmentVariables.Add("Sonarr_ContentFile_Languages", string.Join("|", localContent.Languages));

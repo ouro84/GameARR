@@ -51,8 +51,7 @@ namespace NzbDrone.Core.GameStats
                 TotalContentCount = portStatistics.Sum(s => s.TotalContentCount),
                 MonitoredContentCount = portStatistics.Sum(s => s.MonitoredContentCount),
                 SizeOnDisk = portStatistics.Sum(s => s.SizeOnDisk),
-                ReleaseGroups = portStatistics.SelectMany(s => s.ReleaseGroups).Distinct().ToList(),
-                ContentFileQualities = portStatistics.SelectMany(s => s.ContentFileQualities).Distinct().ToList()
+                ReleaseGroups = portStatistics.SelectMany(s => s.ReleaseGroups).Distinct().ToList()
             };
 
             var nextAiring = portStatistics.Where(s => s.NextAiring != null).MinBy(s => s.NextAiring);

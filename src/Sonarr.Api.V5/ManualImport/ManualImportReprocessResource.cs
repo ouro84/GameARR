@@ -1,5 +1,4 @@
 using NzbDrone.Core.Languages;
-using NzbDrone.Core.Qualities;
 using Sonarr.Api.V5.Contents;
 using Sonarr.Api.V5.CustomFormats;
 using Sonarr.Http.REST;
@@ -14,7 +13,6 @@ public class ManualImportReprocessResource : RestResource
     public int? PlatformId { get; set; }
     public List<ContentResource> Contents { get; set; } = [];
     public List<int>? ContentIds { get; set; }
-    public QualityModel? Quality { get; set; }
     public List<Language> Languages { get; set; } = [];
     public string? ReleaseGroup { get; set; }
     public string? DownloadId { get; set; }

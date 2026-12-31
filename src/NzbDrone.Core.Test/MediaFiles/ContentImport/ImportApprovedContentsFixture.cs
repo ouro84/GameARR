@@ -14,7 +14,6 @@ using NzbDrone.Core.MediaFiles.ContentImport;
 using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Parser.Model;
-using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
 using NzbDrone.Test.Common;
@@ -57,7 +56,6 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport
                                                    Game = game,
                                                    Contents = new List<Content> { content },
                                                    Path = Path.Combine(game.Path, "30 Rock - S01E01 - Pilot.avi"),
-                                                   Quality = new QualityModel(Quality.Bluray720p),
                                                    ReleaseGroup = "DRONE",
                                                    FileContentInfo = new ParsedContentInfo()
                                                }));
@@ -178,7 +176,6 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport
                      Game = fileDecision.LocalContent.Game,
                      Contents = new List<Content> { fileDecision.LocalContent.Contents.First() },
                      Path = @"C:\Test\TV\30 Rock\30 Rock - S01E01 - Pilot.avi".AsOsAgnostic(),
-                     Quality = new QualityModel(Quality.Bluray720p),
                      Size = 80.Megabytes()
                  });
 

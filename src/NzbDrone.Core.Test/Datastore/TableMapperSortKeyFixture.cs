@@ -30,7 +30,6 @@ namespace NzbDrone.Core.Test.Datastore
         }
 
         [TestCase("date", null, "Date")]
-        [TestCase("quality", null, "Quality")]
         [TestCase("contents.releaseDate", "Contents", "ReleaseDate")]
         [TestCase("games.sortTitle", "Games", "SortTitle")]
         [TestCase("series.title", "series", "Title")]

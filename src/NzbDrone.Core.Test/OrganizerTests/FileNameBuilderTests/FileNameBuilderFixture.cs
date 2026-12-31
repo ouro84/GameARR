@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using FizzWare.NBuilder;
 using FluentAssertions;
 using NUnit.Framework;
@@ -8,7 +7,6 @@ using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Platforms;
-using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
 using NzbDrone.Test.Common;
@@ -43,11 +41,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                             .With(e => e.ContentNumber = 6)
                             .Build();
 
-            _contentFile = new ContentFile { Quality = new QualityModel(Quality.HDTV720p), ReleaseGroup = "RlsGrp" };
-
-            Mocker.GetMock<IQualityDefinitionService>()
-                .Setup(v => v.Get(Moq.It.IsAny<Quality>()))
-                .Returns<Quality>(v => Quality.DefaultQualityDefinitions.First(c => c.Quality == v));
+            _contentFile = new ContentFile { ReleaseGroup = "RlsGrp" };
 
             Mocker.GetMock<IPlatformService>()
                   .Setup(s => s.GetById(3))
@@ -56,16 +50,6 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             Mocker.GetMock<ICustomFormatService>()
                   .Setup(v => v.All())
                   .Returns(new List<CustomFormat>());
-        }
-
-        private void GivenProper()
-        {
-            _contentFile.Quality.Revision.Version = 2;
-        }
-
-        private void GivenReal()
-        {
-            _contentFile.Quality.Revision.Real = 1;
         }
 
         [Test]
@@ -189,41 +173,12 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         }
 
         [Test]
-        public void should_replace_quality_title()
-        {
-            _namingConfig.StandardContentFormat = "{Quality Title}";
-
-            Subject.BuildFileName(_content, _game, _contentFile)
-                   .Should().Be("HDTV-720p");
-        }
-
-        [Test]
-        public void should_replace_quality_proper_with_proper()
-        {
-            _namingConfig.StandardContentFormat = "{Quality Proper}";
-            GivenProper();
-
-            Subject.BuildFileName(_content, _game, _contentFile)
-                   .Should().Be("Proper");
-        }
-
-        [Test]
-        public void should_replace_quality_real_with_real()
-        {
-            _namingConfig.StandardContentFormat = "{Quality Real}";
-            GivenReal();
-
-            Subject.BuildFileName(_content, _game, _contentFile)
-                   .Should().Be("REAL");
-        }
-
-        [Test]
         public void should_replace_all_tokens_in_pattern()
         {
-            _namingConfig.StandardContentFormat = "{Game Title} - {Content Title} [{Quality Title}]";
+            _namingConfig.StandardContentFormat = "{Game Title} - {Content Title} [{Release Group}]";
 
             Subject.BuildFileName(_content, _game, _contentFile)
-                   .Should().Be("Chrono Trigger - Crimson Echoes [HDTV-720p]");
+                   .Should().Be("Chrono Trigger - Crimson Echoes [RlsGrp]");
         }
 
         [TestCase("Some Escaped {{ String", "Some Escaped { String")]
@@ -242,10 +197,10 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         public void should_escape_token_in_title()
         {
             _namingConfig.StandardContentFormat = "Some Unescaped {Game Title} String";
-            _game.Title = "My {Quality Full} Title";
+            _game.Title = "My {Release Group} Title";
 
             Subject.BuildFileName(_content, _game, _contentFile)
-                   .Should().Be("Some Unescaped My {Quality Full} Title String");
+                   .Should().Be("Some Unescaped My {Release Group} Title String");
         }
 
         [Test]
@@ -371,10 +326,10 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [Test]
         public void should_include_affixes_if_value_not_empty()
         {
-            _namingConfig.StandardContentFormat = "{Game.Title}{_Content.Title_}{Quality.Title}";
+            _namingConfig.StandardContentFormat = "{Game.Title}{_Content.Title_}{Release.Group}";
 
             Subject.BuildFileName(_content, _game, _contentFile)
-                   .Should().Be("Chrono.Trigger_Crimson.Echoes_HDTV-720p");
+                   .Should().Be("Chrono.Trigger_Crimson.Echoes_RlsGrp");
         }
 
         [Test]
@@ -414,86 +369,47 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         }
 
         [Test]
-        public void should_not_include_quality_proper_when_release_is_not_a_proper()
+        public void should_wrap_a_value_in_square_brackets()
         {
-            _namingConfig.StandardContentFormat = "{Quality Title} {Quality Proper}";
+            _namingConfig.StandardContentFormat = "{Game Title} [{Release Group}] {[Release Hash]}";
+
+            _contentFile.ReleaseHash = "1234ABCD";
 
             Subject.BuildFileName(_content, _game, _contentFile)
-                   .Should().Be("HDTV-720p");
+                   .Should().Be("Chrono Trigger [RlsGrp] [1234ABCD]");
         }
 
         [Test]
-        public void should_wrap_proper_in_square_brackets()
+        public void should_not_wrap_a_missing_value_in_square_brackets()
         {
-            _namingConfig.StandardContentFormat = "{Game Title} [{Quality Title}] {[Quality Proper]}";
-
-            GivenProper();
+            _namingConfig.StandardContentFormat = "{Game Title} [{Release Group}] {[Release Hash]}";
 
             Subject.BuildFileName(_content, _game, _contentFile)
-                   .Should().Be("Chrono Trigger [HDTV-720p] [Proper]");
-        }
-
-        [Test]
-        public void should_not_wrap_proper_in_square_brackets_when_not_a_proper()
-        {
-            _namingConfig.StandardContentFormat = "{Game Title} [{Quality Title}] {[Quality Proper]}";
-
-            Subject.BuildFileName(_content, _game, _contentFile)
-                   .Should().Be("Chrono Trigger [HDTV-720p]");
-        }
-
-        [Test]
-        public void should_replace_quality_full_with_quality_title_only_when_not_a_proper()
-        {
-            _namingConfig.StandardContentFormat = "{Game Title} [{Quality Full}]";
-
-            Subject.BuildFileName(_content, _game, _contentFile)
-                   .Should().Be("Chrono Trigger [HDTV-720p]");
-        }
-
-        [Test]
-        public void should_replace_quality_full_with_quality_title_and_proper_only_when_a_proper()
-        {
-            _namingConfig.StandardContentFormat = "{Game Title} [{Quality Full}]";
-
-            GivenProper();
-
-            Subject.BuildFileName(_content, _game, _contentFile)
-                   .Should().Be("Chrono Trigger [HDTV-720p Proper]");
-        }
-
-        [Test]
-        public void should_replace_quality_full_with_quality_title_and_real_when_a_real()
-        {
-            _namingConfig.StandardContentFormat = "{Game Title} [{Quality Full}]";
-            GivenReal();
-
-            Subject.BuildFileName(_content, _game, _contentFile)
-                   .Should().Be("Chrono Trigger [HDTV-720p REAL]");
+                   .Should().Be("Chrono Trigger [RlsGrp]");
         }
 
         [TestCase(' ')]
         [TestCase('-')]
         [TestCase('.')]
         [TestCase('_')]
-        public void should_trim_extra_separators_from_end_when_quality_proper_is_not_included(char separator)
+        public void should_trim_extra_separators_from_end_when_a_value_is_missing(char separator)
         {
-            _namingConfig.StandardContentFormat = string.Format("{{Quality{0}Title}}{0}{{Quality{0}Proper}}", separator);
+            _namingConfig.StandardContentFormat = string.Format("{{Release{0}Group}}{0}{{Release{0}Hash}}", separator);
 
             Subject.BuildFileName(_content, _game, _contentFile)
-                   .Should().Be("HDTV-720p");
+                   .Should().Be("RlsGrp");
         }
 
         [TestCase(' ')]
         [TestCase('-')]
         [TestCase('.')]
         [TestCase('_')]
-        public void should_trim_extra_separators_from_middle_when_quality_proper_is_not_included(char separator)
+        public void should_trim_extra_separators_from_middle_when_a_value_is_missing(char separator)
         {
-            _namingConfig.StandardContentFormat = string.Format("{{Quality{0}Title}}{0}{{Quality{0}Proper}}{0}{{Content{0}Title}}", separator);
+            _namingConfig.StandardContentFormat = string.Format("{{Release{0}Group}}{0}{{Release{0}Hash}}{0}{{Content{0}Title}}", separator);
 
             Subject.BuildFileName(_content, _game, _contentFile)
-                   .Should().Be(string.Format("HDTV-720p{0}Crimson{0}Echoes", separator));
+                   .Should().Be(string.Format("RlsGrp{0}Crimson{0}Echoes", separator));
         }
 
         [Test]

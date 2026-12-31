@@ -11,7 +11,6 @@ using NzbDrone.Common.Extensions;
 using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Platforms;
-using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.Organizer
@@ -29,7 +28,6 @@ namespace NzbDrone.Core.Organizer
     public class FileNameBuilder : IBuildFileNames
     {
         private readonly INamingConfigService _namingConfigService;
-        private readonly IQualityDefinitionService _qualityDefinitionService;
         private readonly IPlatformService _platformService;
         private readonly ICustomFormatCalculationService _formatCalculator;
         private readonly ICached<bool> _requiresContentTitleCache;
@@ -63,13 +61,11 @@ namespace NzbDrone.Core.Organizer
         public static readonly ImmutableArray<string> GoodCharacters = ImmutableArray.Create("+", "+", "", "", "!", "-", "", "");
 
         public FileNameBuilder(INamingConfigService namingConfigService,
-                               IQualityDefinitionService qualityDefinitionService,
                                ICacheManager cacheManager,
                                IPlatformService platformService,
                                ICustomFormatCalculationService formatCalculator)
         {
             _namingConfigService = namingConfigService;
-            _qualityDefinitionService = qualityDefinitionService;
             _platformService = platformService;
             _formatCalculator = formatCalculator;
             _requiresContentTitleCache = cacheManager.GetCache<bool>(GetType(), "requiresContentTitle");
@@ -104,7 +100,6 @@ namespace NzbDrone.Core.Organizer
                 AddIdTokens(tokenHandlers, game);
                 AddPlatformToken(tokenHandlers, content.PlatformId);
                 AddContentFileTokens(tokenHandlers, contentFile, !patternHasGameTitle || contentFile.Id == 0);
-                AddQualityTokens(tokenHandlers, game, contentFile);
                 AddCustomFormats(tokenHandlers, game, contentFile, customFormats);
 
                 components.Add(FitGameTitle(game.Title, maxLength, title =>
@@ -424,18 +419,6 @@ namespace NzbDrone.Core.Organizer
             tokenHandlers["{Release Hash}"] = m => contentFile.ReleaseHash ?? string.Empty;
         }
 
-        private void AddQualityTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, Game game, ContentFile contentFile)
-        {
-            var qualityTitle = _qualityDefinitionService.Get(contentFile.Quality.Quality).Title;
-            var qualityProper = GetQualityProper(contentFile.Quality);
-            var qualityReal = GetQualityReal(game, contentFile.Quality);
-
-            tokenHandlers["{Quality Full}"] = m => string.Format("{0} {1} {2}", qualityTitle, qualityProper, qualityReal);
-            tokenHandlers["{Quality Title}"] = m => qualityTitle;
-            tokenHandlers["{Quality Proper}"] = m => qualityProper;
-            tokenHandlers["{Quality Real}"] = m => qualityReal;
-        }
-
         private void AddCustomFormats(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, Game game, ContentFile contentFile, List<CustomFormat> customFormats = null)
         {
             if (customFormats == null)
@@ -580,26 +563,6 @@ namespace NzbDrone.Core.Organizer
             }
 
             return $"{title.Truncate(maxLength - 3).TrimEnd(' ', '.')}{{ellipsis}}";
-        }
-
-        private string GetQualityProper(QualityModel quality)
-        {
-            if (quality.Revision.Version > 1)
-            {
-                return "Proper";
-            }
-
-            return string.Empty;
-        }
-
-        private string GetQualityReal(Game game, QualityModel quality)
-        {
-            if (quality.Revision.Real > 0)
-            {
-                return "REAL";
-            }
-
-            return string.Empty;
         }
 
         private string GetOriginalTitle(ContentFile contentFile, bool useCurrentFilenameAsFallback)

@@ -12,7 +12,6 @@ using NzbDrone.Core.Download.Pending;
 using NzbDrone.Core.Exceptions;
 using NzbDrone.Core.Indexers;
 using NzbDrone.Core.Parser.Model;
-using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
 using NzbDrone.Test.Common;
@@ -38,11 +37,10 @@ namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
                             .Build();
         }
 
-        private RemoteContent GetRemoteContent(List<Content> contents, QualityModel quality, DownloadProtocol downloadProtocol = DownloadProtocol.Usenet)
+        private RemoteContent GetRemoteContent(List<Content> contents, DownloadProtocol downloadProtocol = DownloadProtocol.Usenet)
         {
             var remoteContent = new RemoteContent();
             remoteContent.ParsedContentInfo = new ParsedContentInfo();
-            remoteContent.ParsedContentInfo.Quality = quality;
 
             remoteContent.Contents = new List<Content>();
             remoteContent.Contents.AddRange(contents);
@@ -61,7 +59,7 @@ namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
         public async Task should_download_report_if_content_was_not_already_downloaded()
         {
             var contents = new List<Content> { GetContent(1) };
-            var remoteContent = GetRemoteContent(contents, new QualityModel(Quality.HDTV720p));
+            var remoteContent = GetRemoteContent(contents);
 
             var decisions = new List<DownloadDecision>();
             decisions.Add(new DownloadDecision(remoteContent));
@@ -74,7 +72,7 @@ namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
         public async Task should_only_download_content_once()
         {
             var contents = new List<Content> { GetContent(1) };
-            var remoteContent = GetRemoteContent(contents, new QualityModel(Quality.HDTV720p));
+            var remoteContent = GetRemoteContent(contents);
 
             var decisions = new List<DownloadDecision>();
             decisions.Add(new DownloadDecision(remoteContent));
@@ -88,12 +86,10 @@ namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
         public async Task should_not_download_if_any_content_was_already_downloaded()
         {
             var remoteContent1 = GetRemoteContent(
-                                                    new List<Content> { GetContent(1) },
-                                                    new QualityModel(Quality.HDTV720p));
+                                                    new List<Content> { GetContent(1) });
 
             var remoteContent2 = GetRemoteContent(
-                                                    new List<Content> { GetContent(1), GetContent(2) },
-                                                    new QualityModel(Quality.HDTV720p));
+                                                    new List<Content> { GetContent(1), GetContent(2) });
 
             var decisions = new List<DownloadDecision>();
             decisions.Add(new DownloadDecision(remoteContent1));
@@ -107,7 +103,7 @@ namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
         public async Task should_return_downloaded_reports()
         {
             var contents = new List<Content> { GetContent(1) };
-            var remoteContent = GetRemoteContent(contents, new QualityModel(Quality.HDTV720p));
+            var remoteContent = GetRemoteContent(contents);
 
             var decisions = new List<DownloadDecision>();
             decisions.Add(new DownloadDecision(remoteContent));
@@ -121,12 +117,10 @@ namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
         public async Task should_return_all_downloaded_reports()
         {
             var remoteContent1 = GetRemoteContent(
-                                                    new List<Content> { GetContent(1) },
-                                                    new QualityModel(Quality.HDTV720p));
+                                                    new List<Content> { GetContent(1) });
 
             var remoteContent2 = GetRemoteContent(
-                                                    new List<Content> { GetContent(2) },
-                                                    new QualityModel(Quality.HDTV720p));
+                                                    new List<Content> { GetContent(2) });
 
             var decisions = new List<DownloadDecision>();
             decisions.Add(new DownloadDecision(remoteContent1));
@@ -141,16 +135,13 @@ namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
         public async Task should_only_return_downloaded_reports()
         {
             var remoteContent1 = GetRemoteContent(
-                                                    new List<Content> { GetContent(1) },
-                                                    new QualityModel(Quality.HDTV720p));
+                                                    new List<Content> { GetContent(1) });
 
             var remoteContent2 = GetRemoteContent(
-                                                    new List<Content> { GetContent(2) },
-                                                    new QualityModel(Quality.HDTV720p));
+                                                    new List<Content> { GetContent(2) });
 
             var remoteContent3 = GetRemoteContent(
-                                                    new List<Content> { GetContent(2) },
-                                                    new QualityModel(Quality.HDTV720p));
+                                                    new List<Content> { GetContent(2) });
 
             var decisions = new List<DownloadDecision>();
             decisions.Add(new DownloadDecision(remoteContent1));
@@ -166,7 +157,7 @@ namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
         public async Task should_not_add_to_downloaded_list_when_download_fails()
         {
             var contents = new List<Content> { GetContent(1) };
-            var remoteContent = GetRemoteContent(contents, new QualityModel(Quality.HDTV720p));
+            var remoteContent = GetRemoteContent(contents);
 
             var decisions = new List<DownloadDecision>();
             decisions.Add(new DownloadDecision(remoteContent));
@@ -194,7 +185,7 @@ namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
         public async Task should_not_grab_if_pending()
         {
             var contents = new List<Content> { GetContent(1) };
-            var remoteContent = GetRemoteContent(contents, new QualityModel(Quality.HDTV720p));
+            var remoteContent = GetRemoteContent(contents);
 
             var decisions = new List<DownloadDecision>();
             decisions.Add(new DownloadDecision(remoteContent, new DownloadRejection(DownloadRejectionReason.Unknown, "Failure!", RejectionType.Temporary)));
@@ -207,7 +198,7 @@ namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
         public async Task should_not_add_to_pending_if_content_was_grabbed()
         {
             var contents = new List<Content> { GetContent(1) };
-            var remoteContent = GetRemoteContent(contents, new QualityModel(Quality.HDTV720p));
+            var remoteContent = GetRemoteContent(contents);
 
             var decisions = new List<DownloadDecision>();
             decisions.Add(new DownloadDecision(remoteContent));
@@ -221,7 +212,7 @@ namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
         public async Task should_add_to_pending_even_if_already_added_to_pending()
         {
             var contents = new List<Content> { GetContent(1) };
-            var remoteContent = GetRemoteContent(contents, new QualityModel(Quality.HDTV720p));
+            var remoteContent = GetRemoteContent(contents);
 
             var decisions = new List<DownloadDecision>();
             decisions.Add(new DownloadDecision(remoteContent, new DownloadRejection(DownloadRejectionReason.Unknown, "Failure!", RejectionType.Temporary)));
@@ -235,7 +226,7 @@ namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
         public async Task should_add_to_failed_if_already_failed_for_that_protocol()
         {
             var contents = new List<Content> { GetContent(1) };
-            var remoteContent = GetRemoteContent(contents, new QualityModel(Quality.HDTV720p));
+            var remoteContent = GetRemoteContent(contents);
 
             var decisions = new List<DownloadDecision>();
             decisions.Add(new DownloadDecision(remoteContent));
@@ -252,8 +243,8 @@ namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
         public async Task should_not_add_to_failed_if_failed_for_a_different_protocol()
         {
             var contents = new List<Content> { GetContent(1) };
-            var remoteContent = GetRemoteContent(contents, new QualityModel(Quality.HDTV720p), DownloadProtocol.Usenet);
-            var remoteContent2 = GetRemoteContent(contents, new QualityModel(Quality.HDTV720p), DownloadProtocol.Torrent);
+            var remoteContent = GetRemoteContent(contents, DownloadProtocol.Usenet);
+            var remoteContent2 = GetRemoteContent(contents, DownloadProtocol.Torrent);
 
             var decisions = new List<DownloadDecision>();
             decisions.Add(new DownloadDecision(remoteContent));
@@ -271,7 +262,7 @@ namespace NzbDrone.Core.Test.Download.DownloadApprovedReportsTests
         public async Task should_add_to_rejected_if_release_unavailable_on_indexer()
         {
             var contents = new List<Content> { GetContent(1) };
-            var remoteContent = GetRemoteContent(contents, new QualityModel(Quality.HDTV720p));
+            var remoteContent = GetRemoteContent(contents);
 
             var decisions = new List<DownloadDecision>();
             decisions.Add(new DownloadDecision(remoteContent));

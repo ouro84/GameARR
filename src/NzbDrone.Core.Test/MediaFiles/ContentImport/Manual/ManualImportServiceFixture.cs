@@ -12,7 +12,6 @@ using NzbDrone.Core.MediaFiles.ContentImport.Manual;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Platforms;
 using NzbDrone.Core.Profiles;
-using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Test.Profiles.Preferences;
 using NzbDrone.Core.Tv;
@@ -62,7 +61,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Manual
 
         private ManualImportItem Reprocess()
         {
-            return Subject.ReprocessItem(_path, null, _game.Id, 2, new List<int> { 1 }, null, new QualityModel(), null, 0);
+            return Subject.ReprocessItem(_path, null, _game.Id, 2, new List<int> { 1 }, null, null, 0);
         }
 
         [Test]
@@ -87,6 +86,22 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Manual
             GivenRejections();
 
             Reprocess().CustomFormatScore.Should().Be(5);
+        }
+
+        [Test]
+        public void should_show_the_criteria_of_the_name_before_contents_are_picked()
+        {
+            var path = @"C:\Downloads\[PS2] Silent Hill 2 [EU] ISO.iso".AsOsAgnostic();
+            var item = Subject.ReprocessItem(path, null, _game.Id, 2, new List<int>(), null, null, 0);
+
+            item.Criteria.Should().NotBeNull();
+            item.Criteria.Regions.Should().Equal(Region.Europe);
+        }
+
+        [Test]
+        public void should_leave_the_criteria_unknown_when_the_name_gives_none()
+        {
+            Subject.ReprocessItem(_path, null, _game.Id, 2, new List<int>(), null, null, 0).Criteria.Should().BeNull();
         }
     }
 }

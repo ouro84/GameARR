@@ -1,12 +1,10 @@
 using System.Collections.Generic;
-using System.Linq;
 using FizzWare.NBuilder;
 using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Organizer;
-using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
 
@@ -39,11 +37,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                             .With(e => e.Title = "Chapter Title 1")
                             .Build();
 
-            _contentFile = new ContentFile { Quality = new QualityModel(Quality.HDTV720p), ReleaseGroup = "RlsGrp" };
-
-            Mocker.GetMock<IQualityDefinitionService>()
-                .Setup(v => v.Get(Moq.It.IsAny<Quality>()))
-                .Returns<Quality>(v => Quality.DefaultQualityDefinitions.First(c => c.Quality == v));
+            _contentFile = new ContentFile { ReleaseGroup = "RlsGrp" };
 
             Mocker.GetMock<ICustomFormatService>()
                   .Setup(v => v.All())
@@ -55,13 +49,12 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _game.Title = "The Fantastic Life of Mr. Sisko";
 
-            _contentFile.Quality.Quality = Quality.Bluray1080p;
             _contentFile.ReleaseGroup = "IWishIWasALittleBitTallerIWishIWasABallerIWishIHadAGirlWhoLookedGoodIWouldCallHerIWishIHadARabbitInAHatWithABatAndASixFourImpala";
-            _namingConfig.StandardContentFormat = "{Game Title} - {Content Title} {Quality Full}-{ReleaseGroup:12}";
+            _namingConfig.StandardContentFormat = "{Game Title} - {Content Title}-{ReleaseGroup:12}";
 
             var result = Subject.BuildFileName(_content, _game, _contentFile, ".mkv");
             result.Length.Should().BeLessOrEqualTo(255);
-            result.Should().Be("The Fantastic Life of Mr. Sisko - Chapter Title 1 Bluray-1080p-IWishIWas....mkv");
+            result.Should().Be("The Fantastic Life of Mr. Sisko - Chapter Title 1-IWishIWas....mkv");
         }
 
         [Test]
@@ -69,13 +62,12 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _game.Title = "The Fantastic Life of Mr. Sisko";
 
-            _contentFile.Quality.Quality = Quality.Bluray1080p;
             _contentFile.ReleaseGroup = "IWishIWasALittleBitTallerIWishIWasABallerIWishIHadAGirlWhoLookedGoodIWouldCallHerIWishIHadARabbitInAHatWithABatAndASixFourImpala";
-            _namingConfig.StandardContentFormat = "{Game Title} - {Content Title} {Quality Full}-{ReleaseGroup:-17}";
+            _namingConfig.StandardContentFormat = "{Game Title} - {Content Title}-{ReleaseGroup:-17}";
 
             var result = Subject.BuildFileName(_content, _game, _contentFile, ".mkv");
             result.Length.Should().BeLessOrEqualTo(255);
-            result.Should().Be("The Fantastic Life of Mr. Sisko - Chapter Title 1 Bluray-1080p-...ASixFourImpala.mkv");
+            result.Should().Be("The Fantastic Life of Mr. Sisko - Chapter Title 1-...ASixFourImpala.mkv");
         }
     }
 }

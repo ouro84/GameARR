@@ -7,7 +7,7 @@ using NzbDrone.Common.Processes;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Notifications;
 using NzbDrone.Core.Notifications.CustomScript;
-using NzbDrone.Core.Qualities;
+using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Tags;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
@@ -46,7 +46,7 @@ namespace NzbDrone.Core.Test.NotificationTests.CustomScript
                 Id = 7,
                 PlatformId = 2,
                 RelativePath = "file.mkv",
-                Quality = new QualityModel(),
+                Criteria = new ReleaseCriteria { Regions = [Region.Europe], Formats = ["ISO"] },
                 Contents = new List<Content> { content }
             };
 
@@ -61,7 +61,8 @@ namespace NzbDrone.Core.Test.NotificationTests.CustomScript
                         d["Sonarr_ContentFile_Id"] == "7" &&
                         d["Sonarr_ContentFile_ContentIds"] == "5" &&
                         d["Sonarr_ContentFile_PlatformId"] == "2" &&
-                        d["Sonarr_ContentFile_ContentNumbers"] == "3")),
+                        d["Sonarr_ContentFile_ContentNumbers"] == "3" &&
+                        d["Sonarr_ContentFile_Criteria"] == "Europe, ISO")),
                     Times.Once());
         }
     }

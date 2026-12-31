@@ -57,8 +57,8 @@ namespace NzbDrone.Core.Download.Clients.Flood
                         case (int)AdditionalTags.TitleSlug:
                             result.Add(remoteContent.Game.TitleSlug);
                             break;
-                        case (int)AdditionalTags.Quality:
-                            result.Add(remoteContent.ParsedContentInfo.Quality.Quality.ToString());
+                        case (int)AdditionalTags.Regions:
+                            result.UnionWith(remoteContent.ParsedContentInfo.Criteria.Regions.ConvertAll(region => region.GetName()));
                             break;
                         case (int)AdditionalTags.Languages:
                             result.UnionWith(remoteContent.Languages.ConvertAll(language => language.ToString()));
@@ -74,6 +74,9 @@ namespace NzbDrone.Core.Download.Clients.Flood
                             break;
                         case (int)AdditionalTags.Publisher:
                             result.Add(remoteContent.Game.Publisher);
+                            break;
+                        case (int)AdditionalTags.Formats:
+                            result.UnionWith(remoteContent.ParsedContentInfo.Criteria.Formats);
                             break;
                         default:
                             throw new DownloadClientException("Unexpected additional tag ID");

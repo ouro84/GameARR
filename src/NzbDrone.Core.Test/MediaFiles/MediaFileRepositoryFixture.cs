@@ -6,7 +6,6 @@ using NUnit.Framework;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Parser.Model;
-using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
 
@@ -37,7 +36,6 @@ namespace NzbDrone.Core.Test.MediaFiles
                 .All()
                 .With(c => c.Id = 0)
                 .With(c => c.Languages = new List<Language> { Language.English })
-                .With(c => c.Quality = new QualityModel(Quality.Bluray720p))
                 .Random(4)
                 .With(s => s.GameId = 12)
                 .BuildListOfNew();
@@ -57,7 +55,6 @@ namespace NzbDrone.Core.Test.MediaFiles
             var files = Builder<ContentFile>.CreateListOfSize(3)
                 .All()
                 .With(c => c.Languages = new List<Language> { Language.English })
-                .With(c => c.Quality = new QualityModel(Quality.Bluray720p))
                 .With(c => c.Criteria = null)
                 .TheFirst(1)
                 .With(c => c.Criteria = new ReleaseCriteria())
@@ -85,7 +82,6 @@ namespace NzbDrone.Core.Test.MediaFiles
             var files = Builder<ContentFile>.CreateListOfSize(3)
                 .All()
                 .With(c => c.Languages = new List<Language> { Language.English })
-                .With(c => c.Quality = new QualityModel(Quality.Bluray720p))
                 .With(c => c.GameId = _game1.Id)
                 .With(c => c.PlatformId = 2)
                 .TheFirst(1)
@@ -106,7 +102,6 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             var file = Db.Insert(Builder<ContentFile>.CreateNew()
                 .With(c => c.Languages = new List<Language> { Language.English })
-                .With(c => c.Quality = new QualityModel(Quality.Bluray720p))
                 .With(c => c.GameId = game.Id)
                 .BuildNew());
 
@@ -132,7 +127,6 @@ namespace NzbDrone.Core.Test.MediaFiles
             var files = Builder<ContentFile>.CreateListOfSize(2)
                 .All()
                 .With(c => c.PlatformId = 3)
-                .With(c => c.Quality = new QualityModel(Quality.Bluray1080p))
                 .With(c => c.Languages = new List<Language> { Language.English })
                 .TheFirst(1)
                 .With(c => c.Criteria = new ReleaseCriteria { Languages = [Language.French], Formats = ["ISO"] })
@@ -159,7 +153,6 @@ namespace NzbDrone.Core.Test.MediaFiles
                 .With(c => c.GameId = _game1.Id)
                 .All()
                 .With(c => c.Id = 0)
-                .With(c => c.Quality = new QualityModel(Quality.Bluray1080p))
                 .With(c => c.Languages = new List<Language> { Language.English })
                 .BuildListOfNew();
 

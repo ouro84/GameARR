@@ -1,7 +1,6 @@
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.ContentImport;
-using NzbDrone.Core.Qualities;
 using Sonarr.Http.REST;
 
 namespace Sonarr.Api.V5.Settings;
@@ -11,7 +10,6 @@ public class MediaManagementSettingsResource : RestResource
     public bool AutoUnmonitorPreviouslyDownloadedContents { get; set; }
     public string? RecycleBin { get; set; }
     public int? RecycleBinCleanupDays { get; set; }
-    public ProperDownloadTypes DownloadPropersAndRepacks { get; set; }
     public bool CreateEmptyGameFolders { get; set; }
     public bool DeleteEmptyFolders { get; set; }
     public FileDateType FileDate { get; set; }
@@ -40,7 +38,6 @@ public static class MediaManagementConfigResourceMapper
             AutoUnmonitorPreviouslyDownloadedContents = model.AutoUnmonitorPreviouslyDownloadedContents,
             RecycleBin = model.RecycleBin,
             RecycleBinCleanupDays = model.RecycleBinCleanupDays,
-            DownloadPropersAndRepacks = model.DownloadPropersAndRepacks,
             CreateEmptyGameFolders = model.CreateEmptyGameFolders,
             DeleteEmptyFolders = model.DeleteEmptyFolders,
             FileDate = model.FileDate,

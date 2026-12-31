@@ -1,5 +1,4 @@
 using NzbDrone.Core.Languages;
-using NzbDrone.Core.Qualities;
 
 namespace Sonarr.Api.V5.Release;
 
@@ -16,7 +15,6 @@ public class OverrideReleaseResource
     public int? GameId { get; set; }
     public List<int> ContentIds { get; set; } = [];
     public int? DownloadClientId { get; set; }
-    public QualityModel? Quality { get; set; }
     public List<Language> Languages { get; set; } = [];
 }
 

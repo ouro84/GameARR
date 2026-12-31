@@ -107,13 +107,7 @@ namespace NzbDrone.Core.DecisionEngine
 
                     if (searchCriteria != null)
                     {
-                        if (parsedContentInfo == null)
-                        {
-                            parsedContentInfo = new ParsedContentInfo
-                            {
-                                Quality = QualityParser.ParseQuality(report.Title)
-                            };
-                        }
+                        parsedContentInfo ??= new ParsedContentInfo();
 
                         if (parsedContentInfo.GameTitle.IsNullOrWhiteSpace())
                         {
@@ -135,10 +129,7 @@ namespace NzbDrone.Core.DecisionEngine
 
                     var languages = parsedContentInfo?.Criteria.Languages ?? LanguageParser.ParseLanguages(report.Title);
 
-                    parsedContentInfo ??= new ParsedContentInfo
-                    {
-                        Quality = QualityParser.ParseQuality(report.Title)
-                    };
+                    parsedContentInfo ??= new ParsedContentInfo();
 
                     var remoteContent = new RemoteContent
                     {

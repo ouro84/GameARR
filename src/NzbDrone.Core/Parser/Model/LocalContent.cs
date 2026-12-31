@@ -6,7 +6,6 @@ using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
-using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.Parser.Model
@@ -25,7 +24,6 @@ namespace NzbDrone.Core.Parser.Model
         public Game Game { get; set; }
         public List<Content> Contents { get; set; } = [];
         public List<DeletedContentFile> OldFiles { get; set; }
-        public QualityModel Quality { get; set; }
         public List<Language> Languages { get; set; } = [];
 
         // Null when the release of the file is not known, as after a disk scan
@@ -94,7 +92,6 @@ namespace NzbDrone.Core.Parser.Model
                 GameId = Game.Id,
                 Path = Path.CleanFilePath(),
                 IsFolder = IsFolder,
-                Quality = Quality,
                 Game = Game,
                 PlatformId = PlatformId,
                 Contents = Contents,

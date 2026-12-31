@@ -5,7 +5,6 @@ using NzbDrone.Core.Download.TrackedDownloads;
 using NzbDrone.Core.Indexers;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Parser.Model;
-using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.Queue
@@ -16,7 +15,6 @@ namespace NzbDrone.Core.Queue
 
         public List<Content> Contents { get; set; }
         public List<Language> Languages { get; set; }
-        public QualityModel Quality { get; set; }
         public decimal Size { get; set; }
         public string Title { get; set; }
         public decimal SizeLeft { get; set; }

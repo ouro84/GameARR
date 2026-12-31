@@ -1,7 +1,7 @@
 using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.Indexers;
 using NzbDrone.Core.Languages;
-using NzbDrone.Core.Qualities;
+using NzbDrone.Core.Parser.Model;
 using Sonarr.Api.V5.CustomFormats;
 using Sonarr.Api.V5.Games;
 using Sonarr.Http.REST;
@@ -14,7 +14,7 @@ public class BlocklistResource : RestResource
     public required List<int> ContentIds { get; set; }
     public required string SourceTitle { get; set; }
     public required List<Language> Languages { get; set; }
-    public required QualityModel Quality { get; set; }
+    public ReleaseCriteria? Criteria { get; set; }
     public required List<CustomFormatResource> CustomFormats { get; set; }
     public DateTime Date { get; set; }
     public DownloadProtocol Protocol { get; set; }
@@ -36,7 +36,7 @@ public static class BlocklistResourceMapper
             ContentIds = model.ContentIds,
             SourceTitle = model.SourceTitle,
             Languages = model.Languages,
-            Quality = model.Quality,
+            Criteria = model.Criteria,
             CustomFormats = formatCalculator.ParseCustomFormat(model, model.Game).ToResource(false),
             Date = model.Date,
             Protocol = model.Protocol,

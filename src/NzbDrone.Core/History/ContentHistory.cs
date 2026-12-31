@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using NzbDrone.Core.Datastore;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Parser.Model;
-using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.History
@@ -25,7 +24,6 @@ namespace NzbDrone.Core.History
         public int ContentId { get; set; }
         public int GameId { get; set; }
         public string SourceTitle { get; set; }
-        public QualityModel Quality { get; set; }
         public DateTime Date { get; set; }
         public Content Content { get; set; }
         public Game Game { get; set; }

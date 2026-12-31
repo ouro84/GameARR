@@ -66,7 +66,6 @@ namespace NzbDrone.Core.CustomFormats
             {
                 GameTitle = game.Title,
                 ReleaseTitle = parsed?.ReleaseTitle ?? blocklist.SourceTitle,
-                Quality = blocklist.Quality,
                 ReleaseGroup = parsed?.ReleaseGroup
             };
 
@@ -93,7 +92,6 @@ namespace NzbDrone.Core.CustomFormats
             {
                 GameTitle = game.Title,
                 ReleaseTitle = parsed?.ReleaseTitle ?? history.SourceTitle,
-                Quality = history.Quality,
                 ReleaseGroup = parsed?.ReleaseGroup,
             };
 
@@ -115,7 +113,6 @@ namespace NzbDrone.Core.CustomFormats
             {
                 GameTitle = localContent.Game.Title,
                 ReleaseTitle = localContent.SceneName.IsNotNullOrWhiteSpace() ? localContent.SceneName : Path.GetFileName(localContent.Path),
-                Quality = localContent.Quality,
                 ReleaseGroup = localContent.ReleaseGroup
             };
 
@@ -184,7 +181,6 @@ namespace NzbDrone.Core.CustomFormats
             {
                 GameTitle = game.Title,
                 ReleaseTitle = releaseTitle,
-                Quality = contentFile.Quality,
                 ReleaseGroup = contentFile.ReleaseGroup,
             };
 

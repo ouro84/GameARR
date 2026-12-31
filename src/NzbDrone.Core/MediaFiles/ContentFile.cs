@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using NzbDrone.Core.Datastore;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Parser.Model;
-using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.MediaFiles
@@ -23,7 +22,6 @@ namespace NzbDrone.Core.MediaFiles
         public string SceneName { get; set; }
         public string ReleaseGroup { get; set; }
         public string ReleaseHash { get; set; }
-        public QualityModel Quality { get; set; }
         public IndexerFlags IndexerFlags { get; set; }
         public LazyLoaded<List<Content>> Contents { get; set; }
         public LazyLoaded<Game> Game { get; set; }

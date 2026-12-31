@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using FluentAssertions;
 using Moq;
 using NUnit.Framework;
@@ -12,7 +11,6 @@ using NzbDrone.Core.MediaFiles.ContentImport;
 using NzbDrone.Core.MediaFiles.ContentImport.Specifications;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Platforms;
-using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Test.Profiles.Preferences;
 using NzbDrone.Core.Tv;
@@ -117,16 +115,6 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Specifications
         public void should_reject_if_the_file_is_the_best()
         {
             GivenExistingFile(Language.French);
-
-            AssertRejected(ImportRejectionReason.NotPreferred);
-        }
-
-        [Test]
-        public void should_reject_a_better_quality_without_better_criteria()
-        {
-            GivenExistingFile(Language.English);
-            _localContent.Contents.Single().ContentFile.Value.Quality = new QualityModel(Quality.SDTV);
-            _localContent.Quality = new QualityModel(Quality.Bluray1080p);
 
             AssertRejected(ImportRejectionReason.NotPreferred);
         }

@@ -21,7 +21,6 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("GameId").AsInt32().NotNullable()
                 .WithColumn("ContentIds").AsString().NotNullable()
                 .WithColumn("SourceTitle").AsString().NotNullable()
-                .WithColumn("Quality").AsString().NotNullable()
                 .WithColumn("Date").AsDateTimeOffset().NotNullable()
                 .WithColumn("PublishedDate").AsDateTimeOffset().Nullable()
                 .WithColumn("Size").AsInt64().Nullable()
@@ -117,7 +116,6 @@ namespace NzbDrone.Core.Datastore.Migration
 
             Create.TableForModel("ContentFiles")
                 .WithColumn("GameId").AsInt32().NotNullable()
-                .WithColumn("Quality").AsString().NotNullable()
                 .WithColumn("Size").AsInt64().NotNullable()
                 .WithColumn("DateAdded").AsDateTimeOffset().NotNullable()
                 .WithColumn("PlatformId").AsInt32().NotNullable()
@@ -164,7 +162,6 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("GameId").AsInt32().NotNullable()
                 .WithColumn("SourceTitle").AsString().NotNullable()
                 .WithColumn("Date").AsDateTimeOffset().NotNullable()
-                .WithColumn("Quality").AsString().NotNullable()
                 .WithColumn("Data").AsString().NotNullable()
                 .WithColumn("EventType").AsInt32().Nullable()
                 .WithColumn("DownloadId").AsString().Nullable()
@@ -302,10 +299,6 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("IgdbIds").AsString().NotNullable()
                 .WithColumn("PreferenceProfile").AsString().NotNullable();
 
-            Create.TableForModel("QualityDefinitions")
-                .WithColumn("Quality").AsInt32().NotNullable().Unique()
-                .WithColumn("Title").AsString().NotNullable().Unique();
-
             Create.TableForModel("ReleaseProfiles")
                 .WithColumn("Required").AsString().Nullable()
                 .WithColumn("Ignored").AsString().Nullable()
@@ -374,15 +367,6 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("Password").AsString().NotNullable()
                 .WithColumn("Salt").AsString().Nullable()
                 .WithColumn("Iterations").AsInt32().Nullable();
-
-            Execute.Sql(
-                "CREATE INDEX \"IX_History_QualityId\" ON \"History\" (json_extract(\"Quality\", '$.quality'));");
-
-            Execute.Sql(
-                "CREATE INDEX \"IX_ContentFiles_QualityId\" ON \"ContentFiles\" (json_extract(\"Quality\", '$.quality'));");
-
-            Execute.Sql(
-                "CREATE INDEX \"IX_Blocklist_QualityId\" ON \"Blocklist\" (json_extract(\"Quality\", '$.quality'));");
 
             Insert.IntoTable("Config").Row(new
             {

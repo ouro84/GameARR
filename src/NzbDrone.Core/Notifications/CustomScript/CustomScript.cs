@@ -71,8 +71,7 @@ namespace NzbDrone.Core.Notifications.CustomScript
             environmentVariables.Add("Sonarr_Release_Title", remoteContent.Release.Title);
             environmentVariables.Add("Sonarr_Release_Indexer", remoteContent.Release.Indexer ?? string.Empty);
             environmentVariables.Add("Sonarr_Release_Size", remoteContent.Release.Size.ToString());
-            environmentVariables.Add("Sonarr_Release_Quality", remoteContent.ParsedContentInfo.Quality.Quality.Name);
-            environmentVariables.Add("Sonarr_Release_QualityVersion", remoteContent.ParsedContentInfo.Quality.Revision.Version.ToString());
+            environmentVariables.Add("Sonarr_Release_Criteria", remoteContent.ParsedContentInfo.Criteria.GetSummary());
             environmentVariables.Add("Sonarr_Release_ReleaseGroup", releaseGroup ?? string.Empty);
             environmentVariables.Add("Sonarr_Release_IndexerFlags", remoteContent.Release.IndexerFlags.ToString());
             environmentVariables.Add("Sonarr_Download_Client", message.DownloadClientName ?? string.Empty);
@@ -105,8 +104,7 @@ namespace NzbDrone.Core.Notifications.CustomScript
             environmentVariables.Add("Sonarr_ContentFile_ContentReleaseDates", string.Join(",", contentFile.Contents.Value.Select(e => e.ReleaseDate)));
             environmentVariables.Add("Sonarr_ContentFile_ContentTitles", string.Join("|", contentFile.Contents.Value.Select(e => e.Title)));
             environmentVariables.Add("Sonarr_ContentFile_ContentOverviews", string.Join("|", contentFile.Contents.Value.Select(e => e.Overview)));
-            environmentVariables.Add("Sonarr_ContentFile_Quality", contentFile.Quality.Quality.Name);
-            environmentVariables.Add("Sonarr_ContentFile_QualityVersion", contentFile.Quality.Revision.Version.ToString());
+            environmentVariables.Add("Sonarr_ContentFile_Criteria", contentFile.Criteria?.GetSummary() ?? string.Empty);
             environmentVariables.Add("Sonarr_ContentFile_ReleaseGroup", contentFile.ReleaseGroup ?? string.Empty);
             environmentVariables.Add("Sonarr_ContentFile_SceneName", contentFile.SceneName ?? string.Empty);
             environmentVariables.Add("Sonarr_ContentFile_Languages", string.Join("|", contentFile.Languages));
@@ -153,16 +151,14 @@ namespace NzbDrone.Core.Notifications.CustomScript
             environmentVariables.Add("Sonarr_ContentFile_ContentReleaseDates", string.Join(",", contents.Select(e => e.ReleaseDate)));
             environmentVariables.Add("Sonarr_ContentFile_ContentTitles", string.Join("|", contents.Select(e => e.Title)));
             environmentVariables.Add("Sonarr_ContentFile_ContentOverviews", string.Join("|", contents.Select(e => e.Overview)));
-            environmentVariables.Add("Sonarr_ContentFile_Qualities", string.Join("|", contentFiles.Select(f => f.Quality.Quality.Name)));
-            environmentVariables.Add("Sonarr_ContentFile_QualityVersions", string.Join("|", contentFiles.Select(f => f.Quality.Revision.Version)));
+            environmentVariables.Add("Sonarr_ContentFile_Criteria", string.Join("|", contentFiles.Select(f => f.Criteria?.GetSummary())));
             environmentVariables.Add("Sonarr_ContentFile_ReleaseGroups", string.Join("|", contentFiles.Select(f => f.ReleaseGroup)));
             environmentVariables.Add("Sonarr_ContentFile_SceneNames", string.Join("|", contentFiles.Select(f => f.SceneName)));
             environmentVariables.Add("Sonarr_Download_Client", message.DownloadClientInfo?.Name ?? string.Empty);
             environmentVariables.Add("Sonarr_Download_Client_Type", message.DownloadClientInfo?.Type ?? string.Empty);
             environmentVariables.Add("Sonarr_Download_Id", message.DownloadId ?? string.Empty);
             environmentVariables.Add("Sonarr_Release_Group", message.ReleaseGroup ?? string.Empty);
-            environmentVariables.Add("Sonarr_Release_Quality", message.ReleaseQuality.Quality.Name);
-            environmentVariables.Add("Sonarr_Release_QualityVersion", message.ReleaseQuality.Revision.Version.ToString());
+            environmentVariables.Add("Sonarr_Release_Criteria", message.Criteria?.GetSummary() ?? string.Empty);
             environmentVariables.Add("Sonarr_Release_Indexer", message.Release?.Indexer ?? string.Empty);
             environmentVariables.Add("Sonarr_Release_Size", message.Release?.Size.ToString() ?? string.Empty);
             environmentVariables.Add("Sonarr_Release_Title", message.Release?.Title ?? string.Empty);
@@ -211,8 +207,7 @@ namespace NzbDrone.Core.Notifications.CustomScript
             environmentVariables.Add("Sonarr_ContentFile_ContentReleaseDates", string.Join(",", contentFile.Contents.Value.Select(e => e.ReleaseDate)));
             environmentVariables.Add("Sonarr_ContentFile_ContentTitles", string.Join("|", contentFile.Contents.Value.Select(e => e.Title)));
             environmentVariables.Add("Sonarr_ContentFile_ContentOverviews", string.Join("|", contentFile.Contents.Value.Select(e => e.Overview)));
-            environmentVariables.Add("Sonarr_ContentFile_Quality", contentFile.Quality.Quality.Name);
-            environmentVariables.Add("Sonarr_ContentFile_QualityVersion", contentFile.Quality.Revision.Version.ToString());
+            environmentVariables.Add("Sonarr_ContentFile_Criteria", contentFile.Criteria?.GetSummary() ?? string.Empty);
             environmentVariables.Add("Sonarr_ContentFile_ReleaseGroup", contentFile.ReleaseGroup ?? string.Empty);
             environmentVariables.Add("Sonarr_ContentFile_SceneName", contentFile.SceneName ?? string.Empty);
             environmentVariables.Add("Sonarr_ContentFile_DeleteReason", deleteMessage.Reason.ToString());

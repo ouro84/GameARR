@@ -101,11 +101,9 @@ public class ReleaseController : RestController<ReleaseResource>
                 Ensure.That(overrideInfo.GameId, () => release.Override.GameId).IsNotNull();
                 Ensure.That(overrideInfo.ContentIds, () => overrideInfo.ContentIds).IsNotNull();
                 Ensure.That(overrideInfo.ContentIds, () => overrideInfo.ContentIds).HasItems();
-                Ensure.That(overrideInfo.Quality, () => overrideInfo.Quality).IsNotNull();
                 Ensure.That(overrideInfo.Languages, () => overrideInfo.Languages).IsNotNull();
 
                 remoteContent = MapTo(remoteContent, overrideInfo.GameId!.Value, overrideInfo.ContentIds!);
-                remoteContent.ParsedContentInfo.Quality = overrideInfo.Quality;
                 remoteContent.Languages = overrideInfo.Languages;
             }
 

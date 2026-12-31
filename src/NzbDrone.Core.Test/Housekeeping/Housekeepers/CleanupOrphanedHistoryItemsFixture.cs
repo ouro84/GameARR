@@ -5,7 +5,6 @@ using NUnit.Framework;
 using NzbDrone.Core.History;
 using NzbDrone.Core.Housekeeping.Housekeepers;
 using NzbDrone.Core.Languages;
-using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
 
@@ -44,7 +43,6 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
 
             var history = Builder<ContentHistory>.CreateNew()
                 .With(h => h.Languages = new List<Language> { Language.English })
-                .With(h => h.Quality = new QualityModel())
                 .With(h => h.ContentId = _content.Id)
                 .BuildNew();
             Db.Insert(history);
@@ -60,7 +58,6 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
 
             var history = Builder<ContentHistory>.CreateNew()
                 .With(h => h.Languages = new List<Language> { Language.English })
-                .With(h => h.Quality = new QualityModel())
                 .With(h => h.GameId = _game.Id)
                 .BuildNew();
             Db.Insert(history);
@@ -78,7 +75,6 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
             var history = Builder<ContentHistory>.CreateListOfSize(2)
                 .All()
                 .With(h => h.Languages = new List<Language> { Language.English })
-                .With(h => h.Quality = new QualityModel())
                 .With(h => h.ContentId = _content.Id)
                 .TheFirst(1)
                 .With(h => h.GameId = _game.Id)
@@ -100,7 +96,6 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
             var history = Builder<ContentHistory>.CreateListOfSize(2)
                 .All()
                 .With(h => h.Languages = new List<Language> { Language.English })
-                .With(h => h.Quality = new QualityModel())
                 .With(h => h.GameId = _game.Id)
                 .TheFirst(1)
                 .With(h => h.ContentId = _content.Id)

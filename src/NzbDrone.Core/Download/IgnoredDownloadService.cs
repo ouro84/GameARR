@@ -40,7 +40,6 @@ namespace NzbDrone.Core.Download
                 ContentIds = contents.Select(e => e.Id).ToList(),
                 Languages = trackedDownload.RemoteContent.Languages,
                 Criteria = trackedDownload.RemoteContent.ParsedContentInfo.Criteria,
-                Quality = trackedDownload.RemoteContent.ParsedContentInfo.Quality,
                 SourceTitle = trackedDownload.DownloadItem.Title,
                 DownloadClientInfo = trackedDownload.DownloadItem.DownloadClientInfo,
                 DownloadId = trackedDownload.DownloadItem.DownloadId,

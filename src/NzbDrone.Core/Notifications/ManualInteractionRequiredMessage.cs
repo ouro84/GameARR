@@ -1,7 +1,6 @@
 using NzbDrone.Core.Download;
 using NzbDrone.Core.Download.TrackedDownloads;
 using NzbDrone.Core.Parser.Model;
-using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.Notifications
@@ -12,7 +11,6 @@ namespace NzbDrone.Core.Notifications
         public Game Game { get; set; }
         public RemoteContent RemoteContent { get; set; }
         public TrackedDownload TrackedDownload { get; set; }
-        public QualityModel Quality { get; set; }
         public DownloadClientItemClientInfo DownloadClientInfo { get; set; }
         public string DownloadId { get; set; }
         public GrabbedReleaseInfo Release { get; set; }

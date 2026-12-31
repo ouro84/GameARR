@@ -12,7 +12,6 @@ using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Platforms;
 using NzbDrone.Core.Profiles;
 using NzbDrone.Core.Profiles.Preferences;
-using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
 using NzbDrone.Test.Common;
@@ -26,7 +25,6 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport
         private const int SpanishCustomFormatScore = 2;
         private LocalContent _localContent;
         private Game _game;
-        private QualityModel _quality;
         private CustomFormat _englishCustomFormat;
         private CustomFormat _spanishCustomFormat;
 
@@ -51,12 +49,9 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport
                 .Setup(s => s.GetById(It.IsAny<int>()))
                 .Returns(new Platform { PreferenceProfile = profile });
 
-            _quality = new QualityModel(Quality.DVD);
-
             _localContent = new LocalContent
             {
                 Game = _game,
-                Quality = _quality,
                 Languages = new List<Language> { Language.Spanish },
                 Contents = new List<Content> { new Content() },
                 Path = @"C:\Test\Unsorted\The.Office.S03E115.DVDRip.Spanish.XviD-OSiTV.avi"
