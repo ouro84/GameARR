@@ -101,10 +101,6 @@ namespace NzbDrone.Core.Notifications.Gotify
                     payload.SetImage(SonarrImageUrl);
                 }
 
-                sb.AppendLine("");
-                sb.AppendLine("[Sonarr.tv](https://sonarr.tv)");
-                payload.SetClickUrl("https://sonarr.tv");
-
                 payload.Message = sb.ToString();
                 payload.SetContentType(true);
 
