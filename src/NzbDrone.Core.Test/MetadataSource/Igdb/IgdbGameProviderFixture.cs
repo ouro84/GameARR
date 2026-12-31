@@ -7,12 +7,13 @@ using NUnit.Framework;
 using NzbDrone.Core.Exceptions;
 using NzbDrone.Core.MediaCover;
 using NzbDrone.Core.MetadataSource.Igdb;
+using NzbDrone.Core.Parser;
 using NzbDrone.Core.Tv;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.MetadataSource.Igdb
 {
-    // The entries are real IGDB answers recorded on 2026-12-30.
+    // The entries are real IGDB answers recorded on 2026-12-30 and 2026-12-31.
     [TestFixture]
     public class IgdbGameProviderFixture : IgdbTest<IgdbGameProvider>
     {
@@ -175,6 +176,58 @@ namespace NzbDrone.Core.Test.MetadataSource.Igdb
             game.Ratings.Votes.Should().Be(3069);
             game.Status.Should().Be(GameStatusType.Released);
             game.Monitored.Should().BeTrue();
+        }
+
+        [TestCase(281408, "Shí Kōng zhī Lún", "Chrono Trigger", "Chrono Trigger - The Wheel Of Time")] // twice the same title, two Chinese ones, a trailing space
+        [TestCase(ChronoTriggerPc, "Chrono Trigger Remaster")] // and a Windows executable
+        [TestCase(Zelda)] // only acronyms, abbreviations, Chinese and Korean
+        public void should_read_the_other_titles_of_a_game(int igdbId, params string[] titles)
+        {
+            var game = Subject.GetGameInfo(igdbId).Item1;
+
+            game.AlternativeTitles.Select(t => t.Title).Should().Equal(titles);
+            game.AlternativeTitles.Select(t => t.CleanTitle).Should().Equal(titles.Select(t => t.CleanGameTitle()));
+        }
+
+        [TestCase(3349, "Paper Mario : La Porte millénaire", "Paper Mario 2", "Paper Mario: La Puerta Milenaria", "Paper Mario: Die Legende vom Äonentor")]
+        [TestCase(266690, "Paper Mario La Porte Millénaire", "Paper Mario: Die Legende vom Äonentor")]
+        [TestCase(228525, "Hades 2")]
+        [TestCase(5106, "Project Zero")] // twice, once with the capitals of the other list
+        [TestCase(2406, "Final Fantasy VII: Advent Children", "Final Fantasy VII Demake", "Zuì Zhōng Huàn Xiǎng 7")] // the film, and the romanization last
+        public void should_read_the_title_of_the_releases(int igdbId, params string[] titles)
+        {
+            Igdb.AddEntries(ReadAllText($"Files/Igdb/game-{igdbId}.json"));
+
+            Subject.GetGameInfo(igdbId).Item1.AlternativeTitles.Select(t => t.Title).Should().Equal(titles);
+        }
+
+        [TestCase("Final Fantasy Ⅶ")]
+        [TestCase(" ")]
+        [TestCase(null)]
+        public void should_ignore_a_name_that_cannot_be_searched(string name)
+        {
+            // Not measured
+            Igdb.Entry(Zelda)["alternative_names"] = new JArray(new JObject { ["name"] = name });
+
+            Subject.GetGameInfo(Zelda).Item1.AlternativeTitles.Should().BeEmpty();
+        }
+
+        [Test]
+        public void should_put_the_french_then_the_european_titles_first()
+        {
+            // Not measured
+            Igdb.Entry(Zelda)["alternative_names"] = JArray.Parse("""[{"comment": "Japanese title - romanization", "name": "Fourth"}, {"name": "Third"}, {"comment": "French title", "name": "First"}]""");
+            Igdb.Entry(Zelda)["game_localizations"] = JArray.Parse("""[{"name": "Second"}]""");
+
+            Subject.GetGameInfo(Zelda).Item1.AlternativeTitles.Select(t => t.Title).Should().Equal("First", "Second", "Third", "Fourth");
+        }
+
+        [Test]
+        public void should_ask_for_the_other_titles_in_the_same_request()
+        {
+            Subject.GetGameInfo(Zelda);
+
+            Igdb.Queries.First().Should().Contain("alternative_names.name,alternative_names.comment,game_localizations.name");
         }
 
         [Test]

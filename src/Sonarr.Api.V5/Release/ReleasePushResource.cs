@@ -21,6 +21,7 @@ public class ReleasePushResource : RestResource
     public int? Seeders { get; set; }
     public int? Leechers { get; set; }
     public DownloadProtocol Protocol { get; set; }
+    public IEnumerable<int> Categories { get; set; } = [];
     public int IndexerFlags { get; set; }
     public int? DownloadClientId { get; set; }
     public string? DownloadClientName { get; set; }
@@ -56,6 +57,7 @@ public static class ReleasePushResourceMapper
         model.IndexerId = resource.IndexerId;
         model.Indexer = resource.Indexer;
         model.DownloadProtocol = resource.Protocol;
+        model.Categories = resource.Categories?.ToList() ?? [];
         model.PublishDate = resource.PublishDate.ToUniversalTime();
         model.IndexerFlags = (IndexerFlags)resource.IndexerFlags;
 

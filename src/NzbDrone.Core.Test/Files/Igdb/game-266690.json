@@ -1,0 +1,125 @@
+[
+ {
+  "id": 266690,
+  "alternative_names": [
+   {
+    "id": 140519,
+    "comment": "Acronym",
+    "name": "PM:TTYD"
+   },
+   {
+    "id": 140524,
+    "comment": "German title",
+    "name": "Paper Mario: Die Legende vom Äonentor"
+   },
+   {
+    "id": 140567,
+    "comment": "Korean title - translated",
+    "name": "페이퍼 마리오 1000년의 문"
+   },
+   {
+    "id": 140568,
+    "comment": "Alternative title",
+    "name": "페이퍼 마리오 천년의 문"
+   },
+   {
+    "id": 152878,
+    "comment": "Abbreviation",
+    "name": "The Thousand-Year Door"
+   },
+   {
+    "id": 166362,
+    "comment": "French title",
+    "name": "Paper Mario La Porte Millénaire"
+   }
+  ],
+  "artworks": [
+   {
+    "id": 172443,
+    "image_id": "ar3p23"
+   }
+  ],
+  "cover": {
+   "id": 526102,
+   "image_id": "cob9xy"
+  },
+  "first_release_date": 1716422400,
+  "game_localizations": [
+   {
+    "id": 31696,
+    "name": "ペーパーマリオRPG"
+   },
+   {
+    "id": 29981,
+    "name": "페이퍼 마리오 1000년의 문"
+   }
+  ],
+  "game_type": {
+   "id": 8,
+   "type": "Remake"
+  },
+  "genres": [
+   {
+    "id": 12,
+    "name": "Role-playing (RPG)"
+   },
+   {
+    "id": 31,
+    "name": "Adventure"
+   }
+  ],
+  "involved_companies": [
+   {
+    "id": 231293,
+    "company": {
+     "id": 70,
+     "name": "Nintendo"
+    },
+    "publisher": true
+   },
+   {
+    "id": 257534,
+    "company": {
+     "id": 25077,
+     "name": "Intelligent Systems"
+    },
+    "publisher": false
+   },
+   {
+    "id": 330846,
+    "company": {
+     "id": 65520,
+     "name": "Nintendo EPD Production Group No. 6"
+    },
+    "publisher": false
+   }
+  ],
+  "name": "Paper Mario: The Thousand-Year Door",
+  "parent_game": 3349,
+  "platforms": [
+   {
+    "id": 130,
+    "slug": "switch"
+   }
+  ],
+  "release_dates": [
+   {
+    "id": 571685,
+    "date": 1716422400,
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "platform": 130,
+    "status": {
+     "id": 6,
+     "name": "Full Release"
+    }
+   }
+  ],
+  "slug": "paper-mario-the-thousand-year-door--1",
+  "summary": "A remake of the second game in the Paper Mario series, originally released for the Nintendo GameCube.\n\nTurn the page and join Mario and friends in an RPG adventure to discover the legendary treasure behind the ancient Thousand-Year Door. Will Mario complete his papery quest, or will he crumple under the pressure?",
+  "total_rating": 94.53738474265589,
+  "total_rating_count": 45
+ }
+]

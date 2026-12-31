@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -151,7 +152,16 @@ namespace NzbDrone.Core.Parser
                 return new FindGameResult(searchedGame, GameMatchType.Title);
             }
 
-            var games = FindAllByTitleOrYear(title);
+            var matchType = GameMatchType.Title;
+            var games = FindAllByTitleOrYear(title, FindAllByTitleOrVariant);
+
+            // The main title of a Game always wins: IGDB gives "Final Fantasy VII: Advent Children",
+            // a film, as another title of an unlicensed copy of Final Fantasy VII
+            if (games.Empty())
+            {
+                matchType = GameMatchType.Alias;
+                games = FindAllByTitleOrYear(title, _gameService.FindAllByAlternativeTitle);
+            }
 
             if (games.Count > 1 && platform != null)
             {
@@ -185,13 +195,13 @@ namespace NzbDrone.Core.Parser
                 return new FindGameResult(null, GameMatchType.Unknown);
             }
 
-            return new FindGameResult(games.Single(), GameMatchType.Title);
+            return new FindGameResult(games.Single(), matchType);
         }
 
         // The year can belong to the title (Cinema Simulator 2027) or tell two Games apart (Doom 2016)
-        private List<Game> FindAllByTitleOrYear(string title)
+        private static List<Game> FindAllByTitleOrYear(string title, Func<string, List<Game>> findAll)
         {
-            var games = FindAllByTitleOrVariant(title);
+            var games = findAll(title);
 
             if (games.Any())
             {
@@ -212,7 +222,7 @@ namespace NzbDrone.Core.Parser
 
             var year = int.Parse(match.Groups["year"].Value);
 
-            return FindAllByTitleOrVariant(match.Groups["title"].Value).Where(g => g.Year == year).ToList();
+            return findAll(match.Groups["title"].Value).Where(g => g.Year == year).ToList();
         }
 
         private List<Game> FindAllByTitleOrVariant(string title)
@@ -224,9 +234,7 @@ namespace NzbDrone.Core.Parser
 
         private static bool HasTitle(Game game, string title)
         {
-            var cleanTitle = title.CleanGameTitle();
-
-            return game.CleanTitle == cleanTitle || (game.CleanOriginalTitle.IsNotNullOrWhiteSpace() && game.CleanOriginalTitle == cleanTitle);
+            return game.CleanTitle == title.CleanGameTitle();
         }
 
         private static bool HasPort(Game game, Platform platform)

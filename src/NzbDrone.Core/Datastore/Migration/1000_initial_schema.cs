@@ -375,12 +375,8 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("AddOptions").AsString().Nullable()
                 .WithColumn("OriginalLanguage").AsInt32().NotNullable()
                 .WithColumn("MonitorNewItems").AsInt32().NotNullable()
-                .WithColumn("OriginalTitle").AsString().Nullable()
-                .WithColumn("CleanOriginalTitle").AsString().Nullable()
+                .WithColumn("AlternativeTitles").AsString().Nullable()
                 .WithColumn("PendingPath").AsString().Nullable();
-
-            Create.Index("IX_Games_CleanOriginalTitle").OnTable("Games")
-                .OnColumn("CleanOriginalTitle").Ascending();
 
             Create.Index("IX_Games_CleanTitle").OnTable("Games")
                 .OnColumn("CleanTitle").Ascending();

@@ -9,6 +9,13 @@ public class IgdbGameResource
 {
     public int Id { get; set; }
     public string Name { get; set; }
+
+    [JsonProperty("alternative_names")]
+    public List<IgdbAlternativeNameResource> AlternativeNames { get; set; } = [];
+
+    [JsonProperty("game_localizations")]
+    public List<IgdbGameLocalizationResource> GameLocalizations { get; set; } = [];
+
     public string Slug { get; set; }
     public string Summary { get; set; }
 
@@ -44,6 +51,19 @@ public class IgdbGameResource
 
     [JsonProperty("release_dates")]
     public List<IgdbReleaseDateResource> ReleaseDates { get; set; } = [];
+}
+
+public class IgdbAlternativeNameResource
+{
+    public string Name { get; set; }
+
+    // Says what the name is: "Alternative title", "Acronym", "Windows Executable"...
+    public string Comment { get; set; }
+}
+
+public class IgdbGameLocalizationResource
+{
+    public string Name { get; set; }
 }
 
 public class IgdbGameTypeResource

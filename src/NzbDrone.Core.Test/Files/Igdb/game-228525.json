@@ -1,0 +1,243 @@
+[
+ {
+  "id": 228525,
+  "alternative_names": [
+   {
+    "id": 118119,
+    "comment": "Alternative title",
+    "name": "Hades 2"
+   },
+   {
+    "id": 178774,
+    "comment": "Windows Executable",
+    "name": "Hades2.exe"
+   }
+  ],
+  "artworks": [
+   {
+    "id": 192811,
+    "image_id": "ar44rv"
+   },
+   {
+    "id": 197809,
+    "image_id": "ar48mp"
+   },
+   {
+    "id": 169237,
+    "image_id": "ar3ml1"
+   },
+   {
+    "id": 196440,
+    "image_id": "ar47ko"
+   },
+   {
+    "id": 261483,
+    "image_id": "ar5lrf"
+   },
+   {
+    "id": 261964,
+    "image_id": "ar5m4s"
+   },
+   {
+    "id": 261965,
+    "image_id": "ar5m4t"
+   },
+   {
+    "id": 261966,
+    "image_id": "ar5m4u"
+   },
+   {
+    "id": 169236,
+    "image_id": "ar3ml0"
+   },
+   {
+    "id": 169235,
+    "image_id": "ar3mkz"
+   }
+  ],
+  "cover": {
+   "id": 493341,
+   "image_id": "coaknx"
+  },
+  "first_release_date": 1758758400,
+  "game_localizations": [
+   {
+    "id": 58446,
+    "name": "ハデス II"
+   },
+   {
+    "id": 58445,
+    "name": "하데스 II"
+   }
+  ],
+  "game_type": {
+   "id": 0,
+   "type": "Main Game"
+  },
+  "genres": [
+   {
+    "id": 12,
+    "name": "Role-playing (RPG)"
+   },
+   {
+    "id": 25,
+    "name": "Hack and slash/Beat 'em up"
+   },
+   {
+    "id": 31,
+    "name": "Adventure"
+   },
+   {
+    "id": 32,
+    "name": "Indie"
+   }
+  ],
+  "involved_companies": [
+   {
+    "id": 344979,
+    "company": {
+     "id": 928,
+     "name": "Supergiant Games"
+    },
+    "publisher": true
+   }
+  ],
+  "name": "Hades II",
+  "platforms": [
+   {
+    "id": 169,
+    "slug": "series-x-s"
+   },
+   {
+    "id": 508,
+    "slug": "switch-2"
+   },
+   {
+    "id": 6,
+    "slug": "win"
+   },
+   {
+    "id": 167,
+    "slug": "ps5"
+   },
+   {
+    "id": 14,
+    "slug": "mac"
+   },
+   {
+    "id": 130,
+    "slug": "switch"
+   }
+  ],
+  "release_dates": [
+   {
+    "id": 655046,
+    "date": 1729036800,
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "platform": 14,
+    "status": {
+     "id": 3,
+     "name": "Early Access"
+    }
+   },
+   {
+    "id": 591682,
+    "date": 1714953600,
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "platform": 6,
+    "status": {
+     "id": 3,
+     "name": "Early Access"
+    }
+   },
+   {
+    "id": 800771,
+    "date": 1758758400,
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "platform": 14,
+    "status": {
+     "id": 6,
+     "name": "Full Release"
+    }
+   },
+   {
+    "id": 800772,
+    "date": 1758758400,
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "platform": 130,
+    "status": {
+     "id": 6,
+     "name": "Full Release"
+    }
+   },
+   {
+    "id": 800773,
+    "date": 1758758400,
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "platform": 508,
+    "status": {
+     "id": 6,
+     "name": "Full Release"
+    }
+   },
+   {
+    "id": 800774,
+    "date": 1758758400,
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "platform": 6,
+    "status": {
+     "id": 6,
+     "name": "Full Release"
+    }
+   },
+   {
+    "id": 893566,
+    "date": 1776124800,
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "platform": 169,
+    "status": {
+     "id": 6,
+     "name": "Full Release"
+    }
+   },
+   {
+    "id": 893567,
+    "date": 1776124800,
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "platform": 167,
+    "status": {
+     "id": 6,
+     "name": "Full Release"
+    }
+   }
+  ],
+  "slug": "hades-ii",
+  "summary": "Battle beyond the Underworld using dark sorcery to take on the Titan of Time in this bewitching sequel to the award-winning rogue-like dungeon crawler.",
+  "total_rating": 90.79997857726978,
+  "total_rating_count": 191
+ }
+]

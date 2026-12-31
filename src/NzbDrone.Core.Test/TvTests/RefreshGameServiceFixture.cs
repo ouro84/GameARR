@@ -99,6 +99,22 @@ namespace NzbDrone.Core.Test.TvTests
         }
 
         [Test]
+        public void should_replace_the_other_titles_of_the_game()
+        {
+            _game.AlternativeTitles = [new AlternativeTitle { Title = "Removed from IGDB", CleanTitle = "removedfromigdb" }];
+
+            var newGameInfo = _game.JsonClone();
+            newGameInfo.AlternativeTitles = [new AlternativeTitle { Title = "Project Zero", CleanTitle = "projectzero" }];
+
+            GivenNewGameInfo(newGameInfo);
+
+            Subject.Execute(new RefreshGameCommand(new List<int> { _game.Id }));
+
+            Mocker.GetMock<IGameService>()
+                .Verify(v => v.UpdateGame(It.Is<Game>(g => g.AlternativeTitles.Single().Title == "Project Zero"), It.IsAny<bool>(), It.IsAny<bool>()));
+        }
+
+        [Test]
         public void should_mark_as_deleted_if_igdb_no_longer_has_the_game()
         {
             GameStatusType? savedStatus = null;

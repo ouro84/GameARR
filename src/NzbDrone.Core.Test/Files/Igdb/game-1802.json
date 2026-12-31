@@ -366,6 +366,19 @@
     }
    }
   ],
+  "game_localizations": [
+   {
+    "id": 357
+   },
+   {
+    "id": 25885,
+    "name": "크로노 트리거"
+   },
+   {
+    "id": 356,
+    "name": "クロノ・トリガー"
+   }
+  ],
   "game_type": {
    "id": 0,
    "type": "Main Game"

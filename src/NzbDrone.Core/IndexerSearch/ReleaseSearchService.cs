@@ -24,6 +24,10 @@ namespace NzbDrone.Core.IndexerSearch
 
     public class ReleaseSearchService : ISearchForReleases
     {
+        // Each title costs every indexer one more request, and some of them refuse the ones that
+        // follow too closely (HTTP 429): the main title, then a French and a regional one
+        private const int MaxTitles = 3;
+
         private readonly IIndexerFactory _indexerFactory;
         private readonly IGameService _gameService;
         private readonly IContentService _contentService;
@@ -134,13 +138,40 @@ namespace NzbDrone.Core.IndexerSearch
             var spec = new TSpec();
 
             spec.Game = game;
-            spec.SceneTitles = new List<string> { game.Title };
+            spec.SceneTitles = GetSearchTitles(game);
             spec.Contents = contents;
             spec.MonitoredContentsOnly = monitoredOnly;
             spec.UserInvokedSearch = userInvokedSearch;
             spec.InteractiveSearch = interactiveSearch;
 
             return spec;
+        }
+
+        // An indexer answers with the names that hold every word of the query. A title that adds words
+        // to one already searched ("Final Fantasy VII: Advent Children") brings nothing more.
+        private static List<string> GetSearchTitles(Game game)
+        {
+            var titles = new List<string> { game.Title };
+
+            foreach (var title in game.AlternativeTitles.Select(t => t.Title))
+            {
+                if (titles.Count == MaxTitles)
+                {
+                    break;
+                }
+
+                if (!titles.Any(t => GetWords(t).IsSubsetOf(GetWords(title))))
+                {
+                    titles.Add(title);
+                }
+            }
+
+            return titles;
+        }
+
+        private static HashSet<string> GetWords(string title)
+        {
+            return SearchCriteriaBase.GetCleanSceneTitle(title).ToLowerInvariant().Split('+').ToHashSet();
         }
 
         private async Task<List<DownloadDecision>> Dispatch(SearchCriteriaBase criteriaBase, SearchedReleases searched)

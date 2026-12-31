@@ -11,6 +11,7 @@ namespace NzbDrone.Core.Tv
         bool GamePathExists(string path);
         List<Game> FindAllByTitle(string cleanTitle);
         List<Game> FindAllByTitlePrefix(string cleanTitle);
+        List<Game> FindAllByAlternativeTitlePrefix(string cleanTitle);
         Game FindByIgdbId(int igdbId);
         Game FindByPath(string path);
         List<Game> FindByIds(List<int> ids);
@@ -37,15 +38,19 @@ namespace NzbDrone.Core.Tv
         {
             cleanTitle = cleanTitle.ToLowerInvariant();
 
-            var games = Query(s => s.CleanOriginalTitle == cleanTitle || s.CleanTitle == cleanTitle)
-                                        .ToList();
-
-            return PreferCleanTitleMatches(games, cleanTitle);
+            return Query(s => s.CleanTitle == cleanTitle);
         }
 
         public List<Game> FindAllByTitlePrefix(string cleanTitle)
         {
-            return Query(s => s.CleanOriginalTitle.StartsWith(cleanTitle) || s.CleanTitle.StartsWith(cleanTitle)).ToList();
+            return Query(s => s.CleanTitle.StartsWith(cleanTitle));
+        }
+
+        public List<Game> FindAllByAlternativeTitlePrefix(string cleanTitle)
+        {
+            return Query(Builder().Where(
+                "EXISTS (SELECT 1 FROM json_each(\"Games\".\"AlternativeTitles\") WHERE json_extract(json_each.value, '$.cleanTitle') LIKE @cleanTitle || '%')",
+                new { cleanTitle }));
         }
 
         public Game FindByIgdbId(int igdbId)
@@ -103,18 +108,6 @@ namespace NzbDrone.Core.Tv
                 var strSql = "SELECT \"Id\" AS Key, \"QualityProfileId\" AS Value FROM \"Games\"";
                 return conn.Query<KeyValuePair<int, int>>(strSql).ToDictionary(x => x.Key, x => x.Value);
             }
-        }
-
-        private List<Game> PreferCleanTitleMatches(List<Game> games, string cleanTitle)
-        {
-            if (games.Count <= 1)
-            {
-                return games;
-            }
-
-            var exactMatches = games.Where(s => s.CleanTitle == cleanTitle).ToList();
-
-            return exactMatches.Count > 0 ? exactMatches : games;
         }
     }
 }

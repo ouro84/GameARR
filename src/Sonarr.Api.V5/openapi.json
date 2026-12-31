@@ -9497,15 +9497,7 @@
             "type": "integer",
             "format": "int32"
           },
-          "originalTitle": {
-            "type": "string",
-            "nullable": true
-          },
           "cleanTitle": {
-            "type": "string",
-            "nullable": true
-          },
-          "cleanOriginalTitle": {
             "type": "string",
             "nullable": true
           },
@@ -12393,6 +12385,14 @@
           },
           "protocol": {
             "$ref": "#/components/schemas/DownloadProtocol"
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "nullable": true
           },
           "indexerFlags": {
             "type": "integer",

@@ -22,7 +22,7 @@ public class IgdbGameProvider : IProvideGameInfo, ISearchForNewGame
 
     // IGDB adds the id of every expanded record (platforms.slug also gives platforms.id)
     private const string Fields =
-        "fields name,slug,summary,first_release_date,total_rating,total_rating_count,parent_game,version_parent," +
+        "fields name,alternative_names.name,alternative_names.comment,game_localizations.name,slug,summary,first_release_date,total_rating,total_rating_count,parent_game,version_parent," +
         "game_type.type,game_status.status,cover.image_id,artworks.image_id,genres.name," +
         "involved_companies.publisher,involved_companies.company.name,platforms.slug," +
         "release_dates.date,release_dates.platform,release_dates.date_format.format,release_dates.status.name;";
