@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.Diagnostics;
 using System.IO;
@@ -16,6 +17,8 @@ namespace NzbDrone.Test.Common
 {
     public class NzbDroneRunner
     {
+        private static readonly TimeSpan StartTimeout = TimeSpan.FromMinutes(2);
+
         private readonly IProcessProvider _processProvider;
         private readonly IRestClient _restClient;
         private Process _nzbDroneProcess;
@@ -33,7 +36,7 @@ namespace NzbDrone.Test.Common
             Port = port;
         }
 
-        public void Start(bool enableAuth = false)
+        public void Start(bool enableAuth = false, IReadOnlyDictionary<string, string> environment = null)
         {
             _enableAuth = enableAuth;
             AppData = Path.Combine(TestContext.CurrentContext.TestDirectory, "_intg_" + TestBase.GetUID());
@@ -41,24 +44,9 @@ namespace NzbDrone.Test.Common
 
             GenerateConfigFile(enableAuth);
 
-            string consoleExe;
-            if (OsInfo.IsWindows)
-            {
-                consoleExe = "Sonarr.Console.exe";
-            }
-            else
-            {
-                consoleExe = "Sonarr";
-            }
+            Start(Path.Combine(GetApplicationFolder(), ConsoleExe), environment);
 
-            if (BuildInfo.IsDebug)
-            {
-                Start(Path.Combine(TestContext.CurrentContext.TestDirectory, "..", "..", "_output", "net10.0", consoleExe));
-            }
-            else
-            {
-                Start(Path.Combine(TestContext.CurrentContext.TestDirectory, "bin", consoleExe));
-            }
+            var startTime = Stopwatch.StartNew();
 
             while (true)
             {
@@ -79,6 +67,11 @@ namespace NzbDrone.Test.Common
                 {
                     TestContext.Progress.WriteLine($"Sonarr {Port} is started. Running Tests");
                     return;
+                }
+
+                if (startTime.Elapsed > StartTimeout)
+                {
+                    Assert.Fail($"Sonarr did not answer within {StartTimeout.TotalSeconds} seconds");
                 }
 
                 TestContext.Progress.WriteLine("Waiting for Sonarr to start. Response Status : {0}  [{1}] {2}", statusCall.ResponseStatus, statusCall.StatusDescription, statusCall.ErrorException.Message);
@@ -132,9 +125,44 @@ namespace NzbDrone.Test.Common
             TestBase.DeleteTempFolder(AppData);
         }
 
-        private void Start(string outputSonarrConsoleExe)
+        private static string ConsoleExe => OsInfo.IsWindows ? "Sonarr.Console.exe" : "Sonarr";
+
+        // A package of the tests has the application in bin. After a build, it is in _output, at
+        // the place the tests have in _tests: net10.0, or net10.0/<runtime>/publish.
+        private static string GetApplicationFolder()
+        {
+            var testFolder = TestContext.CurrentContext.TestDirectory;
+            var packageFolder = Path.Combine(testFolder, "bin");
+
+            if (File.Exists(Path.Combine(packageFolder, ConsoleExe)))
+            {
+                return packageFolder;
+            }
+
+            var testRoot = new DirectoryInfo(testFolder);
+
+            while (testRoot != null && testRoot.Name != "_tests")
+            {
+                testRoot = testRoot.Parent;
+            }
+
+            if (testRoot?.Parent == null)
+            {
+                throw new DirectoryNotFoundException($"No application to test, neither in {packageFolder} nor in the _output folder of a build");
+            }
+
+            return Path.Combine(testRoot.Parent.FullName, "_output", Path.GetRelativePath(testRoot.FullName, testFolder));
+        }
+
+        private void Start(string outputSonarrConsoleExe, IReadOnlyDictionary<string, string> environment)
         {
             StringDictionary envVars = new();
+
+            foreach (var (name, value) in environment ?? new Dictionary<string, string>())
+            {
+                envVars.Add(name, value);
+            }
+
             if (!_enableAuth)
             {
                 envVars.Add("Sonarr__Auth__Method", "None");
@@ -190,7 +218,7 @@ namespace NzbDrone.Test.Common
 
             var contentDirectory = BuildInfo.IsDebug
                 ? Path.Combine(TestContext.CurrentContext.TestDirectory, "..", "..", "_output", "UI", "Content")
-                : Path.Combine(TestContext.CurrentContext.TestDirectory, "bin", "UI", "Content");
+                : Path.Combine(GetApplicationFolder(), "UI", "Content");
             var stylesPath = Path.Combine(contentDirectory, "styles.css");
 
             Directory.CreateDirectory(contentDirectory);

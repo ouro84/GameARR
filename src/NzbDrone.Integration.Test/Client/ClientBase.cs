@@ -191,7 +191,7 @@ namespace NzbDrone.Integration.Test.Client
             return Execute<T>(request, statusCode);
         }
 
-        public void Delete(IRestRequest request, HttpStatusCode statusCode = HttpStatusCode.OK)
+        public void Delete(IRestRequest request, HttpStatusCode statusCode = HttpStatusCode.NoContent)
         {
             request.Method = Method.DELETE;
             Execute<object>(request, statusCode);

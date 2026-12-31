@@ -14,6 +14,13 @@ using NzbDrone.Integration.Test.Client;
 using NzbDrone.SignalR;
 using NzbDrone.Test.Common.Categories;
 using RestSharp;
+using Sonarr.Api.V5.ContentFiles;
+using Sonarr.Api.V5.Contents;
+using Sonarr.Api.V5.DownloadClient;
+using Sonarr.Api.V5.Indexers;
+using Sonarr.Api.V5.Queue;
+using Sonarr.Api.V5.RootFolders;
+using Sonarr.Api.V5.Settings;
 
 namespace NzbDrone.Integration.Test
 {
@@ -24,6 +31,16 @@ namespace NzbDrone.Integration.Test
 
         public CommandClient Commands;
         public LogsClient Logs;
+        public GameClient Games;
+        public ClientBase<ContentResource> Contents;
+        public ClientBase<ContentFileResource> ContentFiles;
+        public ClientBase<RootFolderResource> RootFolders;
+        public ClientBase<MetadataSourceSettingsResource> MetadataSourceSettings;
+        public ProviderClient<IndexerResource> Indexers;
+        public ProviderClient<DownloadClientResource> DownloadClients;
+        public ReleaseClient Releases;
+        public ClientBase<QueueResource> Queue;
+        public HistoryClient History;
 
         private List<SignalRMessage> _signalRReceived;
 
@@ -69,6 +86,16 @@ namespace NzbDrone.Integration.Test
 
             Commands = new CommandClient(RestClient, ApiKey);
             Logs = new LogsClient(RestClient, ApiKey);
+            Games = new GameClient(RestClient, ApiKey);
+            Contents = new ClientBase<ContentResource>(RestClient, ApiKey);
+            ContentFiles = new ClientBase<ContentFileResource>(RestClient, ApiKey);
+            RootFolders = new ClientBase<RootFolderResource>(RestClient, ApiKey);
+            MetadataSourceSettings = new ClientBase<MetadataSourceSettingsResource>(RestClient, ApiKey, "settings/metadata");
+            Indexers = new ProviderClient<IndexerResource>(RestClient, ApiKey);
+            DownloadClients = new ProviderClient<DownloadClientResource>(RestClient, ApiKey);
+            Releases = new ReleaseClient(RestClient, ApiKey);
+            Queue = new ClientBase<QueueResource>(RestClient, ApiKey);
+            History = new HistoryClient(RestClient, ApiKey);
         }
 
         [OneTimeTearDown]

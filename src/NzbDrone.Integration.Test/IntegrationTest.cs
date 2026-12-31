@@ -1,17 +1,20 @@
 using System.Threading;
+using FluentAssertions;
 using NLog;
 using NUnit.Framework;
+using NzbDrone.Integration.Test.Fakes;
 using NzbDrone.Test.Common;
 using RestSharp;
 
 namespace NzbDrone.Integration.Test
 {
-    [Parallelizable(ParallelScope.Fixtures)]
     public abstract class IntegrationTest : IntegrationTestBase
     {
         protected static int StaticPort = 8989;
 
         protected NzbDroneRunner _runner;
+
+        protected FakeServices Services { get; private set; }
 
         protected int Port { get; private set; }
 
@@ -23,10 +26,10 @@ namespace NzbDrone.Integration.Test
         {
             Port = Interlocked.Increment(ref StaticPort);
 
-            _runner = new NzbDroneRunner(LogManager.GetCurrentClassLogger(), Port);
-            _runner.Kill();
+            Services = new FakeServices();
 
-            _runner.Start();
+            _runner = new NzbDroneRunner(LogManager.GetCurrentClassLogger(), Port);
+            _runner.Start(environment: Services.Environment);
         }
 
         protected override void InitializeTestTarget()
@@ -37,7 +40,15 @@ namespace NzbDrone.Integration.Test
 
         protected override void StopTestTarget()
         {
-            _runner.Kill();
+            _runner?.Kill();
+            Services?.Dispose();
+        }
+
+        // Not in the teardown of the fixture: a failure there fails no test
+        [TearDown]
+        public void ShouldOnlySendExpectedRequests()
+        {
+            Services.UnexpectedRequests.Should().BeEmpty();
         }
     }
 }
