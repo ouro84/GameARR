@@ -12,11 +12,9 @@ namespace NzbDrone.Core.Tv
         List<Game> FindAllByTitlePrefix(string cleanTitle);
         List<Game> FindAllByAlternativeTitlePrefix(string cleanTitle);
         Game FindByIgdbId(int igdbId);
-        Game FindByPath(string path);
         List<Game> FindByIds(List<int> ids);
         List<Game> FindByStatus(GameStatusType status);
         Dictionary<int, int> AllGameIgdbIds();
-        Dictionary<int, string> AllGamePaths();
         Dictionary<int, List<int>> AllGameTags();
     }
 
@@ -51,12 +49,6 @@ namespace NzbDrone.Core.Tv
             return Query(s => s.IgdbId == igdbId).SingleOrDefault();
         }
 
-        public Game FindByPath(string path)
-        {
-            return Query(s => s.Path == path)
-                        .FirstOrDefault();
-        }
-
         public List<Game> FindByIds(List<int> ids)
         {
             return Query(s => ids.Contains(s.Id));
@@ -73,15 +65,6 @@ namespace NzbDrone.Core.Tv
             {
                 var strSql = "SELECT \"Id\" AS Key, \"IgdbId\" AS Value FROM \"Games\"";
                 return conn.Query<KeyValuePair<int, int>>(strSql).ToDictionary(x => x.Key, x => x.Value);
-            }
-        }
-
-        public Dictionary<int, string> AllGamePaths()
-        {
-            using (var conn = _database.OpenConnection())
-            {
-                var strSql = "SELECT \"Id\" AS Key, \"Path\" AS Value FROM \"Games\"";
-                return conn.Query<KeyValuePair<int, string>>(strSql).ToDictionary(x => x.Key, x => x.Value);
             }
         }
 

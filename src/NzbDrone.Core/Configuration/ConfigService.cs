@@ -144,13 +144,6 @@ namespace NzbDrone.Core.Configuration
             set { SetValue("AutoRedownloadFailedFromInteractiveSearch", value); }
         }
 
-        public bool CreateEmptyGameFolders
-        {
-            get { return GetValueBoolean("CreateEmptyGameFolders", false); }
-
-            set { SetValue("CreateEmptyGameFolders", value); }
-        }
-
         public FileDateType FileDate
         {
             get { return GetValueEnum("FileDate", FileDateType.None); }

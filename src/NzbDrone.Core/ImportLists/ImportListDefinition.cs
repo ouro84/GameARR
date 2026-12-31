@@ -13,8 +13,6 @@ namespace NzbDrone.Core.ImportLists
         public bool SearchForMissingContents { get; set; }
         public MonitorTypes ShouldMonitor { get; set; }
         public NewItemMonitorTypes MonitorNewItems { get; set; }
-        public bool SeasonFolder { get; set; }
-        public string RootFolderPath { get; set; }
         public TagExistingType TagExisting { get; set; }
 
         [MemberwiseEqualityIgnore]

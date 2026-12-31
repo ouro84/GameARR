@@ -1,17 +1,14 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using FizzWare.NBuilder;
 using FluentAssertions;
 using FluentValidation;
-using FluentValidation.Results;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.Exceptions;
 using NzbDrone.Core.MetadataSource;
 using NzbDrone.Core.MetadataSource.Igdb;
-using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
 using NzbDrone.Test.Common;
@@ -32,7 +29,6 @@ namespace NzbDrone.Core.Test.TvTests
             _fakeGame = Builder<Game>
                 .CreateNew()
                 .With(s => s.IgdbId = IgdbId)
-                .With(s => s.Path = null)
                 .With(s => s.Ports = new List<Port>
                 {
                     new Port { PlatformId = 1, Title = "SNES", Monitored = true },
@@ -42,8 +38,7 @@ namespace NzbDrone.Core.Test.TvTests
 
             _newGame = new Game
             {
-                IgdbId = IgdbId,
-                RootFolderPath = @"C:\Test\Games".AsOsAgnostic()
+                IgdbId = IgdbId
             };
 
             Mocker.GetMock<IProvideGameInfo>()
@@ -53,14 +48,6 @@ namespace NzbDrone.Core.Test.TvTests
             Mocker.GetMock<IGameService>()
                   .Setup(s => s.AddGames(It.IsAny<List<Game>>()))
                   .Returns<List<Game>>(games => games);
-
-            Mocker.GetMock<IBuildFileNames>()
-                  .Setup(s => s.GetGameFolder(It.IsAny<Game>(), null))
-                  .Returns<Game, NamingConfig>((c, n) => c.Title);
-
-            Mocker.GetMock<IAddGameValidator>()
-                  .Setup(s => s.Validate(It.IsAny<Game>()))
-                  .Returns(new ValidationResult());
         }
 
         private void GivenLibrary(params int[] igdbIds)
@@ -77,27 +64,6 @@ namespace NzbDrone.Core.Test.TvTests
 
             game.Title.Should().Be(_fakeGame.Title);
             game.IgdbId.Should().Be(IgdbId);
-        }
-
-        [Test]
-        public void should_have_proper_path()
-        {
-            var game = Subject.AddGame(_newGame);
-
-            game.Path.Should().Be(Path.Combine(_newGame.RootFolderPath, _fakeGame.Title));
-        }
-
-        [Test]
-        public void should_throw_if_game_validation_fails()
-        {
-            Mocker.GetMock<IAddGameValidator>()
-                  .Setup(s => s.Validate(It.IsAny<Game>()))
-                  .Returns(new ValidationResult(new List<ValidationFailure>
-                                                {
-                                                    new ValidationFailure("Path", "Test validation failure")
-                                                }));
-
-            Assert.Throws<ValidationException>(() => Subject.AddGame(_newGame));
         }
 
         [Test]

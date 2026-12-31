@@ -1,15 +1,12 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using FluentValidation;
 using FluentValidation.Results;
 using NLog;
 using NzbDrone.Common.EnsureThat;
-using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Exceptions;
 using NzbDrone.Core.MetadataSource;
-using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Parser;
 
 namespace NzbDrone.Core.Tv
@@ -24,20 +21,14 @@ namespace NzbDrone.Core.Tv
     {
         private readonly IGameService _gameService;
         private readonly IProvideGameInfo _gameInfo;
-        private readonly IBuildFileNames _fileNameBuilder;
-        private readonly IAddGameValidator _addGameValidator;
         private readonly Logger _logger;
 
         public AddGameService(IGameService gameService,
                                 IProvideGameInfo gameInfo,
-                                IBuildFileNames fileNameBuilder,
-                                IAddGameValidator addGameValidator,
                                 Logger logger)
         {
             _gameService = gameService;
             _gameInfo = gameInfo;
-            _fileNameBuilder = fileNameBuilder;
-            _addGameValidator = addGameValidator;
             _logger = logger;
         }
 
@@ -46,9 +37,9 @@ namespace NzbDrone.Core.Tv
             Ensure.That(newGame, () => newGame).IsNotNull();
 
             newGame = AddGameInfo(newGame);
-            newGame = SetPropertiesAndValidate(newGame);
+            newGame = SetProperties(newGame);
 
-            _logger.Info("Adding Game {0} Path: [{1}]", newGame, newGame.Path);
+            _logger.Info("Adding Game {0}", newGame);
             _gameService.AddGame(newGame);
 
             return newGame;
@@ -62,19 +53,12 @@ namespace NzbDrone.Core.Tv
 
             foreach (var s in newGames)
             {
-                if (s.Path.IsNullOrWhiteSpace())
-                {
-                    _logger.Info("Adding Game {0} Root Folder Path: [{1}]", s, s.RootFolderPath);
-                }
-                else
-                {
-                    _logger.Info("Adding Game {0} Path: [{1}]", s, s.Path);
-                }
+                _logger.Info("Adding Game {0}", s);
 
                 try
                 {
                     var game = AddGameInfo(s);
-                    game = SetPropertiesAndValidate(game);
+                    game = SetProperties(game);
                     game.Added = added;
                     if (existingGameIgdbIds.ContainsValue(game.IgdbId))
                     {
@@ -114,11 +98,11 @@ namespace NzbDrone.Core.Tv
             }
             catch (GameNotFoundException e)
             {
-                _logger.Error("Game {0} was not added. {1} Path: {2}", newGame, e.Message, newGame.Path);
+                _logger.Error("Game {0} was not added. {1}", newGame, e.Message);
 
                 throw new ValidationException(new List<ValidationFailure>
                                               {
-                                                  new ValidationFailure("IgdbId", $"{e.Message} Path: {newGame.Path}", newGame.IgdbId)
+                                                  new ValidationFailure("IgdbId", e.Message, newGame.IgdbId)
                                               });
             }
 
@@ -147,14 +131,8 @@ namespace NzbDrone.Core.Tv
             return gameInfo.Ports;
         }
 
-        private Game SetPropertiesAndValidate(Game newGame)
+        private Game SetProperties(Game newGame)
         {
-            if (string.IsNullOrWhiteSpace(newGame.Path))
-            {
-                var folderName = _fileNameBuilder.GetGameFolder(newGame);
-                newGame.Path = Path.Combine(newGame.RootFolderPath, folderName);
-            }
-
             newGame.CleanTitle = newGame.Title.CleanGameTitle();
             newGame.SortTitle = GameTitleNormalizer.Normalize(newGame.Title);
             newGame.Added = DateTime.UtcNow;
@@ -162,13 +140,6 @@ namespace NzbDrone.Core.Tv
             if (newGame.AddOptions != null && newGame.AddOptions.Monitor == MonitorTypes.None)
             {
                 newGame.Monitored = false;
-            }
-
-            var validationResult = _addGameValidator.Validate(newGame);
-
-            if (!validationResult.IsValid)
-            {
-                throw new ValidationException(validationResult.Errors);
             }
 
             return newGame;

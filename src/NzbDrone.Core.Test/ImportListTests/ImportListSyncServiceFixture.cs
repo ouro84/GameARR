@@ -259,7 +259,7 @@ namespace NzbDrone.Core.Test.ImportListTests
         private void VerifyDidAddTag(int expectedGameCount, int expectedTagId)
         {
             Mocker.GetMock<IGameService>()
-                  .Verify(v => v.UpdateGames(It.Is<List<Game>>(x => x.Count == expectedGameCount && x.All(game => game.Tags.Contains(expectedTagId))), false), Times.Once());
+                  .Verify(v => v.UpdateGames(It.Is<List<Game>>(x => x.Count == expectedGameCount && x.All(game => game.Tags.Contains(expectedTagId)))), Times.Once());
         }
 
         [Test]
@@ -276,7 +276,7 @@ namespace NzbDrone.Core.Test.ImportListTests
                   .Verify(v => v.GetAllGames(), Times.Never());
 
             Mocker.GetMock<IGameService>()
-                  .Verify(v => v.UpdateGames(It.IsAny<List<Game>>(), false), Times.Never());
+                  .Verify(v => v.UpdateGames(It.IsAny<List<Game>>()), Times.Never());
         }
 
         [Test]
@@ -292,7 +292,7 @@ namespace NzbDrone.Core.Test.ImportListTests
                   .Verify(v => v.GetAllGames(), Times.Never());
 
             Mocker.GetMock<IGameService>()
-                  .Verify(v => v.UpdateGames(new List<Game>(), false), Times.Never());
+                  .Verify(v => v.UpdateGames(new List<Game>()), Times.Never());
         }
 
         [Test]
@@ -311,7 +311,7 @@ namespace NzbDrone.Core.Test.ImportListTests
                   .Verify(v => v.DeleteGames(It.IsAny<List<int>>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Never());
 
             Mocker.GetMock<IGameService>()
-                  .Verify(v => v.UpdateGames(new List<Game>(), false), Times.Once());
+                  .Verify(v => v.UpdateGames(new List<Game>()), Times.Once());
         }
 
         [Test]
@@ -331,7 +331,7 @@ namespace NzbDrone.Core.Test.ImportListTests
                   .Verify(v => v.DeleteGames(It.IsAny<List<int>>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Never());
 
             Mocker.GetMock<IGameService>()
-                  .Verify(v => v.UpdateGames(It.Is<List<Game>>(s => s.Count == monitored && s.All(m => !m.Monitored)), false), Times.Once());
+                  .Verify(v => v.UpdateGames(It.Is<List<Game>>(s => s.Count == monitored && s.All(m => !m.Monitored))), Times.Once());
         }
 
         [Test]
@@ -350,7 +350,7 @@ namespace NzbDrone.Core.Test.ImportListTests
             Subject.Execute(_commandAll);
 
             Mocker.GetMock<IGameService>()
-                  .Verify(v => v.UpdateGames(It.Is<List<Game>>(s => s.Count == 1 && s.All(m => !m.Monitored)), false), Times.Once());
+                  .Verify(v => v.UpdateGames(It.Is<List<Game>>(s => s.Count == 1 && s.All(m => !m.Monitored))), Times.Once());
         }
 
         [Test]
@@ -367,7 +367,7 @@ namespace NzbDrone.Core.Test.ImportListTests
             Subject.Execute(_commandAll);
 
             Mocker.GetMock<IGameService>()
-                  .Verify(v => v.UpdateGames(It.Is<List<Game>>(s => s.Count == 2 && s.All(m => !m.Monitored)), false), Times.Once());
+                  .Verify(v => v.UpdateGames(It.Is<List<Game>>(s => s.Count == 2 && s.All(m => !m.Monitored))), Times.Once());
         }
 
         [Test]
@@ -398,7 +398,7 @@ namespace NzbDrone.Core.Test.ImportListTests
                   .Verify(v => v.GetAllGames(), Times.Never());
 
             Mocker.GetMock<IGameService>()
-                  .Verify(v => v.UpdateGames(It.IsAny<List<Game>>(), It.IsAny<bool>()), Times.Never());
+                  .Verify(v => v.UpdateGames(It.IsAny<List<Game>>()), Times.Never());
 
             Mocker.GetMock<IGameService>()
                 .Verify(v => v.DeleteGames(It.IsAny<List<int>>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Never());
@@ -607,7 +607,7 @@ namespace NzbDrone.Core.Test.ImportListTests
                   .Verify(v => v.GetGames(It.IsAny<IEnumerable<int>>()), Times.Never());
 
             Mocker.GetMock<IGameService>()
-                  .Verify(v => v.UpdateGames(It.IsAny<List<Game>>(), false), Times.Never());
+                  .Verify(v => v.UpdateGames(It.IsAny<List<Game>>()), Times.Never());
         }
 
         [Test]
