@@ -29,6 +29,26 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
         }
 
         [Test]
+        public void should_update_the_clean_form_of_the_other_titles()
+        {
+            var game = Builder<Game>.CreateNew()
+                                        .With(s => s.Title = "Fatal Frame")
+                                        .With(s => s.CleanTitle = "fatalframe")
+                                        .With(s => s.AlternativeTitles = [new AlternativeTitle { Title = "Project Zero", CleanTitle = "unclean" }])
+                                        .Build();
+
+            Mocker.GetMock<IGameRepository>()
+                 .Setup(s => s.All())
+                 .Returns(new[] { game });
+
+            Subject.Clean();
+            Subject.Clean();
+
+            Mocker.GetMock<IGameRepository>()
+                .Verify(v => v.Update(It.Is<Game>(s => s.AlternativeTitles[0].CleanTitle == "projectzero")), Times.Once());
+        }
+
+        [Test]
         public void should_not_update_unchanged_title()
         {
             var game = Builder<Game>.CreateNew()

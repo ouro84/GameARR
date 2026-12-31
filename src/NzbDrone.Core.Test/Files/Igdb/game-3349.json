@@ -1,0 +1,165 @@
+[
+ {
+  "id": 3349,
+  "alternative_names": [
+   {
+    "id": 31283,
+    "comment": "French title",
+    "name": "Paper Mario : La Porte millénaire"
+   },
+   {
+    "id": 17463,
+    "comment": "Other",
+    "name": "Paper Mario 2"
+   },
+   {
+    "id": 33292,
+    "comment": "Spanish title",
+    "name": "Paper Mario: La Puerta Milenaria"
+   },
+   {
+    "id": 82118,
+    "comment": "German title",
+    "name": "Paper Mario: Die Legende vom Äonentor"
+   },
+   {
+    "id": 140564,
+    "comment": "Korean title - translated",
+    "name": "페이퍼 마리오 1000년의 문"
+   },
+   {
+    "id": 140565,
+    "comment": "Alternative title",
+    "name": "페이퍼 마리오 천년의 문"
+   },
+   {
+    "id": 140566,
+    "comment": "Alternative title",
+    "name": "페마 천년문"
+   },
+   {
+    "id": 153616,
+    "comment": "Acronym",
+    "name": "TTYD"
+   }
+  ],
+  "artworks": [
+   {
+    "id": 95888,
+    "image_id": "ar21zk"
+   }
+  ],
+  "cover": {
+   "id": 100900,
+   "image_id": "co25us"
+  },
+  "first_release_date": 1090454400,
+  "game_localizations": [
+   {
+    "id": 28641,
+    "name": "페이퍼 마리오 1000년의 문"
+   },
+   {
+    "id": 3582,
+    "name": "ペーパーマリオRPG"
+   }
+  ],
+  "game_type": {
+   "id": 0,
+   "type": "Main Game"
+  },
+  "genres": [
+   {
+    "id": 12,
+    "name": "Role-playing (RPG)"
+   },
+   {
+    "id": 31,
+    "name": "Adventure"
+   }
+  ],
+  "involved_companies": [
+   {
+    "id": 8751,
+    "company": {
+     "id": 70,
+     "name": "Nintendo"
+    },
+    "publisher": true
+   },
+   {
+    "id": 264413,
+    "company": {
+     "id": 25077,
+     "name": "Intelligent Systems"
+    },
+    "publisher": false
+   }
+  ],
+  "name": "Paper Mario: The Thousand-Year Door",
+  "platforms": [
+   {
+    "id": 21,
+    "slug": "ngc"
+   }
+  ],
+  "release_dates": [
+   {
+    "id": 509853,
+    "date": 1097452800,
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "platform": 21,
+    "status": {
+     "id": 6,
+     "name": "Full Release"
+    }
+   },
+   {
+    "id": 509850,
+    "date": 1100217600,
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "platform": 21,
+    "status": {
+     "id": 6,
+     "name": "Full Release"
+    }
+   },
+   {
+    "id": 509852,
+    "date": 1100736000,
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "platform": 21,
+    "status": {
+     "id": 6,
+     "name": "Full Release"
+    }
+   },
+   {
+    "id": 509851,
+    "date": 1090454400,
+    "date_format": {
+     "id": 0,
+     "format": "YYYYMMDD"
+    },
+    "platform": 21,
+    "status": {
+     "id": 6,
+     "name": "Full Release"
+    }
+   }
+  ],
+  "slug": "paper-mario-the-thousand-year-door",
+  "summary": "Paper Mario: The Thousand-Year Door is a turn-based role-playing game and the second entry in the Paper Mario series, set in a world styled to look like paper. Players guide Mario through themed locations, solving puzzles and battling enemies in a timing-based combat system where well-timed button presses strengthen attacks and defense. Battles play out on a stage before an audience whose reactions can help or hinder the player, and Mario recruits a party of companions with unique skills while equipping badges that grant new abilities. Brief segments also let the player control Princess Peach and Bowser between chapters.",
+  "total_rating": 90.81957039187428,
+  "total_rating_count": 570
+ }
+]

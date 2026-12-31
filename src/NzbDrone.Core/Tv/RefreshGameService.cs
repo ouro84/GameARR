@@ -92,6 +92,7 @@ namespace NzbDrone.Core.Tv
             game.OriginalLanguage = gameInfo.OriginalLanguage;
             game.Status = gameInfo.Status;
             game.CleanTitle = gameInfo.CleanTitle;
+            game.AlternativeTitles = gameInfo.AlternativeTitles;
             game.SortTitle = gameInfo.SortTitle;
             game.LastInfoSync = DateTime.UtcNow;
             game.Runtime = gameInfo.Runtime;

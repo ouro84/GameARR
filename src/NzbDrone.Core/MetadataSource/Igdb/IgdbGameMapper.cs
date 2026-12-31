@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.MediaCover;
 using NzbDrone.Core.MetadataSource.Igdb.Resource;
@@ -20,6 +21,15 @@ public static class IgdbGameMapper
     private const string CoverSize = "cover_big_2x";
     private const string ArtworkSize = "1080p";
 
+    // The comment of a name that is not a title: too short, it would be taken for another Game
+    private static readonly string[] NotATitleComments = ["acronym", "abbreviation", "executable"];
+
+    // A letter or a number outside the Latin script. CleanGameTitle drops a Roman numeral written
+    // as one character: "Final Fantasy Ⅶ" would become the title of the first one.
+    private static readonly Regex NotLatinRegex = new(
+        @"[\p{L}\p{N}-[\p{IsBasicLatin}\p{IsLatin-1Supplement}\p{IsLatinExtended-A}\p{IsLatinExtended-B}\p{IsLatinExtendedAdditional}]]",
+        RegexOptions.Compiled);
+
     public static Game MapGame(IgdbGameResource entry, IEnumerable<Platform> platforms)
     {
         return new Game
@@ -27,6 +37,7 @@ public static class IgdbGameMapper
             IgdbId = entry.Id,
             Title = entry.Name,
             CleanTitle = entry.Name.CleanGameTitle(),
+            AlternativeTitles = MapAlternativeTitles(entry),
             SortTitle = GameTitleNormalizer.Normalize(entry.Name),
             TitleSlug = entry.Slug,
             Overview = entry.Summary,
@@ -51,6 +62,28 @@ public static class IgdbGameMapper
     public static Content MapDlc(Platform platform, IgdbGameResource entry)
     {
         return MapContent(platform, entry, 0, entry.ReleaseDates);
+    }
+
+    // The most useful titles for a search come first: the French ones, then the regional ones,
+    // where only the European names are written in the Latin script. The romanizations come last.
+    private static List<AlternativeTitle> MapAlternativeTitles(IgdbGameResource entry)
+    {
+        return entry.AlternativeNames
+            .Where(n => !NotATitleComments.Any(c => HasComment(n, c)))
+            .Select(n => (n.Name, Rank: HasComment(n, "french") ? 0 : HasComment(n, "romanization") ? 3 : 2))
+            .Concat(entry.GameLocalizations.Select(l => (l.Name, Rank: 1)))
+            .OrderBy(n => n.Rank)
+            .Select(n => n.Name)
+            .Where(n => n.IsNotNullOrWhiteSpace() && !NotLatinRegex.IsMatch(n))
+            .Select(n => new AlternativeTitle { Title = n.Trim(), CleanTitle = n.CleanGameTitle() })
+            .Where(t => t.CleanTitle.IsNotNullOrWhiteSpace() && t.CleanTitle != entry.Name.CleanGameTitle())
+            .DistinctBy(t => t.CleanTitle)
+            .ToList();
+    }
+
+    private static bool HasComment(IgdbAlternativeNameResource name, string comment)
+    {
+        return name.Comment?.ContainsIgnoreCase(comment) == true;
     }
 
     private static Content MapContent(Platform platform, IgdbGameResource entry, int contentNumber, IEnumerable<IgdbReleaseDateResource> releaseDates)
