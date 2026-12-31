@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Generic;
+using FluentAssertions;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Common.Disk;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.Download.Clients;
+using NzbDrone.Core.HealthCheck;
 using NzbDrone.Core.HealthCheck.Checks;
 using NzbDrone.Core.Localization;
 using NzbDrone.Core.RootFolders;
@@ -95,6 +97,27 @@ namespace NzbDrone.Core.Test.HealthCheck.Checks
             var rootFolderPath = "c:\\Test2".AsOsAgnostic();
 
             GivenRootFolder(rootFolderPath);
+
+            Subject.Check().ShouldBeOk();
+        }
+
+        [TestCase("c:\\Test")]
+        [TestCase("c:\\")]
+        public void should_return_warning_if_downloading_to_a_platform_folder(string platformFolder)
+        {
+            GivenPlatformFolders(platformFolder.AsOsAgnostic());
+
+            var check = Subject.Check();
+
+            check.ShouldBeWarning();
+            check.Reason.Should().Be(HealthCheckReason.DownloadClientPlatformFolder);
+        }
+
+        [TestCase("c:\\Tes")]
+        [TestCase("c:\\Test2")]
+        public void should_return_ok_if_not_downloading_to_a_platform_folder(string platformFolder)
+        {
+            GivenPlatformFolders(platformFolder.AsOsAgnostic());
 
             Subject.Check().ShouldBeOk();
         }

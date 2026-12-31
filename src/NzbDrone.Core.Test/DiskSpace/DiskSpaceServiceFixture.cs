@@ -79,6 +79,23 @@ namespace NzbDrone.Core.Test.DiskSpace
         }
 
         [Test]
+        public void should_check_diskspace_for_platform_folders()
+        {
+            GivenPlatformFolders(_gameFolder, _gameFolder2);
+            GivenExistingFolder(_gameFolder);
+
+            Subject.GetFreeSpace().Should().ContainSingle();
+        }
+
+        [Test]
+        public void should_not_check_diskspace_for_missing_platform_folders()
+        {
+            GivenPlatformFolders(_gameFolder);
+
+            Subject.GetFreeSpace().Should().BeEmpty();
+        }
+
+        [Test]
         public void should_check_diskspace_for_same_root_folder_only_once()
         {
             GivenGames(_gameFolder, _gameFolder2);

@@ -6,6 +6,7 @@ using System.Text.RegularExpressions;
 using NLog;
 using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
+using NzbDrone.Core.Platforms;
 using NzbDrone.Core.RootFolders;
 using NzbDrone.Core.Tv;
 
@@ -20,22 +21,24 @@ namespace NzbDrone.Core.DiskSpace
     {
         private readonly IGameService _gameService;
         private readonly IRootFolderService _rootFolderService;
+        private readonly IPlatformService _platformService;
         private readonly IDiskProvider _diskProvider;
         private readonly Logger _logger;
 
         private static readonly Regex _regexSpecialDrive = new Regex(@"^/var/lib/(docker|rancher|kubelet)(/|$)|^/(boot|etc)(/|$)|/docker(/var)?/aufs(/|$)|/\.timemachine", RegexOptions.Compiled);
 
-        public DiskSpaceService(IGameService gameService, IRootFolderService rootFolderService, IDiskProvider diskProvider, Logger logger)
+        public DiskSpaceService(IGameService gameService, IRootFolderService rootFolderService, IPlatformService platformService, IDiskProvider diskProvider, Logger logger)
         {
             _gameService = gameService;
             _rootFolderService = rootFolderService;
+            _platformService = platformService;
             _diskProvider = diskProvider;
             _logger = logger;
         }
 
         public List<DiskSpace> GetFreeSpace()
         {
-            var importantRootFolders = GetGameRootPaths().Distinct().ToList();
+            var importantRootFolders = GetLibraryRootPaths().Distinct().ToList();
 
             var optionalRootFolders = GetFixedDisksRootPaths().Except(importantRootFolders).Distinct().ToList();
 
@@ -47,14 +50,16 @@ namespace NzbDrone.Core.DiskSpace
             return diskSpace;
         }
 
-        private IEnumerable<string> GetGameRootPaths()
+        private IEnumerable<string> GetLibraryRootPaths()
         {
-            // Get all game paths and find the correct root folder for each. For each unique root folder path,
+            // Get all game paths and find the correct root folder for each, then add the folders of the
+            // platforms. For each unique folder path,
             // ensure the path exists and get its path root and return all unique path roots.
 
             return _gameService.GetAllGamePaths()
                 .Where(s => s.Value.IsPathValid(PathValidationType.CurrentOs))
                 .Select(s => _rootFolderService.GetBestRootFolderPath(s.Value))
+                .Concat(_platformService.GetFolders().Select(f => f.Path).Where(p => p.IsPathValid(PathValidationType.CurrentOs)))
                 .Distinct()
                 .Where(r => _diskProvider.FolderExists(r))
                 .Select(r => _diskProvider.GetPathRoot(r))
