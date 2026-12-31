@@ -1,7 +1,6 @@
 .name,
 .tags,
 .enableAutomaticAdd,
-.rootFolderPath,
 .tagExisting,
 .implementation {
   composes: cell from 'Components/Table/Cells/TableRowCell.module.css';

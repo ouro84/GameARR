@@ -12,11 +12,11 @@ using NzbDrone.Common.Serializer;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.Languages;
+using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Platforms;
 using NzbDrone.Core.Profiles;
 using NzbDrone.Core.Profiles.Preferences;
-using NzbDrone.Core.Tv;
 using NzbDrone.Core.Validation.Paths;
 using NzbDrone.Test.Common;
 using Sonarr.Api.V5.Platforms;
@@ -32,10 +32,11 @@ public class PlatformControllerFixture : TestBase
         public TestPlatformController(IPlatformService platformService,
             ICustomFormatService customFormatService,
             PlatformFolderValidator platformFolderValidator,
+            PlatformFolderElementsValidator platformFolderElementsValidator,
             MappedNetworkDriveValidator mappedNetworkDriveValidator,
             PathExistsValidator pathExistsValidator,
             FolderWritableValidator folderWritableValidator)
-            : base(platformService, customFormatService, platformFolderValidator, mappedNetworkDriveValidator, pathExistsValidator, folderWritableValidator)
+            : base(platformService, customFormatService, platformFolderValidator, platformFolderElementsValidator, mappedNetworkDriveValidator, pathExistsValidator, folderWritableValidator)
         {
         }
 
@@ -60,7 +61,7 @@ public class PlatformControllerFixture : TestBase
             .Setup(s => s.GetFolders())
             .Returns(() => _platforms.Where(p => p.Path != null).Select(p => new PlatformFolder { PlatformId = p.Id, PlatformName = p.Name, Path = p.Path }));
 
-        Mocker.GetMock<IGameService>().Setup(s => s.GetAllGamePaths()).Returns(new Dictionary<int, string>());
+        Mocker.GetMock<IMediaFileRepository>().Setup(s => s.GetFilesByPlatform(It.IsAny<int>())).Returns([]);
         Mocker.GetMock<IConfigService>().SetupGet(s => s.RecycleBin).Returns(@"D:\Corbeille".AsOsAgnostic());
         Mocker.GetMock<IDiskProvider>().Setup(s => s.FolderExists(It.IsAny<string>())).Returns(true);
         Mocker.GetMock<IDiskProvider>().Setup(s => s.FolderWritable(It.IsAny<string>())).Returns(true);
@@ -69,6 +70,7 @@ public class PlatformControllerFixture : TestBase
         _controller = new TestPlatformController(Mocker.GetMock<IPlatformService>().Object,
             Mocker.GetMock<ICustomFormatService>().Object,
             Mocker.Resolve<PlatformFolderValidator>(),
+            Mocker.Resolve<PlatformFolderElementsValidator>(),
             Mocker.Resolve<MappedNetworkDriveValidator>(),
             Mocker.Resolve<PathExistsValidator>(),
             Mocker.Resolve<FolderWritableValidator>())
@@ -341,6 +343,53 @@ public class PlatformControllerFixture : TestBase
         Mocker.GetMock<IDiskProvider>().Setup(s => s.FolderExists(It.IsAny<string>())).Returns(false);
 
         _controller.ValidateShared(_platforms[1].ToResource()).Errors.Should().BeEmpty();
+    }
+
+    // Hades.iso and the folder Ico are linked to games, only Hades.iso is in D:\Autre
+    private void GivenLinkedElements()
+    {
+        _platforms[1].Path = @"D:\Jeux\ps2".AsOsAgnostic();
+
+        Mocker.GetMock<IMediaFileRepository>().Setup(s => s.GetFilesByPlatform(2)).Returns([
+            new() { Id = 1, GameId = 1, PlatformId = 2, RelativePath = "Ico", IsFolder = true },
+            new() { Id = 2, GameId = 2, PlatformId = 2, RelativePath = "Hades.iso" }
+        ]);
+
+        Mocker.GetMock<IDiskProvider>().Setup(s => s.FileExists(@"D:\Autre\Hades.iso".AsOsAgnostic())).Returns(true);
+        Mocker.GetMock<IDiskProvider>().Setup(s => s.FolderExists(@"D:\Autre\Hades.iso".AsOsAgnostic())).Returns(false);
+        Mocker.GetMock<IDiskProvider>().Setup(s => s.FolderExists(@"D:\Autre\Ico".AsOsAgnostic())).Returns(false);
+        Mocker.GetMock<IDiskProvider>().Setup(s => s.GetFiles(@"D:\Autre\Ico".AsOsAgnostic(), true)).Returns(["ico.iso"]);
+    }
+
+    [Test]
+    public void should_reject_another_folder_that_misses_a_game_and_name_the_game()
+    {
+        GivenLinkedElements();
+
+        var error = _controller.ValidateShared(GivenPath(@"D:\Autre".AsOsAgnostic())).Errors.Should().ContainSingle().Subject;
+
+        error.PropertyName.Should().Be("Path");
+        error.ErrorMessage.Should().Contain("'Ico'").And.NotContain("Hades");
+    }
+
+    [Test]
+    public void should_accept_another_folder_that_holds_every_game()
+    {
+        GivenLinkedElements();
+        Mocker.GetMock<IDiskProvider>().Setup(s => s.FolderExists(@"D:\Autre\Ico".AsOsAgnostic())).Returns(true);
+
+        _controller.ValidateShared(GivenPath(@"D:\Autre".AsOsAgnostic())).Errors.Should().BeEmpty();
+    }
+
+    [Test]
+    public void should_not_remove_a_folder_that_holds_games()
+    {
+        GivenLinkedElements();
+
+        var error = _controller.ValidateShared(GivenPath("")).Errors.Should().ContainSingle().Subject;
+
+        error.PropertyName.Should().Be("Path");
+        error.ErrorMessage.Should().Contain("'Hades.iso', 'Ico'");
     }
 
     [Test]

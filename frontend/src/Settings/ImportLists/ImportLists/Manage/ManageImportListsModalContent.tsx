@@ -46,12 +46,6 @@ const COLUMNS: Column[] = [
     isVisible: true,
   },
   {
-    name: 'rootFolderPath',
-    label: () => translate('RootFolder'),
-    isSortable: true,
-    isVisible: true,
-  },
-  {
     name: 'enableAutomaticAdd',
     label: () => translate('AutoAdd'),
     isSortable: true,

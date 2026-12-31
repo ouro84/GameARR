@@ -45,12 +45,6 @@
   flex: 0 0 80px;
 }
 
-.seasonFolder {
-  composes: headerCell from 'Components/Table/VirtualTableHeaderCell.module.css';
-
-  flex: 0 0 150px;
-}
-
 .contentProgress {
   composes: headerCell from 'Components/Table/VirtualTableHeaderCell.module.css';
 
@@ -67,12 +61,6 @@
   composes: headerCell from 'Components/Table/VirtualTableHeaderCell.module.css';
 
   flex: 0 0 80px;
-}
-
-.path {
-  composes: headerCell from 'Components/Table/VirtualTableHeaderCell.module.css';
-
-  flex: 1 0 150px;
 }
 
 .sizeOnDisk {

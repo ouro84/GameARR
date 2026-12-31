@@ -59,13 +59,9 @@ interface Game extends ModelBase {
   monitorNewItems: MonitorNewItems;
   publisher: string;
   overview: string;
-  path: string;
-  pendingPath?: string;
   previousAiring?: string;
   nextAiring?: string;
   ratings: Ratings;
-  rootFolderPath: string;
-  seasonFolder: boolean;
   ports: Port[];
   sortTitle: string;
   statistics?: Statistics;

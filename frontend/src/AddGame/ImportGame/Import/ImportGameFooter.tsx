@@ -187,7 +187,6 @@ function ImportGameFooter() {
       updateImportGameItem({
         id,
         monitor: defaults.monitor,
-        seasonFolder: defaults.seasonFolder,
       });
     });
   }, [defaults, importableIds]);

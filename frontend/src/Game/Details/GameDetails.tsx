@@ -50,7 +50,6 @@ import {
 import translate from 'Utilities/String/translate';
 import toggleSelected from 'Utilities/Table/toggleSelected';
 import GameDetailsLinks from './GameDetailsLinks';
-import GameDetailsPath from './GameDetailsPath';
 import GameDetailsPort from './GameDetailsPort';
 import GameDetailsProvider from './GameDetailsProvider';
 import GameProgressLabel from './GameProgressLabel';
@@ -385,8 +384,6 @@ function GameDetails({ gameId }: GameDetailsProps) {
     title,
     titleSlug,
     ratings,
-    path,
-    pendingPath,
     statistics = {} as Statistics,
     status,
     publisher,
@@ -719,8 +716,6 @@ function GameDetails({ gameId }: GameDetailsProps) {
                 </div>
 
                 <div className={styles.heroFooter}>
-                  <GameDetailsPath path={path} pendingPath={pendingPath} />
-
                   <MetadataAttribution />
                 </div>
               </div>
@@ -809,7 +804,6 @@ function GameDetails({ gameId }: GameDetailsProps) {
             isOpen={isManageContentsOpen}
             gameId={gameId}
             title={title}
-            folder={path}
             optionsStore={manageContentsOptionsStore}
             showGame={false}
             allowGameChange={false}

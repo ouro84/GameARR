@@ -18,7 +18,6 @@ import styles from './ManageImportListsEditModalContent.module.css';
 
 interface SavePayload {
   enableAutomaticAdd?: boolean;
-  rootFolderPath?: string;
   tagExisting?: TagExisting;
 }
 
@@ -69,7 +68,6 @@ function ManageImportListsEditModalContent(
   const { importListIds, onSavePress, onModalClose } = props;
 
   const [enableAutomaticAdd, setEnableAutomaticAdd] = useState(NO_CHANGE);
-  const [rootFolderPath, setRootFolderPath] = useState(NO_CHANGE);
   const [tagExisting, setTagExisting] = useState<
     TagExisting | typeof NO_CHANGE
   >(NO_CHANGE);
@@ -83,11 +81,6 @@ function ManageImportListsEditModalContent(
       payload.enableAutomaticAdd = enableAutomaticAdd === 'enabled';
     }
 
-    if (rootFolderPath !== NO_CHANGE) {
-      hasChanges = true;
-      payload.rootFolderPath = rootFolderPath;
-    }
-
     if (tagExisting !== NO_CHANGE) {
       hasChanges = true;
       payload.tagExisting = tagExisting;
@@ -98,21 +91,12 @@ function ManageImportListsEditModalContent(
     }
 
     onModalClose();
-  }, [
-    enableAutomaticAdd,
-    rootFolderPath,
-    tagExisting,
-    onSavePress,
-    onModalClose,
-  ]);
+  }, [enableAutomaticAdd, tagExisting, onSavePress, onModalClose]);
 
   const onInputChange = useCallback(({ name, value }: InputChanged) => {
     switch (name) {
       case 'enableAutomaticAdd':
         setEnableAutomaticAdd(value as string);
-        break;
-      case 'rootFolderPath':
-        setRootFolderPath(value as string);
         break;
       case 'tagExisting':
         setTagExisting(value as TagExisting);
@@ -143,20 +127,6 @@ function ManageImportListsEditModalContent(
         <ModalSection
           title={translate('ManageImportListsEditModalContentLibrarySection')}
         >
-          <FormRow>
-            <FormLabel>{translate('RootFolder')}</FormLabel>
-
-            <FormInput
-              type={inputTypes.ROOT_FOLDER_SELECT}
-              name="rootFolderPath"
-              value={rootFolderPath}
-              includeNoChange={true}
-              includeNoChangeDisabled={false}
-              selectedValueOptions={{ includeFreeSpace: false }}
-              onChange={onInputChange}
-            />
-          </FormRow>
-
           <FormRow>
             <FormLabel>{translate('TagExisting')}</FormLabel>
             <FormInput

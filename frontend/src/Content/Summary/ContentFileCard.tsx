@@ -1,5 +1,6 @@
 import classNames from 'classnames';
 import React, { useCallback } from 'react';
+import Alert from 'Components/Alert';
 import Icon from 'Components/Icon';
 import Button from 'Components/Link/Button';
 import ClipboardButton from 'Components/Link/ClipboardButton';
@@ -9,13 +10,16 @@ import getReleaseCriteriaSummary from 'Content/getReleaseCriteriaSummary';
 import { ContentFile } from 'ContentFile/ContentFile';
 import useModalOpenState from 'Helpers/Hooks/useModalOpenState';
 import { icons, kinds, sizes } from 'Helpers/Props';
+import { ApiError } from 'Utilities/Fetch/fetchJson';
 import formatBytes from 'Utilities/Number/formatBytes';
 import formatCustomFormatScore from 'Utilities/Number/formatCustomFormatScore';
+import getErrorMessage from 'Utilities/Object/getErrorMessage';
 import translate from 'Utilities/String/translate';
 import styles from './ContentFileCard.module.css';
 
 interface ContentFileCardProps {
   contentFile: ContentFile;
+  deleteError: ApiError | null;
   onDeleteContentFile(): void;
 }
 
@@ -57,6 +61,7 @@ function FileChip({ label, className, title, children }: FileChipProps) {
 
 function ContentFileCard({
   contentFile,
+  deleteError,
   onDeleteContentFile,
 }: ContentFileCardProps) {
   const {
@@ -125,6 +130,12 @@ function ContentFileCard({
           </Button>
         </div>
       </div>
+
+      {deleteError ? (
+        <Alert kind={kinds.DANGER}>
+          {getErrorMessage(deleteError, translate('DeleteContentFileError'))}
+        </Alert>
+      ) : null}
 
       <div className={styles.chips}>
         <FileChip label={translate('Size')}>{formatBytes(size)}</FileChip>

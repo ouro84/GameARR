@@ -48,11 +48,6 @@ export const FILTERS: Filter[] = [
 
 export const FILTER_BUILDER: FilterBuilderProp<Statistics>[] = [
   {
-    name: 'rootFolderPath',
-    label: () => translate('RootFolderPath'),
-    type: 'exact',
-  },
-  {
     name: 'monitored',
     label: () => translate('Monitored'),
     type: 'exact',
@@ -67,8 +62,6 @@ export const FILTER_BUILDER: FilterBuilderProp<Statistics>[] = [
 ];
 
 interface StatisticsQueryParams {
-  rootFolderPaths?: string[];
-  rootFolderPathsNot?: boolean;
   tagIds?: number[];
   tagIdsNot?: boolean;
   monitored?: boolean;
@@ -95,10 +88,6 @@ const mapFiltersToQueryParams = (
     }
 
     switch (propertyFilter.key) {
-      case 'rootFolderPath':
-        params.rootFolderPaths = values.map(String);
-        params.rootFolderPathsNot = isNegated || undefined;
-        break;
       case 'tags':
         params.tagIds = values.map(Number);
         params.tagIdsNot = isNegated || undefined;

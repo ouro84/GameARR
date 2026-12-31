@@ -1,12 +1,9 @@
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback } from 'react';
 import {
   AddGameOptions,
   setAddGameOption,
   useAddGameOptions,
 } from 'AddGame/addGameOptionsStore';
-import EnhancedSelectInput, {
-  EnhancedSelectInputValue,
-} from 'Components/Form/Select/EnhancedSelectInput';
 import MonitorContentsSelectInput from 'Components/Form/Select/MonitorContentsSelectInput';
 import Button from 'Components/Link/Button';
 import { kinds } from 'Helpers/Props';
@@ -23,19 +20,14 @@ function ImportGameDefaults({
   isApplyDisabled,
   onApplyDefaults,
 }: ImportGameDefaultsProps) {
-  const { monitor, seasonFolder } = useAddGameOptions();
-
-  const portFolderOptions: EnhancedSelectInputValue<boolean>[] = useMemo(
-    () => [
-      { key: true, value: translate('Yes') },
-      { key: false, value: translate('No') },
-    ],
-    []
-  );
+  const { monitor } = useAddGameOptions();
 
   const handleInputChange = useCallback(
     ({ name, value }: InputChanged<string | boolean | number[]>) => {
-      setAddGameOption(name as keyof AddGameOptions, value);
+      setAddGameOption(
+        name as keyof AddGameOptions,
+        value as AddGameOptions[keyof AddGameOptions]
+      );
     },
     []
   );
@@ -53,17 +45,6 @@ function ImportGameDefaults({
             name="monitor"
             value={monitor}
             modalTitle={translate('Monitor')}
-            onChange={handleInputChange}
-          />
-        </div>
-
-        <div className={styles.setting}>
-          <div className={styles.settingLabel}>{translate('SeasonFolder')}</div>
-          <EnhancedSelectInput
-            name="seasonFolder"
-            value={seasonFolder}
-            modalTitle={translate('SeasonFolder')}
-            values={portFolderOptions}
             onChange={handleInputChange}
           />
         </div>

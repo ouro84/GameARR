@@ -10,7 +10,6 @@ import { useAppDimension } from 'App/appStore';
 import CheckInput from 'Components/Form/CheckInput';
 import Form from 'Components/Form/Form';
 import FormInput from 'Components/Form/FormInput';
-import FormInputHelpText from 'Components/Form/FormInputHelpText';
 import FormLabel from 'Components/Form/FormLabel';
 import FormRow from 'Components/Form/FormRow';
 import Icon from 'Components/Icon';
@@ -23,7 +22,6 @@ import ModalHeader from 'Components/Modal/ModalHeader';
 import Popover from 'Components/Tooltip/Popover';
 import GamePoster from 'Game/GamePoster';
 import { icons, inputTypes, kinds, tooltipPositions } from 'Helpers/Props';
-import { useIsWindows } from 'System/Status/useSystemStatus';
 import { InputChanged } from 'typings/inputs';
 import selectSettings from 'Utilities/selectSettings';
 import translate from 'Utilities/String/translate';
@@ -39,10 +37,9 @@ function AddNewGameModalContent({
   game,
   onModalClose,
 }: AddNewGameModalContentProps) {
-  const { title, year, overview, images, folder } = game;
+  const { title, year, overview, images } = game;
   const options = useAddGameOptions();
   const isSmallScreen = useAppDimension('isSmallScreen');
-  const isWindows = useIsWindows();
 
   const { isAdding, addError, addGame } = useAddGame();
 
@@ -52,16 +49,17 @@ function AddNewGameModalContent({
 
   const {
     monitor,
-    rootFolderPath,
     searchForCutoffUnmetContents,
     searchForMissingContents,
-    seasonFolder,
     tags,
   } = settings;
 
   const handleInputChange = useCallback(
     ({ name, value }: InputChanged<string | boolean | number[]>) => {
-      setAddGameOption(name as keyof AddGameOptions, value);
+      setAddGameOption(
+        name as keyof AddGameOptions,
+        value as AddGameOptions[keyof AddGameOptions]
+      );
     },
     []
   );
@@ -69,20 +67,16 @@ function AddNewGameModalContent({
   const handleAddGamePress = useCallback(() => {
     addGame({
       ...game,
-      rootFolderPath: rootFolderPath.value,
       addOptions: {
         monitor: monitor.value,
         searchForMissingContents: searchForMissingContents.value,
         searchForCutoffUnmetContents: searchForCutoffUnmetContents.value,
       },
-      seasonFolder: seasonFolder.value,
       tags: tags.value,
     });
   }, [
     game,
-    rootFolderPath,
     monitor,
-    seasonFolder,
     searchForMissingContents,
     searchForCutoffUnmetContents,
     tags,
@@ -118,29 +112,6 @@ function AddNewGameModalContent({
               validationWarnings={validationWarnings}
             >
               <FormRow>
-                <FormLabel>{translate('RootFolder')}</FormLabel>
-                <FormInputHelpText
-                  text={translate('AddNewGameRootFolderHelpText', {
-                    folder,
-                  })}
-                />
-                <FormInput
-                  type={inputTypes.ROOT_FOLDER_SELECT}
-                  name="rootFolderPath"
-                  valueOptions={{
-                    gameFolder: folder,
-                    isWindows,
-                  }}
-                  selectedValueOptions={{
-                    gameFolder: folder,
-                    isWindows,
-                  }}
-                  onChange={handleInputChange}
-                  {...rootFolderPath}
-                />
-              </FormRow>
-
-              <FormRow>
                 <FormLabel>{translate('Tags')}</FormLabel>
 
                 <FormInput
@@ -170,17 +141,6 @@ function AddNewGameModalContent({
                   name="monitor"
                   onChange={handleInputChange}
                   {...monitor}
-                />
-              </FormRow>
-
-              <FormRow>
-                <FormLabel>{translate('SeasonFolder')}</FormLabel>
-
-                <FormInput
-                  type={inputTypes.CHECK}
-                  name="seasonFolder"
-                  onChange={handleInputChange}
-                  {...seasonFolder}
                 />
               </FormRow>
             </Form>

@@ -20,6 +20,7 @@ public class PlatformController : RestController<PlatformResource>
     public PlatformController(IPlatformService platformService,
         ICustomFormatService customFormatService,
         PlatformFolderValidator platformFolderValidator,
+        PlatformFolderElementsValidator platformFolderElementsValidator,
         MappedNetworkDriveValidator mappedNetworkDriveValidator,
         PathExistsValidator pathExistsValidator,
         FolderWritableValidator folderWritableValidator)
@@ -40,6 +41,11 @@ public class PlatformController : RestController<PlatformResource>
             .SetValidator(pathExistsValidator)
             .SetValidator(folderWritableValidator)
             .When(p => !string.IsNullOrEmpty(p.Path) && p.Path != platformService.GetById(p.Id).Path);
+
+        // An empty path removes the folder. In a rule of its own: a validator keeps the condition of every rule that uses it.
+        SharedValidator.RuleFor(p => p.Path)
+            .SetValidator(platformFolderElementsValidator)
+            .When(p => p.Path != null && p.Path != platformService.GetById(p.Id).Path);
     }
 
     [HttpGet]

@@ -16,7 +16,6 @@ public class MediaManagementSettingsController : SettingsController<MediaManagem
         PathExistsValidator pathExistsValidator,
         FolderChmodValidator folderChmodValidator,
         FolderWritableValidator folderWritableValidator,
-        GamePathValidator gamePathValidator,
         StartupFolderValidator startupFolderValidator,
         SystemFolderValidator systemFolderValidator,
         RootFolderAncestorValidator rootFolderAncestorValidator,
@@ -37,7 +36,6 @@ public class MediaManagementSettingsController : SettingsController<MediaManagem
                                                   .SetValidator(rootFolderAncestorValidator)
                                                   .SetValidator(startupFolderValidator)
                                                   .SetValidator(systemFolderValidator)
-                                                  .SetValidator(gamePathValidator)
                                                   .SetValidator(platformFolderOverlapValidator)
                                                   .When(c => !string.IsNullOrWhiteSpace(c.RecycleBin));
 

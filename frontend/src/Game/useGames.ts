@@ -398,16 +398,6 @@ export const FILTER_BUILDER: FilterBuilderProp<Game>[] = [
     type: filterBuilderTypes.NUMBER,
   },
   {
-    name: 'path',
-    label: () => translate('Path'),
-    type: filterBuilderTypes.STRING,
-  },
-  {
-    name: 'rootFolderPath',
-    label: () => translate('RootFolderPath'),
-    type: filterBuilderTypes.EXACT,
-  },
-  {
     name: 'sizeOnDisk',
     label: () => translate('SizeOnDisk'),
     type: filterBuilderTypes.NUMBER,
@@ -630,8 +620,6 @@ interface BulkDeleteGamesPayload {
 interface SaveGameEditorPayload {
   gameIds: number[];
   monitored?: boolean;
-  seasonFolder?: boolean;
-  rootFolderPath?: string;
   tags?: number[];
   applyTags?: string;
 }
@@ -639,17 +627,9 @@ interface SaveGameEditorPayload {
 export const useSaveGame = () => {
   const queryClient = useQueryClient();
 
-  const { mutate, isPending, error } = useApiMutation<
-    Game,
-    SaveGameRequest,
-    { data: SaveGameRequest; moveFiles: boolean }
-  >({
+  const { mutate, isPending, error } = useApiMutation<Game, SaveGameRequest>({
     path: '/game',
     method: 'PUT',
-    getRequest: ({ data, moveFiles }) => ({
-      body: data,
-      queryParams: { moveFiles },
-    }),
     mutationOptions: {
       onSuccess: (updatedGame) => {
         queryClient.setQueryData<Game[]>(['/game'], (oldGames) => {
@@ -673,16 +653,10 @@ export const useSaveGame = () => {
   });
 
   const saveGame = useCallback(
-    (
-      { images, ports, statistics, ...payload }: SaveGamePayload,
-      moveFiles = false
-    ) => {
+    ({ images, ports, statistics, ...payload }: SaveGamePayload) => {
       mutate({
-        data: {
-          ...payload,
-          ports: ports?.map(({ statistics, ...port }) => port),
-        },
-        moveFiles,
+        ...payload,
+        ports: ports?.map(({ statistics, ...port }) => port),
       });
     },
     [mutate]
@@ -896,8 +870,7 @@ export const useSaveGameEditor = () => {
             const updatedGameData = updatedGamesById.get(game.id);
 
             if (updatedGameData) {
-              const { images, rootFolderPath, statistics, ...propsToUpdate } =
-                updatedGameData;
+              const { images, statistics, ...propsToUpdate } = updatedGameData;
 
               return { ...game, ...propsToUpdate };
             }

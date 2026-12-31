@@ -118,7 +118,6 @@ function GameIndexPoster(props: GameIndexPosterProps) {
     title,
     monitored,
     status,
-    path,
     titleSlug,
     publisher,
     nextAiring,
@@ -251,7 +250,6 @@ function GameIndexPoster(props: GameIndexPosterProps) {
         added={added}
         portCount={portCount}
         sizeOnDisk={sizeOnDisk}
-        path={path}
         showRelativeDates={showRelativeDates}
         sortKey={sortKey}
         shortDateFormat={shortDateFormat}

@@ -47,7 +47,7 @@ namespace Sonarr.Api.V5.ContentFiles
                 GameId = model.GameId,
                 PlatformId = model.PlatformId,
                 RelativePath = model.RelativePath,
-                Path = platformPathService.GetPath(game, model),
+                Path = platformPathService.TryGetPath(model, out var path) ? path : null,
                 Size = model.Size,
                 DateAdded = model.DateAdded,
                 SceneName = model.SceneName,

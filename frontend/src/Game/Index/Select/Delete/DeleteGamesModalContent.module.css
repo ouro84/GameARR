@@ -3,15 +3,6 @@
   margin-bottom: 10px;
 }
 
-.pathContainer {
-  margin-left: 5px;
-}
-
-.path {
-  margin-left: 5px;
-  font-weight: 600;
-}
-
 .statistics {
   margin-left: 5px;
   color: var(--warningColor);

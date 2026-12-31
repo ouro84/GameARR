@@ -10,7 +10,6 @@ enum CommandNames {
   GameSearch = 'GameSearch',
   ManualImport = 'ManualImport',
   MissingContentSearch = 'MissingContentSearch',
-  MoveGame = 'MoveGame',
   PortSearch = 'PortSearch',
   RefreshMonitoredDownloads = 'RefreshMonitoredDownloads',
   RefreshGame = 'RefreshGame',

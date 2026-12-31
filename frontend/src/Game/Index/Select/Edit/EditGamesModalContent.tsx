@@ -1,7 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import { useSelect } from 'App/Select/SelectContext';
 import FormInput from 'Components/Form/FormInput';
-import FormInputHelpText from 'Components/Form/FormInputHelpText';
 import FormLabel from 'Components/Form/FormLabel';
 import FormRow from 'Components/Form/FormRow';
 import { EnhancedSelectInputValue } from 'Components/Form/Select/EnhancedSelectInput';
@@ -10,7 +9,6 @@ import ModalBody from 'Components/Modal/ModalBody';
 import ModalContent from 'Components/Modal/ModalContent';
 import ModalFooter from 'Components/Modal/ModalFooter';
 import ModalHeader from 'Components/Modal/ModalHeader';
-import MoveGameModal from 'Game/MoveGame/MoveGameModal';
 import { inputTypes } from 'Helpers/Props';
 import { InputChanged } from 'typings/inputs';
 import translate from 'Utilities/String/translate';
@@ -19,9 +17,6 @@ import styles from './EditGamesModalContent.module.css';
 interface SavePayload {
   monitored?: boolean;
   monitorNewItems?: string;
-  seasonFolder?: boolean;
-  rootFolderPath?: string;
-  moveFiles?: boolean;
 }
 
 export interface EditGamesModalContentProps {
@@ -53,79 +48,33 @@ const monitoredOptions: EnhancedSelectInputValue<string>[] = [
   },
 ];
 
-const portFolderOptions: EnhancedSelectInputValue<string>[] = [
-  {
-    key: NO_CHANGE,
-    get value() {
-      return translate('NoChange');
-    },
-    isDisabled: true,
-  },
-  {
-    key: 'yes',
-    get value() {
-      return translate('Yes');
-    },
-  },
-  {
-    key: 'no',
-    get value() {
-      return translate('No');
-    },
-  },
-];
-
 function EditGamesModalContent(props: EditGamesModalContentProps) {
   const { onSavePress, onModalClose } = props;
 
   const [monitored, setMonitored] = useState(NO_CHANGE);
   const [monitorNewItems, setMonitorNewItems] = useState(NO_CHANGE);
-  const [portFolder, setPortFolder] = useState(NO_CHANGE);
-  const [rootFolderPath, setRootFolderPath] = useState(NO_CHANGE);
-  const [isConfirmMoveModalOpen, setIsConfirmMoveModalOpen] = useState(false);
   const { selectedCount } = useSelect();
 
-  const save = useCallback(
-    (moveFiles: boolean) => {
-      let hasChanges = false;
-      const payload: SavePayload = {};
+  const handleSavePress = useCallback(() => {
+    let hasChanges = false;
+    const payload: SavePayload = {};
 
-      if (monitored !== NO_CHANGE) {
-        hasChanges = true;
-        payload.monitored = monitored === 'monitored';
-      }
+    if (monitored !== NO_CHANGE) {
+      hasChanges = true;
+      payload.monitored = monitored === 'monitored';
+    }
 
-      if (monitorNewItems !== NO_CHANGE) {
-        hasChanges = true;
-        payload.monitorNewItems = monitorNewItems;
-      }
+    if (monitorNewItems !== NO_CHANGE) {
+      hasChanges = true;
+      payload.monitorNewItems = monitorNewItems;
+    }
 
-      if (portFolder !== NO_CHANGE) {
-        hasChanges = true;
-        payload.seasonFolder = portFolder === 'yes';
-      }
+    if (hasChanges) {
+      onSavePress(payload);
+    }
 
-      if (rootFolderPath !== NO_CHANGE) {
-        hasChanges = true;
-        payload.rootFolderPath = rootFolderPath;
-        payload.moveFiles = moveFiles;
-      }
-
-      if (hasChanges) {
-        onSavePress(payload);
-      }
-
-      onModalClose();
-    },
-    [
-      monitored,
-      monitorNewItems,
-      portFolder,
-      rootFolderPath,
-      onSavePress,
-      onModalClose,
-    ]
-  );
+    onModalClose();
+  }, [monitored, monitorNewItems, onSavePress, onModalClose]);
 
   const onInputChange = useCallback(
     ({ name, value }: InputChanged) => {
@@ -136,40 +85,12 @@ function EditGamesModalContent(props: EditGamesModalContentProps) {
         case 'monitorNewItems':
           setMonitorNewItems(value as string);
           break;
-        case 'seasonFolder':
-          setPortFolder(value as string);
-          break;
-        case 'rootFolderPath':
-          setRootFolderPath(value as string);
-          break;
         default:
           console.warn('EditGamesModalContent Unknown Input');
       }
     },
     [setMonitored]
   );
-
-  const onSavePressWrapper = useCallback(() => {
-    if (rootFolderPath === NO_CHANGE) {
-      save(false);
-    } else {
-      setIsConfirmMoveModalOpen(true);
-    }
-  }, [rootFolderPath, save]);
-
-  const onCancelPress = useCallback(() => {
-    setIsConfirmMoveModalOpen(false);
-  }, [setIsConfirmMoveModalOpen]);
-
-  const onDoNotMoveGamePress = useCallback(() => {
-    setIsConfirmMoveModalOpen(false);
-    save(false);
-  }, [setIsConfirmMoveModalOpen, save]);
-
-  const onMoveGamePress = useCallback(() => {
-    setIsConfirmMoveModalOpen(false);
-    save(true);
-  }, [setIsConfirmMoveModalOpen, save]);
 
   return (
     <ModalContent onModalClose={onModalClose}>
@@ -199,32 +120,6 @@ function EditGamesModalContent(props: EditGamesModalContentProps) {
             onChange={onInputChange}
           />
         </FormRow>
-
-        <FormRow>
-          <FormLabel>{translate('SeasonFolder')}</FormLabel>
-
-          <FormInput
-            type={inputTypes.SELECT}
-            name="seasonFolder"
-            value={portFolder}
-            values={portFolderOptions}
-            onChange={onInputChange}
-          />
-        </FormRow>
-
-        <FormRow>
-          <FormLabel>{translate('RootFolder')}</FormLabel>
-          <FormInputHelpText text={translate('GameEditRootFolderHelpText')} />
-          <FormInput
-            type={inputTypes.ROOT_FOLDER_SELECT}
-            name="rootFolderPath"
-            value={rootFolderPath}
-            includeNoChange={true}
-            includeNoChangeDisabled={false}
-            selectedValueOptions={{ includeFreeSpace: false }}
-            onChange={onInputChange}
-          />
-        </FormRow>
       </ModalBody>
       <ModalFooter className={styles.modalFooter}>
         <div className={styles.selected}>
@@ -234,18 +129,9 @@ function EditGamesModalContent(props: EditGamesModalContentProps) {
         <div className={styles.buttons}>
           <Button onPress={onModalClose}>{translate('Cancel')}</Button>
 
-          <Button onPress={onSavePressWrapper}>
-            {translate('ApplyChanges')}
-          </Button>
+          <Button onPress={handleSavePress}>{translate('ApplyChanges')}</Button>
         </div>
       </ModalFooter>
-      <MoveGameModal
-        isOpen={isConfirmMoveModalOpen}
-        destinationRootFolder={rootFolderPath}
-        onModalClose={onCancelPress}
-        onSavePress={onDoNotMoveGamePress}
-        onMoveGamePress={onMoveGamePress}
-      />
     </ModalContent>
   );
 }

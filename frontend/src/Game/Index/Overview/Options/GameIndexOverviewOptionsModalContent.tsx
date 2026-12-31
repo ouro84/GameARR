@@ -53,7 +53,6 @@ function GameIndexOverviewOptionsModalContent({
     showPreviousAiring,
     showAdded,
     showPortCount,
-    showPath,
     showSizeOnDisk,
     showTags,
     showSearchAction,
@@ -147,17 +146,6 @@ function GameIndexOverviewOptionsModalContent({
               type={inputTypes.CHECK}
               name="showPortCount"
               value={showPortCount}
-              onChange={onOverviewOptionChange}
-            />
-          </FormRow>
-
-          <FormRow>
-            <FormLabel>{translate('ShowPath')}</FormLabel>
-            <FormInputHelpText text={translate('ShowPathHelpText')} />
-            <FormInput
-              type={inputTypes.CHECK}
-              name="showPath"
-              value={showPath}
               onChange={onOverviewOptionChange}
             />
           </FormRow>

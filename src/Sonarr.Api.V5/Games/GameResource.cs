@@ -20,16 +20,11 @@ public class GameResource : RestResource
     public string? RemotePoster { get; set; }
     public List<PortResource> Ports { get; set; } = [];
     public int Year { get; set; }
-    public string? Path { get; set; }
-    public string? PendingPath { get; set; }
-    public bool SeasonFolder { get; set; }
     public bool Monitored { get; set; }
     public NewItemMonitorTypes MonitorNewItems { get; set; }
     public int IgdbId { get; set; }
     public string? CleanTitle { get; set; }
     public string? TitleSlug { get; set; }
-    public string? RootFolderPath { get; set; }
-    public string? Folder { get; set; }
     public List<string>? Genres { get; set; }
     public HashSet<int>? Tags { get; set; }
     public DateTime Added { get; set; }
@@ -57,9 +52,6 @@ public static class GameResourceMapper
             Images = model.Images?.Select(i => new MediaCover(i.CoverType, i.RemoteUrl) { Url = i.Url }).ToList(),
             Ports = model.Ports.ToResource(includePortImages),
             Year = model.Year,
-            Path = model.Path,
-            PendingPath = model.PendingPath,
-            SeasonFolder = model.SeasonFolder,
             Monitored = model.Monitored,
             MonitorNewItems = model.MonitorNewItems,
             IgdbId = model.IgdbId,
@@ -86,14 +78,11 @@ public static class GameResourceMapper
             Images = resource.Images,
             Ports = resource.Ports?.ToModel() ?? [],
             Year = resource.Year,
-            Path = resource.Path,
-            SeasonFolder = resource.SeasonFolder,
             Monitored = resource.Monitored,
             MonitorNewItems = resource.MonitorNewItems,
             IgdbId = resource.IgdbId,
             CleanTitle = resource.CleanTitle,
             TitleSlug = resource.TitleSlug,
-            RootFolderPath = resource.RootFolderPath,
             Genres = resource.Genres,
             Tags = resource.Tags,
             Added = resource.Added,

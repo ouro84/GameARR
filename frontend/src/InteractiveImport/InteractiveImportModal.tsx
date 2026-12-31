@@ -22,6 +22,7 @@ function InteractiveImportModal(props: InteractiveImportModalProps) {
     isOpen,
     folder,
     downloadIds,
+    gameId,
     modalTitle = translate('ManualImport'),
     onModalClose,
     ...otherProps
@@ -54,9 +55,10 @@ function InteractiveImportModal(props: InteractiveImportModalProps) {
       closeOnBackgroundClick={false}
       onModalClose={onModalClose}
     >
-      {folderPath || downloadIds ? (
+      {folderPath || downloadIds || gameId ? (
         <InteractiveImportModalContent
           {...otherProps}
+          gameId={gameId}
           folder={folderPath}
           downloadIds={downloadIds}
           modalTitle={modalTitle}

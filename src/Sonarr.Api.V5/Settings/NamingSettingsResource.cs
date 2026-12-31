@@ -9,6 +9,4 @@ public class NamingSettingsResource : RestResource
     public int ColonReplacementFormat { get; set; }
     public string? CustomColonReplacementFormat { get; set; }
     public string? StandardContentFormat { get; set; }
-    public string? GameFolderFormat { get; set; }
-    public string? PortFolderFormat { get; set; }
 }

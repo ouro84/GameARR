@@ -101,15 +101,6 @@ function GameIndexSortMenu(props: GameIndexSortMenuProps) {
         </SortMenuItem>
 
         <SortMenuItem
-          name="path"
-          sortKey={sortKey}
-          sortDirection={sortDirection}
-          onPress={onSortSelect}
-        >
-          {translate('Path')}
-        </SortMenuItem>
-
-        <SortMenuItem
           name="sizeOnDisk"
           sortKey={sortKey}
           sortDirection={sortDirection}

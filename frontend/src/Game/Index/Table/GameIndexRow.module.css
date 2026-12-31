@@ -95,12 +95,6 @@
   flex: 0 0 80px;
 }
 
-.seasonFolder {
-  composes: cell;
-
-  flex: 0 0 150px;
-}
-
 .contentProgress {
   composes: cell;
 
@@ -144,16 +138,6 @@
   composes: cell;
 
   flex: 0 0 80px;
-}
-
-.path {
-  composes: cell;
-
-  flex: 1 0 150px;
-}
-
-.movePendingIcon {
-  margin-left: 8px;
 }
 
 .sizeOnDisk {

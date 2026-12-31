@@ -130,9 +130,7 @@ public class ContentFileController : RestControllerWithSignalR<ContentFileResour
             throw new NzbDroneClientException(HttpStatusCode.NotFound, "Content file not found");
         }
 
-        var game = _gameService.GetGame(contentFile.GameId);
-
-        _mediaFileDeletionService.DeleteContentFile(game, contentFile);
+        _mediaFileDeletionService.DeleteContentFile(contentFile);
 
         return TypedResults.NoContent();
     }
@@ -143,9 +141,24 @@ public class ContentFileController : RestControllerWithSignalR<ContentFileResour
     {
         var contentFiles = _mediaFileService.GetFiles(resource.ContentFileIds);
 
+        var failures = new List<NzbDroneClientException>();
+
         foreach (var contentFile in contentFiles)
         {
-            _mediaFileDeletionService.DeleteContentFile(_gameService.GetGame(contentFile.GameId), contentFile);
+            try
+            {
+                _mediaFileDeletionService.DeleteContentFile(contentFile);
+            }
+            catch (NzbDroneClientException e)
+            {
+                failures.Add(e);
+            }
+        }
+
+        // The others are deleted all the same
+        if (failures.Any())
+        {
+            throw new NzbDroneClientException(failures.First().StatusCode, "{0}", string.Join(". ", failures.Select(e => e.Message)));
         }
 
         return TypedResults.NoContent();

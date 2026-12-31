@@ -4,10 +4,8 @@ import FormInput from 'Components/Form/FormInput';
 import FormInputHelpText from 'Components/Form/FormInputHelpText';
 import FormLabel from 'Components/Form/FormLabel';
 import FormRow from 'Components/Form/FormRow';
-import Icon from 'Components/Icon';
 import Button from 'Components/Link/Button';
 import LoadingIndicator from 'Components/Loading/LoadingIndicator';
-import InlineMarkdown from 'Components/Markdown/InlineMarkdown';
 import ModalBody from 'Components/Modal/ModalBody';
 import ModalContent from 'Components/Modal/ModalContent';
 import ModalFooter from 'Components/Modal/ModalFooter';
@@ -18,7 +16,7 @@ import {
   useGameDeleteOptions,
 } from 'Game/gameOptionsStore';
 import { useDeleteGame, useGame } from 'Game/useGames';
-import { icons, inputTypes, kinds } from 'Helpers/Props';
+import { inputTypes, kinds } from 'Helpers/Props';
 import { CheckInputChanged } from 'typings/inputs';
 import formatBytes from 'Utilities/Number/formatBytes';
 import translate from 'Utilities/String/translate';
@@ -33,7 +31,7 @@ function DeleteGameModalContent({
   gameId,
   onModalClose,
 }: DeleteGameModalContentProps) {
-  const { title, path } = useGame(gameId)!;
+  const { title } = useGame(gameId)!;
 
   const { addImportListExclusion } = useGameDeleteOptions();
   const {
@@ -75,12 +73,6 @@ function DeleteGameModalContent({
       <ModalHeader>{translate('DeleteGameModalHeader', { title })}</ModalHeader>
 
       <ModalBody>
-        <div className={styles.pathContainer}>
-          <Icon className={styles.pathIcon} name={icons.FOLDER} />
-
-          {path}
-        </div>
-
         <FormRow>
           <FormLabel>{translate('AddListExclusion')}</FormLabel>
 
@@ -135,12 +127,7 @@ function DeleteGameModalContent({
               ))}
             </ul>
 
-            <div className={styles.keptFolder}>
-              <InlineMarkdown
-                data={translate('DeleteGameKeepsFolder', { path })}
-                blockClassName={styles.folderPath}
-              />
-            </div>
+            <div>{translate('DeletionKeepsOtherElements')}</div>
           </div>
         ) : null}
       </ModalBody>

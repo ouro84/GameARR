@@ -1,10 +1,7 @@
 import classNames from 'classnames';
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { useSelect } from 'App/Select/SelectContext';
 import CheckInput from 'Components/Form/CheckInput';
-import EnhancedSelectInput, {
-  EnhancedSelectInputValue,
-} from 'Components/Form/Select/EnhancedSelectInput';
 import MonitorContentsSelectInput from 'Components/Form/Select/MonitorContentsSelectInput';
 import Label from 'Components/Label';
 import GamePoster from 'Game/GamePoster';
@@ -54,7 +51,7 @@ function ImportGameCard({
 
   const item = useImportGameItem(unmappedFolder.id);
 
-  const { relativePath, monitor, seasonFolder, selectedGame } = item ?? {};
+  const { relativePath, monitor, selectedGame } = item ?? {};
 
   const { setItemStates, toggleSelected, useIsSelected } =
     useSelect<ImportGameItem>();
@@ -96,14 +93,6 @@ function ImportGameCard({
   );
 
   const [isSearching, setIsSearching] = useState(false);
-
-  const portFolderOptions: EnhancedSelectInputValue<boolean>[] = useMemo(
-    () => [
-      { key: true, value: translate('Yes') },
-      { key: false, value: translate('No') },
-    ],
-    []
-  );
 
   return (
     <div
@@ -200,21 +189,6 @@ function ImportGameCard({
                 name="monitor"
                 value={monitor}
                 modalTitle={translate('Monitor')}
-                isDisabled={!selectedGame}
-                onChange={handleInputChange}
-              />
-            </div>
-
-            <div className={styles.setting}>
-              <div className={styles.settingLabel}>
-                {translate('SeasonFolder')}
-              </div>
-
-              <EnhancedSelectInput
-                name="seasonFolder"
-                value={seasonFolder}
-                modalTitle={translate('SeasonFolder')}
-                values={portFolderOptions}
                 isDisabled={!selectedGame}
                 onChange={handleInputChange}
               />

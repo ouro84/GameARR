@@ -53,13 +53,13 @@ function HealthItemLink(props: HealthItemLinkProps) {
           to="/settings/metadatasource"
         />
       );
-    case 'RootFolderCheck':
+    case 'PlatformFolderCheck':
       return (
         <IconButton
-          name={icons.GAME}
-          title={translate('Games')}
-          aria-label={translate('Games')}
-          to="/game"
+          name={icons.SETTINGS}
+          title={translate('PreferenceProfiles')}
+          aria-label={translate('PreferenceProfiles')}
+          to="/settings/profiles"
         />
       );
     default:
