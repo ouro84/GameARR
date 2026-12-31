@@ -45,13 +45,13 @@ namespace NzbDrone.Core.Test.Download
             });
         }
 
-        private void VerifySeasonSearch(int platformId)
+        private void VerifyPortSearch(int platformId)
         {
             Mocker.GetMock<IManageCommandQueue>()
                   .Verify(v => v.Push(It.Is<PortSearchCommand>(c => c.GameId == 1 && c.PlatformId == platformId), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Once());
         }
 
-        private void VerifyEpisodeSearch(IEnumerable<Content> contents)
+        private void VerifyContentSearch(IEnumerable<Content> contents)
         {
             var contentIds = contents.Select(e => e.Id).ToList();
 
@@ -59,13 +59,13 @@ namespace NzbDrone.Core.Test.Download
                   .Verify(v => v.Push(It.Is<ContentSearchCommand>(c => c.ContentIds.SequenceEqual(contentIds)), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Once());
         }
 
-        private void VerifyNoSeasonSearch()
+        private void VerifyNoPortSearch()
         {
             Mocker.GetMock<IManageCommandQueue>()
                   .Verify(v => v.Push(It.IsAny<PortSearchCommand>(), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Never());
         }
 
-        private void VerifyNoEpisodeSearch()
+        private void VerifyNoContentSearch()
         {
             Mocker.GetMock<IManageCommandQueue>()
                   .Verify(v => v.Push(It.IsAny<ContentSearchCommand>(), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Never());
@@ -80,8 +80,8 @@ namespace NzbDrone.Core.Test.Download
 
             GivenFailedDownload(_contents);
 
-            VerifyNoSeasonSearch();
-            VerifyNoEpisodeSearch();
+            VerifyNoPortSearch();
+            VerifyNoContentSearch();
         }
 
         [Test]
@@ -91,8 +91,8 @@ namespace NzbDrone.Core.Test.Download
 
             GivenFailedDownload(contents);
 
-            VerifyEpisodeSearch(contents);
-            VerifyNoSeasonSearch();
+            VerifyContentSearch(contents);
+            VerifyNoPortSearch();
         }
 
         [Test]
@@ -100,8 +100,8 @@ namespace NzbDrone.Core.Test.Download
         {
             GivenFailedDownload(_contents.Where(e => e.PlatformId == 2));
 
-            VerifySeasonSearch(2);
-            VerifyNoEpisodeSearch();
+            VerifyPortSearch(2);
+            VerifyNoContentSearch();
         }
 
         [Test]
@@ -113,8 +113,8 @@ namespace NzbDrone.Core.Test.Download
 
             GivenFailedDownload(contents);
 
-            VerifyEpisodeSearch(contents);
-            VerifyNoSeasonSearch();
+            VerifyContentSearch(contents);
+            VerifyNoPortSearch();
         }
 
         [Test]
@@ -122,10 +122,10 @@ namespace NzbDrone.Core.Test.Download
         {
             GivenFailedDownload(_contents);
 
-            VerifySeasonSearch(1);
-            VerifySeasonSearch(2);
-            VerifySeasonSearch(3);
-            VerifyNoEpisodeSearch();
+            VerifyPortSearch(1);
+            VerifyPortSearch(2);
+            VerifyPortSearch(3);
+            VerifyNoContentSearch();
         }
 
         [Test]
@@ -136,9 +136,9 @@ namespace NzbDrone.Core.Test.Download
 
             GivenFailedDownload(contents);
 
-            VerifySeasonSearch(1);
-            VerifySeasonSearch(2);
-            VerifyEpisodeSearch([partialPortContent]);
+            VerifyPortSearch(1);
+            VerifyPortSearch(2);
+            VerifyContentSearch([partialPortContent]);
         }
     }
 }
