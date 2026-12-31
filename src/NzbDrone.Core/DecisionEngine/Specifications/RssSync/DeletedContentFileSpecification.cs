@@ -63,7 +63,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
         {
             var fullPath = Path.Combine(game.Path, contentFile.RelativePath);
 
-            return !_diskProvider.FileExists(fullPath);
+            return !_diskProvider.ElementExists(fullPath);
         }
     }
 }

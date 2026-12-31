@@ -73,6 +73,11 @@ namespace NzbDrone.Core.MediaFiles
                 throw new NzbDroneClientException(HttpStatusCode.Conflict, "Game's root folder ({0}) is empty.", rootFolder);
             }
 
+            if (contentFile.IsFolder && _diskProvider.ElementExists(fullPath))
+            {
+                throw new NzbDroneClientException(HttpStatusCode.Conflict, "Deleting a game stored in a folder is not supported yet: {0}", fullPath);
+            }
+
             if (_diskProvider.FolderExists(game.Path) && _diskProvider.FileExists(fullPath))
             {
                 _logger.Info("Deleting content file: {0}", fullPath);
@@ -157,6 +162,11 @@ namespace NzbDrone.Core.MediaFiles
 
                             _mediaFileService.Delete(contentFile, DeleteMediaFileReason.Manual);
                         }
+                        else if (contentFile.IsFolder && _diskProvider.ElementExists(fullPath))
+                        {
+                            _logger.Warn("Deleting a game stored in a folder is not supported yet: {0}", fullPath);
+                            _commandResultReporter.Report(CommandResult.Indeterminate);
+                        }
                     }
 
                     _logger.ProgressDebug("{0}: Deleted content files", game.Title);
@@ -215,19 +225,8 @@ namespace NzbDrone.Core.MediaFiles
 
             var game = message.ContentFile.Game.Value;
             var gamePath = game.Path;
-            var folder = message.ContentFile.Path.GetParentPath();
 
-            while (gamePath.IsParentPath(folder))
-            {
-                if (_diskProvider.FolderExists(folder))
-                {
-                    _diskProvider.RemoveEmptySubfolders(folder);
-                }
-
-                folder = folder.GetParentPath();
-            }
-
-            _diskProvider.RemoveEmptySubfolders(gamePath);
+            _diskProvider.RemoveEmptyFolders(gamePath, _mediaFileService.GetFolderPaths(game));
 
             if (_diskProvider.FolderEmpty(gamePath))
             {

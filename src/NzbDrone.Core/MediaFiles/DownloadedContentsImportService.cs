@@ -5,8 +5,6 @@ using System.Linq;
 using NLog;
 using NzbDrone.Common.Disk;
 using NzbDrone.Common.EnvironmentInfo;
-using NzbDrone.Common.Extensions;
-using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.Download.TrackedDownloads;
 using NzbDrone.Core.MediaFiles.ContentImport;
@@ -21,48 +19,42 @@ namespace NzbDrone.Core.MediaFiles
     {
         List<ImportResult> ProcessRootFolder(DirectoryInfo directoryInfo);
         List<ImportResult> ProcessPath(string path, ImportMode importMode = ImportMode.Auto, Game game = null, DownloadClientItem downloadClientItem = null);
-        bool ShouldDeleteFolder(DirectoryInfo directoryInfo, Game game);
+        bool ShouldDeleteFolder(DirectoryInfo directoryInfo);
     }
 
     public class DownloadedContentsImportService : IDownloadedContentsImportService
     {
         private readonly IDiskProvider _diskProvider;
-        private readonly IDiskScanService _diskScanService;
-        private readonly IGameService _gameService;
+        private readonly IDiskElementService _diskElementService;
         private readonly IParsingService _parsingService;
         private readonly IMakeImportDecision _importDecisionMaker;
         private readonly IImportApprovedContents _importApprovedContents;
-        private readonly IDetectSample _detectSample;
         private readonly IRuntimeInfo _runtimeInfo;
-        private readonly IConfigService _configService;
         private readonly IRejectedFileExtensionService _rejectedFileExtensionService;
         private readonly ITrackedDownloadService _trackedDownloadService;
+        private readonly IPlatformService _platformService;
         private readonly Logger _logger;
 
         public DownloadedContentsImportService(IDiskProvider diskProvider,
-                                               IDiskScanService diskScanService,
-                                               IGameService gameService,
+                                               IDiskElementService diskElementService,
                                                IParsingService parsingService,
                                                IMakeImportDecision importDecisionMaker,
                                                IImportApprovedContents importApprovedContents,
-                                               IDetectSample detectSample,
                                                IRuntimeInfo runtimeInfo,
-                                               IConfigService configService,
                                                IRejectedFileExtensionService rejectedFileExtensionService,
                                                ITrackedDownloadService trackedDownloadService,
+                                               IPlatformService platformService,
                                                Logger logger)
         {
             _diskProvider = diskProvider;
-            _diskScanService = diskScanService;
-            _gameService = gameService;
+            _diskElementService = diskElementService;
             _parsingService = parsingService;
             _importDecisionMaker = importDecisionMaker;
             _importApprovedContents = importApprovedContents;
-            _detectSample = detectSample;
             _runtimeInfo = runtimeInfo;
-            _configService = configService;
             _rejectedFileExtensionService = rejectedFileExtensionService;
             _trackedDownloadService = trackedDownloadService;
+            _platformService = platformService;
             _logger = logger;
         }
 
@@ -76,9 +68,9 @@ namespace NzbDrone.Core.MediaFiles
                 results.AddRange(folderResults);
             }
 
-            foreach (var videoFile in _diskScanService.GetVideoFiles(directoryInfo.FullName, false))
+            foreach (var file in _diskElementService.GetCandidateFiles(directoryInfo.FullName))
             {
-                var fileResults = ProcessFile(new FileInfo(videoFile), ImportMode.Auto, null);
+                var fileResults = ProcessFile(new FileInfo(file), ImportMode.Auto, null);
                 results.AddRange(fileResults);
             }
 
@@ -117,36 +109,19 @@ namespace NzbDrone.Core.MediaFiles
             return new List<ImportResult>();
         }
 
-        public bool ShouldDeleteFolder(DirectoryInfo directoryInfo, Game game)
+        public bool ShouldDeleteFolder(DirectoryInfo directoryInfo)
         {
             try
             {
-                var videoFiles = _diskScanService.GetVideoFiles(directoryInfo.FullName);
-                var rarFiles = _diskProvider.GetFiles(directoryInfo.FullName, true).Where(f =>
-                    Path.GetExtension(f).Equals(".rar",
-                        StringComparison.OrdinalIgnoreCase));
-
-                foreach (var videoFile in videoFiles)
+                // The folder of the release is the game itself when it was moved whole
+                if (!_diskProvider.FolderExists(directoryInfo.FullName))
                 {
-                    var contentParseResult = GameReleaseParser.Parse(Path.GetFileName(videoFile));
-
-                    if (contentParseResult == null)
-                    {
-                        _logger.Warn("Unable to parse file on import: [{0}]", videoFile);
-                        return false;
-                    }
-
-                    if (_detectSample.IsSample(game, videoFile) !=
-                        DetectSampleResult.Sample)
-                    {
-                        _logger.Warn("Non-sample file detected: [{0}]", videoFile);
-                        return false;
-                    }
+                    return false;
                 }
 
-                if (rarFiles.Any(f => _diskProvider.GetFileSize(f) > 10.Megabytes()))
+                if (!_diskElementService.HoldsOnlyAccessories(directoryInfo.FullName))
                 {
-                    _logger.Warn("RAR file detected, will require manual cleanup");
+                    _logger.Warn("Folder {0} still holds files that were not imported, will require manual cleanup", directoryInfo.FullName);
                     return false;
                 }
 
@@ -184,34 +159,29 @@ namespace NzbDrone.Core.MediaFiles
 
         private List<ImportResult> ProcessFolder(DirectoryInfo directoryInfo, ImportMode importMode, Game game, DownloadClientItem downloadClientItem)
         {
-            if (_gameService.GamePathExists(directoryInfo.FullName))
-            {
-                _logger.Warn("Unable to process folder that is mapped to an existing game");
-                return new List<ImportResult>
-                {
-                    RejectionResult(ImportRejectionReason.GameFolder, "Import path is mapped to a game folder")
-                };
-            }
-
             var folderInfo = GameReleaseParser.Parse(directoryInfo.Name);
-            var videoFiles = _diskScanService.FilterPaths(directoryInfo.FullName, _diskScanService.GetVideoFiles(directoryInfo.FullName));
             var downloadClientItemInfo = downloadClientItem == null ? null : GameReleaseParser.Parse(downloadClientItem.Title);
+            var platform = GetPlatform(downloadClientItem, downloadClientItemInfo, folderInfo);
+            var element = _diskElementService.Find(directoryInfo.FullName, platform?.Key);
+            var rejection = GetRejection(directoryInfo.FullName, element, platform);
+
+            if (rejection != null)
+            {
+                _logger.Debug("Unable to import {0}: {1}", directoryInfo.FullName, rejection.Message);
+                return new List<ImportResult> { RejectionResult(rejection.Reason, rejection.Message) };
+            }
 
             if (downloadClientItem == null)
             {
-                foreach (var videoFile in videoFiles)
+                var lockedFile = GetFiles(element.Path).FirstOrDefault(_diskProvider.IsFileLocked);
+
+                if (lockedFile != null)
                 {
-                    if (_diskProvider.IsFileLocked(videoFile))
-                    {
-                        return new List<ImportResult>
-                               {
-                                   FileIsLockedResult(videoFile)
-                               };
-                    }
+                    return new List<ImportResult> { FileIsLockedResult(lockedFile) };
                 }
             }
 
-            var decisions = _importDecisionMaker.GetImportDecisions(videoFiles.ToList(), game, downloadClientItem, downloadClientItemInfo, folderInfo, true);
+            var decisions = _importDecisionMaker.GetImportDecisions(new List<string> { element.Path }, game, downloadClientItem, downloadClientItemInfo, folderInfo, true);
             var importResults = _importApprovedContents.Import(decisions, true, downloadClientItem, importMode);
 
             if (importMode == ImportMode.Auto)
@@ -221,7 +191,7 @@ namespace NzbDrone.Core.MediaFiles
 
             if (importMode == ImportMode.Move &&
                 importResults.Any(i => i.Result == ImportResultType.Imported) &&
-                ShouldDeleteFolder(directoryInfo, game))
+                ShouldDeleteFolder(directoryInfo))
             {
                 _logger.Debug("Deleting folder after importing valid files");
 
@@ -233,10 +203,6 @@ namespace NzbDrone.Core.MediaFiles
                 {
                     _logger.Debug(e, "Unable to delete folder after importing: {0}", e.Message);
                 }
-            }
-            else if (importResults.Empty())
-            {
-                importResults.AddIfNotNull(CheckEmptyResultForIssue(directoryInfo.FullName, GetPlatform(downloadClientItem)));
             }
 
             return importResults;
@@ -261,60 +227,19 @@ namespace NzbDrone.Core.MediaFiles
 
         private List<ImportResult> ProcessFile(FileInfo fileInfo, ImportMode importMode, Game game, DownloadClientItem downloadClientItem)
         {
-            if (Path.GetFileNameWithoutExtension(fileInfo.Name).StartsWith("._"))
+            var downloadClientItemInfo = downloadClientItem == null ? null : GameReleaseParser.Parse(downloadClientItem.Title);
+            var fileContentInfo = GameReleaseParser.Parse(Path.GetFileNameWithoutExtension(fileInfo.Name));
+            var platform = GetPlatform(downloadClientItem, downloadClientItemInfo, fileContentInfo);
+            var element = _diskElementService.Find(fileInfo.FullName, platform?.Key);
+            var rejection = GetRejection(fileInfo.FullName, element, platform);
+
+            if (rejection != null)
             {
-                _logger.Debug("[{0}] starts with '._', skipping", fileInfo.FullName);
+                _logger.Debug("Unable to import {0}: {1}", fileInfo.FullName, rejection.Message);
 
                 return new List<ImportResult>
                        {
-                           new ImportResult(new ImportDecision(new LocalContent { Path = fileInfo.FullName }, new ImportRejection(ImportRejectionReason.InvalidFilePath, "Invalid video file, filename starts with '._'")), "Invalid video file, filename starts with '._'")
-                       };
-            }
-
-            var extension = Path.GetExtension(fileInfo.Name);
-
-            if (FileExtensions.DangerousExtensions.Contains(extension))
-            {
-                return new List<ImportResult>
-                {
-                    new ImportResult(new ImportDecision(new LocalContent { Path = fileInfo.FullName },
-                            new ImportRejection(ImportRejectionReason.DangerousFile, $"Caution: Found potentially dangerous file with extension: {extension}")),
-                        $"Caution: Found potentially dangerous file with extension: {extension}")
-                };
-            }
-
-            if (FileExtensions.GetExecutableExtensions(GetPlatform(downloadClientItem)).Contains(extension))
-            {
-                return new List<ImportResult>
-                {
-                    new ImportResult(new ImportDecision(new LocalContent { Path = fileInfo.FullName },
-                            new ImportRejection(ImportRejectionReason.ExecutableFile, $"Caution: Found executable file with extension: '{extension}'")),
-                        $"Caution: Found executable file with extension: '{extension}'")
-                };
-            }
-
-            if (FileExtensions.ParseUserRejectedExtensions(_configService.UserRejectedExtensions).Contains(extension))
-            {
-                return new List<ImportResult>
-                {
-                    new ImportResult(new ImportDecision(new LocalContent
-                            {
-                                Path = fileInfo.FullName
-                            },
-                            new ImportRejection(ImportRejectionReason.UserRejectedExtension, $"Caution: Found file with user defined rejected extension: '{extension}'")),
-                        $"Caution: Found executable file with user defined rejected extension: '{extension}'")
-                };
-            }
-
-            if (extension.IsNullOrWhiteSpace() || !MediaFileExtensions.Extensions.Contains(extension))
-            {
-                _logger.Debug("[{0}] has an unsupported extension: '{1}'", fileInfo.FullName, extension);
-
-                return new List<ImportResult>
-                       {
-                           new ImportResult(new ImportDecision(new LocalContent { Path = fileInfo.FullName },
-                               new ImportRejection(ImportRejectionReason.UnsupportedExtension, $"Invalid video file, unsupported extension: '{extension}'")),
-                               $"Invalid video file, unsupported extension: '{extension}'")
+                           new ImportResult(new ImportDecision(new LocalContent { Path = fileInfo.FullName }, rejection), rejection.Message)
                        };
             }
 
@@ -329,7 +254,6 @@ namespace NzbDrone.Core.MediaFiles
                 }
             }
 
-            var downloadClientItemInfo = downloadClientItem == null ? null : GameReleaseParser.Parse(downloadClientItem.Title);
             var decisions = _importDecisionMaker.GetImportDecisions(new List<string>() { fileInfo.FullName }, game, downloadClientItem, downloadClientItemInfo, null, true);
 
             return _importApprovedContents.Import(decisions, true, downloadClientItem, importMode);
@@ -369,27 +293,35 @@ namespace NzbDrone.Core.MediaFiles
             return new ImportResult(new ImportDecision(null, new ImportRejection(reason, message)), message);
         }
 
-        private Platform GetPlatform(DownloadClientItem downloadClientItem)
+        // The grab knows the platform, the name of the release may not say it
+        private Platform GetPlatform(DownloadClientItem downloadClientItem, params ParsedContentInfo[] parsedContentInfos)
         {
-            return downloadClientItem == null ? null : _trackedDownloadService.Find(downloadClientItem.DownloadId)?.RemoteContent?.Platform;
+            var grabbedPlatform = downloadClientItem == null ? null : _trackedDownloadService.Find(downloadClientItem.DownloadId)?.RemoteContent?.Platform;
+
+            if (grabbedPlatform != null)
+            {
+                return grabbedPlatform;
+            }
+
+            var platformKey = parsedContentInfos.Select(info => info?.PlatformKey).FirstOrDefault(key => key != null);
+
+            return platformKey == null ? null : _platformService.FindByKey(platformKey);
         }
 
-        private ImportResult CheckEmptyResultForIssue(string folder, Platform platform)
+        // A dangerous file comes first: it can make the download fail, even next to the only file of the game
+        private ImportRejection GetRejection(string path, DiskElement element, Platform platform)
         {
-            var files = _diskProvider.GetFiles(folder, true);
-            var rejection = _rejectedFileExtensionService.GetRejection(files, platform);
-
-            if (rejection != null)
+            if (element.Rejection?.Reason == ImportRejectionReason.GameFolder)
             {
-                return RejectionResult(rejection.Reason, rejection.Message);
+                return element.Rejection;
             }
 
-            if (files.Any(file => FileExtensions.ArchiveExtensions.Contains(Path.GetExtension(file))))
-            {
-                return RejectionResult(ImportRejectionReason.ArchiveFile, "Found archive file, might need to be extracted");
-            }
+            return _rejectedFileExtensionService.GetRejection(GetFiles(path), platform) ?? element.Rejection;
+        }
 
-            return null;
+        private IEnumerable<string> GetFiles(string path)
+        {
+            return _diskProvider.FolderExists(path) ? _diskProvider.GetFiles(path, true) : [path];
         }
 
         private void LogInaccessiblePathError(string path)

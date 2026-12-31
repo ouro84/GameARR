@@ -206,7 +206,7 @@ namespace NzbDrone.Core.History
                     EventType = ContentHistoryEventType.DownloadFolderImported,
                     Date = DateTime.UtcNow,
                     Quality = message.ContentInfo.Quality,
-                    SourceTitle = message.ImportedContent.SceneName ?? Path.GetFileNameWithoutExtension(message.ContentInfo.Path),
+                    SourceTitle = message.ImportedContent.SceneName ?? message.ContentInfo.GetNameOnDisk(),
                     GameId = message.ImportedContent.GameId,
                     ContentId = content.Id,
                     DownloadId = downloadId,

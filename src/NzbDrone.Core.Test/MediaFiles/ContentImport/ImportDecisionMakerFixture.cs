@@ -10,6 +10,7 @@ using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.ContentImport;
 using NzbDrone.Core.MediaFiles.ContentImport.Aggregation;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Platforms;
 using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
@@ -68,6 +69,10 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport
                 Contents = new List<Content> { new Content() },
                 Path = @"C:\Test\Unsorted\The.Office.S03E115.DVDRip.Spanish.XviD-OSiTV.avi"
             };
+
+            Mocker.GetMock<IDiskElementService>()
+                  .Setup(s => s.Find(It.IsAny<string>(), It.IsAny<string>()))
+                  .Returns<string, string>((path, platformKey) => new DiskElement(path, false));
 
             GivenVideoFiles(new List<string> { @"C:\Test\Unsorted\The.Office.S03E115.DVDRip.Spanish.XviD-OSiTV.avi".AsOsAgnostic() });
         }
@@ -152,6 +157,34 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport
 
             var result = Subject.GetImportDecisions(_videoFiles, _game);
             result.Single().Rejections.Should().HaveCount(3);
+        }
+
+        [Test]
+        public void should_read_the_element_with_the_platform_of_the_content()
+        {
+            _localContent.Contents = [new Content { PlatformId = 5 }];
+            GivenAugmentationSuccess();
+            GivenSpecifications(_pass1);
+
+            Mocker.GetMock<IPlatformService>().Setup(s => s.GetById(5)).Returns(new Platform { Id = 5, Key = "snes" });
+            Mocker.GetMock<IDiskElementService>()
+                  .Setup(s => s.Find(_videoFiles.Single(), "snes"))
+                  .Returns(new DiskElement("smw.sfc", false));
+
+            Subject.GetImportDecisions(_videoFiles, _game).Single().LocalContent.Path.Should().Be("smw.sfc");
+        }
+
+        [Test]
+        public void should_reject_a_path_that_holds_no_game()
+        {
+            GivenAugmentationSuccess();
+            GivenSpecifications(_pass1);
+
+            Mocker.GetMock<IDiskElementService>()
+                  .Setup(s => s.Find(It.IsAny<string>(), It.IsAny<string>()))
+                  .Returns<string, string>((path, platformKey) => new DiskElement(path, true, null, new ImportRejection(ImportRejectionReason.NoGameFile, "No game file")));
+
+            Subject.GetImportDecisions(_videoFiles, _game).Single().Rejections.Select(r => r.Reason).Should().Equal(ImportRejectionReason.NoGameFile);
         }
 
         [Test]

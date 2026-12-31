@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Net;
@@ -38,6 +37,9 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.Blackhole
                                   .With(d => d.OutputPath = new OsPath(Path.Combine(_completedDownloadFolder, _title)))
                                   .Build();
 
+            Mocker.GetMock<IDiskElementService>().Setup(s => s.GetCandidateFolders(It.IsAny<string>())).Returns([]);
+            Mocker.GetMock<IDiskElementService>().Setup(s => s.GetCandidateFiles(It.IsAny<string>())).Returns([]);
+
             Mocker.SetConstant<IScanWatchFolder>(Mocker.Resolve<ScanWatchFolder>());
 
             Subject.Definition = new DownloadClientDefinition();
@@ -50,9 +52,6 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.Blackhole
             Mocker.GetMock<IDiskProvider>()
                 .Setup(c => c.OpenWriteStream(It.IsAny<string>()))
                 .Returns(() => new FileStream(GetTempFilePath(), FileMode.Create));
-
-            Mocker.GetMock<IDiskScanService>().Setup(c => c.FilterPaths(It.IsAny<string>(), It.IsAny<IEnumerable<string>>(), It.IsAny<bool>()))
-                  .Returns<string, IEnumerable<string>, bool>((b, s, c) => s.ToList());
         }
 
         protected void GivenFailedDownload()
@@ -66,9 +65,9 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.Blackhole
         {
             var targetDir = Path.Combine(_completedDownloadFolder, _title);
 
-            Mocker.GetMock<IDiskProvider>()
-                .Setup(c => c.GetDirectories(_completedDownloadFolder))
-                .Returns(new[] { targetDir });
+            Mocker.GetMock<IDiskElementService>()
+                .Setup(c => c.GetCandidateFolders(_completedDownloadFolder))
+                .Returns([targetDir]);
 
             Mocker.GetMock<IDiskProvider>()
                 .Setup(c => c.GetFiles(targetDir, true))

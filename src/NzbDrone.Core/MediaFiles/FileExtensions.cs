@@ -86,7 +86,7 @@ namespace NzbDrone.Core.MediaFiles
             title = FileExtensionRegex.Replace(title, m =>
             {
                 var extension = m.Value.ToLower();
-                if (MediaFileExtensions.Extensions.Contains(extension) || UsenetExtensions.Contains(extension))
+                if (GameFileExtensions.RemovableFromTitle.Contains(extension) || UsenetExtensions.Contains(extension))
                 {
                     return string.Empty;
                 }

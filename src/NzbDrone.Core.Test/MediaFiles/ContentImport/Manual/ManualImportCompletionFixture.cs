@@ -13,6 +13,7 @@ using NzbDrone.Core.MediaFiles.ContentImport.Aggregation;
 using NzbDrone.Core.MediaFiles.ContentImport.Manual;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Platforms;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
@@ -56,6 +57,14 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Manual
                   .Setup(s => s.Import(It.IsAny<List<ImportDecision>>(), It.IsAny<bool>(), It.IsAny<DownloadClientItem>(), It.IsAny<ImportMode>()))
                   .Returns<List<ImportDecision>, bool, DownloadClientItem, ImportMode>((decisions, _, _, _) =>
                       decisions.Select(d => new ImportResult(d, new ContentFile { GameId = d.LocalContent.Game.Id })).ToList());
+
+            Mocker.GetMock<IPlatformService>()
+                  .Setup(s => s.GetById(It.IsAny<int>()))
+                  .Returns(new Platform { Key = "ps2" });
+
+            Mocker.GetMock<IDiskElementService>()
+                  .Setup(s => s.Find(It.IsAny<string>(), "ps2"))
+                  .Returns<string, string>((path, _) => new DiskElement(path, false));
 
             Mocker.GetMock<IDiskProvider>()
                   .Setup(s => s.FolderExists(It.IsAny<string>()))
@@ -118,6 +127,55 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Manual
             _completedEvents.Should().HaveCount(2);
             _completedEvents.Single(e => e.TrackedDownload.DownloadItem.DownloadId == "download1").Game.Id.Should().Be(1);
             _completedEvents.Single(e => e.TrackedDownload.DownloadItem.DownloadId == "download2").Game.Id.Should().Be(2);
+        }
+
+        private void VerifyNoImport()
+        {
+            Mocker.GetMock<IImportApprovedContents>()
+                  .Verify(v => v.Import(It.IsAny<List<ImportDecision>>(), It.IsAny<bool>(), It.IsAny<DownloadClientItem>(), It.IsAny<ImportMode>()), Times.Never());
+
+            _completedEvents.Should().BeEmpty();
+            ExceptionVerification.ExpectedWarns(1);
+        }
+
+        [Test]
+        public void should_refuse_to_link_a_file_to_several_contents()
+        {
+            GivenTrackedDownload("download1");
+
+            var file = GivenFile(1, "download1");
+            file.ContentIds = [1, 2];
+
+            Subject.Execute(new ManualImportCommand { Files = [file], ImportMode = ImportMode.Auto });
+
+            VerifyNoImport();
+        }
+
+        [Test]
+        public void should_refuse_a_folder_that_holds_a_game_folder()
+        {
+            GivenTrackedDownload("download1");
+
+            Mocker.GetMock<IDiskElementService>()
+                  .Setup(s => s.Find(It.IsAny<string>(), "ps2"))
+                  .Returns<string, string>((path, _) => new DiskElement(path, true, null, new ImportRejection(ImportRejectionReason.GameFolder, "Game folder")));
+
+            Subject.Execute(new ManualImportCommand { Files = [GivenFile(1, "download1")], ImportMode = ImportMode.Auto });
+
+            VerifyNoImport();
+        }
+
+        [Test]
+        public void should_import_the_folder_read_with_the_platform_of_the_content()
+        {
+            Mocker.GetMock<IDiskElementService>()
+                  .Setup(s => s.Find(It.IsAny<string>(), "ps2"))
+                  .Returns(new DiskElement(@"C:\Test\Downloads\Game".AsOsAgnostic(), true));
+
+            Subject.Execute(new ManualImportCommand { Files = [GivenFile(1, null)], ImportMode = ImportMode.Auto });
+
+            Mocker.GetMock<IImportApprovedContents>()
+                  .Verify(v => v.Import(It.Is<List<ImportDecision>>(l => l.Single().LocalContent.IsFolder && l.Single().LocalContent.Path.EndsWith("Game")), It.IsAny<bool>(), null, ImportMode.Auto), Times.Once());
         }
     }
 }

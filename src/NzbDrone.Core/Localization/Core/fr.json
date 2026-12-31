@@ -1007,7 +1007,7 @@
     "InteractiveImport": "Importation interactive",
     "InteractiveImportLoadError": "Impossible de charger les éléments d'importation manuelle",
     "InteractiveImportMultipleQueueItems": "Éléments de file d'attente multiples",
-    "InteractiveImportNoFilesFound": "Aucun fichier vidéo n'a été trouvé dans le dossier sélectionné",
+    "InteractiveImportNoFilesFound": "Aucun jeu n'a été trouvé dans le dossier sélectionné",
     "InteractiveImportNoImportMode": "Un mode d'importation doit être sélectionné",
     "InteractiveImportNoLanguage": "La ou les langues doivent être choisies pour chaque fichier sélectionné",
     "InteractiveImportNoQuality": "La qualité doit être choisie pour chaque fichier sélectionné",

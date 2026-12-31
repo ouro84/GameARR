@@ -110,7 +110,7 @@ namespace NzbDrone.Core.MediaFiles
                 }
 
                 var platformId = contentsInFile.First().PlatformId;
-                var newPath = _filenameBuilder.BuildFilePath(contentsInFile.First(), game, file, Path.GetExtension(contentFilePath));
+                var newPath = _filenameBuilder.BuildFilePath(contentsInFile.First(), game, file, file.GetExtension());
 
                 if (!contentFilePath.PathEquals(newPath, StringComparison.Ordinal))
                 {
@@ -170,7 +170,7 @@ namespace NzbDrone.Core.MediaFiles
 
             if (renamed.Any())
             {
-                _diskProvider.RemoveEmptySubfolders(game.Path);
+                _diskProvider.RemoveEmptyFolders(game.Path, _mediaFileService.GetFolderPaths(game));
 
                 _eventAggregator.PublishEvent(new GameRenamedEvent(game, renamed));
             }

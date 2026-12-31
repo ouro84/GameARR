@@ -15,6 +15,9 @@ namespace NzbDrone.Core.MediaFiles
         public int PlatformId { get; set; }
         public string RelativePath { get; set; }
         public string Path { get; set; }
+
+        // The game is a whole folder, whose files are not followed one by one (ADR 0007)
+        public bool IsFolder { get; set; }
         public long Size { get; set; }
         public DateTime DateAdded { get; set; }
         public string OriginalFilePath { get; set; }
@@ -30,6 +33,12 @@ namespace NzbDrone.Core.MediaFiles
 
         // Null when the release of the file is not known, as after a disk scan
         public ReleaseCriteria Criteria { get; set; }
+
+        // What follows the last dot of a folder name is a part of the name
+        public string GetExtension()
+        {
+            return IsFolder ? string.Empty : System.IO.Path.GetExtension(RelativePath ?? Path);
+        }
 
         public override string ToString()
         {

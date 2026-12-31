@@ -1,11 +1,9 @@
 using System;
-using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using NLog;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Instrumentation;
-using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Qualities;
 
 namespace NzbDrone.Core.Parser
@@ -76,25 +74,7 @@ namespace NzbDrone.Core.Parser
 
             name = name.Trim();
 
-            var result = ParseQualityName(name);
-
-            // Based on extension
-            if (result.Quality == Quality.Unknown && !name.ContainsInvalidPathChars())
-            {
-                try
-                {
-                    result.Quality = MediaFileExtensions.GetQualityForExtension(Path.GetExtension(name));
-                    result.SourceDetectionSource = QualityDetectionSource.Extension;
-                    result.ResolutionDetectionSource = QualityDetectionSource.Extension;
-                }
-                catch (ArgumentException)
-                {
-                    // Swallow exception for cases where string contains illegal
-                    // path characters.
-                }
-            }
-
-            return result;
+            return ParseQualityName(name);
         }
 
         public static QualityModel ParseQualityName(string name)
@@ -431,23 +411,6 @@ namespace NzbDrone.Core.Parser
                 {
                     result.SourceDetectionSource = QualityDetectionSource.Name;
                     source = QualitySource.BlurayRaw;
-                }
-                else
-                {
-                    try
-                    {
-                        var quality = MediaFileExtensions.GetQualityForExtension(name.GetPathExtension());
-
-                        if (quality != Quality.Unknown)
-                        {
-                            result.SourceDetectionSource = QualityDetectionSource.Extension;
-                            source = quality.Source;
-                        }
-                    }
-                    catch (ArgumentException ex)
-                    {
-                        Logger.Debug(ex, "Unable to parse quality from extension");
-                    }
                 }
 
                 if (resolution == Resolution.R2160p)

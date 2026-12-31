@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using NLog;
@@ -52,6 +54,8 @@ namespace NzbDrone.Core.MediaFiles
                 throw new RootFolderNotFoundException($"Root folder '{rootFolder}' was not found.");
             }
 
+            EnsureNoFolderIsReplaced(contentFile, localContent, existingFiles.Select(e => e.First()));
+
             foreach (var existingFile in existingFiles)
             {
                 var file = existingFile.First();
@@ -85,6 +89,20 @@ namespace NzbDrone.Core.MediaFiles
             }
 
             return moveFileResult;
+        }
+
+        // The old game is deleted before the new one is in place, which a folder cannot afford
+        private void EnsureNoFolderIsReplaced(ContentFile contentFile, LocalContent localContent, IEnumerable<ContentFile> existingFiles)
+        {
+            foreach (var existingFile in existingFiles.Where(e => e.IsFolder || contentFile.IsFolder))
+            {
+                var path = Path.Combine(localContent.Game.Path, existingFile.RelativePath);
+
+                if (_diskProvider.ElementExists(path))
+                {
+                    throw new NotSupportedException($"Replacing a game stored in a folder is not supported yet, delete '{path}' first");
+                }
+            }
         }
     }
 }

@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Text.RegularExpressions;
 using NLog;
+using NzbDrone.Common;
 using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Instrumentation.Extensions;
@@ -12,9 +12,10 @@ using NzbDrone.Core.Configuration;
 using NzbDrone.Core.MediaFiles.Commands;
 using NzbDrone.Core.MediaFiles.ContentImport;
 using NzbDrone.Core.MediaFiles.Events;
-using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Messaging.Events;
+using NzbDrone.Core.Organizer;
+using NzbDrone.Core.Platforms;
 using NzbDrone.Core.RootFolders;
 using NzbDrone.Core.Tv;
 
@@ -23,8 +24,7 @@ namespace NzbDrone.Core.MediaFiles
     public interface IDiskScanService
     {
         void Scan(Game game);
-        string[] GetVideoFiles(string path, bool allDirectories = true);
-        List<string> FilterPaths(string basePath, IEnumerable<string> files, bool filterExtras = true);
+        List<DiskElement> FindUnlinkedElements(Game game, List<ContentFile> gameFiles);
     }
 
     public class DiskScanService :
@@ -39,7 +39,10 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IMediaFileService _mediaFileService;
         private readonly IMediaFileTableCleanupService _mediaFileTableCleanupService;
         private readonly IRootFolderService _rootFolderService;
-        private readonly IUpdateMediaInfo _updateMediaInfoService;
+        private readonly IDiskElementService _diskElementService;
+        private readonly IContentService _contentService;
+        private readonly IPlatformService _platformService;
+        private readonly IBuildFileNames _buildFileNames;
         private readonly IEventAggregator _eventAggregator;
         private readonly Logger _logger;
 
@@ -51,7 +54,10 @@ namespace NzbDrone.Core.MediaFiles
                                IMediaFileService mediaFileService,
                                IMediaFileTableCleanupService mediaFileTableCleanupService,
                                IRootFolderService rootFolderService,
-                               IUpdateMediaInfo updateMediaInfoService,
+                               IDiskElementService diskElementService,
+                               IContentService contentService,
+                               IPlatformService platformService,
+                               IBuildFileNames buildFileNames,
                                IEventAggregator eventAggregator,
                                Logger logger)
         {
@@ -63,15 +69,13 @@ namespace NzbDrone.Core.MediaFiles
             _mediaFileService = mediaFileService;
             _mediaFileTableCleanupService = mediaFileTableCleanupService;
             _rootFolderService = rootFolderService;
-            _updateMediaInfoService = updateMediaInfoService;
+            _diskElementService = diskElementService;
+            _contentService = contentService;
+            _platformService = platformService;
+            _buildFileNames = buildFileNames;
             _eventAggregator = eventAggregator;
             _logger = logger;
         }
-
-        private static readonly Regex ExcludedExtrasSubFolderRegex = new Regex(@"(?:\\|\/|^)(?:extras|extrafanart|behind the scenes|deleted scenes|featurettes|interviews|other|scenes|samples|shorts|trailers|theme[-_. ]music|backdrops)(?:\\|\/)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
-        private static readonly Regex ExcludedSubFoldersRegex = new Regex(@"(?:\\|\/|^)(?:@eadir|\.@__thumb|plex versions|\.[^\\/]+)(?:\\|\/)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
-        private static readonly Regex ExcludedExtraFilesRegex = new Regex(@"(-(trailer|other|behindthescenes|deleted|featurette|interview|scene|short)\.[^.]+$)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
-        private static readonly Regex ExcludedFilesRegex = new Regex(@"^\.(_|unmanic|DS_Store$)|^Thumbs\.db$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
         public void Scan(Game game)
         {
@@ -119,24 +123,23 @@ namespace NzbDrone.Core.MediaFiles
                     _logger.Debug("Game folder doesn't exist: {0}", game.Path);
                 }
 
-                CleanMediaFiles(game, new List<string>());
+                CleanMediaFiles(game);
                 CompletedScanning(game);
 
                 return;
             }
 
-            var videoFilesStopwatch = Stopwatch.StartNew();
-            var mediaFileList = FilterPaths(game.Path, GetVideoFiles(game.Path)).ToList();
-            videoFilesStopwatch.Stop();
-            _logger.Trace("Finished getting content files for: {0} [{1}]", game, videoFilesStopwatch.Elapsed);
-
-            CleanMediaFiles(game, mediaFileList);
+            CleanMediaFiles(game);
 
             var gameFiles = _mediaFileService.GetFilesByGame(game.Id);
-            var unmappedFiles = MediaFileService.FilterExistingFiles(mediaFileList, gameFiles, game);
+
+            var elementsStopwatch = Stopwatch.StartNew();
+            var elements = FindUnlinkedElements(game, gameFiles);
+            elementsStopwatch.Stop();
+            _logger.Trace("Finished finding unlinked files and folders for: {0} [{1}]", game, elementsStopwatch.Elapsed);
 
             var decisionsStopwatch = Stopwatch.StartNew();
-            var decisions = _importDecisionMaker.GetImportDecisions(unmappedFiles, game, false);
+            var decisions = _importDecisionMaker.GetImportDecisions(elements.Where(e => e.Rejection == null).Select(e => e.Path).ToList(), game, false);
             decisionsStopwatch.Stop();
             _logger.Trace("Import decisions complete for: {0} [{1}]", game, decisionsStopwatch.Elapsed);
             _importApprovedContents.Import(decisions, false);
@@ -149,7 +152,7 @@ namespace NzbDrone.Core.MediaFiles
             foreach (var file in gameFiles)
             {
                 var path = Path.Combine(game.Path, file.RelativePath);
-                var fileSize = _diskProvider.GetFileSize(path);
+                var fileSize = _diskProvider.GetElementSize(path);
 
                 if (file.Size == fileSize)
                 {
@@ -157,14 +160,9 @@ namespace NzbDrone.Core.MediaFiles
                 }
 
                 file.Size = fileSize;
-
-                if (!_updateMediaInfoService.Update(file, game))
-                {
-                    filesToUpdate.Add(file);
-                }
+                filesToUpdate.Add(file);
             }
 
-            // Update any files that had a file size change, but didn't get media info updated.
             if (filesToUpdate.Any())
             {
                 _mediaFileService.Update(filesToUpdate);
@@ -173,15 +171,15 @@ namespace NzbDrone.Core.MediaFiles
             fileInfoStopwatch.Stop();
             _logger.Trace("Reprocessing existing files complete for: {0} [{1}]", game, decisionsStopwatch.Elapsed);
 
-            RemoveEmptyGameFolder(game.Path);
+            RemoveEmptyGameFolder(game);
 
             CompletedScanning(game);
         }
 
-        private void CleanMediaFiles(Game game, List<string> mediaFileList)
+        private void CleanMediaFiles(Game game)
         {
             _logger.Debug("{0} Cleaning up media files in DB", game);
-            _mediaFileTableCleanupService.Clean(game, mediaFileList);
+            _mediaFileTableCleanupService.Clean(game);
         }
 
         private void CompletedScanning(Game game)
@@ -190,35 +188,44 @@ namespace NzbDrone.Core.MediaFiles
             _eventAggregator.PublishEvent(new GameScannedEvent(game));
         }
 
-        public string[] GetVideoFiles(string path, bool allDirectories = true)
+        // A linked folder is one game: nothing in it is another one
+        public List<DiskElement> FindUnlinkedElements(Game game, List<ContentFile> gameFiles)
         {
-            _logger.Debug("Scanning '{0}' for video files", path);
+            var linkedPaths = gameFiles.Select(f => Path.Combine(game.Path, f.RelativePath)).ToList();
+            var portPlatformKeys = new Dictionary<string, string>(PathEqualityComparer.Instance);
 
-            var filesOnDisk = _diskProvider.GetFiles(path, allDirectories).ToList();
-
-            var mediaFileList = filesOnDisk.Where(file => MediaFileExtensions.Extensions.Contains(Path.GetExtension(file)))
-                                           .ToList();
-
-            _logger.Trace("{0} files were found in {1}", filesOnDisk.Count, path);
-            _logger.Debug("{0} video files were found in {1}", mediaFileList.Count, path);
-
-            return mediaFileList.ToArray();
-        }
-
-        public List<string> FilterPaths(string basePath, IEnumerable<string> paths, bool filterExtras = true)
-        {
-            var filteredPaths = paths.Where(path => !ExcludedSubFoldersRegex.IsMatch(basePath.GetRelativePath(path)))
-                        .Where(path => !ExcludedFilesRegex.IsMatch(Path.GetFileName(path)))
-                        .ToList();
-
-            if (filterExtras)
+            foreach (var platformId in _contentService.GetContentByGame(game.Id).Select(c => c.PlatformId).Distinct())
             {
-                filteredPaths = filteredPaths.Where(path => !ExcludedExtrasSubFolderRegex.IsMatch(basePath.GetRelativePath(path)))
-                                             .Where(path => !ExcludedExtraFilesRegex.IsMatch(Path.GetFileName(path)))
-                                             .ToList();
+                portPlatformKeys[_buildFileNames.BuildPortPath(game, platformId)] = _platformService.GetById(platformId).Key;
             }
 
-            return filteredPaths;
+            return FindUnlinkedElements(game.Path, null, linkedPaths, portPlatformKeys);
+        }
+
+        private List<DiskElement> FindUnlinkedElements(string folder, string platformKey, List<string> linkedPaths, Dictionary<string, string> portPlatformKeys)
+        {
+            var elements = new List<DiskElement>();
+
+            foreach (var path in _diskElementService.GetCandidates(folder))
+            {
+                if (linkedPaths.Any(linkedPath => linkedPath.PathEquals(path)))
+                {
+                    continue;
+                }
+
+                var isPortFolder = portPlatformKeys.TryGetValue(path, out var portPlatformKey);
+
+                if (isPortFolder || linkedPaths.Any(path.IsParentPath))
+                {
+                    elements.AddRange(FindUnlinkedElements(path, portPlatformKey ?? platformKey, linkedPaths, portPlatformKeys));
+                }
+                else
+                {
+                    elements.Add(_diskElementService.FindByName(path, platformKey));
+                }
+            }
+
+            return elements;
         }
 
         private void SetPermissions(string path)
@@ -239,11 +246,13 @@ namespace NzbDrone.Core.MediaFiles
             }
         }
 
-        private void RemoveEmptyGameFolder(string path)
+        private void RemoveEmptyGameFolder(Game game)
         {
+            var path = game.Path;
+
             if (_configService.DeleteEmptyFolders)
             {
-                _diskProvider.RemoveEmptySubfolders(path);
+                _diskProvider.RemoveEmptyFolders(path, _mediaFileService.GetFolderPaths(game));
 
                 if (_diskProvider.FolderEmpty(path))
                 {

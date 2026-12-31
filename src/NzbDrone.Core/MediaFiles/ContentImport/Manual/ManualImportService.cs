@@ -33,6 +33,7 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
         private readonly IDiskProvider _diskProvider;
         private readonly IParsingService _parsingService;
         private readonly IDiskScanService _diskScanService;
+        private readonly IDiskElementService _diskElementService;
         private readonly IMakeImportDecision _importDecisionMaker;
         private readonly IGameService _gameService;
         private readonly IContentService _contentService;
@@ -50,6 +51,7 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
         public ManualImportService(IDiskProvider diskProvider,
                                    IParsingService parsingService,
                                    IDiskScanService diskScanService,
+                                   IDiskElementService diskElementService,
                                    IMakeImportDecision importDecisionMaker,
                                    IGameService gameService,
                                    IContentService contentService,
@@ -67,6 +69,7 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
             _diskProvider = diskProvider;
             _parsingService = parsingService;
             _diskScanService = diskScanService;
+            _diskElementService = diskElementService;
             _importDecisionMaker = importDecisionMaker;
             _gameService = gameService;
             _contentService = contentService;
@@ -93,24 +96,21 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
 
             if (!platformId.HasValue && directoryInfo.Exists)
             {
-                var mediaFiles = _diskScanService.FilterPaths(game.Path, _diskScanService.GetVideoFiles(game.Path)).ToList();
-                var unmappedFiles = MediaFileService.FilterExistingFiles(mediaFiles, gameFiles, game);
-
-                items.AddRange(unmappedFiles.Select(file =>
+                items.AddRange(_diskScanService.FindUnlinkedElements(game, gameFiles).Select(element =>
                     new ManualImportItem
                     {
-                        Path = Path.Combine(game.Path, file),
+                        Path = element.Path,
                         FolderName = directoryInfo.Name,
-                        RelativePath = game.Path.GetRelativePath(file),
-                        Name = Path.GetFileNameWithoutExtension(file),
+                        RelativePath = game.Path.GetRelativePath(element.Path),
+                        Name = GetName(element.Path, element.IsFolder),
                         Game = game,
                         PlatformId = null,
                         Contents = new List<Content>(),
                         ReleaseGroup = null,
                         Quality = new QualityModel(Quality.Unknown),
                         Languages = new List<Language> { Language.Unknown },
-                        Size = _diskProvider.GetFileSize(file),
-                        Rejections = Enumerable.Empty<ImportRejection>()
+                        Size = _diskProvider.GetElementSize(element.Path),
+                        Rejections = element.Rejection == null ? [] : [element.Rejection]
                     }));
             }
 
@@ -131,6 +131,8 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
                 path = trackedDownload.ImportItem.OutputPath.FullPath;
             }
 
+            path = Path.TrimEndingDirectorySeparator(path);
+
             if (!_diskProvider.FolderExists(path))
             {
                 if (!_diskProvider.FileExists(path))
@@ -139,15 +141,16 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
                 }
 
                 var rootFolder = Path.GetDirectoryName(path);
-                return new List<ManualImportItem> { ProcessFile(rootFolder, rootFolder, path, downloadId) };
+                return new List<ManualImportItem> { ProcessElement(rootFolder, path, downloadId) };
             }
 
-            return ProcessFolder(path, path, downloadId, gameId, filterExistingFiles);
+            return ProcessFolder(path, downloadId, gameId, filterExistingFiles);
         }
 
         public ManualImportItem ReprocessItem(string path, string downloadId, int gameId, int? platformId, List<int> contentIds, string releaseGroup, QualityModel quality, List<Language> languages, int indexerFlags)
         {
             var rootFolder = Path.GetDirectoryName(path);
+            var isFolder = _diskProvider.FolderExists(path);
             var game = _gameService.GetGame(gameId);
 
             var languageParse = LanguageParser.ParseLanguages(path);
@@ -162,7 +165,7 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
             {
                 var downloadClientItem = GetTrackedDownload(downloadId)?.DownloadItem;
                 var contents = _contentService.GetContents(contentIds);
-                var finalReleaseGroup = releaseGroup ?? Parser.Parser.ParsePath(path)?.ReleaseGroup;
+                var finalReleaseGroup = releaseGroup ?? Parser.Parser.ParsePath(path, isFolder)?.ReleaseGroup;
                 var finalQuality = quality.Quality == Quality.Unknown ? QualityParser.ParseQuality(path) : quality;
                 var finalLanguages =
                     languages?.Count <= 1 && (languages?.SingleOrDefault() ?? Language.Unknown) == Language.Unknown
@@ -172,13 +175,14 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
                 var localContent = new LocalContent();
                 localContent.Game = game;
                 localContent.Contents = contents;
-                localContent.FileContentInfo = Parser.Parser.ParsePath(path);
+                localContent.IsFolder = isFolder;
+                localContent.FileContentInfo = Parser.Parser.ParsePath(path, isFolder);
                 localContent.DownloadClientContentInfo = downloadClientItem == null ? null : GameReleaseParser.Parse(downloadClientItem.Title);
                 localContent.DownloadItem = downloadClientItem;
                 localContent.Path = path;
                 localContent.SceneSource = SceneSource(game, rootFolder);
                 localContent.ExistingFile = game.Path.IsParentPath(path);
-                localContent.Size = _diskProvider.GetFileSize(path);
+                localContent.Size = _diskProvider.GetElementSize(path);
                 localContent.ReleaseGroup = finalReleaseGroup;
                 localContent.Languages = finalLanguages;
                 localContent.Quality = finalQuality;
@@ -198,8 +202,14 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
                 localContent.IndexerFlags = (IndexerFlags)indexerFlags;
 
                 var decision = _importDecisionMaker.GetDecision(localContent, downloadClientItem);
+                var item = MapItem(decision, rootFolder, downloadId, null);
 
-                return MapItem(decision, rootFolder, downloadId, null);
+                // The path identifies the item: the file to take in the folder is read again by the import
+                item.Path = path;
+                item.RelativePath = rootFolder.GetRelativePath(path);
+                item.Name = GetName(path, isFolder);
+
+                return item;
             }
 
             // This case will happen if the user selected a port, but didn't select the contents in the port then changed the language or quality.
@@ -213,7 +223,8 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
                 {
                     Game = game,
                     Contents = new List<Content>(),
-                    FileContentInfo = Parser.Parser.ParsePath(path),
+                    IsFolder = isFolder,
+                    FileContentInfo = Parser.Parser.ParsePath(path, isFolder),
                     DownloadClientContentInfo = downloadClientItem == null
                         ? null
                         : GameReleaseParser.Parse(downloadClientItem.Title),
@@ -221,8 +232,8 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
                     Path = path,
                     SceneSource = SceneSource(game, rootFolder),
                     ExistingFile = game.Path.IsParentPath(path),
-                    Size = _diskProvider.GetFileSize(path),
-                    ReleaseGroup = releaseGroup ?? Parser.Parser.ParsePath(path)?.ReleaseGroup,
+                    Size = _diskProvider.GetElementSize(path),
+                    ReleaseGroup = releaseGroup ?? Parser.Parser.ParsePath(path, isFolder)?.ReleaseGroup,
                     Languages = languages?.Count <= 1 && (languages?.SingleOrDefault() ?? Language.Unknown) == Language.Unknown ? LanguageParser.ParseLanguages(path) : languages,
                     Quality = quality.Quality == Quality.Unknown ? QualityParser.ParseQuality(path) : quality,
                     IndexerFlags = (IndexerFlags)indexerFlags
@@ -231,88 +242,70 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
                 return MapItem(new ImportDecision(localContent, new ImportRejection(ImportRejectionReason.NoContents, "Contents not selected")), rootFolder, downloadId, null);
             }
 
-            return ProcessFile(rootFolder, rootFolder, path, downloadId, game);
+            return ProcessElement(rootFolder, path, downloadId, game);
         }
 
-        private List<ManualImportItem> ProcessFolder(string rootFolder, string baseFolder, string downloadId, int? gameId, bool filterExistingFiles)
+        private List<ManualImportItem> ProcessFolder(string folder, string downloadId, int? gameId, bool filterExistingFiles)
         {
-            DownloadClientItem downloadClientItem = null;
-            Game game = null;
+            var trackedDownload = GetTrackedDownload(downloadId);
+            var folderName = new DirectoryInfo(folder).Name;
+            var game = gameId.HasValue
+                ? _gameService.GetGame(gameId.Value)
+                : _parsingService.GetGame(folderName) ?? trackedDownload?.RemoteContent?.Game;
 
-            var directoryInfo = new DirectoryInfo(baseFolder);
-
-            if (gameId.HasValue)
+            if (game != null && !SceneSource(game, folder))
             {
-                game = _gameService.GetGame(gameId.Value);
-            }
-            else
-            {
-                game = _parsingService.GetGame(directoryInfo.Name);
+                return ProcessLibraryFolder(folder, folderName, game, filterExistingFiles);
             }
 
-            if (downloadId.IsNotNullOrWhiteSpace())
+            // A download is one game. Any other folder is one game too when its name gives the game.
+            if (game != null || trackedDownload != null)
             {
-                var trackedDownload = _trackedDownloadService.Find(downloadId);
-                downloadClientItem = trackedDownload.DownloadItem;
-
-                if (game == null)
-                {
-                    game = trackedDownload.RemoteContent?.Game;
-                }
+                return new List<ManualImportItem> { ProcessElement(folder.GetParentPath(), folder, downloadId, game) };
             }
 
-            if (game == null)
+            var candidates = _diskElementService.GetCandidates(folder);
+
+            if (candidates.Count > 100)
             {
-                // Filter paths based on the rootFolder, so files in subfolders that should be ignored are ignored.
-                // It will lead to some extra directories being checked for files, but it saves the processing of them and is cleaner than
-                // teaching FilterPaths to know whether it's processing a file or a folder and changing it's filtering based on that.
-
-                // If the game is unknown for the directory and there are more than 100 files in the folder don't process the items before returning.
-                var files = _diskScanService.FilterPaths(rootFolder, _diskScanService.GetVideoFiles(baseFolder, false));
-
-                if (files.Count > 100)
-                {
-                    _logger.Warn("Unable to determine game from folder name and found more than 100 files. Skipping parsing");
-                    return ProcessDownloadDirectory(rootFolder, files);
-                }
-
-                var subfolders = _diskScanService.FilterPaths(rootFolder, _diskProvider.GetDirectories(baseFolder));
-
-                var processedFiles = files.Select(file => ProcessFile(rootFolder, baseFolder, file, downloadId));
-                var processedFolders = subfolders.SelectMany(subfolder => ProcessFolder(rootFolder, subfolder, downloadId, null, filterExistingFiles));
-
-                return processedFiles.Concat(processedFolders).Where(i => i != null).ToList();
+                _logger.Warn("Unable to determine game from folder name and found more than 100 files and folders. Skipping parsing");
+                return ProcessDownloadDirectory(folder, candidates);
             }
 
-            var downloadClientItemInfo = downloadClientItem == null ? null : GameReleaseParser.Parse(downloadClientItem.Title);
-            var folderInfo = GameReleaseParser.Parse(directoryInfo.Name);
-            var gameFiles = _diskScanService.FilterPaths(rootFolder, _diskScanService.GetVideoFiles(baseFolder).ToList());
-            var decisions = _importDecisionMaker.GetImportDecisions(gameFiles, game, downloadClientItem, downloadClientItemInfo, folderInfo, SceneSource(game, baseFolder), filterExistingFiles);
-
-            return decisions.Select(decision => MapItem(decision, rootFolder, downloadId, directoryInfo.Name)).ToList();
+            return candidates.Select(path => ProcessElement(folder, path, downloadId)).ToList();
         }
 
-        private ManualImportItem ProcessFile(string rootFolder, string baseFolder, string file, string downloadId, Game game = null)
+        private List<ManualImportItem> ProcessLibraryFolder(string folder, string folderName, Game game, bool filterExistingFiles)
         {
+            var gameFiles = filterExistingFiles ? _mediaFileService.GetFilesByGame(game.Id) : new List<ContentFile>();
+            var paths = _diskScanService.FindUnlinkedElements(game, gameFiles)
+                .Select(element => element.Path)
+                .Where(path => folder.PathEquals(path) || folder.IsParentPath(path))
+                .ToList();
+
+            return _importDecisionMaker.GetImportDecisions(paths, game, null, null, null, false, false)
+                .Select(decision => MapItem(decision, folder, null, folderName))
+                .ToList();
+        }
+
+        private ManualImportItem ProcessElement(string rootFolder, string path, string downloadId, Game game = null)
+        {
+            var isFolder = _diskProvider.FolderExists(path);
+            var folderName = isFolder ? Path.GetFileName(path) : null;
+
             try
             {
                 var trackedDownload = GetTrackedDownload(downloadId);
-                var relativeFile = baseFolder.GetRelativePath(file);
+                var relativePath = rootFolder.GetRelativePath(path);
+                var fileContentInfo = Parser.Parser.ParsePath(path, isFolder);
 
                 var candidateMatches = new List<List<Game>>();
 
                 if (game == null)
                 {
-                    var folderMatch = _parsingService.GetGameMatch(relativeFile.Split('\\', '/')[0]);
-                    game = folderMatch.Game;
-                    candidateMatches.Add(folderMatch.AmbiguousGames);
-                }
-
-                if (game == null)
-                {
-                    var fileMatch = _parsingService.GetGameMatch(relativeFile);
-                    game = fileMatch.Game;
-                    candidateMatches.Add(fileMatch.AmbiguousGames);
+                    var nameMatch = _parsingService.GetGameMatch(relativePath);
+                    game = nameMatch.Game;
+                    candidateMatches.Add(nameMatch.AmbiguousGames);
                 }
 
                 if (trackedDownload != null && game == null)
@@ -320,92 +313,95 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
                     game = trackedDownload?.RemoteContent?.Game;
                 }
 
-                if (game == null)
+                if (game == null && fileContentInfo != null)
                 {
-                    var relativeParseInfo = Parser.Parser.ParsePath(relativeFile);
+                    var titleMatches = _gameService.FindAllByTitle(fileContentInfo.GameTitle);
 
-                    if (relativeParseInfo != null)
+                    if (titleMatches.Count == 1)
                     {
-                        var titleMatches = _gameService.FindAllByTitle(relativeParseInfo.GameTitle);
-
-                        if (titleMatches.Count == 1)
-                        {
-                            game = titleMatches.First();
-                        }
-
-                        candidateMatches.Add(titleMatches);
+                        game = titleMatches.First();
                     }
+
+                    candidateMatches.Add(titleMatches);
                 }
 
                 candidateMatches.Add(trackedDownload?.RemoteContent?.AmbiguousGames);
 
                 if (game == null)
                 {
+                    var element = _diskElementService.Find(path, trackedDownload?.RemoteContent?.Platform?.Key ?? fileContentInfo?.PlatformKey);
                     var localContent = new LocalContent();
-                    localContent.Path = file;
-                    localContent.ReleaseGroup = Parser.Parser.ParsePath(file)?.ReleaseGroup;
-                    localContent.Quality = QualityParser.ParseQuality(file);
-                    localContent.Languages = LanguageParser.ParseLanguages(file);
-                    localContent.Size = _diskProvider.GetFileSize(file);
+                    localContent.Path = path;
+                    localContent.IsFolder = isFolder;
+                    localContent.ReleaseGroup = fileContentInfo?.ReleaseGroup;
+                    localContent.Quality = QualityParser.ParseQuality(path);
+                    localContent.Languages = LanguageParser.ParseLanguages(path);
 
                     var ambiguousGames = candidateMatches.FirstOrDefault(c => c.IsAmbiguous());
 
-                    var rejection = ambiguousGames != null
-                        ? new ImportRejection(ImportRejectionReason.MultipleGames, ambiguousGames.ToAmbiguousGamesMessage())
-                        : new ImportRejection(ImportRejectionReason.UnknownGame, "Unknown Game");
+                    var rejections = new List<ImportRejection>
+                    {
+                        ambiguousGames != null
+                            ? new ImportRejection(ImportRejectionReason.MultipleGames, ambiguousGames.ToAmbiguousGamesMessage())
+                            : new ImportRejection(ImportRejectionReason.UnknownGame, "Unknown Game")
+                    };
 
-                    return MapItem(new ImportDecision(localContent, rejection),
-                        rootFolder,
-                        downloadId,
-                        null);
+                    rejections.AddIfNotNull(element.Rejection);
+
+                    return MapItem(new ImportDecision(localContent, rejections.ToArray()), rootFolder, downloadId, null);
                 }
 
                 var downloadClientItemInfo = trackedDownload?.DownloadItem == null ? null : GameReleaseParser.Parse(trackedDownload.DownloadItem.Title);
 
-                var importDecisions = _importDecisionMaker.GetImportDecisions(new List<string> { file },
+                var importDecisions = _importDecisionMaker.GetImportDecisions(new List<string> { path },
                     game,
                     trackedDownload?.DownloadItem,
                     downloadClientItemInfo,
-                    null,
-                    SceneSource(game, baseFolder));
+                    isFolder ? GameReleaseParser.Parse(folderName) : null,
+                    SceneSource(game, path));
 
                 if (importDecisions.Any())
                 {
-                    return MapItem(importDecisions.First(), rootFolder, downloadId, null);
+                    return MapItem(importDecisions.First(), rootFolder, downloadId, folderName);
                 }
             }
             catch (Exception ex)
             {
-                _logger.Warn(ex, "Failed to process file: {0}", file);
+                _logger.Warn(ex, "Failed to process: {0}", path);
             }
 
             return new ManualImportItem
             {
                 DownloadId = downloadId,
-                Path = file,
-                RelativePath = rootFolder.GetRelativePath(file),
-                Name = Path.GetFileNameWithoutExtension(file),
-                Size = _diskProvider.GetFileSize(file),
+                Path = path,
+                RelativePath = rootFolder.GetRelativePath(path),
+                Name = GetName(path, isFolder),
+                Size = _diskProvider.GetElementSize(path),
                 Rejections = new List<ImportRejection>()
             };
         }
 
-        private List<ManualImportItem> ProcessDownloadDirectory(string rootFolder, List<string> videoFiles)
+        private List<ManualImportItem> ProcessDownloadDirectory(string rootFolder, List<string> paths)
         {
             var items = new List<ManualImportItem>();
 
-            foreach (var file in videoFiles)
+            foreach (var path in paths)
             {
                 var localContent = new LocalContent();
-                localContent.Path = file;
+                localContent.Path = path;
+                localContent.IsFolder = _diskProvider.FolderExists(path);
                 localContent.Quality = new QualityModel(Quality.Unknown);
                 localContent.Languages = new List<Language> { Language.Unknown };
-                localContent.Size = _diskProvider.GetFileSize(file);
 
                 items.Add(MapItem(new ImportDecision(localContent), rootFolder, null, null));
             }
 
             return items;
+        }
+
+        private static string GetName(string path, bool isFolder)
+        {
+            return isFolder ? Path.GetFileName(path) : Path.GetFileNameWithoutExtension(path);
         }
 
         private bool SceneSource(Game game, string folder)
@@ -432,7 +428,7 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
             item.Path = decision.LocalContent.Path;
             item.FolderName = folderName;
             item.RelativePath = rootFolder.GetRelativePath(decision.LocalContent.Path);
-            item.Name = Path.GetFileNameWithoutExtension(decision.LocalContent.Path);
+            item.Name = GetName(decision.LocalContent.Path, decision.LocalContent.IsFolder);
             item.DownloadId = downloadId;
 
             if (decision.LocalContent.Contents.Any() && decision.LocalContent.Contents.Select(c => c.PlatformId).Distinct().Count() == 1)
@@ -457,7 +453,7 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
             item.ReleaseGroup = decision.LocalContent.ReleaseGroup;
             item.Quality = decision.LocalContent.Quality;
             item.Languages = decision.LocalContent.Languages;
-            item.Size = _diskProvider.GetFileSize(decision.LocalContent.Path);
+            item.Size = _diskProvider.GetElementSize(decision.LocalContent.Path);
             item.Rejections = decision.Rejections;
             item.IndexerFlags = (int)decision.LocalContent.IndexerFlags;
 
@@ -482,7 +478,7 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
             item.Path = Path.Combine(game.Path, contentFile.RelativePath);
             item.FolderName = folderName;
             item.RelativePath = contentFile.RelativePath;
-            item.Name = Path.GetFileNameWithoutExtension(contentFile.Path);
+            item.Name = GetName(item.Path, contentFile.IsFolder);
             item.Game = game;
             item.PlatformId = contentFile.PlatformId;
             item.Contents = contents.Where(e => e.ContentFileId == contentFile.Id).ToList();
@@ -490,13 +486,30 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
             item.Quality = contentFile.Quality;
             item.Languages = contentFile.Languages;
             item.IndexerFlags = (int)contentFile.IndexerFlags;
-            item.Size = _diskProvider.GetFileSize(item.Path);
+            item.Size = _diskProvider.GetElementSize(item.Path);
             item.Rejections = Enumerable.Empty<ImportRejection>();
             item.ContentFileId = contentFile.Id;
             item.CustomFormats = _formatCalculator.ParseCustomFormat(contentFile, game);
             item.CustomFormatScore = _platformService.GetById(contentFile.PlatformId).PreferenceProfile.CalculateCustomFormatScore(item.CustomFormats);
 
             return item;
+        }
+
+        // The user can overrule the import rules, not what a game is on disk (ADR 0007)
+        private ImportRejection FindElement(string path, List<Content> contents, out DiskElement element)
+        {
+            element = null;
+
+            if (contents.Count != 1)
+            {
+                return contents.Empty()
+                    ? new ImportRejection(ImportRejectionReason.NoContents, "Contents not selected")
+                    : new ImportRejection(ImportRejectionReason.MultipleContents, "A file or a folder can only hold one content");
+            }
+
+            element = _diskElementService.Find(path, _platformService.GetById(contents.Single().PlatformId).Key);
+
+            return element.Rejection;
         }
 
         public void Execute(ManualImportCommand message)
@@ -514,8 +527,20 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
                 var file = message.Files[i];
                 var game = _gameService.GetGame(file.GameId);
                 var contents = _contentService.GetContents(file.ContentIds);
-                var fileContentInfo = Parser.Parser.ParsePath(file.Path) ?? new ParsedContentInfo();
                 var existingFile = game.Path.IsParentPath(file.Path);
+                var rejection = FindElement(file.Path, contents, out var element);
+
+                if (rejection != null)
+                {
+                    _logger.Warn("Unable to import {0}: {1}", file.Path, rejection.Message);
+
+                    var rejectedContent = new LocalContent { Path = file.Path, Game = game, Contents = contents };
+                    imported.Add(new ImportResult(new ImportDecision(rejectedContent, rejection), rejection.Message));
+
+                    continue;
+                }
+
+                var fileContentInfo = Parser.Parser.ParsePath(element.Path, element.IsFolder) ?? new ParsedContentInfo();
 
                 TrackedDownload trackedDownload = null;
 
@@ -524,7 +549,8 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
                     ExistingFile = existingFile,
                     Contents = contents,
                     FileContentInfo = fileContentInfo,
-                    Path = file.Path,
+                    Path = element.Path,
+                    IsFolder = element.IsFolder,
                     ReleaseGroup = file.ReleaseGroup,
                     Quality = file.Quality,
                     Languages = file.Languages,
@@ -588,9 +614,9 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
                 }
             }
 
-            if (imported.Any())
+            if (imported.Any(i => i.Result == ImportResultType.Imported))
             {
-                _logger.ProgressTrace("Manually imported {0} files", imported.Count);
+                _logger.ProgressTrace("Manually imported {0} files", imported.Count(i => i.Result == ImportResultType.Imported));
             }
 
             var untrackedImports = importedUntrackedDownload.Where(i => i.Result == ImportResultType.Imported).ToList();
@@ -619,8 +645,7 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
 
                 if (_diskProvider.FolderExists(outputPath))
                 {
-                    if (_downloadedContentsImportService.ShouldDeleteFolder(
-                            new DirectoryInfo(outputPath), importedGame) &&
+                    if (_downloadedContentsImportService.ShouldDeleteFolder(new DirectoryInfo(outputPath)) &&
                         trackedDownload.DownloadItem.CanMoveFiles)
                     {
                         _diskProvider.DeleteFolder(outputPath, true);

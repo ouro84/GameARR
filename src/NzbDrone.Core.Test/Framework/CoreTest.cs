@@ -1,6 +1,10 @@
 using System;
+using System.Linq;
+using System.Reflection;
+using DryIoc;
 using NUnit.Framework;
 using NzbDrone.Common.Cache;
+using NzbDrone.Common.Disk;
 using NzbDrone.Common.EnvironmentInfo;
 using NzbDrone.Common.Http;
 using NzbDrone.Common.Http.Dispatchers;
@@ -26,6 +30,16 @@ namespace NzbDrone.Core.Test.Framework
             Mocker.SetConstant<ICertificateValidationService>(new X509CertificateValidationService(Mocker.Resolve<ConfigService>(), TestLogger));
             Mocker.SetConstant<IHttpDispatcher>(new ManagedHttpDispatcher(Mocker.Resolve<IHttpProxySettingsProvider>(), Mocker.Resolve<ICreateManagedWebProxy>(), Mocker.Resolve<ICertificateValidationService>(), Mocker.Resolve<UserAgentBuilder>(), Mocker.Resolve<CacheManager>(), TestLogger));
             Mocker.SetConstant<IHttpClient>(new HttpClient(Array.Empty<IHttpRequestInterceptor>(), Mocker.Resolve<CacheManager>(), Mocker.Resolve<RateLimitService>(), Mocker.Resolve<IHttpDispatcher>(), TestLogger));
+        }
+
+        // The disk provider of the platform is in an assembly that this project does not reference
+        protected void UseRealDisk()
+        {
+            var assembly = Assembly.Load(OsInfo.IsWindows ? "Sonarr.Windows" : "Sonarr.Mono");
+            var type = assembly.GetTypes().Single(t => t.IsSubclassOf(typeof(DiskProviderBase)) && !t.IsAbstract);
+
+            Mocker.SetConstant((IDiskProvider)Mocker.Container.Resolve(type));
+            Mocker.SetConstant<IDiskTransferService>(Mocker.Resolve<DiskTransferService>());
         }
     }
 

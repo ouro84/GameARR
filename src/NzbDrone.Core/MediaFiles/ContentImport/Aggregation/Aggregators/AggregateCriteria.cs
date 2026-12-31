@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Download;
@@ -11,10 +10,12 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Aggregation.Aggregators
     public class AggregateCriteria : IAggregateLocalContent
     {
         private readonly IPlatformService _platformService;
+        private readonly IDiskElementService _diskElementService;
 
-        public AggregateCriteria(IPlatformService platformService)
+        public AggregateCriteria(IPlatformService platformService, IDiskElementService diskElementService)
         {
             _platformService = platformService;
+            _diskElementService = diskElementService;
         }
 
         // After the grabbed release and the Contents
@@ -29,7 +30,7 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Aggregation.Aggregators
                 Languages = criteria.Languages,
                 IsMultiLanguage = criteria.IsMultiLanguage,
                 Regions = criteria.Regions,
-                Formats = criteria.Formats.Any() ? criteria.Formats : ReadFormatFromExtension(localContent),
+                Formats = criteria.Formats.Any() ? criteria.Formats : ReadFormatFromDisk(localContent),
                 IsVerifiedDump = criteria.IsVerifiedDump
             };
 
@@ -60,15 +61,15 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Aggregation.Aggregators
                 .FirstOrDefault(c => c is { IsEmpty: false });
         }
 
-        private List<string> ReadFormatFromExtension(LocalContent localContent)
+        private List<string> ReadFormatFromDisk(LocalContent localContent)
         {
             if (localContent.Contents.Empty())
             {
                 return [];
             }
 
-            var platform = PlatformCatalog.GetByKey(_platformService.GetById(localContent.PlatformId).Key);
-            var format = platform.FindFormat(Path.GetExtension(localContent.Path).TrimStart('.'));
+            var platform = _platformService.GetById(localContent.PlatformId);
+            var format = _diskElementService.Find(localContent.Path, platform.Key).Format;
 
             return format == null ? [] : [format];
         }

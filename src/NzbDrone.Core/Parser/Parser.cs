@@ -17,12 +17,20 @@ namespace NzbDrone.Core.Parser
         private static readonly Regex ArticleWordRegex = new Regex(@"^(a|an|the)\s", RegexOptions.IgnoreCase | RegexOptions.Compiled);
         private static readonly Regex DuplicateSpacesRegex = new Regex(@"\s{2,}", RegexOptions.Compiled);
 
-        public static ParsedContentInfo ParsePath(string path)
+        public static ParsedContentInfo ParsePath(string path, bool isFolder = false)
         {
             var fileInfo = new FileInfo(path);
-            var folderInfo = GameReleaseParser.Parse(fileInfo.Directory?.Name);
+            var parentInfo = GameReleaseParser.Parse(fileInfo.Directory?.Name);
 
-            return folderInfo?.PlatformKey == null ? GameReleaseParser.Parse(Path.GetFileNameWithoutExtension(fileInfo.Name)) : folderInfo;
+            if (isFolder)
+            {
+                // The folder of a game carries the name of the release, unlike most files
+                var folderInfo = GameReleaseParser.Parse(fileInfo.Name);
+
+                return folderInfo?.PlatformKey == null && parentInfo?.PlatformKey != null ? parentInfo : folderInfo;
+            }
+
+            return parentInfo?.PlatformKey == null ? GameReleaseParser.Parse(Path.GetFileNameWithoutExtension(fileInfo.Name)) : parentInfo;
         }
 
         public static string CleanGameTitle(this string title)

@@ -136,7 +136,10 @@ namespace NzbDrone.Core.Organizer
 
         public string BuildFilePath(Content content, Game game, ContentFile contentFile, string extension, NamingConfig namingConfig = null, List<CustomFormat> customFormats = null)
         {
-            Ensure.That(extension, () => extension).IsNotNullOrWhiteSpace();
+            if (!contentFile.IsFolder)
+            {
+                Ensure.That(extension, () => extension).IsNotNullOrWhiteSpace();
+            }
 
             var portPath = BuildPortPath(game, content.PlatformId);
             var remainingPathLength = LongPathSupport.MaxFilePathLength - portPath.GetByteCount() - 1;
@@ -616,12 +619,9 @@ namespace NzbDrone.Core.Organizer
                 return string.Empty;
             }
 
-            if (contentFile.RelativePath.IsNullOrWhiteSpace())
-            {
-                return Path.GetFileNameWithoutExtension(contentFile.Path);
-            }
+            var path = contentFile.RelativePath.IsNullOrWhiteSpace() ? contentFile.Path : contentFile.RelativePath;
 
-            return Path.GetFileNameWithoutExtension(contentFile.RelativePath);
+            return contentFile.IsFolder ? Path.GetFileName(path) : Path.GetFileNameWithoutExtension(path);
         }
 
         private int GetLengthWithoutContentTitle(string pattern, NamingConfig namingConfig)
