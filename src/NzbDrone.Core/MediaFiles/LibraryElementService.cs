@@ -74,7 +74,8 @@ namespace NzbDrone.Core.MediaFiles
         }
 
         // Refuses an element that has the name of another one, whatever their extensions, their case or their types.
-        // The elements of these Contents do not count: they are renamed or replaced.
+        // The elements of these Contents do not count: they are renamed or replaced. Neither does a save or a note next to
+        // the game: it keeps its own name, and nothing is written over it.
         public void EnsureFree(int platformId, string name, bool isFolder, List<Content> contents, string sourcePath)
         {
             var folder = _platformPathService.GetFolder(platformId);
@@ -91,6 +92,7 @@ namespace NzbDrone.Core.MediaFiles
             var ownNames = GetLinkedNames(files[true]);
             var unknownElement = FindElements(folder)
                 .Where(element => !element.Path.PathEquals(sourcePath) && !ownNames.Contains(ElementName.GetKey(element.Name)))
+                .Where(element => element.IsFolder || !_diskElementService.IsKeptNextToGame(element.Name))
                 .FirstOrDefault(element => ElementName.AreAlike(name, isFolder, element.Name, element.IsFolder));
 
             if (unknownElement != default)

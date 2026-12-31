@@ -137,6 +137,23 @@ namespace NzbDrone.Core.Test.MediaFiles
             BinFiles.Should().Equal("Hades (2020).iso");
         }
 
+        // An emulator writes its saves under the name of the game
+        [Test]
+        public void should_replace_a_game_and_keep_the_save_next_to_it(
+            [Values("Hades (2020).srm", "Hades (2020).SAV", "Hades (2020).state", "Hades (2020).state1", "Hades (2020).txt", "Hades (2020).png")] string save,
+            [Values] bool isFolder)
+        {
+            GivenFiles("ps2/Hades (2020).iso", "ps2/" + save);
+            GivenLinked(Hades, "ps2/Hades (2020).iso");
+
+            var saveText = File.ReadAllText(GetPath("ps2/" + save));
+
+            Import(GivenDownload(isFolder), Hades, Ps2Id).Result.Should().Be(ImportResultType.Imported);
+
+            File.ReadAllText(GetPath("ps2/" + save)).Should().Be(saveText);
+            BinFiles.Should().Equal("Hades (2020).iso");
+        }
+
         // The other file is linked, then unknown
         [Test]
         public void should_refuse_a_name_that_is_taken(

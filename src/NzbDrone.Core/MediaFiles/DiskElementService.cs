@@ -23,6 +23,7 @@ namespace NzbDrone.Core.MediaFiles
         List<string> GetCandidateFolders(string folder);
         List<string> GetCandidateFiles(string folder, string platformKey = null);
         bool HoldsOnlyAccessories(string folder);
+        bool IsKeptNextToGame(string fileName);
         bool CanRemove(ContentFile file, out string refusal, GameDeletedEvent deletion = null);
     }
 
@@ -54,6 +55,8 @@ namespace NzbDrone.Core.MediaFiles
             ".webp"
         };
 
+        // The saves and the save states that the emulators write next to a game, under its name
+        private static readonly Regex SaveExtensionRegex = new(@"^\.(?:srm|sav|dsv|rtc|state\d*)$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
         private static readonly Regex SampleFolderRegex = new(@"^samples?$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
         private static readonly Regex HiddenFolderRegex = new(@"^(?:[.@#$].*|system volume information)$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
         private static readonly Regex SystemFolderRegex = new(@"^(?:@eadir|\.@__thumb|\.AppleDouble)$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
@@ -151,6 +154,14 @@ namespace NzbDrone.Core.MediaFiles
         {
             return _diskProvider.GetFiles(folder, true).All(path =>
                 IsAccessory(folder, path, false) || SystemFileRegex.IsMatch(Path.GetFileName(path)));
+        }
+
+        // A file that has the name of a game by design, and that is not another game
+        public bool IsKeptNextToGame(string fileName)
+        {
+            var extension = Path.GetExtension(fileName);
+
+            return AccessoryExtensions.Contains(extension) || SaveExtensionRegex.IsMatch(extension);
         }
 
         // The only permission to delete or replace what is on disk. The rows of a deleted Game may already
