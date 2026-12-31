@@ -33,6 +33,8 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IRejectedFileExtensionService _rejectedFileExtensionService;
         private readonly ITrackedDownloadService _trackedDownloadService;
         private readonly IPlatformService _platformService;
+        private readonly IPlatformFolderService _platformFolderService;
+        private readonly IDownloadRemovalService _downloadRemovalService;
         private readonly Logger _logger;
 
         public DownloadedContentsImportService(IDiskProvider diskProvider,
@@ -44,6 +46,8 @@ namespace NzbDrone.Core.MediaFiles
                                                IRejectedFileExtensionService rejectedFileExtensionService,
                                                ITrackedDownloadService trackedDownloadService,
                                                IPlatformService platformService,
+                                               IPlatformFolderService platformFolderService,
+                                               IDownloadRemovalService downloadRemovalService,
                                                Logger logger)
         {
             _diskProvider = diskProvider;
@@ -55,6 +59,8 @@ namespace NzbDrone.Core.MediaFiles
             _rejectedFileExtensionService = rejectedFileExtensionService;
             _trackedDownloadService = trackedDownloadService;
             _platformService = platformService;
+            _platformFolderService = platformFolderService;
+            _downloadRemovalService = downloadRemovalService;
             _logger = logger;
         }
 
@@ -116,6 +122,12 @@ namespace NzbDrone.Core.MediaFiles
                 // The folder of the release is the game itself when it was moved whole
                 if (!_diskProvider.FolderExists(directoryInfo.FullName))
                 {
+                    return false;
+                }
+
+                if (_downloadRemovalService.IsInLibrary(new OsPath(directoryInfo.FullName)))
+                {
+                    _logger.Warn("Folder {0} is in the library, it will not be deleted", directoryInfo.FullName);
                     return false;
                 }
 
@@ -314,6 +326,13 @@ namespace NzbDrone.Core.MediaFiles
             if (element.Rejection?.Reason == ImportRejectionReason.GameFolder)
             {
                 return element.Rejection;
+            }
+
+            var overlap = _platformFolderService.FindOverlap(path);
+
+            if (overlap != null)
+            {
+                return new ImportRejection(ImportRejectionReason.GameFolder, $"Import path is {overlap.Relationship} {overlap.Name}");
             }
 
             return _rejectedFileExtensionService.GetRejection(GetFiles(path), platform) ?? element.Rejection;

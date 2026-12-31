@@ -61,12 +61,14 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IDiskProvider _diskProvider;
         private readonly IGameService _gameService;
         private readonly IRootFolderService _rootFolderService;
+        private readonly IPlatformFolderService _platformFolderService;
 
-        public DiskElementService(IDiskProvider diskProvider, IGameService gameService, IRootFolderService rootFolderService)
+        public DiskElementService(IDiskProvider diskProvider, IGameService gameService, IRootFolderService rootFolderService, IPlatformFolderService platformFolderService)
         {
             _diskProvider = diskProvider;
             _gameService = gameService;
             _rootFolderService = rootFolderService;
+            _platformFolderService = platformFolderService;
         }
 
         public DiskElement Find(string path, string platformKey)
@@ -80,7 +82,7 @@ namespace NzbDrone.Core.MediaFiles
 
             if (HoldsLibrary(path))
             {
-                return Refuse(path, true, ImportRejectionReason.GameFolder, "Import path holds a game folder or a root folder");
+                return Refuse(path, true, ImportRejectionReason.GameFolder, "Import path holds a game folder, a root folder or a platform folder");
             }
 
             // Taken as a whole, this folder would carry away what may be the only copy of another game
@@ -128,7 +130,7 @@ namespace NzbDrone.Core.MediaFiles
         }
 
         // Asked before a game is replaced or deleted: only what is inside the folder of its Game, and
-        // never something that holds another Game or a root folder
+        // never something that holds another Game, a root folder or the folder of a Platform
         public bool CanRemove(Game game, string path)
         {
             var fullPath = Path.GetFullPath(path);
@@ -234,11 +236,13 @@ namespace NzbDrone.Core.MediaFiles
                 .ToList();
         }
 
+        // Inside the folder of a Platform is not refused here: its own elements are read and removed too
         private bool HoldsLibrary(string folder)
         {
             return _gameService.GetAllGamePaths().Values
                 .Concat(_rootFolderService.All().Select(rootFolder => rootFolder.Path))
-                .Any(path => folder.PathEquals(path) || folder.IsParentPath(path));
+                .Any(path => folder.PathEquals(path) || folder.IsParentPath(path)) ||
+                   _platformFolderService.FindHeldBy(folder) != null;
         }
 
         private static bool IsAccessory(string folder, string file, bool atAnyDepth)

@@ -10,12 +10,15 @@ using NzbDrone.Core.Download.TrackedDownloads;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.ContentImport;
+using NzbDrone.Core.MediaFiles.ContentImport.Aggregation;
 using NzbDrone.Core.MediaFiles.ContentImport.Manual;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Platforms;
 using NzbDrone.Core.RootFolders;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
+using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Manual
 {
@@ -58,6 +61,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Manual
                   .Setup(s => s.GetImportDecisions(It.IsAny<List<string>>(), _game, null, null, null, false, false))
                   .Returns([]);
 
+            GivenPlatformFolders();
             Mocker.SetConstant<IDiskElementService>(Mocker.Resolve<DiskElementService>());
         }
 
@@ -72,6 +76,55 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Manual
             }
 
             return folder;
+        }
+
+        // The user chose the file, not what is deleted afterwards
+        [TestCase("downloads/Release", false)]
+        [TestCase("downloads/Release/ps2", false)]
+        [TestCase("downloads", false)]
+        [TestCase("downloads/Rel", true)]
+        public void should_never_delete_a_download_that_overlaps_a_platform_folder(string platformFolder, bool isDeleted)
+        {
+            GivenPlatformFolders(Path.Combine(TempFolder, Path.Combine(platformFolder.Split('/'))));
+
+            var download = GivenFiles(Path.Combine(_folder, "Release"), "sh2.iso", "sh2.nfo");
+            var item = new DownloadClientItem { DownloadId = "a", Title = "Release", OutputPath = new OsPath(download), CanMoveFiles = true };
+
+            Mocker.GetMock<ITrackedDownloadService>()
+                  .Setup(s => s.Find("a"))
+                  .Returns(new TrackedDownload { DownloadItem = item, ImportItem = item, RemoteContent = new RemoteContent { Game = _game } });
+
+            Mocker.GetMock<IContentService>().Setup(s => s.GetContents(It.IsAny<IEnumerable<int>>())).Returns([new Content { Id = 3, PlatformId = 5 }]);
+            Mocker.GetMock<IPlatformService>().Setup(s => s.GetById(5)).Returns(new Platform { Id = 5, Key = "ps2" });
+            Mocker.GetMock<IAggregationService>()
+                  .Setup(s => s.Augment(It.IsAny<LocalContent>(), item))
+                  .Returns<LocalContent, DownloadClientItem>((localContent, _) => localContent);
+
+            Mocker.GetMock<IImportApprovedContents>()
+                  .Setup(s => s.Import(It.IsAny<List<ImportDecision>>(), true, item, ImportMode.Move))
+                  .Returns<List<ImportDecision>, bool, DownloadClientItem, ImportMode>((decisions, _, _, _) =>
+                  {
+                      File.Move(decisions.Single().LocalContent.Path, Path.Combine(_game.Path, "sh2.iso"));
+
+                      return [new ImportResult(decisions.Single(), new ContentFile { GameId = 1 })];
+                  });
+
+            Mocker.SetConstant<IDownloadRemovalService>(Mocker.Resolve<DownloadRemovalService>());
+            Mocker.SetConstant<IDownloadedContentsImportService>(Mocker.Resolve<DownloadedContentsImportService>());
+
+            Subject.Execute(new ManualImportCommand
+            {
+                Files = [new ManualImportFile { Path = Path.Combine(download, "sh2.iso"), GameId = 1, ContentIds = [3], DownloadId = "a" }],
+                ImportMode = ImportMode.Move
+            });
+
+            File.Exists(Path.Combine(_game.Path, "sh2.iso")).Should().BeTrue();
+            File.Exists(Path.Combine(download, "sh2.nfo")).Should().Be(!isDeleted);
+
+            if (!isDeleted)
+            {
+                ExceptionVerification.ExpectedWarns(1);
+            }
         }
 
         [Test]

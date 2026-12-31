@@ -276,7 +276,7 @@ namespace NzbDrone.Core.Test.MediaFiles
                 Mocker.Resolve<IPlatformPathService>(),
                 TestLogger);
 
-            return new UpgradeMediaFileService(new RecycleBinProvider(transfer, disk, config, TestLogger),
+            return new UpgradeMediaFileService(new RecycleBinProvider(transfer, disk, config, Mocker.Resolve<IPlatformFolderService>(), TestLogger),
                 Mocker.Resolve<IMediaFileService>(),
                 mover,
                 disk,
@@ -287,7 +287,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
         private DiskElementService GetElementService(IDiskProvider disk)
         {
-            return new DiskElementService(disk, Mocker.Resolve<IGameService>(), Mocker.Resolve<IRootFolderService>());
+            return new DiskElementService(disk, Mocker.Resolve<IGameService>(), Mocker.Resolve<IRootFolderService>(), Mocker.Resolve<IPlatformFolderService>());
         }
 
         // Of a replacement that succeeds: one that fails stops earlier

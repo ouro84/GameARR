@@ -53,7 +53,9 @@ namespace NzbDrone.Core.Test.MediaFiles
                   .Setup(s => s.FindByKey(It.IsAny<string>()))
                   .Returns<string>(key => new Platform { Key = key });
 
+            GivenPlatformFolders();
             Mocker.SetConstant<IDiskElementService>(Mocker.Resolve<DiskElementService>());
+            Mocker.SetConstant<IDownloadRemovalService>(Mocker.Resolve<DownloadRemovalService>());
             Mocker.SetConstant<IRejectedFileExtensionService>(Mocker.Resolve<RejectedFileExtensionService>());
 
             _trackedDownload = new TrackedDownload
@@ -219,6 +221,67 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             _importedPaths.Should().BeEmpty();
             File.Exists(Path.Combine(_game.Path, "game.iso")).Should().BeTrue();
+        }
+
+        [TestCase("drop/Release")]
+        [TestCase("drop/Release/snes")]
+        [TestCase("drop")]
+        public void should_never_import_nor_delete_a_download_that_overlaps_a_platform_folder(string platformFolder)
+        {
+            GivenPlatformFolders(Path.Combine(TempFolder, Path.Combine(platformFolder.Split('/'))));
+
+            var folder = GivenFiles("Release", "sh2.iso", "sh2.nfo");
+
+            ReasonOf(ProcessDownload(folder, ImportMode.Move)).Should().Be(ImportRejectionReason.GameFolder);
+
+            _importedPaths.Should().BeEmpty();
+            File.Exists(Path.Combine(folder, "sh2.iso")).Should().BeTrue();
+            File.Exists(Path.Combine(folder, "sh2.nfo")).Should().BeTrue();
+        }
+
+        [Test]
+        public void should_never_import_a_file_that_is_in_a_platform_folder()
+        {
+            GivenPlatformFolders(_dropFolder);
+
+            var file = Path.Combine(GivenFiles("", "sh2.iso"), "sh2.iso");
+
+            ReasonOf(ProcessDownload(file, ImportMode.Move)).Should().Be(ImportRejectionReason.GameFolder);
+
+            File.Exists(file).Should().BeTrue();
+        }
+
+        [TestCase("drop/Release")]
+        [TestCase("drop/Release/snes")]
+        [TestCase("drop")]
+        [TestCase("library")]
+        public void should_never_ask_for_the_deletion_of_a_folder_of_the_library(string platformFolder)
+        {
+            var folder = platformFolder == "library" ? _game.Path : GivenFiles("Release", "sh2.nfo");
+
+            Directory.CreateDirectory(folder);
+
+            if (platformFolder != "library")
+            {
+                GivenPlatformFolders(Path.Combine(TempFolder, Path.Combine(platformFolder.Split('/'))));
+            }
+
+            Subject.ShouldDeleteFolder(new DirectoryInfo(folder)).Should().BeFalse();
+
+            ExceptionVerification.ExpectedWarns(1);
+        }
+
+        [Test]
+        public void should_import_a_download_next_to_a_platform_folder()
+        {
+            GivenPlatformFolders(Path.Combine(TempFolder, "dro"));
+
+            var folder = GivenFiles(Ps2Release, "sh2.iso", "sh2.nfo");
+
+            Subject.ProcessPath(folder);
+
+            _importedPaths.Should().Equal(Path.Combine(folder, "sh2.iso"));
+            Directory.Exists(folder).Should().BeFalse();
         }
 
         [Test]

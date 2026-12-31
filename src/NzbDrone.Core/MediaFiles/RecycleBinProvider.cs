@@ -8,6 +8,7 @@ using NzbDrone.Core.Configuration;
 using NzbDrone.Core.MediaFiles.Commands;
 using NzbDrone.Core.MediaFiles.ContentImport;
 using NzbDrone.Core.Messaging.Commands;
+using NzbDrone.Core.Platforms;
 
 namespace NzbDrone.Core.MediaFiles
 {
@@ -27,16 +28,19 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IDiskElementTransferService _transferService;
         private readonly IDiskProvider _diskProvider;
         private readonly IConfigService _configService;
+        private readonly IPlatformFolderService _platformFolderService;
         private readonly Logger _logger;
 
         public RecycleBinProvider(IDiskElementTransferService transferService,
                                   IDiskProvider diskProvider,
                                   IConfigService configService,
+                                  IPlatformFolderService platformFolderService,
                                   Logger logger)
         {
             _transferService = transferService;
             _diskProvider = diskProvider;
             _configService = configService;
+            _platformFolderService = platformFolderService;
             _logger = logger;
         }
 
@@ -54,6 +58,14 @@ namespace NzbDrone.Core.MediaFiles
         {
             path = path.GetCleanPath();
 
+            var platformFolder = _platformFolderService.FindHeldBy(path);
+
+            if (platformFolder != null)
+            {
+                _logger.Error("'{0}' was not deleted: it holds the folder of {1}, '{2}'", path, platformFolder.PlatformName, platformFolder.Path);
+                throw new RecycleBinException($"Unable to delete '{path}': it holds the folder of {platformFolder.PlatformName}, '{platformFolder.Path}'");
+            }
+
             var recyclingBin = _configService.RecycleBin;
 
             if (string.IsNullOrWhiteSpace(recyclingBin))
@@ -68,6 +80,11 @@ namespace NzbDrone.Core.MediaFiles
             if (path.PathEquals(recyclingBin) || path.IsParentPath(recyclingBin))
             {
                 throw new RecycleBinException($"Unable to move '{path}' to the recycling bin that it holds: '{recyclingBin}'");
+            }
+
+            if (OverlapsPlatformFolder(recyclingBin))
+            {
+                throw new RecycleBinException($"Unable to move '{path}' to the recycling bin '{recyclingBin}': it overlaps the folder of a platform");
             }
 
             var destinationFolder = Path.Combine(recyclingBin, subfolder);
@@ -142,6 +159,11 @@ namespace NzbDrone.Core.MediaFiles
                 return;
             }
 
+            if (OverlapsPlatformFolder(_configService.RecycleBin))
+            {
+                return;
+            }
+
             _logger.Info("Removing all items from the recycling bin");
 
             foreach (var folder in _diskProvider.GetDirectories(_configService.RecycleBin))
@@ -173,11 +195,31 @@ namespace NzbDrone.Core.MediaFiles
                 return;
             }
 
+            if (OverlapsPlatformFolder(_configService.RecycleBin))
+            {
+                return;
+            }
+
             _logger.Info("Removing items older than {0} days from the recycling bin", cleanupDays);
 
             Cleanup(_configService.RecycleBin, DateTime.MinValue, DateTime.UtcNow.AddDays(-cleanupDays));
 
             _logger.Debug("Recycling Bin has been cleaned up.");
+        }
+
+        // The settings refuse it, but the database may already hold it: the games would be deleted
+        private bool OverlapsPlatformFolder(string recyclingBin)
+        {
+            var overlap = _platformFolderService.FindOverlap(recyclingBin);
+
+            if (overlap == null)
+            {
+                return false;
+            }
+
+            _logger.Error("The recycling bin '{0}' is not used, nothing is deleted from it: it is {1} {2}, '{3}'", recyclingBin, overlap.Relationship, overlap.Name, overlap.Path);
+
+            return true;
         }
 
         // The files of a game keep their own dates, the date of its folder tells when it was recycled:
