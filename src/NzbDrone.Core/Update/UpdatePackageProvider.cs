@@ -4,7 +4,6 @@ using System.Runtime.InteropServices;
 using NzbDrone.Common.Cloud;
 using NzbDrone.Common.EnvironmentInfo;
 using NzbDrone.Common.Http;
-using NzbDrone.Core.Analytics;
 
 namespace NzbDrone.Core.Update
 {
@@ -19,12 +18,10 @@ namespace NzbDrone.Core.Update
         private readonly IHttpClient _httpClient;
         private readonly IHttpRequestBuilderFactory _requestBuilder;
         private readonly IPlatformInfo _platformInfo;
-        private readonly IAnalyticsService _analyticsService;
 
-        public UpdatePackageProvider(IHttpClient httpClient, ISonarrCloudRequestBuilder requestBuilder, IAnalyticsService analyticsService, IPlatformInfo platformInfo)
+        public UpdatePackageProvider(IHttpClient httpClient, ISonarrCloudRequestBuilder requestBuilder, IPlatformInfo platformInfo)
         {
             _platformInfo = platformInfo;
-            _analyticsService = analyticsService;
             _requestBuilder = requestBuilder.Services;
             _httpClient = httpClient;
         }
@@ -41,12 +38,6 @@ namespace NzbDrone.Core.Update
                                          .AddQueryParam("dbType", "SQLite")
                                          .AddQueryParam("includeMajorVersion", true)
                                          .SetSegment("branch", branch);
-
-            if (_analyticsService.IsEnabled)
-            {
-                // Send if the system is active so we know which versions to deprecate/ignore
-                request.AddQueryParam("active", _analyticsService.InstallIsActive.ToString().ToLower());
-            }
 
             var update = _httpClient.Get<UpdatePackageAvailable>(request.Build()).Resource;
 
@@ -72,12 +63,6 @@ namespace NzbDrone.Core.Update
             if (previousVersion != null && previousVersion != currentVersion)
             {
                 request.AddQueryParam("prevVersion", previousVersion);
-            }
-
-            if (_analyticsService.IsEnabled)
-            {
-                // Send if the system is active so we know which versions to deprecate/ignore
-                request.AddQueryParam("active", _analyticsService.InstallIsActive.ToString().ToLower());
             }
 
             var updates = _httpClient.Get<List<UpdatePackage>>(request.Build());

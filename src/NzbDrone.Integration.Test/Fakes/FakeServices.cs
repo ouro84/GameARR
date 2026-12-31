@@ -30,7 +30,7 @@ namespace NzbDrone.Integration.Test.Fakes
         private static readonly string[] UnreachableHosts =
         [
             "images.igdb.com:443", // The covers IGDB names
-            "services.sonarr.tv:443" // The health checks
+            "services.sonarr.tv:443" // The update check, on a build older than two weeks
         ];
 
         private static readonly XNamespace Torznab = "http://torznab.com/schemas/2015/feed";

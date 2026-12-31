@@ -39,14 +39,11 @@ namespace NzbDrone.Common.EnvironmentInfo
         {
             var officialBuild = InternalIsOfficialBuild();
 
-            // An build running inside of the testing environment. (Analytics disabled)
+            // An build running inside of the testing environment.
             IsTesting = InternalIsTesting();
 
-            // An official build running outside of the testing environment. (Analytics configurable)
+            // An official build running outside of the testing environment.
             IsProduction = !IsTesting && officialBuild;
-
-            // An unofficial build running outside of the testing environment. (Analytics enabled)
-            IsDevelopment = !IsTesting && !officialBuild && !InternalIsDebug();
         }
 
         public DateTime StartTime
@@ -147,7 +144,6 @@ namespace NzbDrone.Common.EnvironmentInfo
 
         public static bool IsTesting { get; }
         public static bool IsProduction { get; }
-        public static bool IsDevelopment { get; }
 
         private static bool InternalIsTesting()
         {
@@ -213,16 +209,6 @@ namespace NzbDrone.Common.EnvironmentInfo
             }
 
             if (lowerCurrentDir.Contains("_tests"))
-            {
-                return true;
-            }
-
-            return false;
-        }
-
-        private static bool InternalIsDebug()
-        {
-            if (BuildInfo.IsDebug || Debugger.IsAttached)
             {
                 return true;
             }

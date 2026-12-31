@@ -77,15 +77,10 @@ namespace NzbDrone.Core.Notifications.Telegram
                 const string title = "Test Notification";
                 const string body = "This is a test message from Sonarr";
 
-                var links = new List<NotificationMetadataLink>
-                    {
-                        new NotificationMetadataLink("Sonarr.tv", "https://sonarr.tv")
-                    };
-
                 var testMessageTitle = settings.IncludeAppNameInTitle ? brandedTitle : title;
                 testMessageTitle = settings.IncludeInstanceNameInTitle ? $"{testMessageTitle} - {_configFileProvider.InstanceName}" : testMessageTitle;
 
-                SendNotification(testMessageTitle, body, links, settings);
+                SendNotification(testMessageTitle, body, new List<NotificationMetadataLink>(), settings);
             }
             catch (Exception ex)
             {

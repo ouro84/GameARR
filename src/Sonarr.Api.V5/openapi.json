@@ -9728,9 +9728,6 @@
             "type": "string",
             "nullable": true
           },
-          "analyticsEnabled": {
-            "type": "boolean"
-          },
           "username": {
             "type": "string",
             "nullable": true
@@ -9907,7 +9904,6 @@
           "oidcNotConfigured",
           "package",
           "passwordResetTokenConfigured",
-          "proxyBadRequest",
           "proxyFailed",
           "proxyResolveIp",
           "recycleBinUnableToWrite",
@@ -9931,8 +9927,6 @@
           "rootFolderEmpty",
           "rootFolderMissing",
           "rootFolderMultipleMissing",
-          "serverNotification",
-          "systemTime",
           "updateAvailable",
           "updateStartupNotWritable",
           "updateStartupTranslocation",

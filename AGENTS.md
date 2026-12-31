@@ -241,7 +241,15 @@ non vérifié s'écrit « À CONFIRMER ».
   l'application : une requête vers un autre hôte n'atteint pas Internet et
   fait échouer le test avec son URL, sauf vers `images.igdb.com` et
   `services.sonarr.tv`, que l'application appelle d'elle-même et qui sont
-  refusés sans bruit (mesuré le 2026-12-31 sur #28).
+  refusés sans bruit (mesuré le 2026-12-31 sur #28). `services.sonarr.tv`
+  n'est plus appelé que par la recherche de mises à jour, d'un build de
+  plus de 14 jours (relevé dans le code le 2026-12-31 sur #116).
+- `HttpClient` lève une exception sur un statut 4xx ou 5xx, sauf avec
+  `SuppressHttpError` : un test du statut après `Execute` sans lui est
+  du code mort. En HTTPS, le refus d'un proxy est aussi une exception
+  (« The proxy tunnel request … failed with status code '400' ») : une
+  réponse reçue vient donc toujours du service visé (mesuré le
+  2026-12-31 sur #116).
 - Une action v5 qui rend `TypedResults` ignore l'en-tête `Accept` :
   `system/status` répond 200 en JSON à `Accept: text/html`, jamais 406
   (mesuré le 2026-12-31 sur #28).
