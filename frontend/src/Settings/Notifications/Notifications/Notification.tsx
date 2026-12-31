@@ -25,7 +25,6 @@ function Notification({
   onContentFileDeleteForUpgrade,
   onHealthIssue,
   onHealthRestored,
-  onApplicationUpdate,
   onManualInteractionRequired,
   supportsOnGrab,
   supportsOnDownload,
@@ -38,7 +37,6 @@ function Notification({
   supportsOnContentFileDeleteForUpgrade,
   supportsOnHealthIssue,
   supportsOnHealthRestored,
-  supportsOnApplicationUpdate,
   supportsOnManualInteractionRequired,
   tags,
 }: NotificationModel) {
@@ -78,7 +76,6 @@ function Notification({
     onImportComplete ||
     onHealthIssue ||
     onHealthRestored ||
-    onApplicationUpdate ||
     onGameAdd ||
     onGameDelete ||
     onContentFileDelete ||
@@ -135,12 +132,6 @@ function Notification({
         {supportsOnHealthRestored && onHealthRestored ? (
           <Label dot={false} kind={kinds.DEFAULT} size={sizes.MEDIUM}>
             {translate('OnHealthRestored')}
-          </Label>
-        ) : null}
-
-        {supportsOnApplicationUpdate && onApplicationUpdate ? (
-          <Label dot={false} kind={kinds.DEFAULT} size={sizes.MEDIUM}>
-            {translate('OnApplicationUpdate')}
           </Label>
         ) : null}
 

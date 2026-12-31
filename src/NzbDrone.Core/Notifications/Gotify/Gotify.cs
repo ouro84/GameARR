@@ -68,11 +68,6 @@ namespace NzbDrone.Core.Notifications.Gotify
             SendNotification(HEALTH_RESTORED_TITLE, $"The following issue is now resolved: {previousCheck.Message}", null);
         }
 
-        public override void OnApplicationUpdate(ApplicationUpdateMessage message)
-        {
-            SendNotification(APPLICATION_UPDATE_TITLE, message.Message, null);
-        }
-
         public override void OnManualInteractionRequired(ManualInteractionRequiredMessage message)
         {
             SendNotification(MANUAL_INTERACTION_REQUIRED_TITLE, message.Message, message.Game);

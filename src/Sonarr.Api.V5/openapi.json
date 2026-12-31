@@ -7745,174 +7745,6 @@
           }
         }
       }
-    },
-    "/api/v5/update": {
-      "get": {
-        "tags": [
-          "Update"
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/UpdateResource"
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v5/log/file/update": {
-      "get": {
-        "tags": [
-          "UpdateLogFile"
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/LogFileResource"
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v5/log/file/update/{filename}": {
-      "get": {
-        "tags": [
-          "UpdateLogFile"
-        ],
-        "parameters": [
-          {
-            "name": "filename",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "pattern": "[-.a-zA-Z0-9]+?\\.txt",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "404": {
-            "description": "Not Found"
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v5/settings/update": {
-      "get": {
-        "tags": [
-          "UpdateSettings"
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UpdateSettingsResource"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v5/settings/update/{id}": {
-      "put": {
-        "tags": [
-          "UpdateSettings"
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateSettingsResource"
-              }
-            }
-          }
-        },
-        "responses": {
-          "202": {
-            "description": "Accepted",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UpdateSettingsResource"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found"
-          }
-        }
-      },
-      "get": {
-        "tags": [
-          "UpdateSettings"
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UpdateSettingsResource"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found"
-          }
-        }
-      }
     }
   },
   "components": {
@@ -8098,8 +7930,7 @@
       "BackupType": {
         "enum": [
           "scheduled",
-          "manual",
-          "update"
+          "manual"
         ],
         "type": "string"
       },
@@ -8506,9 +8337,6 @@
           "onHealthRestored": {
             "type": "boolean"
           },
-          "onApplicationUpdate": {
-            "type": "boolean"
-          },
           "onManualInteractionRequired": {
             "type": "boolean"
           },
@@ -8543,9 +8371,6 @@
             "type": "boolean"
           },
           "supportsOnHealthRestored": {
-            "type": "boolean"
-          },
-          "supportsOnApplicationUpdate": {
             "type": "boolean"
           },
           "supportsOnManualInteractionRequired": {
@@ -9772,10 +9597,6 @@
             "type": "string",
             "nullable": true
           },
-          "branch": {
-            "type": "string",
-            "nullable": true
-          },
           "apiKey": {
             "type": "string",
             "nullable": true
@@ -9805,16 +9626,6 @@
             "nullable": true
           },
           "applicationUrl": {
-            "type": "string",
-            "nullable": true
-          },
-          "updateAutomatically": {
-            "type": "boolean"
-          },
-          "updateMechanism": {
-            "$ref": "#/components/schemas/UpdateMechanism"
-          },
-          "updateScriptPath": {
             "type": "string",
             "nullable": true
           },
@@ -9926,11 +9737,7 @@
           "removedGameSingle",
           "rootFolderEmpty",
           "rootFolderMissing",
-          "rootFolderMultipleMissing",
-          "updateAvailable",
-          "updateStartupNotWritable",
-          "updateStartupTranslocation",
-          "updateUiNotWritable"
+          "rootFolderMultipleMissing"
         ],
         "type": "string"
       },
@@ -12967,13 +12774,11 @@
         "required": [
           "appData",
           "appName",
-          "branch",
           "databaseVersion",
           "instanceName",
           "osName",
           "osVersion",
           "packageAuthor",
-          "packageUpdateMechanismMessage",
           "packageVersion",
           "runtimeName",
           "runtimeVersion",
@@ -13045,10 +12850,6 @@
           "mode": {
             "$ref": "#/components/schemas/RuntimeMode"
           },
-          "branch": {
-            "type": "string",
-            "nullable": true
-          },
           "authentication": {
             "$ref": "#/components/schemas/AuthenticationType"
           },
@@ -13077,13 +12878,6 @@
             "nullable": true
           },
           "packageAuthor": {
-            "type": "string",
-            "nullable": true
-          },
-          "packageUpdateMechanism": {
-            "$ref": "#/components/schemas/UpdateMechanism"
-          },
-          "packageUpdateMechanismMessage": {
             "type": "string",
             "nullable": true
           },
@@ -13395,119 +13189,6 @@
         },
         "additionalProperties": false
       },
-      "UpdateChanges": {
-        "type": "object",
-        "properties": {
-          "new": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "nullable": true
-          },
-          "fixed": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "UpdateMechanism": {
-        "enum": [
-          "builtIn",
-          "script",
-          "external",
-          "apt",
-          "docker"
-        ],
-        "type": "string"
-      },
-      "UpdateResource": {
-        "required": [
-          "branch",
-          "changes",
-          "fileName",
-          "hash",
-          "url",
-          "version"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "version": {
-            "type": "string",
-            "nullable": true
-          },
-          "branch": {
-            "type": "string",
-            "nullable": true
-          },
-          "releaseDate": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "fileName": {
-            "type": "string",
-            "nullable": true
-          },
-          "url": {
-            "type": "string",
-            "nullable": true
-          },
-          "installed": {
-            "type": "boolean"
-          },
-          "installedOn": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "installable": {
-            "type": "boolean"
-          },
-          "latest": {
-            "type": "boolean"
-          },
-          "changes": {
-            "$ref": "#/components/schemas/UpdateChanges"
-          },
-          "hash": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "UpdateSettingsResource": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "branch": {
-            "type": "string",
-            "nullable": true
-          },
-          "updateAutomatically": {
-            "type": "boolean"
-          },
-          "updateMechanism": {
-            "$ref": "#/components/schemas/UpdateMechanism"
-          },
-          "updateScriptPath": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
       "ValidationFailure": {
         "type": "object",
         "properties": {
@@ -13767,15 +13448,6 @@
     },
     {
       "name": "UiSettings"
-    },
-    {
-      "name": "Update"
-    },
-    {
-      "name": "UpdateLogFile"
-    },
-    {
-      "name": "UpdateSettings"
     }
   ]
 }

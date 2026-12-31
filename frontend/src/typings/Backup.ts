@@ -1,6 +1,6 @@
 import ModelBase from 'App/ModelBase';
 
-export type BackupType = 'manual' | 'scheduled' | 'update';
+export type BackupType = 'manual' | 'scheduled';
 
 interface Backup extends ModelBase {
   name: string;

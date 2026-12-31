@@ -280,19 +280,6 @@ namespace NzbDrone.Core.Notifications.CustomScript
             ExecuteScript(environmentVariables);
         }
 
-        public override void OnApplicationUpdate(ApplicationUpdateMessage updateMessage)
-        {
-            var environmentVariables = new StringDictionary();
-
-            AddInstanceVariables(environmentVariables, "ApplicationUpdate");
-
-            environmentVariables.Add("Sonarr_Update_Message", updateMessage.Message);
-            environmentVariables.Add("Sonarr_Update_NewVersion", updateMessage.NewVersion.ToString());
-            environmentVariables.Add("Sonarr_Update_PreviousVersion", updateMessage.PreviousVersion.ToString());
-
-            ExecuteScript(environmentVariables);
-        }
-
         public override void OnManualInteractionRequired(ManualInteractionRequiredMessage message)
         {
             var game = message.Game;

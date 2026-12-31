@@ -24,7 +24,7 @@ namespace NzbDrone.Common.Instrumentation
             LogManager.Configuration = new LoggingConfiguration();
         }
 
-        public static void Register(IStartupContext startupContext, bool updateApp, bool inConsole)
+        public static void Register(IStartupContext startupContext, bool inConsole)
         {
             if (_isConfigured)
             {
@@ -44,19 +44,12 @@ namespace NzbDrone.Common.Instrumentation
                 RegisterDebugger();
             }
 
-            if (updateApp)
+            if (inConsole && (OsInfo.IsNotWindows || RuntimeInfo.IsUserInteractive))
             {
-                RegisterUpdateFile(appFolderInfo);
+                RegisterConsole();
             }
-            else
-            {
-                if (inConsole && (OsInfo.IsNotWindows || RuntimeInfo.IsUserInteractive))
-                {
-                    RegisterConsole();
-                }
 
-                RegisterAppFile(appFolderInfo);
-            }
+            RegisterAppFile(appFolderInfo);
 
             RegisterAuthLogger();
 
@@ -124,25 +117,6 @@ namespace NzbDrone.Common.Instrumentation
             LogManager.Configuration.LoggingRules.Add(loggingRule);
         }
 
-        private static void RegisterUpdateFile(IAppFolderInfo appFolderInfo)
-        {
-            using var fileTarget = new FileTarget();
-
-            fileTarget.Name = "updateFileLogger";
-            fileTarget.FileName = Path.Combine(appFolderInfo.GetUpdateLogFolder(), DateTime.Now.ToString("yyyy.MM.dd-HH.mm") + ".txt");
-            fileTarget.AutoFlush = true;
-            fileTarget.KeepFileOpen = false;
-            fileTarget.ConcurrentWrites = false;
-            fileTarget.ConcurrentWriteAttemptDelay = 50;
-            fileTarget.ConcurrentWriteAttempts = 100;
-            fileTarget.Layout = FileLogLayout;
-
-            var loggingRule = new LoggingRule("*", LogLevel.Trace, fileTarget);
-
-            LogManager.Configuration.AddTarget("updateFile", fileTarget);
-            LogManager.Configuration.LoggingRules.Add(loggingRule);
-        }
-
         private static void RegisterAuthLogger()
         {
             var consoleTarget = LogManager.Configuration.FindTargetByName("console");
@@ -193,11 +167,11 @@ namespace NzbDrone.Common.Instrumentation
             };
         }
 
-        public static void ResetAllTargets(IStartupContext startupContext, bool updateApp, bool inConsole)
+        public static void ResetAllTargets(IStartupContext startupContext, bool inConsole)
         {
             LogManager.Configuration = new LoggingConfiguration();
             _isConfigured = false;
-            Register(startupContext, updateApp, inConsole);
+            Register(startupContext, inConsole);
         }
     }
 

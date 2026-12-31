@@ -30,7 +30,6 @@ function NotificationEventItems({
     onContentFileDeleteForUpgrade,
     onHealthIssue,
     onHealthRestored,
-    onApplicationUpdate,
     onManualInteractionRequired,
     supportsOnGrab,
     supportsOnDownload,
@@ -41,7 +40,6 @@ function NotificationEventItems({
     supportsOnGameDelete,
     supportsOnContentFileDelete,
     supportsOnContentFileDeleteForUpgrade,
-    supportsOnApplicationUpdate,
     supportsOnManualInteractionRequired,
     supportsOnHealthIssue,
     supportsOnHealthRestored,
@@ -182,16 +180,6 @@ function NotificationEventItems({
               />
             </div>
           )}
-
-          <div>
-            <CheckInput
-              name="onApplicationUpdate"
-              helpText={translate('OnApplicationUpdate')}
-              isDisabled={!supportsOnApplicationUpdate.value}
-              {...onApplicationUpdate}
-              onChange={onInputChange}
-            />
-          </div>
 
           <div>
             <CheckInput

@@ -16,7 +16,6 @@ namespace NzbDrone.Core.Notifications.Webhook
         GameDelete,
         ContentFileDelete,
         Health,
-        ApplicationUpdate,
         HealthRestored,
         ManualInteractionRequired
     }

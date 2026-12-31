@@ -25,7 +25,6 @@ namespace NzbDrone.Core.Backup
     public enum BackupType
     {
         Scheduled = 0,
-        Manual = 1,
-        Update = 2
+        Manual = 1
     }
 }

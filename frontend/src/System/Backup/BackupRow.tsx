@@ -40,13 +40,6 @@ function BackupRow({ id, type, name, path, size, time }: BackupRowProps) {
       };
     }
 
-    if (type === 'update') {
-      return {
-        iconClassName: icons.UPDATE,
-        iconTooltip: translate('BeforeUpdate'),
-      };
-    }
-
     return {
       iconClassName: icons.SCHEDULED,
       iconTooltip: translate('Scheduled'),

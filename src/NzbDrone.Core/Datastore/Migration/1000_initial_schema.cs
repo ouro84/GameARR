@@ -279,7 +279,6 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("OnGameDelete").AsBoolean().NotNullable().WithDefaultValue(false)
                 .WithColumn("OnContentFileDelete").AsBoolean().NotNullable().WithDefaultValue(false)
                 .WithColumn("OnContentFileDeleteForUpgrade").AsBoolean().NotNullable().WithDefaultValue(true)
-                .WithColumn("OnApplicationUpdate").AsBoolean().NotNullable().WithDefaultValue(false)
                 .WithColumn("OnManualInteractionRequired").AsBoolean().NotNullable().WithDefaultValue(false)
                 .WithColumn("OnGameAdd").AsBoolean().NotNullable().WithDefaultValue(false)
                 .WithColumn("OnHealthRestored").AsBoolean().NotNullable().WithDefaultValue(false)
@@ -437,14 +436,6 @@ namespace NzbDrone.Core.Datastore.Migration
 
             Create.Index("IX_Logs_Time").OnTable("Logs")
                 .OnColumn("Time").Ascending();
-
-            Create.TableForModel("UpdateHistory")
-                .WithColumn("Date").AsDateTimeOffset().NotNullable()
-                .WithColumn("Version").AsString().NotNullable()
-                .WithColumn("EventType").AsInt32().NotNullable();
-
-            Create.Index("IX_UpdateHistory_Date").OnTable("UpdateHistory")
-                .OnColumn("Date").Ascending();
         }
     }
 }
