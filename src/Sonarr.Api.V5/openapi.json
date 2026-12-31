@@ -2018,32 +2018,10 @@
             }
           },
           {
-            "name": "qualityProfileIds",
-            "in": "query",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "integer",
-                "format": "int32"
-              }
-            }
-          },
-          {
             "name": "gameTags",
             "in": "query",
             "schema": {
               "uniqueItems": true,
-              "type": "array",
-              "items": {
-                "type": "integer",
-                "format": "int32"
-              }
-            }
-          },
-          {
-            "name": "quality",
-            "in": "query",
-            "schema": {
               "type": "array",
               "items": {
                 "type": "integer",
@@ -5407,17 +5385,6 @@
             }
           },
           {
-            "name": "qualityProfileIds",
-            "in": "query",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "integer",
-                "format": "int32"
-              }
-            }
-          },
-          {
             "name": "gameTags",
             "in": "query",
             "schema": {
@@ -5989,169 +5956,6 @@
                   "items": {
                     "$ref": "#/components/schemas/QualityDefinitionResource"
                   }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v5/qualityprofile": {
-      "post": {
-        "tags": [
-          "QualityProfile"
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/QualityProfileResource"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Created",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/QualityProfileResource"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found"
-          }
-        }
-      },
-      "get": {
-        "tags": [
-          "QualityProfile"
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/QualityProfileResource"
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v5/qualityprofile/{id}": {
-      "delete": {
-        "tags": [
-          "QualityProfile"
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "No Content"
-          }
-        }
-      },
-      "put": {
-        "tags": [
-          "QualityProfile"
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/QualityProfileResource"
-              }
-            }
-          }
-        },
-        "responses": {
-          "202": {
-            "description": "Accepted",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/QualityProfileResource"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found"
-          }
-        }
-      },
-      "get": {
-        "tags": [
-          "QualityProfile"
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/QualityProfileResource"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found"
-          }
-        }
-      }
-    },
-    "/api/v5/qualityprofile/schema": {
-      "get": {
-        "tags": [
-          "QualityProfileSchema"
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/QualityProfileResource"
                 }
               }
             }
@@ -7224,24 +7028,6 @@
           },
           {
             "name": "tagIdsNot",
-            "in": "query",
-            "schema": {
-              "type": "boolean"
-            }
-          },
-          {
-            "name": "qualityProfileIds",
-            "in": "query",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "integer",
-                "format": "int32"
-              }
-            }
-          },
-          {
-            "name": "qualityProfileIdsNot",
             "in": "query",
             "schema": {
               "type": "boolean"
@@ -8756,7 +8542,7 @@
             "type": "integer",
             "format": "int32"
           },
-          "bypassIfHighestQuality": {
+          "bypassIfBestCriteria": {
             "type": "boolean"
           },
           "bypassIfAboveCustomFormatScore": {
@@ -9197,11 +8983,6 @@
           "monitorNewItems": {
             "$ref": "#/components/schemas/NewItemMonitorTypes"
           },
-          "qualityProfileId": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
-          },
           "seasonFolder": {
             "type": "boolean",
             "nullable": true
@@ -9315,10 +9096,6 @@
           "pendingPath": {
             "type": "string",
             "nullable": true
-          },
-          "qualityProfileId": {
-            "type": "integer",
-            "format": "int32"
           },
           "seasonFolder": {
             "type": "boolean"
@@ -9858,11 +9635,6 @@
             "type": "string",
             "nullable": true
           },
-          "qualityProfileId": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
-          },
           "tagExisting": {
             "$ref": "#/components/schemas/TagExistingType"
           }
@@ -10005,10 +9777,6 @@
           "rootFolderPath": {
             "type": "string",
             "nullable": true
-          },
-          "qualityProfileId": {
-            "type": "integer",
-            "format": "int32"
           },
           "seasonFolder": {
             "type": "boolean"
@@ -11396,105 +11164,6 @@
         },
         "additionalProperties": false
       },
-      "QualityProfileQualityItemResource": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "name": {
-            "type": "string",
-            "nullable": true
-          },
-          "quality": {
-            "$ref": "#/components/schemas/Quality"
-          },
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/QualityProfileQualityItemResource"
-            },
-            "nullable": true
-          },
-          "allowed": {
-            "type": "boolean"
-          },
-          "minSize": {
-            "type": "number",
-            "format": "double",
-            "nullable": true
-          },
-          "maxSize": {
-            "type": "number",
-            "format": "double",
-            "nullable": true
-          },
-          "preferredSize": {
-            "type": "number",
-            "format": "double",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "QualityProfileResource": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "name": {
-            "type": "string",
-            "nullable": true
-          },
-          "upgradeAllowed": {
-            "type": "boolean"
-          },
-          "cutoff": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/QualityProfileQualityItemResource"
-            },
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "QualityProfileStatisticsResource": {
-        "required": [
-          "name"
-        ],
-        "type": "object",
-        "properties": {
-          "qualityProfileId": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "name": {
-            "type": "string",
-            "nullable": true
-          },
-          "gameCount": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "contentFileCount": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "sizeOnDisk": {
-            "type": "integer",
-            "format": "int64"
-          }
-        },
-        "additionalProperties": false
-      },
       "QualitySource": {
         "enum": [
           "unknown",
@@ -12478,7 +12147,6 @@
       },
       "StatisticsResource": {
         "required": [
-          "qualityProfileStatistics",
           "qualityStatistics",
           "tagStatistics"
         ],
@@ -12551,13 +12219,6 @@
           "sizeOnDisk": {
             "type": "integer",
             "format": "int64"
-          },
-          "qualityProfileStatistics": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/QualityProfileStatisticsResource"
-            },
-            "nullable": true
           },
           "qualityStatistics": {
             "type": "array",
@@ -13200,12 +12861,6 @@
     },
     {
       "name": "QualityDefinition"
-    },
-    {
-      "name": "QualityProfile"
-    },
-    {
-      "name": "QualityProfileSchema"
     },
     {
       "name": "Queue"
