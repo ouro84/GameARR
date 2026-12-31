@@ -9231,6 +9231,7 @@
           "appDataLocation",
           "downloadClientCheckNoneAvailable",
           "downloadClientCheckUnableToCommunicate",
+          "downloadClientPlatformFolder",
           "downloadClientRemovesCompletedDownloads",
           "downloadClientRootFolder",
           "downloadClientSorting",
@@ -9264,6 +9265,9 @@
           "oidcNotConfigured",
           "package",
           "passwordResetTokenConfigured",
+          "platformFolderConflict",
+          "platformFolderMissing",
+          "platformFolderUnplugged",
           "proxyFailed",
           "proxyResolveIp",
           "recycleBinUnableToWrite",
@@ -10603,6 +10607,14 @@
             "nullable": true
           },
           "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "path": {
+            "type": "string",
+            "nullable": true
+          },
+          "esDeFolder": {
             "type": "string",
             "nullable": true
           },
