@@ -2,8 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Net;
 using System.Net.Http;
+using Microsoft.Extensions.Options;
 using NLog;
 using NzbDrone.Common.Http;
+using NzbDrone.Common.Options;
 using NzbDrone.Core.Localization;
 using NzbDrone.Core.MetadataSource.Igdb.Resource;
 
@@ -16,23 +18,24 @@ public interface IIgdbProxy
 
 public class IgdbProxy : IIgdbProxy
 {
-    private const string GamesUrl = "https://api.igdb.com/v4/games";
-
     // Four requests per second, for the whole application: HttpClient counts them per host
     private static readonly TimeSpan RateLimit = TimeSpan.FromMilliseconds(250);
 
+    private readonly IgdbOptions _options;
     private readonly IHttpClient _httpClient;
     private readonly IIgdbKeysProvider _keysProvider;
     private readonly IIgdbTokenProvider _tokenProvider;
     private readonly ILocalizationService _localizationService;
     private readonly Logger _logger;
 
-    public IgdbProxy(IHttpClient httpClient,
+    public IgdbProxy(IOptions<IgdbOptions> options,
+                     IHttpClient httpClient,
                      IIgdbKeysProvider keysProvider,
                      IIgdbTokenProvider tokenProvider,
                      ILocalizationService localizationService,
                      Logger logger)
     {
+        _options = options.Value;
         _httpClient = httpClient;
         _keysProvider = keysProvider;
         _tokenProvider = tokenProvider;
@@ -70,7 +73,7 @@ public class IgdbProxy : IIgdbProxy
 
     private HttpResponse<List<IgdbGameResource>> Send(string query, IgdbKeys keys, string token)
     {
-        var request = new HttpRequest(GamesUrl, HttpAccept.Json)
+        var request = new HttpRequest(_options.GamesUrl, HttpAccept.Json)
         {
             RateLimit = RateLimit,
             SuppressHttpErrorStatusCodes = [HttpStatusCode.Unauthorized],

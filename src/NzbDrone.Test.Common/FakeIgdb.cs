@@ -10,7 +10,7 @@ using Newtonsoft.Json.Linq;
 using NzbDrone.Common.Http;
 using NzbDrone.Common.Http.Dispatchers;
 
-namespace NzbDrone.Core.Test.MetadataSource.Igdb
+namespace NzbDrone.Test.Common
 {
     // Stands in for Twitch and IGDB below HttpClient. The entries come from recorded IGDB
     // answers; the fake only applies the filters of the query to them.
