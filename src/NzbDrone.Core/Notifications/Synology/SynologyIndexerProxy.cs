@@ -11,7 +11,6 @@ namespace NzbDrone.Core.Notifications.Synology
         void DeleteFile(string filepath);
         void AddFolder(string folderpath);
         void DeleteFolder(string folderpath);
-        void UpdateFolder(string folderpath);
         void UpdateLibrary();
     }
 
@@ -60,11 +59,6 @@ namespace NzbDrone.Core.Notifications.Synology
         public void DeleteFolder(string folderPath)
         {
             ExecuteCommand("-D " + Escape(folderPath));
-        }
-
-        public void UpdateFolder(string folderPath)
-        {
-            ExecuteCommand("-R " + Escape(folderPath));
         }
 
         public void UpdateLibrary()

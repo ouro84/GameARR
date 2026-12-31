@@ -101,7 +101,7 @@ namespace NzbDrone.Core.Notifications.CustomScript
             environmentVariables.Add("Sonarr_ContentFile_Id", contentFile.Id.ToString());
             environmentVariables.Add("Sonarr_ContentFile_ContentCount", contentFile.Contents.Value.Count.ToString());
             environmentVariables.Add("Sonarr_ContentFile_RelativePath", contentFile.RelativePath);
-            environmentVariables.Add("Sonarr_ContentFile_Path", _platformPathService.GetPath(game, contentFile));
+            environmentVariables.Add("Sonarr_ContentFile_Path", _platformPathService.GetPath(contentFile));
             environmentVariables.Add("Sonarr_ContentFile_ContentIds", string.Join(",", contentFile.Contents.Value.Select(e => e.Id)));
             environmentVariables.Add("Sonarr_ContentFile_PlatformId", contentFile.PlatformId.ToString());
             environmentVariables.Add("Sonarr_ContentFile_ContentNumbers", string.Join(",", contentFile.Contents.Value.Select(e => e.ContentNumber)));
@@ -126,7 +126,7 @@ namespace NzbDrone.Core.Notifications.CustomScript
             if (message.OldFiles.Any())
             {
                 environmentVariables.Add("Sonarr_DeletedRelativePaths", string.Join("|", message.OldFiles.Select(e => e.ContentFile.RelativePath)));
-                environmentVariables.Add("Sonarr_DeletedPaths", string.Join("|", message.OldFiles.Select(e => _platformPathService.GetPath(game, e.ContentFile))));
+                environmentVariables.Add("Sonarr_DeletedPaths", string.Join("|", message.OldFiles.Select(e => _platformPathService.GetPath(e.ContentFile))));
                 environmentVariables.Add("Sonarr_DeletedDateAdded", string.Join("|", message.OldFiles.Select(e => e.ContentFile.DateAdded)));
                 environmentVariables.Add("Sonarr_DeletedRecycleBinPaths", string.Join("|", message.OldFiles.Select(e => e.RecycleBinPath ?? string.Empty)));
             }
@@ -148,7 +148,7 @@ namespace NzbDrone.Core.Notifications.CustomScript
             environmentVariables.Add("Sonarr_ContentFile_Ids", string.Join("|", contentFiles.Select(f => f.Id)));
             environmentVariables.Add("Sonarr_ContentFile_Count", message.ContentFiles.Count.ToString());
             environmentVariables.Add("Sonarr_ContentFile_RelativePaths", string.Join("|", contentFiles.Select(f => f.RelativePath)));
-            environmentVariables.Add("Sonarr_ContentFile_Paths", string.Join("|", contentFiles.Select(f => _platformPathService.GetPath(game, f))));
+            environmentVariables.Add("Sonarr_ContentFile_Paths", string.Join("|", contentFiles.Select(f => _platformPathService.GetPath(f))));
             environmentVariables.Add("Sonarr_ContentFile_ContentIds", string.Join(",", contents.Select(e => e.Id)));
             environmentVariables.Add("Sonarr_ContentFile_PlatformId", contents.First().PlatformId.ToString());
             environmentVariables.Add("Sonarr_ContentFile_ContentNumbers", string.Join(",", contents.Select(e => e.ContentNumber)));
@@ -184,7 +184,7 @@ namespace NzbDrone.Core.Notifications.CustomScript
 
             environmentVariables.Add("Sonarr_ContentFile_Ids", string.Join(",", renamedFiles.Select(e => e.ContentFile.Id)));
             environmentVariables.Add("Sonarr_ContentFile_RelativePaths", string.Join("|", renamedFiles.Select(e => e.ContentFile.RelativePath)));
-            environmentVariables.Add("Sonarr_ContentFile_Paths", string.Join("|", renamedFiles.Select(e => _platformPathService.GetPath(game, e.ContentFile))));
+            environmentVariables.Add("Sonarr_ContentFile_Paths", string.Join("|", renamedFiles.Select(e => _platformPathService.GetPath(e.ContentFile))));
             environmentVariables.Add("Sonarr_ContentFile_PreviousRelativePaths", string.Join("|", renamedFiles.Select(e => e.PreviousRelativePath)));
             environmentVariables.Add("Sonarr_ContentFile_PreviousPaths", string.Join("|", renamedFiles.Select(e => e.PreviousPath)));
 
@@ -204,7 +204,7 @@ namespace NzbDrone.Core.Notifications.CustomScript
             environmentVariables.Add("Sonarr_ContentFile_Id", contentFile.Id.ToString());
             environmentVariables.Add("Sonarr_ContentFile_ContentCount", contentFile.Contents.Value.Count.ToString());
             environmentVariables.Add("Sonarr_ContentFile_RelativePath", contentFile.RelativePath);
-            environmentVariables.Add("Sonarr_ContentFile_Path", _platformPathService.GetPath(game, contentFile));
+            environmentVariables.Add("Sonarr_ContentFile_Path", _platformPathService.GetPath(contentFile));
             environmentVariables.Add("Sonarr_ContentFile_ContentIds", string.Join(",", contentFile.Contents.Value.Select(e => e.Id)));
             environmentVariables.Add("Sonarr_ContentFile_PlatformId", contentFile.PlatformId.ToString());
             environmentVariables.Add("Sonarr_ContentFile_ContentNumbers", string.Join(",", contentFile.Contents.Value.Select(e => e.ContentNumber)));
@@ -241,7 +241,7 @@ namespace NzbDrone.Core.Notifications.CustomScript
             if (deleteMessage.ContentFiles.Any())
             {
                 environmentVariables.Add("Sonarr_DeletedRelativePaths", string.Join("|", deleteMessage.ContentFiles.Select(e => e.RelativePath)));
-                environmentVariables.Add("Sonarr_DeletedPaths", string.Join("|", deleteMessage.ContentFiles.Select(e => _platformPathService.GetPath(game, e))));
+                environmentVariables.Add("Sonarr_DeletedPaths", string.Join("|", deleteMessage.ContentFiles.Select(e => _platformPathService.GetPath(e))));
             }
 
             ExecuteScript(environmentVariables);
@@ -340,11 +340,6 @@ namespace NzbDrone.Core.Notifications.CustomScript
             return processOutput;
         }
 
-        private bool ValidatePathParent(string possibleParent, string path)
-        {
-            return possibleParent.IsParentPath(path);
-        }
-
         private List<string> GetTagLabels(Game game)
         {
             if (game == null)
@@ -376,7 +371,6 @@ namespace NzbDrone.Core.Notifications.CustomScript
             environmentVariables.Add("Sonarr_Game_Id", game.Id.ToString());
             environmentVariables.Add("Sonarr_Game_Title", game.Title);
             environmentVariables.Add("Sonarr_Game_TitleSlug", game.TitleSlug);
-            environmentVariables.Add("Sonarr_Game_Path", game.Path);
             environmentVariables.Add("Sonarr_Game_IgdbId", game.IgdbId.ToString());
             environmentVariables.Add("Sonarr_Game_Year", game.Year.ToString());
             environmentVariables.Add("Sonarr_Game_Genres", string.Join("|", game.Genres));

@@ -22,7 +22,8 @@ namespace NzbDrone.Core.Test.NotificationTests.CustomScript
         [SetUp]
         public void Setup()
         {
-            _game = new Game { Id = 1, Title = "Hades", Path = @"C:\Games\Hades".AsOsAgnostic() };
+            _game = new Game { Id = 1, Title = "Hades" };
+            GivenPlatformFolders(@"C:\Games\pc".AsOsAgnostic());
 
             Subject.Definition = new NotificationDefinition { Settings = new CustomScriptSettings { Path = "script.sh" } };
 
@@ -36,11 +37,11 @@ namespace NzbDrone.Core.Test.NotificationTests.CustomScript
         [Test]
         public void should_pass_the_elements_that_leave_the_disk()
         {
-            Subject.OnGameDelete(new GameDeleteMessage(_game, [new() { RelativePath = "Hades", IsFolder = true }, new() { RelativePath = "Hades.iso" }], true));
+            Subject.OnGameDelete(new GameDeleteMessage(_game, [new() { PlatformId = 1, RelativePath = "Hades", IsFolder = true }, new() { PlatformId = 1, RelativePath = "Hades.iso" }], true));
 
             _variables["Sonarr_EventType"].Should().Be("GameDelete");
             _variables["Sonarr_DeletedRelativePaths"].Should().Be("Hades|Hades.iso");
-            _variables["Sonarr_DeletedPaths"].Should().Be(@"C:\Games\Hades\Hades".AsOsAgnostic() + "|" + @"C:\Games\Hades\Hades.iso".AsOsAgnostic());
+            _variables["Sonarr_DeletedPaths"].Should().Be(@"C:\Games\pc\Hades".AsOsAgnostic() + "|" + @"C:\Games\pc\Hades.iso".AsOsAgnostic());
         }
 
         [Test]

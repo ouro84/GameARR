@@ -25,7 +25,8 @@ namespace NzbDrone.Core.Test.NotificationTests
         [SetUp]
         public void Setup()
         {
-            _game = new Game { Id = 1, Title = "Game Title", Path = @"C:\TV\Game Title".AsOsAgnostic() };
+            _game = new Game { Id = 1, Title = "Game Title" };
+            GivenPlatformFolders(@"C:\Games\pc".AsOsAgnostic());
 
             _notification = new Mock<INotification>();
             _notification.SetupGet(n => n.Definition).Returns(new NotificationDefinition { Id = 1, Name = "Test", OnImportComplete = true });
@@ -66,7 +67,7 @@ namespace NzbDrone.Core.Test.NotificationTests
                 }
             };
 
-            Subject.Handle(new DownloadCompletedEvent(trackedDownload, _game, remoteContent.Contents, [new ContentFile { RelativePath = "Platform 1/file.mkv" }], null));
+            Subject.Handle(new DownloadCompletedEvent(trackedDownload, _game, remoteContent.Contents, [new ContentFile { PlatformId = 1, RelativePath = "file.mkv" }], null));
 
             return sent.Message;
         }

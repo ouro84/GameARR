@@ -45,6 +45,13 @@ namespace NzbDrone.Core.Notifications
             _logger = logger;
         }
 
+        // The folder that several elements have in common is the one of the Platform, which holds other games:
+        // the first element is given instead, and the message holds the others
+        private string GetDestinationPath(List<ContentFile> contentFiles)
+        {
+            return contentFiles.Select(_platformPathService.GetPath).FirstOrDefault();
+        }
+
         private string GetMessage(Game game, List<Content> contents, ReleaseCriteria criteria)
         {
             var summary = criteria?.GetSummary();
@@ -195,7 +202,7 @@ namespace NzbDrone.Core.Notifications
                 DownloadId = message.TrackedDownload.DownloadItem.DownloadId,
                 Release = message.Release,
                 SourcePath = message.TrackedDownload.DownloadItem.OutputPath.FullPath,
-                DestinationPath = message.ContentFiles.Select(e => _platformPathService.GetPath(game, e)).ToList().GetLongestCommonPath(),
+                DestinationPath = GetDestinationPath(message.ContentFiles),
                 ReleaseGroup = parsedContentInfo.ReleaseGroup,
                 Criteria = parsedContentInfo.Criteria
             };
@@ -235,7 +242,7 @@ namespace NzbDrone.Core.Notifications
                 ContentFiles = message.ContentFiles,
                 SourcePath = message.SourcePath,
                 SourceTitle = parsedContentInfo.ReleaseTitle,
-                DestinationPath = message.ContentFiles.Select(e => _platformPathService.GetPath(game, e)).ToList().GetLongestCommonPath(),
+                DestinationPath = GetDestinationPath(message.ContentFiles),
                 ReleaseGroup = parsedContentInfo.ReleaseGroup,
                 Criteria = parsedContentInfo.Criteria
             };
