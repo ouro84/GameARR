@@ -22,15 +22,12 @@ namespace NzbDrone.Common.EnvironmentInfo
             {
                 Branch = config.Configuration;
             }
-
-            Release = $"{Version}-{Branch}";
         }
 
         public static string AppName { get; } = "Sonarr";
 
         public static Version Version { get; }
         public static string Branch { get; }
-        public static string Release { get; }
 
         public static DateTime BuildDateTime
         {
