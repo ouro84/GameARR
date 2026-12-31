@@ -29,20 +29,10 @@
 }
 
 .languages,
-.audio,
-.video,
 .status {
   composes: cell from 'Components/Table/Cells/TableRowCell.module.css';
 
   width: 100px;
-}
-
-.audioLanguages,
-.videoDynamicRangeType,
-.subtitles {
-  composes: cell from 'Components/Table/Cells/TableRowCell.module.css';
-
-  width: 165px;
 }
 
 .releaseGroup {

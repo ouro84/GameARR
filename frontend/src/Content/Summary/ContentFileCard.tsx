@@ -4,17 +4,13 @@ import Icon from 'Components/Icon';
 import Button from 'Components/Link/Button';
 import ClipboardButton from 'Components/Link/ClipboardButton';
 import ConfirmModal from 'Components/Modal/ConfirmModal';
-import Popover from 'Components/Tooltip/Popover';
 import ContentFormats from 'Content/ContentFormats';
 import { ContentFile } from 'ContentFile/ContentFile';
 import useModalOpenState from 'Helpers/Hooks/useModalOpenState';
-import { icons, kinds, sizes, tooltipPositions } from 'Helpers/Props';
-import getMediaLanguageNames from 'Language/getMediaLanguageNames';
-import useLanguageName from 'Language/useLanguageName';
+import { icons, kinds, sizes } from 'Helpers/Props';
 import formatBytes from 'Utilities/Number/formatBytes';
 import formatCustomFormatScore from 'Utilities/Number/formatCustomFormatScore';
 import translate from 'Utilities/String/translate';
-import MediaInfo from './MediaInfo';
 import styles from './ContentFileCard.module.css';
 
 interface ContentFileCardProps {
@@ -71,10 +67,7 @@ function ContentFileCard({
     customFormats,
     customFormatScore,
     releaseGroup,
-    mediaInfo,
   } = contentFile;
-
-  const getLanguageName = useLanguageName();
 
   const [
     isRemoveContentFileModalOpen,
@@ -89,25 +82,7 @@ function ContentFileCard({
 
   const folder = getFolder(path);
 
-  const video = [
-    mediaInfo?.videoCodec,
-    mediaInfo?.videoBitDepth ? `${mediaInfo.videoBitDepth}-bit` : null,
-  ]
-    .filter(Boolean)
-    .join(' ');
-
-  const audioStream = mediaInfo?.audioStreams?.[0];
-
-  const audio = [audioStream?.codec, audioStream?.channels?.toFixed(1)]
-    .filter(Boolean)
-    .join(' ');
-
   const languageNames = languages.map(({ name }) => name).join(' · ');
-
-  const subtitleNames = getMediaLanguageNames(
-    (mediaInfo?.subtitleStreams ?? []).map(({ language }) => language),
-    getLanguageName
-  );
 
   const { revision } = quality;
 
@@ -118,11 +93,6 @@ function ContentFileCard({
   ]
     .filter(Boolean)
     .join(' ');
-
-  const subtitles =
-    subtitleNames.length > 3
-      ? `${subtitleNames.slice(0, 3).join(' · ')} +${subtitleNames.length - 3}`
-      : subtitleNames.join(' · ');
 
   const score = formatCustomFormatScore(
     customFormatScore,
@@ -151,20 +121,6 @@ function ContentFileCard({
         </div>
 
         <div className={styles.actions}>
-          {mediaInfo ? (
-            <Popover
-              anchor={
-                <span className={styles.mediaInfoAnchor}>
-                  <Icon name={icons.MEDIA_INFO} size={13} />
-                  {translate('MediaInfo')}
-                </span>
-              }
-              title={translate('MediaInfo')}
-              body={<MediaInfo {...mediaInfo} />}
-              position={tooltipPositions.LEFT}
-            />
-          ) : null}
-
           <Button
             className={styles.deleteButton}
             kind={kinds.DANGER}
@@ -201,23 +157,8 @@ function ContentFileCard({
           ) : null}
         </FileChip>
 
-        {video ? <FileChip label={translate('Video')}>{video}</FileChip> : null}
-
-        {audio ? <FileChip label={translate('Audio')}>{audio}</FileChip> : null}
-
         {languageNames ? (
           <FileChip label={translate('Languages')}>{languageNames}</FileChip>
-        ) : null}
-
-        {subtitles ? (
-          <FileChip
-            label={translate('Subtitles')}
-            title={
-              subtitleNames.length > 3 ? subtitleNames.join(', ') : undefined
-            }
-          >
-            {subtitles}
-          </FileChip>
         ) : null}
 
         {releaseGroup ? (

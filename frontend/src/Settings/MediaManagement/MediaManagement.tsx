@@ -420,23 +420,6 @@ function MediaManagement() {
                 <FormRow
                   advancedSettings={showAdvancedSettings}
                   isAdvanced={true}
-                  size={sizes.MEDIUM}
-                >
-                  <FormLabel>{translate('AnalyseVideoFiles')}</FormLabel>
-                  <FormInputHelpText
-                    text={translate('AnalyseVideoFilesHelpText')}
-                  />
-                  <FormInput
-                    type={inputTypes.CHECK}
-                    name="enableMediaInfo"
-                    onChange={handleInputChange}
-                    {...settings.enableMediaInfo}
-                  />
-                </FormRow>
-
-                <FormRow
-                  advancedSettings={showAdvancedSettings}
-                  isAdvanced={true}
                 >
                   <FormLabel>
                     {translate('RescanGameFolderAfterRefresh')}

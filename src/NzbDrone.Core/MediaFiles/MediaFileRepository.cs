@@ -11,7 +11,6 @@ namespace NzbDrone.Core.MediaFiles
         List<ContentFile> GetFilesByGame(int gameId);
         List<ContentFile> GetFilesByGameIds(List<int> gameIds);
         List<ContentFile> GetFilesByPort(int gameId, int platformId);
-        List<ContentFile> GetFilesWithoutMediaInfo();
         List<ContentFile> GetFilesWithRelativePath(int gameId, string relativePath);
         List<ContentFile> GetCriteriaOfFiles();
         void DeleteForGames(List<int> gameIds);
@@ -37,11 +36,6 @@ namespace NzbDrone.Core.MediaFiles
         public List<ContentFile> GetFilesByPort(int gameId, int platformId)
         {
             return Query(c => c.GameId == gameId && c.PlatformId == platformId).ToList();
-        }
-
-        public List<ContentFile> GetFilesWithoutMediaInfo()
-        {
-            return Query(c => c.MediaInfo == null).ToList();
         }
 
         public List<ContentFile> GetFilesWithRelativePath(int gameId, string relativePath)

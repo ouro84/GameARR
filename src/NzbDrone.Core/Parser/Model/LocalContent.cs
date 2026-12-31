@@ -6,7 +6,6 @@ using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
-using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Tv;
 
@@ -32,7 +31,6 @@ namespace NzbDrone.Core.Parser.Model
         // Null when the release of the file is not known, as after a disk scan
         public ReleaseCriteria Criteria { get; set; }
         public IndexerFlags IndexerFlags { get; set; }
-        public MediaInfoModel MediaInfo { get; set; }
         public bool ExistingFile { get; set; }
         public bool SceneSource { get; set; }
         public string ReleaseGroup { get; set; }
@@ -97,7 +95,6 @@ namespace NzbDrone.Core.Parser.Model
                 Path = Path.CleanFilePath(),
                 IsFolder = IsFolder,
                 Quality = Quality,
-                MediaInfo = MediaInfo,
                 Game = Game,
                 PlatformId = PlatformId,
                 Contents = Contents,

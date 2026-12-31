@@ -87,13 +87,6 @@
   height: 28px;
 }
 
-.mediaInfoAnchor {
-  composes: button small outline default from 'Components/Link/Button.module.css';
-
-  height: 28px;
-  cursor: default;
-}
-
 .deleteButton {
   composes: actionButton;
 

@@ -123,7 +123,6 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("PlatformId").AsInt32().NotNullable()
                 .WithColumn("SceneName").AsString().Nullable()
                 .WithColumn("ReleaseGroup").AsString().Nullable()
-                .WithColumn("MediaInfo").AsString().Nullable()
                 .WithColumn("RelativePath").AsString().Nullable()
                 .WithColumn("IsFolder").AsBoolean().NotNullable()
                 .WithColumn("OriginalFilePath").AsString().Nullable()

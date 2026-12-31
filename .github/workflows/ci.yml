@@ -101,7 +101,7 @@ jobs:
       - name: Unit tests
         working-directory: _tests/${{ env.FRAMEWORK }}/${{ env.RUNTIME }}/publish
         run: |
-          chmod +x Sonarr.Test.Dummy ffprobe
+          chmod +x Sonarr.Test.Dummy
           dotnet test ./Sonarr.*.Test.dll --filter "$UNIT_TEST_FILTER" --logger "GitHubActions;summary.includeSkippedTests=true"
 
       # They run the application built above, against fake services: no

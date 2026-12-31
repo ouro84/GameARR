@@ -23,11 +23,6 @@ namespace NzbDrone.Core.Notifications.Webhook
             Size = contentFile.Size;
             DateAdded = contentFile.DateAdded;
             Languages = contentFile.Languages;
-
-            if (contentFile.MediaInfo != null)
-            {
-                MediaInfo = new WebhookContentFileMediaInfo(contentFile);
-            }
         }
 
         public int Id { get; set; }
@@ -40,7 +35,6 @@ namespace NzbDrone.Core.Notifications.Webhook
         public long Size { get; set; }
         public DateTime DateAdded { get; set; }
         public List<Language> Languages { get; set; }
-        public WebhookContentFileMediaInfo MediaInfo { get; set; }
         public string SourcePath { get; set; }
         public string RecycleBinPath { get; set; }
     }

@@ -15,10 +15,8 @@ import ContentTitleLink from 'Content/ContentTitleLink';
 import IndexerFlags from 'Content/IndexerFlags';
 import ContentFileLanguages from 'ContentFile/ContentFileLanguages';
 import { useContentFile } from 'ContentFile/ContentFileProvider';
-import MediaInfo from 'ContentFile/MediaInfo';
 import { useGame } from 'Game/useGames';
 import { icons } from 'Helpers/Props';
-import MediaInfoModel from 'typings/MediaInfo';
 import formatBytes from 'Utilities/Number/formatBytes';
 import formatCustomFormatScore from 'Utilities/Number/formatCustomFormatScore';
 import formatRuntime from 'Utilities/Number/formatRuntime';
@@ -43,7 +41,6 @@ interface ContentRowProps {
   // customFormats?: CustomFormat[];
   // customFormatScore: number;
   // indexerFlags?: number;
-  mediaInfo?: MediaInfoModel;
   columns: Column[];
   onMonitorContentPress: (
     contentId: number,
@@ -181,49 +178,6 @@ function ContentRow({
           return (
             <TableRowCell key={name} className={styles.languages}>
               <ContentFileLanguages contentFileId={contentFileId} />
-            </TableRowCell>
-          );
-        }
-
-        if (name === 'audioInfo') {
-          return (
-            <TableRowCell key={name} className={styles.audio}>
-              <MediaInfo type="audio" contentFileId={contentFileId} />
-            </TableRowCell>
-          );
-        }
-
-        if (name === 'audioLanguages') {
-          return (
-            <TableRowCell key={name} className={styles.audioLanguages}>
-              <MediaInfo type="audioLanguages" contentFileId={contentFileId} />
-            </TableRowCell>
-          );
-        }
-
-        if (name === 'subtitleLanguages') {
-          return (
-            <TableRowCell key={name} className={styles.subtitles}>
-              <MediaInfo type="subtitles" contentFileId={contentFileId} />
-            </TableRowCell>
-          );
-        }
-
-        if (name === 'videoCodec') {
-          return (
-            <TableRowCell key={name} className={styles.video}>
-              <MediaInfo type="video" contentFileId={contentFileId} />
-            </TableRowCell>
-          );
-        }
-
-        if (name === 'videoDynamicRangeType') {
-          return (
-            <TableRowCell key={name} className={styles.videoDynamicRangeType}>
-              <MediaInfo
-                type="videoDynamicRangeType"
-                contentFileId={contentFileId}
-              />
             </TableRowCell>
           );
         }

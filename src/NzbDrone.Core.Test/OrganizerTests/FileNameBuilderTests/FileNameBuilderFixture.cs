@@ -170,7 +170,6 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
         [TestCase("{Unknown}")]
         [TestCase("{Unknown Title}")]
-        [TestCase("{MediaInfo Full}")]
         public void should_leave_out_an_unknown_token(string token)
         {
             _namingConfig.StandardContentFormat = "{Game Title} " + token;

@@ -18,7 +18,7 @@ RUN apt-key adv --keyserver hkp://keyserver.ubuntu.com:80 --recv-keys 3FA7E03280
         dh-make dh-systemd \
         cli-common-dev \
         mono-complete \
-        sqlite3 libcurl4 mediainfo
+        sqlite3 libcurl4
 RUN apt-get upgrade -y
 
 RUN apt-cache policy mono-complete

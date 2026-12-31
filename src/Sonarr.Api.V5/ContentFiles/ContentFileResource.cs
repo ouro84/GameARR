@@ -29,7 +29,6 @@ namespace Sonarr.Api.V5.ContentFiles
         public List<CustomFormatResource> CustomFormats { get; set; } = [];
         public int CustomFormatScore { get; set; }
         public int? IndexerFlags { get; set; }
-        public MediaInfoResource? MediaInfo { get; set; }
 
         public bool QualityCutoffNotMet { get; set; }
     }
@@ -57,7 +56,6 @@ namespace Sonarr.Api.V5.ContentFiles
                 Languages = model.Languages,
                 Quality = model.Quality,
                 Criteria = model.Criteria,
-                MediaInfo = model.MediaInfo.ToResource(model.SceneName),
                 QualityCutoffNotMet = upgradableSpecification.CutoffNotMet(profile, model.Criteria),
                 CustomFormats = customFormats.ToResource(false),
                 CustomFormatScore = customFormatScore,

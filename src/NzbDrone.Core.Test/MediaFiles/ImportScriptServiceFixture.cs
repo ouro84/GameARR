@@ -10,7 +10,6 @@ using NzbDrone.Common.Processes;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
-using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.Notifications;
 using NzbDrone.Core.Notifications.CustomScript;
 using NzbDrone.Core.Parser.Model;
@@ -48,15 +47,6 @@ namespace NzbDrone.Core.Test.MediaFiles
                 new Content { Id = 6, PlatformId = 2, ContentNumber = 4, Title = "Second Content", Overview = "Second Overview" }
             };
 
-            var mediaInfo = new MediaInfoModel
-            {
-                VideoFormat = "h264",
-                Height = 1080,
-                Width = 1920,
-                AudioStreams = new List<MediaInfoAudioStreamModel> { new() { Format = "aac", Language = "eng" } },
-                SubtitleStreams = new List<MediaInfoSubtitleStreamModel> { new() { Language = "fre" } }
-            };
-
             _localContent = new LocalContent
             {
                 Game = _game,
@@ -64,7 +54,7 @@ namespace NzbDrone.Core.Test.MediaFiles
                 Quality = new QualityModel(Quality.Bluray1080p),
                 ReleaseGroup = "Group",
                 SceneName = "Scene.Name",
-                MediaInfo = mediaInfo,
+                Languages = new List<Language> { Language.French, Language.English },
                 CustomFormatScore = 10,
                 OldFiles = new List<DeletedContentFile>()
             };
@@ -75,7 +65,7 @@ namespace NzbDrone.Core.Test.MediaFiles
                 PlatformId = 2,
                 RelativePath = "file.mkv",
                 Quality = _localContent.Quality,
-                MediaInfo = mediaInfo,
+                Languages = _localContent.Languages,
                 Contents = contents
             };
 
@@ -123,7 +113,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             variables["Sonarr_ContentFile_Quality"].Should().Be("Bluray-1080p");
             variables["Sonarr_ContentFile_ReleaseGroup"].Should().Be("Group");
             variables["Sonarr_ContentFile_SceneName"].Should().Be("Scene.Name");
-            variables["Sonarr_ContentFile_MediaInfo_Height"].Should().Be("1080");
+            variables["Sonarr_ContentFile_Languages"].Should().Be("French|English");
             variables["Sonarr_ContentFile_CustomFormatScore"].Should().Be("10");
         }
 
