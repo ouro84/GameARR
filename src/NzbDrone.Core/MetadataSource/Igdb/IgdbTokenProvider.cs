@@ -1,10 +1,12 @@
 using System;
 using System.Net;
 using System.Net.Http;
+using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
 using NLog;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Http;
+using NzbDrone.Common.Options;
 using NzbDrone.Common.Serializer;
 using NzbDrone.Core.MetadataSource.Igdb.Resource;
 
@@ -21,10 +23,9 @@ public interface IIgdbTokenProvider
 
 public class IgdbTokenProvider : IIgdbTokenProvider
 {
-    private const string TokenUrl = "https://id.twitch.tv/oauth2/token";
-
     private static readonly TimeSpan RenewalMargin = TimeSpan.FromMinutes(5);
 
+    private readonly IgdbOptions _options;
     private readonly IHttpClient _httpClient;
     private readonly Logger _logger;
     private readonly object _lock = new();
@@ -33,8 +34,9 @@ public class IgdbTokenProvider : IIgdbTokenProvider
     private IgdbKeys _tokenKeys;
     private DateTime _renewAt;
 
-    public IgdbTokenProvider(IHttpClient httpClient, Logger logger)
+    public IgdbTokenProvider(IOptions<IgdbOptions> options, IHttpClient httpClient, Logger logger)
     {
+        _options = options.Value;
         _httpClient = httpClient;
         _logger = logger;
     }
@@ -82,7 +84,7 @@ public class IgdbTokenProvider : IIgdbTokenProvider
 
     private IgdbTokenResource RequestToken(IgdbKeys keys)
     {
-        var request = new HttpRequestBuilder(TokenUrl)
+        var request = new HttpRequestBuilder(_options.TokenUrl)
             {
                 // Errors are handled here, so that no exception carries the request body
                 SuppressHttpError = true,
