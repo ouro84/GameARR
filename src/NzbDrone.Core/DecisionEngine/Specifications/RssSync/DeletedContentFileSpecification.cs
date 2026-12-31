@@ -1,10 +1,10 @@
-using System.IO;
 using System.Linq;
 using NLog;
 using NzbDrone.Common.Disk;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Platforms;
 using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
@@ -13,12 +13,14 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
     {
         private readonly IDiskProvider _diskProvider;
         private readonly IConfigService _configService;
+        private readonly IPlatformPathService _platformPathService;
         private readonly Logger _logger;
 
-        public DeletedContentFileSpecification(IDiskProvider diskProvider, IConfigService configService, Logger logger)
+        public DeletedContentFileSpecification(IDiskProvider diskProvider, IConfigService configService, IPlatformPathService platformPathService, Logger logger)
         {
             _diskProvider = diskProvider;
             _configService = configService;
+            _platformPathService = platformPathService;
             _logger = logger;
         }
 
@@ -61,7 +63,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
 
         private bool IsContentFileMissing(Game game, ContentFile contentFile)
         {
-            var fullPath = Path.Combine(game.Path, contentFile.RelativePath);
+            var fullPath = _platformPathService.GetPath(game, contentFile);
 
             return !_diskProvider.ElementExists(fullPath);
         }

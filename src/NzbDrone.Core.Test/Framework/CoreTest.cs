@@ -12,6 +12,7 @@ using NzbDrone.Common.Http.Proxy;
 using NzbDrone.Common.TPL;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Http;
+using NzbDrone.Core.Platforms;
 using NzbDrone.Core.Security;
 using NzbDrone.Test.Common;
 
@@ -19,6 +20,23 @@ namespace NzbDrone.Core.Test.Framework
 {
     public abstract class CoreTest : TestBase
     {
+        [SetUp]
+        public void SetupElementPaths()
+        {
+            // A mock would give no path at all, where most tests only expect the one of the file
+            Mocker.SetConstant<IPlatformPathService>(new PlatformPathService());
+        }
+
+        // To call first before anything that uses it is created, a later call only changes the folders
+        protected void GivenPlatformFolders(params string[] paths)
+        {
+            Mocker.GetMock<IPlatformService>()
+                  .Setup(s => s.GetFolders())
+                  .Returns(paths.Select((path, index) => new PlatformFolder { PlatformId = index + 1, PlatformName = $"Platform {index + 1}", Path = path }).ToList());
+
+            Mocker.SetConstant<IPlatformFolderService>(Mocker.Resolve<PlatformFolderService>());
+        }
+
         protected void UseRealHttp()
         {
             Mocker.GetMock<IPlatformInfo>().SetupGet(c => c.Version).Returns(new Version("3.0.0"));

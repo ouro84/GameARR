@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using NLog;
 using NzbDrone.Common.Disk;
@@ -10,6 +9,7 @@ using NzbDrone.Common.Instrumentation.Extensions;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging.Events;
+using NzbDrone.Core.Platforms;
 using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.MediaFiles
@@ -25,16 +25,19 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IDiskProvider _diskProvider;
         private readonly IConfigService _configService;
         private readonly IContentService _contentService;
+        private readonly IPlatformPathService _platformPathService;
         private readonly Logger _logger;
 
         public UpdateContentFileService(IDiskProvider diskProvider,
                                         IConfigService configService,
                                         IContentService contentService,
+                                        IPlatformPathService platformPathService,
                                         Logger logger)
         {
             _diskProvider = diskProvider;
             _configService = configService;
             _contentService = contentService;
+            _platformPathService = platformPathService;
             _logger = logger;
         }
 
@@ -45,7 +48,7 @@ namespace NzbDrone.Core.MediaFiles
 
         private bool ChangeFileDate(ContentFile contentFile, Game game, List<Content> contents)
         {
-            var contentFilePath = Path.Combine(game.Path, contentFile.RelativePath);
+            var contentFilePath = _platformPathService.GetPath(game, contentFile);
             var releaseDate = contents.First().ReleaseDate;
 
             if (!releaseDate.HasValue)

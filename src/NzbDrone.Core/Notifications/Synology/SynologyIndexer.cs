@@ -1,10 +1,10 @@
 using System.Collections.Generic;
-using System.IO;
 using FluentValidation.Results;
 using NzbDrone.Common.EnvironmentInfo;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Localization;
 using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.Platforms;
 using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.Notifications.Synology
@@ -13,11 +13,13 @@ namespace NzbDrone.Core.Notifications.Synology
     {
         private readonly ISynologyIndexerProxy _indexerProxy;
         private readonly ILocalizationService _localizationService;
+        private readonly IPlatformPathService _platformPathService;
 
-        public SynologyIndexer(ISynologyIndexerProxy indexerProxy, ILocalizationService localizationService)
+        public SynologyIndexer(ISynologyIndexerProxy indexerProxy, ILocalizationService localizationService, IPlatformPathService platformPathService)
         {
             _indexerProxy = indexerProxy;
             _localizationService = localizationService;
+            _platformPathService = platformPathService;
         }
 
         public override string Link => "https://www.synology.com";
@@ -29,13 +31,13 @@ namespace NzbDrone.Core.Notifications.Synology
             {
                 foreach (var oldFile in message.OldFiles)
                 {
-                    var fullPath = Path.Combine(message.Game.Path, oldFile.ContentFile.RelativePath);
+                    var fullPath = _platformPathService.GetPath(message.Game, oldFile.ContentFile);
 
                     _indexerProxy.DeleteFile(fullPath);
                 }
 
                 {
-                    var fullPath = Path.Combine(message.Game.Path, message.ContentFile.RelativePath);
+                    var fullPath = _platformPathService.GetPath(message.Game, message.ContentFile);
 
                     _indexerProxy.AddFile(fullPath);
                 }
@@ -62,7 +64,7 @@ namespace NzbDrone.Core.Notifications.Synology
         {
             if (Settings.UpdateLibrary)
             {
-                var fullPath = Path.Combine(deleteMessage.Game.Path, deleteMessage.ContentFile.RelativePath);
+                var fullPath = _platformPathService.GetPath(deleteMessage.Game, deleteMessage.ContentFile);
                 _indexerProxy.DeleteFile(fullPath);
             }
         }

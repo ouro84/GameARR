@@ -297,6 +297,7 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("Key").AsString().NotNullable().Unique()
                 .WithColumn("Name").AsString().NotNullable()
                 .WithColumn("IgdbIds").AsString().NotNullable()
+                .WithColumn("Path").AsString().Nullable()
                 .WithColumn("PreferenceProfile").AsString().NotNullable();
 
             Create.TableForModel("ReleaseProfiles")

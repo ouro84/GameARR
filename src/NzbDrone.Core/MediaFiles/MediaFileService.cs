@@ -1,11 +1,11 @@
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using NLog;
 using NzbDrone.Common;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging.Events;
+using NzbDrone.Core.Platforms;
 using NzbDrone.Core.Tv;
 using NzbDrone.Core.Tv.Events;
 
@@ -32,12 +32,14 @@ namespace NzbDrone.Core.MediaFiles
     {
         private readonly IEventAggregator _eventAggregator;
         private readonly IMediaFileRepository _mediaFileRepository;
+        private readonly IPlatformPathService _platformPathService;
         private readonly Logger _logger;
 
-        public MediaFileService(IMediaFileRepository mediaFileRepository, IEventAggregator eventAggregator, Logger logger)
+        public MediaFileService(IMediaFileRepository mediaFileRepository, IEventAggregator eventAggregator, IPlatformPathService platformPathService, Logger logger)
         {
             _mediaFileRepository = mediaFileRepository;
             _eventAggregator = eventAggregator;
+            _platformPathService = platformPathService;
             _logger = logger;
         }
 
@@ -62,7 +64,7 @@ namespace NzbDrone.Core.MediaFiles
         {
             // Little hack so we have the contents and game attached for the event consumers
             contentFile.Contents.LazyLoad();
-            contentFile.Path = Path.Combine(contentFile.Game.Value.Path, contentFile.RelativePath);
+            contentFile.Path = _platformPathService.GetPath(contentFile.Game.Value, contentFile);
 
             _mediaFileRepository.Delete(contentFile);
             _eventAggregator.PublishEvent(new ContentFileDeletedEvent(contentFile, reason));
@@ -120,9 +122,9 @@ namespace NzbDrone.Core.MediaFiles
             _mediaFileRepository.DeleteForGames(message.Games.Select(s => s.Id).ToList());
         }
 
-        public static List<string> FilterExistingFiles(List<string> files, List<ContentFile> gameFiles, Game game)
+        private List<string> FilterExistingFiles(List<string> files, List<ContentFile> gameFiles, Game game)
         {
-            var gameFilePaths = gameFiles.Select(f => Path.Combine(game.Path, f.RelativePath)).ToList();
+            var gameFilePaths = gameFiles.Select(f => _platformPathService.GetPath(game, f)).ToList();
 
             if (!gameFilePaths.Any())
             {
@@ -137,9 +139,9 @@ namespace NzbDrone.Core.MediaFiles
                         .ToList();
         }
 
-        private static List<string> GetFolderPaths(IEnumerable<ContentFile> gameFiles, Game game)
+        private List<string> GetFolderPaths(IEnumerable<ContentFile> gameFiles, Game game)
         {
-            return gameFiles.Where(f => f.IsFolder).Select(f => Path.Combine(game.Path, f.RelativePath)).ToList();
+            return gameFiles.Where(f => f.IsFolder).Select(f => _platformPathService.GetPath(game, f)).ToList();
         }
     }
 }

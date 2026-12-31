@@ -1,3 +1,4 @@
+using System.IO;
 using FluentAssertions;
 using NLog;
 using NUnit.Framework;
@@ -5,6 +6,7 @@ using NzbDrone.Core.DecisionEngine.Specifications;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Platforms;
 using NzbDrone.Core.Profiles.Preferences;
 using NzbDrone.Core.Tv;
 using Sonarr.Api.V5.ContentFiles;
@@ -41,8 +43,9 @@ namespace NzbDrone.Api.Test.v5.ContentFiles
                 Criteria = new ReleaseCriteria { Languages = [isFrench ? Language.French : Language.English] }
             };
 
-            var resource = contentFile.ToResource(new Game { Path = "Okami" }, profile, new UpgradableSpecification(LogManager.GetCurrentClassLogger()), null);
+            var resource = contentFile.ToResource(new Game { Path = "Okami" }, profile, new UpgradableSpecification(LogManager.GetCurrentClassLogger()), null, new PlatformPathService());
 
+            resource.Path.Should().Be(Path.Combine("Okami", "Okami.iso"));
             resource.Criteria.Should().Be(contentFile.Criteria);
             resource.CutoffNotMet.Should().Be(expected);
         }

@@ -12,6 +12,7 @@ using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Platforms;
 using NzbDrone.Core.RootFolders;
 using NzbDrone.Core.Tv;
 
@@ -36,6 +37,7 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IRootFolderService _rootFolderService;
         private readonly IEventAggregator _eventAggregator;
         private readonly IConfigService _configService;
+        private readonly IPlatformPathService _platformPathService;
         private readonly Logger _logger;
 
         public ContentFileMovingService(IContentService contentService,
@@ -48,6 +50,7 @@ namespace NzbDrone.Core.MediaFiles
                                 IRootFolderService rootFolderService,
                                 IEventAggregator eventAggregator,
                                 IConfigService configService,
+                                IPlatformPathService platformPathService,
                                 Logger logger)
         {
             _contentService = contentService;
@@ -60,6 +63,7 @@ namespace NzbDrone.Core.MediaFiles
             _rootFolderService = rootFolderService;
             _eventAggregator = eventAggregator;
             _configService = configService;
+            _platformPathService = platformPathService;
             _logger = logger;
         }
 
@@ -113,7 +117,7 @@ namespace NzbDrone.Core.MediaFiles
             Ensure.That(game, () => game).IsNotNull();
             Ensure.That(destinationFilePath, () => destinationFilePath).IsValidPath(PathValidationType.CurrentOs);
 
-            var contentFilePath = contentFile.Path ?? Path.Combine(game.Path, contentFile.RelativePath);
+            var contentFilePath = contentFile.Path ?? _platformPathService.GetPath(game, contentFile);
 
             if (!_diskProvider.ElementExists(contentFilePath))
             {

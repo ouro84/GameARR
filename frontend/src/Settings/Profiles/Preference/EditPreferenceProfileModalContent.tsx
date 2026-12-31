@@ -54,6 +54,7 @@ function EditPreferenceProfileModalContent({
 
   const wasSaving = usePrevious(isSaving);
   const profile = item.preferenceProfile.value;
+  const path = item.path?.value ?? '';
   const hasFormats = profile.formats.length > 0;
   const hasCustomFormats = profile.customFormatItems.length > 0;
 
@@ -84,6 +85,16 @@ function EditPreferenceProfileModalContent({
       updateValue('preferenceProfile', { ...profile, ...changes });
     },
     [profile, updateValue]
+  );
+
+  // The input also calls this when it loses the focus: an empty path left as it is would remove the folder
+  const handlePathChange = useCallback(
+    ({ value }: InputChanged<string>) => {
+      if (value !== path) {
+        updateValue('path', value);
+      }
+    },
+    [path, updateValue]
   );
 
   const handleLanguagesChange = useCallback(
@@ -132,6 +143,26 @@ function EditPreferenceProfileModalContent({
             (error) => !fieldErrors.includes(error)
           )}
         >
+          <FormRow>
+            <FormLabel>{translate('PlatformFolder')}</FormLabel>
+            <FormInputHelpText text={translate('PlatformFolderHelpText')} />
+            {item.esDeFolder?.value ? (
+              <FormInputHelpText
+                text={translate('PlatformFolderEsDeHelpText', {
+                  folder: item.esDeFolder.value,
+                })}
+              />
+            ) : null}
+            <FormInput
+              type={inputTypes.PATH}
+              name="path"
+              includeFiles={false}
+              {...item.path}
+              value={path}
+              onChange={handlePathChange}
+            />
+          </FormRow>
+
           <p className={styles.intro}>{translate('PreferenceProfileIntro')}</p>
 
           <div className={styles.lists}>
@@ -220,7 +251,8 @@ function EditPreferenceProfileModalContent({
         isOpen={isCopyModalOpen}
         id={id}
         preferenceProfile={profile}
-        isChanged={!!item.preferenceProfile.pending}
+        changedPath={item.path?.pending ? path : undefined}
+        isChanged={!!item.preferenceProfile.pending || !!item.path?.pending}
         onCopied={onModalClose}
         onModalClose={handleCopyModalClose}
       />

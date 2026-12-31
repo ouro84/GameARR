@@ -171,6 +171,17 @@ non vérifié s'écrit « À CONFIRMER ».
   rend tout (file d'attente, historique). Avant la v1, on l'accepte ; après,
   il faut une migration des filtres (relevé dans le code le 2026-12-31
   sur #8).
+- Dans l'interface, une `Platform` a un champ `key` :
+  `<X key={platform.id} {...platform} />` remplace la clé React
+  (TS2783). Passe l'objet entier, `platform={platform}` (relevé le
+  2026-12-31 sur #7).
+- Le `PUT` d'une Plateforme laisse le dossier tel quel quand `path` manque
+  et le retire quand il est vide. `usePlatforms.ts` renvoie la Plateforme
+  entière depuis le cache : il omet `path` tant que l'utilisateur ne l'a
+  pas changé, sinon une page ouverte depuis longtemps remettrait un ancien
+  dossier (`sentOnlyIfChanged` dans `useProviderSettings.ts`).
+  `PathInput` appelle `onChange` à chaque perte du focus, même sans saisie :
+  compare la valeur avant de l'enregistrer (relevé le 2026-12-31 sur #7).
 - Le nom d'une commande est un contrat : c'est le nom de la classe sans
   `Command`, et les noms des propriétés font le corps JSON. Renommer
   l'une ou l'autre touche `CommandNames.ts`, `Command.ts`, chaque
@@ -302,9 +313,23 @@ non vérifié s'écrit « À CONFIRMER ».
 - `DownloadRemovalService` est le seul endroit qui demande à un client de
   téléchargement de supprimer un téléchargement avec ses données : il
   refuse un chemin qui est dans un Jeu, ou qui contient un Jeu ou un
-  dossier racine. La plupart des clients suppriment eux-mêmes les données,
+  dossier racine, ou qui est égal au dossier d'une Plateforme, dedans ou
+  autour. `IsInLibrary` donne la même réponse avant tout effacement d'un
+  dossier de téléchargement. La plupart des clients suppriment eux-mêmes les données,
   un contrôle dans `DownloadClientBase.DeleteItemData` ne suffirait pas
   (relevé le 2026-12-31 sur #88).
+- `PlatformPathService` est le seul endroit qui calcule le chemin complet
+  de l'élément d'un Contenu : n'écris pas
+  `Path.Combine(game.Path, file.RelativePath)`. Il lève une exception sur
+  un chemin relatif vide, absolu ou qui remonte (`..`), au lieu de rendre
+  le dossier du Jeu. `CoreTest` fournit la vraie classe à tous les tests
+  (décidé le 2026-12-31 sur #7).
+- `PlatformFolderService` compare un chemin aux dossiers des Plateformes
+  avec `OsPath.Contains`, vrai aussi pour deux chemins égaux.
+  `IsParentPath` est strict : seul, il laisse passer l'égalité (relevé le
+  2026-12-31 sur #7). `DiskElementService.HoldsLibrary` refuse seulement un
+  dossier égal ou autour, car il sert aussi au scan et à la suppression
+  des éléments rangés dans le dossier d'une Plateforme.
 - Windows refuse de supprimer un dossier qui porte l'attribut lecture
   seule (mesuré le 2026-12-31 sur #88) : `DiskProviderBase.DeleteFolder`
   le retire d'abord. Il supprime aussi un lien de dossier sans toucher aux
@@ -316,6 +341,9 @@ non vérifié s'écrit « À CONFIRMER ».
 - `Mocker.Resolve<T>()` d'une classe concrète rend toujours la même
   instance : après un `SetConstant` qui change une de ses dépendances,
   construis-la avec `new` (mesuré le 2026-12-31 sur `DiskTransferService`).
+  Dans un `SetUp`, appelle `GivenPlatformFolders()` (`CoreTest`) avant de
+  résoudre un service qui dépend des dossiers des Plateformes : sinon il
+  garde un `IPlatformFolderService` simulé, qui ne refuse rien.
 - Un test qui déplace ou supprime des fichiers appelle `UseRealDisk()`
   (`CoreTest`) et travaille dans `TempFolder` : un `IDiskProvider` simulé
   ne montre pas ce qui reste sur le disque (décidé le 2026-12-31 sur #88).

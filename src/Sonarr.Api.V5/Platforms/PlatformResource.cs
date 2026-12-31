@@ -11,6 +11,12 @@ public class PlatformResource : RestResource
 {
     public string? Key { get; set; }
     public string? Name { get; set; }
+
+    // In a PUT, null leaves the folder as it is, so that a client that ignores it does not remove it. An empty text removes it.
+    public string? Path { get; set; }
+
+    // The name that ES-DE gives to the folder, null when it is not known
+    public string? EsDeFolder { get; set; }
     public PreferenceProfileResource? PreferenceProfile { get; set; }
 }
 
@@ -52,6 +58,8 @@ public static class PlatformResourceMapper
             Id = model.Id,
             Key = model.Key,
             Name = model.Name,
+            Path = model.Path,
+            EsDeFolder = PlatformCatalog.All.SingleOrDefault(p => p.Key == model.Key)?.EsDeFolder,
             PreferenceProfile = model.PreferenceProfile.ToResource()
         };
     }

@@ -176,6 +176,51 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
+        public void should_refuse_a_platform_folder_and_its_parents()
+        {
+            var platformFolder = Path.Combine(TempFolder, "games", "snes");
+
+            GivenPlatformFolders(platformFolder);
+            _folder = platformFolder;
+            GivenFiles("game.exe", "data.bin");
+
+            foreach (var path in new[] { platformFolder, platformFolder + Path.DirectorySeparatorChar, Path.Combine(TempFolder, "games") })
+            {
+                foreach (var platformKey in new[] { "pc", "snes", null })
+                {
+                    var element = Subject.Find(path, platformKey);
+
+                    element.Rejection.Should().NotBeNull();
+                    element.Rejection.Reason.Should().Be(ImportRejectionReason.GameFolder);
+                }
+            }
+        }
+
+        [Test]
+        public void should_never_allow_the_removal_of_an_element_that_holds_a_platform_folder()
+        {
+            var game = new Game { Path = _gameFolder };
+
+            GivenPlatformFolders(Path.Combine(_gameFolder, "PC", "snes"));
+
+            Subject.CanRemove(game, Path.Combine(_gameFolder, "PC")).Should().BeFalse();
+            Subject.CanRemove(game, Path.Combine(_gameFolder, "PC", "snes")).Should().BeFalse();
+            Subject.CanRemove(game, Path.Combine(_gameFolder, "PC", "snes2")).Should().BeTrue();
+        }
+
+        // The folder of a platform may hold the folders of its games: their elements are still read and removed
+        [Test]
+        public void should_accept_an_element_of_a_game_inside_a_platform_folder()
+        {
+            GivenPlatformFolders(_libraryFolder);
+            _folder = Path.Combine(_gameFolder, "PC", "Game");
+            GivenFiles("game.exe", "data.bin");
+
+            Subject.Find(_folder, "pc").Rejection.Should().BeNull();
+            Subject.CanRemove(new Game { Path = _gameFolder }, _folder).Should().BeTrue();
+        }
+
+        [Test]
         public void should_accept_a_folder_inside_a_game_folder()
         {
             _folder = Path.Combine(_gameFolder, "PC", "Game");

@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.Collections.Specialized;
-using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using NLog;
@@ -9,6 +8,7 @@ using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Processes;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Platforms;
 using NzbDrone.Core.Tags;
 
 namespace NzbDrone.Core.MediaFiles
@@ -25,6 +25,7 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IConfigService _configService;
         private readonly ITagRepository _tagRepository;
         private readonly IDiskProvider _diskProvider;
+        private readonly IPlatformPathService _platformPathService;
         private readonly Logger _logger;
 
         public ImportScriptService(IProcessProvider processProvider,
@@ -32,6 +33,7 @@ namespace NzbDrone.Core.MediaFiles
                                    IConfigFileProvider configFileProvider,
                                    ITagRepository tagRepository,
                                    IDiskProvider diskProvider,
+                                   IPlatformPathService platformPathService,
                                    Logger logger)
         {
             _processProvider = processProvider;
@@ -39,6 +41,7 @@ namespace NzbDrone.Core.MediaFiles
             _configFileProvider = configFileProvider;
             _tagRepository = tagRepository;
             _diskProvider = diskProvider;
+            _platformPathService = platformPathService;
             _logger = logger;
         }
 
@@ -135,7 +138,7 @@ namespace NzbDrone.Core.MediaFiles
             if (oldFiles.Any())
             {
                 environmentVariables.Add("Sonarr_DeletedRelativePaths", string.Join("|", oldFiles.Select(e => e.ContentFile.RelativePath)));
-                environmentVariables.Add("Sonarr_DeletedPaths", string.Join("|", oldFiles.Select(e => Path.Combine(game.Path, e.ContentFile.RelativePath))));
+                environmentVariables.Add("Sonarr_DeletedPaths", string.Join("|", oldFiles.Select(e => _platformPathService.GetPath(game, e.ContentFile))));
                 environmentVariables.Add("Sonarr_DeletedDateAdded", string.Join("|", oldFiles.Select(e => e.ContentFile.DateAdded)));
                 environmentVariables.Add("Sonarr_DeletedRecycleBinPaths", string.Join("|", oldFiles.Select(e => e.RecycleBinPath ?? string.Empty)));
             }

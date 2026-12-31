@@ -84,6 +84,34 @@ namespace NzbDrone.Core.Test.Download
             _downloadClient.Verify(v => v.RemoveItem(It.IsAny<DownloadClientItem>(), It.IsAny<bool>()), Times.Never());
         }
 
+        [TestCase(@"D:\Jeux\snes")]
+        [TestCase(@"D:\Jeux\snes\")]
+        [TestCase(@"D:\Jeux\snes\Chrono Trigger (1995).sfc")]
+        [TestCase(@"D:\Jeux")]
+        [TestCase(@"E:\")]
+        [TestCase(@"E:\Hades-GOG")]
+        public void should_never_remove_a_download_that_overlaps_a_platform_folder(string path)
+        {
+            GivenPlatformFolders(@"D:\Jeux\snes".AsOsAgnostic(), @"E:\".AsOsAgnostic());
+
+            Assert.Throws<DownloadInLibraryException>(() => Subject.Remove(_downloadClient.Object, GivenItem(path.AsOsAgnostic())));
+
+            _downloadClient.Verify(v => v.RemoveItem(It.IsAny<DownloadClientItem>(), It.IsAny<bool>()), Times.Never());
+        }
+
+        [TestCase(@"D:\Jeux\snes2")]
+        [TestCase(@"D:\Jeux2\Hades-GOG")]
+        public void should_remove_a_download_next_to_a_platform_folder(string path)
+        {
+            GivenPlatformFolders(@"D:\Jeux\snes".AsOsAgnostic());
+
+            var item = GivenItem(path.AsOsAgnostic());
+
+            Subject.Remove(_downloadClient.Object, item);
+
+            _downloadClient.Verify(v => v.RemoveItem(item, true), Times.Once());
+        }
+
         [Test]
         public void should_keep_an_imported_download_that_is_in_the_library()
         {

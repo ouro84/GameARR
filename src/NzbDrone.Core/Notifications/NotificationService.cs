@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using NLog;
 using NzbDrone.Common.Extensions;
@@ -10,6 +9,7 @@ using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Platforms;
 using NzbDrone.Core.ThingiProvider;
 using NzbDrone.Core.Tv;
 using NzbDrone.Core.Tv.Events;
@@ -31,12 +31,14 @@ namespace NzbDrone.Core.Notifications
     {
         private readonly INotificationFactory _notificationFactory;
         private readonly INotificationStatusService _notificationStatusService;
+        private readonly IPlatformPathService _platformPathService;
         private readonly Logger _logger;
 
-        public NotificationService(INotificationFactory notificationFactory, INotificationStatusService notificationStatusService, Logger logger)
+        public NotificationService(INotificationFactory notificationFactory, INotificationStatusService notificationStatusService, IPlatformPathService platformPathService, Logger logger)
         {
             _notificationFactory = notificationFactory;
             _notificationStatusService = notificationStatusService;
+            _platformPathService = platformPathService;
             _logger = logger;
         }
 
@@ -190,7 +192,7 @@ namespace NzbDrone.Core.Notifications
                 DownloadId = message.TrackedDownload.DownloadItem.DownloadId,
                 Release = message.Release,
                 SourcePath = message.TrackedDownload.DownloadItem.OutputPath.FullPath,
-                DestinationPath = message.ContentFiles.Select(e => Path.Join(game.Path, e.RelativePath)).ToList().GetLongestCommonPath(),
+                DestinationPath = message.ContentFiles.Select(e => _platformPathService.GetPath(game, e)).ToList().GetLongestCommonPath(),
                 ReleaseGroup = parsedContentInfo.ReleaseGroup,
                 Criteria = parsedContentInfo.Criteria
             };
@@ -230,7 +232,7 @@ namespace NzbDrone.Core.Notifications
                 ContentFiles = message.ContentFiles,
                 SourcePath = message.SourcePath,
                 SourceTitle = parsedContentInfo.ReleaseTitle,
-                DestinationPath = message.ContentFiles.Select(e => Path.Join(game.Path, e.RelativePath)).ToList().GetLongestCommonPath(),
+                DestinationPath = message.ContentFiles.Select(e => _platformPathService.GetPath(game, e)).ToList().GetLongestCommonPath(),
                 ReleaseGroup = parsedContentInfo.ReleaseGroup,
                 Criteria = parsedContentInfo.Criteria
             };

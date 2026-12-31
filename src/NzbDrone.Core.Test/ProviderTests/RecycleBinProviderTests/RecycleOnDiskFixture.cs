@@ -5,6 +5,7 @@ using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.MediaFiles.Commands;
 using NzbDrone.Core.MediaFiles.ContentImport;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Test.Common;
@@ -125,6 +126,109 @@ namespace NzbDrone.Core.Test.ProviderTests.RecycleBinProviderTests
             Assert.Throws<RecycleBinException>(() => Subject.Delete(folder));
 
             VerifyFolderGame(folder, "game");
+        }
+
+        private string GetPath(string path)
+        {
+            return Path.Combine(TempFolder, Path.Combine(path.Split('/')));
+        }
+
+        private string GivenPlatformFolderWithOldGames()
+        {
+            var folder = GetPath("games/snes");
+
+            Write(Path.Combine(folder, "Chrono Trigger (1995).sfc"), "game");
+            Write(Path.Combine(folder, "bin", "game.exe"), "game");
+            Write(Path.Combine(folder, "bin", "data", "level.bin"), "game");
+            Directory.CreateDirectory(Path.Combine(folder, "bin", "saves"));
+            SetAge(GetPath("games"), 1000);
+            GivenPlatformFolders(folder);
+
+            return folder;
+        }
+
+        private static void VerifyPlatformFolder(string folder)
+        {
+            File.ReadAllText(Path.Combine(folder, "Chrono Trigger (1995).sfc")).Should().Be("game");
+            VerifyFolderGame(Path.Combine(folder, "bin"), "game");
+        }
+
+        // The settings refuse it, but the database may already hold it
+        [TestCase("games/snes")]
+        [TestCase("games/snes/bin")]
+        [TestCase("games")]
+        public void should_never_empty_a_recycling_bin_that_overlaps_a_platform_folder(string bin)
+        {
+            var folder = GivenPlatformFolderWithOldGames();
+            Mocker.GetMock<IConfigService>().SetupGet(s => s.RecycleBin).Returns(GetPath(bin));
+
+            Subject.Empty();
+
+            VerifyPlatformFolder(folder);
+            ExceptionVerification.ExpectedErrors(1);
+        }
+
+        [TestCase("games/snes")]
+        [TestCase("games/snes/bin")]
+        [TestCase("games")]
+        public void should_never_clean_up_a_recycling_bin_that_overlaps_a_platform_folder(string bin)
+        {
+            var folder = GivenPlatformFolderWithOldGames();
+            Mocker.GetMock<IConfigService>().SetupGet(s => s.RecycleBin).Returns(GetPath(bin));
+
+            Subject.Execute(new CleanUpRecycleBinCommand());
+
+            VerifyPlatformFolder(folder);
+            ExceptionVerification.ExpectedErrors(1);
+        }
+
+        [TestCase("games/snes")]
+        [TestCase("games/snes/bin")]
+        [TestCase("games")]
+        public void should_not_delete_anything_when_the_recycling_bin_overlaps_a_platform_folder(string bin)
+        {
+            var folder = GivenPlatformFolderWithOldGames();
+            var game = GivenFolderGame("Hades", "game");
+            Mocker.GetMock<IConfigService>().SetupGet(s => s.RecycleBin).Returns(GetPath(bin));
+
+            Assert.Throws<RecycleBinException>(() => Subject.Delete(game));
+
+            VerifyFolderGame(game, "game");
+            VerifyPlatformFolder(folder);
+            ExceptionVerification.ExpectedErrors(1);
+        }
+
+        [TestCase("games/snes", true)]
+        [TestCase("games/snes", false)]
+        [TestCase("games", true)]
+        [TestCase("games", false)]
+        public void should_never_delete_a_platform_folder_nor_what_holds_it(string path, bool hasBin)
+        {
+            if (!hasBin)
+            {
+                GivenNoRecycleBin();
+            }
+
+            var folder = GivenPlatformFolderWithOldGames();
+
+            Assert.Throws<RecycleBinException>(() => Subject.Delete(GetPath(path)));
+
+            VerifyPlatformFolder(folder);
+            ExceptionVerification.ExpectedErrors(1);
+        }
+
+        [Test]
+        public void should_still_use_a_recycling_bin_whose_name_starts_like_a_platform_folder()
+        {
+            var folder = GivenPlatformFolderWithOldGames();
+            Mocker.GetMock<IConfigService>().SetupGet(s => s.RecycleBin).Returns(GetPath("games/snes2"));
+
+            var path = Subject.Delete(Path.Combine(folder, "Chrono Trigger (1995).sfc"));
+
+            File.Exists(path).Should().BeTrue();
+            Subject.Empty();
+            Directory.GetFileSystemEntries(GetPath("games/snes2")).Should().BeEmpty();
+            VerifyFolderGame(Path.Combine(folder, "bin"), "game");
         }
 
         [TestCase(true)]

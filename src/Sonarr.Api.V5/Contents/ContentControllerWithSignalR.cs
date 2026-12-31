@@ -25,12 +25,14 @@ public abstract class ContentControllerWithSignalR : RestControllerWithSignalR<C
     protected readonly IUpgradableSpecification _upgradableSpecification;
     protected readonly ICustomFormatCalculationService _formatCalculator;
     protected readonly IPlatformService _platformService;
+    private readonly IPlatformPathService _platformPathService;
 
     protected ContentControllerWithSignalR(IContentService contentService,
                                        IGameService gameService,
                                        IUpgradableSpecification upgradableSpecification,
                                        ICustomFormatCalculationService formatCalculator,
                                        IPlatformService platformService,
+                                       IPlatformPathService platformPathService,
                                        IBroadcastSignalRMessage signalRBroadcaster)
         : base(signalRBroadcaster)
     {
@@ -39,6 +41,7 @@ public abstract class ContentControllerWithSignalR : RestControllerWithSignalR<C
         _upgradableSpecification = upgradableSpecification;
         _formatCalculator = formatCalculator;
         _platformService = platformService;
+        _platformPathService = platformPathService;
     }
 
     protected ContentControllerWithSignalR(IContentService contentService,
@@ -46,6 +49,7 @@ public abstract class ContentControllerWithSignalR : RestControllerWithSignalR<C
                                        IUpgradableSpecification upgradableSpecification,
                                        ICustomFormatCalculationService formatCalculator,
                                        IPlatformService platformService,
+                                       IPlatformPathService platformPathService,
                                        IBroadcastSignalRMessage signalRBroadcaster,
                                        string resource)
         : base(signalRBroadcaster)
@@ -55,6 +59,7 @@ public abstract class ContentControllerWithSignalR : RestControllerWithSignalR<C
         _upgradableSpecification = upgradableSpecification;
         _formatCalculator = formatCalculator;
         _platformService = platformService;
+        _platformPathService = platformPathService;
     }
 
     protected override ContentResource GetResourceById(int id)
@@ -66,7 +71,7 @@ public abstract class ContentControllerWithSignalR : RestControllerWithSignalR<C
 
     private ContentFileResource? MapToResource(ContentFile? contentFile, Game game)
     {
-        return contentFile?.ToResource(game, _platformService.GetById(contentFile.PlatformId).PreferenceProfile, _upgradableSpecification, _formatCalculator);
+        return contentFile?.ToResource(game, _platformService.GetById(contentFile.PlatformId).PreferenceProfile, _upgradableSpecification, _formatCalculator, _platformPathService);
     }
 
     protected ContentResource MapToResource(Content content, bool includeGame, bool includeContentFile, bool includeImages)

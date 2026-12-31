@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using NLog;
 using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.MediaFiles.ContentImport;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Platforms;
 using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.MediaFiles
@@ -23,6 +23,7 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IMoveContentFiles _contentFileMover;
         private readonly IDiskProvider _diskProvider;
         private readonly IDiskElementService _diskElementService;
+        private readonly IPlatformPathService _platformPathService;
         private readonly Logger _logger;
 
         public UpgradeMediaFileService(IRecycleBinProvider recycleBinProvider,
@@ -30,6 +31,7 @@ namespace NzbDrone.Core.MediaFiles
                                        IMoveContentFiles contentFileMover,
                                        IDiskProvider diskProvider,
                                        IDiskElementService diskElementService,
+                                       IPlatformPathService platformPathService,
                                        Logger logger)
         {
             _recycleBinProvider = recycleBinProvider;
@@ -37,6 +39,7 @@ namespace NzbDrone.Core.MediaFiles
             _contentFileMover = contentFileMover;
             _diskProvider = diskProvider;
             _diskElementService = diskElementService;
+            _platformPathService = platformPathService;
             _logger = logger;
         }
 
@@ -181,7 +184,7 @@ namespace NzbDrone.Core.MediaFiles
 
             private string GetPath(ContentFile file)
             {
-                return Path.Combine(_game.Path, file.RelativePath);
+                return _service._platformPathService.GetPath(_game, file);
             }
 
             private bool Exists(ContentFile file)

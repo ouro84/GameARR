@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.IO;
 using System.Linq;
 using NLog;
 using NzbDrone.Common;
@@ -45,6 +44,7 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IPlatformService _platformService;
         private readonly IBuildFileNames _buildFileNames;
         private readonly IEventAggregator _eventAggregator;
+        private readonly IPlatformPathService _platformPathService;
         private readonly Logger _logger;
 
         public DiskScanService(IDiskProvider diskProvider,
@@ -61,6 +61,7 @@ namespace NzbDrone.Core.MediaFiles
                                IPlatformService platformService,
                                IBuildFileNames buildFileNames,
                                IEventAggregator eventAggregator,
+                               IPlatformPathService platformPathService,
                                Logger logger)
         {
             _diskProvider = diskProvider;
@@ -77,6 +78,7 @@ namespace NzbDrone.Core.MediaFiles
             _platformService = platformService;
             _buildFileNames = buildFileNames;
             _eventAggregator = eventAggregator;
+            _platformPathService = platformPathService;
             _logger = logger;
         }
 
@@ -157,7 +159,7 @@ namespace NzbDrone.Core.MediaFiles
 
             foreach (var file in gameFiles)
             {
-                var path = Path.Combine(game.Path, file.RelativePath);
+                var path = _platformPathService.GetPath(game, file);
                 var fileSize = _diskProvider.GetElementSize(path);
 
                 if (file.Size == fileSize)
@@ -197,7 +199,7 @@ namespace NzbDrone.Core.MediaFiles
         // A linked folder is one game: nothing in it is another one
         public List<DiskElement> FindUnlinkedElements(Game game, List<ContentFile> gameFiles)
         {
-            var linkedPaths = gameFiles.Select(f => Path.Combine(game.Path, f.RelativePath)).ToList();
+            var linkedPaths = gameFiles.Select(f => _platformPathService.GetPath(game, f)).ToList();
             var portPlatformKeys = new Dictionary<string, string>(PathEqualityComparer.Instance);
 
             foreach (var platformId in _contentService.GetContentByGame(game.Id).Select(c => c.PlatformId).Distinct())

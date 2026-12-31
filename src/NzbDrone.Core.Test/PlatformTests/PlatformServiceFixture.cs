@@ -9,6 +9,7 @@ using NzbDrone.Core.Lifecycle;
 using NzbDrone.Core.Platforms;
 using NzbDrone.Core.Profiles.Preferences;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.PlatformTests
 {
@@ -81,6 +82,23 @@ namespace NzbDrone.Core.Test.PlatformTests
             Start();
 
             AllStoredModels.Single(p => p.Key == "gone").Should().BeEquivalentTo(stored);
+        }
+
+        [Test]
+        public void should_give_the_folders_that_were_chosen_and_keep_them_on_restart()
+        {
+            var path = @"D:\Jeux\ps2".AsOsAgnostic();
+
+            Start();
+            Subject.GetFolders().Should().BeEmpty();
+
+            var ps2 = GetStored("ps2");
+            ps2.Path = path;
+            Subject.Update(ps2);
+
+            Start();
+
+            Subject.GetFolders().Should().ContainSingle().Which.Should().BeEquivalentTo(new PlatformFolder { PlatformId = ps2.Id, PlatformName = "PS2", Path = path });
         }
 
         [Test]

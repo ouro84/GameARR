@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using NLog;
 using NzbDrone.Common.Disk;
@@ -11,6 +10,7 @@ using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Organizer;
+using NzbDrone.Core.Platforms;
 using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.MediaFiles
@@ -33,6 +33,7 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IContentService _contentService;
         private readonly IBuildFileNames _filenameBuilder;
         private readonly IDiskProvider _diskProvider;
+        private readonly IPlatformPathService _platformPathService;
         private readonly Logger _logger;
 
         public RenameContentFileService(IGameService gameService,
@@ -42,6 +43,7 @@ namespace NzbDrone.Core.MediaFiles
                                         IContentService contentService,
                                         IBuildFileNames filenameBuilder,
                                         IDiskProvider diskProvider,
+                                        IPlatformPathService platformPathService,
                                         Logger logger)
         {
             _gameService = gameService;
@@ -51,6 +53,7 @@ namespace NzbDrone.Core.MediaFiles
             _contentService = contentService;
             _filenameBuilder = filenameBuilder;
             _diskProvider = diskProvider;
+            _platformPathService = platformPathService;
             _logger = logger;
         }
 
@@ -101,7 +104,7 @@ namespace NzbDrone.Core.MediaFiles
             {
                 var file = f;
                 var contentsInFile = contents.Where(e => e.ContentFileId == file.Id).ToList();
-                var contentFilePath = Path.Combine(game.Path, file.RelativePath);
+                var contentFilePath = _platformPathService.GetPath(game, file);
 
                 if (!contentsInFile.Any())
                 {
@@ -134,7 +137,7 @@ namespace NzbDrone.Core.MediaFiles
             foreach (var contentFile in contentFiles)
             {
                 var previousRelativePath = contentFile.RelativePath;
-                var previousPath = Path.Combine(game.Path, contentFile.RelativePath);
+                var previousPath = _platformPathService.GetPath(game, contentFile);
 
                 try
                 {

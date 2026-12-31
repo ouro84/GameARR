@@ -16,6 +16,7 @@ public interface IPlatformService
     Platform GetById(int id);
     Platform FindByKey(string key);
     Platform FindByIgdbId(int igdbId);
+    IEnumerable<PlatformFolder> GetFolders();
     Platform Update(Platform platform);
 }
 
@@ -61,6 +62,11 @@ public class PlatformService : IPlatformService, IHandle<ApplicationStartedEvent
     public Platform FindByIgdbId(int igdbId)
     {
         return _repository.All().SingleOrDefault(p => p.IgdbIds.Contains(igdbId));
+    }
+
+    public IEnumerable<PlatformFolder> GetFolders()
+    {
+        return _repository.GetFolders();
     }
 
     public void Handle(ApplicationStartedEvent message)

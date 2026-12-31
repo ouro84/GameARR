@@ -1,10 +1,10 @@
 using System;
-using System.IO;
 using System.Linq;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.History;
 using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging.Events;
+using NzbDrone.Core.Platforms;
 using NzbDrone.Core.Tv.Events;
 
 namespace NzbDrone.Core.Download.History
@@ -26,11 +26,13 @@ namespace NzbDrone.Core.Download.History
     {
         private readonly IDownloadHistoryRepository _repository;
         private readonly IHistoryService _historyService;
+        private readonly IPlatformPathService _platformPathService;
 
-        public DownloadHistoryService(IDownloadHistoryRepository repository, IHistoryService historyService)
+        public DownloadHistoryService(IDownloadHistoryRepository repository, IHistoryService historyService, IPlatformPathService platformPathService)
         {
             _repository = repository;
             _historyService = historyService;
+            _platformPathService = platformPathService;
         }
 
         public bool DownloadAlreadyImported(string downloadId)
@@ -157,7 +159,7 @@ namespace NzbDrone.Core.Download.History
             history.Data.Add("DownloadClient", message.DownloadClientInfo.Type);
             history.Data.Add("DownloadClientName", message.DownloadClientInfo.Name);
             history.Data.Add("SourcePath", message.ContentInfo.Path);
-            history.Data.Add("DestinationPath", Path.Combine(message.ContentInfo.Game.Path, message.ImportedContent.RelativePath));
+            history.Data.Add("DestinationPath", _platformPathService.GetPath(message.ContentInfo.Game, message.ImportedContent));
 
             _repository.Insert(history);
         }
