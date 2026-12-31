@@ -5,7 +5,6 @@ using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
-using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Statistics;
 using NzbDrone.Core.Tags;
@@ -21,11 +20,9 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
     private int _nextIgdbId = 1;
     private int _nextContentNumber = 1;
     private int _nextContentFileNumber = 1;
-    private int _nextQualityProfileNumber = 1;
 
     private Game GivenGame(bool monitored = true,
                                GameStatusType status = GameStatusType.Released,
-                               int qualityProfileId = 1,
                                string path = null,
                                HashSet<int> tags = null)
     {
@@ -36,7 +33,6 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
                                     .With(s => s.TitleSlug = $"title-slug-{igdbId}")
                                     .With(s => s.Monitored = monitored)
                                     .With(s => s.Status = status)
-                                    .With(s => s.QualityProfileId = qualityProfileId)
                                     .With(s => s.Path = (path ?? $"/tv/Title {igdbId}").AsOsAgnostic())
                                     .With(s => s.Tags = tags ?? new HashSet<int>())
                                     .BuildNew();
@@ -82,18 +78,6 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
         return tag;
     }
 
-    private QualityProfile GivenQualityProfile()
-    {
-        var profile = Builder<QualityProfile>.CreateNew()
-                                             .With(p => p.Name = $"Profile {_nextQualityProfileNumber++}")
-                                             .With(p => p.Items = Qualities.QualityFixture.GetDefaultQualities())
-                                             .BuildNew();
-
-        profile.Id = Db.Insert(profile).Id;
-
-        return profile;
-    }
-
     [Test]
     public void should_return_zeros_when_library_is_empty()
     {
@@ -115,7 +99,6 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
         stats.UnreleasedContentCount.Should().Be(0);
         stats.ContentFileCount.Should().Be(0);
         stats.SizeOnDisk.Should().Be(0);
-        stats.QualityProfileStatistics.Should().BeEmpty();
         stats.QualityStatistics.Should().BeEmpty();
         stats.TagStatistics.Should().BeEmpty();
     }
@@ -249,37 +232,6 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
     }
 
     [Test]
-    public void should_count_games_and_files_per_quality_profile()
-    {
-        var profile1 = GivenQualityProfile();
-        var profile2 = GivenQualityProfile();
-
-        var game1 = GivenGame(qualityProfileId: profile1.Id);
-        GivenGame(qualityProfileId: profile1.Id);
-
-        GivenContentFile(game1.Id, 100);
-        GivenContentFile(game1.Id, 200);
-
-        var stats = Subject.GetLibraryStatistics();
-
-        stats.QualityProfileStatistics.Should().HaveCount(2);
-
-        var profile1Stats = stats.QualityProfileStatistics[0];
-        profile1Stats.QualityProfileId.Should().Be(profile1.Id);
-        profile1Stats.Name.Should().Be(profile1.Name);
-        profile1Stats.GameCount.Should().Be(2);
-        profile1Stats.ContentFileCount.Should().Be(2);
-        profile1Stats.SizeOnDisk.Should().Be(300);
-
-        var profile2Stats = stats.QualityProfileStatistics[1];
-        profile2Stats.QualityProfileId.Should().Be(profile2.Id);
-        profile2Stats.Name.Should().Be(profile2.Name);
-        profile2Stats.GameCount.Should().Be(0);
-        profile2Stats.ContentFileCount.Should().Be(0);
-        profile2Stats.SizeOnDisk.Should().Be(0);
-    }
-
-    [Test]
     public void should_filter_game_counts_by_root_folder()
     {
         GivenGame(path: "/tv/Show 1".AsOsAgnostic());
@@ -315,33 +267,6 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
         stats.SizeOnDisk.Should().Be(100);
         stats.QualityStatistics.Should().HaveCount(1);
         stats.QualityStatistics[0].Quality.Should().Be(Quality.HDTV720p);
-    }
-
-    [Test]
-    public void should_keep_all_quality_profiles_when_filtering_by_root_folder()
-    {
-        var profile1 = GivenQualityProfile();
-        var profile2 = GivenQualityProfile();
-
-        var game1 = GivenGame(qualityProfileId: profile1.Id, path: "/tv/Show 1".AsOsAgnostic());
-        var game2 = GivenGame(qualityProfileId: profile2.Id, path: "/tv2/Show 2".AsOsAgnostic());
-
-        GivenContentFile(game1.Id, 100);
-        GivenContentFile(game2.Id, 200);
-
-        var stats = Subject.GetLibraryStatistics(new StatisticsFilter { RootFolderPaths = new List<string> { "/tv".AsOsAgnostic() } });
-
-        stats.QualityProfileStatistics.Should().HaveCount(2);
-
-        var profile1Stats = stats.QualityProfileStatistics[0];
-        profile1Stats.GameCount.Should().Be(1);
-        profile1Stats.ContentFileCount.Should().Be(1);
-        profile1Stats.SizeOnDisk.Should().Be(100);
-
-        var profile2Stats = stats.QualityProfileStatistics[1];
-        profile2Stats.GameCount.Should().Be(0);
-        profile2Stats.ContentFileCount.Should().Be(0);
-        profile2Stats.SizeOnDisk.Should().Be(0);
     }
 
     [Test]
@@ -417,25 +342,6 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
     }
 
     [Test]
-    public void should_filter_by_quality_profile()
-    {
-        var profile1 = GivenQualityProfile();
-        var profile2 = GivenQualityProfile();
-
-        var game1 = GivenGame(qualityProfileId: profile1.Id);
-        var game2 = GivenGame(qualityProfileId: profile2.Id);
-
-        GivenContentFile(game1.Id, 100);
-        GivenContentFile(game2.Id, 200);
-
-        var stats = Subject.GetLibraryStatistics(new StatisticsFilter { QualityProfileIds = new List<int> { profile2.Id } });
-
-        stats.GameCount.Should().Be(1);
-        stats.ContentFileCount.Should().Be(1);
-        stats.SizeOnDisk.Should().Be(200);
-    }
-
-    [Test]
     public void should_filter_by_tag()
     {
         var tag = GivenTag("4k");
@@ -505,25 +411,6 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
     }
 
     [Test]
-    public void should_filter_by_multiple_quality_profiles()
-    {
-        var profile1 = GivenQualityProfile();
-        var profile2 = GivenQualityProfile();
-        var profile3 = GivenQualityProfile();
-
-        GivenGame(qualityProfileId: profile1.Id);
-        GivenGame(qualityProfileId: profile2.Id);
-        GivenGame(qualityProfileId: profile3.Id);
-
-        var stats = Subject.GetLibraryStatistics(new StatisticsFilter
-        {
-            QualityProfileIds = new List<int> { profile1.Id, profile3.Id }
-        });
-
-        stats.GameCount.Should().Be(2);
-    }
-
-    [Test]
     public void should_exclude_root_folders()
     {
         GivenGame(path: "/tv/Show 1".AsOsAgnostic());
@@ -553,24 +440,6 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
         {
             TagIds = new List<int> { tag1.Id, tag2.Id },
             TagIdsNot = true
-        });
-
-        stats.GameCount.Should().Be(1);
-    }
-
-    [Test]
-    public void should_exclude_quality_profiles()
-    {
-        var profile1 = GivenQualityProfile();
-        var profile2 = GivenQualityProfile();
-
-        GivenGame(qualityProfileId: profile1.Id);
-        GivenGame(qualityProfileId: profile2.Id);
-
-        var stats = Subject.GetLibraryStatistics(new StatisticsFilter
-        {
-            QualityProfileIds = new List<int> { profile1.Id },
-            QualityProfileIdsNot = true
         });
 
         stats.GameCount.Should().Be(1);

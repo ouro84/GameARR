@@ -73,8 +73,7 @@ public class HistoryController : Controller
             new HashSet<string>(StringComparer.OrdinalIgnoreCase)
             {
                 "date",
-                "games.sortTitle",
-                "quality"
+                "games.sortTitle"
             },
             "date",
             SortDirection.Descending);

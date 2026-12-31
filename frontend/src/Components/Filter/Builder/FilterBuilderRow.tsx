@@ -22,7 +22,6 @@ import LanguageFilterBuilderRowValue from './LanguageFilterBuilderRowValue';
 import MonitoredStatusFilterBuilderRowValue from './MonitoredStatusFilterBuilderRowValue';
 import ProtocolFilterBuilderRowValue from './ProtocolFilterBuilderRowValue';
 import QualityFilterBuilderRowValue from './QualityFilterBuilderRowValue';
-import QualityProfileFilterBuilderRowValue from './QualityProfileFilterBuilderRowValue';
 import QueueStatusFilterBuilderRowValue from './QueueStatusFilterBuilderRowValue';
 import TagFilterBuilderRowValue from './TagFilterBuilderRowValue';
 import styles from './FilterBuilderRow.module.css';
@@ -102,9 +101,6 @@ function getRowValueConnector<T>(
 
     case filterBuilderValueTypes.QUALITY:
       return QualityFilterBuilderRowValue;
-
-    case filterBuilderValueTypes.QUALITY_PROFILE:
-      return QualityProfileFilterBuilderRowValue;
 
     case filterBuilderValueTypes.QUEUE_STATUS:
       return QueueStatusFilterBuilderRowValue;

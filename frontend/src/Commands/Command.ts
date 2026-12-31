@@ -47,16 +47,11 @@ export interface ContentCommandBody extends BaseCommandBody {
   contentIds: number[];
 }
 
-export interface MissingSearchCommandBody extends BaseCommandBody {
+export interface WantedContentSearchCommandBody extends BaseCommandBody {
   gameId?: number;
   monitored: boolean;
   gameIds: number[];
-  qualityProfileIds: number[];
   gameTags: number[];
-}
-
-export interface CutoffUnmetSearchCommandBody extends MissingSearchCommandBody {
-  quality: number[];
 }
 
 export interface RenameFilesCommandBody extends BaseCommandBody {
@@ -86,8 +81,7 @@ export type CommandBody =
   | MultipleGameCommandBody
   | PortCommandBody
   | ContentCommandBody
-  | MissingSearchCommandBody
-  | CutoffUnmetSearchCommandBody
+  | WantedContentSearchCommandBody
   | RenameFilesCommandBody
   | MoveGameCommandBody
   | DownloadsScanCommandBody
@@ -112,8 +106,8 @@ export interface CommandBodyMap {
   GameSearch: GameCommandBody;
   PortSearch: PortCommandBody;
   ContentSearch: ContentCommandBody;
-  MissingContentSearch: MissingSearchCommandBody;
-  CutoffUnmetContentSearch: CutoffUnmetSearchCommandBody;
+  MissingContentSearch: WantedContentSearchCommandBody;
+  CutoffUnmetContentSearch: WantedContentSearchCommandBody;
   RenameFiles: RenameFilesCommandBody;
   RenameGames: MultipleGameCommandBody;
   MoveGame: MoveGameCommandBody;

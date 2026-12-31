@@ -13,9 +13,8 @@ import ModalFooter from 'Components/Modal/ModalFooter';
 import ModalHeader from 'Components/Modal/ModalHeader';
 import { inputTypes, kinds } from 'Helpers/Props';
 import Quality, { QualityModel } from 'Quality/Quality';
-import { useQualityProfileSchema } from 'Settings/Profiles/Quality/useQualityProfiles';
+import { useQualityDefinitions } from 'Settings/Quality/Definition/useQualityDefinitions';
 import { InputChanged } from 'typings/inputs';
-import getQualities from 'Utilities/Quality/getQualities';
 import translate from 'Utilities/String/translate';
 
 interface SelectQualityModalContentProps {
@@ -34,12 +33,11 @@ function SelectQualityModalContent(props: SelectQualityModalContentProps) {
   const [proper, setProper] = useState(props.proper);
   const [real, setReal] = useState(props.real);
 
-  const { schema, isSchemaLoading, isSchemaFetched, schemaError } =
-    useQualityProfileSchema(true);
+  const { data, isLoading, isFetched, error } = useQualityDefinitions();
 
   const items = useMemo(() => {
-    return getQualities(schema.items);
-  }, [schema]);
+    return data.map(({ quality }) => quality);
+  }, [data]);
 
   const qualityOptions = useMemo(() => {
     return items.map(({ id, name }): EnhancedSelectInputValue<number> => {
@@ -91,13 +89,13 @@ function SelectQualityModalContent(props: SelectQualityModalContentProps) {
       <ModalHeader>{modalTitle} - Select Quality</ModalHeader>
 
       <ModalBody>
-        {isSchemaLoading ? <LoadingIndicator /> : null}
+        {isLoading ? <LoadingIndicator /> : null}
 
-        {!isSchemaLoading && schemaError ? (
+        {!isLoading && error ? (
           <Alert kind={kinds.DANGER}>{translate('QualitiesLoadError')}</Alert>
         ) : null}
 
-        {isSchemaFetched && !schemaError ? (
+        {isFetched && !error ? (
           <Form>
             <FormRow>
               <FormLabel>{translate('Quality')}</FormLabel>

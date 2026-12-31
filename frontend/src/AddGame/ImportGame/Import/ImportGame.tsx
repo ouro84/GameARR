@@ -1,9 +1,5 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { useParams } from 'react-router';
-import {
-  setAddGameOption,
-  useAddGameOption,
-} from 'AddGame/addGameOptionsStore';
 import { SelectProvider } from 'App/Select/SelectContext';
 import Alert from 'Components/Alert';
 import LoadingIndicator from 'Components/Loading/LoadingIndicator';
@@ -12,7 +8,6 @@ import PageContentBody from 'Components/Page/PageContentBody';
 import PageHeading from 'Components/Page/PageHeading';
 import { kinds } from 'Helpers/Props';
 import useRootFolders, { useRootFolder } from 'RootFolder/useRootFolders';
-import { useQualityProfilesData } from 'Settings/Profiles/Quality/useQualityProfiles';
 import translate from 'Utilities/String/translate';
 import ImportGameFooter from './ImportGameFooter';
 import ImportGameList from './ImportGameList';
@@ -49,10 +44,6 @@ function ImportGame() {
     };
   }, [rootFolders, rootFolderId]);
 
-  const qualityProfiles = useQualityProfilesData();
-
-  const defaultQualityProfileId = useAddGameOption('qualityProfileId');
-
   const scrollerRef = useRef<HTMLDivElement>(null);
 
   const items = useMemo(() => {
@@ -69,15 +60,6 @@ function ImportGame() {
       clearImportGames();
     };
   }, [rootFolderId]);
-
-  useEffect(() => {
-    if (
-      !defaultQualityProfileId ||
-      !qualityProfiles.some((p) => p.id === defaultQualityProfileId)
-    ) {
-      setAddGameOption('qualityProfileId', qualityProfiles[0].id);
-    }
-  }, [defaultQualityProfileId, qualityProfiles]);
 
   return (
     <SelectProvider items={items}>

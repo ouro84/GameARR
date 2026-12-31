@@ -186,7 +186,6 @@ namespace NzbDrone.Core.ImportLists
                         Monitored = monitored,
                         MonitorNewItems = importList.MonitorNewItems,
                         RootFolderPath = importList.RootFolderPath,
-                        QualityProfileId = importList.QualityProfileId,
                         SeasonFolder = importList.SeasonFolder,
                         Tags = new HashSet<int>(importList.Tags),
                         AddOptions = new AddGameOptions

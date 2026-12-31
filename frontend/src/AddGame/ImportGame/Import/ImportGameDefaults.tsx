@@ -8,7 +8,6 @@ import EnhancedSelectInput, {
   EnhancedSelectInputValue,
 } from 'Components/Form/Select/EnhancedSelectInput';
 import MonitorContentsSelectInput from 'Components/Form/Select/MonitorContentsSelectInput';
-import QualityProfileSelectInput from 'Components/Form/Select/QualityProfileSelectInput';
 import Button from 'Components/Link/Button';
 import { kinds } from 'Helpers/Props';
 import { InputChanged } from 'typings/inputs';
@@ -24,7 +23,7 @@ function ImportGameDefaults({
   isApplyDisabled,
   onApplyDefaults,
 }: ImportGameDefaultsProps) {
-  const { monitor, qualityProfileId, seasonFolder } = useAddGameOptions();
+  const { monitor, seasonFolder } = useAddGameOptions();
 
   const portFolderOptions: EnhancedSelectInputValue<boolean>[] = useMemo(
     () => [
@@ -35,7 +34,7 @@ function ImportGameDefaults({
   );
 
   const handleInputChange = useCallback(
-    ({ name, value }: InputChanged<string | number | boolean | number[]>) => {
+    ({ name, value }: InputChanged<string | boolean | number[]>) => {
       setAddGameOption(name as keyof AddGameOptions, value);
     },
     []
@@ -54,18 +53,6 @@ function ImportGameDefaults({
             name="monitor"
             value={monitor}
             modalTitle={translate('Monitor')}
-            onChange={handleInputChange}
-          />
-        </div>
-
-        <div className={styles.setting}>
-          <div className={styles.settingLabel}>
-            {translate('QualityProfile')}
-          </div>
-          <QualityProfileSelectInput
-            name="qualityProfileId"
-            value={qualityProfileId}
-            modalTitle={translate('QualityProfile')}
             onChange={handleInputChange}
           />
         </div>

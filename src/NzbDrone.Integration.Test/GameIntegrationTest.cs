@@ -54,7 +54,6 @@ namespace NzbDrone.Integration.Test
         protected GameResource AddGame(GameResource game, params string[] platforms)
         {
             game.RootFolderPath = LibraryFolder;
-            game.QualityProfileId = 1;
             game.Monitored = true;
             game.Ports.ForEach(p => p.Monitored = platforms.Contains(p.Title));
             game.AddOptions = new AddGameOptions { Monitor = MonitorTypes.Skip };

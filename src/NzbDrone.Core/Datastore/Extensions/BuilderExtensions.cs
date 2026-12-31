@@ -62,14 +62,6 @@ namespace NzbDrone.Core.Datastore
             return builder.Join($"\"{rightTable}\" ON {wb}");
         }
 
-        public static SqlBuilder LeftJoin<TLeft, TRight>(this SqlBuilder builder, Expression<Func<TLeft, TRight, bool>> filter)
-        {
-            var wb = new WhereBuilder(filter, false, builder.Sequence);
-            var rightTable = TableMapping.Mapper.TableNameMapping(typeof(TRight));
-
-            return builder.LeftJoin($"\"{rightTable}\" ON {wb}");
-        }
-
         public static SqlBuilder InnerJoin<TLeft, TRight>(this SqlBuilder builder, Expression<Func<TLeft, TRight, bool>> filter)
         {
             var wb = new WhereBuilder(filter, false, builder.Sequence);

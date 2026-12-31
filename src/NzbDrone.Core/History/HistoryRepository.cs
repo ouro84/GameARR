@@ -146,30 +146,19 @@ namespace NzbDrone.Core.History
 
         public PagingSpec<ContentHistory> GetPaged(PagingSpec<ContentHistory> pagingSpec, int[] languages, int[] qualities)
         {
-            var sortingByQuality = string.Equals(pagingSpec.SortKey, "quality", StringComparison.OrdinalIgnoreCase);
-            var customSortExpression = sortingByQuality ? "COALESCE(\"r\".\"Score\", -1)" : null;
-
-            pagingSpec.Records = GetPagedRecords(PagedBuilder(languages, qualities, sortingByQuality), pagingSpec, PagedQuery, customSortExpression);
+            pagingSpec.Records = GetPagedRecords(PagedBuilder(languages, qualities), pagingSpec, PagedQuery);
 
             var countTemplate = $"SELECT COUNT(*) FROM (SELECT /**select**/ FROM \"{TableMapping.Mapper.TableNameMapping(typeof(ContentHistory))}\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/) AS \"Inner\"";
-            pagingSpec.TotalRecords = GetPagedRecordCount(PagedBuilder(languages, qualities, sortingByQuality).Select(typeof(ContentHistory)), pagingSpec, countTemplate);
+            pagingSpec.TotalRecords = GetPagedRecordCount(PagedBuilder(languages, qualities).Select(typeof(ContentHistory)), pagingSpec, countTemplate);
 
             return pagingSpec;
         }
 
-        private SqlBuilder PagedBuilder(int[] languages, int[] qualities, bool joinQualityRanks)
+        private SqlBuilder PagedBuilder(int[] languages, int[] qualities)
         {
             var builder = Builder()
                 .Join<ContentHistory, Game>((h, a) => h.GameId == a.Id)
                 .Join<ContentHistory, Content>((h, a) => h.ContentId == a.Id);
-
-            if (joinQualityRanks)
-            {
-                builder.LeftJoin(
-                    $"\"QualityProfileQualityRanks\" AS \"r\" " +
-                    $"ON \"r\".\"ProfileId\" = \"Games\".\"QualityProfileId\" " +
-                    $"AND \"r\".\"QualityId\" = json_extract(\"History\".\"Quality\", '$.quality')");
-            }
 
             if (languages is { Length: > 0 })
             {

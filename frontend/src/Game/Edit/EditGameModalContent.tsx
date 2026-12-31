@@ -55,7 +55,6 @@ function EditGameModalContent({
     monitored,
     monitorNewItems,
     seasonFolder,
-    qualityProfileId,
     path,
     pendingPath,
     tags,
@@ -87,7 +86,6 @@ function EditGameModalContent({
         monitored,
         monitorNewItems,
         seasonFolder,
-        qualityProfileId,
         path,
         tags,
       },
@@ -98,7 +96,6 @@ function EditGameModalContent({
     monitored,
     monitorNewItems,
     seasonFolder,
-    qualityProfileId,
     path,
     tags,
     pendingChanges,
@@ -214,17 +211,6 @@ function EditGameModalContent({
               type={inputTypes.CHECK}
               name="seasonFolder"
               {...settings.seasonFolder}
-              onChange={handleInputChange}
-            />
-          </FormRow>
-
-          <FormRow size={sizes.MEDIUM}>
-            <FormLabel>{translate('QualityProfile')}</FormLabel>
-
-            <FormInput
-              type={inputTypes.QUALITY_PROFILE_SELECT}
-              name="qualityProfileId"
-              {...settings.qualityProfileId}
               onChange={handleInputChange}
             />
           </FormRow>

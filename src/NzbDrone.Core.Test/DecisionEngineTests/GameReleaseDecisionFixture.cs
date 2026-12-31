@@ -15,9 +15,7 @@ using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Platforms;
 using NzbDrone.Core.Profiles.Delay;
 using NzbDrone.Core.Profiles.Preferences;
-using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Profiles.Releases;
-using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Queue;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
@@ -40,12 +38,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 Title = "Celeste",
                 Path = @"C:\Games\Celeste".AsOsAgnostic(),
                 Monitored = true,
-                Tags = new HashSet<int>(),
-                QualityProfile = new QualityProfile
-                {
-                    Cutoff = Quality.Unknown.Id,
-                    Items = Qualities.QualityFixture.GetDefaultQualities()
-                }
+                Tags = new HashSet<int>()
             };
 
             var content = new Content { Id = 1, GameId = 1, Monitored = true };

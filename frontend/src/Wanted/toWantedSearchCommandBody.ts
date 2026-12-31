@@ -4,9 +4,7 @@ import { PropertyFilter } from 'Filters/Filter';
 export interface WantedSearchCommandBody extends NewCommandBody {
   name: string;
   gameIds?: number[];
-  qualityProfileIds?: number[];
   gameTags?: number[];
-  quality?: number[];
 }
 
 const toWantedSearchCommandBody = (
@@ -20,12 +18,8 @@ const toWantedSearchCommandBody = (
 
     if (f.key === 'gameIds') {
       body.gameIds = value as number[];
-    } else if (f.key === 'qualityProfileIds') {
-      body.qualityProfileIds = value as number[];
     } else if (f.key === 'gameTags') {
       body.gameTags = value as number[];
-    } else if (f.key === 'quality') {
-      body.quality = value as number[];
     }
   }
 

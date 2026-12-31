@@ -220,7 +220,6 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("EnableAutomaticAdd").AsBoolean().Nullable()
                 .WithColumn("RootFolderPath").AsString().NotNullable()
                 .WithColumn("ShouldMonitor").AsInt32().NotNullable()
-                .WithColumn("QualityProfileId").AsInt32().NotNullable()
                 .WithColumn("Tags").AsString().Nullable()
                 .WithColumn("SeasonFolder").AsBoolean().NotNullable()
                 .WithColumn("SearchForMissingContents").AsBoolean().NotNullable()
@@ -307,22 +306,6 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("Quality").AsInt32().NotNullable().Unique()
                 .WithColumn("Title").AsString().NotNullable().Unique();
 
-            Create.TableForModel("QualityProfileQualityRanks")
-                .WithColumn("ProfileId").AsInt32().NotNullable()
-                .WithColumn("QualityId").AsInt32().NotNullable()
-                .WithColumn("Score").AsDouble().NotNullable();
-
-            Create.Index("IX_QualityProfileQualityRanks_ProfileId_QualityId").OnTable("QualityProfileQualityRanks")
-                .OnColumn("ProfileId").Ascending()
-                .OnColumn("QualityId").Ascending()
-                .WithOptions().Unique();
-
-            Create.TableForModel("QualityProfiles")
-                .WithColumn("Name").AsString().NotNullable().Unique()
-                .WithColumn("Cutoff").AsInt32().NotNullable()
-                .WithColumn("Items").AsString().NotNullable()
-                .WithColumn("UpgradeAllowed").AsBoolean().Nullable();
-
             Create.TableForModel("ReleaseProfiles")
                 .WithColumn("Required").AsString().Nullable()
                 .WithColumn("Ignored").AsString().Nullable()
@@ -366,7 +349,6 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("Ratings").AsString().Nullable()
                 .WithColumn("Genres").AsString().Nullable()
                 .WithColumn("SortTitle").AsString().Nullable()
-                .WithColumn("QualityProfileId").AsInt32().Nullable()
                 .WithColumn("Tags").AsString().Nullable()
                 .WithColumn("Added").AsDateTimeOffset().Nullable()
                 .WithColumn("AddOptions").AsString().Nullable()

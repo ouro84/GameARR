@@ -14,7 +14,6 @@ using NzbDrone.Core.Indexers;
 using NzbDrone.Core.IndexerSearch;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
-using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Tv;
 using NzbDrone.Core.Validation;
 using Sonarr.Http;
@@ -37,7 +36,6 @@ public class ReleaseController : RestController<ReleaseResource>
     private readonly IHistoryService _historyService;
     private readonly Logger _logger;
 
-    private readonly QualityProfile _qualityProfile;
     private readonly ICached<RemoteContent> _remoteContentCache;
 
     public ReleaseController(IFetchAndParseRss rssFetcherAndParser,
@@ -50,7 +48,6 @@ public class ReleaseController : RestController<ReleaseResource>
                          IParsingService parsingService,
                          IHistoryService historyService,
                          ICacheManager cacheManager,
-                         IQualityProfileService qualityProfileService,
                          Logger logger)
     {
         _rssFetcherAndParser = rssFetcherAndParser;
@@ -64,7 +61,6 @@ public class ReleaseController : RestController<ReleaseResource>
         _historyService = historyService;
         _logger = logger;
 
-        _qualityProfile = qualityProfileService.GetDefaultProfile(string.Empty);
         _remoteContentCache = cacheManager.GetCache<RemoteContent>(GetType(), "remoteContents");
 
         PostValidator.RuleFor(s => s.Release).NotNull();
@@ -268,7 +264,7 @@ public class ReleaseController : RestController<ReleaseResource>
 
         foreach (var downloadDecision in decisions)
         {
-            var release = downloadDecision.MapDecision(result.Count, _qualityProfile);
+            var release = downloadDecision.MapDecision(result.Count);
 
             release.History = AddHistory(downloadDecision.RemoteContent.Release, history);
             _remoteContentCache.Set(GetCacheKey(release), downloadDecision.RemoteContent, TimeSpan.FromMinutes(30));

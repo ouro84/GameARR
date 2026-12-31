@@ -1,6 +1,6 @@
 using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.Languages;
-using NzbDrone.Core.Profiles.Qualities;
+using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Tv;
 using Sonarr.Api.V5.CustomFormats;
 using Sonarr.Http.REST;
@@ -52,7 +52,7 @@ public static class ReleaseResourceMapper
         };
     }
 
-    public static ReleaseResource MapDecision(this DownloadDecision decision, int initialWeight, QualityProfile profile)
+    public static ReleaseResource MapDecision(this DownloadDecision decision, int initialWeight)
     {
         var release = decision.ToResource();
 
@@ -64,7 +64,7 @@ public static class ReleaseResourceMapper
         }
         else
         {
-            release.QualityWeight = profile.GetIndex(release.ParsedInfo.Quality.Quality).Index * 100;
+            release.QualityWeight = Quality.DefaultQualityDefinitions.Single(q => q.Quality == release.ParsedInfo.Quality.Quality).Weight * 100;
             release.QualityWeight += release.ParsedInfo.Quality.Revision.Real * 10;
             release.QualityWeight += release.ParsedInfo.Quality.Revision.Version;
         }

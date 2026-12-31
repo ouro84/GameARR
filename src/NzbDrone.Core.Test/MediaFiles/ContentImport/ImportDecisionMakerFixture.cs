@@ -11,7 +11,6 @@ using NzbDrone.Core.MediaFiles.ContentImport;
 using NzbDrone.Core.MediaFiles.ContentImport.Aggregation;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Platforms;
-using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
@@ -56,7 +55,6 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport
 
             _game = Builder<Game>.CreateNew()
                                      .With(e => e.Path = @"C:\Test\Game".AsOsAgnostic())
-                                     .With(e => e.QualityProfile = new QualityProfile { Items = Qualities.QualityFixture.GetDefaultQualities() })
                                      .Build();
 
             _quality = new QualityModel(Quality.DVD);

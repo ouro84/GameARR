@@ -24,7 +24,6 @@ import styles from './GameIndexSelectFooter.module.css';
 
 interface SavePayload {
   monitored?: boolean;
-  qualityProfileId?: number;
   seasonFolder?: boolean;
   rootFolderPath?: string;
   moveFiles?: boolean;

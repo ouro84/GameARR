@@ -49,7 +49,6 @@ export const useImportGames = () => {
             ...selectedGame,
             monitored: true,
             monitorNewItems: 'all',
-            qualityProfileId: item.qualityProfileId,
             path: item.path,
             seasonFolder: item.seasonFolder,
             addOptions: {

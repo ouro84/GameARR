@@ -70,7 +70,6 @@ function EditImportListModalContent({
     shouldMonitor,
     rootFolderPath,
     monitorNewItems,
-    qualityProfileId,
     seasonFolder,
     tags,
     tagExisting,
@@ -219,19 +218,6 @@ function EditImportListModalContent({
                 name="rootFolderPath"
                 {...rootFolderPath}
                 includeMissingValue={true}
-                onChange={handleInputChange}
-              />
-            </FormRow>
-
-            <FormRow>
-              <FormLabel>{translate('QualityProfile')}</FormLabel>
-              <FormInputHelpText
-                text={translate('ListQualityProfileHelpText')}
-              />
-              <FormInput
-                type={inputTypes.QUALITY_PROFILE_SELECT}
-                name="qualityProfileId"
-                {...qualityProfileId}
                 onChange={handleInputChange}
               />
             </FormRow>

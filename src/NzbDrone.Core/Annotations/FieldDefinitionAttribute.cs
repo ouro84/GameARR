@@ -100,7 +100,6 @@ namespace NzbDrone.Core.Annotations
         Device,
         TagSelect,
         RootFolder,
-        QualityProfile,
         GameTag,
         KeyValueList,
     }

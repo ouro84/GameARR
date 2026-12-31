@@ -65,7 +65,6 @@ interface Game extends ModelBase {
   pendingPath?: string;
   previousAiring?: string;
   nextAiring?: string;
-  qualityProfileId: number;
   ratings: Ratings;
   rootFolderPath: string;
   seasonFolder: boolean;

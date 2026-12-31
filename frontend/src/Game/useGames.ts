@@ -382,12 +382,6 @@ export const FILTER_BUILDER: FilterBuilderProp<Game>[] = [
     },
   },
   {
-    name: 'qualityProfileId',
-    label: () => translate('QualityProfile'),
-    type: filterBuilderTypes.EXACT,
-    valueType: filterBuilderValueTypes.QUALITY_PROFILE,
-  },
-  {
     name: 'nextAiring',
     label: () => translate('NextAiring'),
     type: filterBuilderTypes.DATE,
@@ -654,7 +648,6 @@ interface BulkDeleteGamesPayload {
 interface SaveGameEditorPayload {
   gameIds: number[];
   monitored?: boolean;
-  qualityProfileId?: number;
   seasonFolder?: boolean;
   rootFolderPath?: string;
   tags?: number[];

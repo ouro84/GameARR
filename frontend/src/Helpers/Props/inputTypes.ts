@@ -10,7 +10,6 @@ export const NUMBER = 'number';
 export const OAUTH = 'oauth';
 export const PASSWORD = 'password';
 export const PATH = 'path';
-export const QUALITY_PROFILE_SELECT = 'qualityProfileSelect';
 export const INDEXER_SELECT = 'indexerSelect';
 export const INDEXER_FLAGS_SELECT = 'indexerFlagsSelect';
 export const DOWNLOAD_CLIENT_SELECT = 'downloadClientSelect';
@@ -38,7 +37,6 @@ export const all = [
   OAUTH,
   PASSWORD,
   PATH,
-  QUALITY_PROFILE_SELECT,
   INDEXER_SELECT,
   DOWNLOAD_CLIENT_SELECT,
   ROOT_FOLDER_SELECT,
@@ -68,7 +66,6 @@ export type InputType =
   | 'oauth'
   | 'password'
   | 'path'
-  | 'qualityProfileSelect'
   | 'indexerSelect'
   | 'indexerFlagsSelect'
   | 'downloadClientSelect'

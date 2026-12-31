@@ -12,7 +12,6 @@ using NzbDrone.Core.Download.TrackedDownloads;
 using NzbDrone.Core.Indexers;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Messaging.Events;
-using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Queue;
 using NzbDrone.SignalR;
 using Sonarr.Http;
@@ -28,7 +27,6 @@ namespace Sonarr.Api.V5.Queue
     {
         private readonly IQueueService _queueService;
         private readonly IPendingReleaseService _pendingReleaseService;
-        private readonly IQualityProfileRankService _rankService;
         private readonly ITrackedDownloadService _trackedDownloadService;
         private readonly IFailedDownloadService _failedDownloadService;
         private readonly IIgnoredDownloadService _ignoredDownloadService;
@@ -39,7 +37,6 @@ namespace Sonarr.Api.V5.Queue
         public QueueController(IBroadcastSignalRMessage broadcastSignalRMessage,
                            IQueueService queueService,
                            IPendingReleaseService pendingReleaseService,
-                           IQualityProfileRankService rankService,
                            ITrackedDownloadService trackedDownloadService,
                            IFailedDownloadService failedDownloadService,
                            IIgnoredDownloadService ignoredDownloadService,
@@ -50,7 +47,6 @@ namespace Sonarr.Api.V5.Queue
         {
             _queueService = queueService;
             _pendingReleaseService = pendingReleaseService;
-            _rankService = rankService;
             _trackedDownloadService = trackedDownloadService;
             _failedDownloadService = failedDownloadService;
             _ignoredDownloadService = ignoredDownloadService;
@@ -160,7 +156,6 @@ namespace Sonarr.Api.V5.Queue
                     "languages",
                     "progress",
                     "protocol",
-                    "quality",
                     "games.sortTitle",
                     "size",
                     "status",
@@ -260,15 +255,6 @@ namespace Sonarr.Api.V5.Queue
                     ? fullQueue.OrderBy(q => q.DownloadClient, StringComparer.InvariantCultureIgnoreCase)
                     : fullQueue.OrderByDescending(q => q.DownloadClient, StringComparer.InvariantCultureIgnoreCase);
             }
-            else if (pagingSpec.SortKey == "quality")
-            {
-                double rankOf(NzbDrone.Core.Queue.Queue q) =>
-                    _rankService.GetRank(q.Game?.QualityProfileId, q.Quality?.Quality?.Id);
-
-                ordered = ascending
-                    ? fullQueue.OrderBy(rankOf)
-                    : fullQueue.OrderByDescending(rankOf);
-            }
             else if (pagingSpec.SortKey == "languages")
             {
                 ordered = ascending
@@ -312,8 +298,6 @@ namespace Sonarr.Api.V5.Queue
                 case "language":
                 case "languages":
                     return q => q.Languages;
-                case "quality":
-                    return q => q.Quality;
                 case "size":
                     return q => q.Size;
                 case "progress":

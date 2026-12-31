@@ -1,6 +1,5 @@
 import classNames from 'classnames';
 import React, { forwardRef, ReactNode } from 'react';
-import { QualityProfileModel } from 'Settings/Profiles/Quality/useQualityProfiles';
 import { useUiSettingsValues } from 'Settings/UI/useUiSettings';
 import { useTagList } from 'Tags/useTags';
 import sortByProp from 'Utilities/Array/sortByProp';
@@ -13,7 +12,6 @@ import styles from './GameIndexOverviewInfo.module.css';
 interface GameIndexOverviewInfoProps {
   showPublisher: boolean;
   showMonitored: boolean;
-  showQualityProfile: boolean;
   showPreviousAiring: boolean;
   showAdded: boolean;
   showPortCount: boolean;
@@ -23,7 +21,6 @@ interface GameIndexOverviewInfoProps {
   monitored: boolean;
   nextAiring?: string;
   publisher?: string;
-  qualityProfile?: QualityProfileModel;
   previousAiring?: string;
   added?: string;
   portCount: number;
@@ -40,7 +37,6 @@ const GameIndexOverviewInfo = forwardRef<
   const {
     showPublisher,
     showMonitored,
-    showQualityProfile,
     showPreviousAiring,
     showAdded,
     showPortCount,
@@ -50,7 +46,6 @@ const GameIndexOverviewInfo = forwardRef<
     monitored,
     nextAiring,
     publisher,
-    qualityProfile,
     previousAiring,
     added,
     portCount,
@@ -97,17 +92,6 @@ const GameIndexOverviewInfo = forwardRef<
     chips.push(
       <span key="monitored" className={styles.chip}>
         {monitored ? translate('Monitored') : translate('Unmonitored')}
-      </span>
-    );
-  }
-
-  if (
-    qualityProfile?.name &&
-    (showQualityProfile || sortKey === 'qualityProfileId')
-  ) {
-    chips.push(
-      <span key="qualityProfile" className={styles.chip}>
-        {qualityProfile.name}
       </span>
     );
   }

@@ -39,11 +39,6 @@ public class GameEditorController : Controller
                 game.MonitorNewItems = resource.MonitorNewItems.Value;
             }
 
-            if (resource.QualityProfileId.HasValue)
-            {
-                game.QualityProfileId = resource.QualityProfileId.Value;
-            }
-
             if (resource.SeasonFolder.HasValue)
             {
                 game.SeasonFolder = resource.SeasonFolder.Value;

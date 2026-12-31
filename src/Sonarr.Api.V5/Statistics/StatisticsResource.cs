@@ -21,7 +21,6 @@ public class StatisticsResource : RestResource
     public int UnreleasedContentCount { get; set; }
     public int ContentFileCount { get; set; }
     public long SizeOnDisk { get; set; }
-    public required List<QualityProfileStatisticsResource> QualityProfileStatistics { get; set; }
     public required List<QualityStatisticsResource> QualityStatistics { get; set; }
     public required List<TagStatisticsResource> TagStatistics { get; set; }
 }
@@ -48,7 +47,6 @@ public static class StatisticsResourceMapper
             UnreleasedContentCount = model.UnreleasedContentCount,
             ContentFileCount = model.ContentFileCount,
             SizeOnDisk = model.SizeOnDisk,
-            QualityProfileStatistics = model.QualityProfileStatistics.ConvertAll(QualityProfileStatisticsResourceMapper.MapToResource),
             QualityStatistics = model.QualityStatistics.ConvertAll(QualityStatisticsResourceMapper.MapToResource),
             TagStatistics = model.TagStatistics.ConvertAll(TagStatisticsResourceMapper.MapToResource)
         };

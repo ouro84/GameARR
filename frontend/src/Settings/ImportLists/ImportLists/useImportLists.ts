@@ -30,7 +30,6 @@ export interface ImportListModel extends Provider {
   shouldMonitor: GameMonitor;
   monitorNewItems: MonitorNewItems;
   rootFolderPath: string;
-  qualityProfileId: number;
   seasonFolder: boolean;
   listType: string;
   listOrder: number;

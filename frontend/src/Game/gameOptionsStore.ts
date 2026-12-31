@@ -15,7 +15,6 @@ export interface GameOptions {
     size: 'small' | 'medium' | 'large';
     showTitle: boolean;
     showMonitored: boolean;
-    showQualityProfile: boolean;
     showTags: boolean;
     showSearchAction: boolean;
     showStatuses: ShowStatusMode[];
@@ -25,7 +24,6 @@ export interface GameOptions {
     size: 'small' | 'medium' | 'large';
     showMonitored: boolean;
     showPublisher: boolean;
-    showQualityProfile: boolean;
     showPreviousAiring: boolean;
     showAdded: boolean;
     showPortCount: boolean;
@@ -57,7 +55,6 @@ const { useOptions, useOption, setOption, setSort, getOptions } =
         size: 'large',
         showTitle: false,
         showMonitored: true,
-        showQualityProfile: true,
         showTags: false,
         showSearchAction: false,
         showStatuses: ['deleted'],
@@ -67,7 +64,6 @@ const { useOptions, useOption, setOption, setSort, getOptions } =
         size: 'medium',
         showMonitored: true,
         showPublisher: true,
-        showQualityProfile: true,
         showPreviousAiring: false,
         showAdded: false,
         showPortCount: true,
@@ -102,12 +98,6 @@ const { useOptions, useOption, setOption, setSort, getOptions } =
         {
           name: 'publisher',
           label: () => translate('Publisher'),
-          isSortable: true,
-          isVisible: true,
-        },
-        {
-          name: 'qualityProfileId',
-          label: () => translate('QualityProfile'),
           isSortable: true,
           isVisible: true,
         },

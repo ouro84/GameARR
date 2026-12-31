@@ -22,7 +22,6 @@ public class GameResource : RestResource
     public int Year { get; set; }
     public string? Path { get; set; }
     public string? PendingPath { get; set; }
-    public int QualityProfileId { get; set; }
     public bool SeasonFolder { get; set; }
     public bool Monitored { get; set; }
     public NewItemMonitorTypes MonitorNewItems { get; set; }
@@ -60,7 +59,6 @@ public static class GameResourceMapper
             Year = model.Year,
             Path = model.Path,
             PendingPath = model.PendingPath,
-            QualityProfileId = model.QualityProfileId,
             SeasonFolder = model.SeasonFolder,
             Monitored = model.Monitored,
             MonitorNewItems = model.MonitorNewItems,
@@ -89,7 +87,6 @@ public static class GameResourceMapper
             Ports = resource.Ports?.ToModel() ?? [],
             Year = resource.Year,
             Path = resource.Path,
-            QualityProfileId = resource.QualityProfileId,
             SeasonFolder = resource.SeasonFolder,
             Monitored = resource.Monitored,
             MonitorNewItems = resource.MonitorNewItems,

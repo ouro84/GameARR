@@ -1,6 +1,5 @@
 using FluentValidation;
 using NzbDrone.Core.ImportLists;
-using NzbDrone.Core.Validation;
 using NzbDrone.Core.Validation.Paths;
 using NzbDrone.SignalR;
 using Sonarr.Api.V5.Provider;
@@ -16,16 +15,11 @@ public class ImportListController : ProviderControllerBase<ImportListResource, I
 
     public ImportListController(IBroadcastSignalRMessage signalRBroadcaster,
         IImportListFactory importListFactory,
-        RootFolderExistsValidator rootFolderExistsValidator,
-        QualityProfileExistsValidator qualityProfileExistsValidator)
+        RootFolderExistsValidator rootFolderExistsValidator)
         : base(signalRBroadcaster, importListFactory, "importlist", ResourceMapper, BulkResourceMapper)
     {
         SharedValidator.RuleFor(c => c.RootFolderPath).Cascade(CascadeMode.Stop)
             .IsValidPath()
             .SetValidator(rootFolderExistsValidator);
-
-        SharedValidator.RuleFor(c => c.QualityProfileId).Cascade(CascadeMode.Stop)
-            .ValidId()
-            .SetValidator(qualityProfileExistsValidator);
     }
 }

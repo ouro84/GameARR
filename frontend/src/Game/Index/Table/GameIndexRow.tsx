@@ -40,8 +40,7 @@ interface GameIndexRowProps {
 function GameIndexRow(props: GameIndexRowProps) {
   const { gameId, columns, isSelectMode } = props;
 
-  const { game, qualityProfile, isRefreshingGame, isSearchingGame } =
-    useGameIndexItem(gameId);
+  const { game, isRefreshingGame, isSearchingGame } = useGameIndexItem(gameId);
 
   const { showBanners, showSearchAction } = useGameTableOptions();
 
@@ -218,16 +217,6 @@ function GameIndexRow(props: GameIndexRowProps) {
           return (
             <VirtualTableRowCell key={name} className={styles[name]}>
               {publisher}
-            </VirtualTableRowCell>
-          );
-        }
-
-        if (name === 'qualityProfileId') {
-          return (
-            <VirtualTableRowCell key={name} className={styles[name]}>
-              <span className={styles.qualityChip}>
-                {qualityProfile?.name ?? ''}
-              </span>
             </VirtualTableRowCell>
           );
         }

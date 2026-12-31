@@ -94,7 +94,6 @@ export default function GameIndexPosters({
     detailedProgressBar,
     showTitle,
     showMonitored,
-    showQualityProfile,
     showTags,
     size: posterSize,
   } = useGamePosterOptions();
@@ -141,7 +140,7 @@ export default function GameIndexPosters({
       heights.push(6 + 20 + gap);
     }
 
-    if (showMonitored || showQualityProfile) {
+    if (showMonitored) {
       heights.push(lineHeight);
     }
 
@@ -159,12 +158,6 @@ export default function GameIndexPosters({
       case 'ratings':
         heights.push(lineHeight);
         break;
-      case 'qualityProfileId':
-        if (!showQualityProfile) {
-          heights.push(lineHeight);
-        }
-
-        break;
       case 'tags':
         if (!showTags && items.some((s) => s.tags && s.tags.length > 0)) {
           heights.push(tagsHeight);
@@ -181,7 +174,6 @@ export default function GameIndexPosters({
     detailedProgressBar,
     showTitle,
     showMonitored,
-    showQualityProfile,
     showTags,
     sortKey,
     posterHeight,

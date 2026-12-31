@@ -37,9 +37,6 @@ import MonitorNewItemsSelectInput, {
 import ProviderDataSelectInput, {
   ProviderOptionSelectInputProps,
 } from './Select/ProviderOptionSelectInput';
-import QualityProfileSelectInput, {
-  QualityProfileSelectInputProps,
-} from './Select/QualityProfileSelectInput';
 import RootFolderSelectInput, {
   RootFolderSelectInputProps,
 } from './Select/RootFolderSelectInput';
@@ -71,7 +68,6 @@ const componentMap: Record<InputType, ElementType> = {
   oauth: OAuthInput,
   password: PasswordInput,
   path: PathInput,
-  qualityProfileSelect: QualityProfileSelectInput,
   rootFolderSelect: RootFolderSelectInput,
   select: EnhancedSelectInput,
   gameTag: GameTagInput,
@@ -119,8 +115,6 @@ type PickProps<V, C extends InputType> = C extends 'autoComplete'
   ? TextInputProps
   : C extends 'path'
   ? PathInputProps
-  : C extends 'qualityProfileSelect'
-  ? QualityProfileSelectInputProps
   : C extends 'rootFolderSelect'
   ? RootFolderSelectInputProps
   : C extends 'select'

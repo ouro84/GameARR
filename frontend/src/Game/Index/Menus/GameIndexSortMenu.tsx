@@ -47,15 +47,6 @@ function GameIndexSortMenu(props: GameIndexSortMenuProps) {
         </SortMenuItem>
 
         <SortMenuItem
-          name="qualityProfileId"
-          sortKey={sortKey}
-          sortDirection={sortDirection}
-          onPress={onSortSelect}
-        >
-          {translate('QualityProfile')}
-        </SortMenuItem>
-
-        <SortMenuItem
           name="nextAiring"
           sortKey={sortKey}
           sortDirection={sortDirection}

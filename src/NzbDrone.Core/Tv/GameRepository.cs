@@ -18,7 +18,6 @@ namespace NzbDrone.Core.Tv
         Dictionary<int, int> AllGameIgdbIds();
         Dictionary<int, string> AllGamePaths();
         Dictionary<int, List<int>> AllGameTags();
-        Dictionary<int, int> AllGameQualityProfiles();
     }
 
     public class GameRepository : BasicRepository<Game>, IGameRepository
@@ -92,15 +91,6 @@ namespace NzbDrone.Core.Tv
             {
                 var strSql = "SELECT \"Id\" AS Key, \"Tags\" AS Value FROM \"Games\" WHERE \"Tags\" IS NOT NULL";
                 return conn.Query<KeyValuePair<int, List<int>>>(strSql).ToDictionary(x => x.Key, x => x.Value);
-            }
-        }
-
-        public Dictionary<int, int> AllGameQualityProfiles()
-        {
-            using (var conn = _database.OpenConnection())
-            {
-                var strSql = "SELECT \"Id\" AS Key, \"QualityProfileId\" AS Value FROM \"Games\"";
-                return conn.Query<KeyValuePair<int, int>>(strSql).ToDictionary(x => x.Key, x => x.Value);
             }
         }
     }

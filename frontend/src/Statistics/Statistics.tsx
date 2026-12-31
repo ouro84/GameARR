@@ -167,25 +167,6 @@ function Statistics() {
     ];
   }, [colors, data]);
 
-  const qualityProfileItems = useMemo<BarChartItem[]>(() => {
-    if (!data) {
-      return [];
-    }
-
-    return data.qualityProfileStatistics.map((profile) => {
-      return {
-        label: profile.name,
-        value: profile.gameCount,
-        tooltipLines: [
-          `${translate(
-            'ContentFiles'
-          )}: ${profile.contentFileCount.toLocaleString()}`,
-          `${translate('SizeOnDisk')}: ${formatBytes(profile.sizeOnDisk)}`,
-        ],
-      };
-    });
-  }, [data]);
-
   const qualityItems = useMemo<BarChartItem[]>(() => {
     if (!data) {
       return [];
@@ -267,11 +248,6 @@ function Statistics() {
             </div>
 
             <div className={styles.charts}>
-              <BarChart
-                title={translate('QualityProfiles')}
-                items={qualityProfileItems}
-              />
-
               <BarChart
                 title={translate('ContentQualities')}
                 items={qualityItems}

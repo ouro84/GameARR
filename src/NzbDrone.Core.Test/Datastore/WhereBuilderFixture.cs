@@ -5,6 +5,7 @@ using System.Linq.Expressions;
 using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.Datastore;
+using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
 
@@ -60,10 +61,11 @@ namespace NzbDrone.Core.Test.Datastore
         [Test]
         public void where_equal_lazy_property()
         {
-            _subject = Where(x => x.QualityProfile.Value.Id == 1);
+            Expression<Func<ContentFile, bool>> filter = x => x.Game.Value.Id == 1;
+            _subject = new WhereBuilder(filter, true, 0);
 
             _subject.Parameters.ParameterNames.Should().HaveCount(1);
-            _subject.ToString().Should().Be($"(\"QualityProfiles\".\"Id\" = @Clause1_P1)");
+            _subject.ToString().Should().Be($"(\"Games\".\"Id\" = @Clause1_P1)");
             _subject.Parameters.Get<int>("Clause1_P1").Should().Be(1);
         }
 

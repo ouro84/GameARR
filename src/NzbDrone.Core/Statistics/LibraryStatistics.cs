@@ -20,7 +20,6 @@ public class LibraryStatistics
     public int UnreleasedContentCount { get; set; }
     public int ContentFileCount { get; set; }
     public long SizeOnDisk { get; set; }
-    public List<QualityProfileStatistics> QualityProfileStatistics { get; set; }
     public List<QualityStatistics> QualityStatistics { get; set; }
     public List<TagStatistics> TagStatistics { get; set; }
 }

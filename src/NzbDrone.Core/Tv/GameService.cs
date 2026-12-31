@@ -32,7 +32,6 @@ namespace NzbDrone.Core.Tv
         Dictionary<int, string> GetAllGamePaths();
         Dictionary<int, List<int>> GetAllGameTags();
         List<Game> AllForTag(int tagId);
-        Dictionary<int, int> GetAllGameQualityProfiles();
         Game UpdateGame(Game game, bool updateContentsToMatchPort = true, bool publishUpdatedEvent = true);
         List<Game> UpdateGames(List<Game> games, bool moveFiles);
         Game UpdateGame(Game game, string sourcePath, string destinationPath, bool moveFiles);
@@ -177,11 +176,6 @@ namespace NzbDrone.Core.Tv
         public Dictionary<int, List<int>> GetAllGameTags()
         {
             return _gameRepository.AllGameTags();
-        }
-
-        public Dictionary<int, int> GetAllGameQualityProfiles()
-        {
-            return _gameRepository.AllGameQualityProfiles();
         }
 
         public List<Game> AllForTag(int tagId)

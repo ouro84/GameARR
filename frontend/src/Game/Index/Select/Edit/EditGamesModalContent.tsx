@@ -19,7 +19,6 @@ import styles from './EditGamesModalContent.module.css';
 interface SavePayload {
   monitored?: boolean;
   monitorNewItems?: string;
-  qualityProfileId?: number;
   seasonFolder?: boolean;
   rootFolderPath?: string;
   moveFiles?: boolean;
@@ -81,9 +80,6 @@ function EditGamesModalContent(props: EditGamesModalContentProps) {
 
   const [monitored, setMonitored] = useState(NO_CHANGE);
   const [monitorNewItems, setMonitorNewItems] = useState(NO_CHANGE);
-  const [qualityProfileId, setQualityProfileId] = useState<string | number>(
-    NO_CHANGE
-  );
   const [portFolder, setPortFolder] = useState(NO_CHANGE);
   const [rootFolderPath, setRootFolderPath] = useState(NO_CHANGE);
   const [isConfirmMoveModalOpen, setIsConfirmMoveModalOpen] = useState(false);
@@ -102,11 +98,6 @@ function EditGamesModalContent(props: EditGamesModalContentProps) {
       if (monitorNewItems !== NO_CHANGE) {
         hasChanges = true;
         payload.monitorNewItems = monitorNewItems;
-      }
-
-      if (qualityProfileId !== NO_CHANGE) {
-        hasChanges = true;
-        payload.qualityProfileId = qualityProfileId as number;
       }
 
       if (portFolder !== NO_CHANGE) {
@@ -129,7 +120,6 @@ function EditGamesModalContent(props: EditGamesModalContentProps) {
     [
       monitored,
       monitorNewItems,
-      qualityProfileId,
       portFolder,
       rootFolderPath,
       onSavePress,
@@ -145,9 +135,6 @@ function EditGamesModalContent(props: EditGamesModalContentProps) {
           break;
         case 'monitorNewItems':
           setMonitorNewItems(value as string);
-          break;
-        case 'qualityProfileId':
-          setQualityProfileId(value as string);
           break;
         case 'seasonFolder':
           setPortFolder(value as string);
@@ -207,19 +194,6 @@ function EditGamesModalContent(props: EditGamesModalContentProps) {
             type={inputTypes.MONITOR_NEW_ITEMS_SELECT}
             name="monitorNewItems"
             value={monitorNewItems}
-            includeNoChange={true}
-            includeNoChangeDisabled={false}
-            onChange={onInputChange}
-          />
-        </FormRow>
-
-        <FormRow>
-          <FormLabel>{translate('QualityProfile')}</FormLabel>
-
-          <FormInput
-            type={inputTypes.QUALITY_PROFILE_SELECT}
-            name="qualityProfileId"
-            value={qualityProfileId}
             includeNoChange={true}
             includeNoChangeDisabled={false}
             onChange={onInputChange}

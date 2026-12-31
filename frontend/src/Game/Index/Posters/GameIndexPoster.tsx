@@ -52,14 +52,12 @@ function getStatusBadge(status: GameStatus, showStatuses: ShowStatusMode[]) {
 function GameIndexPoster(props: GameIndexPosterProps) {
   const { gameId, sortKey, isSelectMode, posterWidth, posterHeight } = props;
 
-  const { game, qualityProfile, isRefreshingGame, isSearchingGame } =
-    useGameIndexItem(gameId);
+  const { game, isRefreshingGame, isSearchingGame } = useGameIndexItem(gameId);
 
   const {
     detailedProgressBar,
     showTitle,
     showMonitored,
-    showQualityProfile,
     showTags,
     showSearchAction,
     showStatuses,
@@ -218,17 +216,8 @@ function GameIndexPoster(props: GameIndexPosterProps) {
         </div>
       ) : null}
 
-      {showMonitored || (showQualityProfile && !!qualityProfile?.name) ? (
-        <div className={styles.meta}>
-          {showMonitored ? monitoredLabel : null}
-
-          {showMonitored && showQualityProfile && !!qualityProfile?.name ? (
-            <span className={styles.metaSep}> · </span>
-          ) : null}
-          {showQualityProfile && !!qualityProfile?.name
-            ? qualityProfile.name
-            : null}
-        </div>
+      {showMonitored ? (
+        <div className={styles.meta}>{monitoredLabel}</div>
       ) : null}
 
       {nextAiring ? (
@@ -263,8 +252,6 @@ function GameIndexPoster(props: GameIndexPosterProps) {
         portCount={portCount}
         sizeOnDisk={sizeOnDisk}
         path={path}
-        qualityProfile={qualityProfile}
-        showQualityProfile={showQualityProfile}
         showRelativeDates={showRelativeDates}
         sortKey={sortKey}
         shortDateFormat={shortDateFormat}

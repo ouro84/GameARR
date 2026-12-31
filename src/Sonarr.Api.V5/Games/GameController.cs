@@ -14,7 +14,6 @@ using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.RootFolders;
 using NzbDrone.Core.Tv;
 using NzbDrone.Core.Tv.Events;
-using NzbDrone.Core.Validation;
 using NzbDrone.Core.Validation.Paths;
 using NzbDrone.SignalR;
 using Sonarr.Http;
@@ -55,7 +54,6 @@ public class GameController : RestControllerWithSignalR<GameResource, Game>,
                         GameExistsValidator gameExistsValidator,
                         GameAncestorValidator gameAncestorValidator,
                         SystemFolderValidator systemFolderValidator,
-                        QualityProfileExistsValidator qualityProfileExistsValidator,
                         RootFolderExistsValidator rootFolderExistsValidator,
                         GameFolderAsRootFolderValidator gameFolderAsRootFolderValidator)
         : base(signalRBroadcaster)
@@ -89,10 +87,6 @@ public class GameController : RestControllerWithSignalR<GameResource, Game>,
         PutValidator.RuleFor(s => s.Path).Cascade(CascadeMode.Stop)
             .NotEmpty()
             .IsValidPath();
-
-        SharedValidator.RuleFor(s => s.QualityProfileId).Cascade(CascadeMode.Stop)
-            .ValidId()
-            .SetValidator(qualityProfileExistsValidator);
 
         PostValidator.RuleFor(s => s.Title).NotEmpty();
         PostValidator.RuleFor(s => s.IgdbId).GreaterThan(0).SetValidator(gameExistsValidator);
@@ -254,7 +248,7 @@ public class GameController : RestControllerWithSignalR<GameResource, Game>,
 
     private void FetchAndLinkGameStatistics(GameResource resource)
     {
-        LinkGameStatistics(resource, _gameStatisticsService.GameStatistics(resource.Id, resource.QualityProfileId));
+        LinkGameStatistics(resource, _gameStatisticsService.GameStatistics(resource.Id));
     }
 
     private void LinkGameStatistics(List<GameResource> resources, Dictionary<int, GameStatistics> gameStatistics)

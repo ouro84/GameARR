@@ -8,7 +8,6 @@ namespace NzbDrone.Core.IndexerSearch
         public int? GameId { get; set; }
         public bool Monitored { get; set; }
         public List<int> GameIds { get; set; } = [];
-        public List<int> QualityProfileIds { get; set; } = [];
         public HashSet<int> GameTags { get; set; } = [];
 
         public override bool SendUpdatesToClient => true;
