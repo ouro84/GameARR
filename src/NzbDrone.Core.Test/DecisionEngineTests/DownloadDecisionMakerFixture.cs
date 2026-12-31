@@ -263,6 +263,18 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             decisions.Single(v => v.Approved).RemoteContent.Release.Should().Be(reports[0]);
         }
 
+        [Test]
+        public void should_not_guess_the_platform_that_neither_the_name_nor_the_category_tells()
+        {
+            GivenSpecifications(_pass1);
+
+            _reports[0].Title = "Supraland-PLAZA";
+            _reports[0].Categories = [];
+            _remoteContent.Contents = [];
+
+            Subject.GetRssDecision(_reports).Single().Rejections.Should().ContainSingle(r => r.Reason == DownloadRejectionReason.UnknownPlatform);
+        }
+
         // Release names returned by a real indexer on 2026-12-29
         [TestCase("Siemens.TIA.Portal.V21.1 [WINx64 MULTI CRACK]", 4010, DownloadRejectionReason.NotAGame)]
         [TestCase("[ANDROID] MOBIUS.FINAL.FANTASY.V2.1.105.MULTI [APK]", 4060, DownloadRejectionReason.NotAGame)]
