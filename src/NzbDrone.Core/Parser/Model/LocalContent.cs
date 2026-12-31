@@ -25,6 +25,9 @@ namespace NzbDrone.Core.Parser.Model
         public List<DeletedContentFile> OldFiles { get; set; }
         public QualityModel Quality { get; set; }
         public List<Language> Languages { get; set; } = [];
+
+        // Null when the release of the file is not known, as after a disk scan
+        public ReleaseCriteria Criteria { get; set; }
         public IndexerFlags IndexerFlags { get; set; }
         public MediaInfoModel MediaInfo { get; set; }
         public bool ExistingFile { get; set; }
@@ -34,12 +37,9 @@ namespace NzbDrone.Core.Parser.Model
         public bool OtherVideoFiles { get; set; }
         public List<CustomFormat> CustomFormats { get; set; } = [];
         public int CustomFormatScore { get; set; }
-        public List<CustomFormat> OriginalFileNameCustomFormats { get; set; } = [];
-        public int OriginalFileNameCustomFormatScore { get; set; }
         public GrabbedReleaseInfo Release { get; set; }
         public bool ScriptImported { get; set; }
         public string FileNameBeforeRename { get; set; }
-        public string FileNameUsedForCustomFormatCalculation { get; set; }
 
         public int PlatformId
         {
@@ -95,6 +95,7 @@ namespace NzbDrone.Core.Parser.Model
                 Contents = Contents,
                 ReleaseGroup = ReleaseGroup,
                 Languages = Languages,
+                Criteria = Criteria,
                 IndexerFlags = IndexerFlags,
                 SceneName = SceneName,
                 OriginalFilePath = GetOriginalFilePath()

@@ -20,7 +20,6 @@ import { icons, inputTypes, kinds } from 'Helpers/Props';
 import useQualityProfileInUse from 'Settings/Profiles/Quality/useQualityProfileInUse';
 import { InputChanged } from 'typings/inputs';
 import translate from 'Utilities/String/translate';
-import QualityProfileFormatItems from './QualityProfileFormatItems';
 import {
   mapFailuresByQualityId,
   parseItemFailures,
@@ -81,16 +80,7 @@ function EditQualityProfileModalContent({
 
   const wasSaving = usePrevious(isSaving);
 
-  const {
-    name,
-    upgradeAllowed,
-    cutoff,
-    minFormatScore,
-    minUpgradeFormatScore,
-    cutoffFormatScore,
-    items,
-    formatItems,
-  } = item;
+  const { name, upgradeAllowed, cutoff, items } = item;
 
   const qualities = useMemo(() => {
     if (!items?.value) {
@@ -303,24 +293,6 @@ function EditQualityProfileModalContent({
     setMode(newMode);
   }, []);
 
-  const handleFormatItemScoreChange = useCallback(
-    (formatId: number, score: number) => {
-      const newFormatItems = formatItems.value.map((formatItem) => {
-        if (formatItem.format === formatId) {
-          return {
-            ...formatItem,
-            score,
-          };
-        }
-
-        return formatItem;
-      });
-
-      updateValue('formatItems', newFormatItems);
-    },
-    [formatItems, updateValue]
-  );
-
   useEffect(() => {
     if (wasSaving && !isSaving && !saveError) {
       onModalClose();
@@ -413,79 +385,6 @@ function EditQualityProfileModalContent({
                     />
                   </FormRow>
                 ) : null}
-
-                {formatItems.value.length > 0 ? (
-                  <FormRow>
-                    <FormLabel>
-                      {translate('MinimumCustomFormatScore')}
-                    </FormLabel>
-
-                    <FormInputHelpText
-                      text={translate('MinimumCustomFormatScoreHelpText')}
-                    />
-
-                    <FormInput
-                      type={inputTypes.NUMBER}
-                      name="minFormatScore"
-                      {...minFormatScore}
-                      onChange={handleInputChange}
-                    />
-                  </FormRow>
-                ) : null}
-
-                {upgradeAllowed.value && formatItems.value.length > 0 ? (
-                  <FormRow>
-                    <FormLabel>
-                      {translate('UpgradeUntilCustomFormatScore')}
-                    </FormLabel>
-
-                    <FormInputHelpText
-                      text={translate(
-                        'UpgradeUntilCustomFormatScoreContentHelpText'
-                      )}
-                    />
-
-                    <FormInput
-                      type={inputTypes.NUMBER}
-                      name="cutoffFormatScore"
-                      {...cutoffFormatScore}
-                      onChange={handleInputChange}
-                    />
-                  </FormRow>
-                ) : null}
-
-                {upgradeAllowed.value && formatItems.value.length > 0 ? (
-                  <FormRow>
-                    <FormLabel>
-                      {translate('MinimumCustomFormatScoreIncrement')}
-                    </FormLabel>
-
-                    <FormInputHelpText
-                      text={translate(
-                        'MinimumCustomFormatScoreIncrementHelpText'
-                      )}
-                    />
-
-                    <FormInput
-                      type={inputTypes.NUMBER}
-                      name="minUpgradeFormatScore"
-                      min={1}
-                      {...minUpgradeFormatScore}
-                      onChange={handleInputChange}
-                    />
-                  </FormRow>
-                ) : null}
-
-                <div className={styles.formatItemLarge}>
-                  <QualityProfileFormatItems
-                    profileFormatItems={formatItems.value}
-                    errors={formatItems.errors}
-                    warnings={formatItems.warnings}
-                    onQualityProfileFormatItemScoreChange={
-                      handleFormatItemScoreChange
-                    }
-                  />
-                </div>
               </div>
 
               <div className={styles.qualitiesColumn}>
@@ -511,17 +410,6 @@ function EditQualityProfileModalContent({
                     onMoveItemTo={handleMoveItemTo}
                   />
                 </DragDropProvider>
-              </div>
-
-              <div className={styles.formatItemSmall}>
-                <QualityProfileFormatItems
-                  profileFormatItems={formatItems.value}
-                  errors={formatItems.errors}
-                  warnings={formatItems.warnings}
-                  onQualityProfileFormatItemScoreChange={
-                    handleFormatItemScoreChange
-                  }
-                />
               </div>
             </div>
           </Form>

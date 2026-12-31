@@ -1,21 +1,20 @@
 using System.Collections.Generic;
 using System.Linq;
-using FizzWare.NBuilder;
 using FluentAssertions;
 using Moq;
 using NUnit.Framework;
-using NzbDrone.Core.Configuration;
-using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.Datastore;
+using NzbDrone.Core.DecisionEngine.Specifications;
+using NzbDrone.Core.History;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.ContentImport;
 using NzbDrone.Core.MediaFiles.ContentImport.Specifications;
 using NzbDrone.Core.Parser.Model;
-using NzbDrone.Core.Profiles;
-using NzbDrone.Core.Profiles.Qualities;
+using NzbDrone.Core.Platforms;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Test.Profiles.Preferences;
 using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Specifications
@@ -23,590 +22,169 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Specifications
     [TestFixture]
     public class UpgradeSpecificationFixture : CoreTest<UpgradeSpecification>
     {
-        private Game _game;
+        private Platform _platform;
         private LocalContent _localContent;
 
         [SetUp]
         public void Setup()
         {
-            _game = Builder<Game>.CreateNew()
-                                     .With(e => e.QualityProfile = new QualityProfile
-                                        {
-                                            Items = Qualities.QualityFixture.GetDefaultQualities(),
-                                        })
-                                     .Build();
+            Mocker.SetConstant<IUpgradableSpecification>(Mocker.Resolve<UpgradableSpecification>());
+
+            _platform = PreferenceProfileTestHelpers.GetPlatform();
 
             _localContent = new LocalContent
-                                {
-                                    Path = @"C:\Test\30 Rock\30.rock.s01e01.avi",
-                                    Quality = new QualityModel(Quality.HDTV720p, new Revision(version: 1)),
-                                    Languages = new List<Language> { Language.Spanish },
-                                    Game = _game
-                                };
-        }
-
-        [Test]
-        public void should_return_true_if_no_existing_contentFile()
-        {
-            _localContent.Contents = Builder<Content>.CreateListOfSize(1)
-                                                     .All()
-                                                     .With(e => e.ContentFileId = 0)
-                                                     .With(e => e.ContentFile = null)
-                                                     .Build()
-                                                     .ToList();
-
-            Subject.IsSatisfiedBy(_localContent, null).Accepted.Should().BeTrue();
-        }
-
-        [Test]
-        public void should_return_true_if_no_existing_contentFile_for_multi_contents()
-        {
-            _localContent.Contents = Builder<Content>.CreateListOfSize(2)
-                                                     .All()
-                                                     .With(e => e.ContentFileId = 0)
-                                                     .With(e => e.ContentFile = null)
-                                                     .Build()
-                                                     .ToList();
-
-            Subject.IsSatisfiedBy(_localContent, null).Accepted.Should().BeTrue();
-        }
-
-        [Test]
-        public void should_return_true_if_upgrade_for_existing_contentFile()
-        {
-            _localContent.Contents = Builder<Content>.CreateListOfSize(1)
-                                                     .All()
-                                                     .With(e => e.ContentFileId = 1)
-                                                     .With(e => e.ContentFile = new LazyLoaded<ContentFile>(
-                                                                                new ContentFile
-                                                                                {
-                                                                                    Quality = new QualityModel(Quality.SDTV, new Revision(version: 1)),
-                                                                                    Languages = new List<Language> { Language.Spanish }
-                                                                                }))
-                                                     .Build()
-                                                     .ToList();
-
-            Subject.IsSatisfiedBy(_localContent, null).Accepted.Should().BeTrue();
-        }
-
-        [Test]
-        public void should_return_true_if_language_upgrade_for_existing_contentFile_and_quality_is_same()
-        {
-            _localContent.Contents = Builder<Content>.CreateListOfSize(1)
-                                                     .All()
-                                                     .With(e => e.ContentFileId = 1)
-                                                     .With(e => e.ContentFile = new LazyLoaded<ContentFile>(
-                                                                                new ContentFile
-                                                                                {
-                                                                                    Quality = new QualityModel(Quality.HDTV720p, new Revision(version: 1)),
-                                                                                    Languages = new List<Language> { Language.English }
-                                                                                }))
-                                                     .Build()
-                                                     .ToList();
-
-            Subject.IsSatisfiedBy(_localContent, null).Accepted.Should().BeTrue();
-        }
-
-        [Test]
-        public void should_return_false_if_language_upgrade_for_existing_contentFile_and_quality_is_worse()
-        {
-            _localContent.Contents = Builder<Content>.CreateListOfSize(1)
-                                                     .All()
-                                                     .With(e => e.ContentFileId = 1)
-                                                     .With(e => e.ContentFile = new LazyLoaded<ContentFile>(
-                                                                                new ContentFile
-                                                                                {
-                                                                                    Quality = new QualityModel(Quality.Bluray1080p, new Revision(version: 1)),
-                                                                                    Languages = new List<Language> { Language.English }
-                                                                                }))
-                                                     .Build()
-                                                     .ToList();
-
-            Subject.IsSatisfiedBy(_localContent, null).Accepted.Should().BeFalse();
-        }
-
-        [Test]
-        public void should_return_true_if_upgrade_for_existing_contentFile_for_multi_contents()
-        {
-            _localContent.Contents = Builder<Content>.CreateListOfSize(2)
-                                                     .All()
-                                                     .With(e => e.ContentFileId = 1)
-                                                     .With(e => e.ContentFile = new LazyLoaded<ContentFile>(
-                                                                                new ContentFile
-                                                                                {
-                                                                                    Quality = new QualityModel(Quality.SDTV, new Revision(version: 1))
-                                                                                }))
-                                                     .Build()
-                                                     .ToList();
-
-            Subject.IsSatisfiedBy(_localContent, null).Accepted.Should().BeTrue();
-        }
-
-        [Test]
-        public void should_return_true_if_language_upgrade_for_existing_contentFile_for_multi_contents_and_quality_is_same()
-        {
-            _localContent.Contents = Builder<Content>.CreateListOfSize(2)
-                                                     .All()
-                                                     .With(e => e.ContentFileId = 1)
-                                                     .With(e => e.ContentFile = new LazyLoaded<ContentFile>(
-                                                                                new ContentFile
-                                                                                {
-                                                                                    Quality = new QualityModel(Quality.HDTV720p, new Revision(version: 1)),
-                                                                                    Languages = new List<Language> { Language.English }
-                                                                                }))
-                                                     .Build()
-                                                     .ToList();
-
-            Subject.IsSatisfiedBy(_localContent, null).Accepted.Should().BeTrue();
-        }
-
-        [Test]
-        public void should_return_false_if_language_upgrade_for_existing_contentFile_for_multi_contents_and_quality_is_worse()
-        {
-            _localContent.Contents = Builder<Content>.CreateListOfSize(2)
-                                                     .All()
-                                                     .With(e => e.ContentFileId = 1)
-                                                     .With(e => e.ContentFile = new LazyLoaded<ContentFile>(
-                                                                                new ContentFile
-                                                                                {
-                                                                                    Quality = new QualityModel(Quality.Bluray1080p, new Revision(version: 1)),
-                                                                                    Languages = new List<Language> { Language.English }
-                                                                                }))
-                                                     .Build()
-                                                     .ToList();
-
-            Subject.IsSatisfiedBy(_localContent, null).Accepted.Should().BeFalse();
-        }
-
-        [Test]
-        public void should_return_false_if_not_an_upgrade_for_existing_contentFile()
-        {
-            _localContent.Contents = Builder<Content>.CreateListOfSize(1)
-                                                     .All()
-                                                     .With(e => e.ContentFileId = 1)
-                                                     .With(e => e.ContentFile = new LazyLoaded<ContentFile>(
-                                                                                new ContentFile
-                                                                                {
-                                                                                    Quality = new QualityModel(Quality.Bluray720p, new Revision(version: 1))
-                                                                                }))
-                                                     .Build()
-                                                     .ToList();
-
-            Subject.IsSatisfiedBy(_localContent, null).Accepted.Should().BeFalse();
-        }
-
-        [Test]
-        public void should_return_false_if_not_an_upgrade_for_existing_contentFile_for_multi_contents()
-        {
-            _localContent.Contents = Builder<Content>.CreateListOfSize(2)
-                                                     .All()
-                                                     .With(e => e.ContentFileId = 1)
-                                                     .With(e => e.ContentFile = new LazyLoaded<ContentFile>(
-                                                                                new ContentFile
-                                                                                {
-                                                                                    Quality = new QualityModel(Quality.Bluray720p, new Revision(version: 1))
-                                                                                }))
-                                                     .Build()
-                                                     .ToList();
-
-            Subject.IsSatisfiedBy(_localContent, null).Accepted.Should().BeFalse();
-        }
-
-        [Test]
-        public void should_return_false_if_not_an_upgrade_for_one_existing_contentFile_for_multi_content()
-        {
-            _localContent.Contents = Builder<Content>.CreateListOfSize(2)
-                                                     .TheFirst(1)
-                                                     .With(e => e.ContentFileId = 1)
-                                                     .With(e => e.ContentFile = new LazyLoaded<ContentFile>(
-                                                                                new ContentFile
-                                                                                {
-                                                                                    Quality = new QualityModel(Quality.SDTV, new Revision(version: 1))
-                                                                                }))
-                                                     .TheNext(1)
-                                                     .With(e => e.ContentFileId = 2)
-                                                     .With(e => e.ContentFile = new LazyLoaded<ContentFile>(
-                                                                                new ContentFile
-                                                                                {
-                                                                                    Quality = new QualityModel(Quality.Bluray720p, new Revision(version: 1))
-                                                                                }))
-                                                     .Build()
-                                                     .ToList();
-
-            Subject.IsSatisfiedBy(_localContent, null).Accepted.Should().BeFalse();
-        }
-
-        [Test]
-        public void should_return_false_if_not_a_revision_upgrade_and_prefers_propers()
-        {
-            Mocker.GetMock<IConfigService>()
-                  .Setup(s => s.DownloadPropersAndRepacks)
-                  .Returns(ProperDownloadTypes.PreferAndUpgrade);
-
-            _localContent.Contents = Builder<Content>.CreateListOfSize(1)
-                                                     .All()
-                                                     .With(e => e.ContentFileId = 1)
-                                                     .With(e => e.ContentFile = new LazyLoaded<ContentFile>(
-                                                         new ContentFile
-                                                         {
-                                                             Quality = new QualityModel(Quality.HDTV720p, new Revision(version: 2)),
-                                                             Languages = new List<Language> { Language.Spanish }
-                                                         }))
-                                                     .Build()
-                                                     .ToList();
-
-            Subject.IsSatisfiedBy(_localContent, null).Accepted.Should().BeFalse();
-        }
-
-        [Test]
-        public void should_return_true_if_it_is_a_preferred_word_downgrade_and_language_downgrade_and_a_quality_upgrade()
-        {
-            Mocker.GetMock<IConfigService>()
-                  .Setup(s => s.DownloadPropersAndRepacks)
-                  .Returns(ProperDownloadTypes.DoNotPrefer);
-
-            Mocker.GetMock<ICustomFormatCalculationService>()
-                  .Setup(s => s.ParseCustomFormat(It.IsAny<ContentFile>()))
-                  .Returns(new List<CustomFormat>());
-
-            Mocker.GetMock<ICustomFormatCalculationService>()
-                  .Setup(s => s.ParseCustomFormat(It.IsAny<RemoteContent>(), It.IsAny<long>()))
-                  .Returns(new List<CustomFormat>());
-
-            _localContent.Quality = new QualityModel(Quality.Bluray2160p);
-
-            _localContent.Contents = Builder<Content>.CreateListOfSize(1)
-                                                     .All()
-                                                     .With(e => e.ContentFileId = 1)
-                                                     .With(e => e.ContentFile = new LazyLoaded<ContentFile>(
-                                                         new ContentFile
-                                                         {
-                                                             Quality = new QualityModel(Quality.Bluray1080p),
-                                                             Languages = new List<Language> { Language.French }
-                                                         }))
-                                                     .Build()
-                                                     .ToList();
-
-            _localContent.FileContentInfo = Builder<ParsedContentInfo>.CreateNew().Build();
-
-            Subject.IsSatisfiedBy(_localContent, null).Accepted.Should().BeTrue();
-        }
-
-        [Test]
-        public void should_return_true_if_it_is_a_preferred_word_downgrade_but_a_language_upgrade()
-        {
-            Mocker.GetMock<IConfigService>()
-                  .Setup(s => s.DownloadPropersAndRepacks)
-                  .Returns(ProperDownloadTypes.DoNotPrefer);
-
-            Mocker.GetMock<ICustomFormatCalculationService>()
-                  .Setup(s => s.ParseCustomFormat(It.IsAny<ContentFile>()))
-                  .Returns(new List<CustomFormat>());
-
-            Mocker.GetMock<ICustomFormatCalculationService>()
-                  .Setup(s => s.ParseCustomFormat(It.IsAny<RemoteContent>(), It.IsAny<long>()))
-                  .Returns(new List<CustomFormat>());
-
-            _localContent.Quality = new QualityModel(Quality.Bluray1080p);
-
-            _localContent.Contents = Builder<Content>.CreateListOfSize(1)
-                                                     .All()
-                                                     .With(e => e.ContentFileId = 1)
-                                                     .With(e => e.ContentFile = new LazyLoaded<ContentFile>(
-                                                         new ContentFile
-                                                         {
-                                                             Quality = new QualityModel(Quality.Bluray1080p),
-                                                             Languages = new List<Language> { Language.English }
-                                                         }))
-                                                     .Build()
-                                                     .ToList();
-
-            _localContent.FileContentInfo = Builder<ParsedContentInfo>.CreateNew().Build();
-
-            Subject.IsSatisfiedBy(_localContent, null).Accepted.Should().BeTrue();
-        }
-
-        [Test]
-        public void should_return_true_if_not_a_revision_upgrade_and_does_not_prefer_propers()
-        {
-            Mocker.GetMock<IConfigService>()
-                  .Setup(s => s.DownloadPropersAndRepacks)
-                  .Returns(ProperDownloadTypes.DoNotPrefer);
-
-            _localContent.Contents = Builder<Content>.CreateListOfSize(1)
-                                                     .All()
-                                                     .With(e => e.ContentFileId = 1)
-                                                     .With(e => e.ContentFile = new LazyLoaded<ContentFile>(
-                                                         new ContentFile
-                                                         {
-                                                             Quality = new QualityModel(Quality.HDTV720p, new Revision(version: 2))
-                                                         }))
-                                                     .Build()
-                                                     .ToList();
-
-            Subject.IsSatisfiedBy(_localContent, null).Accepted.Should().BeTrue();
-        }
-
-        [Test]
-        public void should_return_true_when_comparing_to_a_lower_quality_proper()
-        {
-            Mocker.GetMock<IConfigService>()
-                  .Setup(s => s.DownloadPropersAndRepacks)
-                  .Returns(ProperDownloadTypes.DoNotPrefer);
-
-            _localContent.Quality = new QualityModel(Quality.Bluray1080p);
-
-            _localContent.Contents = Builder<Content>.CreateListOfSize(1)
-                                                     .All()
-                                                     .With(e => e.ContentFileId = 1)
-                                                     .With(e => e.ContentFile = new LazyLoaded<ContentFile>(
-                                                         new ContentFile
-                                                         {
-                                                             Quality = new QualityModel(Quality.Bluray1080p, new Revision(version: 2))
-                                                         }))
-                                                     .Build()
-                                                     .ToList();
-
-            Subject.IsSatisfiedBy(_localContent, null).Accepted.Should().BeTrue();
-        }
-
-        [Test]
-        public void should_return_true_if_it_is_a_preferred_word_upgrade()
-        {
-            Mocker.GetMock<IConfigService>()
-                  .Setup(s => s.DownloadPropersAndRepacks)
-                  .Returns(ProperDownloadTypes.DoNotPrefer);
-
-            Mocker.GetMock<ICustomFormatCalculationService>()
-                  .Setup(s => s.ParseCustomFormat(It.IsAny<ContentFile>()))
-                  .Returns(new List<CustomFormat>());
-
-            Mocker.GetMock<ICustomFormatCalculationService>()
-                  .Setup(s => s.ParseCustomFormat(It.IsAny<RemoteContent>(), It.IsAny<long>()))
-                  .Returns(new List<CustomFormat>());
-
-            _localContent.Quality = new QualityModel(Quality.Bluray1080p);
-
-            _localContent.Contents = Builder<Content>.CreateListOfSize(1)
-                                                     .All()
-                                                     .With(e => e.ContentFileId = 1)
-                                                     .With(e => e.ContentFile = new LazyLoaded<ContentFile>(
-                                                         new ContentFile
-                                                         {
-                                                             Quality = new QualityModel(Quality.Bluray1080p)
-                                                         }))
-                                                     .Build()
-                                                     .ToList();
-
-            _localContent.FileContentInfo = Builder<ParsedContentInfo>.CreateNew().Build();
-
-            Subject.IsSatisfiedBy(_localContent, null).Accepted.Should().BeTrue();
-        }
-
-        [Test]
-        public void should_return_true_if_it_has_an_equal_preferred_word_score()
-        {
-            Mocker.GetMock<IConfigService>()
-                  .Setup(s => s.DownloadPropersAndRepacks)
-                  .Returns(ProperDownloadTypes.DoNotPrefer);
-
-            Mocker.GetMock<ICustomFormatCalculationService>()
-                  .Setup(s => s.ParseCustomFormat(It.IsAny<ContentFile>()))
-                  .Returns(new List<CustomFormat>());
-
-            Mocker.GetMock<ICustomFormatCalculationService>()
-                  .Setup(s => s.ParseCustomFormat(It.IsAny<RemoteContent>(), It.IsAny<long>()))
-                  .Returns(new List<CustomFormat>());
-
-            _localContent.Quality = new QualityModel(Quality.Bluray1080p);
-
-            _localContent.Contents = Builder<Content>.CreateListOfSize(1)
-                                                     .All()
-                                                     .With(e => e.ContentFileId = 1)
-                                                     .With(e => e.ContentFile = new LazyLoaded<ContentFile>(
-                                                         new ContentFile
-                                                         {
-                                                             Quality = new QualityModel(Quality.Bluray1080p)
-                                                         }))
-                                                     .Build()
-                                                     .ToList();
-
-            _localContent.FileContentInfo = Builder<ParsedContentInfo>.CreateNew().Build();
-
-            Subject.IsSatisfiedBy(_localContent, null).Accepted.Should().BeTrue();
-        }
-
-        [Test]
-        public void should_return_true_if_content_file_is_null()
-        {
-            _localContent.Contents = Builder<Content>.CreateListOfSize(2)
-                                                     .All()
-                                                     .With(e => e.ContentFileId = 1)
-                                                     .With(e => e.ContentFile = new LazyLoaded<ContentFile>(null))
-                                                     .Build()
-                                                     .ToList();
-
-            Subject.IsSatisfiedBy(_localContent, null).Accepted.Should().BeTrue();
-        }
-
-        [Test]
-        public void should_return_true_if_upgrade_to_custom_format_score()
-        {
-            var contentFileCustomFormats = Builder<CustomFormat>.CreateListOfSize(1).Build().ToList();
-
-            var contentFile = new ContentFile
             {
-                Quality = new QualityModel(Quality.Bluray1080p)
+                Path = @"C:\Test\Okami\Okami.iso",
+                Criteria = PreferenceProfileTestHelpers.GetCriteria(Language.English),
+                Game = new Game(),
+                Contents = new List<Content>()
             };
 
-            _game.QualityProfile.Value.FormatItems = contentFileCustomFormats.Select(c => new ProfileFormatItem
+            Mocker.GetMock<IPlatformService>().Setup(s => s.GetById(It.IsAny<int>())).Returns(_platform);
+        }
+
+        private void GivenExistingFile(ReleaseCriteria criteria)
+        {
+            _localContent.Contents.Add(new Content
             {
-                Format = c,
-                Score = 10
-            })
-                .ToList();
+                PlatformId = _platform.Id,
+                ContentFileId = 1,
+                ContentFile = new LazyLoaded<ContentFile>(new ContentFile { Criteria = criteria })
+            });
+        }
 
-            Mocker.GetMock<IConfigService>()
-                .Setup(s => s.DownloadPropersAndRepacks)
-                .Returns(ProperDownloadTypes.DoNotPrefer);
+        private void GivenExistingFile(params Language[] languages)
+        {
+            GivenExistingFile(PreferenceProfileTestHelpers.GetCriteria(languages));
+        }
 
-            Mocker.GetMock<ICustomFormatCalculationService>()
-                .Setup(s => s.ParseCustomFormat(contentFile))
-                .Returns(contentFileCustomFormats);
+        private void GivenGrabbed(ReleaseSourceType source)
+        {
+            var history = new ContentHistory { ContentId = 1 };
+            history.Data[ContentHistory.RELEASE_SOURCE] = source.ToString();
 
-            _localContent.Quality = new QualityModel(Quality.Bluray1080p);
-            _localContent.CustomFormats = Builder<CustomFormat>.CreateListOfSize(1).Build().ToList();
-            _localContent.CustomFormatScore = 20;
+            _localContent.Release = new GrabbedReleaseInfo(new List<ContentHistory> { history });
+        }
 
-            _localContent.Contents = Builder<Content>.CreateListOfSize(1)
-                .All()
-                .With(e => e.ContentFileId = 1)
-                .With(e => e.ContentFile = new LazyLoaded<ContentFile>(contentFile))
-                .Build()
-                .ToList();
-
+        private void AssertAccepted()
+        {
             Subject.IsSatisfiedBy(_localContent, null).Accepted.Should().BeTrue();
         }
 
-        [Test]
-        public void should_return_true_if_not_upgrade_to_custom_format_score_but_is_upgrade_to_quality()
+        private void AssertRejected(ImportRejectionReason reason)
         {
-            var contentFileCustomFormats = Builder<CustomFormat>.CreateListOfSize(1).Build().ToList();
+            var decision = Subject.IsSatisfiedBy(_localContent, null);
 
-            var contentFile = new ContentFile
-            {
-                Quality = new QualityModel(Quality.Bluray720p)
-            };
-
-            _game.QualityProfile.Value.FormatItems = contentFileCustomFormats.Select(c => new ProfileFormatItem
-                {
-                    Format = c,
-                    Score = 50
-                })
-                .ToList();
-
-            Mocker.GetMock<IConfigService>()
-                .Setup(s => s.DownloadPropersAndRepacks)
-                .Returns(ProperDownloadTypes.DoNotPrefer);
-
-            Mocker.GetMock<ICustomFormatCalculationService>()
-                .Setup(s => s.ParseCustomFormat(contentFile))
-                .Returns(contentFileCustomFormats);
-
-            _localContent.Quality = new QualityModel(Quality.Bluray1080p);
-            _localContent.CustomFormats = Builder<CustomFormat>.CreateListOfSize(1).Build().ToList();
-            _localContent.CustomFormatScore = 20;
-
-            _localContent.Contents = Builder<Content>.CreateListOfSize(1)
-                .All()
-                .With(e => e.ContentFileId = 1)
-                .With(e => e.ContentFile = new LazyLoaded<ContentFile>(contentFile))
-                .Build()
-                .ToList();
-
-            Subject.IsSatisfiedBy(_localContent, null).Accepted.Should().BeTrue();
+            decision.Accepted.Should().BeFalse();
+            decision.Reason.Should().Be(reason);
         }
 
         [Test]
-        public void should_return_false_if_not_upgrade_to_custom_format_score()
+        public void should_accept_if_contents_have_no_file()
         {
-            var contentFileCustomFormats = Builder<CustomFormat>.CreateListOfSize(1).Build().ToList();
+            _localContent.Contents = new List<Content> { new Content(), new Content() };
 
-            var contentFile = new ContentFile
-            {
-                Quality = new QualityModel(Quality.Bluray1080p)
-            };
-
-            _game.QualityProfile.Value.FormatItems = contentFileCustomFormats.Select(c => new ProfileFormatItem
-                {
-                    Format = c,
-                    Score = 50
-                })
-                .ToList();
-
-            Mocker.GetMock<IConfigService>()
-                .Setup(s => s.DownloadPropersAndRepacks)
-                .Returns(ProperDownloadTypes.DoNotPrefer);
-
-            Mocker.GetMock<ICustomFormatCalculationService>()
-                .Setup(s => s.ParseCustomFormat(contentFile))
-                .Returns(contentFileCustomFormats);
-
-            _localContent.Quality = new QualityModel(Quality.Bluray1080p);
-            _localContent.CustomFormats = Builder<CustomFormat>.CreateListOfSize(1).Build().ToList();
-            _localContent.CustomFormatScore = 20;
-
-            _localContent.Contents = Builder<Content>.CreateListOfSize(1)
-                .All()
-                .With(e => e.ContentFileId = 1)
-                .With(e => e.ContentFile = new LazyLoaded<ContentFile>(contentFile))
-                .Build()
-                .ToList();
-
-            Subject.IsSatisfiedBy(_localContent, null).Accepted.Should().BeFalse();
+            AssertAccepted();
         }
 
         [Test]
-        public void should_return_false_and_a_specific_reason_if_not_upgrade_to_custom_format_score_after_local_file_rename_but_was_before()
+        public void should_accept_if_content_file_is_null()
         {
-            var contentFileCustomFormats = Builder<CustomFormat>.CreateListOfSize(1).Build().ToList();
+            _localContent.Contents.Add(new Content { ContentFileId = 1, ContentFile = new LazyLoaded<ContentFile>(null) });
 
-            var contentFile = new ContentFile
-            {
-                Quality = new QualityModel(Quality.Bluray1080p)
-            };
+            AssertAccepted();
+        }
 
-            _game.QualityProfile.Value.FormatItems = contentFileCustomFormats.Select(c => new ProfileFormatItem
-                {
-                    Format = c,
-                    Score = 50
-                })
-                .ToList();
+        [Test]
+        public void should_accept_an_upgrade_of_every_file()
+        {
+            GivenExistingFile(Language.Spanish);
+            GivenExistingFile();
 
-            Mocker.GetMock<IConfigService>()
-                .Setup(s => s.DownloadPropersAndRepacks)
-                .Returns(ProperDownloadTypes.DoNotPrefer);
+            AssertAccepted();
+        }
 
-            Mocker.GetMock<ICustomFormatCalculationService>()
-                .Setup(s => s.ParseCustomFormat(contentFile))
-                .Returns(contentFileCustomFormats);
+        [Test]
+        public void should_reject_if_one_file_is_not_improved()
+        {
+            GivenExistingFile(Language.Spanish);
+            GivenExistingFile(Language.English);
 
+            AssertRejected(ImportRejectionReason.NotPreferred);
+        }
+
+        [Test]
+        public void should_reject_if_the_file_is_the_best()
+        {
+            GivenExistingFile(Language.French);
+
+            AssertRejected(ImportRejectionReason.NotPreferred);
+        }
+
+        [Test]
+        public void should_reject_a_better_quality_without_better_criteria()
+        {
+            GivenExistingFile(Language.English);
+            _localContent.Contents.Single().ContentFile.Value.Quality = new QualityModel(Quality.SDTV);
             _localContent.Quality = new QualityModel(Quality.Bluray1080p);
-            _localContent.CustomFormats = Builder<CustomFormat>.CreateListOfSize(1).Build().ToList();
-            _localContent.CustomFormatScore = 20;
-            _localContent.OriginalFileNameCustomFormats = Builder<CustomFormat>.CreateListOfSize(1).Build().ToList();
-            _localContent.OriginalFileNameCustomFormatScore = 60;
 
-            _localContent.Contents = Builder<Content>.CreateListOfSize(1)
-                .All()
-                .With(e => e.ContentFileId = 1)
-                .With(e => e.ContentFile = new LazyLoaded<ContentFile>(contentFile))
-                .Build()
-                .ToList();
+            AssertRejected(ImportRejectionReason.NotPreferred);
+        }
 
-            var result = Subject.IsSatisfiedBy(_localContent, null);
-            result.Accepted.Should().BeFalse();
-            result.Reason.Should().Be(ImportRejectionReason.NotCustomFormatUpgradeAfterRename);
+        [Test]
+        public void should_reject_if_the_profile_does_not_allow_upgrades()
+        {
+            _platform.PreferenceProfile.UpgradeAllowed = false;
+            GivenExistingFile(Language.Spanish);
+
+            AssertRejected(ImportRejectionReason.UpgradesNotAllowed);
+        }
+
+        [TestCase(ReleaseSourceType.Rss)]
+        [TestCase(ReleaseSourceType.Search)]
+        [TestCase(ReleaseSourceType.UserInvokedSearch)]
+        public void should_not_replace_a_file_of_unknown_release_after_an_automatic_grab(ReleaseSourceType source)
+        {
+            GivenGrabbed(source);
+            GivenExistingFile((ReleaseCriteria)null);
+
+            AssertRejected(ImportRejectionReason.ExistingFileUnknownCriteria);
+        }
+
+        [Test]
+        public void should_not_replace_a_file_with_one_of_unknown_release()
+        {
+            _localContent.Criteria = null;
+            GivenExistingFile(Language.Spanish);
+
+            AssertRejected(ImportRejectionReason.NotPreferred);
+        }
+
+        [Test]
+        public void should_accept_a_release_picked_by_the_user_over_a_file_of_unknown_release()
+        {
+            GivenGrabbed(ReleaseSourceType.InteractiveSearch);
+            GivenExistingFile((ReleaseCriteria)null);
+
+            AssertAccepted();
+        }
+
+        [Test]
+        public void should_accept_an_equal_release_picked_by_the_user()
+        {
+            GivenGrabbed(ReleaseSourceType.InteractiveSearch);
+            GivenExistingFile(Language.English);
+
+            AssertAccepted();
+        }
+
+        [Test]
+        public void should_reject_a_worse_release_picked_by_the_user()
+        {
+            GivenGrabbed(ReleaseSourceType.InteractiveSearch);
+            GivenExistingFile(Language.French);
+
+            AssertRejected(ImportRejectionReason.NotPreferred);
         }
     }
 }

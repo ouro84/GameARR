@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.Datastore;
 using NzbDrone.Core.DecisionEngine.Specifications;
+using NzbDrone.Core.Platforms;
 using NzbDrone.Core.Tv;
 using NzbDrone.SignalR;
 using Sonarr.Api.V5.Contents;
@@ -22,8 +23,9 @@ public class CutoffController : ContentControllerWithSignalR
                         IGameService gameService,
                         IUpgradableSpecification upgradableSpecification,
                         ICustomFormatCalculationService formatCalculator,
+                        IPlatformService platformService,
                         IBroadcastSignalRMessage signalRBroadcaster)
-        : base(contentService, gameService, upgradableSpecification, formatCalculator, signalRBroadcaster)
+        : base(contentService, gameService, upgradableSpecification, formatCalculator, platformService, signalRBroadcaster)
     {
         _contentCutoffService = contentCutoffService;
     }

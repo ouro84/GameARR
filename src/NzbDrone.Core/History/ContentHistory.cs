@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using NzbDrone.Core.Datastore;
 using NzbDrone.Core.Languages;
+using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Tv;
 
@@ -31,6 +32,7 @@ namespace NzbDrone.Core.History
         public ContentHistoryEventType EventType { get; set; }
         public Dictionary<string, string> Data { get; set; }
         public List<Language> Languages { get; set; }
+        public ReleaseCriteria Criteria { get; set; }
         public string DownloadId { get; set; }
     }
 

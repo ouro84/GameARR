@@ -73,19 +73,15 @@ function ParseResult(props: ParseResultProps) {
     releaseTitle,
     gameTitle,
     releaseGroup,
-    regions,
-    isMultiLanguage,
-    formats,
+    criteria,
     version,
     contents: contentTypes,
     quality,
   } = parsedContentInfo;
 
-  const languageNames = (languages ?? parsedContentInfo.languages).map(
-    (l) => l.name
-  );
+  const languageNames = (languages ?? criteria.languages).map((l) => l.name);
 
-  if (isMultiLanguage) {
+  if (criteria.isMultiLanguage) {
     languageNames.push(translate('MultiLanguages'));
   }
 
@@ -106,7 +102,7 @@ function ParseResult(props: ParseResultProps) {
 
         <ParseResultItem
           title={translate('Regions')}
-          data={regions.map(getRegionName).join(', ') || '-'}
+          data={criteria.regions.map(getRegionName).join(', ') || '-'}
         />
 
         <ParseResultItem
@@ -116,7 +112,7 @@ function ParseResult(props: ParseResultProps) {
 
         <ParseResultItem
           title={translate('Formats')}
-          data={formats.join(', ') || '-'}
+          data={criteria.formats.join(', ') || '-'}
         />
 
         <ParseResultItem title={translate('Version')} data={version ?? '-'} />

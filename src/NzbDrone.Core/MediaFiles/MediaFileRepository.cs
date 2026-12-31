@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using Dapper;
 using NzbDrone.Core.Datastore;
 using NzbDrone.Core.Messaging.Events;
 
@@ -12,6 +13,7 @@ namespace NzbDrone.Core.MediaFiles
         List<ContentFile> GetFilesByPort(int gameId, int platformId);
         List<ContentFile> GetFilesWithoutMediaInfo();
         List<ContentFile> GetFilesWithRelativePath(int gameId, string relativePath);
+        List<ContentFile> GetCriteriaOfFiles();
         void DeleteForGames(List<int> gameIds);
     }
 
@@ -46,6 +48,14 @@ namespace NzbDrone.Core.MediaFiles
         {
             return Query(c => c.GameId == gameId && c.RelativePath == relativePath)
                         .ToList();
+        }
+
+        // Only the columns that a comparison with a Preference Profile needs, without the files of unknown criteria
+        public List<ContentFile> GetCriteriaOfFiles()
+        {
+            using var conn = _database.OpenConnection();
+
+            return conn.Query<ContentFile>("SELECT \"Id\", \"PlatformId\", \"Criteria\" FROM \"ContentFiles\" WHERE \"Criteria\" IS NOT NULL").ToList();
         }
 
         public void DeleteForGames(List<int> gameIds)

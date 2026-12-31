@@ -2,25 +2,22 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using NzbDrone.Common.Extensions;
-using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Indexers;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Profiles.Delay;
-using NzbDrone.Core.Qualities;
+using NzbDrone.Core.Profiles.Preferences;
 
 namespace NzbDrone.Core.DecisionEngine
 {
     public class DownloadDecisionComparer : IComparer<DownloadDecision>
     {
-        private readonly IConfigService _configService;
         private readonly IDelayProfileService _delayProfileService;
 
         public delegate int CompareDelegate(DownloadDecision x, DownloadDecision y);
         public delegate int CompareDelegate<TSubject, TValue>(DownloadDecision x, DownloadDecision y);
 
-        public DownloadDecisionComparer(IConfigService configService, IDelayProfileService delayProfileService)
+        public DownloadDecisionComparer(IDelayProfileService delayProfileService)
         {
-            _configService = configService;
             _delayProfileService = delayProfileService;
         }
 
@@ -28,7 +25,7 @@ namespace NzbDrone.Core.DecisionEngine
         {
             var comparers = new List<CompareDelegate>
             {
-                CompareQuality,
+                CompareCriteria,
                 CompareCustomFormatScore,
                 CompareProtocol,
                 CompareIndexerPriority,
@@ -65,16 +62,17 @@ namespace NzbDrone.Core.DecisionEngine
             return CompareByReverse(x.RemoteContent.Release, y.RemoteContent.Release, release => release.IndexerPriority);
         }
 
-        private int CompareQuality(DownloadDecision x, DownloadDecision y)
+        private int CompareCriteria(DownloadDecision x, DownloadDecision y)
         {
-            if (_configService.DownloadPropersAndRepacks == ProperDownloadTypes.DoNotPrefer)
+            var platform = x.RemoteContent.Platform;
+
+            // Two platforms have two profiles: their releases do not compete
+            if (platform == null || platform.Id != y.RemoteContent.Platform?.Id)
             {
-                return CompareBy(x.RemoteContent, y.RemoteContent, remoteContent => remoteContent.Game.QualityProfile.Value.GetIndex(remoteContent.ParsedContentInfo.Quality.Quality));
+                return 0;
             }
 
-            return CompareAll(
-                CompareBy(x.RemoteContent, y.RemoteContent, remoteContent => remoteContent.Game.QualityProfile.Value.GetIndex(remoteContent.ParsedContentInfo.Quality.Quality)),
-                CompareBy(x.RemoteContent, y.RemoteContent, remoteContent => remoteContent.ParsedContentInfo.Quality.Revision));
+            return new ReleaseCriteriaComparer(platform.PreferenceProfile).Compare(x.RemoteContent.ParsedContentInfo.Criteria, y.RemoteContent.ParsedContentInfo.Criteria);
         }
 
         private int CompareCustomFormatScore(DownloadDecision x, DownloadDecision y)

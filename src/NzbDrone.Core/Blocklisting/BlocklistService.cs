@@ -87,7 +87,8 @@ namespace NzbDrone.Core.Blocklisting
                                 Protocol = remoteContent.Release.DownloadProtocol,
                                 Message = message,
                                 Source = source,
-                                Languages = remoteContent.ParsedContentInfo.Languages
+                                Languages = remoteContent.ParsedContentInfo.Criteria.Languages,
+                                Criteria = remoteContent.ParsedContentInfo.Criteria
                             };
 
             if (remoteContent.Release is TorrentInfo torrentRelease)
@@ -139,6 +140,7 @@ namespace NzbDrone.Core.Blocklisting
                 Message = message.Message,
                 Source = message.Source,
                 Languages = message.Languages,
+                Criteria = message.Criteria,
                 TorrentInfoHash = message.TrackedDownload?.Protocol == DownloadProtocol.Torrent
                     ? message.TrackedDownload.DownloadItem.DownloadId
                     : message.Data.GetValueOrDefault("torrentInfoHash", null)

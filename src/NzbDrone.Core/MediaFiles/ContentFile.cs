@@ -28,6 +28,9 @@ namespace NzbDrone.Core.MediaFiles
         public LazyLoaded<Game> Game { get; set; }
         public List<Language> Languages { get; set; }
 
+        // Null when the release of the file is not known, as after a disk scan
+        public ReleaseCriteria Criteria { get; set; }
+
         public override string ToString()
         {
             return string.Format("[{0}] {1}", Id, RelativePath);

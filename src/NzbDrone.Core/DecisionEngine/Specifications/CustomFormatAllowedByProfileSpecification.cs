@@ -18,7 +18,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
 
         public virtual DownloadSpecDecision IsSatisfiedBy(RemoteContent subject, ReleaseDecisionInformation information)
         {
-            var minScore = subject.Game.QualityProfile.Value.MinFormatScore;
+            var minScore = subject.Platform.PreferenceProfile.MinCustomFormatScore;
             var score = subject.CustomFormatScore;
 
             if (score < minScore)

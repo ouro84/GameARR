@@ -48,6 +48,20 @@ namespace NzbDrone.Core.Test.HistoryTests
         }
 
         [Test]
+        public void should_read_back_the_criteria()
+        {
+            var history = Builder<ContentHistory>.CreateNew()
+                .With(c => c.Languages = new List<Language> { Language.English })
+                .With(c => c.Quality = new QualityModel())
+                .With(c => c.Criteria = new ReleaseCriteria { Regions = [Region.Europe], Formats = ["ISO"] })
+                .BuildNew();
+
+            Subject.Insert(history);
+
+            StoredModel.Criteria.Should().BeEquivalentTo(history.Criteria);
+        }
+
+        [Test]
         public void should_get_history_of_a_content()
         {
             var game = Builder<Game>.CreateNew().BuildNew();
@@ -71,6 +85,34 @@ namespace NzbDrone.Core.Test.HistoryTests
 
             stored.GameId.Should().Be(game.Id);
             stored.ContentId.Should().Be(content.Id);
+        }
+
+        [Test]
+        public void should_get_history_of_a_game_with_its_contents()
+        {
+            var game = Builder<Game>.CreateNew().BuildNew();
+            Db.Insert(game);
+
+            var content = Builder<Content>.CreateNew()
+                .With(c => c.GameId = game.Id)
+                .With(c => c.PlatformId = 3)
+                .BuildNew();
+            Db.Insert(content);
+
+            var history = Builder<ContentHistory>.CreateNew()
+                .With(h => h.Languages = new List<Language> { Language.English })
+                .With(h => h.Quality = new QualityModel())
+                .With(h => h.GameId = game.Id)
+                .With(h => h.ContentId = content.Id)
+                .BuildNew();
+
+            Subject.Insert(history);
+
+            // The API needs the Platform of the Content to find the Preference Profile
+            var stored = Subject.GetByGame(game.Id, null).Single();
+
+            stored.Id.Should().Be(history.Id);
+            stored.Content.PlatformId.Should().Be(3);
         }
 
         [Test]

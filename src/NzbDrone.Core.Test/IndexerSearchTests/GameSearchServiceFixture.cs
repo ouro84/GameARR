@@ -1,16 +1,15 @@
 using System.Collections.Generic;
 using System.Linq;
-using FizzWare.NBuilder;
 using FluentAssertions;
 using Moq;
 using NUnit.Framework;
-using NzbDrone.Core.Datastore;
 using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.IndexerSearch;
 using NzbDrone.Core.Messaging.Commands;
-using NzbDrone.Core.Profiles.Qualities;
+using NzbDrone.Core.Platforms;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Test.Profiles.Preferences;
 using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.Test.IndexerSearchTests
@@ -19,6 +18,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
     public class GameSearchServiceFixture : CoreTest<GameSearchService>
     {
         private Game _game;
+        private Platform _platform;
 
         [SetUp]
         public void Setup()
@@ -27,9 +27,12 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                       {
                           Id = 1,
                           Title = "Title",
-                          Ports = new List<Port>(),
-                          QualityProfile = new LazyLoaded<QualityProfile>(Builder<QualityProfile>.CreateNew().With(q => q.UpgradeAllowed = true).Build())
+                          Ports = new List<Port>()
                       };
+
+            _platform = PreferenceProfileTestHelpers.GetPlatform();
+
+            Mocker.GetMock<IPlatformService>().Setup(s => s.GetById(It.IsAny<int>())).Returns(_platform);
 
             Mocker.GetMock<IGameService>()
                   .Setup(s => s.GetGame(It.IsAny<int>()))
@@ -68,7 +71,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                 new Port { PlatformId = 1, Monitored = true }
             };
 
-            _game.QualityProfile.Value.UpgradeAllowed = false;
+            _platform.PreferenceProfile.UpgradeAllowed = false;
 
             Subject.Execute(new GameSearchCommand { GameId = _game.Id, Trigger = CommandTrigger.Manual });
 

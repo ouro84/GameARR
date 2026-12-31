@@ -24,7 +24,7 @@ namespace NzbDrone.Core.Download.Aggregation.Aggregators
         {
             var parsedContentInfo = remoteContent.ParsedContentInfo;
             var releaseInfo = remoteContent.Release;
-            var languages = parsedContentInfo.Languages;
+            var languages = parsedContentInfo.Criteria.Languages;
             var game = remoteContent.Game;
 
             if (game == null)
@@ -58,7 +58,7 @@ namespace NzbDrone.Core.Download.Aggregation.Aggregators
                     indexer = _indexerFactory.FindByName(releaseInfo.Indexer);
                 }
 
-                if (indexer?.Settings is IIndexerSettings settings && settings.MultiLanguages.Any() && parsedContentInfo.IsMultiLanguage)
+                if (indexer?.Settings is IIndexerSettings settings && settings.MultiLanguages.Any() && parsedContentInfo.Criteria.IsMultiLanguage)
                 {
                     // Use indexer setting for Multi-languages
                     if (languages.Count == 0 || (languages.Count == 1 && languages.First() == Language.Unknown))

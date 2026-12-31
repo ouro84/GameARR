@@ -1,9 +1,9 @@
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Platforms;
 
 namespace NzbDrone.Core.MediaFiles.ContentImport;
 
@@ -17,11 +17,13 @@ public class LocalContentCustomFormatCalculationService : ILocalContentCustomFor
 {
     private readonly IBuildFileNames _fileNameBuilder;
     private readonly ICustomFormatCalculationService _formatCalculator;
+    private readonly IPlatformService _platformService;
 
-    public LocalContentCustomFormatCalculationService(IBuildFileNames fileNameBuilder, ICustomFormatCalculationService formatCalculator)
+    public LocalContentCustomFormatCalculationService(IBuildFileNames fileNameBuilder, ICustomFormatCalculationService formatCalculator, IPlatformService platformService)
     {
         _fileNameBuilder = fileNameBuilder;
         _formatCalculator = formatCalculator;
+        _platformService = platformService;
     }
 
     public List<CustomFormat> ParseContentCustomFormats(LocalContent localContent)
@@ -32,12 +34,7 @@ public class LocalContentCustomFormatCalculationService : ILocalContentCustomFor
 
     public void UpdateContentCustomFormats(LocalContent localContent)
     {
-        var fileNameUsedForCustomFormatCalculation = _fileNameBuilder.BuildFileName(localContent.Contents.First(), localContent.Game, localContent.ToContentFile());
-        localContent.CustomFormats = _formatCalculator.ParseCustomFormat(localContent, fileNameUsedForCustomFormatCalculation);
-        localContent.FileNameUsedForCustomFormatCalculation = fileNameUsedForCustomFormatCalculation;
-        localContent.CustomFormatScore = localContent.Game.QualityProfile?.Value.CalculateCustomFormatScore(localContent.CustomFormats) ?? 0;
-
-        localContent.OriginalFileNameCustomFormats = _formatCalculator.ParseCustomFormat(localContent, Path.GetFileName(localContent.Path));
-        localContent.OriginalFileNameCustomFormatScore = localContent.Game.QualityProfile?.Value.CalculateCustomFormatScore(localContent.OriginalFileNameCustomFormats) ?? 0;
+        localContent.CustomFormats = ParseContentCustomFormats(localContent);
+        localContent.CustomFormatScore = _platformService.GetById(localContent.PlatformId).PreferenceProfile.CalculateCustomFormatScore(localContent.CustomFormats);
     }
 }

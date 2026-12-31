@@ -5,21 +5,16 @@ using FizzWare.NBuilder;
 using FluentAssertions;
 using Moq;
 using NUnit.Framework;
-using NzbDrone.Core.Configuration;
-using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.DecisionEngine;
-using NzbDrone.Core.DecisionEngine.Specifications;
 using NzbDrone.Core.DecisionEngine.Specifications.RssSync;
 using NzbDrone.Core.Download.Pending;
 using NzbDrone.Core.Indexers;
 using NzbDrone.Core.IndexerSearch.Definitions;
 using NzbDrone.Core.Languages;
-using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Profiles.Delay;
-using NzbDrone.Core.Profiles.Qualities;
-using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Test.Profiles.Preferences;
 using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
@@ -27,36 +22,25 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
     [TestFixture]
     public class DelaySpecificationFixture : CoreTest<DelaySpecification>
     {
-        private QualityProfile _profile;
         private DelayProfile _delayProfile;
         private RemoteContent _remoteContent;
 
         [SetUp]
         public void Setup()
         {
-            _profile = Builder<QualityProfile>.CreateNew()
-                                       .Build();
-
             _delayProfile = Builder<DelayProfile>.CreateNew()
                                                  .With(d => d.PreferredProtocol = DownloadProtocol.Usenet)
                                                  .Build();
 
             var game = Builder<Game>.CreateNew()
-                                        .With(s => s.QualityProfile = _profile)
                                         .Build();
 
             _remoteContent = Builder<RemoteContent>.CreateNew()
                                                    .With(r => r.Game = game)
+                                                   .With(r => r.Platform = PreferenceProfileTestHelpers.GetPlatform())
                                                    .Build();
 
-            _profile.Items = new List<QualityProfileQualityItem>();
-            _profile.Items.Add(new QualityProfileQualityItem { Allowed = true, Quality = Quality.HDTV720p });
-            _profile.Items.Add(new QualityProfileQualityItem { Allowed = true, Quality = Quality.WEBDL720p });
-            _profile.Items.Add(new QualityProfileQualityItem { Allowed = true, Quality = Quality.Bluray720p });
-
-            _profile.Cutoff = Quality.WEBDL720p.Id;
-
-            _remoteContent.ParsedContentInfo = new ParsedContentInfo();
+            _remoteContent.ParsedContentInfo = new ParsedContentInfo { Criteria = PreferenceProfileTestHelpers.GetCriteria(Language.English) };
             _remoteContent.Release = new ReleaseInfo();
             _remoteContent.Release.DownloadProtocol = DownloadProtocol.Usenet;
 
@@ -72,25 +56,6 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
                   .Returns(new List<RemoteContent>());
         }
 
-        private void GivenExistingFile(QualityModel quality, Language language)
-        {
-            _remoteContent.Contents.First().ContentFileId = 1;
-
-            _remoteContent.Contents.First().ContentFile = new ContentFile
-            {
-                Quality = quality,
-                Languages = new List<Language> { language },
-                SceneName = "Hollow.Knight.NSW-Sonarr"
-            };
-        }
-
-        private void GivenUpgradeForExistingFile()
-        {
-            Mocker.GetMock<IUpgradableSpecification>()
-                  .Setup(s => s.IsUpgradable(It.IsAny<QualityProfile>(), It.IsAny<QualityModel>(), It.IsAny<List<CustomFormat>>(), It.IsAny<QualityModel>(), It.IsAny<List<CustomFormat>>()))
-                  .Returns(UpgradeableRejectReason.None);
-        }
-
         [Test]
         public void should_be_true_when_user_invoked_search()
         {
@@ -100,7 +65,6 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         [Test]
         public void should_be_false_when_system_invoked_search_and_release_is_younger_than_delay()
         {
-            _remoteContent.ParsedContentInfo.Quality = new QualityModel(Quality.SDTV);
             _remoteContent.Release.PublishDate = DateTime.UtcNow;
 
             _delayProfile.UsenetDelay = 720;
@@ -117,11 +81,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         }
 
         [Test]
-        public void should_be_false_when_quality_and_language_is_last_allowed_in_profile_and_bypass_disabled()
+        public void should_be_false_when_release_is_the_best_of_the_profile_and_bypass_disabled()
         {
             _remoteContent.Release.PublishDate = DateTime.UtcNow;
-            _remoteContent.ParsedContentInfo.Quality = new QualityModel(Quality.Bluray720p);
-            _remoteContent.ParsedContentInfo.Languages = new List<Language> { Language.French };
+            _remoteContent.ParsedContentInfo.Criteria.Languages = new List<Language> { Language.French };
 
             _delayProfile.UsenetDelay = 720;
 
@@ -129,22 +92,31 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         }
 
         [Test]
-        public void should_be_true_when_quality_and_language_is_last_allowed_in_profile_and_bypass_enabled()
+        public void should_be_true_when_release_is_the_best_of_the_profile_and_bypass_enabled()
         {
             _delayProfile.UsenetDelay = 720;
             _delayProfile.BypassIfHighestQuality = true;
 
             _remoteContent.Release.PublishDate = DateTime.UtcNow;
-            _remoteContent.ParsedContentInfo.Quality = new QualityModel(Quality.Bluray720p);
-            _remoteContent.ParsedContentInfo.Languages = new List<Language> { Language.French };
+            _remoteContent.ParsedContentInfo.Criteria.Languages = new List<Language> { Language.French };
 
             Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
+        public void should_be_false_when_a_better_release_can_come_and_bypass_enabled()
+        {
+            _delayProfile.UsenetDelay = 720;
+            _delayProfile.BypassIfHighestQuality = true;
+
+            _remoteContent.Release.PublishDate = DateTime.UtcNow;
+
+            Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeFalse();
+        }
+
+        [Test]
         public void should_be_true_when_release_is_older_than_delay()
         {
-            _remoteContent.ParsedContentInfo.Quality = new QualityModel(Quality.HDTV720p);
             _remoteContent.Release.PublishDate = DateTime.UtcNow.AddHours(-10);
 
             _delayProfile.UsenetDelay = 60;
@@ -155,85 +127,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         [Test]
         public void should_be_false_when_release_is_younger_than_delay()
         {
-            _remoteContent.ParsedContentInfo.Quality = new QualityModel(Quality.SDTV);
             _remoteContent.Release.PublishDate = DateTime.UtcNow;
-
-            _delayProfile.UsenetDelay = 720;
-
-            Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeFalse();
-        }
-
-        [Test]
-        public void should_be_true_when_release_is_a_proper_for_existing_content()
-        {
-            Mocker.GetMock<IConfigService>()
-                .Setup(s => s.DownloadPropersAndRepacks)
-                .Returns(ProperDownloadTypes.PreferAndUpgrade);
-
-            _remoteContent.ParsedContentInfo.Quality = new QualityModel(Quality.HDTV720p, new Revision(version: 2));
-            _remoteContent.Release.PublishDate = DateTime.UtcNow;
-
-            GivenExistingFile(new QualityModel(Quality.HDTV720p), Language.English);
-            GivenUpgradeForExistingFile();
-
-            Mocker.GetMock<IUpgradableSpecification>()
-                  .Setup(s => s.IsRevisionUpgrade(It.IsAny<QualityModel>(), It.IsAny<QualityModel>()))
-                  .Returns(true);
-
-            _delayProfile.UsenetDelay = 720;
-
-            Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeTrue();
-        }
-
-        [Test]
-        public void should_be_true_when_release_is_a_real_for_existing_content()
-        {
-            Mocker.GetMock<IConfigService>()
-                .Setup(s => s.DownloadPropersAndRepacks)
-                .Returns(ProperDownloadTypes.PreferAndUpgrade);
-            _remoteContent.ParsedContentInfo.Quality = new QualityModel(Quality.HDTV720p, new Revision(real: 1));
-            _remoteContent.Release.PublishDate = DateTime.UtcNow;
-
-            GivenExistingFile(new QualityModel(Quality.HDTV720p), Language.English);
-            GivenUpgradeForExistingFile();
-
-            Mocker.GetMock<IUpgradableSpecification>()
-                  .Setup(s => s.IsRevisionUpgrade(It.IsAny<QualityModel>(), It.IsAny<QualityModel>()))
-                  .Returns(true);
-
-            _delayProfile.UsenetDelay = 720;
-
-            Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeTrue();
-        }
-
-        [Test]
-        public void should_be_false_when_repacks_are_not_preferred()
-        {
-            Mocker.GetMock<IConfigService>()
-                .Setup(s => s.DownloadPropersAndRepacks)
-                .Returns(ProperDownloadTypes.DoNotUpgrade);
-            _remoteContent.ParsedContentInfo.Quality = new QualityModel(Quality.HDTV720p, new Revision(version: 2));
-            _remoteContent.Release.PublishDate = DateTime.UtcNow;
-
-            GivenExistingFile(new QualityModel(Quality.HDTV720p), Language.English);
-            GivenUpgradeForExistingFile();
-
-            Mocker.GetMock<IUpgradableSpecification>()
-                  .Setup(s => s.IsRevisionUpgrade(It.IsAny<QualityModel>(), It.IsAny<QualityModel>()))
-                  .Returns(true);
-
-            _delayProfile.UsenetDelay = 720;
-
-            Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeFalse();
-        }
-
-        [Test]
-        public void should_be_false_when_release_is_proper_for_existing_content_of_different_quality()
-        {
-            _remoteContent.ParsedContentInfo.Quality = new QualityModel(Quality.WEBDL720p, new Revision(version: 2));
-            _remoteContent.Release.PublishDate = DateTime.UtcNow;
-
-            GivenExistingFile(new QualityModel(Quality.HDTV720p), Language.English);
 
             _delayProfile.UsenetDelay = 720;
 

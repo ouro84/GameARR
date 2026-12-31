@@ -11,7 +11,6 @@ using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Parser.Model;
-using NzbDrone.Core.Qualities;
 
 namespace NzbDrone.Core.MediaFiles.ContentImport
 {
@@ -49,13 +48,7 @@ namespace NzbDrone.Core.MediaFiles.ContentImport
 
         public List<ImportResult> Import(List<ImportDecision> decisions, bool newDownload, DownloadClientItem downloadClientItem = null, ImportMode importMode = ImportMode.Auto)
         {
-            var qualifiedImports = decisions
-                .Where(decision => decision.Approved)
-                .GroupBy(decision => decision.LocalContent.Game.Id)
-                .SelectMany(group => group
-                    .OrderByDescending(decision => decision.LocalContent.Quality, new QualityModelComparer(group.First().LocalContent.Game.QualityProfile))
-                    .ThenByDescending(decision => decision.LocalContent.Size))
-                .ToList();
+            var qualifiedImports = decisions.Where(decision => decision.Approved).ToList();
 
             var importResults = new List<ImportResult>();
 
@@ -128,6 +121,9 @@ namespace NzbDrone.Core.MediaFiles.ContentImport
 
                         foreach (var previousFile in previousFiles)
                         {
+                            // The names on disk do not give back the criteria of the release that brought the file
+                            contentFile.Criteria ??= previousFile.Criteria;
+
                             _mediaFileService.Delete(previousFile, DeleteMediaFileReason.ManualOverride);
                         }
                     }

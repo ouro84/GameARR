@@ -274,6 +274,12 @@ non vérifié s'écrit « À CONFIRMER ».
 - `resultat.Game?.Title.Should().Be(…)` ne vérifie rien quand `Game` est
   nul : le `?.` saute l'assertion et le test passe. Vérifie d'abord
   `Should().NotBeNull()` (mesuré le 2026-12-30 sur `FindGameFixture`).
+- `ReleaseCriteria` nul et `ReleaseCriteria` vide disent deux choses. Nul :
+  la release du fichier est inconnue (fichier trouvé par le scan du
+  disque), GameARR ne le remplace jamais seul. Vide : la release est
+  connue et son nom ne dit rien, elle se classe après toutes les autres.
+  Ne remplace jamais l'un par l'autre avec un `?? new()` (décidé le
+  2026-12-30 sur #8).
 - NBuilder remplit les champs numériques d'un objet de test avec des
   valeurs de séquence (`Content.Runtime` vaut 1) : un test qui dépend
   d'une valeur la fixe lui-même (mesuré le 2026-12-21 sur

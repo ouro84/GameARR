@@ -68,7 +68,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Aggregation.Aggregators
         {
             return new ParsedContentInfo
                    {
-                       Languages = languages,
+                       Criteria = new ReleaseCriteria { Languages = languages },
                        ReleaseTitle = releaseTitle
                    };
         }
@@ -91,7 +91,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Aggregation.Aggregators
                 null,
                 null);
 
-            Subject.Aggregate(_localContent, null).Languages.Should().Equal(_localContent.FileContentInfo.Languages);
+            Subject.Aggregate(_localContent, null).Languages.Should().Equal(_localContent.FileContentInfo.Criteria.Languages);
         }
 
         [Test]
@@ -105,7 +105,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Aggregation.Aggregators
                 null,
                 null);
 
-            Subject.Aggregate(_localContent, null).Languages.Should().Equal(_localContent.FolderContentInfo.Languages);
+            Subject.Aggregate(_localContent, null).Languages.Should().Equal(_localContent.FolderContentInfo.Criteria.Languages);
         }
 
         [Test]
@@ -120,7 +120,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Aggregation.Aggregators
                 new List<Language> { Language.Spanish },
                 null);
 
-            Subject.Aggregate(_localContent, null).Languages.Should().Equal(_localContent.DownloadClientContentInfo.Languages);
+            Subject.Aggregate(_localContent, null).Languages.Should().Equal(_localContent.DownloadClientContentInfo.Criteria.Languages);
         }
 
         [Test]
@@ -135,7 +135,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Aggregation.Aggregators
                 new List<Language> { Language.Unknown },
                 null);
 
-            Subject.Aggregate(_localContent, null).Languages.Should().Contain(_localContent.FileContentInfo.Languages);
+            Subject.Aggregate(_localContent, null).Languages.Should().Contain(_localContent.FileContentInfo.Criteria.Languages);
         }
 
         [Test]
@@ -185,7 +185,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Aggregation.Aggregators
                 null,
                 null);
 
-            Subject.Aggregate(_localContent, null).Languages.Should().Contain(_localContent.FileContentInfo.Languages);
+            Subject.Aggregate(_localContent, null).Languages.Should().Contain(_localContent.FileContentInfo.Criteria.Languages);
         }
     }
 }

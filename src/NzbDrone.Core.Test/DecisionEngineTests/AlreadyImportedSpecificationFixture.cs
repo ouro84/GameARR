@@ -9,9 +9,10 @@ using NzbDrone.Core.Configuration;
 using NzbDrone.Core.DecisionEngine.Specifications;
 using NzbDrone.Core.History;
 using NzbDrone.Core.Indexers;
+using NzbDrone.Core.Languages;
 using NzbDrone.Core.Parser.Model;
-using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Test.Profiles.Preferences;
 using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.Test.DecisionEngineTests
@@ -23,8 +24,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         private const string TITLE = "Hollow.Knight.NSW-Sonarr";
 
         private Game _game;
-        private QualityModel _hdtv720p;
-        private QualityModel _hdtv1080p;
+        private ReleaseCriteria _grabbed;
+        private ReleaseCriteria _imported;
         private RemoteContent _remoteContent;
         private List<ContentHistory> _history;
 
@@ -45,13 +46,14 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _game = Builder<Game>.CreateNew()
                                      .Build();
 
-            _hdtv720p = new QualityModel(Quality.HDTV720p, new Revision(version: 1));
-            _hdtv1080p = new QualityModel(Quality.HDTV1080p, new Revision(version: 1));
+            _grabbed = PreferenceProfileTestHelpers.GetCriteria(Language.English);
+            _imported = PreferenceProfileTestHelpers.GetCriteria(Language.Spanish);
 
             _remoteContent = new RemoteContent
             {
                 Game = _game,
-                ParsedContentInfo = new ParsedContentInfo { Quality = _hdtv720p },
+                Platform = PreferenceProfileTestHelpers.GetPlatform(),
+                ParsedContentInfo = new ParsedContentInfo { Criteria = _grabbed },
                 Contents = singleContentList,
                 Release = Builder<ReleaseInfo>.CreateNew()
                                               .Build()
@@ -75,13 +77,13 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                   .Returns(false);
         }
 
-        private void GivenHistoryItem(string downloadId, string sourceTitle, QualityModel quality, ContentHistoryEventType eventType)
+        private void GivenHistoryItem(string downloadId, string sourceTitle, ReleaseCriteria criteria, ContentHistoryEventType eventType)
         {
             _history.Add(new ContentHistory
                          {
                              DownloadId = downloadId,
                              SourceTitle = sourceTitle,
-                             Quality = quality,
+                             Criteria = criteria,
                              Date = DateTime.UtcNow,
                              EventType = eventType
                          });
@@ -112,18 +114,18 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_be_accepted_if_content_does_not_have_imported_event()
         {
-            GivenHistoryItem(Guid.NewGuid().ToString().ToUpper(), TITLE, _hdtv720p, ContentHistoryEventType.Grabbed);
+            GivenHistoryItem(Guid.NewGuid().ToString().ToUpper(), TITLE, _grabbed, ContentHistoryEventType.Grabbed);
 
             Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeTrue();
         }
 
         [Test]
-        public void should_be_accepted_if_grabbed_and_imported_quality_is_the_same()
+        public void should_be_accepted_if_grabbed_and_imported_criteria_are_the_same()
         {
             var downloadId = Guid.NewGuid().ToString().ToUpper();
 
-            GivenHistoryItem(downloadId, TITLE, _hdtv720p, ContentHistoryEventType.Grabbed);
-            GivenHistoryItem(downloadId, TITLE, _hdtv720p, ContentHistoryEventType.DownloadFolderImported);
+            GivenHistoryItem(downloadId, TITLE, _grabbed, ContentHistoryEventType.Grabbed);
+            GivenHistoryItem(downloadId, TITLE, _grabbed, ContentHistoryEventType.DownloadFolderImported);
 
             Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeTrue();
         }
@@ -133,8 +135,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             var downloadId = Guid.NewGuid().ToString().ToUpper();
 
-            GivenHistoryItem(downloadId, TITLE, _hdtv720p, ContentHistoryEventType.Grabbed);
-            GivenHistoryItem(downloadId, TITLE, _hdtv1080p, ContentHistoryEventType.DownloadFolderImported);
+            GivenHistoryItem(downloadId, TITLE, _grabbed, ContentHistoryEventType.Grabbed);
+            GivenHistoryItem(downloadId, TITLE, _imported, ContentHistoryEventType.DownloadFolderImported);
 
             _remoteContent.Release = Builder<TorrentInfo>.CreateNew()
                                                          .With(t => t.DownloadProtocol = DownloadProtocol.Torrent)
@@ -149,8 +151,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             var downloadId = Guid.NewGuid().ToString().ToUpper();
 
-            GivenHistoryItem(null, TITLE, _hdtv720p, ContentHistoryEventType.Grabbed);
-            GivenHistoryItem(downloadId, TITLE, _hdtv1080p, ContentHistoryEventType.DownloadFolderImported);
+            GivenHistoryItem(null, TITLE, _grabbed, ContentHistoryEventType.Grabbed);
+            GivenHistoryItem(downloadId, TITLE, _imported, ContentHistoryEventType.DownloadFolderImported);
 
             _remoteContent.Release = Builder<TorrentInfo>.CreateNew()
                                                          .With(t => t.DownloadProtocol = DownloadProtocol.Torrent)
@@ -165,8 +167,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             var downloadId = Guid.NewGuid().ToString().ToUpper();
 
-            GivenHistoryItem(downloadId, TITLE, _hdtv720p, ContentHistoryEventType.Grabbed);
-            GivenHistoryItem(downloadId, TITLE, _hdtv1080p, ContentHistoryEventType.DownloadFolderImported);
+            GivenHistoryItem(downloadId, TITLE, _grabbed, ContentHistoryEventType.Grabbed);
+            GivenHistoryItem(downloadId, TITLE, _imported, ContentHistoryEventType.DownloadFolderImported);
 
             _remoteContent.Release = Builder<TorrentInfo>.CreateNew()
                                                          .With(t => t.DownloadProtocol = DownloadProtocol.Torrent)
@@ -181,8 +183,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             var downloadId = Guid.NewGuid().ToString().ToUpper();
 
-            GivenHistoryItem(downloadId, TITLE, _hdtv720p, ContentHistoryEventType.Grabbed);
-            GivenHistoryItem(downloadId, TITLE, _hdtv1080p, ContentHistoryEventType.DownloadFolderImported);
+            GivenHistoryItem(downloadId, TITLE, _grabbed, ContentHistoryEventType.Grabbed);
+            GivenHistoryItem(downloadId, TITLE, _imported, ContentHistoryEventType.DownloadFolderImported);
 
             _remoteContent.Release = Builder<TorrentInfo>.CreateNew()
                                                          .With(t => t.DownloadProtocol = DownloadProtocol.Torrent)

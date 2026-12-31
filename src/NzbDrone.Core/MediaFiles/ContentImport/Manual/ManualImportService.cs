@@ -15,6 +15,7 @@ using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Platforms;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Tv;
 
@@ -42,6 +43,7 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
         private readonly IMediaFileService _mediaFileService;
         private readonly ICustomFormatCalculationService _formatCalculator;
         private readonly ILocalContentCustomFormatCalculationService _localContentFormatCalculator;
+        private readonly IPlatformService _platformService;
         private readonly IEventAggregator _eventAggregator;
         private readonly Logger _logger;
 
@@ -58,6 +60,7 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
                                    IMediaFileService mediaFileService,
                                    ILocalContentCustomFormatCalculationService localContentFormatCalculator,
                                    ICustomFormatCalculationService formatCalculator,
+                                   IPlatformService platformService,
                                    IEventAggregator eventAggregator,
                                    Logger logger)
         {
@@ -74,6 +77,7 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
             _mediaFileService = mediaFileService;
             _localContentFormatCalculator = localContentFormatCalculator;
             _formatCalculator = formatCalculator;
+            _platformService = platformService;
             _eventAggregator = eventAggregator;
             _logger = logger;
         }
@@ -464,7 +468,7 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
                 if (item.PlatformId.HasValue)
                 {
                     item.CustomFormats = _localContentFormatCalculator.ParseContentCustomFormats(decision.LocalContent);
-                    item.CustomFormatScore = item.Game.QualityProfile?.Value.CalculateCustomFormatScore(item.CustomFormats) ?? 0;
+                    item.CustomFormatScore = _platformService.GetById(item.PlatformId.Value).PreferenceProfile.CalculateCustomFormatScore(item.CustomFormats);
                 }
             }
 
@@ -490,6 +494,7 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
             item.Rejections = Enumerable.Empty<ImportRejection>();
             item.ContentFileId = contentFile.Id;
             item.CustomFormats = _formatCalculator.ParseCustomFormat(contentFile, game);
+            item.CustomFormatScore = _platformService.GetById(contentFile.PlatformId).PreferenceProfile.CalculateCustomFormatScore(item.CustomFormats);
 
             return item;
         }

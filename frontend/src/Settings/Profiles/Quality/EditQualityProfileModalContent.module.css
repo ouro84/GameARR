@@ -52,8 +52,7 @@
   column-gap: 32px;
 }
 
-.formGroupWrapper,
-.formatItemLarge {
+.formGroupWrapper {
   flex: 0 0 calc(var(--formGroupSmallWidth) - 100px);
 }
 
@@ -70,20 +69,8 @@
   margin-left: 8px;
 }
 
-.formatItemSmall {
-  display: none;
-}
-
 @media only screen and (max-width: calc(1200px + 100px)) {
   .formGroupsContainer {
     display: block;
-  }
-
-  .formatItemSmall {
-    display: block;
-  }
-
-  .formatItemLarge {
-    display: none;
   }
 }

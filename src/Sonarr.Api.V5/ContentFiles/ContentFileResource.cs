@@ -2,6 +2,8 @@ using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.DecisionEngine.Specifications;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Profiles.Preferences;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Tv;
 using Sonarr.Api.V5.CustomFormats;
@@ -21,6 +23,9 @@ namespace Sonarr.Api.V5.ContentFiles
         public string? ReleaseGroup { get; set; }
         public List<Language> Languages { get; set; } = [];
         public QualityModel? Quality { get; set; }
+
+        // Null when the release of the file is not known
+        public ReleaseCriteria? Criteria { get; set; }
         public List<CustomFormatResource> CustomFormats { get; set; } = [];
         public int CustomFormatScore { get; set; }
         public int? IndexerFlags { get; set; }
@@ -31,11 +36,11 @@ namespace Sonarr.Api.V5.ContentFiles
 
     public static class ContentFileResourceMapper
     {
-        public static ContentFileResource ToResource(this ContentFile model, Game game, IUpgradableSpecification upgradableSpecification, ICustomFormatCalculationService formatCalculationService)
+        public static ContentFileResource ToResource(this ContentFile model, Game game, PreferenceProfile profile, IUpgradableSpecification upgradableSpecification, ICustomFormatCalculationService formatCalculationService)
         {
             model.Game = game;
             var customFormats = formatCalculationService?.ParseCustomFormat(model, model.Game) ?? [];
-            var customFormatScore = game.QualityProfile?.Value?.CalculateCustomFormatScore(customFormats) ?? 0;
+            var customFormatScore = profile.CalculateCustomFormatScore(customFormats);
 
             return new ContentFileResource
             {
@@ -51,8 +56,9 @@ namespace Sonarr.Api.V5.ContentFiles
                 ReleaseGroup = model.ReleaseGroup,
                 Languages = model.Languages,
                 Quality = model.Quality,
+                Criteria = model.Criteria,
                 MediaInfo = model.MediaInfo.ToResource(model.SceneName),
-                QualityCutoffNotMet = upgradableSpecification.QualityCutoffNotMet(game.QualityProfile!.Value, model.Quality),
+                QualityCutoffNotMet = upgradableSpecification.CutoffNotMet(profile, model.Criteria),
                 CustomFormats = customFormats.ToResource(false),
                 CustomFormatScore = customFormatScore,
                 IndexerFlags = (int)model.IndexerFlags,

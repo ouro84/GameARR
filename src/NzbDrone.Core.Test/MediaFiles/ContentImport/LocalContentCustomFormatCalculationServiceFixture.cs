@@ -9,8 +9,9 @@ using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.ContentImport;
 using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Platforms;
 using NzbDrone.Core.Profiles;
-using NzbDrone.Core.Profiles.Qualities;
+using NzbDrone.Core.Profiles.Preferences;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
@@ -36,15 +37,19 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport
             _spanishCustomFormat = new CustomFormat("HasSpanish") { Id = 2 };
             _game = Builder<Game>.CreateNew()
                                      .With(e => e.Path = @"C:\Test\Game".AsOsAgnostic())
-                                     .With(e => e.QualityProfile = new QualityProfile
-                                     {
-                                         Items = Qualities.QualityFixture.GetDefaultQualities(),
-                                         FormatItems = [
-                                             new ProfileFormatItem { Format = _englishCustomFormat, Score = EnglishCustomFormatScore },
-                                             new ProfileFormatItem { Format = _spanishCustomFormat, Score = SpanishCustomFormatScore }
-                                         ]
-                                     })
                                      .Build();
+
+            var profile = new PreferenceProfile
+            {
+                CustomFormatItems = [
+                    new ProfileFormatItem { Format = _englishCustomFormat, Score = EnglishCustomFormatScore },
+                    new ProfileFormatItem { Format = _spanishCustomFormat, Score = SpanishCustomFormatScore }
+                ]
+            };
+
+            Mocker.GetMock<IPlatformService>()
+                .Setup(s => s.GetById(It.IsAny<int>()))
+                .Returns(new Platform { PreferenceProfile = profile });
 
             _quality = new QualityModel(Quality.DVD);
 
@@ -88,10 +93,6 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport
                 .Returns(renamedFileName);
 
             Subject.UpdateContentCustomFormats(_localContent);
-            _localContent.FileNameUsedForCustomFormatCalculation.Should().Be(renamedFileName);
-
-            _localContent.OriginalFileNameCustomFormats.Should().BeEquivalentTo([_spanishCustomFormat]);
-            _localContent.OriginalFileNameCustomFormatScore.Should().Be(SpanishCustomFormatScore);
 
             _localContent.CustomFormats.Should().BeEquivalentTo([_englishCustomFormat]);
             _localContent.CustomFormatScore.Should().Be(EnglishCustomFormatScore);

@@ -1,9 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using NLog;
-using NzbDrone.Common.Extensions;
-using NzbDrone.Core.CustomFormats;
-using NzbDrone.Core.CustomFormats.Events;
 using NzbDrone.Core.ImportLists;
 using NzbDrone.Core.Lifecycle;
 using NzbDrone.Core.Messaging.Events;
@@ -25,13 +22,10 @@ namespace NzbDrone.Core.Profiles.Qualities
     }
 
     public class QualityProfileService : IQualityProfileService,
-                                         IHandle<ApplicationStartedEvent>,
-                                         IHandle<CustomFormatAddedEvent>,
-                                         IHandle<CustomFormatDeletedEvent>
+                                         IHandle<ApplicationStartedEvent>
     {
         private readonly IQualityProfileRepository _qualityProfileRepository;
         private readonly IImportListFactory _importListFactory;
-        private readonly ICustomFormatService _formatService;
         private readonly IGameService _gameService;
         private readonly IQualityProfileRankService _rankService;
         private readonly IEventAggregator _eventAggregator;
@@ -39,7 +33,6 @@ namespace NzbDrone.Core.Profiles.Qualities
 
         public QualityProfileService(IQualityProfileRepository qualityProfileRepository,
                                      IImportListFactory importListFactory,
-                                     ICustomFormatService formatService,
                                      IGameService gameService,
                                      IQualityProfileRankService rankService,
                                      IEventAggregator eventAggregator,
@@ -47,7 +40,6 @@ namespace NzbDrone.Core.Profiles.Qualities
         {
             _qualityProfileRepository = qualityProfileRepository;
             _importListFactory = importListFactory;
-            _formatService = formatService;
             _gameService = gameService;
             _rankService = rankService;
             _eventAggregator = eventAggregator;
@@ -167,40 +159,6 @@ namespace NzbDrone.Core.Profiles.Qualities
                 Quality.Bluray1080p);
         }
 
-        public void Handle(CustomFormatAddedEvent message)
-        {
-            var all = All();
-
-            foreach (var profile in all)
-            {
-                profile.FormatItems.Insert(0, new ProfileFormatItem
-                {
-                    Score = 0,
-                    Format = message.CustomFormat
-                });
-
-                Update(profile);
-            }
-        }
-
-        public void Handle(CustomFormatDeletedEvent message)
-        {
-            var all = All();
-            foreach (var profile in all)
-            {
-                profile.FormatItems = profile.FormatItems.Where(c => c.Format.Id != message.CustomFormat.Id).ToList();
-
-                if (profile.FormatItems.Empty())
-                {
-                    profile.MinFormatScore = 0;
-                    profile.CutoffFormatScore = 0;
-                    profile.MinUpgradeFormatScore = 1;
-                }
-
-                Update(profile);
-            }
-        }
-
         public QualityProfile GetDefaultProfile(string name, Quality cutoff = null, params Quality[] allowed)
         {
             var groupedQualites = Quality.DefaultQualityDefinitions.GroupBy(q => q.Weight);
@@ -250,21 +208,11 @@ namespace NzbDrone.Core.Profiles.Qualities
                 groupId++;
             }
 
-            var formatItems = _formatService.All().Select(format => new ProfileFormatItem
-            {
-                Score = 0,
-                Format = format
-            }).ToList();
-
             var qualityProfile = new QualityProfile
                                  {
                                      Name = name,
                                      Cutoff = profileCutoff,
-                                     Items = items,
-                                     MinFormatScore = 0,
-                                     CutoffFormatScore = 0,
-                                     MinUpgradeFormatScore = 1,
-                                     FormatItems = formatItems
+                                     Items = items
                                  };
 
             return qualityProfile;

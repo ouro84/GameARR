@@ -43,9 +43,12 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
         {
             return new ParsedContentInfo
                    {
-                       Languages = languages,
                        ReleaseTitle = releaseTitle,
-                       IsMultiLanguage = GameReleaseParser.Parse(releaseTitle).IsMultiLanguage
+                       Criteria = new ReleaseCriteria
+                       {
+                           Languages = languages,
+                           IsMultiLanguage = GameReleaseParser.Parse(releaseTitle).Criteria.IsMultiLanguage
+                       }
                    };
         }
 
@@ -62,7 +65,7 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
         {
             _remoteContent.ParsedContentInfo = GetParsedContentInfo(new List<Language> { Language.French }, _simpleReleaseTitle);
 
-            Subject.Aggregate(_remoteContent).Languages.Should().Equal(_remoteContent.ParsedContentInfo.Languages);
+            Subject.Aggregate(_remoteContent).Languages.Should().Equal(_remoteContent.ParsedContentInfo.Criteria.Languages);
         }
 
         [TestCase("[Switch] Hades.v1.0 [EU-MULTi] NSP")]

@@ -45,16 +45,20 @@ namespace NzbDrone.Core.Test.Download.Pending
                     ReleaseTitle = "[PS2] Resident Evil 4 [EU-MULTI] ISO",
                     GameTitle = "Resident Evil 4",
                     PlatformKey = "ps2",
-                    Regions = [Region.Europe],
-                    IsMultiLanguage = true,
-                    Formats = ["ISO"],
+                    Criteria = new ReleaseCriteria
+                    {
+                        Languages = [Language.French],
+                        IsMultiLanguage = true,
+                        Regions = [Region.Europe],
+                        Formats = ["ISO"],
+                        IsVerifiedDump = true
+                    },
                     Version = "1.02",
                     Contents = [ContentType.BaseGame, ContentType.Update],
                     HasMultipleGames = true,
                     IsRecomp = true,
                     IsMacOrLinux = true,
-                    Quality = new QualityModel(Quality.Bluray1080p),
-                    Languages = [Language.French]
+                    Quality = new QualityModel(Quality.Bluray1080p)
                 })
                 .With(r => r.Release = new ReleaseInfo())
                 .With(r => r.AdditionalInfo = new PendingReleaseAdditionalInfo

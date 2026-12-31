@@ -10,9 +10,7 @@ using NzbDrone.Core.DecisionEngine.Specifications.RssSync;
 using NzbDrone.Core.Download.Pending;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Parser.Model;
-using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Qualities;
-using NzbDrone.Core.Test.CustomFormats;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
 
@@ -34,16 +32,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         [SetUp]
         public void Setup()
         {
-            CustomFormatsTestHelpers.GivenCustomFormats();
-
             _game = Builder<Game>.CreateNew()
-                                     .With(e => e.QualityProfile = new QualityProfile
-                                                                {
-                                                                    UpgradeAllowed = true,
-                                                                    Items = Qualities.QualityFixture.GetDefaultQualities(),
-                                                                    FormatItems = CustomFormatsTestHelpers.GetSampleFormatItems(),
-                                                                    MinFormatScore = 0
-                                                                })
                                      .Build();
 
             _content = Builder<Content>.CreateNew()
@@ -67,7 +56,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
             _remoteContent = Builder<RemoteContent>.CreateNew()
                                                    .With(r => r.Game = _game)
                                                    .With(r => r.Contents = new List<Content> { _content })
-                                                   .With(r => r.ParsedContentInfo = new ParsedContentInfo { Quality = new QualityModel(Quality.DVD), Languages = new List<Language> { Language.Spanish } })
+                                                   .With(r => r.ParsedContentInfo = new ParsedContentInfo { Quality = new QualityModel(Quality.DVD), Criteria = new ReleaseCriteria { Languages = new List<Language> { Language.Spanish } } })
                                                    .With(r => r.CustomFormats = new List<CustomFormat>())
                                                    .Build();
 

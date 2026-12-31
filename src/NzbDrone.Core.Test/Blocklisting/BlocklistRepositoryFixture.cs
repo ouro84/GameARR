@@ -6,6 +6,7 @@ using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.Blocklisting;
 using NzbDrone.Core.Languages;
+using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
@@ -54,6 +55,16 @@ namespace NzbDrone.Core.Test.Blocklisting
             Subject.Insert(_blocklist);
 
             Subject.All().First().ContentIds.Should().Contain(_blocklist.ContentIds);
+        }
+
+        [Test]
+        public void should_read_back_the_criteria()
+        {
+            _blocklist.Criteria = new ReleaseCriteria { Regions = [Region.Europe], Formats = ["ISO"] };
+
+            Subject.Insert(_blocklist);
+
+            Subject.All().Single().Criteria.Should().BeEquivalentTo(_blocklist.Criteria);
         }
 
         [Test]

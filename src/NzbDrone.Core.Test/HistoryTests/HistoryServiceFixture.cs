@@ -9,6 +9,7 @@ using NzbDrone.Core.History;
 using NzbDrone.Core.Indexers;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.Events;
+using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Qualities;
@@ -70,6 +71,34 @@ namespace NzbDrone.Core.Test.HistoryTests
 
             Mocker.GetMock<IHistoryRepository>()
                 .Verify(v => v.Insert(It.Is<ContentHistory>(h => h.SourceTitle == Path.GetFileNameWithoutExtension(localContent.Path))));
+        }
+
+        [Test]
+        public void should_keep_the_criteria_of_a_grabbed_release()
+        {
+            var parsed = GameReleaseParser.Parse("[PS2] Silent Hill 2 [EU-MULTI] ISO");
+            var remoteContent = new RemoteContent
+            {
+                ParsedContentInfo = parsed,
+                Release = new ReleaseInfo { Title = parsed.ReleaseTitle },
+                Contents = [new Content { Id = 1 }]
+            };
+
+            Subject.Handle(new ContentGrabbedEvent(remoteContent));
+
+            Mocker.GetMock<IHistoryRepository>()
+                .Verify(v => v.Insert(It.Is<ContentHistory>(h => h.Criteria == parsed.Criteria)));
+        }
+
+        [Test]
+        public void should_keep_the_criteria_of_a_failed_download()
+        {
+            var criteria = new ReleaseCriteria { Regions = [Region.Europe] };
+
+            Subject.Handle(new DownloadFailedEvent { ContentIds = [1], Criteria = criteria });
+
+            Mocker.GetMock<IHistoryRepository>()
+                .Verify(v => v.Insert(It.Is<ContentHistory>(h => h.Criteria == criteria)));
         }
     }
 }

@@ -8,12 +8,6 @@ import {
 } from 'Settings/useProviderSettings';
 import translate from 'Utilities/String/translate';
 
-export interface QualityProfileFormatItem {
-  format: number;
-  name: string;
-  score: number;
-}
-
 export interface QualityProfileQualityItem {
   quality: Quality;
   allowed: boolean;
@@ -39,10 +33,6 @@ export interface QualityProfileModel extends ModelBase {
   upgradeAllowed: boolean;
   cutoff: number;
   items: QualityProfileItems;
-  minFormatScore: number;
-  cutoffFormatScore: number;
-  minUpgradeFormatScore: number;
-  formatItems: QualityProfileFormatItem[];
 }
 
 const PATH = '/qualityprofile';

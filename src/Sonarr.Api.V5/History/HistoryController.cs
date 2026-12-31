@@ -7,6 +7,7 @@ using NzbDrone.Core.Datastore;
 using NzbDrone.Core.DecisionEngine.Specifications;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.History;
+using NzbDrone.Core.Platforms;
 using NzbDrone.Core.Tv;
 using Sonarr.Api.V5.Contents;
 using Sonarr.Api.V5.Games;
@@ -24,13 +25,15 @@ public class HistoryController : Controller
     private readonly IFailedDownloadService _failedDownloadService;
     private readonly IGameService _gameService;
     private readonly IContentService _contentService;
+    private readonly IPlatformService _platformService;
 
     public HistoryController(IHistoryService historyService,
                          ICustomFormatCalculationService formatCalculator,
                          IUpgradableSpecification upgradableSpecification,
                          IFailedDownloadService failedDownloadService,
                          IGameService gameService,
-                         IContentService contentService)
+                         IContentService contentService,
+                         IPlatformService platformService)
     {
         _historyService = historyService;
         _formatCalculator = formatCalculator;
@@ -38,11 +41,13 @@ public class HistoryController : Controller
         _failedDownloadService = failedDownloadService;
         _gameService = gameService;
         _contentService = contentService;
+        _platformService = platformService;
     }
 
     protected HistoryResource MapToResource(ContentHistory model, bool includeGame, bool includeContent)
     {
-        var resource = model.ToResource(_formatCalculator);
+        var profile = _platformService.GetById(model.Content.PlatformId).PreferenceProfile;
+        var resource = model.ToResource(profile, _formatCalculator);
 
         if (includeGame)
         {
@@ -54,10 +59,7 @@ public class HistoryController : Controller
             resource.Content = model.Content.ToResource();
         }
 
-        if (model.Game != null)
-        {
-            resource.QualityCutoffNotMet = _upgradableSpecification.QualityCutoffNotMet(model.Game.QualityProfile.Value, model.Quality);
-        }
+        resource.QualityCutoffNotMet = _upgradableSpecification.CutoffNotMet(profile, model.Criteria);
 
         return resource;
     }

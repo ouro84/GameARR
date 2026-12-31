@@ -6,15 +6,15 @@ using FluentAssertions;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Common.Extensions;
-using NzbDrone.Core.Configuration;
 using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.Indexers;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Platforms;
 using NzbDrone.Core.Profiles.Delay;
-using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Test.Profiles.Preferences;
 using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.Test.DecisionEngineTests
@@ -23,33 +23,15 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
     public class PrioritizeDownloadDecisionFixture : CoreTest<DownloadDecisionPriorizationService>
     {
         private Game _game;
+        private Platform _platform;
 
         [SetUp]
         public void Setup()
         {
             GivenPreferredDownloadProtocol(DownloadProtocol.Usenet);
 
-            _game = Builder<Game>.CreateNew()
-                .With(e => e.QualityProfile = new QualityProfile
-                {
-                    Items = Qualities.QualityFixture.GetDefaultQualities()
-                })
-                .Build();
-        }
-
-        private void GivenPreferredSize(QualityProfile qualityProfile, double? size)
-        {
-            foreach (var qualityOrGroup in qualityProfile.Items)
-            {
-                if (qualityOrGroup.Quality != null)
-                {
-                    qualityOrGroup.PreferredSize = size;
-                }
-                else
-                {
-                    qualityOrGroup.Items.ForEach(i => i.PreferredSize = size);
-                }
-            }
+            _game = Builder<Game>.CreateNew().Build();
+            _platform = PreferenceProfileTestHelpers.GetPlatform();
         }
 
         private Content GivenContent(int id)
@@ -60,12 +42,11 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                             .Build();
         }
 
-        private RemoteContent GivenRemoteContent(List<Content> contents, QualityModel quality, Language language, int age = 0, long size = 0, DownloadProtocol downloadProtocol = DownloadProtocol.Usenet, int indexerPriority = 25)
+        private RemoteContent GivenRemoteContent(List<Content> contents, Language language, int age = 0, long size = 0, DownloadProtocol downloadProtocol = DownloadProtocol.Usenet, int indexerPriority = 25)
         {
             var remoteContent = new RemoteContent();
             remoteContent.ParsedContentInfo = new ParsedContentInfo();
-            remoteContent.ParsedContentInfo.Quality = quality;
-            remoteContent.ParsedContentInfo.Languages = new List<Language> { language };
+            remoteContent.ParsedContentInfo.Criteria.Languages = new List<Language> { language };
 
             remoteContent.Contents = new List<Content>();
             remoteContent.Contents.AddRange(contents);
@@ -77,6 +58,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             remoteContent.Release.IndexerPriority = indexerPriority;
 
             remoteContent.Game = _game;
+            remoteContent.Platform = _platform;
 
             return remoteContent;
         }
@@ -92,54 +74,12 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_put_reals_before_non_reals()
-        {
-            var remoteContent1 = GivenRemoteContent(new List<Content> { GivenContent(1) }, new QualityModel(Quality.HDTV720p, new Revision(version: 1, real: 0)), Language.English);
-            var remoteContent2 = GivenRemoteContent(new List<Content> { GivenContent(1) }, new QualityModel(Quality.HDTV720p, new Revision(version: 1, real: 1)), Language.English);
-
-            var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteContent1));
-            decisions.Add(new DownloadDecision(remoteContent2));
-
-            var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteContent.ParsedContentInfo.Quality.Revision.Real.Should().Be(1);
-        }
-
-        [Test]
-        public void should_put_propers_before_non_propers()
-        {
-            var remoteContent1 = GivenRemoteContent(new List<Content> { GivenContent(1) }, new QualityModel(Quality.HDTV720p, new Revision(version: 1)), Language.English);
-            var remoteContent2 = GivenRemoteContent(new List<Content> { GivenContent(1) }, new QualityModel(Quality.HDTV720p, new Revision(version: 2)), Language.English);
-
-            var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteContent1));
-            decisions.Add(new DownloadDecision(remoteContent2));
-
-            var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteContent.ParsedContentInfo.Quality.Revision.Version.Should().Be(2);
-        }
-
-        [Test]
-        public void should_put_higher_quality_before_lower()
-        {
-            var remoteContent1 = GivenRemoteContent(new List<Content> { GivenContent(1) }, new QualityModel(Quality.SDTV), Language.English);
-            var remoteContent2 = GivenRemoteContent(new List<Content> { GivenContent(1) }, new QualityModel(Quality.HDTV720p), Language.English);
-
-            var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteContent1));
-            decisions.Add(new DownloadDecision(remoteContent2));
-
-            var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteContent.ParsedContentInfo.Quality.Quality.Should().Be(Quality.HDTV720p);
-        }
-
-        [Test]
         public void should_order_by_age_then_largest_rounded_to_200mb()
         {
-            var remoteContentSd = GivenRemoteContent(new List<Content> { GivenContent(1) }, new QualityModel(Quality.SDTV), Language.English, size: 100.Megabytes(), age: 1);
-            var remoteContentHdSmallOld = GivenRemoteContent(new List<Content> { GivenContent(1) }, new QualityModel(Quality.HDTV720p), Language.English, size: 1200.Megabytes(), age: 1000);
-            var remoteContentSmallYoung = GivenRemoteContent(new List<Content> { GivenContent(1) }, new QualityModel(Quality.HDTV720p), Language.English, size: 1250.Megabytes(), age: 10);
-            var remoteContentHdLargeYoung = GivenRemoteContent(new List<Content> { GivenContent(1) }, new QualityModel(Quality.HDTV720p), Language.English, size: 3000.Megabytes(), age: 1);
+            var remoteContentSd = GivenRemoteContent(new List<Content> { GivenContent(1) }, Language.Spanish, size: 100.Megabytes(), age: 1);
+            var remoteContentHdSmallOld = GivenRemoteContent(new List<Content> { GivenContent(1) }, Language.English, size: 1200.Megabytes(), age: 1000);
+            var remoteContentSmallYoung = GivenRemoteContent(new List<Content> { GivenContent(1) }, Language.English, size: 1250.Megabytes(), age: 10);
+            var remoteContentHdLargeYoung = GivenRemoteContent(new List<Content> { GivenContent(1) }, Language.English, size: 3000.Megabytes(), age: 1);
 
             var decisions = new List<DownloadDecision>();
             decisions.Add(new DownloadDecision(remoteContentSd));
@@ -154,8 +94,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_order_by_youngest()
         {
-            var remoteContent1 = GivenRemoteContent(new List<Content> { GivenContent(1) }, new QualityModel(Quality.HDTV720p), Language.English, age: 10);
-            var remoteContent2 = GivenRemoteContent(new List<Content> { GivenContent(1) }, new QualityModel(Quality.HDTV720p), Language.English, age: 5);
+            var remoteContent1 = GivenRemoteContent(new List<Content> { GivenContent(1) }, Language.English, age: 10);
+            var remoteContent2 = GivenRemoteContent(new List<Content> { GivenContent(1) }, Language.English, age: 5);
 
             var decisions = new List<DownloadDecision>();
             decisions.Add(new DownloadDecision(remoteContent1));
@@ -168,8 +108,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_not_throw_if_no_contents_are_found()
         {
-            var remoteContent1 = GivenRemoteContent(new List<Content> { GivenContent(1) }, new QualityModel(Quality.HDTV720p), Language.English, size: 500.Megabytes());
-            var remoteContent2 = GivenRemoteContent(new List<Content> { GivenContent(1) }, new QualityModel(Quality.HDTV720p), Language.English, size: 500.Megabytes());
+            var remoteContent1 = GivenRemoteContent(new List<Content> { GivenContent(1) }, Language.English, size: 500.Megabytes());
+            var remoteContent2 = GivenRemoteContent(new List<Content> { GivenContent(1) }, Language.English, size: 500.Megabytes());
 
             remoteContent1.Contents = new List<Content>();
 
@@ -185,8 +125,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             GivenPreferredDownloadProtocol(DownloadProtocol.Usenet);
 
-            var remoteContent1 = GivenRemoteContent(new List<Content> { GivenContent(1) }, new QualityModel(Quality.HDTV720p), Language.English, downloadProtocol: DownloadProtocol.Torrent);
-            var remoteContent2 = GivenRemoteContent(new List<Content> { GivenContent(1) }, new QualityModel(Quality.HDTV720p), Language.English, downloadProtocol: DownloadProtocol.Usenet);
+            var remoteContent1 = GivenRemoteContent(new List<Content> { GivenContent(1) }, Language.English, downloadProtocol: DownloadProtocol.Torrent);
+            var remoteContent2 = GivenRemoteContent(new List<Content> { GivenContent(1) }, Language.English, downloadProtocol: DownloadProtocol.Usenet);
 
             var decisions = new List<DownloadDecision>();
             decisions.Add(new DownloadDecision(remoteContent1));
@@ -201,8 +141,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         {
             GivenPreferredDownloadProtocol(DownloadProtocol.Torrent);
 
-            var remoteContent1 = GivenRemoteContent(new List<Content> { GivenContent(1) }, new QualityModel(Quality.HDTV720p), Language.English, downloadProtocol: DownloadProtocol.Torrent);
-            var remoteContent2 = GivenRemoteContent(new List<Content> { GivenContent(1) }, new QualityModel(Quality.HDTV720p), Language.English, downloadProtocol: DownloadProtocol.Usenet);
+            var remoteContent1 = GivenRemoteContent(new List<Content> { GivenContent(1) }, Language.English, downloadProtocol: DownloadProtocol.Torrent);
+            var remoteContent2 = GivenRemoteContent(new List<Content> { GivenContent(1) }, Language.English, downloadProtocol: DownloadProtocol.Usenet);
 
             var decisions = new List<DownloadDecision>();
             decisions.Add(new DownloadDecision(remoteContent1));
@@ -215,8 +155,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_prefer_releases_with_more_seeders()
         {
-            var remoteContent1 = GivenRemoteContent(new List<Content> { GivenContent(1) }, new QualityModel(Quality.HDTV720p), Language.English);
-            var remoteContent2 = GivenRemoteContent(new List<Content> { GivenContent(1) }, new QualityModel(Quality.HDTV720p), Language.English);
+            var remoteContent1 = GivenRemoteContent(new List<Content> { GivenContent(1) }, Language.English);
+            var remoteContent2 = GivenRemoteContent(new List<Content> { GivenContent(1) }, Language.English);
 
             var torrentInfo1 = new TorrentInfo();
             torrentInfo1.PublishDate = DateTime.Now;
@@ -241,8 +181,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_prefer_releases_with_more_peers_given_equal_number_of_seeds()
         {
-            var remoteContent1 = GivenRemoteContent(new List<Content> { GivenContent(1) }, new QualityModel(Quality.HDTV720p), Language.English);
-            var remoteContent2 = GivenRemoteContent(new List<Content> { GivenContent(1) }, new QualityModel(Quality.HDTV720p), Language.English);
+            var remoteContent1 = GivenRemoteContent(new List<Content> { GivenContent(1) }, Language.English);
+            var remoteContent2 = GivenRemoteContent(new List<Content> { GivenContent(1) }, Language.English);
 
             var torrentInfo1 = new TorrentInfo();
             torrentInfo1.PublishDate = DateTime.Now;
@@ -268,8 +208,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_prefer_releases_with_more_peers_no_seeds()
         {
-            var remoteContent1 = GivenRemoteContent(new List<Content> { GivenContent(1) }, new QualityModel(Quality.HDTV720p), Language.English);
-            var remoteContent2 = GivenRemoteContent(new List<Content> { GivenContent(1) }, new QualityModel(Quality.HDTV720p), Language.English);
+            var remoteContent1 = GivenRemoteContent(new List<Content> { GivenContent(1) }, Language.English);
+            var remoteContent2 = GivenRemoteContent(new List<Content> { GivenContent(1) }, Language.English);
 
             var torrentInfo1 = new TorrentInfo();
             torrentInfo1.PublishDate = DateTime.Now;
@@ -296,8 +236,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_prefer_first_release_if_peers_and_size_are_too_similar()
         {
-            var remoteContent1 = GivenRemoteContent(new List<Content> { GivenContent(1) }, new QualityModel(Quality.HDTV720p), Language.English);
-            var remoteContent2 = GivenRemoteContent(new List<Content> { GivenContent(1) }, new QualityModel(Quality.HDTV720p), Language.English);
+            var remoteContent1 = GivenRemoteContent(new List<Content> { GivenContent(1) }, Language.English);
+            var remoteContent2 = GivenRemoteContent(new List<Content> { GivenContent(1) }, Language.English);
 
             var torrentInfo1 = new TorrentInfo();
             torrentInfo1.PublishDate = DateTime.Now;
@@ -325,8 +265,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [Test]
         public void should_prefer_first_release_if_age_and_size_are_too_similar()
         {
-            var remoteContent1 = GivenRemoteContent(new List<Content> { GivenContent(1) }, new QualityModel(Quality.HDTV720p), Language.English);
-            var remoteContent2 = GivenRemoteContent(new List<Content> { GivenContent(1) }, new QualityModel(Quality.HDTV720p), Language.English);
+            var remoteContent1 = GivenRemoteContent(new List<Content> { GivenContent(1) }, Language.English);
+            var remoteContent2 = GivenRemoteContent(new List<Content> { GivenContent(1) }, Language.English);
 
             remoteContent1.Release.PublishDate = DateTime.UtcNow.AddDays(-100);
             remoteContent1.Release.Size = 200.Megabytes();
@@ -343,10 +283,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_prefer_quality_over_the_number_of_peers()
+        public void should_prefer_criteria_over_the_number_of_peers()
         {
-            var remoteContent1 = GivenRemoteContent(new List<Content> { GivenContent(1) }, new QualityModel(Quality.Bluray1080p), Language.English);
-            var remoteContent2 = GivenRemoteContent(new List<Content> { GivenContent(1) }, new QualityModel(Quality.SDTV), Language.English);
+            var remoteContent1 = GivenRemoteContent(new List<Content> { GivenContent(1) }, Language.French);
+            var remoteContent2 = GivenRemoteContent(new List<Content> { GivenContent(1) }, Language.English);
 
             var torrentInfo1 = new TorrentInfo();
             torrentInfo1.PublishDate = DateTime.Now;
@@ -372,24 +312,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_put_higher_quality_before_lower_always()
-        {
-            var remoteContent1 = GivenRemoteContent(new List<Content> { GivenContent(1) }, new QualityModel(Quality.SDTV), Language.French);
-            var remoteContent2 = GivenRemoteContent(new List<Content> { GivenContent(1) }, new QualityModel(Quality.HDTV720p), Language.German);
-
-            var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteContent1));
-            decisions.Add(new DownloadDecision(remoteContent2));
-
-            var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteContent.ParsedContentInfo.Quality.Quality.Should().Be(Quality.HDTV720p);
-        }
-
-        [Test]
         public void should_prefer_higher_score_over_lower_score()
         {
-            var remoteContent1 = GivenRemoteContent(new List<Content> { GivenContent(1) }, new QualityModel(Quality.WEBDL1080p), Language.English);
-            var remoteContent2 = GivenRemoteContent(new List<Content> { GivenContent(1) }, new QualityModel(Quality.WEBDL1080p), Language.English);
+            var remoteContent1 = GivenRemoteContent(new List<Content> { GivenContent(1) }, Language.English);
+            var remoteContent2 = GivenRemoteContent(new List<Content> { GivenContent(1) }, Language.English);
 
             remoteContent1.CustomFormatScore = 10;
             remoteContent2.CustomFormatScore = 0;
@@ -399,104 +325,15 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             decisions.Add(new DownloadDecision(remoteContent2));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteContent.CustomFormatScore.Should().Be(10);
-        }
-
-        [Test]
-        public void should_prefer_proper_over_score_when_download_propers_is_prefer_and_upgrade()
-        {
-            Mocker.GetMock<IConfigService>()
-                  .Setup(s => s.DownloadPropersAndRepacks)
-                  .Returns(ProperDownloadTypes.PreferAndUpgrade);
-
-            var remoteContent1 = GivenRemoteContent(new List<Content> { GivenContent(1) }, new QualityModel(Quality.WEBDL1080p, new Revision(1)), Language.English);
-            var remoteContent2 = GivenRemoteContent(new List<Content> { GivenContent(1) }, new QualityModel(Quality.WEBDL1080p, new Revision(2)), Language.English);
-
-            remoteContent1.CustomFormatScore = 10;
-            remoteContent2.CustomFormatScore = 0;
-
-            var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteContent1));
-            decisions.Add(new DownloadDecision(remoteContent2));
-
-            var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteContent.ParsedContentInfo.Quality.Revision.Version.Should().Be(2);
-        }
-
-        [Test]
-        public void should_prefer_proper_over_score_when_download_propers_is_do_not_upgrade()
-        {
-            Mocker.GetMock<IConfigService>()
-                  .Setup(s => s.DownloadPropersAndRepacks)
-                  .Returns(ProperDownloadTypes.DoNotUpgrade);
-
-            var remoteContent1 = GivenRemoteContent(new List<Content> { GivenContent(1) }, new QualityModel(Quality.WEBDL1080p, new Revision(1)), Language.English);
-            var remoteContent2 = GivenRemoteContent(new List<Content> { GivenContent(1) }, new QualityModel(Quality.WEBDL1080p, new Revision(2)), Language.English);
-
-            remoteContent1.CustomFormatScore = 10;
-            remoteContent2.CustomFormatScore = 0;
-
-            var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteContent1));
-            decisions.Add(new DownloadDecision(remoteContent2));
-
-            var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteContent.ParsedContentInfo.Quality.Revision.Version.Should().Be(2);
-        }
-
-        [Test]
-        public void should_prefer_score_over_proper_when_download_propers_is_do_not_prefer()
-        {
-            Mocker.GetMock<IConfigService>()
-                  .Setup(s => s.DownloadPropersAndRepacks)
-                  .Returns(ProperDownloadTypes.DoNotPrefer);
-
-            var remoteContent1 = GivenRemoteContent(new List<Content> { GivenContent(1) }, new QualityModel(Quality.WEBDL1080p, new Revision(1)), Language.English);
-            var remoteContent2 = GivenRemoteContent(new List<Content> { GivenContent(1) }, new QualityModel(Quality.WEBDL1080p, new Revision(2)), Language.English);
-
-            remoteContent1.CustomFormatScore = 10;
-            remoteContent2.CustomFormatScore = 0;
-
-            var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteContent1));
-            decisions.Add(new DownloadDecision(remoteContent2));
-
-            var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteContent.ParsedContentInfo.Quality.Quality.Should().Be(Quality.WEBDL1080p);
-            qualifiedReports.First().RemoteContent.ParsedContentInfo.Quality.Revision.Version.Should().Be(1);
-            qualifiedReports.First().RemoteContent.CustomFormatScore.Should().Be(10);
-        }
-
-        [Test]
-        public void should_prefer_score_over_real_when_download_propers_is_do_not_prefer()
-        {
-            Mocker.GetMock<IConfigService>()
-                  .Setup(s => s.DownloadPropersAndRepacks)
-                  .Returns(ProperDownloadTypes.DoNotPrefer);
-
-            var remoteContent1 = GivenRemoteContent(new List<Content> { GivenContent(1) }, new QualityModel(Quality.WEBDL1080p, new Revision(1, 0)), Language.English);
-            var remoteContent2 = GivenRemoteContent(new List<Content> { GivenContent(1) }, new QualityModel(Quality.WEBDL1080p, new Revision(1, 1)), Language.English);
-
-            remoteContent1.CustomFormatScore = 10;
-            remoteContent2.CustomFormatScore = 0;
-
-            var decisions = new List<DownloadDecision>();
-            decisions.Add(new DownloadDecision(remoteContent1));
-            decisions.Add(new DownloadDecision(remoteContent2));
-
-            var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteContent.ParsedContentInfo.Quality.Quality.Should().Be(Quality.WEBDL1080p);
-            qualifiedReports.First().RemoteContent.ParsedContentInfo.Quality.Revision.Version.Should().Be(1);
-            qualifiedReports.First().RemoteContent.ParsedContentInfo.Quality.Revision.Real.Should().Be(0);
             qualifiedReports.First().RemoteContent.CustomFormatScore.Should().Be(10);
         }
 
         [Test]
         public void sort_download_decisions_based_on_indexer_priority()
         {
-            var remoteContent1 = GivenRemoteContent(new List<Content> { GivenContent(1) }, new QualityModel(Quality.WEBDL1080p, new Revision(1)), Language.English, indexerPriority: 25);
-            var remoteContent2 = GivenRemoteContent(new List<Content> { GivenContent(1) }, new QualityModel(Quality.WEBDL1080p, new Revision(1)), Language.English, indexerPriority: 50);
-            var remoteContent3 = GivenRemoteContent(new List<Content> { GivenContent(1) }, new QualityModel(Quality.WEBDL1080p, new Revision(1)), Language.English, indexerPriority: 1);
+            var remoteContent1 = GivenRemoteContent(new List<Content> { GivenContent(1) }, Language.English, indexerPriority: 25);
+            var remoteContent2 = GivenRemoteContent(new List<Content> { GivenContent(1) }, Language.English, indexerPriority: 50);
+            var remoteContent3 = GivenRemoteContent(new List<Content> { GivenContent(1) }, Language.English, indexerPriority: 1);
 
             var decisions = new List<DownloadDecision>();
             decisions.AddRange(new[] { new DownloadDecision(remoteContent1), new DownloadDecision(remoteContent2), new DownloadDecision(remoteContent3) });
@@ -508,12 +345,12 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void ensure_download_decisions_indexer_priority_is_not_perfered_over_quality()
+        public void should_not_prefer_indexer_priority_over_criteria()
         {
-            var remoteContent1 = GivenRemoteContent(new List<Content> { GivenContent(1) }, new QualityModel(Quality.HDTV720p, new Revision(1)), Language.English, indexerPriority: 25);
-            var remoteContent2 = GivenRemoteContent(new List<Content> { GivenContent(1) }, new QualityModel(Quality.WEBDL1080p, new Revision(1)), Language.English, indexerPriority: 50);
-            var remoteContent3 = GivenRemoteContent(new List<Content> { GivenContent(1) }, new QualityModel(Quality.SDTV, new Revision(1)), Language.English, indexerPriority: 1);
-            var remoteContent4 = GivenRemoteContent(new List<Content> { GivenContent(1) }, new QualityModel(Quality.WEBDL1080p, new Revision(1)), Language.English, indexerPriority: 25);
+            var remoteContent1 = GivenRemoteContent(new List<Content> { GivenContent(1) }, Language.English, indexerPriority: 25);
+            var remoteContent2 = GivenRemoteContent(new List<Content> { GivenContent(1) }, Language.French, indexerPriority: 50);
+            var remoteContent3 = GivenRemoteContent(new List<Content> { GivenContent(1) }, Language.Spanish, indexerPriority: 1);
+            var remoteContent4 = GivenRemoteContent(new List<Content> { GivenContent(1) }, Language.French, indexerPriority: 25);
 
             var decisions = new List<DownloadDecision>();
             decisions.AddRange(new[] { new DownloadDecision(remoteContent1), new DownloadDecision(remoteContent2), new DownloadDecision(remoteContent3), new DownloadDecision(remoteContent4) });
@@ -526,21 +363,46 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_order_releases_of_same_quality_by_size_whatever_the_preferred_size()
+        public void should_prefer_criteria_over_a_custom_format_score()
         {
-            GivenPreferredSize(_game.QualityProfile.Value, 1);
+            var preferred = GivenRemoteContent(new List<Content> { GivenContent(1) }, Language.French);
+            var scored = GivenRemoteContent(new List<Content> { GivenContent(1) }, Language.English);
 
-            var contents = new List<Content> { GivenContent(1) };
-            var smaller = GivenRemoteContent(contents, new QualityModel(Quality.HDTV720p), Language.English, size: 8.Gigabytes());
-            var larger = GivenRemoteContent(contents, new QualityModel(Quality.HDTV720p), Language.English, size: 12.Gigabytes());
+            scored.CustomFormatScore = 1000;
 
-            var qualifiedReports = Subject.PrioritizeDecisions(new List<DownloadDecision>
-            {
-                new DownloadDecision(smaller),
-                new DownloadDecision(larger)
-            });
+            Subject.PrioritizeDecisions([new DownloadDecision(scored), new DownloadDecision(preferred)])
+                .First().RemoteContent.Should().Be(preferred);
+        }
 
-            qualifiedReports.First().RemoteContent.Should().Be(larger);
+        [Test]
+        public void should_ignore_quality_and_revision()
+        {
+            var younger = GivenRemoteContent(new List<Content> { GivenContent(1) }, Language.English, age: 5);
+            var betterQuality = GivenRemoteContent(new List<Content> { GivenContent(1) }, Language.English, age: 100);
+
+            younger.ParsedContentInfo.Quality = new QualityModel(Quality.SDTV);
+            betterQuality.ParsedContentInfo.Quality = new QualityModel(Quality.Bluray1080p, new Revision(version: 2));
+
+            Subject.PrioritizeDecisions([new DownloadDecision(betterQuality), new DownloadDecision(younger)])
+                .First().RemoteContent.Should().Be(younger);
+        }
+
+        [Test]
+        public void should_rank_the_releases_of_each_platform_with_its_own_profile()
+        {
+            var french = GivenRemoteContent(new List<Content> { GivenContent(1) }, Language.French);
+            var english = GivenRemoteContent(new List<Content> { GivenContent(1) }, Language.English);
+
+            _platform = PreferenceProfileTestHelpers.GetPlatform(2);
+            _platform.PreferenceProfile.Languages.Reverse(0, 2);
+
+            var otherFrench = GivenRemoteContent(new List<Content> { GivenContent(2) }, Language.French);
+            var otherEnglish = GivenRemoteContent(new List<Content> { GivenContent(2) }, Language.English);
+
+            var decisions = new[] { english, otherFrench, french, otherEnglish }.Select(r => new DownloadDecision(r)).ToList();
+
+            Subject.PrioritizeDecisions(decisions).Select(d => d.RemoteContent)
+                .Should().Equal(french, english, otherEnglish, otherFrench);
         }
     }
 }

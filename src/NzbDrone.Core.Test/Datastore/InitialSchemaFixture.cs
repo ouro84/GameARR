@@ -78,11 +78,11 @@ namespace NzbDrone.Core.Test.Datastore
         [Test]
         public void should_create_the_platforms_table_with_unique_keys()
         {
-            GetColumns("Platforms").Should().BeEquivalentTo("Id", "Key", "Name", "IgdbIds");
+            GetColumns("Platforms").Should().BeEquivalentTo("Id", "Key", "Name", "IgdbIds", "PreferenceProfile");
 
             using var connection = Db.OpenConnection();
             using var command = connection.CreateCommand();
-            command.CommandText = "INSERT INTO \"Platforms\" (\"Key\", \"Name\", \"IgdbIds\") VALUES ('nes', 'NES', '[18]')";
+            command.CommandText = "INSERT INTO \"Platforms\" (\"Key\", \"Name\", \"IgdbIds\", \"PreferenceProfile\") VALUES ('nes', 'NES', '[18]', '{}')";
             command.ExecuteNonQuery();
 
             Assert.That(() => command.ExecuteNonQuery(), Throws.Exception.With.Message.Contains("UNIQUE"));

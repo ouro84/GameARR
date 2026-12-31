@@ -23,14 +23,19 @@ export type Region =
 
 export type ContentType = 'baseGame' | 'update' | 'dlc';
 
+export interface ReleaseCriteria {
+  languages: Language[];
+  isMultiLanguage: boolean;
+  regions: Region[];
+  formats: string[];
+  isVerifiedDump: boolean;
+}
+
 export interface ParsedContentInfo {
   releaseTitle: string;
   gameTitle: string;
   quality: QualityModel;
-  regions: Region[];
-  languages: Language[];
-  isMultiLanguage: boolean;
-  formats: string[];
+  criteria: ReleaseCriteria;
   version?: string;
   contents: ContentType[];
   releaseGroup?: string;

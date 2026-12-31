@@ -15,6 +15,7 @@ using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Platforms;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Test.Profiles.Preferences;
 using NzbDrone.Core.Tv;
 using NzbDrone.Core.Tv.Events;
 
@@ -591,6 +592,41 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
 
             Mocker.GetMock<IParsingService>()
                   .Verify(v => v.Map(It.Is<ParsedContentInfo>(p => p.PlatformKey == "pc"), (SearchCriteriaBase)null), Times.Once());
+        }
+
+        [Test]
+        public void should_keep_the_criteria_of_the_grab()
+        {
+            GivenDownloadHistory();
+
+            var criteria = PreferenceProfileTestHelpers.GetCriteria(Language.French);
+
+            Mocker.GetMock<IHistoryService>()
+                  .Setup(s => s.FindByDownloadId(It.IsAny<string>()))
+                  .Returns([new ContentHistory { SourceTitle = "[Switch] The Game [EU] NSP [FRENCH]", EventType = ContentHistoryEventType.Grabbed, Criteria = criteria }]);
+
+            Mocker.GetMock<IParsingService>()
+                  .Setup(s => s.Map(It.IsAny<ParsedContentInfo>(), (SearchCriteriaBase)null))
+                  .Returns<ParsedContentInfo, SearchCriteriaBase>((parsed, _) => new RemoteContent
+                  {
+                      Game = new Game { Id = 5, IgdbId = 81189, CleanTitle = "thegame" },
+                      Contents = [new Content { Id = 4 }],
+                      ParsedContentInfo = parsed
+                  });
+
+            var client = new DownloadClientDefinition { Id = 1, Protocol = DownloadProtocol.Torrent };
+            var item = new DownloadClientItem
+            {
+                Title = "[Switch] The Game [US] XCI",
+                DownloadId = "12345",
+                DownloadClientInfo = new DownloadClientItemClientInfo { Id = 1, Type = "Blackhole", Name = "Blackhole Client", Protocol = DownloadProtocol.Torrent }
+            };
+
+            Subject.TrackDownload(client, item).RemoteContent.ParsedContentInfo.Criteria.Should().BeEquivalentTo(criteria);
+
+            Subject.Handle(new GameAddedEvent(new Game { Id = 6, IgdbId = 81190, CleanTitle = "thegame" }));
+
+            Subject.GetTrackedDownloads().Single().RemoteContent.ParsedContentInfo.Criteria.Should().BeEquivalentTo(criteria);
         }
 
         [Test]

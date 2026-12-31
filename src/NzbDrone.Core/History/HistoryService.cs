@@ -155,6 +155,7 @@ namespace NzbDrone.Core.History
                     ContentId = content.Id,
                     DownloadId = message.DownloadId,
                     Languages = message.RemoteContent.Languages,
+                    Criteria = message.RemoteContent.ParsedContentInfo.Criteria
                 };
 
                 history.Data.Add("Indexer", message.RemoteContent.Release.Indexer);
@@ -209,7 +210,8 @@ namespace NzbDrone.Core.History
                     GameId = message.ImportedContent.GameId,
                     ContentId = content.Id,
                     DownloadId = downloadId,
-                    Languages = message.ContentInfo.Languages
+                    Languages = message.ContentInfo.Languages,
+                    Criteria = message.ContentInfo.Criteria
                 };
 
                 history.Data.Add("FileId", message.ImportedContent.Id.ToString());
@@ -239,7 +241,8 @@ namespace NzbDrone.Core.History
                     GameId = message.GameId,
                     ContentId = contentId,
                     DownloadId = message.DownloadId,
-                    Languages = message.Languages
+                    Languages = message.Languages,
+                    Criteria = message.Criteria
                 };
 
                 history.Data.Add("DownloadClient", message.DownloadClient);
@@ -277,7 +280,8 @@ namespace NzbDrone.Core.History
                     SourceTitle = message.ContentFile.Path,
                     GameId = message.ContentFile.GameId,
                     ContentId = content.Id,
-                    Languages = message.ContentFile.Languages
+                    Languages = message.ContentFile.Languages,
+                    Criteria = message.ContentFile.Criteria
                 };
 
                 history.Data.Add("Reason", message.Reason.ToString());
@@ -306,7 +310,8 @@ namespace NzbDrone.Core.History
                     SourceTitle = message.OriginalPath,
                     GameId = message.ContentFile.GameId,
                     ContentId = content.Id,
-                    Languages = message.ContentFile.Languages
+                    Languages = message.ContentFile.Languages,
+                    Criteria = message.ContentFile.Criteria
                 };
 
                 history.Data.Add("SourcePath", sourcePath);
@@ -336,7 +341,8 @@ namespace NzbDrone.Core.History
                     GameId = message.GameId,
                     ContentId = contentId,
                     DownloadId = message.DownloadId,
-                    Languages = message.Languages
+                    Languages = message.Languages,
+                    Criteria = message.Criteria
                 };
 
                 history.Data.Add("DownloadClient", message.DownloadClientInfo.Type);
