@@ -2827,37 +2827,6 @@
         }
       }
     },
-    "/api/v5/filesystem/mediafiles": {
-      "get": {
-        "tags": [
-          "FileSystem"
-        ],
-        "parameters": [
-          {
-            "name": "path",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/FileSystemMediaFileResource"
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/v5/game": {
       "get": {
         "tags": [
@@ -9046,7 +9015,6 @@
           "queueUpgradesNotAllowed",
           "mustContainMissing",
           "mustNotContainPresent",
-          "existingFileHasMoreContents",
           "minimumSeeders",
           "diskUnknownCriteria",
           "diskHigherPreference",
@@ -9159,24 +9127,6 @@
           "file"
         ],
         "type": "string"
-      },
-      "FileSystemMediaFileResource": {
-        "type": "object",
-        "properties": {
-          "path": {
-            "type": "string",
-            "nullable": true
-          },
-          "relativePath": {
-            "type": "string",
-            "nullable": true
-          },
-          "name": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
       },
       "FileSystemModel": {
         "type": "object",
@@ -10143,17 +10093,15 @@
           "titleMissing",
           "titleTba",
           "minimumFreeSpace",
-          "noAudio",
           "contentUnexpected",
           "contentNotFoundInRelease",
-          "sample",
-          "sampleIndeterminate",
           "unpacking",
-          "existingFileHasMoreContents",
           "existingFileUnknownCriteria",
           "notPreferred",
           "upgradesNotAllowed",
-          "multipleGames"
+          "multipleGames",
+          "multipleContents",
+          "noGameFile"
         ],
         "type": "string"
       },
