@@ -164,6 +164,13 @@ non vérifié s'écrit « À CONFIRMER ».
   (`useContents.ts`, `useGameHistory.ts`) et l'objet rangé dans une
   constante sans type avant d'être passé à un `Partial<…>` (`updates`
   dans `InteractiveImportModalContent.tsx`).
+- Retirer la clé d'un filtre (`FILTER_PREDICATES`, `FILTER_BUILDER`) laisse
+  les filtres personnalisés déjà enregistrés avec cette clé. Aucune erreur :
+  `clientSideFilterAndSort` refuse alors tous les éléments (bibliothèque,
+  recherche interactive), tandis que l'API ignore le paramètre inconnu et
+  rend tout (file d'attente, historique). Avant la v1, on l'accepte ; après,
+  il faut une migration des filtres (relevé dans le code le 2026-12-31
+  sur #8).
 - Le nom d'une commande est un contrat : c'est le nom de la classe sans
   `Command`, et les noms des propriétés font le corps JSON. Renommer
   l'une ou l'autre touche `CommandNames.ts`, `Command.ts`, chaque
