@@ -43,9 +43,9 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         public void should_truncate_game_title(string format, string expected)
         {
             _game.Title = "The Fantastic Life of Mr. Sisko";
-            _namingConfig.GameFolderFormat = format;
+            _namingConfig.StandardContentFormat = format;
 
-            var result = Subject.GetGameFolder(_game, _namingConfig);
+            var result = Subject.BuildFileName(new Content(), _game, new ContentFile { IsFolder = true });
             result.Should().Be(expected);
         }
 
@@ -78,7 +78,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _game.Title = new string('a', 300);
             _game.Year = 1995;
 
-            Subject.GetGameFolder(_game).Should().Be($"{new string('a', 248)} (1995)");
+            Subject.BuildFileName(new Content(), _game, new ContentFile { IsFolder = true }).Should().Be($"{new string('a', 248)} (1995)");
         }
 
         [Test]

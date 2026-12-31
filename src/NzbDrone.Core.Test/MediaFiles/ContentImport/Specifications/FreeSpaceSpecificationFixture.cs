@@ -1,4 +1,3 @@
-using System.IO;
 using System.Linq;
 using FizzWare.NBuilder;
 using FluentAssertions;
@@ -20,15 +19,15 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Specifications
     {
         private Game _game;
         private LocalContent _localContent;
-        private string _rootFolder;
+        private string _folder;
 
         [SetUp]
         public void Setup()
         {
-             _rootFolder = @"C:\Test\TV".AsOsAgnostic();
+             _folder = @"C:\Test\pc".AsOsAgnostic();
+             GivenPlatformFolders(_folder);
 
              _game = Builder<Game>.CreateNew()
-                                     .With(s => s.Path = Path.Combine(_rootFolder, "30 Rock"))
                                      .Build();
 
              var contents = Builder<Content>.CreateListOfSize(1)
@@ -90,7 +89,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Specifications
         }
 
         [Test]
-        public void should_use_game_paths_parent_for_free_space_check()
+        public void should_check_the_disk_of_the_platform_folder()
         {
             GivenFileSize(100.Megabytes());
             GivenFreeSpace(1.Gigabytes());
@@ -98,7 +97,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Specifications
             Subject.IsSatisfiedBy(_localContent, null).Accepted.Should().BeTrue();
 
             Mocker.GetMock<IDiskProvider>()
-                .Verify(v => v.GetAvailableSpace(_rootFolder), Times.Once());
+                .Verify(v => v.GetAvailableSpace(_folder), Times.Once());
         }
 
         [Test]
@@ -124,7 +123,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Specifications
         }
 
         [Test]
-        public void should_skip_check_for_files_under_game_folder()
+        public void should_skip_check_for_what_is_already_in_a_platform_folder()
         {
             _localContent.ExistingFile = true;
 

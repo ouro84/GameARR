@@ -29,9 +29,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Manual
         [SetUp]
         public void Setup()
         {
-            _game = Builder<Game>.CreateNew()
-                .With(s => s.Path = @"C:\Games\Game Title".AsOsAgnostic())
-                .Build();
+            _game = Builder<Game>.CreateNew().Build();
 
             _path = @"C:\Downloads\Game.Title-GROUP\game.mkv".AsOsAgnostic();
 

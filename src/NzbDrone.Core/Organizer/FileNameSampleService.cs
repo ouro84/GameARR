@@ -10,8 +10,6 @@ namespace NzbDrone.Core.Organizer
     public interface IFilenameSampleService
     {
         List<string> GetContentSamples(NamingConfig namingConfig);
-        List<string> GetGameFolderSamples(NamingConfig namingConfig);
-        string GetPortFolderSample(NamingConfig namingConfig);
     }
 
     public class FileNameSampleService : IFilenameSampleService
@@ -42,18 +40,6 @@ namespace NzbDrone.Core.Organizer
         public List<string> GetContentSamples(NamingConfig namingConfig)
         {
             return Samples.Select(sample => BuildContentSample(sample, namingConfig)).ToList();
-        }
-
-        public List<string> GetGameFolderSamples(NamingConfig namingConfig)
-        {
-            return Samples.Select(sample => _buildFileNames.GetGameFolder(GetGame(sample), namingConfig)).ToList();
-        }
-
-        public string GetPortFolderSample(NamingConfig namingConfig)
-        {
-            var sample = Samples.First();
-
-            return _buildFileNames.GetPortFolder(GetGame(sample), GetPlatformId(sample), namingConfig);
         }
 
         private string BuildContentSample(Sample sample, NamingConfig namingConfig)

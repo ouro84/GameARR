@@ -44,7 +44,6 @@ namespace NzbDrone.Core.Test.OrganizerTests
             };
 
             Subject.GetContentSamples(_namingConfig).Should().Equal(expected);
-            Subject.GetGameFolderSamples(_namingConfig).Should().Equal(expected);
         }
 
         [Test]
@@ -53,7 +52,6 @@ namespace NzbDrone.Core.Test.OrganizerTests
             _namingConfig.StandardContentFormat = "{Game Title} [{Platform}] {[Custom Formats]}{-Release Group}";
 
             Subject.GetContentSamples(_namingConfig).First().Should().Be("Chrono Trigger [SNES] [Verified Dump]-RlsGrp");
-            Subject.GetPortFolderSample(_namingConfig).Should().Be("SNES");
         }
     }
 }

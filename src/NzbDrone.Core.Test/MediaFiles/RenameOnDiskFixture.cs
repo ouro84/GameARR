@@ -9,7 +9,6 @@ using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.Commands;
 using NzbDrone.Core.Organizer;
-using NzbDrone.Core.RootFolders;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
 using NzbDrone.Test.Common;
@@ -21,51 +20,52 @@ namespace NzbDrone.Core.Test.MediaFiles
     public class RenameOnDiskFixture : CoreTest<RenameContentFileService>
     {
         private Game _game;
-        private string _portFolder;
+        private string _platformFolder;
 
         [SetUp]
         public void Setup()
         {
             UseRealDisk();
 
-            _game = new Game { Id = 1, Title = "Hades", Path = Path.Combine(TempFolder, "Hades") };
-            _portFolder = Path.Combine(_game.Path, "PC");
+            _game = new Game { Id = 1, Title = "Hades" };
+            _platformFolder = Path.Combine(TempFolder, "pc");
+            GivenPlatformFolders(_platformFolder);
 
             Mocker.GetMock<IGameService>().Setup(s => s.GetGame(1)).Returns(_game);
-            Mocker.GetMock<IRootFolderService>().Setup(s => s.GetBestRootFolderPath(It.IsAny<string>())).Returns(TempFolder);
-            Mocker.GetMock<IContentService>().Setup(s => s.GetContentsByFileId(9)).Returns([new Content { Id = 3, PlatformId = 5 }]);
-            Mocker.GetMock<IBuildFileNames>().Setup(s => s.BuildPortPath(_game, 5)).Returns(_portFolder);
+            Mocker.GetMock<IContentService>().Setup(s => s.GetContentsByFileId(9)).Returns([new Content { Id = 3, PlatformId = 1 }]);
+            Mocker.GetMock<IMediaFileService>().Setup(s => s.GetFilesByPlatform(1)).Returns([]);
 
+            Mocker.SetConstant<ILibraryElementService>(Mocker.Resolve<LibraryElementService>());
             Mocker.SetConstant<IDiskElementTransferService>(Mocker.Resolve<DiskElementTransferService>());
             Mocker.SetConstant<IMoveContentFiles>(Mocker.Resolve<ContentFileMovingService>());
         }
 
         private void GivenGame(string name, bool isFolder, string text)
         {
-            var path = Path.Combine(_portFolder, name);
+            var path = Path.Combine(_platformFolder, name);
 
-            Directory.CreateDirectory(isFolder ? Path.Combine(path, "saves") : _portFolder);
+            Directory.CreateDirectory(isFolder ? Path.Combine(path, "saves") : _platformFolder);
             File.WriteAllText(isFolder ? Path.Combine(path, "hades.exe") : path, text);
         }
 
         private string Read(string name, bool isFolder)
         {
-            return File.ReadAllText(isFolder ? Path.Combine(_portFolder, name, "hades.exe") : Path.Combine(_portFolder, name));
+            return File.ReadAllText(isFolder ? Path.Combine(_platformFolder, name, "hades.exe") : Path.Combine(_platformFolder, name));
         }
 
         private string[] GetNames()
         {
-            return Directory.GetFileSystemEntries(_portFolder).Select(Path.GetFileName).ToArray();
+            return Directory.GetFileSystemEntries(_platformFolder).Select(Path.GetFileName).ToArray();
         }
 
         private ContentFile Rename(string name, string newName, bool isFolder)
         {
-            var file = new ContentFile { Id = 9, GameId = 1, IsFolder = isFolder, RelativePath = Path.Combine("PC", name) };
+            var file = new ContentFile { Id = 9, GameId = 1, PlatformId = 1, IsFolder = isFolder, RelativePath = name };
 
             Mocker.GetMock<IMediaFileService>().Setup(s => s.Get(It.IsAny<IEnumerable<int>>())).Returns([file]);
             Mocker.GetMock<IBuildFileNames>()
                   .Setup(s => s.BuildFilePath(It.IsAny<Content>(), _game, file, It.IsAny<string>(), It.IsAny<NamingConfig>(), It.IsAny<List<CustomFormat>>()))
-                  .Returns(Path.Combine(_portFolder, newName));
+                  .Returns(Path.Combine(_platformFolder, newName));
 
             Subject.Execute(new RenameFilesCommand(1, [9]));
 
@@ -84,12 +84,12 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             GetNames().Should().Equal(newName);
             Read(newName, isFolder).Should().Be("game");
-            file.RelativePath.Should().Be(Path.Combine("PC", newName));
+            file.RelativePath.Should().Be(newName);
             Mocker.GetMock<IMediaFileService>().Verify(v => v.Update(file), Times.Once());
 
             if (isFolder)
             {
-                Directory.Exists(Path.Combine(_portFolder, newName, "saves")).Should().BeTrue();
+                Directory.Exists(Path.Combine(_platformFolder, newName, "saves")).Should().BeTrue();
             }
         }
 
@@ -97,7 +97,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [TestCase("hades-rune.iso", "Hades.iso", false)]
         public void should_leave_the_empty_folders_around_a_renamed_game(string name, string newName, bool isFolder)
         {
-            var emptyFolders = new[] { Path.Combine(_portFolder, "Unknown", "saves"), Path.Combine(_game.Path, "PS2") };
+            var emptyFolders = new[] { Path.Combine(_platformFolder, "Unknown", "saves"), Path.Combine(_platformFolder, "empty") };
 
             GivenGame(name, isFolder, "game");
             emptyFolders.ToList().ForEach(folder => Directory.CreateDirectory(folder));
@@ -149,7 +149,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             WindowsOnly();
             GivenGame("Hades-TENOKE", true, "game");
 
-            using (File.Open(Path.Combine(_portFolder, "Hades-TENOKE", "hades.exe"), FileMode.Open, FileAccess.Read, FileShare.Read))
+            using (File.Open(Path.Combine(_platformFolder, "Hades-TENOKE", "hades.exe"), FileMode.Open, FileAccess.Read, FileShare.Read))
             {
                 Rename("Hades-TENOKE", "Hades", true);
             }

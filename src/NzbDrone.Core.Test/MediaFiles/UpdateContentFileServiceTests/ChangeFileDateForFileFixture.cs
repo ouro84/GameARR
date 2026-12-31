@@ -21,19 +21,15 @@ namespace NzbDrone.Core.Test.MediaFiles.UpdateContentFileServiceTests
     {
         private readonly DateTime _veryOldReleaseDate = new(1965, 01, 01, 0, 0, 0, 512, 512, DateTimeKind.Utc);
         private DateTime _lastWrite = new(2025, 07, 27, 12, 0, 0, 512, 512, DateTimeKind.Utc);
-        private Game _game;
         private ContentFile _contentFile;
-        private string _gameFolder;
         private List<Content> _contents;
 
         [SetUp]
         public void Setup()
         {
-            _gameFolder = @"C:\Test\TV\Game Title".AsOsAgnostic();
+            var folder = @"C:\Test\pc".AsOsAgnostic();
 
-            _game = Builder<Game>.CreateNew()
-                                     .With(s => s.Path = _gameFolder)
-                                     .Build();
+            GivenPlatformFolders(folder);
 
             _contents = Builder<Content>.CreateListOfSize(1)
                                         .All()
@@ -41,10 +37,7 @@ namespace NzbDrone.Core.Test.MediaFiles.UpdateContentFileServiceTests
                                         .Build()
                                         .ToList();
 
-            _contentFile = Builder<ContentFile>.CreateNew()
-                                               .With(f => f.Path = Path.Combine(_game.Path, "Port 1", "Game Title - Content.mkv").AsOsAgnostic())
-                                               .With(f => f.RelativePath = @"Port 1\Game Title - Content.mkv".AsOsAgnostic())
-                                               .Build();
+            _contentFile = new ContentFile { PlatformId = 1, RelativePath = "Game Title.exe", Path = Path.Combine(folder, "Game Title.exe") };
 
             Mocker.GetMock<IDiskProvider>()
                 .Setup(x => x.FileGetLastWrite(_contentFile.Path))
@@ -69,8 +62,8 @@ namespace NzbDrone.Core.Test.MediaFiles.UpdateContentFileServiceTests
         {
             var previousWrite = new DateTime(_lastWrite.Ticks, _lastWrite.Kind);
 
-            Subject.ChangeFileDateForFile(_contentFile, _game, _contents);
-            Subject.ChangeFileDateForFile(_contentFile, _game, _contents);
+            Subject.ChangeFileDateForFile(_contentFile, _contents);
+            Subject.ChangeFileDateForFile(_contentFile, _contents);
 
             Mocker.GetMock<IDiskProvider>()
                 .Verify(v => v.FileSetLastWriteTime(_contentFile.Path, It.IsAny<DateTime>()), Times.Once());
@@ -87,8 +80,8 @@ namespace NzbDrone.Core.Test.MediaFiles.UpdateContentFileServiceTests
             var previousWrite = new DateTime(_lastWrite.Ticks, _lastWrite.Kind);
             _contents[0].ReleaseDate = _veryOldReleaseDate;
 
-            Subject.ChangeFileDateForFile(_contentFile, _game, _contents);
-            Subject.ChangeFileDateForFile(_contentFile, _game, _contents);
+            Subject.ChangeFileDateForFile(_contentFile, _contents);
+            Subject.ChangeFileDateForFile(_contentFile, _contents);
 
             Mocker.GetMock<IDiskProvider>()
                 .Verify(v => v.FileSetLastWriteTime(_contentFile.Path, It.IsAny<DateTime>()), Times.Once());
@@ -105,8 +98,8 @@ namespace NzbDrone.Core.Test.MediaFiles.UpdateContentFileServiceTests
             var previousWrite = new DateTime(_lastWrite.Ticks, _lastWrite.Kind);
             _contents[0].ReleaseDate = _veryOldReleaseDate;
 
-            Subject.ChangeFileDateForFile(_contentFile, _game, _contents);
-            Subject.ChangeFileDateForFile(_contentFile, _game, _contents);
+            Subject.ChangeFileDateForFile(_contentFile, _contents);
+            Subject.ChangeFileDateForFile(_contentFile, _contents);
 
             Mocker.GetMock<IDiskProvider>()
                 .Verify(v => v.FileSetLastWriteTime(_contentFile.Path, It.IsAny<DateTime>()), Times.Once());

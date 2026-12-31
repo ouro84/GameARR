@@ -52,7 +52,6 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport
             _fail3.Setup(c => c.IsSatisfiedBy(It.IsAny<LocalContent>(), It.IsAny<DownloadClientItem>())).Returns(ImportSpecDecision.Reject(ImportRejectionReason.Unknown, "_fail3"));
 
             _game = Builder<Game>.CreateNew()
-                                     .With(e => e.Path = @"C:\Test\Game".AsOsAgnostic())
                                      .Build();
 
             _localContent = new LocalContent
@@ -78,10 +77,6 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport
         private void GivenVideoFiles(IEnumerable<string> videoFiles)
         {
             _videoFiles = videoFiles.ToList();
-
-            Mocker.GetMock<IMediaFileService>()
-                  .Setup(c => c.FilterExistingFiles(_videoFiles, It.IsAny<Game>()))
-                  .Returns(_videoFiles);
         }
 
         private void GivenAugmentationSuccess()
@@ -101,7 +96,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport
             GivenAugmentationSuccess();
             GivenSpecifications(_pass1, _pass2, _pass3, _fail1, _fail2, _fail3);
 
-            Subject.GetImportDecisions(_videoFiles, _game, downloadClientItem, null, null, false, true);
+            Subject.GetImportDecisions(_videoFiles, _game, downloadClientItem, null, null, false);
 
             _fail1.Verify(c => c.IsSatisfiedBy(It.IsAny<LocalContent>(), downloadClientItem), Times.Once());
             _fail2.Verify(c => c.IsSatisfiedBy(It.IsAny<LocalContent>(), downloadClientItem), Times.Once());
@@ -116,7 +111,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport
         {
             GivenSpecifications(_fail1);
 
-            var result = Subject.GetImportDecisions(_videoFiles, _game);
+            var result = Subject.GetImportDecisions(_videoFiles, _game, null, null, null, false);
 
             result.Single().Approved.Should().BeFalse();
         }
@@ -126,7 +121,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport
         {
             GivenSpecifications(_pass1, _fail1, _pass2, _pass3);
 
-            var result = Subject.GetImportDecisions(_videoFiles, _game);
+            var result = Subject.GetImportDecisions(_videoFiles, _game, null, null, null, false);
 
             result.Single().Approved.Should().BeFalse();
         }
@@ -137,7 +132,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport
             GivenAugmentationSuccess();
             GivenSpecifications(_pass1, _pass2, _pass3);
 
-            var result = Subject.GetImportDecisions(_videoFiles, _game);
+            var result = Subject.GetImportDecisions(_videoFiles, _game, null, null, null, false);
 
             result.Single().Approved.Should().BeTrue();
         }
@@ -148,7 +143,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport
             GivenAugmentationSuccess();
             GivenSpecifications(_pass1, _pass2, _pass3, _fail1, _fail2, _fail3);
 
-            var result = Subject.GetImportDecisions(_videoFiles, _game);
+            var result = Subject.GetImportDecisions(_videoFiles, _game, null, null, null, false);
             result.Single().Rejections.Should().HaveCount(3);
         }
 
@@ -164,7 +159,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport
                   .Setup(s => s.Find(_videoFiles.Single(), "snes"))
                   .Returns(new DiskElement("smw.sfc", false));
 
-            Subject.GetImportDecisions(_videoFiles, _game).Single().LocalContent.Path.Should().Be("smw.sfc");
+            Subject.GetImportDecisions(_videoFiles, _game, null, null, null, false).Single().LocalContent.Path.Should().Be("smw.sfc");
         }
 
         [Test]
@@ -177,7 +172,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport
                   .Setup(s => s.Find(It.IsAny<string>(), It.IsAny<string>()))
                   .Returns<string, string>((path, platformKey) => new DiskElement(path, true, null, new ImportRejection(ImportRejectionReason.NoGameFile, "No game file")));
 
-            Subject.GetImportDecisions(_videoFiles, _game).Single().Rejections.Select(r => r.Reason).Should().Equal(ImportRejectionReason.NoGameFile);
+            Subject.GetImportDecisions(_videoFiles, _game, null, null, null, false).Single().Rejections.Select(r => r.Reason).Should().Equal(ImportRejectionReason.NoGameFile);
         }
 
         [Test]
@@ -198,7 +193,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport
 
             GivenVideoFiles(_videoFiles);
 
-            Subject.GetImportDecisions(_videoFiles, _game);
+            Subject.GetImportDecisions(_videoFiles, _game, null, null, null, false);
 
             Mocker.GetMock<IAggregationService>()
                   .Verify(c => c.Augment(It.IsAny<LocalContent>(), It.IsAny<DownloadClientItem>()), Times.Exactly(_videoFiles.Count));
@@ -219,7 +214,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport
 
             GivenVideoFiles(_videoFiles);
 
-            var decisions = Subject.GetImportDecisions(_videoFiles, _game);
+            var decisions = Subject.GetImportDecisions(_videoFiles, _game, null, null, null, false);
 
             Mocker.GetMock<IAggregationService>()
                   .Verify(c => c.Augment(It.IsAny<LocalContent>(), It.IsAny<DownloadClientItem>()), Times.Exactly(_videoFiles.Count));
@@ -242,7 +237,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport
 
             GivenVideoFiles(_videoFiles);
 
-            Subject.GetImportDecisions(_videoFiles, _game).Should().HaveCount(1);
+            Subject.GetImportDecisions(_videoFiles, _game, null, null, null, false).Should().HaveCount(1);
 
             ExceptionVerification.ExpectedErrors(1);
         }

@@ -24,6 +24,12 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Aggregation.Aggregators
 
         public LocalContent Aggregate(LocalContent localContent, DownloadClientItem downloadClientItem)
         {
+            // The name of an element of the library does not say its platform: its folder does
+            if (localContent.ExistingFile && localContent.Contents.Any())
+            {
+                return localContent;
+            }
+
             localContent.Contents = GetContents(localContent);
 
             return localContent;

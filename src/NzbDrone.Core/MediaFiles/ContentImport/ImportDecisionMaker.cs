@@ -15,17 +15,16 @@ namespace NzbDrone.Core.MediaFiles.ContentImport
 {
     public interface IMakeImportDecision
     {
-        List<ImportDecision> GetImportDecisions(List<string> paths, Game game);
-        List<ImportDecision> GetImportDecisions(List<string> paths, Game game, bool filterExistingFiles);
         List<ImportDecision> GetImportDecisions(List<string> paths, Game game, DownloadClientItem downloadClientItem, ParsedContentInfo downloadClientItemInfo, ParsedContentInfo folderInfo, bool sceneSource);
-        List<ImportDecision> GetImportDecisions(List<string> paths, Game game, DownloadClientItem downloadClientItem, ParsedContentInfo downloadClientItemInfo, ParsedContentInfo folderInfo, bool sceneSource, bool filterExistingFiles);
+        ImportDecision GetLibraryDecision(string path, Game game, Content content);
         ImportDecision GetDecision(LocalContent localContent, DownloadClientItem downloadClientItem);
     }
 
     public class ImportDecisionMaker : IMakeImportDecision
     {
         private readonly IEnumerable<IImportDecisionEngineSpecification> _specifications;
-        private readonly IMediaFileService _mediaFileService;
+        private readonly ILibraryElementService _libraryElementService;
+        private readonly IPlatformPathService _platformPathService;
         private readonly IAggregationService _aggregationService;
         private readonly IDiskProvider _diskProvider;
         private readonly IDiskElementService _diskElementService;
@@ -36,7 +35,8 @@ namespace NzbDrone.Core.MediaFiles.ContentImport
         private readonly Logger _logger;
 
         public ImportDecisionMaker(IEnumerable<IImportDecisionEngineSpecification> specifications,
-                                   IMediaFileService mediaFileService,
+                                   ILibraryElementService libraryElementService,
+                                   IPlatformPathService platformPathService,
                                    IAggregationService aggregationService,
                                    IDiskProvider diskProvider,
                                    IDiskElementService diskElementService,
@@ -47,7 +47,8 @@ namespace NzbDrone.Core.MediaFiles.ContentImport
                                    Logger logger)
         {
             _specifications = specifications;
-            _mediaFileService = mediaFileService;
+            _libraryElementService = libraryElementService;
+            _platformPathService = platformPathService;
             _aggregationService = aggregationService;
             _diskProvider = diskProvider;
             _diskElementService = diskElementService;
@@ -58,30 +59,13 @@ namespace NzbDrone.Core.MediaFiles.ContentImport
             _logger = logger;
         }
 
-        public List<ImportDecision> GetImportDecisions(List<string> paths, Game game)
-        {
-            return GetImportDecisions(paths, game, false);
-        }
-
-        public List<ImportDecision> GetImportDecisions(List<string> paths, Game game, bool filterExistingFiles)
-        {
-            return GetImportDecisions(paths, game, null, null, null, false, filterExistingFiles);
-        }
-
         public List<ImportDecision> GetImportDecisions(List<string> paths, Game game, DownloadClientItem downloadClientItem, ParsedContentInfo downloadClientItemInfo, ParsedContentInfo folderInfo, bool sceneSource)
         {
-            return GetImportDecisions(paths, game, downloadClientItem, downloadClientItemInfo, folderInfo, sceneSource, true);
-        }
-
-        public List<ImportDecision> GetImportDecisions(List<string> paths, Game game, DownloadClientItem downloadClientItem, ParsedContentInfo downloadClientItemInfo, ParsedContentInfo folderInfo, bool sceneSource, bool filterExistingFiles)
-        {
-            var newFiles = filterExistingFiles ? _mediaFileService.FilterExistingFiles(paths.ToList(), game) : paths.ToList();
-
-            _logger.Debug("Analyzing {0}/{1} files.", newFiles.Count, paths.Count);
+            _logger.Debug("Analyzing {0} files.", paths.Count);
 
             var decisions = new List<ImportDecision>();
 
-            foreach (var file in newFiles)
+            foreach (var file in paths)
             {
                 var localContent = new LocalContent
                 {
@@ -91,13 +75,27 @@ namespace NzbDrone.Core.MediaFiles.ContentImport
                     FolderContentInfo = folderInfo,
                     Path = file,
                     SceneSource = sceneSource,
-                    ExistingFile = game.Path.IsParentPath(file)
+                    ExistingFile = _platformPathService.FindByElementPath(file) != null
                 };
 
                 decisions.AddIfNotNull(MakeDecision(localContent, downloadClientItem));
             }
 
             return decisions;
+        }
+
+        // For what is already in the folder of a Platform, once its Content is known
+        public ImportDecision GetLibraryDecision(string path, Game game, Content content)
+        {
+            var localContent = new LocalContent
+            {
+                Game = game,
+                Contents = [content],
+                Path = path,
+                ExistingFile = true
+            };
+
+            return MakeDecision(localContent, null);
         }
 
         public ImportDecision GetDecision(LocalContent localContent, DownloadClientItem downloadClientItem)
@@ -113,7 +111,8 @@ namespace NzbDrone.Core.MediaFiles.ContentImport
         {
             var platform = localContent.Contents.Empty() ? null : _platformService.GetById(localContent.Contents.First().PlatformId);
             var path = localContent.Path;
-            var element = _diskElementService.Find(path, platform?.Key ?? localContent.FileContentInfo?.PlatformKey);
+            var platformKey = platform?.Key ?? localContent.FileContentInfo?.PlatformKey;
+            var element = localContent.ExistingFile ? _diskElementService.FindInLibrary(path, platformKey) : _diskElementService.Find(path, platformKey);
 
             localContent.Path = element.Path;
             localContent.IsFolder = element.IsFolder;
@@ -129,6 +128,11 @@ namespace NzbDrone.Core.MediaFiles.ContentImport
             }
 
             rejections.AddIfNotNull(element.Rejection);
+
+            if (localContent.ExistingFile && _libraryElementService.FindLinkRefusal(path, localContent.Contents) is { } refusal)
+            {
+                rejections.Add(new ImportRejection(ImportRejectionReason.NotLinkable, refusal));
+            }
 
             if (element.Rejection == null)
             {

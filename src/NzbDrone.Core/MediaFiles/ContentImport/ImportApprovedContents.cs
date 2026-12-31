@@ -11,6 +11,7 @@ using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Platforms;
 
 namespace NzbDrone.Core.MediaFiles.ContentImport
 {
@@ -23,6 +24,8 @@ namespace NzbDrone.Core.MediaFiles.ContentImport
     {
         private readonly IUpgradeMediaFiles _contentFileUpgrader;
         private readonly IMediaFileService _mediaFileService;
+        private readonly ILibraryElementService _libraryElementService;
+        private readonly IPlatformPathService _platformPathService;
         private readonly IDiskProvider _diskProvider;
         private readonly IHistoryService _historyService;
         private readonly IEventAggregator _eventAggregator;
@@ -31,6 +34,8 @@ namespace NzbDrone.Core.MediaFiles.ContentImport
 
         public ImportApprovedContents(IUpgradeMediaFiles contentFileUpgrader,
                                       IMediaFileService mediaFileService,
+                                      ILibraryElementService libraryElementService,
+                                      IPlatformPathService platformPathService,
                                       IDiskProvider diskProvider,
                                       IHistoryService historyService,
                                       IEventAggregator eventAggregator,
@@ -39,6 +44,8 @@ namespace NzbDrone.Core.MediaFiles.ContentImport
         {
             _contentFileUpgrader = contentFileUpgrader;
             _mediaFileService = mediaFileService;
+            _libraryElementService = libraryElementService;
+            _platformPathService = platformPathService;
             _diskProvider = diskProvider;
             _historyService = historyService;
             _eventAggregator = eventAggregator;
@@ -67,6 +74,15 @@ namespace NzbDrone.Core.MediaFiles.ContentImport
                                          .Any())
                     {
                         importResults.Add(new ImportResult(importDecision, "Content has already been imported"));
+                        continue;
+                    }
+
+                    var refusal = FindRefusal(localContent, newDownload);
+
+                    if (refusal != null)
+                    {
+                        _logger.Warn("Couldn't import content {0}: {1}", localContent, refusal);
+                        importResults.Add(new ImportResult(importDecision, refusal));
                         continue;
                     }
 
@@ -116,8 +132,13 @@ namespace NzbDrone.Core.MediaFiles.ContentImport
                     }
                     else
                     {
-                        // Delete existing files from the DB mapped to this path
-                        var previousFiles = _mediaFileService.GetFilesWithRelativePath(localContent.Game.Id, contentFile.RelativePath);
+                        contentFile.RelativePath = _platformPathService.GetRelativePath(contentFile.PlatformId, contentFile.Path);
+
+                        // Delete existing files from the DB mapped to this path: FindRefusal has checked that no other game has it
+                        var key = ElementName.GetKey(contentFile.RelativePath);
+                        var previousFiles = _mediaFileService.GetFilesByPlatform(contentFile.PlatformId)
+                            .Where(f => f.RelativePath.IsNotNullOrWhiteSpace() && ElementName.GetKey(f.RelativePath) == key)
+                            .ToList();
 
                         foreach (var previousFile in previousFiles)
                         {
@@ -133,17 +154,17 @@ namespace NzbDrone.Core.MediaFiles.ContentImport
 
                     _eventAggregator.PublishEvent(new ContentImportedEvent(localContent, contentFile, oldFiles, newDownload, downloadClientItem));
                 }
-                catch (RootFolderNotFoundException e)
+                catch (PlatformFolderException e)
                 {
                     _logger.Warn(e, "Couldn't import content " + localContent);
                     _eventAggregator.PublishEvent(new ContentImportFailedEvent(e, localContent, newDownload, downloadClientItem));
 
-                    importResults.Add(new ImportResult(importDecision, "Failed to import content, Root folder missing."));
+                    importResults.Add(new ImportResult(importDecision, "Failed to import content", e.Message));
                 }
                 catch (DestinationAlreadyExistsException e)
                 {
                     _logger.Warn(e, "Couldn't import content " + localContent);
-                    importResults.Add(new ImportResult(importDecision, "Failed to import content, Destination already exists."));
+                    importResults.Add(new ImportResult(importDecision, "Failed to import content", e.Message));
 
                     _commandQueueManager.Push(new RescanGameCommand(localContent.Game.Id));
                 }
@@ -173,6 +194,17 @@ namespace NzbDrone.Core.MediaFiles.ContentImport
                                             .Select(d => new ImportResult(d, d.Rejections.Select(r => r.Message).ToArray())));
 
             return importResults;
+        }
+
+        private string FindRefusal(LocalContent localContent, bool newDownload)
+        {
+            // Moving it would take the element of another game, or the only copy of this one
+            if (newDownload && _platformPathService.FindByElementPath(localContent.Path) is { } folder)
+            {
+                return $"It is already in the folder of {folder.PlatformName}, it is not a download";
+            }
+
+            return newDownload ? null : _libraryElementService.FindLinkRefusal(localContent.Path, localContent.Contents);
         }
     }
 }

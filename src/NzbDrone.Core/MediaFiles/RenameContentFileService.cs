@@ -101,11 +101,16 @@ namespace NzbDrone.Core.MediaFiles
             {
                 var file = f;
                 var contentsInFile = contents.Where(e => e.ContentFileId == file.Id).ToList();
-                var contentFilePath = _platformPathService.GetPath(game, file);
 
                 if (!contentsInFile.Any())
                 {
-                    _logger.Warn("File ({0}) is not linked to any contents", contentFilePath);
+                    _logger.Warn("File ({0}) is not linked to any contents", file.RelativePath);
+                    continue;
+                }
+
+                // Without a folder, nothing can be renamed
+                if (!_platformPathService.TryGetPath(file, out var contentFilePath))
+                {
                     continue;
                 }
 
@@ -121,7 +126,7 @@ namespace NzbDrone.Core.MediaFiles
                         ContentNumbers = contentsInFile.Select(e => e.ContentNumber).ToList(),
                         ContentFileId = file.Id,
                         ExistingPath = file.RelativePath,
-                        NewPath = game.Path.GetRelativePath(newPath)
+                        NewPath = _platformPathService.GetRelativePath(file.PlatformId, newPath)
                     };
                 }
             }
@@ -134,7 +139,12 @@ namespace NzbDrone.Core.MediaFiles
             foreach (var contentFile in contentFiles)
             {
                 var previousRelativePath = contentFile.RelativePath;
-                var previousPath = _platformPathService.GetPath(game, contentFile);
+
+                if (!_platformPathService.TryGetPath(contentFile, out var previousPath))
+                {
+                    _logger.Warn("File not renamed, it is not in the folder of its platform: {0}", previousRelativePath);
+                    continue;
+                }
 
                 try
                 {
@@ -165,6 +175,10 @@ namespace NzbDrone.Core.MediaFiles
                 catch (SameFilenameException ex)
                 {
                     _logger.Debug("File not renamed, source and destination are the same: {0}", ex.Filename);
+                }
+                catch (PlatformFolderException ex)
+                {
+                    _logger.Warn("File not renamed: {0}", ex.Message);
                 }
                 catch (Exception ex)
                 {

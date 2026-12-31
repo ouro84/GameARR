@@ -27,6 +27,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Manual
     {
         private string _folder;
         private Game _game;
+        private string _library;
 
         [SetUp]
         public void Setup()
@@ -34,13 +35,13 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Manual
             UseRealDisk();
 
             _folder = Path.Combine(TempFolder, "downloads");
-            _game = new Game { Id = 1, Title = "Hades", Path = Path.Combine(TempFolder, "library", "Hades") };
+            _game = new Game { Id = 1, Title = "Hades" };
+            _library = Path.Combine(TempFolder, "library", "ps2");
 
             Directory.CreateDirectory(_folder);
-            Directory.CreateDirectory(_game.Path);
+            Directory.CreateDirectory(_library);
 
             Mocker.GetMock<IGameService>().Setup(s => s.GetGame(1)).Returns(_game);
-            Mocker.GetMock<IGameService>().Setup(s => s.GetAllGamePaths()).Returns(new Dictionary<int, string> { { 1, _game.Path } });
             Mocker.GetMock<IGameService>().Setup(s => s.FindAllByTitle(It.IsAny<string>())).Returns([]);
             Mocker.GetMock<IRootFolderService>().Setup(s => s.All()).Returns([new RootFolder { Path = Path.Combine(TempFolder, "library") }]);
             Mocker.GetMock<IParsingService>().Setup(s => s.GetGameMatch(It.IsAny<string>())).Returns(new FindGameResult(null, GameMatchType.Unknown));
@@ -56,10 +57,6 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Manual
                           Contents = [],
                           Languages = [Language.Unknown]
                       })).ToList());
-
-            Mocker.GetMock<IMakeImportDecision>()
-                  .Setup(s => s.GetImportDecisions(It.IsAny<List<string>>(), _game, null, null, null, false, false))
-                  .Returns([]);
 
             GivenPlatformFolders();
             Mocker.SetConstant<IDiskElementService>(Mocker.Resolve<DiskElementService>());
@@ -79,11 +76,11 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Manual
         }
 
         // The user chose the file, not what is deleted afterwards
-        [TestCase("downloads/Release", false)]
-        [TestCase("downloads/Release/ps2", false)]
-        [TestCase("downloads", false)]
-        [TestCase("downloads/Rel", true)]
-        public void should_never_delete_a_download_that_overlaps_a_platform_folder(string platformFolder, bool isDeleted)
+        [TestCase("downloads/Release", true, false)]
+        [TestCase("downloads/Release/ps2", false, false)]
+        [TestCase("downloads", true, false)]
+        [TestCase("downloads/Rel", false, true)]
+        public void should_never_delete_a_download_that_overlaps_a_platform_folder(string platformFolder, bool isInLibrary, bool isDeleted)
         {
             GivenPlatformFolders(Path.Combine(TempFolder, Path.Combine(platformFolder.Split('/'))));
 
@@ -101,10 +98,13 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Manual
                   .Returns<LocalContent, DownloadClientItem>((localContent, _) => localContent);
 
             Mocker.GetMock<IImportApprovedContents>()
-                  .Setup(s => s.Import(It.IsAny<List<ImportDecision>>(), true, item, ImportMode.Move))
-                  .Returns<List<ImportDecision>, bool, DownloadClientItem, ImportMode>((decisions, _, _, _) =>
+                  .Setup(s => s.Import(It.IsAny<List<ImportDecision>>(), It.IsAny<bool>(), item, ImportMode.Move))
+                  .Returns<List<ImportDecision>, bool, DownloadClientItem, ImportMode>((decisions, newDownload, _, _) =>
                   {
-                      File.Move(decisions.Single().LocalContent.Path, Path.Combine(_game.Path, "sh2.iso"));
+                      if (newDownload)
+                      {
+                          File.Move(decisions.Single().LocalContent.Path, Path.Combine(_library, "sh2.iso"));
+                      }
 
                       return [new ImportResult(decisions.Single(), new ContentFile { GameId = 1 })];
                   });
@@ -118,7 +118,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Manual
                 ImportMode = ImportMode.Move
             });
 
-            File.Exists(Path.Combine(_game.Path, "sh2.iso")).Should().BeTrue();
+            File.Exists(Path.Combine(isInLibrary ? download : _library, "sh2.iso")).Should().BeTrue();
             File.Exists(Path.Combine(download, "sh2.nfo")).Should().Be(!isDeleted);
 
             if (!isDeleted)
@@ -151,24 +151,6 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Manual
                   .Returns(new TrackedDownload { DownloadItem = item, ImportItem = item, RemoteContent = new RemoteContent { Game = _game } });
 
             Subject.GetMediaFiles(null, "a", null, false).Single().Path.Should().Be(download);
-        }
-
-        [TestCase(true)]
-        [TestCase(false)]
-        public void should_list_the_library_folder_of_a_known_game(bool filterExistingFiles)
-        {
-            var paths = new List<string> { Path.Combine(_game.Path, "PC", "Hades") };
-            var gameFiles = new List<ContentFile> { new() { Id = 1 } };
-
-            Mocker.GetMock<IMediaFileService>().Setup(s => s.GetFilesByGame(1)).Returns(gameFiles);
-            Mocker.GetMock<IDiskScanService>()
-                  .Setup(s => s.FindUnlinkedElements(_game, It.Is<List<ContentFile>>(l => l.Count == (filterExistingFiles ? 1 : 0))))
-                  .Returns(paths.Select(p => new DiskElement(p, true)).ToList());
-
-            Subject.GetMediaFiles(_game.Path, null, 1, filterExistingFiles);
-
-            Mocker.GetMock<IMakeImportDecision>()
-                  .Verify(v => v.GetImportDecisions(It.Is<List<string>>(l => l.SequenceEqual(paths)), _game, null, null, null, false, false), Times.Once());
         }
     }
 }

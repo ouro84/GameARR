@@ -36,11 +36,14 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport
 
             var outputPath = @"C:\Test\Unsorted\TV\30.Rock.S01E01".AsOsAgnostic();
 
-            var game = Builder<Game>.CreateNew()
-                                        .With(s => s.Path = @"C:\Test\TV\30 Rock".AsOsAgnostic())
-                                        .Build();
+            var game = Builder<Game>.CreateNew().Build();
+            var folder = @"C:\Test\pc".AsOsAgnostic();
+
+            GivenPlatformFolders(folder);
 
             var contents = Builder<Content>.CreateListOfSize(5)
+                                           .All()
+                                           .With(c => c.PlatformId = 1)
                                            .Build();
 
             _rejectedDecisions.Add(new ImportDecision(new LocalContent(), new ImportRejection(ImportRejectionReason.Unknown, "Rejected!")));
@@ -55,7 +58,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport
                                                {
                                                    Game = game,
                                                    Contents = new List<Content> { content },
-                                                   Path = Path.Combine(game.Path, "30 Rock - S01E01 - Pilot.avi"),
+                                                   Path = Path.Combine(folder, "30 Rock - S01E01 - Pilot.avi"),
                                                    ReleaseGroup = "DRONE",
                                                    FileContentInfo = new ParsedContentInfo()
                                                }));
@@ -82,7 +85,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport
         private void GivenExistingFileOnDisk()
         {
             Mocker.GetMock<IMediaFileService>()
-                  .Setup(s => s.GetFilesWithRelativePath(It.IsAny<int>(), It.IsAny<string>()))
+                  .Setup(s => s.GetFilesByPlatform(1))
                   .Returns(new List<ContentFile>());
         }
 
@@ -134,6 +137,8 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport
         [Test]
         public void should_move_new_downloads()
         {
+            GivenNewDownload();
+
             Subject.Import(new List<ImportDecision> { _approvedDecisions.First() }, true);
 
             Mocker.GetMock<IUpgradeMediaFiles>()
@@ -144,6 +149,8 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport
         [Test]
         public void should_publish_ContentImportedEvent_for_new_downloads()
         {
+            GivenNewDownload();
+
             Subject.Import(new List<ImportDecision> { _approvedDecisions.First() }, true);
 
             Mocker.GetMock<IEventAggregator>()
@@ -344,13 +351,13 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport
         public void should_delete_existing_metadata_files_with_the_same_path()
         {
             Mocker.GetMock<IMediaFileService>()
-                  .Setup(s => s.GetFilesWithRelativePath(It.IsAny<int>(), It.IsAny<string>()))
-                  .Returns(Builder<ContentFile>.CreateListOfSize(1).BuildList());
+                  .Setup(s => s.GetFilesByPlatform(1))
+                  .Returns([new ContentFile { RelativePath = "30 Rock - S01E01 - Pilot.avi" }, new ContentFile { RelativePath = "Another.avi" }]);
 
             Subject.Import(new List<ImportDecision> { _approvedDecisions.First() }, false);
 
             Mocker.GetMock<IMediaFileService>()
-                  .Verify(v => v.Delete(It.IsAny<ContentFile>(), DeleteMediaFileReason.ManualOverride), Times.Once());
+                  .Verify(v => v.Delete(It.Is<ContentFile>(f => f.RelativePath == "30 Rock - S01E01 - Pilot.avi"), DeleteMediaFileReason.ManualOverride), Times.Once());
         }
 
         [Test]
@@ -372,6 +379,8 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport
         [Test]
         public void should_include_scene_name_with_new_downloads()
         {
+            GivenNewDownload();
+
             var firstDecision = _approvedDecisions.First();
             firstDecision.LocalContent.SceneName = "Game.Title.S01E01.dvdrip-DRONE";
 

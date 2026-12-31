@@ -27,7 +27,6 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Specifications
         public void Setup()
         {
             _game = Builder<Game>.CreateNew()
-                                     .With(s => s.Path = @"C:\Test\TV\30 Rock".AsOsAgnostic())
                                      .Build();
 
             _content = Builder<Content>.CreateNew()

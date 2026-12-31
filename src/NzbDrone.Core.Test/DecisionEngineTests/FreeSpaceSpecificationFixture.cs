@@ -20,7 +20,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [SetUp]
         public void Setup()
         {
-            _remoteContent = new RemoteContent() { Release = new ReleaseInfo(), Game = new Game { Path = @"C:\Test\Games\Hades".AsOsAgnostic() } };
+            _remoteContent = new RemoteContent { Release = new ReleaseInfo(), Contents = [new Content { PlatformId = 1 }] };
+            GivenPlatformFolders(@"C:\Test\pc".AsOsAgnostic());
         }
 
         private void WithMinimumFreeSpace(int size)

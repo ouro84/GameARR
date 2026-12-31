@@ -13,7 +13,7 @@ namespace NzbDrone.Core.Test.OrganizerTests
     [TestFixture]
     public class BuildFilePathFixture : CoreTest<FileNameBuilder>
     {
-        private const int SnesId = 3;
+        private const int SnesId = 1;
 
         private NamingConfig _namingConfig;
         private Content _content;
@@ -23,6 +23,7 @@ namespace NzbDrone.Core.Test.OrganizerTests
         public void Setup()
         {
             _namingConfig = NamingConfig.Default;
+            GivenPlatformFolders(@"C:\Test\snes".AsOsAgnostic());
 
             _content = new Content { Title = "Chrono Trigger", PlatformId = SnesId };
 
@@ -38,22 +39,40 @@ namespace NzbDrone.Core.Test.OrganizerTests
                   .Returns(new Platform { Id = SnesId, Key = "snes", Name = "SNES" });
         }
 
-        [TestCase(true, "{Platform}", @"C:\Test\Chrono Trigger\SNES\Chrono Trigger (1995).sfc")]
-        [TestCase(true, "Platform {Platform}", @"C:\Test\Chrono Trigger\Platform SNES\Chrono Trigger (1995).sfc")]
-        [TestCase(false, "{Platform}", @"C:\Test\Chrono Trigger\Chrono Trigger (1995).sfc")]
-        public void should_build_the_path_from_the_default_format(bool usePortFolder, string portFolderFormat, string expectedPath)
+        [TestCase(false, ".sfc", @"C:\Test\snes\Chrono Trigger (1995).sfc")]
+        [TestCase(true, "", @"C:\Test\snes\Chrono Trigger (1995)")]
+        public void should_put_the_game_directly_in_the_folder_of_its_platform(bool isFolder, string extension, string expectedPath)
         {
-            _namingConfig.PortFolderFormat = portFolderFormat;
+            _contentFile.IsFolder = isFolder;
 
-            var game = new Game
-            {
-                Title = "Chrono Trigger",
-                Year = 1995,
-                Path = @"C:\Test\Chrono Trigger".AsOsAgnostic(),
-                SeasonFolder = usePortFolder
-            };
+            var game = new Game { Title = "Chrono Trigger", Year = 1995 };
 
-            Subject.BuildFilePath(_content, game, _contentFile, ".sfc").Should().Be(expectedPath.AsOsAgnostic());
+            Subject.BuildFilePath(_content, game, _contentFile, extension).Should().Be(expectedPath.AsOsAgnostic());
+        }
+
+        [Test]
+        public void should_not_end_the_name_of_a_folder_with_a_dot()
+        {
+            _contentFile.IsFolder = true;
+
+            Subject.BuildFilePath(_content, new Game { Title = "Super Mario Bros." }, _contentFile, "").Should().Be(@"C:\Test\snes\Super Mario Bros".AsOsAgnostic());
+        }
+
+        [Test]
+        public void should_not_build_a_path_without_the_folder_of_the_platform()
+        {
+            _content.PlatformId = 4;
+
+            Assert.Throws<PlatformFolderException>(() => Subject.BuildFilePath(_content, new Game { Title = "Chrono Trigger" }, _contentFile, ".sfc"));
+        }
+
+        // The settings refuse this format, but the database may already hold it
+        [Test]
+        public void should_not_build_a_path_in_a_subfolder()
+        {
+            _namingConfig.StandardContentFormat = "{Platform}\\{Game Title}";
+
+            Assert.Throws<PlatformFolderException>(() => Subject.BuildFilePath(_content, new Game { Title = "Chrono Trigger" }, _contentFile, ".sfc"));
         }
 
         [Test]
@@ -61,30 +80,10 @@ namespace NzbDrone.Core.Test.OrganizerTests
         {
             _namingConfig.RenameContents = false;
 
-            var game = new Game
-            {
-                Title = "Chrono Trigger",
-                Path = @"C:\Test\Chrono Trigger".AsOsAgnostic()
-            };
+            var game = new Game { Title = "Chrono Trigger" };
 
             Subject.BuildFilePath(_content, game, _contentFile, ".sfc")
-                   .Should().Be(@"C:\Test\Chrono Trigger\Chrono.Trigger.USA.SNES-RlsGrp.sfc".AsOsAgnostic());
-        }
-
-        [Test]
-        public void should_clean_port_folder_when_it_contains_illegal_characters_in_game_title()
-        {
-            _namingConfig.PortFolderFormat = "{Game Title} {Platform}";
-
-            var game = new Game
-            {
-                Title = "Chrono Trigger: Crimson Echoes",
-                Path = @"C:\Test\Crimson Echoes".AsOsAgnostic(),
-                SeasonFolder = true
-            };
-
-            Subject.BuildFilePath(_content, game, _contentFile, ".sfc")
-                   .Should().Be(@"C:\Test\Crimson Echoes\Chrono Trigger - Crimson Echoes SNES\Chrono Trigger - Crimson Echoes.sfc".AsOsAgnostic());
+                   .Should().Be(@"C:\Test\snes\Chrono.Trigger.USA.SNES-RlsGrp.sfc".AsOsAgnostic());
         }
     }
 }

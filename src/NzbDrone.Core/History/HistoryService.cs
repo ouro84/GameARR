@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using NLog;
 using NzbDrone.Common.Extensions;
@@ -220,7 +221,7 @@ namespace NzbDrone.Core.History
 
                 history.Data.Add("FileId", message.ImportedContent.Id.ToString());
                 history.Data.Add("DroppedPath", message.ContentInfo.Path);
-                history.Data.Add("ImportedPath", _platformPathService.GetPath(message.ContentInfo.Game, message.ImportedContent));
+                history.Data.Add("ImportedPath", _platformPathService.GetPath(message.ImportedContent));
                 history.Data.Add("DownloadClient", message.DownloadClientInfo?.Type);
                 history.Data.Add("DownloadClientName", message.DownloadClientInfo?.Name);
                 history.Data.Add("ReleaseGroup", message.ContentInfo.ReleaseGroup);
@@ -298,8 +299,8 @@ namespace NzbDrone.Core.History
         public void Handle(ContentFileRenamedEvent message)
         {
             var sourcePath = message.OriginalPath;
-            var sourceRelativePath = message.Game.Path.GetRelativePath(message.OriginalPath);
-            var path = _platformPathService.GetPath(message.Game, message.ContentFile);
+            var sourceRelativePath = Path.GetFileName(message.OriginalPath);
+            var path = _platformPathService.GetPath(message.ContentFile);
             var relativePath = message.ContentFile.RelativePath;
 
             foreach (var content in message.ContentFile.Contents.Value)

@@ -16,8 +16,6 @@ namespace NzbDrone.Core.Test.OrganizerTests
         {
             _validator = new InlineValidator<NamingConfig>();
             _validator.RuleFor(c => c.StandardContentFormat).ValidContentFormat();
-            _validator.RuleFor(c => c.GameFolderFormat).ValidGameFolderFormat();
-            _validator.RuleFor(c => c.PortFolderFormat).ValidPortFolderFormat();
         }
 
         [Test]
@@ -47,7 +45,10 @@ namespace NzbDrone.Core.Test.OrganizerTests
         [TestCase("{Game Year}")]
         [TestCase("{Platform}")]
         [TestCase("{Unknown Title}")]
-        public void should_reject_a_content_format_that_does_not_name_the_game(string format)
+        [TestCase("{Platform}\\{Game Title}")]
+        [TestCase("{Platform}/{Game Title}")]
+        [TestCase("{Game Title}/")]
+        public void should_reject_a_content_format_that_does_not_name_the_game_or_holds_a_folder(string format)
         {
             var config = NamingConfig.Default;
             config.StandardContentFormat = format;
@@ -56,29 +57,6 @@ namespace NzbDrone.Core.Test.OrganizerTests
 
             result.IsValid.Should().BeFalse();
             result.Errors.Select(e => e.PropertyName).Distinct().Should().Equal(nameof(NamingConfig.StandardContentFormat));
-        }
-
-        [TestCase("{Platform}", true)]
-        [TestCase("{Game Title} {platform:10}", true)]
-        [TestCase("{Game Title}", false)]
-        [TestCase("{Unknown}", false)]
-        public void should_require_the_platform_in_the_port_folder(string format, bool valid)
-        {
-            var config = NamingConfig.Default;
-            config.PortFolderFormat = format;
-
-            _validator.Validate(config).IsValid.Should().Be(valid);
-        }
-
-        [TestCase("{Game Title}", true)]
-        [TestCase("{Unknown Title}", false)]
-        [TestCase("{Original Title}", false)]
-        public void should_require_the_game_title_in_the_game_folder(string format, bool valid)
-        {
-            var config = NamingConfig.Default;
-            config.GameFolderFormat = format;
-
-            _validator.Validate(config).IsValid.Should().Be(valid);
         }
     }
 }

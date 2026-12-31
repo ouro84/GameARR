@@ -16,7 +16,7 @@ namespace NzbDrone.Core.MediaFiles
 {
     public interface IUpdateContentFileService
     {
-        void ChangeFileDateForFile(ContentFile contentFile, Game game, List<Content> contents);
+        void ChangeFileDateForFile(ContentFile contentFile, List<Content> contents);
     }
 
     public class UpdateContentFileService : IUpdateContentFileService,
@@ -41,14 +41,14 @@ namespace NzbDrone.Core.MediaFiles
             _logger = logger;
         }
 
-        public void ChangeFileDateForFile(ContentFile contentFile, Game game, List<Content> contents)
+        public void ChangeFileDateForFile(ContentFile contentFile, List<Content> contents)
         {
-            ChangeFileDate(contentFile, game, contents);
+            ChangeFileDate(contentFile, contents);
         }
 
-        private bool ChangeFileDate(ContentFile contentFile, Game game, List<Content> contents)
+        private bool ChangeFileDate(ContentFile contentFile, List<Content> contents)
         {
-            var contentFilePath = _platformPathService.GetPath(game, contentFile);
+            var contentFilePath = _platformPathService.GetPath(contentFile);
             var releaseDate = contents.First().ReleaseDate;
 
             if (!releaseDate.HasValue)
@@ -147,11 +147,11 @@ namespace NzbDrone.Core.MediaFiles
             foreach (var group in contents.GroupBy(e => e.ContentFileId))
             {
                 var contentsInFile = group.Select(e => e).ToList();
-                var contentFile = contentsInFile.First().ContentFile;
+                var contentFile = contentsInFile.First().ContentFile.Value;
 
                 contentFiles.Add(contentFile);
 
-                if (ChangeFileDate(contentFile, message.Game, contentsInFile))
+                if (_platformPathService.GetState(contentFile.PlatformId) == PlatformFolderState.Usable && ChangeFileDate(contentFile, contentsInFile))
                 {
                     updated.Add(contentFile);
                 }

@@ -10,9 +10,7 @@ namespace NzbDrone.Core.MediaFiles
     public interface IMediaFileAttributeService
     {
         void SetFilePermissions(string path);
-        void SetFolderPermissions(string path);
         void SetGameFolderPermissions(string path);
-        void SetFolderLastWriteTime(string path, DateTime time);
     }
 
     public class MediaFileAttributeService : IMediaFileAttributeService
@@ -59,14 +57,6 @@ namespace NzbDrone.Core.MediaFiles
             }
         }
 
-        public void SetFolderPermissions(string path)
-        {
-            if (OsInfo.IsNotWindows)
-            {
-                SetMonoPermissions(path);
-            }
-        }
-
         public void SetGameFolderPermissions(string path)
         {
             // On Windows, what the folder inherits goes down to its files
@@ -85,15 +75,6 @@ namespace NzbDrone.Core.MediaFiles
             foreach (var folder in _diskProvider.GetDirectories(path))
             {
                 SetGameFolderPermissions(folder);
-            }
-        }
-
-        public void SetFolderLastWriteTime(string path, DateTime time)
-        {
-            if (OsInfo.IsWindows)
-            {
-                _logger.Debug("Setting last write time on game folder: {0}", path);
-                _diskProvider.FolderSetLastWriteTime(path, time);
             }
         }
 

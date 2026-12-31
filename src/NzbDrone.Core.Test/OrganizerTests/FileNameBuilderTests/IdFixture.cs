@@ -1,6 +1,7 @@
 using FizzWare.NBuilder;
 using FluentAssertions;
 using NUnit.Framework;
+using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
@@ -31,9 +32,9 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         [Test]
         public void should_add_igdb_id()
         {
-            _namingConfig.GameFolderFormat = "{Game Title} ({IgdbId})";
+            _namingConfig.StandardContentFormat = "{Game Title} ({IgdbId})";
 
-            Subject.GetGameFolder(_game)
+            Subject.BuildFileName(new Content(), _game, new ContentFile { IsFolder = true })
                    .Should().Be($"Game Title ({_game.IgdbId})");
         }
     }

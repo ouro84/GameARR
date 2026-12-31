@@ -1,11 +1,13 @@
 using System;
 using System.IO;
+using System.Linq;
 using NLog;
 using NzbDrone.Common.Cache;
 using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Platforms;
 
 namespace NzbDrone.Core.DecisionEngine.Specifications
 {
@@ -13,14 +15,16 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
     {
         private readonly IConfigService _configService;
         private readonly IDiskProvider _diskProvider;
+        private readonly IPlatformPathService _platformPathService;
         private readonly Logger _logger;
 
         private readonly ICached<long?> _cache;
 
-        public FreeSpaceSpecification(IConfigService configService, IDiskProvider diskProvider, ICacheManager cacheManager, Logger logger)
+        public FreeSpaceSpecification(IConfigService configService, IDiskProvider diskProvider, IPlatformPathService platformPathService, ICacheManager cacheManager, Logger logger)
         {
             _configService = configService;
             _diskProvider = diskProvider;
+            _platformPathService = platformPathService;
             _logger = logger;
 
             _cache = cacheManager.GetCache<long?>(GetType());
@@ -38,7 +42,15 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
             }
 
             var size = subject.Release.Size;
-            var path = subject.Game.Path;
+            var platformId = subject.Contents.FirstOrDefault()?.PlatformId;
+
+            if (platformId == null || _platformPathService.GetState(platformId.Value) != PlatformFolderState.Usable)
+            {
+                _logger.Debug("Skipping free space check, the folder of the platform cannot be used");
+                return DownloadSpecDecision.Accept();
+            }
+
+            var path = _platformPathService.GetFolder(platformId.Value);
             var freeSpace = _cache.Get(path, () => GetFreeSpaceForPath(path), TimeSpan.FromSeconds(5));
 
             if (!freeSpace.HasValue)

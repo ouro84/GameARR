@@ -163,16 +163,6 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         }
 
         [Test]
-        public void should_leave_out_an_empty_folder()
-        {
-            _contentFile.ReleaseGroup = null;
-            _namingConfig.StandardContentFormat = "{Release Group}\\{Game Title}\\{Release Group}";
-
-            Subject.BuildFileName(_content, _game, _contentFile, ".sfc")
-                   .Should().Be("Chrono Trigger.sfc");
-        }
-
-        [Test]
         public void should_replace_all_tokens_in_pattern()
         {
             _namingConfig.StandardContentFormat = "{Game Title} - {Content Title} [{Release Group}]";

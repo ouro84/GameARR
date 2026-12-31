@@ -1,4 +1,3 @@
-using System.IO;
 using System.Linq;
 using FizzWare.NBuilder;
 using FluentAssertions;
@@ -7,8 +6,8 @@ using NUnit.Framework;
 using NzbDrone.Common.Disk;
 using NzbDrone.Core.Datastore;
 using NzbDrone.Core.MediaFiles;
-using NzbDrone.Core.MediaFiles.ContentImport;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Platforms;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
 using NzbDrone.Test.Common;
@@ -19,31 +18,20 @@ namespace NzbDrone.Core.Test.MediaFiles
     {
         private ContentFile _contentFile;
         private LocalContent _localContent;
+        private string _folder;
 
         [SetUp]
         public void Setup()
         {
-            _localContent = new LocalContent();
-            _localContent.Game = new Game
-                                   {
-                                       Path = @"C:\Test\TV\Game".AsOsAgnostic()
-                                   };
+            _folder = @"C:\Test\pc".AsOsAgnostic();
+            GivenPlatformFolders(_folder);
 
-            _contentFile = Builder<ContentFile>
-                .CreateNew()
-                .Build();
-
-            Mocker.GetMock<IDiskProvider>()
-                  .Setup(c => c.FolderExists(Directory.GetParent(_localContent.Game.Path).FullName))
-                  .Returns(true);
+            _localContent = new LocalContent { Game = new Game() };
+            _contentFile = new ContentFile { PlatformId = 1, RelativePath = "Hades (2020).exe" };
 
             Mocker.GetMock<IDiskProvider>()
                   .Setup(c => c.FileExists(It.IsAny<string>()))
                   .Returns(true);
-
-            Mocker.GetMock<IDiskProvider>()
-                  .Setup(c => c.GetParentFolder(It.IsAny<string>()))
-                  .Returns<string>(c => Path.GetDirectoryName(c));
 
             Mocker.GetMock<IDiskElementService>()
                   .Setup(c => c.CanRemove(It.IsAny<ContentFile>(), out It.Ref<string>.IsAny, null))
@@ -66,7 +54,8 @@ namespace NzbDrone.Core.Test.MediaFiles
                                                      .With(e => e.ContentFile = new ContentFile
                                                                                 {
                                                                                     Id = 1,
-                                                                                    RelativePath = @"Port 01\30.rock.s01e01.avi",
+                                                                                    PlatformId = 1,
+                                                                                    RelativePath = "one.exe",
                                                                                 })
                                                      .Build()
                                                      .ToList();
@@ -80,7 +69,8 @@ namespace NzbDrone.Core.Test.MediaFiles
                                                      .With(e => e.ContentFile = new ContentFile
                                                                                 {
                                                                                     Id = 1,
-                                                                                    RelativePath = @"Port 01\30.rock.s01e01.avi",
+                                                                                    PlatformId = 1,
+                                                                                    RelativePath = "one.exe",
                                                                                 })
                                                      .Build()
                                                      .ToList();
@@ -93,13 +83,15 @@ namespace NzbDrone.Core.Test.MediaFiles
                                                      .With(e => e.ContentFile = new ContentFile
                                                                                 {
                                                                                     Id = 1,
-                                                                                    RelativePath = @"Port 01\30.rock.s01e01.avi",
+                                                                                    PlatformId = 1,
+                                                                                    RelativePath = "one.exe",
                                                                                 })
                                                      .TheNext(1)
                                                      .With(e => e.ContentFile = new ContentFile
                                                                                 {
                                                                                     Id = 2,
-                                                                                    RelativePath = @"Port 01\30.rock.s01e02.avi",
+                                                                                    PlatformId = 1,
+                                                                                    RelativePath = "two.exe",
                                                                                 })
                                                      .Build()
                                                      .ToList();
@@ -112,7 +104,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             Subject.UpgradeContentFile(_contentFile, _localContent);
 
-            Mocker.GetMock<IRecycleBinProvider>().Verify(v => v.Remove(It.IsAny<string>(), It.IsAny<string>()), Times.Once());
+            Mocker.GetMock<IRecycleBinProvider>().Verify(v => v.Remove(It.IsAny<string>()), Times.Once());
         }
 
         [Test]
@@ -122,7 +114,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             Subject.UpgradeContentFile(_contentFile, _localContent);
 
-            Mocker.GetMock<IRecycleBinProvider>().Verify(v => v.Remove(It.IsAny<string>(), It.IsAny<string>()), Times.Once());
+            Mocker.GetMock<IRecycleBinProvider>().Verify(v => v.Remove(It.IsAny<string>()), Times.Once());
         }
 
         [Test]
@@ -132,7 +124,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             Subject.UpgradeContentFile(_contentFile, _localContent);
 
-            Mocker.GetMock<IRecycleBinProvider>().Verify(v => v.Remove(It.IsAny<string>(), It.IsAny<string>()), Times.Exactly(2));
+            Mocker.GetMock<IRecycleBinProvider>().Verify(v => v.Remove(It.IsAny<string>()), Times.Exactly(2));
         }
 
         [Test]
@@ -172,7 +164,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             Subject.UpgradeContentFile(_contentFile, _localContent);
 
-            Mocker.GetMock<IRecycleBinProvider>().Verify(v => v.Remove(It.IsAny<string>(), It.IsAny<string>()), Times.Never());
+            Mocker.GetMock<IRecycleBinProvider>().Verify(v => v.Remove(It.IsAny<string>()), Times.Never());
 
             ExceptionVerification.ExpectedWarns(1);
         }
@@ -194,15 +186,15 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
-        public void should_throw_if_there_are_existing_content_files_and_the_root_folder_is_missing()
+        public void should_throw_if_there_are_existing_content_files_and_the_platform_folder_is_missing()
         {
             GivenSingleContentWithSingleContentFile();
 
             Mocker.GetMock<IDiskProvider>()
-                  .Setup(c => c.FolderExists(Directory.GetParent(_localContent.Game.Path).FullName))
+                  .Setup(c => c.FolderExists(_folder))
                   .Returns(false);
 
-            Assert.Throws<RootFolderNotFoundException>(() => Subject.UpgradeContentFile(_contentFile, _localContent));
+            Assert.Throws<PlatformFolderException>(() => Subject.UpgradeContentFile(_contentFile, _localContent));
 
             Mocker.GetMock<IMediaFileService>().Verify(v => v.Delete(_localContent.Contents.Single().ContentFile, DeleteMediaFileReason.Upgrade), Times.Never());
         }

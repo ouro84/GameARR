@@ -5,15 +5,10 @@ using System.Linq;
 using NLog;
 using NzbDrone.Common.Disk;
 using NzbDrone.Common.EnsureThat;
-using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Configuration;
-using NzbDrone.Core.MediaFiles.ContentImport;
-using NzbDrone.Core.MediaFiles.Events;
-using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Platforms;
-using NzbDrone.Core.RootFolders;
 using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.MediaFiles
@@ -34,8 +29,7 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IDiskProvider _diskProvider;
         private readonly IMediaFileAttributeService _mediaFileAttributeService;
         private readonly IImportScript _scriptImportDecider;
-        private readonly IRootFolderService _rootFolderService;
-        private readonly IEventAggregator _eventAggregator;
+        private readonly ILibraryElementService _libraryElementService;
         private readonly IConfigService _configService;
         private readonly IPlatformPathService _platformPathService;
         private readonly Logger _logger;
@@ -47,8 +41,7 @@ namespace NzbDrone.Core.MediaFiles
                                 IDiskProvider diskProvider,
                                 IMediaFileAttributeService mediaFileAttributeService,
                                 IImportScript scriptImportDecider,
-                                IRootFolderService rootFolderService,
-                                IEventAggregator eventAggregator,
+                                ILibraryElementService libraryElementService,
                                 IConfigService configService,
                                 IPlatformPathService platformPathService,
                                 Logger logger)
@@ -60,8 +53,7 @@ namespace NzbDrone.Core.MediaFiles
             _diskProvider = diskProvider;
             _mediaFileAttributeService = mediaFileAttributeService;
             _scriptImportDecider = scriptImportDecider;
-            _rootFolderService = rootFolderService;
-            _eventAggregator = eventAggregator;
+            _libraryElementService = libraryElementService;
             _configService = configService;
             _platformPathService = platformPathService;
             _logger = logger;
@@ -77,8 +69,6 @@ namespace NzbDrone.Core.MediaFiles
         {
             var filePath = _buildFileNames.BuildFilePath(contents.First(), game, contentFile, contentFile.GetExtension());
 
-            EnsureContentFolder(contentFile, game, contents.Select(v => v.PlatformId).First(), filePath);
-
             _logger.Debug("Renaming content file: {0} to {1}", contentFile, filePath);
 
             return TransferFile(contentFile, game, contents, filePath, TransferMode.Move);
@@ -88,8 +78,6 @@ namespace NzbDrone.Core.MediaFiles
         {
             var filePath = _buildFileNames.BuildFilePath(localContent.Contents.First(), localContent.Game, contentFile, contentFile.GetExtension(), null, localContent.CustomFormats);
 
-            EnsureContentFolder(contentFile, localContent, filePath);
-
             _logger.Debug("Moving content file: {0} to {1}", contentFile.Path, filePath);
 
             return TransferFile(contentFile, localContent.Game, localContent.Contents, filePath, TransferMode.Move, localContent, replacement);
@@ -98,8 +86,6 @@ namespace NzbDrone.Core.MediaFiles
         public ContentFile CopyContentFile(ContentFile contentFile, LocalContent localContent, IElementReplacement replacement = null)
         {
             var filePath = _buildFileNames.BuildFilePath(localContent.Contents.First(), localContent.Game, contentFile, contentFile.GetExtension(), null, localContent.CustomFormats);
-
-            EnsureContentFolder(contentFile, localContent, filePath);
 
             if (_configService.CopyUsingHardlinks)
             {
@@ -117,7 +103,9 @@ namespace NzbDrone.Core.MediaFiles
             Ensure.That(game, () => game).IsNotNull();
             Ensure.That(destinationFilePath, () => destinationFilePath).IsValidPath(PathValidationType.CurrentOs);
 
-            var contentFilePath = contentFile.Path ?? _platformPathService.GetPath(game, contentFile);
+            _platformPathService.EnsureUsable(contentFile.PlatformId);
+
+            var contentFilePath = contentFile.Path ?? _platformPathService.GetPath(contentFile);
 
             if (!_diskProvider.ElementExists(contentFilePath))
             {
@@ -129,7 +117,12 @@ namespace NzbDrone.Core.MediaFiles
                 throw new SameFilenameException("File not moved, source and destination are the same", contentFilePath);
             }
 
-            contentFile.RelativePath = game.Path.GetRelativePath(destinationFilePath);
+            var name = _platformPathService.GetRelativePath(contentFile.PlatformId, destinationFilePath);
+
+            // Before the previous game leaves and before a script writes anything
+            _libraryElementService.EnsureFree(contentFile.PlatformId, name, contentFile.IsFolder, contents, contentFilePath);
+
+            contentFile.RelativePath = name;
 
             if (localContent is not null)
             {
@@ -166,15 +159,7 @@ namespace NzbDrone.Core.MediaFiles
             // The game is in place: from here on, nothing may fail the import
             try
             {
-                _updateContentFileService.ChangeFileDateForFile(contentFile, game, contents);
-                _mediaFileAttributeService.SetFolderLastWriteTime(game.Path, contentFile.DateAdded);
-
-                if (game.SeasonFolder)
-                {
-                    var portFolder = Path.GetDirectoryName(destinationFilePath);
-
-                    _mediaFileAttributeService.SetFolderLastWriteTime(portFolder, contentFile.DateAdded);
-                }
+                _updateContentFileService.ChangeFileDateForFile(contentFile, contents);
             }
             catch (Exception ex)
             {
@@ -183,13 +168,16 @@ namespace NzbDrone.Core.MediaFiles
 
             try
             {
+                // A script may have chosen another name
+                var elementPath = _platformPathService.GetPath(contentFile);
+
                 if (contentFile.IsFolder)
                 {
-                    _mediaFileAttributeService.SetGameFolderPermissions(destinationFilePath);
+                    _mediaFileAttributeService.SetGameFolderPermissions(elementPath);
                 }
                 else
                 {
-                    _mediaFileAttributeService.SetFilePermissions(destinationFilePath);
+                    _mediaFileAttributeService.SetFilePermissions(elementPath);
                 }
             }
             catch (Exception ex)
@@ -198,80 +186,6 @@ namespace NzbDrone.Core.MediaFiles
             }
 
             return contentFile;
-        }
-
-        private void EnsureContentFolder(ContentFile contentFile, LocalContent localContent, string filePath)
-        {
-            EnsureContentFolder(contentFile, localContent.Game, localContent.PlatformId, filePath);
-        }
-
-        private void EnsureContentFolder(ContentFile contentFile, Game game, int platformId, string filePath)
-        {
-            var contentFolder = Path.GetDirectoryName(filePath);
-            var portFolder = _buildFileNames.BuildPortPath(game, platformId);
-            var gameFolder = game.Path;
-            var rootFolder = _rootFolderService.GetBestRootFolderPath(gameFolder);
-
-            if (rootFolder.IsNullOrWhiteSpace())
-            {
-                throw new RootFolderNotFoundException($"Root folder was not found, '{gameFolder}' is not a subdirectory of a defined root folder.");
-            }
-
-            if (!_diskProvider.FolderExists(rootFolder))
-            {
-                throw new RootFolderNotFoundException($"Root folder '{rootFolder}' was not found.");
-            }
-
-            var changed = false;
-            var newEvent = new ContentFolderCreatedEvent(game, contentFile);
-
-            if (!_diskProvider.FolderExists(gameFolder))
-            {
-                CreateFolder(gameFolder);
-                newEvent.GameFolder = gameFolder;
-                changed = true;
-            }
-
-            if (gameFolder != portFolder && !_diskProvider.FolderExists(portFolder))
-            {
-                CreateFolder(portFolder);
-                newEvent.PortFolder = portFolder;
-                changed = true;
-            }
-
-            if (portFolder != contentFolder && !_diskProvider.FolderExists(contentFolder))
-            {
-                CreateFolder(contentFolder);
-                newEvent.ContentFolder = contentFolder;
-                changed = true;
-            }
-
-            if (changed)
-            {
-                _eventAggregator.PublishEvent(newEvent);
-            }
-        }
-
-        private void CreateFolder(string directoryName)
-        {
-            Ensure.That(directoryName, () => directoryName).IsNotNullOrWhiteSpace();
-
-            var parentFolder = new OsPath(directoryName).Directory.FullPath;
-            if (!_diskProvider.FolderExists(parentFolder))
-            {
-                CreateFolder(parentFolder);
-            }
-
-            try
-            {
-                _diskProvider.CreateFolder(directoryName);
-            }
-            catch (IOException ex)
-            {
-                _logger.Error(ex, "Unable to create directory: {0}", directoryName);
-            }
-
-            _mediaFileAttributeService.SetFolderPermissions(directoryName);
         }
     }
 }

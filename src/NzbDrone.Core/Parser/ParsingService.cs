@@ -19,6 +19,7 @@ namespace NzbDrone.Core.Parser
         RemoteContent Map(ParsedContentInfo parsedContentInfo, Game game);
         RemoteContent Map(ParsedContentInfo parsedContentInfo, int gameId, IEnumerable<int> contentIds);
         List<Content> GetContents(ParsedContentInfo parsedContentInfo, Game game, SearchCriteriaBase searchCriteria = null);
+        Content FindLibraryContent(string name, PlatformFolder folder);
     }
 
     public class ParsingService : IParsingService
@@ -88,6 +89,50 @@ namespace NzbDrone.Core.Parser
         public List<Content> GetContents(ParsedContentInfo parsedContentInfo, Game game, SearchCriteriaBase searchCriteria = null)
         {
             return GetContents(parsedContentInfo, game, FindPlatform(parsedContentInfo), searchCriteria);
+        }
+
+        // For what is already in the folder of a Platform: a link gives the right to delete the element, so both
+        // the main title and the year must designate one Game, and nothing is guessed. Null in any doubt.
+        public Content FindLibraryContent(string name, PlatformFolder folder)
+        {
+            var parsedContentInfo = GameReleaseParser.Parse(name);
+
+            if (parsedContentInfo?.GameTitle == null ||
+                parsedContentInfo.HasMultipleGames ||
+                parsedContentInfo.IsRecomp ||
+                !parsedContentInfo.Contents.Contains(ContentType.BaseGame) ||
+                (parsedContentInfo.PlatformKey != null && parsedContentInfo.PlatformKey != folder.PlatformKey))
+            {
+                return null;
+            }
+
+            var match = YearRegex.Match(parsedContentInfo.GameTitle);
+
+            if (!match.Success)
+            {
+                return null;
+            }
+
+            var year = int.Parse(match.Groups["year"].Value);
+            var games = _gameService.FindAllByTitle(match.Groups["title"].Value)
+                .Where(g => g.Year == year && g.Ports.Any(p => p.PlatformId == folder.PlatformId))
+                .ToList();
+
+            if (games.Count != 1)
+            {
+                return null;
+            }
+
+            var content = _contentService.FindContent(games.Single().Id, folder.PlatformId, Content.BaseGameNumber);
+
+            if (content == null || content.HasFile)
+            {
+                return null;
+            }
+
+            content.Game = games.Single();
+
+            return content;
         }
 
         private RemoteContent Map(ParsedContentInfo parsedContentInfo, Game game, Platform platform, SearchCriteriaBase searchCriteria)

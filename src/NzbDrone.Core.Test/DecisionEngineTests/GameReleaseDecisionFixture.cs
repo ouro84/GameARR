@@ -19,7 +19,6 @@ using NzbDrone.Core.Profiles.Releases;
 using NzbDrone.Core.Queue;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
-using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.DecisionEngineTests
 {
@@ -36,7 +35,6 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             {
                 Id = 1,
                 Title = "Celeste",
-                Path = @"C:\Games\Celeste".AsOsAgnostic(),
                 Monitored = true,
                 Tags = new HashSet<int>()
             };
