@@ -5786,6 +5786,100 @@
         }
       }
     },
+    "/api/v5/platform": {
+      "get": {
+        "tags": [
+          "Platform"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PlatformResource"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v5/platform/{id}": {
+      "put": {
+        "tags": [
+          "Platform"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlatformResource"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformResource"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Platform"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformResource"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/api/v5/port/monitor": {
       "post": {
         "tags": [
@@ -8527,6 +8621,9 @@
           "quality": {
             "$ref": "#/components/schemas/QualityModel"
           },
+          "criteria": {
+            "$ref": "#/components/schemas/ReleaseCriteria"
+          },
           "customFormats": {
             "type": "array",
             "items": {
@@ -9101,15 +9198,8 @@
           "historyRecentCutoffMet",
           "historyCdhDisabledCutoffMet",
           "historyHigherPreference",
-          "historyHigherRevision",
-          "historyCutoffMet",
-          "historyCustomFormatCutoffMet",
-          "historyCustomFormatScore",
-          "historyCustomFormatScoreIncrement",
           "historyUpgradesNotAllowed",
           "noMatchingTag",
-          "propersDisabled",
-          "properForOldFile",
           "wrongContent",
           "wrongPort",
           "wrongGame",
@@ -9123,29 +9213,19 @@
           "minimumAge",
           "maximumAge",
           "protocolDisabled",
-          "qualityNotWanted",
-          "qualityUpgradesDisabled",
+          "languageNotWanted",
+          "regionNotWanted",
+          "formatNotWanted",
           "queueHigherPreference",
-          "queueHigherRevision",
           "queueCutoffMet",
-          "queueCustomFormatCutoffMet",
-          "queueCustomFormatScore",
-          "queueCustomFormatScoreIncrement",
           "queueUpgradesNotAllowed",
-          "queuePropersDisabled",
           "mustContainMissing",
           "mustNotContainPresent",
-          "repackDisabled",
-          "repackUnknownReleaseGroup",
-          "repackReleaseGroupDoesNotMatch",
           "existingFileHasMoreContents",
           "minimumSeeders",
+          "diskUnknownCriteria",
           "diskHigherPreference",
-          "diskHigherRevision",
           "diskCutoffMet",
-          "diskCustomFormatCutoffMet",
-          "diskCustomFormatScore",
-          "diskCustomFormatScoreIncrement",
           "diskUpgradesNotAllowed",
           "beforeReleaseDate"
         ],
@@ -9933,6 +10013,9 @@
           "quality": {
             "$ref": "#/components/schemas/QualityModel"
           },
+          "criteria": {
+            "$ref": "#/components/schemas/ReleaseCriteria"
+          },
           "customFormats": {
             "type": "array",
             "items": {
@@ -10266,10 +10349,9 @@
           "sampleIndeterminate",
           "unpacking",
           "existingFileHasMoreContents",
-          "notQualityUpgrade",
-          "notRevisionUpgrade",
-          "notCustomFormatUpgrade",
-          "notCustomFormatUpgradeAfterRename",
+          "existingFileUnknownCriteria",
+          "notPreferred",
+          "upgradesNotAllowed",
           "multipleGames"
         ],
         "type": "string"
@@ -11252,12 +11334,8 @@
           "quality": {
             "$ref": "#/components/schemas/QualityModel"
           },
-          "languages": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Language"
-            },
-            "nullable": true
+          "criteria": {
+            "$ref": "#/components/schemas/ReleaseCriteria"
           },
           "releaseGroup": {
             "type": "string",
@@ -11265,23 +11343,6 @@
           },
           "platformKey": {
             "type": "string",
-            "nullable": true
-          },
-          "regions": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Region"
-            },
-            "nullable": true
-          },
-          "isMultiLanguage": {
-            "type": "boolean"
-          },
-          "formats": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
             "nullable": true
           },
           "version": {
@@ -11313,6 +11374,9 @@
           "quality": {
             "$ref": "#/components/schemas/QualityModel"
           },
+          "criteria": {
+            "$ref": "#/components/schemas/ReleaseCriteria"
+          },
           "releaseGroup": {
             "type": "string",
             "nullable": true
@@ -11330,6 +11394,27 @@
           "status": {
             "type": "string",
             "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "PlatformResource": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "key": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "preferenceProfile": {
+            "$ref": "#/components/schemas/PreferenceProfileResource"
           }
         },
         "additionalProperties": false
@@ -11449,6 +11534,87 @@
             "type": "number",
             "format": "double",
             "readOnly": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "PreferenceProfileResource": {
+        "type": "object",
+        "properties": {
+          "languages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PreferredLanguageResource"
+            },
+            "nullable": true
+          },
+          "regions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PreferredRegionResource"
+            },
+            "nullable": true
+          },
+          "formats": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PreferredFormatResource"
+            },
+            "nullable": true
+          },
+          "preferVerifiedDump": {
+            "type": "boolean"
+          },
+          "upgradeAllowed": {
+            "type": "boolean"
+          },
+          "minCustomFormatScore": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "customFormatItems": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProfileFormatItemResource"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "PreferredFormatResource": {
+        "type": "object",
+        "properties": {
+          "format": {
+            "type": "string",
+            "nullable": true
+          },
+          "allowed": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PreferredLanguageResource": {
+        "type": "object",
+        "properties": {
+          "language": {
+            "$ref": "#/components/schemas/Language"
+          },
+          "allowed": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PreferredRegionResource": {
+        "type": "object",
+        "properties": {
+          "region": {
+            "$ref": "#/components/schemas/Region"
+          },
+          "allowed": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -11689,25 +11855,6 @@
               "$ref": "#/components/schemas/QualityProfileQualityItemResource"
             },
             "nullable": true
-          },
-          "minFormatScore": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "cutoffFormatScore": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "minUpgradeFormatScore": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "formatItems": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ProfileFormatItemResource"
-            },
-            "nullable": true
           }
         },
         "additionalProperties": false
@@ -11871,6 +12018,9 @@
           },
           "quality": {
             "$ref": "#/components/schemas/QualityModel"
+          },
+          "criteria": {
+            "$ref": "#/components/schemas/ReleaseCriteria"
           },
           "customFormats": {
             "type": "array",
@@ -12105,6 +12255,39 @@
           "title": {
             "type": "string",
             "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ReleaseCriteria": {
+        "type": "object",
+        "properties": {
+          "languages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Language"
+            },
+            "nullable": true
+          },
+          "isMultiLanguage": {
+            "type": "boolean"
+          },
+          "regions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Region"
+            },
+            "nullable": true
+          },
+          "formats": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "isVerifiedDump": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -13527,6 +13710,9 @@
     },
     {
       "name": "Ping"
+    },
+    {
+      "name": "Platform"
     },
     {
       "name": "PortMonitor"
