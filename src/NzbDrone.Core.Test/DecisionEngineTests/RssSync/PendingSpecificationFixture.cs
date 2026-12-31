@@ -67,7 +67,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
             _remoteContent = Builder<RemoteContent>.CreateNew()
                                                    .With(r => r.Game = _game)
                                                    .With(r => r.Contents = new List<Content> { _content })
-                                                   .With(r => r.ParsedContentInfo = new ParsedContentInfo { Quality = new QualityModel(Quality.DVD), Languages = new List<Language> { Language.Spanish } })
+                                                   .With(r => r.ParsedContentInfo = new ParsedContentInfo { Quality = new QualityModel(Quality.DVD), Criteria = new ReleaseCriteria { Languages = new List<Language> { Language.Spanish } } })
                                                    .With(r => r.CustomFormats = new List<CustomFormat>())
                                                    .Build();
 

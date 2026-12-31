@@ -65,7 +65,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
             _parseResultMulti = new RemoteContent
             {
                 Game = _fakeGame,
-                ParsedContentInfo = new ParsedContentInfo { Quality = new QualityModel(Quality.DVD, new Revision(version: 2)), Languages = new List<Language> { Language.English } },
+                ParsedContentInfo = new ParsedContentInfo { Quality = new QualityModel(Quality.DVD, new Revision(version: 2)), Criteria = new ReleaseCriteria { Languages = new List<Language> { Language.English } } },
                 Contents = doubleContentList,
                 CustomFormats = new List<CustomFormat>()
             };
@@ -73,7 +73,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
             _parseResultSingle = new RemoteContent
             {
                 Game = _fakeGame,
-                ParsedContentInfo = new ParsedContentInfo { Quality = new QualityModel(Quality.DVD, new Revision(version: 2)), Languages = new List<Language> { Language.English } },
+                ParsedContentInfo = new ParsedContentInfo { Quality = new QualityModel(Quality.DVD, new Revision(version: 2)), Criteria = new ReleaseCriteria { Languages = new List<Language> { Language.English } } },
                 Contents = singleContentList,
                 CustomFormats = new List<CustomFormat>()
             };

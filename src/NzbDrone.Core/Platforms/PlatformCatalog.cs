@@ -28,7 +28,7 @@ public static class PlatformCatalog
         new("gamecube", "GameCube", ["NGC", "GAMECUBE", "GC", "GCN"], ["ISO", "RVZ", "CISO", "GCZ"], [21]),
         new("wii", "Wii", ["WII"], ["WBFS", "ISO", "RVZ"], [5]),
         new("wiiu", "Wii U", ["WIIU"], ["WUA", "WUX", "WUD", "RPX"], [41]),
-        new("switch", "Switch", ["SWITCH", "NSW"], ["NSP", "XCI", "NSZ", "XCZ"], [130]),
+        new("switch", "Switch", ["SWITCH", "NSW"], ["NSP", "XCI", "NSZ", "XCZ"], [130], ["NSZ", "XCZ"]),
 
         // Not measured
         new("gb", "Game Boy", ["GB", "GAMEBOY"], ["GB", "ZIP", "7Z"], [33]),
@@ -43,16 +43,16 @@ public static class PlatformCatalog
         new("ds", "DS", ["NDS", "DS", "NINTENDODS"], ["NDS"], [20]),
 
         // "N3DS" and "NINTENDO3DS" not measured
-        new("3ds", "3DS", ["3DS", "N3DS", "NINTENDO3DS"], ["3DS", "CIA", "CCI"], [37]),
+        new("3ds", "3DS", ["3DS", "N3DS", "NINTENDO3DS"], ["3DS", "CIA", "CCI"], [37], ["CIA"]),
 
         // "PSX" and "PSONE" not measured
         new("ps1", "PS1", ["PS1", "PSX", "PSONE"], ["BIN/CUE", "CHD", "PBP"], [7]),
         new("ps2", "PS2", ["PS2"], ["ISO", "CHD", "IMG", "CSO"], [8]),
-        new("ps3", "PS3", ["PS3"], ["ISO", "PKG", "JB"], [9]),
+        new("ps3", "PS3", ["PS3"], ["ISO", "PKG", "JB"], [9], ["PKG"]),
         new("psp", "PSP", ["PSP"], ["ISO", "CSO", "CHD", "PBP"], [38]),
 
         // Not measured
-        new("psvita", "PS Vita", ["PSVITA", "PSV", "VITA"], ["VPK", "PKG"], [46]),
+        new("psvita", "PS Vita", ["PSVITA", "PSV", "VITA"], ["VPK", "PKG"], [46], ["VPK", "PKG"]),
 
         // Not measured
         new("mastersystem", "Master System", ["MASTERSYSTEM", "SMS"], ["SMS", "ZIP", "7Z"], [64]),
@@ -67,10 +67,10 @@ public static class PlatformCatalog
         new("dreamcast", "Dreamcast", ["DREAMCAST", "DC"], ["CHD", "BIN/CUE", "GDI", "CDI"], [23]),
 
         // Not measured
-        new("xbox", "Xbox", ["XBOX"], ["ISO", "XEX", "GOD"], [11]),
+        new("xbox", "Xbox", ["XBOX"], ["ISO", "XEX", "GOD"], [11], ["XEX", "GOD"]),
 
         // "X360" not measured
-        new("xbox360", "Xbox 360", ["XBOX360", "X360"], ["ISO", "XEX", "GOD"], [12]),
+        new("xbox360", "Xbox 360", ["XBOX360", "X360"], ["ISO", "XEX", "GOD"], [12], ["GOD"]),
 
         // Recognised so that they never pass for another Platform. Their formats are the measured ones.
         new("switch2", "Switch 2", ["SWITCH2", "NSW2"], ["NUP"], [508], IsSupported: false),

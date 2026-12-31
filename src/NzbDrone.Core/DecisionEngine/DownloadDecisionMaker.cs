@@ -111,7 +111,6 @@ namespace NzbDrone.Core.DecisionEngine
                         {
                             parsedContentInfo = new ParsedContentInfo
                             {
-                                Languages = LanguageParser.ParseLanguages(report.Title),
                                 Quality = QualityParser.ParseQuality(report.Title)
                             };
                         }
@@ -123,7 +122,7 @@ namespace NzbDrone.Core.DecisionEngine
                                 Release = report,
                                 ReleaseSource = GetReleaseSource(pushedRelease, searchCriteria),
                                 ParsedContentInfo = parsedContentInfo,
-                                Languages = parsedContentInfo.Languages,
+                                Languages = LanguageParser.ParseLanguages(report.Title),
                             };
 
                             decision = new DownloadDecision(remoteContent, new DownloadRejection(DownloadRejectionReason.UnableToParse, "Unable to parse release"));
@@ -134,9 +133,10 @@ namespace NzbDrone.Core.DecisionEngine
                 {
                     _logger.Error(e, "Couldn't process release.");
 
+                    var languages = parsedContentInfo?.Criteria.Languages ?? LanguageParser.ParseLanguages(report.Title);
+
                     parsedContentInfo ??= new ParsedContentInfo
                     {
-                        Languages = LanguageParser.ParseLanguages(report.Title),
                         Quality = QualityParser.ParseQuality(report.Title)
                     };
 
@@ -145,7 +145,7 @@ namespace NzbDrone.Core.DecisionEngine
                         Release = report,
                         ReleaseSource = GetReleaseSource(pushedRelease, searchCriteria),
                         ParsedContentInfo = parsedContentInfo,
-                        Languages = parsedContentInfo.Languages,
+                        Languages = languages,
                     };
 
                     decision = new DownloadDecision(remoteContent, new DownloadRejection(DownloadRejectionReason.Error, "Unexpected error processing release"));

@@ -142,9 +142,9 @@ namespace NzbDrone.Core.Test.ParserTests
         {
             var result = GameReleaseParser.Parse(releaseTitle);
 
-            result.Regions.Should().Equal(regions);
-            result.Languages.Select(l => l.Name).Should().Equal(languages);
-            result.IsMultiLanguage.Should().Be(isMultiLanguage);
+            result.Criteria.Regions.Should().Equal(regions);
+            result.Criteria.Languages.Select(l => l.Name).Should().Equal(languages);
+            result.Criteria.IsMultiLanguage.Should().Be(isMultiLanguage);
         }
 
         [TestCase("[PS2] Final Fantasy XII [EU-FR] ISO", new[] { Region.Europe })]
@@ -154,8 +154,8 @@ namespace NzbDrone.Core.Test.ParserTests
         {
             var result = GameReleaseParser.Parse(releaseTitle);
 
-            result.Regions.Should().Equal(regions);
-            result.Languages.Select(l => l.Name).Should().Equal("French");
+            result.Criteria.Regions.Should().Equal(regions);
+            result.Criteria.Languages.Select(l => l.Name).Should().Equal("French");
         }
 
         [Test]
@@ -163,9 +163,9 @@ namespace NzbDrone.Core.Test.ParserTests
         {
             var result = GameReleaseParser.Parse("[PS2][FULLSET] CleanFullSet 1G1R - Sony PlayStation 2 [FR-EUR-WOR-USA-AUS-JAP] MULTI] CHD");
 
-            result.Regions.Should().Equal(Region.France, Region.Europe, Region.World, Region.Usa, Region.Australia, Region.Japan);
-            result.Languages.Should().BeEmpty();
-            result.IsMultiLanguage.Should().BeTrue();
+            result.Criteria.Regions.Should().Equal(Region.France, Region.Europe, Region.World, Region.Usa, Region.Australia, Region.Japan);
+            result.Criteria.Languages.Should().BeEmpty();
+            result.Criteria.IsMultiLanguage.Should().BeTrue();
         }
 
         // Not measured: naming of the No-Intro and Redump sets
@@ -176,7 +176,7 @@ namespace NzbDrone.Core.Test.ParserTests
             var result = GameReleaseParser.Parse(releaseTitle);
 
             result.GameTitle.Should().Be(gameTitle);
-            result.Regions.Should().Equal(region);
+            result.Criteria.Regions.Should().Equal(region);
         }
 
         [TestCase("[Switch] Stray (v1.6.0) [EU MULTI] XCI", "XCI")]
@@ -195,7 +195,24 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("[ANDROID] MOBIUS.FINAL.FANTASY.V2.1.105.MULTI [APK]")]
         public void should_parse_formats_of_the_platform(string releaseTitle, params string[] expected)
         {
-            GameReleaseParser.Parse(releaseTitle).Formats.Should().Equal(expected);
+            GameReleaseParser.Parse(releaseTitle).Criteria.Formats.Should().Equal(expected);
+        }
+
+        [TestCase("[PS2] [FULLSET] PAL [EU-MULTI] Redump (CHD) ZIP")]
+        [TestCase("[PS2] Final Fantasy XII (Europe) [Redump] ISO", Description = "Not measured")]
+        [TestCase("[SNES] Chrono Trigger (USA) (No-Intro)", Description = "Not measured")]
+        [TestCase("[SNES] Chrono Trigger (USA) [!]", Description = "Not measured")]
+        public void should_parse_verified_dump(string releaseTitle)
+        {
+            GameReleaseParser.Parse(releaseTitle).Criteria.IsVerifiedDump.Should().BeTrue();
+        }
+
+        [TestCase("[Switch] Stray (v1.6.0) [EU MULTI] XCI")]
+        [TestCase("7.Days.To.Die.V3.5.0-RUNE")]
+        [TestCase("[PS2] Oh No! Intro [EU] ISO", Description = "Not measured")]
+        public void should_not_guess_that_a_dump_is_verified(string releaseTitle)
+        {
+            GameReleaseParser.Parse(releaseTitle).Criteria.IsVerifiedDump.Should().BeFalse();
         }
 
         [TestCase("[SWITCH] Balatro (v1.1.3.2024) [EU - MULTI] NSP", "1.1.3.2024")]
@@ -339,7 +356,7 @@ namespace NzbDrone.Core.Test.ParserTests
 
             result.GameTitle.Should().Be("Esprit Dog Chiot Formation Complete 2023 VFF 720p WEB AAC 2.0 x264");
             result.Version.Should().BeNull();
-            result.Formats.Should().BeEmpty();
+            result.Criteria.Formats.Should().BeEmpty();
         }
 
         [TestCase(null)]

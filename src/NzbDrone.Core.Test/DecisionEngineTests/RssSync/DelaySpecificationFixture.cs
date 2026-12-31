@@ -121,7 +121,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         {
             _remoteContent.Release.PublishDate = DateTime.UtcNow;
             _remoteContent.ParsedContentInfo.Quality = new QualityModel(Quality.Bluray720p);
-            _remoteContent.ParsedContentInfo.Languages = new List<Language> { Language.French };
+            _remoteContent.ParsedContentInfo.Criteria.Languages = new List<Language> { Language.French };
 
             _delayProfile.UsenetDelay = 720;
 
@@ -136,7 +136,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
 
             _remoteContent.Release.PublishDate = DateTime.UtcNow;
             _remoteContent.ParsedContentInfo.Quality = new QualityModel(Quality.Bluray720p);
-            _remoteContent.ParsedContentInfo.Languages = new List<Language> { Language.French };
+            _remoteContent.ParsedContentInfo.Criteria.Languages = new List<Language> { Language.French };
 
             Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeTrue();
         }

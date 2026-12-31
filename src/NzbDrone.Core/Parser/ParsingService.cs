@@ -97,7 +97,7 @@ namespace NzbDrone.Core.Parser
                 ParsedContentInfo = parsedContentInfo,
                 Game = game,
                 Platform = platform,
-                Languages = parsedContentInfo.Languages
+                Languages = parsedContentInfo.Criteria.Languages
             };
 
             if (game != null)

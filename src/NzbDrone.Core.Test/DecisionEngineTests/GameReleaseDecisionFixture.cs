@@ -55,7 +55,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                       ParsedContentInfo = parsed,
                       Game = _game,
                       Contents = new List<Content> { content },
-                      Languages = parsed.Languages
+                      Languages = parsed.Criteria.Languages
                   });
 
             Mocker.GetMock<IDelayProfileService>()

@@ -50,6 +50,9 @@ public static class GameReleaseParser
     private static readonly Regex RecompRegex = new(@"\[recomp(?:iled)?\]|(?<![a-z0-9])nsw2?[\s._]for[\s._]pc(?![a-z0-9])", RegexOptions.IgnoreCase | RegexOptions.Compiled);
     private static readonly Regex MultipleGamesRegex = new(@"\[pack\]|full[\s._-]?set(?![a-z])", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
+    // The sets of verified dumps, and the GoodTools mark
+    private static readonly Regex VerifiedDumpRegex = new(@"(?<![a-z0-9])(?:redump|no-intro)(?![a-z0-9])|\[!\]", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
     private static readonly Regex TitleGroupRegex = new(@"^\S+-(?<group>(?=\w*[a-z])\w+)[\s.]*$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
     private static readonly Regex DetailsGroupRegex = new(@"-\s*(?<group>(?=\w*[a-z])\w+)[\s.]*(?=[\[(]|$)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
     private static readonly Regex BlockGroupRegex = new(@"\[(?:(?<group>LinuxRuleZ)|(?<group>\w+)\s+Repack)\]", RegexOptions.IgnoreCase | RegexOptions.Compiled);
@@ -178,14 +181,13 @@ public static class GameReleaseParser
 
         var version = VersionRegex.Match(details);
 
-        var result = new ParsedContentInfo
+        return new ParsedContentInfo
         {
             ReleaseTitle = releaseTitle,
             GameTitle = title,
             Quality = QualityParser.ParseQuality(releaseTitle),
             PlatformKey = platform?.Key,
-            IsMultiLanguage = MultiRegex.IsMatch(details),
-            Formats = ParseFormats(platform, details),
+            Criteria = ParseCriteria(platform, details),
             Version = version.Success ? version.Groups["version"].Value : null,
             ReleaseGroup = ParseGroup(titleGroup, details),
             Contents = ParseContents(details, (marker.Groups["notbase"].Success && marker.Index == detailsStart) || OnlyRegex.IsMatch(details)),
@@ -193,13 +195,23 @@ public static class GameReleaseParser
             IsRecomp = RecompRegex.IsMatch(details),
             IsMacOrLinux = isMacOrLinux
         };
+    }
+
+    private static ReleaseCriteria ParseCriteria(PlatformDefinition platform, string details)
+    {
+        var criteria = new ReleaseCriteria
+        {
+            IsMultiLanguage = MultiRegex.IsMatch(details),
+            Formats = ParseFormats(platform, details),
+            IsVerifiedDump = VerifiedDumpRegex.IsMatch(details)
+        };
 
         foreach (var codes in ReadCodeBlocks(details))
         {
-            AddRegionsAndLanguages(codes, result);
+            AddRegionsAndLanguages(codes, criteria);
         }
 
-        return result;
+        return criteria;
     }
 
     // A region block in round brackets starts the details too, unlike "(3D Remake)"
@@ -246,9 +258,8 @@ public static class GameReleaseParser
             return [];
         }
 
-        // "BIN/CUE" is one format, named by either of its two files
         return CodeRegex.Matches(details)
-            .Select(c => platform.Formats.FirstOrDefault(f => f.Split('/').Contains(c.Value, StringComparer.OrdinalIgnoreCase)))
+            .Select(c => platform.FindFormat(c.Value))
             .Where(f => f != null)
             .Distinct()
             .ToList();
@@ -325,22 +336,22 @@ public static class GameReleaseParser
         return codes.Count > 0 && codes.All(c => RegionCodes.ContainsKey(c) || LanguageCodes.ContainsKey(c) || MultiRegex.IsMatch(c));
     }
 
-    private static void AddRegionsAndLanguages(List<string> codes, ParsedContentInfo result)
+    private static void AddRegionsAndLanguages(List<string> codes, ReleaseCriteria criteria)
     {
         for (var i = 0; i < codes.Count; i++)
         {
             if (RegionCodes.TryGetValue(codes[i], out var region) || IsCountry(codes, i, out region))
             {
-                result.Regions.Add(region);
+                criteria.Regions.Add(region);
             }
             else if (LanguageCodes.TryGetValue(codes[i], out var language))
             {
-                result.Languages.Add(language);
+                criteria.Languages.Add(language);
             }
         }
 
-        result.Regions = result.Regions.Distinct().ToList();
-        result.Languages = result.Languages.Distinct().ToList();
+        criteria.Regions = criteria.Regions.Distinct().ToList();
+        criteria.Languages = criteria.Languages.Distinct().ToList();
     }
 
     // FR is a language in [EU-FR], [WIN FR] and [FR], a country in [FR-EUR-USA] and [FR-MULTI]

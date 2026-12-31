@@ -12,7 +12,7 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Aggregation.Aggregators.Augment
 
         public AugmentLanguageResult AugmentLanguage(LocalContent localContent, DownloadClientItem downloadClientItem)
         {
-            var languages = localContent.DownloadClientContentInfo?.Languages;
+            var languages = localContent.DownloadClientContentInfo?.Criteria.Languages;
 
             if (languages == null)
             {

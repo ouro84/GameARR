@@ -65,7 +65,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             var remoteContent = new RemoteContent();
             remoteContent.ParsedContentInfo = new ParsedContentInfo();
             remoteContent.ParsedContentInfo.Quality = quality;
-            remoteContent.ParsedContentInfo.Languages = new List<Language> { language };
+            remoteContent.ParsedContentInfo.Criteria.Languages = new List<Language> { language };
 
             remoteContent.Contents = new List<Content>();
             remoteContent.Contents.AddRange(contents);

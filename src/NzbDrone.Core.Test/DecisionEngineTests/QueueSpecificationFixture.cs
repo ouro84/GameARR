@@ -70,7 +70,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _remoteContent = Builder<RemoteContent>.CreateNew()
                                                    .With(r => r.Game = _game)
                                                    .With(r => r.Contents = new List<Content> { _content })
-                                                   .With(r => r.ParsedContentInfo = new ParsedContentInfo { Quality = new QualityModel(Quality.DVD), Languages = new List<Language> { Language.Spanish } })
+                                                   .With(r => r.ParsedContentInfo = new ParsedContentInfo { Quality = new QualityModel(Quality.DVD), Criteria = new ReleaseCriteria { Languages = new List<Language> { Language.Spanish } } })
                                                    .With(r => r.CustomFormats = new List<CustomFormat>())
                                                    .Build();
 
@@ -138,7 +138,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 .With(r => r.ParsedContentInfo = new ParsedContentInfo
                 {
                     Quality = new QualityModel(Quality.DVD),
-                    Languages = new List<Language> { Language.Spanish }
+                    Criteria = new ReleaseCriteria { Languages = new List<Language> { Language.Spanish } }
                 })
                 .With(r => r.CustomFormats = new List<CustomFormat>())
                 .With(r => r.Release = _releaseInfo)
@@ -160,7 +160,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                                       .With(r => r.ParsedContentInfo = new ParsedContentInfo
                                                                                        {
                                                                                            Quality = new QualityModel(Quality.SDTV),
-                                                                                           Languages = new List<Language> { Language.Spanish }
+                                                                                           Criteria = new ReleaseCriteria { Languages = new List<Language> { Language.Spanish } }
                                                                                        })
                                                       .With(r => r.Release = _releaseInfo)
                                                       .With(r => r.CustomFormats = new List<CustomFormat>())
@@ -181,7 +181,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                                       .With(r => r.ParsedContentInfo = new ParsedContentInfo
                                                       {
                                                           Quality = new QualityModel(Quality.SDTV),
-                                                          Languages = new List<Language> { Language.English }
+                                                          Criteria = new ReleaseCriteria { Languages = new List<Language> { Language.English } }
                                                       })
                                                       .With(r => r.Release = _releaseInfo)
                                                       .With(r => r.CustomFormats = new List<CustomFormat>())
@@ -228,7 +228,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 .With(r => r.ParsedContentInfo = new ParsedContentInfo
                 {
                     Quality = new QualityModel(Quality.DVD),
-                    Languages = new List<Language> { Language.Spanish },
+                    Criteria = new ReleaseCriteria { Languages = new List<Language> { Language.Spanish } },
                 })
                 .With(r => r.Release = _releaseInfo)
                 .With(r => r.CustomFormats = lowFormat)
@@ -247,7 +247,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                                       .With(r => r.ParsedContentInfo = new ParsedContentInfo
                                                                                        {
                                                                                            Quality = new QualityModel(Quality.DVD),
-                                                                                           Languages = new List<Language> { Language.Spanish },
+                                                                                           Criteria = new ReleaseCriteria { Languages = new List<Language> { Language.Spanish } },
                                                                                        })
                                                       .With(r => r.Release = _releaseInfo)
                                                       .With(r => r.CustomFormats = new List<CustomFormat>())
@@ -268,7 +268,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                                       .With(r => r.ParsedContentInfo = new ParsedContentInfo
                                                                                        {
                                                                                            Quality = new QualityModel(Quality.HDTV720p),
-                                                                                           Languages = new List<Language> { Language.English }
+                                                                                           Criteria = new ReleaseCriteria { Languages = new List<Language> { Language.English } }
                                                                                        })
                                                       .With(r => r.Release = _releaseInfo)
                                                       .With(r => r.CustomFormats = new List<CustomFormat>())
@@ -287,7 +287,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                                       .With(r => r.ParsedContentInfo = new ParsedContentInfo
                                                       {
                                                           Quality = new QualityModel(Quality.HDTV720p),
-                                                          Languages = new List<Language> { Language.English }
+                                                          Criteria = new ReleaseCriteria { Languages = new List<Language> { Language.English } }
                                                       })
                                                       .With(r => r.Release = _releaseInfo)
                                                       .With(r => r.CustomFormats = new List<CustomFormat>())
@@ -306,7 +306,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                                       .With(r => r.ParsedContentInfo = new ParsedContentInfo
                                                       {
                                                           Quality = new QualityModel(Quality.HDTV720p),
-                                                          Languages = new List<Language> { Language.English }
+                                                          Criteria = new ReleaseCriteria { Languages = new List<Language> { Language.English } }
                                                       })
                                                       .With(r => r.Release = _releaseInfo)
                                                       .With(r => r.CustomFormats = new List<CustomFormat>())
@@ -327,7 +327,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                                       .With(r => r.ParsedContentInfo = new ParsedContentInfo
                                                       {
                                                           Quality = new QualityModel(Quality.HDTV720p),
-                                                          Languages = new List<Language> { Language.English }
+                                                          Criteria = new ReleaseCriteria { Languages = new List<Language> { Language.English } }
                                                       })
                                                       .With(r => r.Release = _releaseInfo)
                                                       .With(r => r.CustomFormats = new List<CustomFormat>())
@@ -351,7 +351,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                                                                             Quality =
                                                                                                 new QualityModel(
                                                                                                 Quality.HDTV720p),
-                                                                                            Languages = new List<Language> { Language.English }
+                                                                                            Criteria = new ReleaseCriteria { Languages = new List<Language> { Language.English } }
                                                                                         })
                                                        .With(r => r.Release = _releaseInfo)
                                                        .TheFirst(1)
@@ -376,7 +376,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                                                       .With(r => r.ParsedContentInfo = new ParsedContentInfo
                                                       {
                                                           Quality = new QualityModel(Quality.HDTV720p),
-                                                          Languages = new List<Language> { Language.Spanish }
+                                                          Criteria = new ReleaseCriteria { Languages = new List<Language> { Language.Spanish } }
                                                       })
                                                       .With(r => r.Release = _releaseInfo)
                                                       .With(r => r.CustomFormats = new List<CustomFormat>())
@@ -396,7 +396,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 .With(r => r.ParsedContentInfo = new ParsedContentInfo
                 {
                     Quality = new QualityModel(Quality.DVD),
-                    Languages = new List<Language> { Language.English }
+                    Criteria = new ReleaseCriteria { Languages = new List<Language> { Language.English } }
                 })
                 .With(r => r.Release = _releaseInfo)
                 .With(r => r.CustomFormats = new List<CustomFormat>())
@@ -418,7 +418,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 .With(r => r.ParsedContentInfo = new ParsedContentInfo
                 {
                     Quality = new QualityModel(Quality.Bluray1080p),
-                    Languages = new List<Language> { Language.Spanish }
+                    Criteria = new ReleaseCriteria { Languages = new List<Language> { Language.Spanish } }
                 })
                 .With(r => r.Release = _releaseInfo)
                 .With(r => r.CustomFormats = new List<CustomFormat>())
@@ -439,7 +439,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 .With(r => r.ParsedContentInfo = new ParsedContentInfo
                 {
                     Quality = new QualityModel(Quality.DVD),
-                    Languages = new List<Language> { Language.Spanish }
+                    Criteria = new ReleaseCriteria { Languages = new List<Language> { Language.Spanish } }
                 })
                 .With(r => r.Release = _releaseInfo)
                 .With(r => r.CustomFormats = new List<CustomFormat>())
@@ -466,7 +466,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                 .With(r => r.ParsedContentInfo = new ParsedContentInfo
                 {
                     Quality = new QualityModel(Quality.HDTV720p),
-                    Languages = new List<Language> { Language.English }
+                    Criteria = new ReleaseCriteria { Languages = new List<Language> { Language.English } }
                 })
                 .With(r => r.Release = _releaseInfo)
                 .With(r => r.CustomFormats = new List<CustomFormat>())
