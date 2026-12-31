@@ -1,0 +1,19 @@
+.criteria {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  gap: 6px 12px;
+}
+
+.criterion {
+  color: var(--inkMuted);
+  font-weight: normal;
+}
+
+.values {
+  margin: 0;
+  color: var(--ink);
+}

@@ -1,0 +1,9 @@
+.dragHandle {
+  flex-shrink: 0;
+  color: var(--inkFaint);
+  gap: 6px;
+}
+
+.isDragging {
+  opacity: 0.4;
+}

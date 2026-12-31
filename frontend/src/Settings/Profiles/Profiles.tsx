@@ -6,7 +6,7 @@ import settingsStyles from 'Settings/Settings.module.css';
 import SettingsPage from 'Settings/SettingsPage';
 import translate from 'Utilities/String/translate';
 import DelayProfiles from './Delay/DelayProfiles';
-import QualityProfiles from './Quality/QualityProfiles';
+import PreferenceProfiles from './Preference/PreferenceProfiles';
 import ReleaseProfiles from './Release/ReleaseProfiles';
 
 function Profiles() {
@@ -21,11 +21,11 @@ function Profiles() {
 
           <div className={settingsStyles.pageSection}>
             <SectionHeading
-              title={translate('QualityProfiles')}
-              description={translate('QualityProfilesSectionDescription')}
+              title={translate('PreferenceProfiles')}
+              description={translate('PreferenceProfilesSectionDescription')}
             />
 
-            <QualityProfiles />
+            <PreferenceProfiles />
           </div>
 
           <div className={settingsStyles.pageSection}>

@@ -1,0 +1,46 @@
+.alert {
+  composes: alert from 'Components/Alert.module.css';
+
+  margin-bottom: 16px;
+}
+
+.failures {
+  margin: 8px 0 0;
+  padding-left: 20px;
+}
+
+.help {
+  margin: 0 0 16px;
+  max-width: 70ch;
+  color: var(--inkMuted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.platforms {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 0 16px;
+}
+
+.platform {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  color: var(--ink);
+  font-weight: normal;
+  font-size: 13px;
+  cursor: pointer;
+  gap: 10px;
+}
+
+.selectAll {
+  composes: platform;
+
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--borderColor);
+}
+
+.checkContainer {
+  flex: 0 0 auto;
+}

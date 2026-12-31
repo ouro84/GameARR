@@ -1,0 +1,47 @@
+.item {
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  border-top: 1px solid var(--borderColor);
+  gap: 10px;
+
+  &:first-child {
+    border-top: 0;
+  }
+
+  &:hover {
+    background-color: var(--paperCard);
+  }
+}
+
+.checkContainer {
+  flex: 0 0 auto;
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  margin: 0;
+  min-width: 0;
+  min-height: 38px;
+  color: var(--ink);
+  font-weight: normal;
+  font-size: 13px;
+  cursor: pointer;
+  gap: 10px;
+}
+
+.refusedLabel {
+  composes: label;
+
+  color: var(--inkMuted);
+}
+
+.rank {
+  min-width: 2ch;
+  color: var(--inkMuted);
+  text-align: right;
+  font-size: 11px;
+  font-family: var(--monoSpaceFontFamily);
+}
