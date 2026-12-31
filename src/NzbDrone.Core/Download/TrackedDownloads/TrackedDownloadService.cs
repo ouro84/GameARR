@@ -167,6 +167,12 @@ namespace NzbDrone.Core.Download.TrackedDownloads
 
                     if (trackedDownload.RemoteContent != null)
                     {
+                        // The download client may rename the release, the grab keeps what decided it
+                        if (grabbedEvent?.Criteria != null && trackedDownload.RemoteContent.ParsedContentInfo != null)
+                        {
+                            trackedDownload.RemoteContent.ParsedContentInfo.Criteria = grabbedEvent.Criteria;
+                        }
+
                         trackedDownload.RemoteContent.Release ??= new ReleaseInfo();
                         trackedDownload.RemoteContent.Release.Indexer = trackedDownload.Indexer;
                         trackedDownload.RemoteContent.Release.Title = trackedDownload.RemoteContent.ParsedContentInfo?.ReleaseTitle;
@@ -264,6 +270,7 @@ namespace NzbDrone.Core.Download.TrackedDownloads
             {
                 // The name of a PC release does not say its platform, the category of the indexer did when it was grabbed
                 parsedContentInfo.PlatformKey ??= trackedDownload.RemoteContent?.Platform?.Key;
+                parsedContentInfo.Criteria = trackedDownload.RemoteContent?.ParsedContentInfo?.Criteria ?? parsedContentInfo.Criteria;
             }
 
             trackedDownload.RemoteContent = parsedContentInfo == null ? null : _parsingService.Map(parsedContentInfo);

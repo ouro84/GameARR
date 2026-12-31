@@ -58,7 +58,7 @@ public class ParseController : Controller
             _aggregationService.Augment(remoteContent);
 
             remoteContent.CustomFormats = _formatCalculator.ParseCustomFormat(remoteContent, 0);
-            remoteContent.CustomFormatScore = remoteContent.Game?.QualityProfile?.Value.CalculateCustomFormatScore(remoteContent.CustomFormats) ?? 0;
+            remoteContent.CustomFormatScore = remoteContent.Platform?.PreferenceProfile.CalculateCustomFormatScore(remoteContent.CustomFormats) ?? 0;
 
             return TypedResults.Ok(new ParseResource
             {

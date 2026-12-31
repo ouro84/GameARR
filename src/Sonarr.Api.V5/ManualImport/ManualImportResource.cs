@@ -38,7 +38,6 @@ public static class ManualImportResourceMapper
     public static ManualImportResource ToResource(this ManualImportItem model)
     {
         var customFormats = model.CustomFormats;
-        var customFormatScore = model.Game?.QualityProfile?.Value?.CalculateCustomFormatScore(customFormats) ?? 0;
 
         return new ManualImportResource
         {
@@ -56,7 +55,7 @@ public static class ManualImportResourceMapper
             Quality = model.Quality,
             Languages = model.Languages,
             CustomFormats = customFormats.ToResource(false),
-            CustomFormatScore = customFormatScore,
+            CustomFormatScore = model.CustomFormatScore,
 
             // QualityWeight
             DownloadId = model.DownloadId,

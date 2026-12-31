@@ -127,6 +127,29 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
+        public void should_get_the_criteria_of_the_files_whose_release_is_known()
+        {
+            var files = Builder<ContentFile>.CreateListOfSize(2)
+                .All()
+                .With(c => c.PlatformId = 3)
+                .With(c => c.Quality = new QualityModel(Quality.Bluray1080p))
+                .With(c => c.Languages = new List<Language> { Language.English })
+                .TheFirst(1)
+                .With(c => c.Criteria = new ReleaseCriteria { Languages = [Language.French], Formats = ["ISO"] })
+                .TheLast(1)
+                .With(c => c.Criteria = null)
+                .BuildListOfNew();
+
+            Db.InsertMany(files);
+
+            var file = Subject.GetCriteriaOfFiles().Should().ContainSingle().Subject;
+
+            file.Id.Should().Be(files[0].Id);
+            file.PlatformId.Should().Be(3);
+            file.Criteria.Should().BeEquivalentTo(files[0].Criteria);
+        }
+
+        [Test]
         public void should_delete_files_by_gameId()
         {
             var items = Builder<ContentFile>.CreateListOfSize(5)

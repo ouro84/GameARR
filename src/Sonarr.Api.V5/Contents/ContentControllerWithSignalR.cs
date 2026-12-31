@@ -3,8 +3,10 @@ using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.Datastore.Events;
 using NzbDrone.Core.DecisionEngine.Specifications;
 using NzbDrone.Core.Download;
+using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging.Events;
+using NzbDrone.Core.Platforms;
 using NzbDrone.Core.Tv;
 using NzbDrone.SignalR;
 using Sonarr.Api.V5.ContentFiles;
@@ -22,11 +24,13 @@ public abstract class ContentControllerWithSignalR : RestControllerWithSignalR<C
     protected readonly IGameService _gameService;
     protected readonly IUpgradableSpecification _upgradableSpecification;
     protected readonly ICustomFormatCalculationService _formatCalculator;
+    protected readonly IPlatformService _platformService;
 
     protected ContentControllerWithSignalR(IContentService contentService,
                                        IGameService gameService,
                                        IUpgradableSpecification upgradableSpecification,
                                        ICustomFormatCalculationService formatCalculator,
+                                       IPlatformService platformService,
                                        IBroadcastSignalRMessage signalRBroadcaster)
         : base(signalRBroadcaster)
     {
@@ -34,12 +38,14 @@ public abstract class ContentControllerWithSignalR : RestControllerWithSignalR<C
         _gameService = gameService;
         _upgradableSpecification = upgradableSpecification;
         _formatCalculator = formatCalculator;
+        _platformService = platformService;
     }
 
     protected ContentControllerWithSignalR(IContentService contentService,
                                        IGameService gameService,
                                        IUpgradableSpecification upgradableSpecification,
                                        ICustomFormatCalculationService formatCalculator,
+                                       IPlatformService platformService,
                                        IBroadcastSignalRMessage signalRBroadcaster,
                                        string resource)
         : base(signalRBroadcaster)
@@ -48,6 +54,7 @@ public abstract class ContentControllerWithSignalR : RestControllerWithSignalR<C
         _gameService = gameService;
         _upgradableSpecification = upgradableSpecification;
         _formatCalculator = formatCalculator;
+        _platformService = platformService;
     }
 
     protected override ContentResource GetResourceById(int id)
@@ -55,6 +62,11 @@ public abstract class ContentControllerWithSignalR : RestControllerWithSignalR<C
         var content = _contentService.GetContent(id);
         var resource = MapToResource(content, true, true, true);
         return resource;
+    }
+
+    private ContentFileResource? MapToResource(ContentFile? contentFile, Game game)
+    {
+        return contentFile?.ToResource(game, _platformService.GetById(contentFile.PlatformId).PreferenceProfile, _upgradableSpecification, _formatCalculator);
     }
 
     protected ContentResource MapToResource(Content content, bool includeGame, bool includeContentFile, bool includeImages)
@@ -72,7 +84,7 @@ public abstract class ContentControllerWithSignalR : RestControllerWithSignalR<C
 
             if (includeContentFile && content.ContentFileId != 0)
             {
-                resource.ContentFile = content.ContentFile.Value?.ToResource(game, _upgradableSpecification, _formatCalculator);
+                resource.ContentFile = MapToResource(content.ContentFile.Value, game);
             }
 
             if (includeImages)
@@ -106,7 +118,7 @@ public abstract class ContentControllerWithSignalR : RestControllerWithSignalR<C
 
                 if (includeContentFile && content.ContentFileId != 0)
                 {
-                    resource.ContentFile = content.ContentFile.Value?.ToResource(game, _upgradableSpecification, _formatCalculator);
+                    resource.ContentFile = MapToResource(content.ContentFile.Value, game);
                 }
 
                 if (includeImages)

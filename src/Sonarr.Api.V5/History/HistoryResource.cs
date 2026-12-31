@@ -1,6 +1,7 @@
 using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.History;
 using NzbDrone.Core.Languages;
+using NzbDrone.Core.Profiles.Preferences;
 using NzbDrone.Core.Qualities;
 using Sonarr.Api.V5.Contents;
 using Sonarr.Api.V5.CustomFormats;
@@ -29,10 +30,10 @@ public class HistoryResource : RestResource
 
 public static class HistoryResourceMapper
 {
-    public static HistoryResource ToResource(this ContentHistory model, ICustomFormatCalculationService formatCalculator)
+    public static HistoryResource ToResource(this ContentHistory model, PreferenceProfile profile, ICustomFormatCalculationService formatCalculator)
     {
         var customFormats = formatCalculator.ParseCustomFormat(model, model.Game);
-        var customFormatScore = model.Game.QualityProfile.Value.CalculateCustomFormatScore(customFormats);
+        var customFormatScore = profile.CalculateCustomFormatScore(customFormats);
 
         return new HistoryResource
         {

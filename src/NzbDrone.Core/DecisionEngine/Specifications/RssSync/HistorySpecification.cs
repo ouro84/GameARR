@@ -2,7 +2,6 @@ using System;
 using NLog;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Configuration;
-using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.History;
 using NzbDrone.Core.Parser.Model;
 
@@ -11,20 +10,17 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
     public class HistorySpecification : IDownloadDecisionEngineSpecification
     {
         private readonly IHistoryService _historyService;
-        private readonly UpgradableSpecification _upgradableSpecification;
-        private readonly ICustomFormatCalculationService _formatService;
+        private readonly IUpgradableSpecification _upgradableSpecification;
         private readonly IConfigService _configService;
         private readonly Logger _logger;
 
         public HistorySpecification(IHistoryService historyService,
-                                    UpgradableSpecification upgradableSpecification,
-                                    ICustomFormatCalculationService formatService,
+                                    IUpgradableSpecification upgradableSpecification,
                                     IConfigService configService,
                                     Logger logger)
         {
             _historyService = historyService;
             _upgradableSpecification = upgradableSpecification;
-            _formatService = formatService;
             _configService = configService;
             _logger = logger;
         }
@@ -41,7 +37,6 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
             }
 
             var cdhEnabled = _configService.EnableCompletedDownloadHandling;
-            var qualityProfile = subject.Game.QualityProfile.Value;
 
             _logger.Debug("Performing history status check on report");
 
@@ -59,60 +54,21 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
                         continue;
                     }
 
-                    var customFormats = _formatService.ParseCustomFormat(mostRecent, subject.Game);
-
-                    // The game is the same as the one in history since it's the same content.
-                    // Instead of fetching the game from the DB reuse the known game.
-                    var cutoffUnmet = _upgradableSpecification.CutoffNotMet(
-                        subject.Game.QualityProfile,
-                        mostRecent.Quality,
-                        customFormats,
-                        subject.ParsedContentInfo.Quality);
-
-                    var upgradeableRejectReason = _upgradableSpecification.IsUpgradable(
-                        subject.Game.QualityProfile,
-                        mostRecent.Quality,
-                        customFormats,
-                        subject.ParsedContentInfo.Quality,
-                        subject.CustomFormats);
-
-                    if (!cutoffUnmet)
-                    {
-                        if (recent)
-                        {
-                            return DownloadSpecDecision.Reject(DownloadRejectionReason.HistoryRecentCutoffMet, "Recent grab event in history already meets cutoff: {0}", mostRecent.Quality);
-                        }
-
-                        return DownloadSpecDecision.Reject(DownloadRejectionReason.HistoryCdhDisabledCutoffMet, "CDH is disabled and grab event in history already meets cutoff: {0}", mostRecent.Quality);
-                    }
-
                     var rejectionSubject = recent ? "Recent" : "CDH is disabled and";
 
-                    switch (upgradeableRejectReason)
+                    switch (_upgradableSpecification.IsUpgradable(subject.Platform.PreferenceProfile, mostRecent.Criteria, subject.ParsedContentInfo.Criteria))
                     {
-                        case UpgradeableRejectReason.None:
-                            continue;
+                        case UpgradeableRejectReason.CutoffMet:
+                            var reason = recent ? DownloadRejectionReason.HistoryRecentCutoffMet : DownloadRejectionReason.HistoryCdhDisabledCutoffMet;
 
-                        case UpgradeableRejectReason.BetterQuality:
-                            return DownloadSpecDecision.Reject(DownloadRejectionReason.HistoryHigherPreference, "{0} grab event in history is of equal or higher preference: {1}", rejectionSubject, mostRecent.Quality);
+                            return DownloadSpecDecision.Reject(reason, "{0} grab event in history cannot be improved: {1}", rejectionSubject, mostRecent.Criteria);
 
-                        case UpgradeableRejectReason.BetterRevision:
-                            return DownloadSpecDecision.Reject(DownloadRejectionReason.HistoryHigherRevision, "{0} grab event in history is of equal or higher revision: {1}", rejectionSubject, mostRecent.Quality.Revision);
-
-                        case UpgradeableRejectReason.QualityCutoff:
-                            return DownloadSpecDecision.Reject(DownloadRejectionReason.HistoryCutoffMet, "{0} grab event in history meets quality cutoff: {1}", rejectionSubject, qualityProfile.Items[qualityProfile.GetIndex(qualityProfile.Cutoff).Index]);
-
-                        case UpgradeableRejectReason.CustomFormatCutoff:
-                            return DownloadSpecDecision.Reject(DownloadRejectionReason.HistoryCustomFormatCutoffMet, "{0} grab event in history meets Custom Format cutoff: {1}", rejectionSubject, qualityProfile.CutoffFormatScore);
-
-                        case UpgradeableRejectReason.CustomFormatScore:
-                            return DownloadSpecDecision.Reject(DownloadRejectionReason.HistoryCustomFormatScore, "{0} grab event in history has an equal or higher Custom Format score: {1}", rejectionSubject, qualityProfile.CalculateCustomFormatScore(customFormats));
-
-                        case UpgradeableRejectReason.MinCustomFormatScore:
-                            return DownloadSpecDecision.Reject(DownloadRejectionReason.HistoryCustomFormatScoreIncrement, "{0} grab event in history has Custom Format score within Custom Format score increment: {1}", rejectionSubject, qualityProfile.MinUpgradeFormatScore);
+                        case UpgradeableRejectReason.UnknownCriteria:
+                        case UpgradeableRejectReason.HigherPreference:
+                            return DownloadSpecDecision.Reject(DownloadRejectionReason.HistoryHigherPreference, "{0} grab event in history is of equal or higher preference: {1}", rejectionSubject, mostRecent.Criteria);
 
                         case UpgradeableRejectReason.UpgradesNotAllowed:
-                            return DownloadSpecDecision.Reject(DownloadRejectionReason.HistoryUpgradesNotAllowed, "{0} grab event in history and Quality Profile '{1}' does not allow upgrades", rejectionSubject, qualityProfile.Name);
+                            return DownloadSpecDecision.Reject(DownloadRejectionReason.HistoryUpgradesNotAllowed, "{0} grab event in history and the Preference Profile of {1} does not allow upgrades", rejectionSubject, subject.Platform.Name);
                     }
                 }
             }

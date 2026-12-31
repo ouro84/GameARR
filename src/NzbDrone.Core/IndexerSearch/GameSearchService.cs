@@ -5,6 +5,7 @@ using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Instrumentation.Extensions;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.Messaging.Commands;
+using NzbDrone.Core.Platforms;
 using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.IndexerSearch
@@ -15,18 +16,21 @@ namespace NzbDrone.Core.IndexerSearch
         private readonly IContentService _contentService;
         private readonly ISearchForReleases _releaseSearchService;
         private readonly IProcessDownloadDecisions _processDownloadDecisions;
+        private readonly IPlatformService _platformService;
         private readonly Logger _logger;
 
         public GameSearchService(IGameService gameService,
                                    IContentService contentService,
                                    ISearchForReleases releaseSearchService,
                                    IProcessDownloadDecisions processDownloadDecisions,
+                                   IPlatformService platformService,
                                    Logger logger)
         {
             _gameService = gameService;
             _contentService = contentService;
             _releaseSearchService = releaseSearchService;
             _processDownloadDecisions = processDownloadDecisions;
+            _platformService = platformService;
             _logger = logger;
         }
 
@@ -35,7 +39,6 @@ namespace NzbDrone.Core.IndexerSearch
             var game = _gameService.GetGame(message.GameId);
             var downloadedCount = 0;
             var userInvokedSearch = message.Trigger == CommandTrigger.Manual;
-            var profile = game.QualityProfile.Value;
             var searched = new SearchedReleases();
 
             if (game.Ports.None(s => s.Monitored))
@@ -66,7 +69,8 @@ namespace NzbDrone.Core.IndexerSearch
                         continue;
                     }
 
-                    var decisions = _releaseSearchService.PortSearch(message.GameId, port.PlatformId, !profile.UpgradeAllowed, true, userInvokedSearch, false, searched).GetAwaiter().GetResult();
+                    var upgradeAllowed = _platformService.GetById(port.PlatformId).PreferenceProfile.UpgradeAllowed;
+                    var decisions = _releaseSearchService.PortSearch(message.GameId, port.PlatformId, !upgradeAllowed, true, userInvokedSearch, false, searched).GetAwaiter().GetResult();
                     var processDecisions = _processDownloadDecisions.ProcessDecisions(decisions).GetAwaiter().GetResult();
                     downloadedCount += processDecisions.Grabbed.Count;
                 }

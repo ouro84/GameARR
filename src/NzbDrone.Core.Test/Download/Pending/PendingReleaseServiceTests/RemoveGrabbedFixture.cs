@@ -7,13 +7,13 @@ using NzbDrone.Common.Extensions;
 using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.Download.Pending;
+using NzbDrone.Core.Languages;
 using NzbDrone.Core.Lifecycle;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
-using NzbDrone.Core.Profiles.Qualities;
-using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Test.Profiles.Preferences;
 using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
@@ -24,7 +24,6 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
         private DownloadDecision _temporarilyRejected;
         private Game _game;
         private Content _content;
-        private QualityProfile _profile;
         private ReleaseInfo _release;
         private ParsedContentInfo _parsedContentInfo;
         private RemoteContent _remoteContent;
@@ -39,24 +38,10 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
             _content = Builder<Content>.CreateNew()
                                        .Build();
 
-            _profile = new QualityProfile
-                       {
-                           Name = "Test",
-                           Cutoff = Quality.HDTV720p.Id,
-                           Items = new List<QualityProfileQualityItem>
-                                   {
-                                       new QualityProfileQualityItem { Allowed = true, Quality = Quality.HDTV720p },
-                                       new QualityProfileQualityItem { Allowed = true, Quality = Quality.WEBDL720p },
-                                       new QualityProfileQualityItem { Allowed = true, Quality = Quality.Bluray720p }
-                                   },
-                       };
-
-            _game.QualityProfile = _profile;
-
             _release = Builder<ReleaseInfo>.CreateNew().Build();
 
             _parsedContentInfo = Builder<ParsedContentInfo>.CreateNew()
-                                                           .With(h => h.Quality = new QualityModel(Quality.HDTV720p))
+                                                           .With(h => h.Criteria = PreferenceProfileTestHelpers.GetCriteria(Language.English))
                                                            .Build();
 
             _remoteContent = new RemoteContent();
@@ -87,7 +72,7 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
 
             Mocker.GetMock<IParsingService>()
                   .Setup(s => s.Map(It.IsAny<ParsedContentInfo>(), It.IsAny<Game>()))
-                  .Returns(new RemoteContent { Contents = new List<Content> { _content } });
+                  .Returns(new RemoteContent { Contents = new List<Content> { _content }, Platform = PreferenceProfileTestHelpers.GetPlatform() });
 
             Mocker.GetMock<IParsingService>()
                   .Setup(s => s.GetContents(It.IsAny<ParsedContentInfo>(), _game, null))
@@ -98,10 +83,10 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
                   .Returns((List<DownloadDecision> d) => d);
         }
 
-        private void GivenHeldRelease(QualityModel quality)
+        private void GivenHeldRelease(ReleaseCriteria criteria)
         {
             var parsedContentInfo = _parsedContentInfo.JsonClone();
-            parsedContentInfo.Quality = quality;
+            parsedContentInfo.Criteria = criteria;
 
             var heldReleases = Builder<PendingRelease>.CreateListOfSize(1)
                                                    .All()
@@ -119,9 +104,9 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
         }
 
         [Test]
-        public void should_delete_if_the_grabbed_quality_is_the_same()
+        public void should_delete_if_the_grabbed_release_is_equal()
         {
-            GivenHeldRelease(_parsedContentInfo.Quality);
+            GivenHeldRelease(PreferenceProfileTestHelpers.GetCriteria(Language.English));
 
             InitializeReleases();
             Subject.Handle(new ContentGrabbedEvent(_remoteContent));
@@ -130,9 +115,9 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
         }
 
         [Test]
-        public void should_delete_if_the_grabbed_quality_is_the_higher()
+        public void should_delete_if_the_grabbed_release_is_preferred()
         {
-            GivenHeldRelease(new QualityModel(Quality.SDTV));
+            GivenHeldRelease(PreferenceProfileTestHelpers.GetCriteria(Language.Spanish));
 
             InitializeReleases();
             Subject.Handle(new ContentGrabbedEvent(_remoteContent));
@@ -141,9 +126,9 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
         }
 
         [Test]
-        public void should_not_delete_if_the_grabbed_quality_is_the_lower()
+        public void should_not_delete_if_the_held_release_is_preferred()
         {
-            GivenHeldRelease(new QualityModel(Quality.Bluray720p));
+            GivenHeldRelease(PreferenceProfileTestHelpers.GetCriteria(Language.French));
 
             InitializeReleases();
             Subject.Handle(new ContentGrabbedEvent(_remoteContent));

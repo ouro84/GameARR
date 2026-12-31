@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.DecisionEngine.Specifications;
+using NzbDrone.Core.Platforms;
 using NzbDrone.Core.Tags;
 using NzbDrone.Core.Tv;
 using NzbDrone.SignalR;
@@ -20,10 +21,11 @@ namespace Sonarr.Api.V5.Calendar
         public CalendarController(IBroadcastSignalRMessage signalR,
                             IContentService contentService,
                             IGameService gameService,
-                            IUpgradableSpecification qualityUpgradableSpecification,
+                            IUpgradableSpecification upgradableSpecification,
                             ITagService tagService,
-                            ICustomFormatCalculationService formatCalculator)
-            : base(contentService, gameService, qualityUpgradableSpecification, formatCalculator, signalR)
+                            ICustomFormatCalculationService formatCalculator,
+                            IPlatformService platformService)
+            : base(contentService, gameService, upgradableSpecification, formatCalculator, platformService, signalR)
         {
             _tagService = tagService;
         }

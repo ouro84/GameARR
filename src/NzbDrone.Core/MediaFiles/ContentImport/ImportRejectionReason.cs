@@ -28,9 +28,8 @@ public enum ImportRejectionReason
     SampleIndeterminate,
     Unpacking,
     ExistingFileHasMoreContents,
-    NotQualityUpgrade,
-    NotRevisionUpgrade,
-    NotCustomFormatUpgrade,
-    NotCustomFormatUpgradeAfterRename,
+    ExistingFileUnknownCriteria,
+    NotPreferred,
+    UpgradesNotAllowed,
     MultipleGames
 }

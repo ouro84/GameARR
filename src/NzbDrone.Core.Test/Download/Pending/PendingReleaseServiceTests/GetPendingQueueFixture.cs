@@ -4,16 +4,14 @@ using System.Linq;
 using FluentAssertions;
 using Moq;
 using NUnit.Framework;
-using NzbDrone.Core.Datastore;
 using NzbDrone.Core.Download.Pending;
+using NzbDrone.Core.Languages;
 using NzbDrone.Core.Lifecycle;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Profiles.Delay;
-using NzbDrone.Core.Profiles.Qualities;
-using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
-using NzbDrone.Core.Test.Qualities;
+using NzbDrone.Core.Test.Profiles.Preferences;
 using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
@@ -31,11 +29,7 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
             _pending = new List<PendingRelease>();
             _contentIds = new Dictionary<string, int[]>();
 
-            _game = new Game
-            {
-                Id = 1,
-                QualityProfile = new LazyLoaded<QualityProfile>(new QualityProfile { Items = QualityFixture.GetDefaultQualities() })
-            };
+            _game = new Game { Id = 1 };
 
             Mocker.GetMock<IPendingReleaseRepository>()
                   .Setup(s => s.All())
@@ -58,11 +52,12 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
                   .Setup(s => s.Map(It.IsAny<ParsedContentInfo>(), It.IsAny<Game>()))
                   .Returns<ParsedContentInfo, Game>((info, _) => new RemoteContent
                   {
+                      Platform = PreferenceProfileTestHelpers.GetPlatform(),
                       Contents = _contentIds[info.ReleaseTitle].Select(n => new Content { Id = n }).ToList()
                   });
         }
 
-        private void AddPending(string title, Quality quality, params int[] contentIds)
+        private void AddPending(string title, Language language, params int[] contentIds)
         {
             _contentIds[title] = contentIds;
             _pending.Add(new PendingRelease
@@ -70,7 +65,7 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
                 Id = _pending.Count + 1,
                 GameId = _game.Id,
                 Title = title,
-                ParsedContentInfo = new ParsedContentInfo { ReleaseTitle = title, Quality = new QualityModel(quality) },
+                ParsedContentInfo = new ParsedContentInfo { ReleaseTitle = title, Criteria = PreferenceProfileTestHelpers.GetCriteria(language) },
                 Release = new ReleaseInfo { Title = title, PublishDate = DateTime.UtcNow }
             });
         }
@@ -85,8 +80,8 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
         [Test]
         public void should_keep_the_best_release_of_the_same_contents()
         {
-            AddPending("worse", Quality.HDTV720p, 1, 2);
-            AddPending("better", Quality.Bluray720p, 1, 2);
+            AddPending("worse", Language.English, 1, 2);
+            AddPending("better", Language.French, 1, 2);
 
             GetQueuedTitles().Should().Equal("better");
         }
@@ -94,8 +89,8 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
         [Test]
         public void should_ignore_the_order_of_the_contents()
         {
-            AddPending("worse", Quality.HDTV720p, 2, 1);
-            AddPending("better", Quality.Bluray720p, 1, 2);
+            AddPending("worse", Language.English, 2, 1);
+            AddPending("better", Language.French, 1, 2);
 
             GetQueuedTitles().Should().Equal("better");
         }
@@ -103,9 +98,9 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
         [Test]
         public void should_keep_releases_of_different_contents()
         {
-            AddPending("both", Quality.HDTV720p, 1, 2);
-            AddPending("first", Quality.HDTV720p, 1);
-            AddPending("second", Quality.HDTV720p, 2);
+            AddPending("both", Language.English, 1, 2);
+            AddPending("first", Language.English, 1);
+            AddPending("second", Language.English, 2);
 
             GetQueuedTitles().Should().BeEquivalentTo("both", "first", "second");
         }

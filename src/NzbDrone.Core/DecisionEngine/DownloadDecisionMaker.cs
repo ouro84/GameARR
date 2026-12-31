@@ -96,7 +96,7 @@ namespace NzbDrone.Core.DecisionEngine
                             _aggregationService.Augment(remoteContent);
 
                             remoteContent.CustomFormats = _formatCalculator.ParseCustomFormat(remoteContent, remoteContent.Release.Size);
-                            remoteContent.CustomFormatScore = remoteContent?.Game?.QualityProfile?.Value.CalculateCustomFormatScore(remoteContent.CustomFormats) ?? 0;
+                            remoteContent.CustomFormatScore = remoteContent.Platform?.PreferenceProfile.CalculateCustomFormatScore(remoteContent.CustomFormats) ?? 0;
 
                             _logger.Trace("Custom Format Score of '{0}' [{1}] calculated for '{2}'", remoteContent.CustomFormatScore, remoteContent.CustomFormats?.ConcatToString(), report.Title);
 

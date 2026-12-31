@@ -5,6 +5,7 @@ using NzbDrone.Core.Configuration;
 using NzbDrone.Core.History;
 using NzbDrone.Core.Indexers;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Profiles.Preferences;
 
 namespace NzbDrone.Core.DecisionEngine.Specifications
 {
@@ -36,6 +37,8 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                 return DownloadSpecDecision.Accept();
             }
 
+            var comparer = new ReleaseCriteriaComparer(subject.Platform.PreferenceProfile);
+
             _logger.Debug("Performing already imported check on report");
             foreach (var content in subject.Contents)
             {
@@ -63,9 +66,9 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                 }
 
                 // This is really only a guard against redownloading the same release over
-                // and over when the grabbed and imported qualities do not match, if they do
-                // match skip this check.
-                if (lastGrabbed.Quality.Equals(imported.Quality))
+                // and over when the grabbed and imported criteria do not weigh the same, if they do
+                // skip this check.
+                if (comparer.Compare(lastGrabbed.Criteria, imported.Criteria) == 0)
                 {
                     continue;
                 }

@@ -12,7 +12,9 @@ using NzbDrone.Core.Indexers;
 using NzbDrone.Core.IndexerSearch.Definitions;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Platforms;
 using NzbDrone.Core.Profiles.Delay;
+using NzbDrone.Core.Profiles.Preferences;
 using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Profiles.Releases;
 using NzbDrone.Core.Qualities;
@@ -54,6 +56,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                   {
                       ParsedContentInfo = parsed,
                       Game = _game,
+                      Platform = new Platform { Key = "ps2", PreferenceProfile = PreferenceProfile.CreateDefault(PlatformCatalog.GetByKey("ps2")) },
                       Contents = new List<Content> { content },
                       Languages = parsed.Criteria.Languages
                   });
@@ -77,6 +80,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             Mocker.GetMock<IQueueService>()
                   .Setup(s => s.GetQueue())
                   .Returns(new List<Queue.Queue>());
+
+            Mocker.SetConstant<IUpgradableSpecification>(Mocker.Resolve<UpgradableSpecification>());
 
             var specifications = typeof(IDownloadDecisionEngineSpecification).Assembly
                 .GetTypes()

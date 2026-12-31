@@ -1,9 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
-using FizzWare.NBuilder;
 using Moq;
 using NUnit.Framework;
-using NzbDrone.Core.Datastore;
 using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.Indexers;
@@ -11,9 +9,10 @@ using NzbDrone.Core.IndexerSearch;
 using NzbDrone.Core.IndexerSearch.Definitions;
 using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Parser.Model;
-using NzbDrone.Core.Profiles.Qualities;
+using NzbDrone.Core.Platforms;
 using NzbDrone.Core.Queue;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Test.Profiles.Preferences;
 using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.Test.IndexerSearchTests
@@ -39,8 +38,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                     new() { PlatformId = 1, Monitored = true },
                     new() { PlatformId = 2, Monitored = true },
                     new() { PlatformId = 3, Monitored = true }
-                },
-                QualityProfile = new LazyLoaded<QualityProfile>(Builder<QualityProfile>.CreateNew().With(q => q.UpgradeAllowed = true).Build())
+                }
             };
 
             // Two contents on the first port, one on each of the others
@@ -61,6 +59,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                   .Returns(new List<DownloadDecision>());
 
             Mocker.GetMock<IGameService>().Setup(s => s.GetGame(1)).Returns(_game);
+            Mocker.GetMock<IPlatformService>().Setup(s => s.GetById(It.IsAny<int>())).Returns<int>(PreferenceProfileTestHelpers.GetPlatform);
 
             Mocker.GetMock<IContentService>()
                   .Setup(s => s.GetContentsByPort(1, It.IsAny<int>()))

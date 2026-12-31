@@ -2,8 +2,9 @@ using System.Collections.Generic;
 using System.Linq;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Datastore;
-using NzbDrone.Core.Profiles.Qualities;
-using NzbDrone.Core.Qualities;
+using NzbDrone.Core.DecisionEngine.Specifications;
+using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.Platforms;
 
 namespace NzbDrone.Core.Tv
 {
@@ -15,40 +16,39 @@ namespace NzbDrone.Core.Tv
     public class ContentCutoffService : IContentCutoffService
     {
         private readonly IContentRepository _contentRepository;
-        private readonly IQualityProfileService _qualityProfileService;
+        private readonly IMediaFileRepository _mediaFileRepository;
+        private readonly IPlatformService _platformService;
+        private readonly IUpgradableSpecification _upgradableSpecification;
 
-        public ContentCutoffService(IContentRepository contentRepository, IQualityProfileService qualityProfileService)
+        public ContentCutoffService(IContentRepository contentRepository,
+                                    IMediaFileRepository mediaFileRepository,
+                                    IPlatformService platformService,
+                                    IUpgradableSpecification upgradableSpecification)
         {
             _contentRepository = contentRepository;
-            _qualityProfileService = qualityProfileService;
+            _mediaFileRepository = mediaFileRepository;
+            _platformService = platformService;
+            _upgradableSpecification = upgradableSpecification;
         }
 
         public PagingSpec<Content> ContentsWhereCutoffUnmet(PagingSpec<Content> pagingSpec, HashSet<int> gameTags = null, List<int> quality = null)
         {
-            var qualitiesBelowCutoff = new List<QualitiesBelowCutoff>();
-            var profiles = _qualityProfileService.All();
+            var profiles = _platformService.All().ToDictionary(p => p.Id, p => p.PreferenceProfile);
 
-            // Get all items less than the cutoff
-            foreach (var profile in profiles)
-            {
-                var cutoff = profile.UpgradeAllowed ? profile.Cutoff : profile.FirststAllowedQuality().Id;
-                var cutoffIndex = profile.GetIndex(cutoff);
-                var belowCutoff = profile.Items.Take(cutoffIndex.Index).ToList();
+            // The profile decides in code, SQL cannot rank the criteria
+            var contentFileIds = _mediaFileRepository.GetCriteriaOfFiles()
+                .Where(f => profiles.TryGetValue(f.PlatformId, out var profile) && _upgradableSpecification.CutoffNotMet(profile, f.Criteria))
+                .Select(f => f.Id)
+                .ToList();
 
-                if (belowCutoff.Any())
-                {
-                    qualitiesBelowCutoff.Add(new QualitiesBelowCutoff(profile.Id, belowCutoff.SelectMany(i => i.GetQualities().Select(q => q.Id))));
-                }
-            }
-
-            if (qualitiesBelowCutoff.Empty())
+            if (contentFileIds.Empty())
             {
                 pagingSpec.Records = new List<Content>();
 
                 return pagingSpec;
             }
 
-            return _contentRepository.ContentsWhereCutoffUnmet(pagingSpec, qualitiesBelowCutoff, gameTags, quality);
+            return _contentRepository.ContentsWhereCutoffUnmet(pagingSpec, contentFileIds, gameTags, quality);
         }
     }
 }

@@ -12,6 +12,7 @@ using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Platforms;
 using NzbDrone.Core.Tv;
 using NzbDrone.SignalR;
 using Sonarr.Http;
@@ -31,13 +32,15 @@ public class ContentFileController : RestControllerWithSignalR<ContentFileResour
     private readonly IGameService _gameService;
     private readonly ICustomFormatCalculationService _formatCalculator;
     private readonly IUpgradableSpecification _upgradableSpecification;
+    private readonly IPlatformService _platformService;
 
     public ContentFileController(IBroadcastSignalRMessage signalRBroadcaster,
                          IMediaFileService mediaFileService,
                          IDeleteMediaFiles mediaFileDeletionService,
                          IGameService gameService,
                          ICustomFormatCalculationService formatCalculator,
-                         IUpgradableSpecification upgradableSpecification)
+                         IUpgradableSpecification upgradableSpecification,
+                         IPlatformService platformService)
         : base(signalRBroadcaster)
     {
         _mediaFileService = mediaFileService;
@@ -45,6 +48,7 @@ public class ContentFileController : RestControllerWithSignalR<ContentFileResour
         _gameService = gameService;
         _formatCalculator = formatCalculator;
         _upgradableSpecification = upgradableSpecification;
+        _platformService = platformService;
     }
 
     protected override ContentFileResource GetResourceById(int id)
@@ -52,9 +56,14 @@ public class ContentFileController : RestControllerWithSignalR<ContentFileResour
         var contentFile = _mediaFileService.Get(id);
         var game = _gameService.GetGame(contentFile.GameId);
 
-        var resource = contentFile.ToResource(game, _upgradableSpecification, _formatCalculator);
+        var resource = MapToResource(contentFile, game);
 
         return resource;
+    }
+
+    private ContentFileResource MapToResource(ContentFile contentFile, Game game)
+    {
+        return contentFile.ToResource(game, _platformService.GetById(contentFile.PlatformId).PreferenceProfile, _upgradableSpecification, _formatCalculator);
     }
 
     [HttpGet]
@@ -76,7 +85,7 @@ public class ContentFileController : RestControllerWithSignalR<ContentFileResour
                 return TypedResults.Ok(new List<ContentFileResource>());
             }
 
-            return TypedResults.Ok(files.ConvertAll(e => e.ToResource(game, _upgradableSpecification, _formatCalculator)));
+            return TypedResults.Ok(files.ConvertAll(e => MapToResource(e, game)));
         }
         else
         {
@@ -84,7 +93,7 @@ public class ContentFileController : RestControllerWithSignalR<ContentFileResour
 
             return TypedResults.Ok(contentFiles.GroupBy(e => e.GameId)
                                .SelectMany(f => f.ToList()
-                                                 .ConvertAll(e => e.ToResource(_gameService.GetGame(f.Key), _upgradableSpecification, _formatCalculator)))
+                                                 .ConvertAll(e => MapToResource(e, _gameService.GetGame(f.Key))))
                                .ToList());
         }
     }
@@ -183,7 +192,7 @@ public class ContentFileController : RestControllerWithSignalR<ContentFileResour
 
         var game = _gameService.GetGame(contentFiles.First().GameId);
 
-        return TypedResults.Ok(contentFiles.ConvertAll(f => f.ToResource(game, _upgradableSpecification, _formatCalculator)));
+        return TypedResults.Ok(contentFiles.ConvertAll(f => MapToResource(f, game)));
     }
 
     [NonAction]

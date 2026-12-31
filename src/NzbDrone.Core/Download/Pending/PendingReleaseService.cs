@@ -15,9 +15,9 @@ using NzbDrone.Core.Lifecycle;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Platforms;
 using NzbDrone.Core.Profiles.Delay;
-using NzbDrone.Core.Profiles.Qualities;
-using NzbDrone.Core.Qualities;
+using NzbDrone.Core.Profiles.Preferences;
 using NzbDrone.Core.Queue;
 using NzbDrone.Core.Tv;
 using NzbDrone.Core.Tv.Events;
@@ -42,7 +42,7 @@ namespace NzbDrone.Core.Download.Pending
                                          IHandle<GameDeletedEvent>,
                                          IHandle<ContentGrabbedEvent>,
                                          IHandle<RssSyncCompleteEvent>,
-                                         IHandle<QualityProfileUpdatedEvent>,
+                                         IHandle<PreferenceProfilesUpdatedEvent>,
                                          IHandle<ConfigSavedEvent>,
                                          IHandle<ApplicationStartedEvent>
     {
@@ -210,12 +210,12 @@ namespace NzbDrone.Core.Download.Pending
                 queued.Add(GetQueueItem(pendingRelease, nextRssSync, pendingRelease.RemoteContent.Contents));
             }
 
-            // Return best quality release for each content group, this may result in multiple for the same content if the contents in each release differ
+            // Return the preferred release for each content group, this may result in multiple for the same content if the contents in each release differ
             var deduped = queued.Where(q => q.Contents.Any()).GroupBy(q => string.Join(",", q.Contents.Select(e => e.Id).Order())).Select(g =>
             {
-                var game = g.First().Game;
+                var profile = g.First().RemoteContent.Platform.PreferenceProfile;
 
-                return g.OrderByDescending(e => e.Quality, new QualityModelComparer(game.QualityProfile))
+                return g.OrderByDescending(e => e.RemoteContent.ParsedContentInfo.Criteria, new ReleaseCriteriaComparer(profile))
                         .ThenBy(q => PrioritizeDownloadProtocol(q.Game, q.Protocol))
                         .First();
             });
@@ -441,14 +441,12 @@ namespace NzbDrone.Core.Download.Pending
                 return;
             }
 
-            var profile = remoteContent.Game.QualityProfile;
-
             foreach (var existingReport in existingReports)
             {
-                var compare = new QualityModelComparer(profile).Compare(remoteContent.ParsedContentInfo.Quality,
-                                                                        existingReport.RemoteContent.ParsedContentInfo.Quality);
+                var compare = new ReleaseCriteriaComparer(existingReport.RemoteContent.Platform.PreferenceProfile)
+                    .Compare(remoteContent.ParsedContentInfo.Criteria, existingReport.RemoteContent.ParsedContentInfo.Criteria);
 
-                // Only remove lower/equal quality pending releases
+                // Only remove pending releases of lower or equal preference
                 // It is safer to retry these releases on the next round than remove it and try to re-add it (if its still in the feed)
                 if (compare >= 0)
                 {
@@ -532,7 +530,7 @@ namespace NzbDrone.Core.Download.Pending
             UpdatePendingReleases();
         }
 
-        public void Handle(QualityProfileUpdatedEvent message)
+        public void Handle(PreferenceProfilesUpdatedEvent message)
         {
             UpdatePendingReleases();
         }

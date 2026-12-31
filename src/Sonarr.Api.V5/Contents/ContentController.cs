@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.DecisionEngine.Specifications;
+using NzbDrone.Core.Platforms;
 using NzbDrone.Core.Tv;
 using NzbDrone.SignalR;
 using Sonarr.Http;
@@ -18,8 +19,9 @@ public class ContentController : ContentControllerWithSignalR
                          IContentService contentService,
                          IUpgradableSpecification upgradableSpecification,
                          ICustomFormatCalculationService formatCalculator,
+                         IPlatformService platformService,
                          IBroadcastSignalRMessage signalRBroadcaster)
-        : base(contentService, gameService, upgradableSpecification, formatCalculator, signalRBroadcaster)
+        : base(contentService, gameService, upgradableSpecification, formatCalculator, platformService, signalRBroadcaster)
     {
     }
 

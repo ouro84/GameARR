@@ -37,12 +37,9 @@ namespace NzbDrone.Core.Parser.Model
         public bool OtherVideoFiles { get; set; }
         public List<CustomFormat> CustomFormats { get; set; } = [];
         public int CustomFormatScore { get; set; }
-        public List<CustomFormat> OriginalFileNameCustomFormats { get; set; } = [];
-        public int OriginalFileNameCustomFormatScore { get; set; }
         public GrabbedReleaseInfo Release { get; set; }
         public bool ScriptImported { get; set; }
         public string FileNameBeforeRename { get; set; }
-        public string FileNameUsedForCustomFormatCalculation { get; set; }
 
         public int PlatformId
         {

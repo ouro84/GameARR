@@ -1,441 +1,156 @@
-using System;
 using System.Collections.Generic;
-using FizzWare.NBuilder;
 using FluentAssertions;
-using Moq;
 using NUnit.Framework;
-using NzbDrone.Common.Serializer;
-using NzbDrone.Core.Configuration;
 using NzbDrone.Core.CustomFormats;
+using NzbDrone.Core.Datastore;
+using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.DecisionEngine.Specifications;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
-using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Profiles;
-using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Qualities;
-using NzbDrone.Core.Test.CustomFormats;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Test.Profiles.Preferences;
 using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.Test.DecisionEngineTests
 {
     [TestFixture]
-
     public class UpgradeDiskSpecificationFixture : CoreTest<UpgradeDiskSpecification>
     {
-        private UpgradeDiskSpecification _upgradeDisk;
-
-        private RemoteContent _parseResultMulti;
-        private RemoteContent _parseResultSingle;
         private ContentFile _firstFile;
         private ContentFile _secondFile;
+        private RemoteContent _remoteContent;
 
         [SetUp]
         public void Setup()
         {
-            Mocker.Resolve<UpgradableSpecification>();
-            _upgradeDisk = Mocker.Resolve<UpgradeDiskSpecification>();
+            Mocker.SetConstant<IUpgradableSpecification>(Mocker.Resolve<UpgradableSpecification>());
 
-            CustomFormatsTestHelpers.GivenCustomFormats();
+            _firstFile = new ContentFile { Criteria = PreferenceProfileTestHelpers.GetCriteria(Language.English) };
+            _secondFile = new ContentFile { Criteria = PreferenceProfileTestHelpers.GetCriteria(Language.English) };
 
-            _firstFile = new ContentFile { Quality = new QualityModel(Quality.Bluray1080p, new Revision(version: 2)), DateAdded = DateTime.Now, Languages = new List<Language> { Language.English } };
-            _secondFile = new ContentFile { Quality = new QualityModel(Quality.Bluray1080p, new Revision(version: 2)), DateAdded = DateTime.Now, Languages = new List<Language> { Language.English } };
-
-            var singleContentList = new List<Content> { new Content { ContentFile = _firstFile, ContentFileId = 1 }, new Content { ContentFile = null } };
-            var doubleContentList = new List<Content> { new Content { ContentFile = _firstFile, ContentFileId = 1 }, new Content { ContentFile = _secondFile, ContentFileId = 1 }, new Content { ContentFile = null } };
-
-            var fakeGame = Builder<Game>.CreateNew()
-                .With(c => c.QualityProfile = new QualityProfile
+            _remoteContent = new RemoteContent
+            {
+                Game = new Game(),
+                Platform = PreferenceProfileTestHelpers.GetPlatform(),
+                ParsedContentInfo = new ParsedContentInfo { Criteria = PreferenceProfileTestHelpers.GetCriteria(Language.French) },
+                Contents = new List<Content>
                 {
-                    UpgradeAllowed = true,
-                    Cutoff = Quality.Bluray1080p.Id,
-                    Items = Qualities.QualityFixture.GetDefaultQualities(),
-                    FormatItems = CustomFormatsTestHelpers.GetSampleFormatItems("None"),
-                    MinFormatScore = 0,
-                })
-                .Build();
-
-            _parseResultMulti = new RemoteContent
-            {
-                Game = fakeGame,
-                ParsedContentInfo = new ParsedContentInfo { Quality = new QualityModel(Quality.DVD, new Revision(version: 2)), Criteria = new ReleaseCriteria { Languages = new List<Language> { Language.English } } },
-                Contents = doubleContentList,
-                CustomFormats = new List<CustomFormat>()
+                    new Content { ContentFile = _firstFile, ContentFileId = 1 },
+                    new Content { ContentFile = _secondFile, ContentFileId = 2 },
+                    new Content { ContentFile = null }
+                }
             };
-
-            _parseResultSingle = new RemoteContent
-            {
-                Game = fakeGame,
-                ParsedContentInfo = new ParsedContentInfo { Quality = new QualityModel(Quality.DVD, new Revision(version: 2)), Criteria = new ReleaseCriteria { Languages = new List<Language> { Language.English } } },
-                Contents = singleContentList,
-                CustomFormats = new List<CustomFormat>()
-            };
-
-            Mocker.GetMock<ICustomFormatCalculationService>()
-                  .Setup(x => x.ParseCustomFormat(It.IsAny<ContentFile>()))
-                  .Returns(new List<CustomFormat>());
         }
 
-        private void GivenProfile(QualityProfile profile)
+        private void AssertAccepted()
         {
-            CustomFormatsTestHelpers.GivenCustomFormats();
-            profile.FormatItems = CustomFormatsTestHelpers.GetSampleFormatItems();
-            profile.MinFormatScore = 0;
-            _parseResultMulti.Game.QualityProfile = profile;
-            _parseResultSingle.Game.QualityProfile = profile;
-
-            Console.WriteLine(profile.ToJson());
+            Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeTrue();
         }
 
-        private void GivenFileQuality(QualityModel quality)
+        private void AssertRejected(DownloadRejectionReason reason)
         {
-            _firstFile.Quality = quality;
-            _secondFile.Quality = quality;
+            var decision = Subject.IsSatisfiedBy(_remoteContent, new());
+
+            decision.Accepted.Should().BeFalse();
+            decision.Reason.Should().Be(reason);
         }
 
-        private void GivenNewQuality(QualityModel quality)
+        [Test]
+        public void should_accept_if_contents_have_no_existing_file()
         {
-            _parseResultMulti.ParsedContentInfo.Quality = quality;
-            _parseResultSingle.ParsedContentInfo.Quality = quality;
+            _remoteContent.Contents.ForEach(c => c.ContentFileId = 0);
+
+            AssertAccepted();
         }
 
-        private void GivenOldCustomFormats(List<CustomFormat> formats)
+        [Test]
+        public void should_accept_if_file_is_no_longer_available()
         {
-            Mocker.GetMock<ICustomFormatCalculationService>()
-                .Setup(x => x.ParseCustomFormat(It.IsAny<ContentFile>()))
-                .Returns(formats);
+            _remoteContent.Contents = new List<Content> { new Content { ContentFile = new LazyLoaded<ContentFile>(null), ContentFileId = 1 } };
+
+            AssertAccepted();
         }
 
-        private void GivenNewCustomFormats(List<CustomFormat> formats)
+        [Test]
+        public void should_accept_if_release_is_preferred_to_every_file()
         {
-            _parseResultMulti.CustomFormats = formats;
-            _parseResultSingle.CustomFormats = formats;
+            AssertAccepted();
         }
 
-        private void WithFirstFileUpgradable()
+        [Test]
+        public void should_reject_if_release_is_equal_to_the_file()
+        {
+            _remoteContent.ParsedContentInfo.Criteria = PreferenceProfileTestHelpers.GetCriteria(Language.English);
+
+            AssertRejected(DownloadRejectionReason.DiskHigherPreference);
+        }
+
+        [Test]
+        public void should_reject_if_release_is_worse_than_the_file()
+        {
+            _remoteContent.ParsedContentInfo.Criteria = PreferenceProfileTestHelpers.GetCriteria(Language.Spanish);
+
+            AssertRejected(DownloadRejectionReason.DiskHigherPreference);
+        }
+
+        [Test]
+        public void should_reject_if_only_one_file_can_be_improved()
+        {
+            _firstFile.Criteria = PreferenceProfileTestHelpers.GetCriteria(Language.Spanish);
+            _remoteContent.ParsedContentInfo.Criteria = PreferenceProfileTestHelpers.GetCriteria(Language.English);
+
+            AssertRejected(DownloadRejectionReason.DiskHigherPreference);
+        }
+
+        [Test]
+        public void should_reject_if_the_file_already_is_the_best()
+        {
+            _firstFile.Criteria = PreferenceProfileTestHelpers.GetCriteria(Language.French);
+
+            AssertRejected(DownloadRejectionReason.DiskCutoffMet);
+        }
+
+        [Test]
+        public void should_reject_if_the_release_of_the_file_is_unknown()
+        {
+            _firstFile.Criteria = null;
+
+            AssertRejected(DownloadRejectionReason.DiskUnknownCriteria);
+        }
+
+        [Test]
+        public void should_reject_if_the_profile_does_not_allow_upgrades()
+        {
+            _remoteContent.Platform.PreferenceProfile.UpgradeAllowed = false;
+
+            AssertRejected(DownloadRejectionReason.DiskUpgradesNotAllowed);
+        }
+
+        [Test]
+        public void should_not_replace_a_file_for_a_better_quality_or_revision()
         {
             _firstFile.Quality = new QualityModel(Quality.SDTV);
-        }
-
-        private void WithSecondFileUpgradable()
-        {
             _secondFile.Quality = new QualityModel(Quality.SDTV);
+            _remoteContent.ParsedContentInfo.Criteria = PreferenceProfileTestHelpers.GetCriteria(Language.English);
+            _remoteContent.ParsedContentInfo.Quality = new QualityModel(Quality.Bluray1080p, new Revision(version: 2));
+
+            AssertRejected(DownloadRejectionReason.DiskHigherPreference);
         }
 
         [Test]
-        public void should_return_true_if_content_has_no_existing_file()
+        public void should_not_replace_a_file_for_a_better_custom_format_score()
         {
-            _parseResultSingle.Contents.ForEach(c => c.ContentFileId = 0);
-            _upgradeDisk.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeTrue();
-        }
+            var customFormat = new CustomFormat("Repack") { Id = 1 };
 
-        [Test]
-        public void should_return_true_if_single_content_doesnt_exist_on_disk()
-        {
-            _parseResultSingle.Contents = new List<Content>();
+            _remoteContent.Platform.PreferenceProfile.CustomFormatItems = [new ProfileFormatItem { Format = customFormat, Score = 100 }];
+            _remoteContent.ParsedContentInfo.Criteria = PreferenceProfileTestHelpers.GetCriteria(Language.English);
+            _remoteContent.CustomFormats = [customFormat];
+            _remoteContent.CustomFormatScore = 100;
 
-            _upgradeDisk.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeTrue();
-        }
-
-        [Test]
-        public void should_be_upgradable_if_only_content_is_upgradable()
-        {
-            WithFirstFileUpgradable();
-            _upgradeDisk.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeTrue();
-        }
-
-        [Test]
-        public void should_be_upgradable_if_both_contents_are_upgradable()
-        {
-            WithFirstFileUpgradable();
-            WithSecondFileUpgradable();
-            _upgradeDisk.IsSatisfiedBy(_parseResultMulti, new()).Accepted.Should().BeTrue();
-        }
-
-        [Test]
-        public void should_be_not_upgradable_if_both_contents_are_not_upgradable()
-        {
-            _upgradeDisk.IsSatisfiedBy(_parseResultMulti, new()).Accepted.Should().BeFalse();
-        }
-
-        [Test]
-        public void should_be_not_upgradable_if_only_first_contents_is_upgradable()
-        {
-            WithFirstFileUpgradable();
-            _upgradeDisk.IsSatisfiedBy(_parseResultMulti, new()).Accepted.Should().BeFalse();
-        }
-
-        [Test]
-        public void should_be_not_upgradable_if_only_second_contents_is_upgradable()
-        {
-            WithSecondFileUpgradable();
-            _upgradeDisk.IsSatisfiedBy(_parseResultMulti, new()).Accepted.Should().BeFalse();
-        }
-
-        [Test]
-        public void should_not_be_upgradable_if_qualities_are_the_same()
-        {
-            _firstFile.Quality = new QualityModel(Quality.WEBDL1080p);
-            _parseResultSingle.ParsedContentInfo.Quality = new QualityModel(Quality.WEBDL1080p);
-            _upgradeDisk.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeFalse();
-        }
-
-        [Test]
-        public void should_not_be_upgradable_if_revision_downgrade_and_preferred_word_upgrade_if_propers_are_preferred()
-        {
-            Mocker.GetMock<ICustomFormatCalculationService>()
-                  .Setup(s => s.ParseCustomFormat(It.IsAny<ContentFile>()))
-                  .Returns(new List<CustomFormat>());
-
-            _parseResultSingle.CustomFormatScore = 10;
-
-            _firstFile.Quality = new QualityModel(Quality.WEBDL1080p, new Revision(2));
-            _parseResultSingle.ParsedContentInfo.Quality = new QualityModel(Quality.WEBDL1080p);
-            _upgradeDisk.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeFalse();
-        }
-
-        [Test]
-        public void should_return_false_if_current_content_is_equal_to_cutoff()
-        {
-            GivenProfile(new QualityProfile
-            {
-                Cutoff = Quality.HDTV720p.Id,
-                Items = Qualities.QualityFixture.GetDefaultQualities(),
-                UpgradeAllowed = true
-            });
-
-            GivenFileQuality(new QualityModel(Quality.HDTV720p, new Revision(version: 2)));
-            Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeFalse();
-        }
-
-        [Test]
-        public void should_return_false_if_current_content_is_greater_than_cutoff()
-        {
-            GivenProfile(new QualityProfile
-            {
-                Cutoff = Quality.HDTV720p.Id,
-                Items = Qualities.QualityFixture.GetDefaultQualities(),
-                UpgradeAllowed = true
-            });
-
-            GivenFileQuality(new QualityModel(Quality.Bluray1080p, new Revision(version: 2)));
-            Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeFalse();
-        }
-
-        [Test]
-        public void should_return_true_when_new_content_is_proper_but_existing_is_not()
-        {
-            GivenProfile(new QualityProfile
-            {
-                Cutoff = Quality.HDTV720p.Id,
-                Items = Qualities.QualityFixture.GetDefaultQualities(),
-                UpgradeAllowed = true
-            });
-
-            GivenFileQuality(new QualityModel(Quality.HDTV720p, new Revision(version: 1)));
-            GivenNewQuality(new QualityModel(Quality.HDTV720p, new Revision(version: 2)));
-            Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeTrue();
-        }
-
-        [Test]
-        public void should_return_false_if_cutoff_is_met_and_quality_is_higher()
-        {
-            GivenProfile(new QualityProfile
-            {
-                Cutoff = Quality.HDTV720p.Id,
-                Items = Qualities.QualityFixture.GetDefaultQualities(),
-                UpgradeAllowed = true
-            });
-
-            GivenFileQuality(new QualityModel(Quality.HDTV720p, new Revision(version: 2)));
-            GivenNewQuality(new QualityModel(Quality.Bluray1080p, new Revision(version: 2)));
-            Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeFalse();
-        }
-
-        [Test]
-        public void should_return_false_if_quality_cutoff_is_met_and_quality_is_higher_but_language_is_met()
-        {
-            GivenProfile(new QualityProfile
-            {
-                Cutoff = Quality.HDTV720p.Id,
-                Items = Qualities.QualityFixture.GetDefaultQualities(),
-                UpgradeAllowed = true
-            });
-
-            GivenFileQuality(new QualityModel(Quality.HDTV720p, new Revision(version: 2)));
-            GivenNewQuality(new QualityModel(Quality.Bluray1080p, new Revision(version: 2)));
-            Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeFalse();
-        }
-
-        [Test]
-        public void should_return_false_if_cutoff_is_met_and_quality_is_higher_and_language_is_higher()
-        {
-            GivenProfile(new QualityProfile
-            {
-                Cutoff = Quality.HDTV720p.Id,
-                Items = Qualities.QualityFixture.GetDefaultQualities(),
-                UpgradeAllowed = true
-            });
-
-            GivenFileQuality(new QualityModel(Quality.HDTV720p, new Revision(version: 2)));
-            GivenNewQuality(new QualityModel(Quality.Bluray1080p, new Revision(version: 2)));
-            Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeFalse();
-        }
-
-        [Test]
-        public void should_return_true_if_cutoff_is_not_met_and_new_quality_is_higher_and_language_is_higher()
-        {
-            GivenProfile(new QualityProfile
-            {
-                Cutoff = Quality.HDTV720p.Id,
-                Items = Qualities.QualityFixture.GetDefaultQualities(),
-                UpgradeAllowed = true
-            });
-
-            GivenFileQuality(new QualityModel(Quality.SDTV, new Revision(version: 2)));
-            GivenNewQuality(new QualityModel(Quality.Bluray1080p, new Revision(version: 2)));
-            Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeTrue();
-        }
-
-        [Test]
-        public void should_return_true_if_cutoff_is_not_met_and_language_is_higher()
-        {
-            GivenProfile(new QualityProfile
-            {
-                Cutoff = Quality.HDTV720p.Id,
-                Items = Qualities.QualityFixture.GetDefaultQualities(),
-                UpgradeAllowed = true
-            });
-
-            GivenFileQuality(new QualityModel(Quality.SDTV, new Revision(version: 2)));
-            Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeTrue();
-        }
-
-        [Test]
-        public void should_return_false_if_custom_formats_is_met_and_quality_and_format_higher()
-        {
-            var customFormat = new CustomFormat("My Format", new ResolutionSpecification { Value = (int)Resolution.R1080p }) { Id = 1 };
-
-            GivenProfile(new QualityProfile
-            {
-                Cutoff = Quality.HDTV720p.Id,
-                Items = Qualities.QualityFixture.GetDefaultQualities(),
-                MinFormatScore = 0,
-                FormatItems = CustomFormatsTestHelpers.GetSampleFormatItems("My Format"),
-                UpgradeAllowed = true
-            });
-
-            GivenFileQuality(new QualityModel(Quality.HDTV720p));
-            GivenNewQuality(new QualityModel(Quality.Bluray1080p));
-
-            GivenOldCustomFormats(new List<CustomFormat>());
-            GivenNewCustomFormats(new List<CustomFormat> { customFormat });
-
-            Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeFalse();
-        }
-
-        [Test]
-        public void should_return_true_if_cutoffs_are_met_but_is_a_revision_upgrade()
-        {
-            GivenProfile(new QualityProfile
-            {
-                Cutoff = Quality.HDTV1080p.Id,
-                Items = Qualities.QualityFixture.GetDefaultQualities(),
-                UpgradeAllowed = true
-            });
-
-            GivenFileQuality(new QualityModel(Quality.WEBDL1080p, new Revision(version: 1)));
-            GivenNewQuality(new QualityModel(Quality.WEBDL1080p, new Revision(version: 2)));
-
-            Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeTrue();
-        }
-
-        [Test]
-        public void should_return_false_if_quality_profile_does_not_allow_upgrades_but_cutoff_is_set_to_highest_quality()
-        {
-            GivenProfile(new QualityProfile
-            {
-                Cutoff = Quality.RAWHD.Id,
-                Items = Qualities.QualityFixture.GetDefaultQualities(),
-                UpgradeAllowed = false
-            });
-
-            GivenFileQuality(new QualityModel(Quality.WEBDL1080p));
-            GivenNewQuality(new QualityModel(Quality.Bluray1080p));
-
-            Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeFalse();
-        }
-
-        [Test]
-        public void should_return_false_if_quality_profile_does_not_allow_upgrades_but_format_cutoff_is_above_current_score()
-        {
-            var customFormat = new CustomFormat("My Format", new ResolutionSpecification { Value = (int)Resolution.R1080p }) { Id = 1 };
-
-            GivenProfile(new QualityProfile
-            {
-                Cutoff = Quality.SDTV.Id,
-                MinFormatScore = 0,
-                CutoffFormatScore = 10000,
-                Items = Qualities.QualityFixture.GetDefaultQualities(),
-                FormatItems = CustomFormatsTestHelpers.GetSampleFormatItems("My Format"),
-                UpgradeAllowed = false
-            });
-
-            _parseResultSingle.Game.QualityProfile.Value.FormatItems = new List<ProfileFormatItem>
-            {
-                new ProfileFormatItem
-                {
-                    Format = customFormat,
-                    Score = 50
-                }
-            };
-
-            GivenFileQuality(new QualityModel(Quality.WEBDL1080p));
-            GivenNewQuality(new QualityModel(Quality.WEBDL1080p));
-
-            GivenOldCustomFormats(new List<CustomFormat>());
-            GivenNewCustomFormats(new List<CustomFormat> { customFormat });
-
-            Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeFalse();
-        }
-
-        [Test]
-        public void should_return_false_if_quality_profile_does_not_allow_upgrades_but_format_cutoff_is_above_current_score_and_is_revision_upgrade()
-        {
-            var customFormat = new CustomFormat("My Format", new ResolutionSpecification { Value = (int)Resolution.R1080p }) { Id = 1 };
-
-            Mocker.GetMock<IConfigService>()
-                .SetupGet(s => s.DownloadPropersAndRepacks)
-                .Returns(ProperDownloadTypes.DoNotPrefer);
-
-            GivenProfile(new QualityProfile
-            {
-                Cutoff = Quality.SDTV.Id,
-                MinFormatScore = 0,
-                CutoffFormatScore = 10000,
-                Items = Qualities.QualityFixture.GetDefaultQualities(),
-                FormatItems = CustomFormatsTestHelpers.GetSampleFormatItems("My Format"),
-                UpgradeAllowed = false
-            });
-
-            _parseResultSingle.Game.QualityProfile.Value.FormatItems = new List<ProfileFormatItem>
-            {
-                new ProfileFormatItem
-                {
-                    Format = customFormat,
-                    Score = 50
-                }
-            };
-
-            GivenFileQuality(new QualityModel(Quality.WEBDL1080p, new Revision(version: 1)));
-            GivenNewQuality(new QualityModel(Quality.WEBDL1080p, new Revision(version: 2)));
-
-            GivenOldCustomFormats(new List<CustomFormat>());
-            GivenNewCustomFormats(new List<CustomFormat> { customFormat });
-
-            Subject.IsSatisfiedBy(_parseResultSingle, new()).Accepted.Should().BeFalse();
+            AssertRejected(DownloadRejectionReason.DiskHigherPreference);
         }
     }
 }

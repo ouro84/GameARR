@@ -63,7 +63,13 @@ namespace NzbDrone.Core.History
                 builder.Where<ContentHistory>(h => h.EventType == eventType);
             }
 
-            return Query(builder).OrderByDescending(h => h.Date).ToList();
+            return _database.QueryJoined<ContentHistory, Content>(
+                builder,
+                (history, content) =>
+                {
+                    history.Content = content;
+                    return history;
+                }).OrderByDescending(h => h.Date).ToList();
         }
 
         public List<ContentHistory> GetByPort(int gameId, int platformId, ContentHistoryEventType? eventType)

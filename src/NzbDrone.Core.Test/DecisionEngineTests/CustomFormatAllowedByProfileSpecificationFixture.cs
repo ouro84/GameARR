@@ -1,16 +1,14 @@
 using System;
 using System.Collections.Generic;
-using FizzWare.NBuilder;
 using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.DecisionEngine.Specifications;
 using NzbDrone.Core.Parser.Model;
-using NzbDrone.Core.Profiles.Qualities;
-using NzbDrone.Core.Qualities;
+using NzbDrone.Core.Platforms;
+using NzbDrone.Core.Profiles.Preferences;
 using NzbDrone.Core.Test.CustomFormats;
 using NzbDrone.Core.Test.Framework;
-using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.Test.DecisionEngineTests
 {
@@ -32,18 +30,9 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             _format2 = new CustomFormat("Cool Format");
             _format2.Id = 2;
 
-            var fakeGame = Builder<Game>.CreateNew()
-                .With(c => c.QualityProfile = new QualityProfile
-                {
-                    Cutoff = Quality.Bluray1080p.Id,
-                    MinFormatScore = 1
-                })
-                .Build();
-
             _remoteContent = new RemoteContent
             {
-                Game = fakeGame,
-                ParsedContentInfo = new ParsedContentInfo { Quality = new QualityModel(Quality.DVD, new Revision(version: 2)) },
+                Platform = new Platform { PreferenceProfile = new PreferenceProfile { MinCustomFormatScore = 1 } }
             };
 
             CustomFormatsTestHelpers.GivenCustomFormats(_format1, _format2);
@@ -53,8 +42,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_allow_if_format_score_greater_than_min()
         {
             _remoteContent.CustomFormats = new List<CustomFormat> { _format1 };
-            _remoteContent.Game.QualityProfile.Value.FormatItems = CustomFormatsTestHelpers.GetSampleFormatItems(_format1.Name);
-            _remoteContent.CustomFormatScore = _remoteContent.Game.QualityProfile.Value.CalculateCustomFormatScore(_remoteContent.CustomFormats);
+            _remoteContent.Platform.PreferenceProfile.CustomFormatItems = CustomFormatsTestHelpers.GetSampleFormatItems(_format1.Name);
+            _remoteContent.CustomFormatScore = _remoteContent.Platform.PreferenceProfile.CalculateCustomFormatScore(_remoteContent.CustomFormats);
 
             Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeTrue();
         }
@@ -63,11 +52,11 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_deny_if_format_score_not_greater_than_min()
         {
             _remoteContent.CustomFormats = new List<CustomFormat> { _format2 };
-            _remoteContent.Game.QualityProfile.Value.FormatItems = CustomFormatsTestHelpers.GetSampleFormatItems(_format1.Name);
-            _remoteContent.CustomFormatScore = _remoteContent.Game.QualityProfile.Value.CalculateCustomFormatScore(_remoteContent.CustomFormats);
+            _remoteContent.Platform.PreferenceProfile.CustomFormatItems = CustomFormatsTestHelpers.GetSampleFormatItems(_format1.Name);
+            _remoteContent.CustomFormatScore = _remoteContent.Platform.PreferenceProfile.CalculateCustomFormatScore(_remoteContent.CustomFormats);
 
             Console.WriteLine(_remoteContent.CustomFormatScore);
-            Console.WriteLine(_remoteContent.Game.QualityProfile.Value.MinFormatScore);
+            Console.WriteLine(_remoteContent.Platform.PreferenceProfile.MinCustomFormatScore);
 
             Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeFalse();
         }
@@ -76,8 +65,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_deny_if_format_score_not_greater_than_min_2()
         {
             _remoteContent.CustomFormats = new List<CustomFormat> { _format2, _format1 };
-            _remoteContent.Game.QualityProfile.Value.FormatItems = CustomFormatsTestHelpers.GetSampleFormatItems(_format1.Name);
-            _remoteContent.CustomFormatScore = _remoteContent.Game.QualityProfile.Value.CalculateCustomFormatScore(_remoteContent.CustomFormats);
+            _remoteContent.Platform.PreferenceProfile.CustomFormatItems = CustomFormatsTestHelpers.GetSampleFormatItems(_format1.Name);
+            _remoteContent.CustomFormatScore = _remoteContent.Platform.PreferenceProfile.CalculateCustomFormatScore(_remoteContent.CustomFormats);
 
             Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeFalse();
         }
@@ -86,8 +75,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_allow_if_all_format_is_defined_in_profile()
         {
             _remoteContent.CustomFormats = new List<CustomFormat> { _format2, _format1 };
-            _remoteContent.Game.QualityProfile.Value.FormatItems = CustomFormatsTestHelpers.GetSampleFormatItems(_format1.Name, _format2.Name);
-            _remoteContent.CustomFormatScore = _remoteContent.Game.QualityProfile.Value.CalculateCustomFormatScore(_remoteContent.CustomFormats);
+            _remoteContent.Platform.PreferenceProfile.CustomFormatItems = CustomFormatsTestHelpers.GetSampleFormatItems(_format1.Name, _format2.Name);
+            _remoteContent.CustomFormatScore = _remoteContent.Platform.PreferenceProfile.CalculateCustomFormatScore(_remoteContent.CustomFormats);
 
             Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeTrue();
         }
@@ -96,8 +85,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_deny_if_no_format_was_parsed_and_min_score_positive()
         {
             _remoteContent.CustomFormats = new List<CustomFormat> { };
-            _remoteContent.Game.QualityProfile.Value.FormatItems = CustomFormatsTestHelpers.GetSampleFormatItems(_format1.Name, _format2.Name);
-            _remoteContent.CustomFormatScore = _remoteContent.Game.QualityProfile.Value.CalculateCustomFormatScore(_remoteContent.CustomFormats);
+            _remoteContent.Platform.PreferenceProfile.CustomFormatItems = CustomFormatsTestHelpers.GetSampleFormatItems(_format1.Name, _format2.Name);
+            _remoteContent.CustomFormatScore = _remoteContent.Platform.PreferenceProfile.CalculateCustomFormatScore(_remoteContent.CustomFormats);
 
             Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeFalse();
         }
@@ -106,9 +95,9 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void should_allow_if_no_format_was_parsed_min_score_is_zero()
         {
             _remoteContent.CustomFormats = new List<CustomFormat> { };
-            _remoteContent.Game.QualityProfile.Value.FormatItems = CustomFormatsTestHelpers.GetSampleFormatItems(_format1.Name, _format2.Name);
-            _remoteContent.Game.QualityProfile.Value.MinFormatScore = 0;
-            _remoteContent.CustomFormatScore = _remoteContent.Game.QualityProfile.Value.CalculateCustomFormatScore(_remoteContent.CustomFormats);
+            _remoteContent.Platform.PreferenceProfile.CustomFormatItems = CustomFormatsTestHelpers.GetSampleFormatItems(_format1.Name, _format2.Name);
+            _remoteContent.Platform.PreferenceProfile.MinCustomFormatScore = 0;
+            _remoteContent.CustomFormatScore = _remoteContent.Platform.PreferenceProfile.CalculateCustomFormatScore(_remoteContent.CustomFormats);
 
             Subject.IsSatisfiedBy(_remoteContent, new()).Accepted.Should().BeTrue();
         }

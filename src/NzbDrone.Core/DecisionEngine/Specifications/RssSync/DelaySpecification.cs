@@ -1,10 +1,9 @@
 using System.Linq;
 using NLog;
-using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Download.Pending;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Profiles.Delay;
-using NzbDrone.Core.Qualities;
+using NzbDrone.Core.Profiles.Preferences;
 
 namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
 {
@@ -12,17 +11,14 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
     {
         private readonly IPendingReleaseService _pendingReleaseService;
         private readonly IDelayProfileService _delayProfileService;
-        private readonly IConfigService _configService;
         private readonly Logger _logger;
 
         public DelaySpecification(IPendingReleaseService pendingReleaseService,
                                   IDelayProfileService delayProfileService,
-                                  IConfigService configService,
                                   Logger logger)
         {
             _pendingReleaseService = pendingReleaseService;
             _delayProfileService = delayProfileService;
-            _configService = configService;
             _logger = logger;
         }
 
@@ -37,11 +33,9 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
                 return DownloadSpecDecision.Accept();
             }
 
-            var qualityProfile = subject.Game.QualityProfile.Value;
             var delayProfile = _delayProfileService.BestForTags(subject.Game.Tags);
             var delay = delayProfile.GetProtocolDelay(subject.Release.DownloadProtocol);
             var isPreferredProtocol = subject.Release.DownloadProtocol == delayProfile.PreferredProtocol;
-            var preferPropersAndRepacks = _configService.DownloadPropersAndRepacks == ProperDownloadTypes.PreferAndUpgrade;
 
             if (delay == 0)
             {
@@ -51,38 +45,16 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
 
             _logger.Debug("Delay Profile requires a waiting period of {0} minutes for {1}", delay, subject.Release.DownloadProtocol);
 
-            var qualityComparer = new QualityModelComparer(qualityProfile);
-
-            if (isPreferredProtocol && preferPropersAndRepacks)
+            // No later release can be better
+            if (delayProfile.BypassIfHighestQuality && isPreferredProtocol)
             {
-                foreach (var file in subject.Contents.Where(c => c.ContentFileId != 0).Select(c => c.ContentFile.Value))
+                if (new ReleaseCriteriaComparer(subject.Platform.PreferenceProfile).IsBest(subject.ParsedContentInfo.Criteria))
                 {
-                    var currentQuality = file.Quality;
-                    var newQuality = subject.ParsedContentInfo.Quality;
-                    var qualityCompare = qualityComparer.Compare(newQuality?.Quality, currentQuality.Quality);
-
-                    if (qualityCompare == 0 && newQuality?.Revision.CompareTo(currentQuality.Revision) > 0)
-                    {
-                        _logger.Debug("New quality is a better revision for existing quality, skipping delay");
-                        return DownloadSpecDecision.Accept();
-                    }
-                }
-            }
-
-            // If quality meets or exceeds the best allowed quality in the profile accept it immediately
-            if (delayProfile.BypassIfHighestQuality)
-            {
-                var bestQualityInProfile = qualityProfile.LastAllowedQuality();
-                var isBestInProfile = qualityComparer.Compare(subject.ParsedContentInfo.Quality.Quality, bestQualityInProfile) >= 0;
-
-                if (isBestInProfile && isPreferredProtocol)
-                {
-                    _logger.Debug("Quality is highest in profile for preferred protocol, will not delay");
+                    _logger.Debug("Release has the best criteria of the profile for preferred protocol, will not delay");
                     return DownloadSpecDecision.Accept();
                 }
             }
 
-            // If quality meets or exceeds the best allowed quality in the profile accept it immediately
             if (delayProfile.BypassIfAboveCustomFormatScore)
             {
                 var score = subject.CustomFormatScore;
@@ -107,8 +79,8 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
 
             if (subject.Release.AgeMinutes < delay)
             {
-                _logger.Debug("Waiting for better quality release, There is a {0} minute delay on {1}", delay, subject.Release.DownloadProtocol);
-                return DownloadSpecDecision.Reject(DownloadRejectionReason.MinimumAgeDelay, "Waiting for better quality release");
+                _logger.Debug("Waiting for better release, There is a {0} minute delay on {1}", delay, subject.Release.DownloadProtocol);
+                return DownloadSpecDecision.Reject(DownloadRejectionReason.MinimumAgeDelay, "Waiting for better release");
             }
 
             return DownloadSpecDecision.Accept();

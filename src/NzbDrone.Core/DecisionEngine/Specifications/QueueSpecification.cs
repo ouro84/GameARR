@@ -1,10 +1,7 @@
 using System.Linq;
 using NLog;
-using NzbDrone.Core.Configuration;
-using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.Download.TrackedDownloads;
 using NzbDrone.Core.Parser.Model;
-using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Queue;
 
 namespace NzbDrone.Core.DecisionEngine.Specifications
@@ -12,21 +9,13 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
     public class QueueSpecification : IDownloadDecisionEngineSpecification
     {
         private readonly IQueueService _queueService;
-        private readonly UpgradableSpecification _upgradableSpecification;
-        private readonly ICustomFormatCalculationService _formatService;
-        private readonly IConfigService _configService;
+        private readonly IUpgradableSpecification _upgradableSpecification;
         private readonly Logger _logger;
 
-        public QueueSpecification(IQueueService queueService,
-                                  UpgradableSpecification upgradableSpecification,
-                                  ICustomFormatCalculationService formatService,
-                                  IConfigService configService,
-                                  Logger logger)
+        public QueueSpecification(IQueueService queueService, IUpgradableSpecification upgradableSpecification, Logger logger)
         {
             _queueService = queueService;
             _upgradableSpecification = upgradableSpecification;
-            _formatService = formatService;
-            _configService = configService;
             _logger = logger;
         }
 
@@ -43,9 +32,6 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
 
             foreach (var queueItem in matchingContent)
             {
-                var remoteContent = queueItem.RemoteContent;
-                var qualityProfile = subject.Game.QualityProfile.Value;
-
                 // To avoid a race make sure it's not FailedPending (failed awaiting removal/search).
                 // Failed items (already searching for a replacement) won't be part of the queue since
                 // it's a copy, of the tracked download, not a reference.
@@ -55,57 +41,21 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                     continue;
                 }
 
-                var queuedItemCustomFormats = _formatService.ParseCustomFormat(remoteContent, (long)queueItem.Size);
+                var queued = queueItem.RemoteContent.ParsedContentInfo.Criteria;
 
-                _logger.Debug("Checking if existing release in queue meets cutoff. Queued: {0}", remoteContent.ParsedContentInfo.Quality);
+                _logger.Debug("Checking if release is preferred to queued release. Queued: {0}", queued);
 
-                if (!_upgradableSpecification.CutoffNotMet(qualityProfile,
-                    remoteContent.ParsedContentInfo.Quality,
-                    queuedItemCustomFormats,
-                    subject.ParsedContentInfo.Quality))
+                switch (_upgradableSpecification.IsUpgradable(subject.Platform.PreferenceProfile, queued, subject.ParsedContentInfo.Criteria))
                 {
-                    return DownloadSpecDecision.Reject(DownloadRejectionReason.QueueCutoffMet, "Release in queue already meets cutoff: {0}", remoteContent.ParsedContentInfo.Quality);
-                }
+                    case UpgradeableRejectReason.CutoffMet:
+                        return DownloadSpecDecision.Reject(DownloadRejectionReason.QueueCutoffMet, "Release in queue cannot be improved: {0}", queued);
 
-                _logger.Debug("Checking if release is higher quality than queued release. Queued: {0}", remoteContent.ParsedContentInfo.Quality);
-
-                var upgradeableRejectReason = _upgradableSpecification.IsUpgradable(qualityProfile,
-                    remoteContent.ParsedContentInfo.Quality,
-                    queuedItemCustomFormats,
-                    subject.ParsedContentInfo.Quality,
-                    subject.CustomFormats);
-
-                switch (upgradeableRejectReason)
-                {
-                    case UpgradeableRejectReason.BetterQuality:
-                        return DownloadSpecDecision.Reject(DownloadRejectionReason.QueueHigherPreference, "Release in queue is of equal or higher preference: {0}", remoteContent.ParsedContentInfo.Quality);
-
-                    case UpgradeableRejectReason.BetterRevision:
-                        return DownloadSpecDecision.Reject(DownloadRejectionReason.QueueHigherRevision, "Release in queue is of equal or higher revision: {0}", remoteContent.ParsedContentInfo.Quality.Revision);
-
-                    case UpgradeableRejectReason.QualityCutoff:
-                        return DownloadSpecDecision.Reject(DownloadRejectionReason.QueueCutoffMet, "Release in queue meets quality cutoff: {0}", qualityProfile.Items[qualityProfile.GetIndex(qualityProfile.Cutoff).Index]);
-
-                    case UpgradeableRejectReason.CustomFormatCutoff:
-                        return DownloadSpecDecision.Reject(DownloadRejectionReason.QueueCustomFormatCutoffMet, "Release in queue meets Custom Format cutoff: {0}", qualityProfile.CutoffFormatScore);
-
-                    case UpgradeableRejectReason.CustomFormatScore:
-                        return DownloadSpecDecision.Reject(DownloadRejectionReason.QueueCustomFormatScore, "Release in queue has an equal or higher Custom Format score: {0}", qualityProfile.CalculateCustomFormatScore(queuedItemCustomFormats));
-
-                    case UpgradeableRejectReason.MinCustomFormatScore:
-                        return DownloadSpecDecision.Reject(DownloadRejectionReason.QueueCustomFormatScoreIncrement, "Release in queue has Custom Format score within Custom Format score increment: {0}", qualityProfile.MinUpgradeFormatScore);
+                    case UpgradeableRejectReason.UnknownCriteria:
+                    case UpgradeableRejectReason.HigherPreference:
+                        return DownloadSpecDecision.Reject(DownloadRejectionReason.QueueHigherPreference, "Release in queue is of equal or higher preference: {0}", queued);
 
                     case UpgradeableRejectReason.UpgradesNotAllowed:
-                        return DownloadSpecDecision.Reject(DownloadRejectionReason.QueueUpgradesNotAllowed, "Release in queue and Quality Profile '{0}' does not allow upgrades", qualityProfile.Name);
-                }
-
-                if (_upgradableSpecification.IsRevisionUpgrade(remoteContent.ParsedContentInfo.Quality, subject.ParsedContentInfo.Quality))
-                {
-                    if (_configService.DownloadPropersAndRepacks == ProperDownloadTypes.DoNotUpgrade)
-                    {
-                        _logger.Debug("Auto downloading of propers is disabled");
-                        return DownloadSpecDecision.Reject(DownloadRejectionReason.QueuePropersDisabled, "Proper downloading is disabled");
-                    }
+                        return DownloadSpecDecision.Reject(DownloadRejectionReason.QueueUpgradesNotAllowed, "Release in queue and the Preference Profile of {0} does not allow upgrades", subject.Platform.Name);
                 }
             }
 

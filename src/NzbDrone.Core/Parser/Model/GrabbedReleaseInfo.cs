@@ -12,6 +12,7 @@ namespace NzbDrone.Core.Parser.Model
         public long Size { get; set; }
         public IndexerFlags IndexerFlags { get; set; }
         public ReleaseCriteria Criteria { get; set; }
+        public ReleaseSourceType ReleaseSource { get; set; }
 
         public List<int> ContentIds { get; set; }
 
@@ -23,6 +24,7 @@ namespace NzbDrone.Core.Parser.Model
             grabbedHistory.Data.TryGetValue("indexer", out var indexer);
             grabbedHistory.Data.TryGetValue("size", out var sizeString);
             Enum.TryParse(grabbedHistory.Data.GetValueOrDefault("indexerFlags"), out IndexerFlags indexerFlags);
+            Enum.TryParse(grabbedHistory.Data.GetValueOrDefault(ContentHistory.RELEASE_SOURCE), out ReleaseSourceType releaseSource);
             long.TryParse(sizeString, out var size);
 
             Title = grabbedHistory.SourceTitle;
@@ -31,6 +33,7 @@ namespace NzbDrone.Core.Parser.Model
             ContentIds = contentIds;
             IndexerFlags = indexerFlags;
             Criteria = grabbedHistory.Criteria;
+            ReleaseSource = releaseSource;
         }
     }
 }

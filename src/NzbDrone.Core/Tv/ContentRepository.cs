@@ -6,7 +6,6 @@ using Dapper;
 using NzbDrone.Core.Datastore;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Messaging.Events;
-using NzbDrone.Core.Qualities;
 
 namespace NzbDrone.Core.Tv
 {
@@ -19,7 +18,7 @@ namespace NzbDrone.Core.Tv
         List<Content> GetContentByFileId(int fileId);
         List<Content> ContentsWithFiles(int gameId);
         PagingSpec<Content> ContentsWithoutFiles(PagingSpec<Content> pagingSpec, HashSet<int> gameTags = null);
-        PagingSpec<Content> ContentsWhereCutoffUnmet(PagingSpec<Content> pagingSpec, List<QualitiesBelowCutoff> qualitiesBelowCutoff, HashSet<int> gameTags = null, List<int> quality = null);
+        PagingSpec<Content> ContentsWhereCutoffUnmet(PagingSpec<Content> pagingSpec, List<int> contentFileIds, HashSet<int> gameTags = null, List<int> quality = null);
         List<Content> ContentsBetweenDates(DateTime startDate, DateTime endDate, bool includeUnmonitored);
         void SetMonitoredFlat(Content content, bool monitored);
         void SetMonitoredByPort(int gameId, int platformId, bool monitored);
@@ -94,15 +93,15 @@ namespace NzbDrone.Core.Tv
             return pagingSpec;
         }
 
-        public PagingSpec<Content> ContentsWhereCutoffUnmet(PagingSpec<Content> pagingSpec, List<QualitiesBelowCutoff> qualitiesBelowCutoff, HashSet<int> gameTags = null, List<int> quality = null)
+        public PagingSpec<Content> ContentsWhereCutoffUnmet(PagingSpec<Content> pagingSpec, List<int> contentFileIds, HashSet<int> gameTags = null, List<int> quality = null)
         {
             var sortingByQuality = string.Equals(pagingSpec.SortKey, "quality", StringComparison.OrdinalIgnoreCase);
             var customSortExpression = sortingByQuality ? "MAX(COALESCE(\"r\".\"Score\", -1))" : null;
 
-            pagingSpec.Records = GetPagedRecords(ContentsWhereCutoffUnmetBuilder(qualitiesBelowCutoff, gameTags, quality, sortingByQuality), pagingSpec, PagedQuery, customSortExpression);
+            pagingSpec.Records = GetPagedRecords(ContentsWhereCutoffUnmetBuilder(contentFileIds, gameTags, quality, sortingByQuality), pagingSpec, PagedQuery, customSortExpression);
 
             var countTemplate = $"SELECT COUNT(*) FROM (SELECT /**select**/ FROM \"{TableMapping.Mapper.TableNameMapping(typeof(Content))}\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/) AS \"Inner\"";
-            pagingSpec.TotalRecords = GetPagedRecordCount(ContentsWhereCutoffUnmetBuilder(qualitiesBelowCutoff, gameTags, quality, sortingByQuality).Select(typeof(Content)), pagingSpec, countTemplate);
+            pagingSpec.TotalRecords = GetPagedRecordCount(ContentsWhereCutoffUnmetBuilder(contentFileIds, gameTags, quality, sortingByQuality).Select(typeof(Content)), pagingSpec, countTemplate);
 
             return pagingSpec;
         }
@@ -241,15 +240,12 @@ namespace NzbDrone.Core.Tv
                                  currentTime.ToString("yyyy-MM-dd HH:mm:ss"));
         }
 
-        private SqlBuilder ContentsWhereCutoffUnmetBuilder(List<QualitiesBelowCutoff> qualitiesBelowCutoff, HashSet<int> gameTags, List<int> qualities, bool joinQualityRanks)
+        private SqlBuilder ContentsWhereCutoffUnmetBuilder(List<int> contentFileIds, HashSet<int> gameTags, List<int> qualities, bool joinQualityRanks)
         {
             var builder = Builder()
                 .Join<Content, Game>((e, s) => e.GameId == s.Id)
                 .LeftJoin<Content, ContentFile>((e, ef) => e.ContentFileId == ef.Id)
-                .Where<Content>(e => e.ContentFileId != 0)
-                .Where(
-                    string.Format("({0})",
-                        BuildQualityCutoffWhereClause(qualitiesBelowCutoff)));
+                .Where($"\"Contents\".\"ContentFileId\" IN (SELECT value FROM json_each('[{string.Join(",", contentFileIds)}]'))");
 
             if (gameTags is { Count: > 0 })
             {
@@ -274,21 +270,6 @@ namespace NzbDrone.Core.Tv
             }
 
             return builder;
-        }
-
-        private string BuildQualityCutoffWhereClause(List<QualitiesBelowCutoff> qualitiesBelowCutoff)
-        {
-            var clauses = new List<string>();
-
-            foreach (var profile in qualitiesBelowCutoff)
-            {
-                foreach (var belowCutoff in profile.QualityIds)
-                {
-                    clauses.Add(string.Format("(\"Games\".\"QualityProfileId\" = {0} AND \"ContentFiles\".\"Quality\" LIKE '%_quality_: {1},%')", profile.ProfileId, belowCutoff));
-                }
-            }
-
-            return string.Format("({0})", string.Join(" OR ", clauses));
         }
 
         private string BuildGameTagsWhereClause(HashSet<int> tagIds)

@@ -113,11 +113,6 @@ namespace NzbDrone.Core.Test.Qualities
             AddContent(game.Id, 1, 2, hdFile.Id);
             AddContent(game.Id, 1, 3, webFile.Id);
 
-            var qualitiesBelowCutoff = new List<QualitiesBelowCutoff>
-            {
-                new(profile.Id, new[] { Quality.SDTV.Id, Quality.HDTV720p.Id, Quality.WEBDL1080p.Id })
-            };
-
             var spec = new PagingSpec<Content>
             {
                 Page = 1,
@@ -126,7 +121,7 @@ namespace NzbDrone.Core.Test.Qualities
                 SortDirection = SortDirection.Ascending
             };
 
-            var result = Mocker.Resolve<ContentRepository>().ContentsWhereCutoffUnmet(spec, qualitiesBelowCutoff);
+            var result = Mocker.Resolve<ContentRepository>().ContentsWhereCutoffUnmet(spec, [sdFile.Id, hdFile.Id, webFile.Id]);
 
             result.Records.Select(e => e.ContentFileId)
                   .Should().Equal(sdFile.Id, hdFile.Id, webFile.Id);

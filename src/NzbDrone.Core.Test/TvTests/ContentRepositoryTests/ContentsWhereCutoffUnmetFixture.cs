@@ -20,7 +20,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
         private Game _monitoredGame;
         private Game _unmonitoredGame;
         private PagingSpec<Content> _pagingSpec;
-        private List<QualitiesBelowCutoff> _qualitiesBelowCutoff;
+        private List<int> _contentFileIds;
         private List<Content> _unreleasedContents;
 
         [SetUp]
@@ -66,11 +66,6 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
                                   SortDirection = SortDirection.Ascending
                               };
 
-            _qualitiesBelowCutoff = new List<QualitiesBelowCutoff>
-                                    {
-                                        new QualitiesBelowCutoff(profile.Id, new[] { Quality.SDTV.Id })
-                                    };
-
             var qualityMetLanguageUnmet = new ContentFile { RelativePath = "a", Quality = new QualityModel { Quality = Quality.WEBDL480p }, Languages = new List<Language> { Language.English } };
             var qualityMetLanguageMet = new ContentFile { RelativePath = "b", Quality = new QualityModel { Quality = Quality.WEBDL480p }, Languages = new List<Language> { Language.Spanish } };
             var qualityMetLanguageExceed = new ContentFile { RelativePath = "c", Quality = new QualityModel { Quality = Quality.WEBDL480p }, Languages = new List<Language> { Language.French } };
@@ -92,6 +87,8 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
             qualityRawHDLanguageUnmet = fileRepository.Insert(qualityRawHDLanguageUnmet);
             qualityRawHDLanguageMet = fileRepository.Insert(qualityRawHDLanguageMet);
             qualityRawHDLanguageExceed = fileRepository.Insert(qualityRawHDLanguageExceed);
+
+            _contentFileIds = new List<int> { qualityUnmetLanguageUnmet.Id, qualityUnmetLanguageMet.Id, qualityUnmetLanguageExceed.Id };
 
             var monitoredGameContents = Builder<Content>.CreateListOfSize(4)
                                            .All()
@@ -152,7 +149,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
         {
             GivenMonitoredFilterExpression();
 
-            var spec = Subject.ContentsWhereCutoffUnmet(_pagingSpec, _qualitiesBelowCutoff);
+            var spec = Subject.ContentsWhereCutoffUnmet(_pagingSpec, _contentFileIds);
 
             spec.Records.Should().HaveCount(2);
             spec.Records.Should().OnlyContain(e => e.ContentFile.Value.Quality.Quality == Quality.SDTV);
@@ -163,7 +160,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
         {
             GivenMonitoredFilterExpression();
 
-            var spec = Subject.ContentsWhereCutoffUnmet(_pagingSpec, _qualitiesBelowCutoff);
+            var spec = Subject.ContentsWhereCutoffUnmet(_pagingSpec, _contentFileIds);
 
             spec.Records.Should().HaveCount(2);
             spec.Records.Should().OnlyContain(e => e.Monitored);
@@ -174,7 +171,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
         {
             GivenMonitoredFilterExpression();
 
-            var spec = Subject.ContentsWhereCutoffUnmet(_pagingSpec, _qualitiesBelowCutoff);
+            var spec = Subject.ContentsWhereCutoffUnmet(_pagingSpec, _contentFileIds);
 
             spec.Records.Should().HaveCount(2);
             spec.Records.Should().OnlyContain(e => e.Game.Monitored);
@@ -187,7 +184,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
 
             GivenMonitoredFilterExpression();
 
-            var spec = Subject.ContentsWhereCutoffUnmet(_pagingSpec, _qualitiesBelowCutoff);
+            var spec = Subject.ContentsWhereCutoffUnmet(_pagingSpec, _contentFileIds);
 
             spec.Records.Should().HaveCount(3);
             spec.Records.Should().OnlyContain(e => e.Game.Monitored);
@@ -198,7 +195,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
         {
             GivenMonitoredFilterExpression();
 
-            var result = Subject.ContentsWhereCutoffUnmet(_pagingSpec, _qualitiesBelowCutoff, new HashSet<int> { 10 });
+            var result = Subject.ContentsWhereCutoffUnmet(_pagingSpec, _contentFileIds, new HashSet<int> { 10 });
 
             result.Records.Should().NotBeEmpty();
             result.Records.Should().OnlyContain(e => e.GameId == _monitoredGame.Id);
@@ -209,7 +206,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
         {
             GivenMonitoredFilterExpression();
 
-            var result = Subject.ContentsWhereCutoffUnmet(_pagingSpec, _qualitiesBelowCutoff, null, new List<int> { Quality.SDTV.Id });
+            var result = Subject.ContentsWhereCutoffUnmet(_pagingSpec, _contentFileIds, null, new List<int> { Quality.SDTV.Id });
 
             result.Records.Should().NotBeEmpty();
             result.Records.Should().OnlyContain(e => e.ContentFile.Value.Quality.Quality == Quality.SDTV);
@@ -220,7 +217,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
         {
             GivenMonitoredFilterExpression();
 
-            var withEmpty = Subject.ContentsWhereCutoffUnmet(_pagingSpec, _qualitiesBelowCutoff, new HashSet<int>(), new List<int>());
+            var withEmpty = Subject.ContentsWhereCutoffUnmet(_pagingSpec, _contentFileIds, new HashSet<int>(), new List<int>());
 
             var freshSpec = new PagingSpec<Content>
             {
@@ -230,7 +227,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
                 SortDirection = SortDirection.Ascending
             };
             freshSpec.FilterExpressions.Add(e => e.Monitored == true && e.Game.Monitored == true);
-            var withNull = Subject.ContentsWhereCutoffUnmet(freshSpec, _qualitiesBelowCutoff, null, null);
+            var withNull = Subject.ContentsWhereCutoffUnmet(freshSpec, _contentFileIds, null, null);
 
             withEmpty.TotalRecords.Should().Be(withNull.TotalRecords);
         }

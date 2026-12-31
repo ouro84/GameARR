@@ -1,241 +1,85 @@
-using System.Collections.Generic;
 using FluentAssertions;
 using NUnit.Framework;
-using NzbDrone.Core.Configuration;
-using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.DecisionEngine.Specifications;
-using NzbDrone.Core.Profiles;
-using NzbDrone.Core.Profiles.Qualities;
-using NzbDrone.Core.Qualities;
+using NzbDrone.Core.Languages;
+using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Profiles.Preferences;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Test.Profiles.Preferences;
 
 namespace NzbDrone.Core.Test.DecisionEngineTests
 {
     [TestFixture]
-
     public class UpgradeSpecificationFixture : CoreTest<UpgradableSpecification>
     {
-        public static object[] IsUpgradeTestCases =
-        {
-            new object[] { Quality.SDTV, 1, Quality.SDTV, 2, Quality.SDTV, UpgradeableRejectReason.None },
-            new object[] { Quality.WEBDL720p, 1, Quality.WEBDL720p, 2, Quality.WEBDL720p, UpgradeableRejectReason.None },
-            new object[] { Quality.SDTV, 1, Quality.SDTV, 1, Quality.SDTV, UpgradeableRejectReason.CustomFormatScore },
-            new object[] { Quality.WEBDL720p, 1, Quality.HDTV720p, 2, Quality.Bluray720p, UpgradeableRejectReason.BetterQuality },
-            new object[] { Quality.WEBDL720p, 1, Quality.HDTV720p, 2, Quality.WEBDL720p, UpgradeableRejectReason.BetterQuality },
-            new object[] { Quality.WEBDL720p, 1, Quality.WEBDL720p, 1, Quality.WEBDL720p, UpgradeableRejectReason.CustomFormatScore },
-            new object[] { Quality.WEBDL1080p, 1, Quality.WEBDL1080p, 1, Quality.WEBDL1080p, UpgradeableRejectReason.CustomFormatScore }
-        };
+        private static readonly ReleaseCriteria French = PreferenceProfileTestHelpers.GetCriteria(Language.French);
+        private static readonly ReleaseCriteria English = PreferenceProfileTestHelpers.GetCriteria(Language.English);
+        private static readonly ReleaseCriteria Spanish = PreferenceProfileTestHelpers.GetCriteria(Language.Spanish);
+        private static readonly ReleaseCriteria NoCriteria = PreferenceProfileTestHelpers.GetCriteria();
 
-        private void GivenAutoDownloadPropers(ProperDownloadTypes type)
+        private PreferenceProfile _profile;
+
+        [SetUp]
+        public void Setup()
         {
-            Mocker.GetMock<IConfigService>()
-                  .SetupGet(s => s.DownloadPropersAndRepacks)
-                  .Returns(type);
+            _profile = PreferenceProfileTestHelpers.GetPlatform().PreferenceProfile;
         }
 
         [Test]
-        [TestCaseSource(nameof(IsUpgradeTestCases))]
-        public void IsUpgradeTest(Quality current, int currentVersion, Quality newQuality, int newVersion, Quality cutoff, UpgradeableRejectReason expected)
+        public void should_be_upgradable_when_candidate_is_preferred()
         {
-            GivenAutoDownloadPropers(ProperDownloadTypes.PreferAndUpgrade);
-
-            var profile = new QualityProfile
-            {
-                UpgradeAllowed = true,
-                Items = Qualities.QualityFixture.GetDefaultQualities()
-            };
-
-            Subject.IsUpgradable(
-                       profile,
-                       new QualityModel(current, new Revision(version: currentVersion)),
-                       new List<CustomFormat>(),
-                       new QualityModel(newQuality, new Revision(version: newVersion)),
-                       new List<CustomFormat>())
-                    .Should().Be(expected);
+            Subject.IsUpgradable(_profile, Spanish, English).Should().Be(UpgradeableRejectReason.None);
+            Subject.IsUpgradable(_profile, NoCriteria, Spanish).Should().Be(UpgradeableRejectReason.None);
         }
 
         [Test]
-        public void should_return_true_if_proper_and_download_propers_is_do_not_download()
+        public void should_not_be_upgradable_when_candidate_is_equal_or_worse()
         {
-            GivenAutoDownloadPropers(ProperDownloadTypes.DoNotUpgrade);
-
-            var profile = new QualityProfile
-            {
-                Items = Qualities.QualityFixture.GetDefaultQualities(),
-            };
-
-            Subject.IsUpgradable(
-                       profile,
-                       new QualityModel(Quality.DVD, new Revision(version: 1)),
-                       new List<CustomFormat>(),
-                       new QualityModel(Quality.DVD, new Revision(version: 2)),
-                       new List<CustomFormat>())
-                    .Should().Be(UpgradeableRejectReason.None);
+            Subject.IsUpgradable(_profile, English, English).Should().Be(UpgradeableRejectReason.HigherPreference);
+            Subject.IsUpgradable(_profile, English, Spanish).Should().Be(UpgradeableRejectReason.HigherPreference);
         }
 
         [Test]
-        public void should_return_false_if_proper_and_autoDownloadPropers_is_do_not_prefer()
+        public void should_not_be_upgradable_when_current_is_the_best()
         {
-            GivenAutoDownloadPropers(ProperDownloadTypes.DoNotPrefer);
-
-            var profile = new QualityProfile
-            {
-                Items = Qualities.QualityFixture.GetDefaultQualities(),
-            };
-
-            Subject.IsUpgradable(
-                       profile,
-                       new QualityModel(Quality.DVD, new Revision(version: 1)),
-                       new List<CustomFormat>(),
-                       new QualityModel(Quality.DVD, new Revision(version: 2)),
-                       new List<CustomFormat>())
-                   .Should().Be(UpgradeableRejectReason.UpgradesNotAllowed);
+            Subject.IsUpgradable(_profile, French, French).Should().Be(UpgradeableRejectReason.CutoffMet);
         }
 
         [Test]
-        public void should_return_false_if_release_and_existing_file_are_the_same()
+        public void should_not_be_upgradable_when_profile_does_not_allow_upgrades()
         {
-            var profile = new QualityProfile
-            {
-                Items = Qualities.QualityFixture.GetDefaultQualities()
-            };
+            _profile.UpgradeAllowed = false;
 
-            Subject.IsUpgradable(
-                       profile,
-                       new QualityModel(Quality.HDTV720p, new Revision(version: 1)),
-                       new List<CustomFormat>(),
-                       new QualityModel(Quality.HDTV720p, new Revision(version: 1)),
-                       new List<CustomFormat>())
-                   .Should().Be(UpgradeableRejectReason.UpgradesNotAllowed);
+            Subject.IsUpgradable(_profile, Spanish, English).Should().Be(UpgradeableRejectReason.UpgradesNotAllowed);
         }
 
         [Test]
-        public void should_return_true_if_release_has_higher_quality_and_cutoff_is_not_already_met()
+        public void should_not_be_upgradable_when_the_release_of_the_current_item_is_unknown()
         {
-            var profile = new QualityProfile
-            {
-                Items = Qualities.QualityFixture.GetDefaultQualities(),
-                UpgradeAllowed = true,
-                Cutoff = Quality.HDTV1080p.Id
-            };
-
-            Subject.IsUpgradable(
-                    profile,
-                    new QualityModel(Quality.HDTV720p, new Revision(version: 1)),
-                    new List<CustomFormat>(),
-                    new QualityModel(Quality.HDTV1080p, new Revision(version: 1)),
-                    new List<CustomFormat>())
-                .Should().Be(UpgradeableRejectReason.None);
+            Subject.IsUpgradable(_profile, null, French).Should().Be(UpgradeableRejectReason.UnknownCriteria);
         }
 
         [Test]
-        public void should_return_false_if_release_has_higher_quality_and_cutoff_is_already_met()
+        public void should_look_for_better_until_the_best_is_found()
         {
-            var profile = new QualityProfile
-            {
-                Items = Qualities.QualityFixture.GetDefaultQualities(),
-                UpgradeAllowed = true,
-                Cutoff = Quality.HDTV720p.Id
-            };
-
-            Subject.IsUpgradable(
-                    profile,
-                    new QualityModel(Quality.HDTV720p, new Revision(version: 1)),
-                    new List<CustomFormat>(),
-                    new QualityModel(Quality.HDTV1080p, new Revision(version: 1)),
-                    new List<CustomFormat>())
-                .Should().Be(UpgradeableRejectReason.QualityCutoff);
+            Subject.CutoffNotMet(_profile, English).Should().BeTrue();
+            Subject.CutoffNotMet(_profile, NoCriteria).Should().BeTrue();
+            Subject.CutoffNotMet(_profile, French).Should().BeFalse();
         }
 
         [Test]
-        public void should_return_false_if_minimum_custom_score_is_not_met()
+        public void should_not_look_for_better_when_upgrades_are_not_allowed()
         {
-            var customFormatOne = new CustomFormat
-            {
-                Id = 1,
-                Name = "One"
-            };
+            _profile.UpgradeAllowed = false;
 
-            var customFormatTwo = new CustomFormat
-            {
-                Id = 2,
-                Name = "Two"
-            };
-
-            var profile = new QualityProfile
-            {
-                Items = Qualities.QualityFixture.GetDefaultQualities(),
-                UpgradeAllowed = true,
-                MinUpgradeFormatScore = 11,
-                CutoffFormatScore = 100,
-                FormatItems = new List<ProfileFormatItem>
-                {
-                    new ProfileFormatItem
-                    {
-                        Format = customFormatOne,
-                        Score = 10
-                    },
-                    new ProfileFormatItem
-                    {
-                        Format = customFormatTwo,
-                        Score = 20
-                    }
-                }
-            };
-
-            Subject.IsUpgradable(
-                    profile,
-                    new QualityModel(Quality.DVD),
-                    new List<CustomFormat> { customFormatOne },
-                    new QualityModel(Quality.DVD),
-                    new List<CustomFormat> { customFormatTwo })
-                .Should().Be(UpgradeableRejectReason.MinCustomFormatScore);
+            Subject.CutoffNotMet(_profile, English).Should().BeFalse();
         }
 
         [Test]
-        public void should_return_true_if_minimum_custom_score_is_met()
+        public void should_not_look_for_better_when_the_release_is_unknown()
         {
-            var customFormatOne = new CustomFormat
-            {
-                Id = 1,
-                Name = "One"
-            };
-
-            var customFormatTwo = new CustomFormat
-            {
-                Id = 2,
-                Name = "Two"
-            };
-
-            var profile = new QualityProfile
-            {
-                Items = Qualities.QualityFixture.GetDefaultQualities(),
-                UpgradeAllowed = true,
-                MinUpgradeFormatScore = 10,
-                CutoffFormatScore = 100,
-                FormatItems = new List<ProfileFormatItem>
-                {
-                    new ProfileFormatItem
-                    {
-                        Format = customFormatOne,
-                        Score = 10
-                    },
-                    new ProfileFormatItem
-                    {
-                        Format = customFormatTwo,
-                        Score = 20
-                    }
-                }
-            };
-
-            Subject.IsUpgradable(
-                    profile,
-                    new QualityModel(Quality.DVD),
-                    new List<CustomFormat> { customFormatOne },
-                    new QualityModel(Quality.DVD),
-                    new List<CustomFormat> { customFormatTwo })
-                .Should().Be(UpgradeableRejectReason.None);
+            Subject.CutoffNotMet(_profile, null).Should().BeFalse();
         }
     }
 }

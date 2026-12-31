@@ -46,7 +46,7 @@ namespace Sonarr.Api.V5.Queue
         public static QueueResource ToResource(this NzbDrone.Core.Queue.Queue model, bool includeGame, bool includeContents)
         {
             var customFormats = model.RemoteContent?.CustomFormats;
-            var customFormatScore = model.Game?.QualityProfile?.Value?.CalculateCustomFormatScore(customFormats) ?? 0;
+            var customFormatScore = model.RemoteContent?.Platform?.PreferenceProfile.CalculateCustomFormatScore(customFormats) ?? 0;
 
             return new QueueResource
             {
