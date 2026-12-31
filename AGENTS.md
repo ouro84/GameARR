@@ -250,6 +250,13 @@ non vérifié s'écrit « À CONFIRMER ».
   historique, client de téléchargement) n'a plus cette catégorie : prends
   la Plateforme ou les Contenus de la release récupérée, sans la deviner
   (relevé le 2026-12-30 sur #4).
+- IGDB donne parfois à un Jeu le titre d'une autre œuvre dans
+  `alternative_names`, vu sur deux copies non officielles : « Final
+  Fantasy VII: Advent Children », un film, pour l'entrée 2406 (copie
+  Famicom de Final Fantasy VII) ; « Chrono Trigger » pour la 281408.
+  Compare donc `Game.AlternativeTitles` seulement quand aucun titre
+  principal ne correspond, comme `ParsingService.FindGame` (mesuré le
+  2026-12-31 sur #4).
 - `resultat.Game?.Title.Should().Be(…)` ne vérifie rien quand `Game` est
   nul : le `?.` saute l'assertion et le test passe. Vérifie d'abord
   `Should().NotBeNull()` (mesuré le 2026-12-30 sur `FindGameFixture`).
