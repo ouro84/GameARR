@@ -72,7 +72,7 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("TorrentDelay").AsInt32().NotNullable()
                 .WithColumn("Order").AsInt32().NotNullable()
                 .WithColumn("Tags").AsString().NotNullable()
-                .WithColumn("BypassIfBestCriteria").AsBoolean().NotNullable().WithDefaultValue(false)
+                .WithColumn("BypassIfCutoffMet").AsBoolean().NotNullable().WithDefaultValue(false)
                 .WithColumn("BypassIfAboveCustomFormatScore").AsBoolean().NotNullable().WithDefaultValue(false)
                 .WithColumn("MinimumCustomFormatScore").AsInt32().Nullable();
 
@@ -399,7 +399,7 @@ namespace NzbDrone.Core.Datastore.Migration
                 TorrentDelay = 0,
                 Order = int.MaxValue,
                 Tags = "[]",
-                BypassIfBestCriteria = true
+                BypassIfCutoffMet = true
             });
         }
 

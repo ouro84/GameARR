@@ -8542,7 +8542,7 @@
             "type": "integer",
             "format": "int32"
           },
-          "bypassIfBestCriteria": {
+          "bypassIfCutoffMet": {
             "type": "boolean"
           },
           "bypassIfAboveCustomFormatScore": {

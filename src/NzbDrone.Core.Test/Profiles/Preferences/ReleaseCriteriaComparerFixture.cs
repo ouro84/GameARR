@@ -114,32 +114,6 @@ namespace NzbDrone.Core.Test.Profiles.Preferences
             comparer.Compare(null, null).Should().Be(0);
         }
 
-        [TestCase("French|Europe|ISO|verified", true)]
-        [TestCase("English,French|Usa,Europe|CHD,ISO|verified", true)]
-        [TestCase("MULTI|Europe|ISO|verified", false)]
-        [TestCase("French|Usa|ISO|verified", false)]
-        [TestCase("French|Europe||verified", false)]
-        [TestCase("French|Europe|ISO|", false)]
-        [TestCase("|||", false)]
-        public void should_tell_the_best_criteria(string criteria, bool expected)
-        {
-            new ReleaseCriteriaComparer(_profile).IsBest(Read(criteria)).Should().Be(expected);
-        }
-
-        [Test]
-        public void should_not_take_unknown_criteria_for_the_best()
-        {
-            new ReleaseCriteriaComparer(_profile).IsBest(null).Should().BeFalse();
-        }
-
-        [Test]
-        public void should_not_ask_for_a_format_on_a_platform_without_formats()
-        {
-            _profile.Formats = [];
-
-            new ReleaseCriteriaComparer(_profile).IsBest(Read("French|Europe||verified")).Should().BeTrue();
-        }
-
         [TestCase("French|||", true)]
         [TestCase("MULTI|||", true)]
         [TestCase("English,MULTI|||", true)]

@@ -45,12 +45,12 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
 
             _logger.Debug("Delay Profile requires a waiting period of {0} minutes for {1}", delay, subject.Release.DownloadProtocol);
 
-            // No later release can be better
-            if (delayProfile.BypassIfBestCriteria && isPreferredProtocol)
+            // A later release would not replace this one
+            if (delayProfile.BypassIfCutoffMet && isPreferredProtocol)
             {
-                if (new ReleaseCriteriaComparer(subject.Platform.PreferenceProfile).IsBest(subject.ParsedContentInfo.Criteria))
+                if (new ReleaseCriteriaComparer(subject.Platform.PreferenceProfile).MeetsCutoff(subject.ParsedContentInfo.Criteria))
                 {
-                    _logger.Debug("Release has the best criteria of the profile for preferred protocol, will not delay");
+                    _logger.Debug("Release meets the cutoff of the preference profile for preferred protocol, will not delay");
                     return DownloadSpecDecision.Accept();
                 }
             }

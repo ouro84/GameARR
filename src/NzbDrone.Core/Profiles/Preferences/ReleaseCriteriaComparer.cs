@@ -35,14 +35,8 @@ public class ReleaseCriteriaComparer : IComparer<ReleaseCriteria>
         return GetRanks(x).Zip(GetRanks(y), (rankX, rankY) => rankY.CompareTo(rankX)).FirstOrDefault(c => c != 0);
     }
 
-    // No other release can be better
-    public bool IsBest(ReleaseCriteria criteria)
-    {
-        return criteria != null && GetRanks(criteria).All(r => r == 0);
-    }
-
     // Good enough to stop looking for a replacement: the first language, or MULTI, and nothing that the profile refuses.
-    // The other criteria only choose between the releases of a first download.
+    // The other criteria only choose between the releases that are available for a first download.
     public bool MeetsCutoff(ReleaseCriteria criteria)
     {
         return criteria != null &&
