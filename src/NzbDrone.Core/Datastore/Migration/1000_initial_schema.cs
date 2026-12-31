@@ -279,7 +279,6 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("OnGameDelete").AsBoolean().NotNullable().WithDefaultValue(false)
                 .WithColumn("OnContentFileDelete").AsBoolean().NotNullable().WithDefaultValue(false)
                 .WithColumn("OnContentFileDeleteForUpgrade").AsBoolean().NotNullable().WithDefaultValue(true)
-                .WithColumn("OnApplicationUpdate").AsBoolean().NotNullable().WithDefaultValue(false)
                 .WithColumn("OnManualInteractionRequired").AsBoolean().NotNullable().WithDefaultValue(false)
                 .WithColumn("OnGameAdd").AsBoolean().NotNullable().WithDefaultValue(false)
                 .WithColumn("OnHealthRestored").AsBoolean().NotNullable().WithDefaultValue(false)

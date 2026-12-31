@@ -21,8 +21,6 @@ namespace NzbDrone.Core.Notifications
         public bool IncludeHealthWarnings { get; set; }
         public bool OnHealthRestored { get; set; }
 
-        // Still a column of the initial schema, unused since the built-in updates are gone
-        public bool OnApplicationUpdate { get; set; }
         public bool OnManualInteractionRequired { get; set; }
 
         [MemberwiseEqualityIgnore]
