@@ -9,6 +9,7 @@ namespace NzbDrone.Core.Platforms;
 public record PlatformDefinition(
     string Key,
     string Name,
+    string EsDeFolder,
     IReadOnlyList<string> Labels,
     IReadOnlyList<string> Formats,
     IReadOnlyList<int> IgdbIds,

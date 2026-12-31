@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using Dapper;
 using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.Datastore;
 using NzbDrone.Core.Messaging.Events;
@@ -9,6 +10,7 @@ namespace NzbDrone.Core.Platforms;
 public interface IPlatformRepository : IBasicRepository<Platform>
 {
     Platform FindByKey(string key);
+    IEnumerable<PlatformFolder> GetFolders();
 }
 
 public class PlatformRepository : BasicRepository<Platform>, IPlatformRepository
@@ -24,6 +26,13 @@ public class PlatformRepository : BasicRepository<Platform>, IPlatformRepository
     public Platform FindByKey(string key)
     {
         return Query(p => p.Key == key).SingleOrDefault();
+    }
+
+    public IEnumerable<PlatformFolder> GetFolders()
+    {
+        using var connection = _database.OpenConnection();
+
+        return connection.Query<PlatformFolder>("SELECT \"Id\" AS \"PlatformId\", \"Name\" AS \"PlatformName\", \"Path\" FROM \"Platforms\" WHERE \"Path\" IS NOT NULL ORDER BY \"Id\"").ToList();
     }
 
     // The database only holds the id of a custom format

@@ -6,13 +6,18 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
 using NUnit.Framework;
+using NzbDrone.Common.Disk;
+using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Serializer;
+using NzbDrone.Core.Configuration;
 using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Platforms;
 using NzbDrone.Core.Profiles;
 using NzbDrone.Core.Profiles.Preferences;
+using NzbDrone.Core.Tv;
+using NzbDrone.Core.Validation.Paths;
 using NzbDrone.Test.Common;
 using Sonarr.Api.V5.Platforms;
 using Sonarr.Api.V5.Profiles;
@@ -24,8 +29,13 @@ public class PlatformControllerFixture : TestBase
 {
     private class TestPlatformController : PlatformController
     {
-        public TestPlatformController(IPlatformService platformService, ICustomFormatService customFormatService)
-            : base(platformService, customFormatService)
+        public TestPlatformController(IPlatformService platformService,
+            ICustomFormatService customFormatService,
+            PlatformFolderValidator platformFolderValidator,
+            MappedNetworkDriveValidator mappedNetworkDriveValidator,
+            PathExistsValidator pathExistsValidator,
+            FolderWritableValidator folderWritableValidator)
+            : base(platformService, customFormatService, platformFolderValidator, mappedNetworkDriveValidator, pathExistsValidator, folderWritableValidator)
         {
         }
 
@@ -46,7 +56,22 @@ public class PlatformControllerFixture : TestBase
         Mocker.GetMock<IPlatformService>().Setup(s => s.All()).Returns(_platforms);
         Mocker.GetMock<IPlatformService>().Setup(s => s.GetById(It.IsAny<int>())).Returns<int>(id => _platforms.Single(p => p.Id == id));
 
-        _controller = new TestPlatformController(Mocker.GetMock<IPlatformService>().Object, Mocker.GetMock<ICustomFormatService>().Object)
+        Mocker.GetMock<IPlatformService>()
+            .Setup(s => s.GetFolders())
+            .Returns(() => _platforms.Where(p => p.Path != null).Select(p => new PlatformFolder { PlatformId = p.Id, PlatformName = p.Name, Path = p.Path }));
+
+        Mocker.GetMock<IGameService>().Setup(s => s.GetAllGamePaths()).Returns(new Dictionary<int, string>());
+        Mocker.GetMock<IConfigService>().SetupGet(s => s.RecycleBin).Returns(@"D:\Corbeille".AsOsAgnostic());
+        Mocker.GetMock<IDiskProvider>().Setup(s => s.FolderExists(It.IsAny<string>())).Returns(true);
+        Mocker.GetMock<IDiskProvider>().Setup(s => s.FolderWritable(It.IsAny<string>())).Returns(true);
+        Mocker.SetConstant<IPlatformFolderService>(Mocker.Resolve<PlatformFolderService>());
+
+        _controller = new TestPlatformController(Mocker.GetMock<IPlatformService>().Object,
+            Mocker.GetMock<ICustomFormatService>().Object,
+            Mocker.Resolve<PlatformFolderValidator>(),
+            Mocker.Resolve<MappedNetworkDriveValidator>(),
+            Mocker.Resolve<PathExistsValidator>(),
+            Mocker.Resolve<FolderWritableValidator>())
         {
             Url = new Mock<IUrlHelper>().Object
         };
@@ -194,6 +219,128 @@ public class PlatformControllerFixture : TestBase
             p.Name == "ps2" &&
             !p.PreferenceProfile.UpgradeAllowed &&
             p.PreferenceProfile.Languages[0].Value == Language.English)));
+    }
+
+    private PlatformResource GivenPath(string path)
+    {
+        var resource = _platforms[1].ToResource();
+        resource.Path = path;
+
+        return resource;
+    }
+
+    private void AssertInvalidPath(string path, string message)
+    {
+        var errors = _controller.ValidateShared(GivenPath(path)).Errors;
+
+        errors.Select(e => e.PropertyName).Should().Equal("Path");
+        errors.Single().ErrorMessage.Should().Contain(message);
+    }
+
+    [Test]
+    public void should_give_the_folder_and_its_es_de_name()
+    {
+        _platforms[1].Path = @"D:\Jeux\ps2".AsOsAgnostic();
+        _platforms.Add(GivenPlatform(3, "ps5"));
+
+        var resources = _controller.GetAll().Value;
+
+        resources.Select(r => r.Path).Should().Equal(null, @"D:\Jeux\ps2".AsOsAgnostic(), null);
+        resources.Select(r => r.EsDeFolder).Should().Equal("windows", "ps2", null);
+    }
+
+    [Test]
+    public void should_still_list_a_platform_that_left_the_catalog()
+    {
+        _platforms.Add(new Platform { Id = 3, Key = "gone", Name = "Gone", PreferenceProfile = _platforms[1].PreferenceProfile });
+
+        _controller.GetAll().Value.Last().EsDeFolder.Should().BeNull();
+    }
+
+    [TestCase(@"D:\Jeux\ps2", @"D:\Jeux\ps2")]
+    [TestCase(@"D:\Jeux\ps2\", @"D:\Jeux\ps2")]
+    [TestCase(@"E:\", @"E:\")]
+    public void should_store_the_folder(string path, string expected)
+    {
+        var resource = GivenPath(path.AsOsAgnostic());
+
+        _controller.ValidateShared(resource).Errors.Should().BeEmpty();
+        _controller.Update(resource);
+
+        _platforms[1].Path.Should().Be(expected.AsOsAgnostic().GetCleanPath());
+        Mocker.GetMock<IPlatformService>().Verify(s => s.Update(_platforms[1]), Times.Once());
+    }
+
+    [Test]
+    public void should_leave_the_folder_as_it_is_when_the_request_does_not_give_it()
+    {
+        _platforms[1].Path = @"D:\Jeux\ps2".AsOsAgnostic();
+
+        _controller.Update(GivenPath(null));
+
+        _platforms[1].Path.Should().Be(@"D:\Jeux\ps2".AsOsAgnostic());
+    }
+
+    [Test]
+    public void should_remove_the_folder_with_an_empty_path()
+    {
+        _platforms[1].Path = @"D:\Jeux\ps2".AsOsAgnostic();
+
+        _controller.ValidateShared(GivenPath("")).Errors.Should().BeEmpty();
+        _controller.Update(GivenPath(""));
+
+        _platforms[1].Path.Should().BeNull();
+    }
+
+    [TestCase("ps2")]
+    [TestCase(" ")]
+    [TestCase(@"D:\Jeux\..\ps2")]
+    public void should_reject_a_path_that_is_not_valid(string path)
+    {
+        AssertInvalidPath(path.AsOsAgnostic(), "Invalid Path");
+    }
+
+    [TestCase(@"D:\Jeux\pc")]
+    [TestCase(@"D:\Jeux\pc\ps2")]
+    [TestCase(@"D:\Jeux")]
+    [TestCase(@"D:\")]
+    public void should_reject_a_path_that_overlaps_the_folder_of_another_platform(string path)
+    {
+        _platforms[0].Path = @"D:\Jeux\pc".AsOsAgnostic();
+
+        AssertInvalidPath(path.AsOsAgnostic(), "the folder of pc");
+    }
+
+    [TestCase(@"D:\Corbeille")]
+    [TestCase(@"D:\Corbeille\ps2")]
+    public void should_reject_a_path_that_overlaps_the_recycling_bin(string path)
+    {
+        AssertInvalidPath(path.AsOsAgnostic(), "the recycling bin");
+    }
+
+    [Test]
+    public void should_reject_a_folder_that_does_not_exist()
+    {
+        Mocker.GetMock<IDiskProvider>().Setup(s => s.FolderExists(It.IsAny<string>())).Returns(false);
+
+        AssertInvalidPath(@"D:\Jeux\ps2".AsOsAgnostic(), "does not exist");
+    }
+
+    [Test]
+    public void should_reject_a_folder_that_is_not_writable()
+    {
+        Mocker.GetMock<IDiskProvider>().Setup(s => s.FolderWritable(It.IsAny<string>())).Returns(false);
+
+        AssertInvalidPath(@"D:\Jeux\ps2".AsOsAgnostic(), "is not writable");
+    }
+
+    [Test]
+    public void should_save_the_profile_of_a_platform_whose_disk_is_not_plugged_in()
+    {
+        _platforms[1].Path = @"D:\Jeux\ps2".AsOsAgnostic();
+        Mocker.GetMock<IDiskProvider>().Setup(s => s.FolderExists(It.IsAny<string>())).Returns(false);
+
+        _controller.ValidateShared(_platforms[1].ToResource()).Errors.Should().BeEmpty();
     }
 
     [Test]

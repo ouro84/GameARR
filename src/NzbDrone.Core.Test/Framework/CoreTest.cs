@@ -27,6 +27,16 @@ namespace NzbDrone.Core.Test.Framework
             Mocker.SetConstant<IPlatformPathService>(new PlatformPathService());
         }
 
+        // To call first before anything that uses it is created, a later call only changes the folders
+        protected void GivenPlatformFolders(params string[] paths)
+        {
+            Mocker.GetMock<IPlatformService>()
+                  .Setup(s => s.GetFolders())
+                  .Returns(paths.Select((path, index) => new PlatformFolder { PlatformId = index + 1, PlatformName = $"Platform {index + 1}", Path = path }).ToList());
+
+            Mocker.SetConstant<IPlatformFolderService>(Mocker.Resolve<PlatformFolderService>());
+        }
+
         protected void UseRealHttp()
         {
             Mocker.GetMock<IPlatformInfo>().SetupGet(c => c.Version).Returns(new Version("3.0.0"));

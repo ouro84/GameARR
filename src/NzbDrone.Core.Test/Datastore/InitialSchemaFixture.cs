@@ -78,7 +78,7 @@ namespace NzbDrone.Core.Test.Datastore
         [Test]
         public void should_create_the_platforms_table_with_unique_keys()
         {
-            GetColumns("Platforms").Should().BeEquivalentTo("Id", "Key", "Name", "IgdbIds", "PreferenceProfile");
+            GetColumns("Platforms").Should().BeEquivalentTo("Id", "Key", "Name", "IgdbIds", "Path", "PreferenceProfile");
 
             using var connection = Db.OpenConnection();
             using var command = connection.CreateCommand();

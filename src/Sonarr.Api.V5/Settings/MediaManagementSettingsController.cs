@@ -20,7 +20,8 @@ public class MediaManagementSettingsController : SettingsController<MediaManagem
         StartupFolderValidator startupFolderValidator,
         SystemFolderValidator systemFolderValidator,
         RootFolderAncestorValidator rootFolderAncestorValidator,
-        RootFolderValidator rootFolderValidator)
+        RootFolderValidator rootFolderValidator,
+        PlatformFolderOverlapValidator platformFolderOverlapValidator)
         : base(configFileProvider, configService)
     {
         SharedValidator.RuleFor(c => c.RecycleBinCleanupDays).Cascade(CascadeMode.Stop)
@@ -37,6 +38,7 @@ public class MediaManagementSettingsController : SettingsController<MediaManagem
                                                   .SetValidator(startupFolderValidator)
                                                   .SetValidator(systemFolderValidator)
                                                   .SetValidator(gamePathValidator)
+                                                  .SetValidator(platformFolderOverlapValidator)
                                                   .When(c => !string.IsNullOrWhiteSpace(c.RecycleBin));
 
         SharedValidator.RuleFor(c => c.ScriptImportPath).IsValidPath().When(c => c.UseScriptImport);

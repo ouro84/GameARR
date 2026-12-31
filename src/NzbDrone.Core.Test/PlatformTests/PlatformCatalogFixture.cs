@@ -38,6 +38,16 @@ namespace NzbDrone.Core.Test.PlatformTests
                 "Xbox 360");
         }
 
+        // ES-DE reads one folder for each platform: two platforms in the same one would be mixed
+        [Test]
+        public void should_give_each_supported_platform_its_own_es_de_folder()
+        {
+            var folders = PlatformCatalog.All.Where(p => p.IsSupported).Select(p => p.EsDeFolder).ToList();
+
+            folders.Should().NotContainNulls();
+            folders.Should().OnlyHaveUniqueItems();
+        }
+
         [Test]
         public void should_have_unique_keys()
         {
