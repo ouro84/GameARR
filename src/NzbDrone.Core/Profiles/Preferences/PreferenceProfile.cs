@@ -43,12 +43,12 @@ public class PreferenceProfile : IEmbeddedDocument
         return profile;
     }
 
-    // Adds the values that the profile does not list yet, after the others. Only a format starts allowed.
-    public void AddMissingValues(PlatformDefinition platform)
+    // Adds the values that the profile does not list yet, after the others. Only a format can start allowed.
+    public void AddMissingValues(PlatformDefinition platform, bool allowFormats = true)
     {
         AddMissing(Languages, KnownLanguages, false);
         AddMissing(Regions, KnownRegions, false);
-        AddMissing(Formats, platform.Formats, true);
+        AddMissing(Formats, platform.Formats, allowFormats);
     }
 
     public void AddMissingCustomFormats(IEnumerable<CustomFormat> customFormats)

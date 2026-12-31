@@ -323,11 +323,7 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("Name").AsString().NotNullable().Unique()
                 .WithColumn("Cutoff").AsInt32().NotNullable()
                 .WithColumn("Items").AsString().NotNullable()
-                .WithColumn("UpgradeAllowed").AsBoolean().Nullable()
-                .WithColumn("FormatItems").AsString().NotNullable().WithDefaultValue("[]")
-                .WithColumn("MinFormatScore").AsInt32().NotNullable().WithDefaultValue(0)
-                .WithColumn("CutoffFormatScore").AsInt32().NotNullable().WithDefaultValue(0)
-                .WithColumn("MinUpgradeFormatScore").AsInt32().NotNullable().WithDefaultValue(1);
+                .WithColumn("UpgradeAllowed").AsBoolean().Nullable();
 
             Create.TableForModel("ReleaseProfiles")
                 .WithColumn("Required").AsString().Nullable()

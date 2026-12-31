@@ -26,4 +26,14 @@ public class ParseControllerFixture : TestBase<ParseController>
     {
         Subject.Parse(title, null).Value.PlatformName.Should().Be(expected);
     }
+
+    [Test]
+    public void should_show_the_criteria_of_the_release()
+    {
+        var criteria = Subject.Parse("[PS2] Resident Evil 4 [EU-MULTI] ISO", null).Value.ParsedContentInfo.Criteria;
+
+        criteria.IsMultiLanguage.Should().BeTrue();
+        criteria.Regions.Should().Equal(Region.Europe);
+        criteria.Formats.Should().Equal("ISO");
+    }
 }

@@ -2,6 +2,7 @@ using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.DecisionEngine.Specifications;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Profiles.Preferences;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Tv;
@@ -22,6 +23,9 @@ namespace Sonarr.Api.V5.ContentFiles
         public string? ReleaseGroup { get; set; }
         public List<Language> Languages { get; set; } = [];
         public QualityModel? Quality { get; set; }
+
+        // Null when the release of the file is not known
+        public ReleaseCriteria? Criteria { get; set; }
         public List<CustomFormatResource> CustomFormats { get; set; } = [];
         public int CustomFormatScore { get; set; }
         public int? IndexerFlags { get; set; }
@@ -52,6 +56,7 @@ namespace Sonarr.Api.V5.ContentFiles
                 ReleaseGroup = model.ReleaseGroup,
                 Languages = model.Languages,
                 Quality = model.Quality,
+                Criteria = model.Criteria,
                 MediaInfo = model.MediaInfo.ToResource(model.SceneName),
                 QualityCutoffNotMet = upgradableSpecification.CutoffNotMet(profile, model.Criteria),
                 CustomFormats = customFormats.ToResource(false),

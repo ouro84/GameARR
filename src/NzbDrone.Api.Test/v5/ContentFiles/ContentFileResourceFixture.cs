@@ -1,5 +1,13 @@
 using FluentAssertions;
+using NLog;
 using NUnit.Framework;
+using NzbDrone.Core.DecisionEngine.Specifications;
+using NzbDrone.Core.Languages;
+using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.MediaFiles.MediaInfo;
+using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Profiles.Preferences;
+using NzbDrone.Core.Tv;
 using Sonarr.Api.V5.ContentFiles;
 
 namespace NzbDrone.Api.Test.v5.ContentFiles
@@ -12,6 +20,33 @@ namespace NzbDrone.Api.Test.v5.ContentFiles
         {
             // SignalRListener.tsx dispatches on this name, which derives from the class name
             new ContentFileResource().ResourceName.Should().Be("contentfile");
+        }
+
+        [TestCase(true, false)]
+        [TestCase(false, true)]
+        public void should_compare_the_criteria_of_the_file_with_the_profile(bool isFrench, bool expected)
+        {
+            var profile = new PreferenceProfile
+            {
+                Languages =
+                [
+                    new() { Value = Language.French, Allowed = true },
+                    new() { Value = Language.English, Allowed = true }
+                ],
+                UpgradeAllowed = true
+            };
+
+            var contentFile = new ContentFile
+            {
+                RelativePath = "Okami.iso",
+                MediaInfo = new MediaInfoModel(),
+                Criteria = new ReleaseCriteria { Languages = [isFrench ? Language.French : Language.English] }
+            };
+
+            var resource = contentFile.ToResource(new Game { Path = "Okami" }, profile, new UpgradableSpecification(LogManager.GetCurrentClassLogger()), null);
+
+            resource.Criteria.Should().Be(contentFile.Criteria);
+            resource.QualityCutoffNotMet.Should().Be(expected);
         }
     }
 }

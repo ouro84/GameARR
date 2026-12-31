@@ -5,7 +5,6 @@ using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
-using NzbDrone.Core.Profiles;
 using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Statistics;
@@ -88,7 +87,6 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
         var profile = Builder<QualityProfile>.CreateNew()
                                              .With(p => p.Name = $"Profile {_nextQualityProfileNumber++}")
                                              .With(p => p.Items = Qualities.QualityFixture.GetDefaultQualities())
-                                             .With(p => p.FormatItems = new List<ProfileFormatItem>())
                                              .BuildNew();
 
         profile.Id = Db.Insert(profile).Id;

@@ -1,0 +1,210 @@
+using System.Collections.Generic;
+using System.Linq;
+using FluentAssertions;
+using FluentValidation.Results;
+using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Mvc;
+using Moq;
+using NUnit.Framework;
+using NzbDrone.Common.Serializer;
+using NzbDrone.Core.CustomFormats;
+using NzbDrone.Core.Languages;
+using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Platforms;
+using NzbDrone.Core.Profiles;
+using NzbDrone.Core.Profiles.Preferences;
+using NzbDrone.Test.Common;
+using Sonarr.Api.V5.Platforms;
+using Sonarr.Api.V5.Profiles;
+
+namespace NzbDrone.Api.Test.v5.Platforms;
+
+[TestFixture]
+public class PlatformControllerFixture : TestBase
+{
+    private class TestPlatformController : PlatformController
+    {
+        public TestPlatformController(IPlatformService platformService, ICustomFormatService customFormatService)
+            : base(platformService, customFormatService)
+        {
+        }
+
+        public ValidationResult ValidateShared(PlatformResource resource) => SharedValidator.Validate(resource);
+    }
+
+    private TestPlatformController _controller;
+    private List<Platform> _platforms;
+    private CustomFormat _customFormat;
+
+    [SetUp]
+    public void Setup()
+    {
+        _customFormat = new CustomFormat("Repack") { Id = 7 };
+        _platforms = [GivenPlatform(1, "pc"), GivenPlatform(2, "ps2")];
+
+        Mocker.GetMock<ICustomFormatService>().Setup(s => s.All()).Returns([_customFormat]);
+        Mocker.GetMock<IPlatformService>().Setup(s => s.All()).Returns(_platforms);
+        Mocker.GetMock<IPlatformService>().Setup(s => s.GetById(It.IsAny<int>())).Returns<int>(id => _platforms.Single(p => p.Id == id));
+
+        _controller = new TestPlatformController(Mocker.GetMock<IPlatformService>().Object, Mocker.GetMock<ICustomFormatService>().Object)
+        {
+            Url = new Mock<IUrlHelper>().Object
+        };
+    }
+
+    private Platform GivenPlatform(int id, string key)
+    {
+        var profile = PreferenceProfile.CreateDefault(PlatformCatalog.GetByKey(key));
+        profile.CustomFormatItems = [new ProfileFormatItem { Format = _customFormat, Score = 10 }];
+
+        return new Platform { Id = id, Key = key, Name = key, PreferenceProfile = profile };
+    }
+
+    private void AssertInvalid(PlatformResource resource, string property, string message)
+    {
+        var errors = _controller.ValidateShared(resource).Errors;
+
+        errors.Select(e => (e.PropertyName, e.ErrorMessage)).Should().Equal(($"PreferenceProfile.{property}", message));
+    }
+
+    [Test]
+    public void should_list_the_platforms_with_their_profile()
+    {
+        var resources = _controller.GetAll().Value;
+
+        resources.Select(r => r.Key).Should().Equal("pc", "ps2");
+        resources[1].PreferenceProfile.Languages.Take(2).Select(l => l.Language).Should().Equal(Language.French, Language.English);
+        resources[1].PreferenceProfile.Regions.First().Region.Should().Be(Region.Europe);
+        resources[1].PreferenceProfile.Formats.Should().NotBeEmpty();
+        resources[1].PreferenceProfile.CustomFormatItems.Should().ContainSingle(i => i.Format == 7 && i.Name == "Repack" && i.Score == 10);
+    }
+
+    [TestCase(1)]
+    [TestCase(2)]
+    public void should_accept_the_default_profile(int id)
+    {
+        // The JSON trip is what the settings screen sends back
+        var resource = STJson.Deserialize<PlatformResource>(STJson.ToJson(_platforms.Single(p => p.Id == id).ToResource()));
+
+        _controller.ValidateShared(resource).Errors.Should().BeEmpty();
+        resource.PreferenceProfile.ToModel().Should().BeEquivalentTo(_platforms.Single(p => p.Id == id).PreferenceProfile, o => o.Excluding(p => p.CustomFormatItems));
+    }
+
+    [Test]
+    public void should_reject_a_platform_without_profile()
+    {
+        _controller.ValidateShared(new PlatformResource { Id = 2 }).Errors.Should().ContainSingle(e => e.PropertyName == "PreferenceProfile");
+    }
+
+    [Test]
+    public void should_reject_a_profile_without_allowed_language()
+    {
+        var resource = _platforms[1].ToResource();
+        resource.PreferenceProfile.Languages.ForEach(i => i.Allowed = false);
+
+        AssertInvalid(resource, "Languages", "At least one language must be allowed");
+    }
+
+    [Test]
+    public void should_reject_a_profile_without_allowed_region()
+    {
+        var resource = _platforms[1].ToResource();
+        resource.PreferenceProfile.Regions.Clear();
+
+        AssertInvalid(resource, "Regions", "At least one region must be allowed");
+    }
+
+    [Test]
+    public void should_reject_a_profile_without_allowed_format()
+    {
+        var resource = _platforms[1].ToResource();
+        resource.PreferenceProfile.Formats.ForEach(i => i.Allowed = false);
+
+        AssertInvalid(resource, "Formats", "At least one format must be allowed");
+    }
+
+    [Test]
+    public void should_reject_an_unknown_language()
+    {
+        var resource = _platforms[1].ToResource();
+        resource.PreferenceProfile.Languages.Add(new PreferredLanguageResource { Language = Language.Original });
+
+        AssertInvalid(resource, "Languages", "Contains an unknown language");
+    }
+
+    [Test]
+    public void should_reject_an_unknown_region()
+    {
+        var resource = _platforms[1].ToResource();
+        resource.PreferenceProfile.Regions.Add(new PreferredRegionResource { Region = Region.Unknown });
+
+        AssertInvalid(resource, "Regions", "Contains an unknown region");
+    }
+
+    [Test]
+    public void should_reject_a_format_of_another_platform()
+    {
+        var resource = _platforms[0].ToResource();
+        resource.PreferenceProfile.Formats.Add(new PreferredFormatResource { Format = "ISO", Allowed = true });
+
+        AssertInvalid(resource, "Formats", "Contains an unknown format");
+    }
+
+    [Test]
+    public void should_reject_a_value_listed_twice()
+    {
+        var resource = _platforms[1].ToResource();
+        resource.PreferenceProfile.Regions.Add(new PreferredRegionResource { Region = Region.Europe });
+
+        AssertInvalid(resource, "Regions", "Contains the same region twice");
+    }
+
+    [Test]
+    public void should_reject_a_profile_that_misses_a_custom_format()
+    {
+        var resource = _platforms[1].ToResource();
+        resource.PreferenceProfile.CustomFormatItems.Clear();
+
+        AssertInvalid(resource, "CustomFormatItems", "All Custom Formats and no extra ones need to be present inside your Profile! Try refreshing your browser.");
+    }
+
+    [Test]
+    public void should_reject_a_minimum_score_that_no_release_can_reach()
+    {
+        var resource = _platforms[1].ToResource();
+        resource.PreferenceProfile.MinCustomFormatScore = 11;
+
+        AssertInvalid(resource, "MinCustomFormatScore", "Minimum Custom Format Score can never be satisfied");
+    }
+
+    [Test]
+    public void should_update_only_the_profile()
+    {
+        var resource = _platforms[1].ToResource();
+        resource.Key = "other";
+        resource.Name = "Other";
+        resource.PreferenceProfile.UpgradeAllowed = false;
+        resource.PreferenceProfile.Languages.Reverse(0, 2);
+
+        _controller.Update(resource).Result.Should().BeOfType<Accepted<PlatformResource>>();
+
+        Mocker.GetMock<IPlatformService>().Verify(s => s.Update(It.Is<Platform>(p =>
+            p.Id == 2 &&
+            p.Key == "ps2" &&
+            p.Name == "ps2" &&
+            !p.PreferenceProfile.UpgradeAllowed &&
+            p.PreferenceProfile.Languages[0].Value == Language.English)));
+    }
+
+    [Test]
+    public void should_store_a_value_left_out_as_not_allowed()
+    {
+        var resource = _platforms[1].ToResource();
+        var format = resource.PreferenceProfile.Formats[0].Format;
+        resource.PreferenceProfile.Formats.RemoveAt(0);
+
+        _controller.Update(resource);
+
+        _platforms[1].PreferenceProfile.Formats.Should().ContainSingle(i => i.Value == format).Which.Allowed.Should().BeFalse();
+    }
+}
