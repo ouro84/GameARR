@@ -2,7 +2,6 @@ import React from 'react';
 import HeartRating from 'Components/HeartRating';
 import { Ratings } from 'Game/Game';
 import GameIndexTags from 'Game/Index/GameIndexTags';
-import { QualityProfileModel } from 'Settings/Profiles/Quality/useQualityProfiles';
 import formatDateTime from 'Utilities/Date/formatDateTime';
 import getRelativeDate from 'Utilities/Date/getRelativeDate';
 import formatBytes from 'Utilities/Number/formatBytes';
@@ -11,8 +10,6 @@ import styles from './GameIndexPosterInfo.module.css';
 
 interface GameIndexPosterInfoProps {
   publisher?: string;
-  showQualityProfile: boolean;
-  qualityProfile?: QualityProfileModel;
   previousAiring?: string;
   added?: string;
   portCount: number;
@@ -31,8 +28,6 @@ interface GameIndexPosterInfoProps {
 function GameIndexPosterInfo(props: GameIndexPosterInfoProps) {
   const {
     publisher,
-    qualityProfile,
-    showQualityProfile,
     previousAiring,
     added,
     portCount,
@@ -52,18 +47,6 @@ function GameIndexPosterInfo(props: GameIndexPosterInfoProps) {
     return (
       <div className={styles.info} title={translate('Publisher')}>
         {publisher}
-      </div>
-    );
-  }
-
-  if (
-    sortKey === 'qualityProfileId' &&
-    !showQualityProfile &&
-    !!qualityProfile?.name
-  ) {
-    return (
-      <div className={styles.info} title={translate('QualityProfile')}>
-        {qualityProfile.name}
       </div>
     );
   }

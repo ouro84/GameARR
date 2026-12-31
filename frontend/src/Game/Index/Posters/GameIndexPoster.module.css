@@ -181,10 +181,6 @@
   line-height: 1.5;
 }
 
-.metaSep {
-  color: var(--inkFaint);
-}
-
 .nextAiring {
   background-color: transparent;
   color: var(--inkSoft);

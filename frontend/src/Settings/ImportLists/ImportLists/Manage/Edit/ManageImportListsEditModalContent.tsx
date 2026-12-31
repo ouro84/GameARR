@@ -18,7 +18,6 @@ import styles from './ManageImportListsEditModalContent.module.css';
 
 interface SavePayload {
   enableAutomaticAdd?: boolean;
-  qualityProfileId?: number;
   rootFolderPath?: string;
   tagExisting?: TagExisting;
 }
@@ -70,9 +69,6 @@ function ManageImportListsEditModalContent(
   const { importListIds, onSavePress, onModalClose } = props;
 
   const [enableAutomaticAdd, setEnableAutomaticAdd] = useState(NO_CHANGE);
-  const [qualityProfileId, setQualityProfileId] = useState<string | number>(
-    NO_CHANGE
-  );
   const [rootFolderPath, setRootFolderPath] = useState(NO_CHANGE);
   const [tagExisting, setTagExisting] = useState<
     TagExisting | typeof NO_CHANGE
@@ -85,11 +81,6 @@ function ManageImportListsEditModalContent(
     if (enableAutomaticAdd !== NO_CHANGE) {
       hasChanges = true;
       payload.enableAutomaticAdd = enableAutomaticAdd === 'enabled';
-    }
-
-    if (qualityProfileId !== NO_CHANGE) {
-      hasChanges = true;
-      payload.qualityProfileId = qualityProfileId as number;
     }
 
     if (rootFolderPath !== NO_CHANGE) {
@@ -109,7 +100,6 @@ function ManageImportListsEditModalContent(
     onModalClose();
   }, [
     enableAutomaticAdd,
-    qualityProfileId,
     rootFolderPath,
     tagExisting,
     onSavePress,
@@ -120,9 +110,6 @@ function ManageImportListsEditModalContent(
     switch (name) {
       case 'enableAutomaticAdd':
         setEnableAutomaticAdd(value as string);
-        break;
-      case 'qualityProfileId':
-        setQualityProfileId(value as number);
         break;
       case 'rootFolderPath':
         setRootFolderPath(value as string);
@@ -156,19 +143,6 @@ function ManageImportListsEditModalContent(
         <ModalSection
           title={translate('ManageImportListsEditModalContentLibrarySection')}
         >
-          <FormRow>
-            <FormLabel>{translate('QualityProfile')}</FormLabel>
-
-            <FormInput
-              type={inputTypes.QUALITY_PROFILE_SELECT}
-              name="qualityProfileId"
-              value={qualityProfileId}
-              includeNoChange={true}
-              includeNoChangeDisabled={false}
-              onChange={onInputChange}
-            />
-          </FormRow>
-
           <FormRow>
             <FormLabel>{translate('RootFolder')}</FormLabel>
 

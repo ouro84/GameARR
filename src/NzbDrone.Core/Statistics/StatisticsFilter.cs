@@ -8,7 +8,5 @@ public class StatisticsFilter
     public bool RootFolderPathsNot { get; set; }
     public List<int> TagIds { get; set; }
     public bool TagIdsNot { get; set; }
-    public List<int> QualityProfileIds { get; set; }
-    public bool QualityProfileIdsNot { get; set; }
     public bool? Monitored { get; set; }
 }

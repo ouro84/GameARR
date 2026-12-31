@@ -43,13 +43,13 @@ const EVENT_TYPE_OPTIONS = [
   },
 ];
 
-type QualityProfileFilterBuilderRowValueProps<T> = Omit<
+type HistoryEventTypeFilterBuilderRowValueProps<T> = Omit<
   FilterBuilderRowValueProps<T, number, string>,
   'tagList'
 >;
 
 function HistoryEventTypeFilterBuilderRowValue<T>(
-  props: QualityProfileFilterBuilderRowValueProps<T>
+  props: HistoryEventTypeFilterBuilderRowValueProps<T>
 ) {
   return <FilterBuilderRowValue {...props} tagList={EVENT_TYPE_OPTIONS} />;
 }

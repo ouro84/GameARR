@@ -7,7 +7,6 @@ public class GameEditorResource
     public List<int> GameIds { get; set; } = [];
     public bool? Monitored { get; set; }
     public NewItemMonitorTypes? MonitorNewItems { get; set; }
-    public int? QualityProfileId { get; set; }
     public bool? SeasonFolder { get; set; }
     public string? RootFolderPath { get; set; }
     public List<int> Tags { get; set; } = [];

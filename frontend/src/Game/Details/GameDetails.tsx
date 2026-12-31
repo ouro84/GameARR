@@ -40,7 +40,6 @@ import { icons, kinds, sizes, tooltipPositions } from 'Helpers/Props';
 import InteractiveImportModal from 'InteractiveImport/InteractiveImportModal';
 import { manageContentsOptionsStore } from 'InteractiveImport/interactiveImportOptionsStore';
 import OrganizePreviewModal from 'Organize/OrganizePreviewModal';
-import QualityProfileName from 'Settings/Profiles/Quality/QualityProfileName';
 import { findCommand, isCommandExecuting } from 'Utilities/Command';
 import getGamePath from 'Utilities/Game/getGamePath';
 import formatBytes from 'Utilities/Number/formatBytes';
@@ -389,7 +388,6 @@ function GameDetails({ gameId }: GameDetailsProps) {
     path,
     pendingPath,
     statistics = {} as Statistics,
-    qualityProfileId,
     status,
     publisher,
     overview,
@@ -694,19 +692,6 @@ function GameDetails({ gameId }: GameDetailsProps) {
                       kind={kinds.DEFAULT}
                       position={tooltipPositions.BOTTOM}
                     />
-
-                    <Label
-                      className={styles.detailsLabel}
-                      title={translate('QualityProfile')}
-                      size={sizes.LARGE}
-                      icon={icons.PROFILE}
-                    >
-                      <span className={styles.qualityProfileName}>
-                        <QualityProfileName
-                          qualityProfileId={qualityProfileId}
-                        />
-                      </span>
-                    </Label>
 
                     <Label
                       className={styles.detailsLabel}

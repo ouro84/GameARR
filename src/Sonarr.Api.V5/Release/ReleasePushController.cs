@@ -9,7 +9,6 @@ using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.Indexers;
 using NzbDrone.Core.Parser.Model;
-using NzbDrone.Core.Profiles.Qualities;
 using Sonarr.Http;
 using Sonarr.Http.REST;
 
@@ -24,15 +23,12 @@ public class ReleasePushController : RestController<ReleasePushResource>
     private readonly IDownloadClientFactory _downloadClientFactory;
     private readonly Logger _logger;
 
-    private readonly QualityProfile _qualityProfile;
-
     private static readonly object PushLock = new object();
 
     public ReleasePushController(IMakeDownloadDecision downloadDecisionMaker,
                              IProcessDownloadDecisions downloadDecisionProcessor,
                              IIndexerFactory indexerFactory,
                              IDownloadClientFactory downloadClientFactory,
-                             IQualityProfileService qualityProfileService,
                              Logger logger)
     {
         _downloadDecisionMaker = downloadDecisionMaker;
@@ -40,8 +36,6 @@ public class ReleasePushController : RestController<ReleasePushResource>
         _indexerFactory = indexerFactory;
         _downloadClientFactory = downloadClientFactory;
         _logger = logger;
-
-        _qualityProfile = qualityProfileService.GetDefaultProfile(string.Empty);
 
         PostValidator.RuleFor(s => s.Title).NotEmpty();
         PostValidator.RuleFor(s => s.DownloadUrl).NotEmpty().When(s => s.MagnetUrl.IsNullOrWhiteSpace());
@@ -82,7 +76,7 @@ public class ReleasePushController : RestController<ReleasePushResource>
             throw new ValidationException(new List<ValidationFailure> { new("Title", "Unable to parse", release.Title) });
         }
 
-        return TypedResults.Ok(decision.MapDecision(1, _qualityProfile));
+        return TypedResults.Ok(decision.MapDecision(1));
     }
 
     private void ResolveIndexer(ReleaseInfo release)

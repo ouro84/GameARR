@@ -28,7 +28,6 @@ using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Platforms;
 using NzbDrone.Core.Profiles.Delay;
 using NzbDrone.Core.Profiles.Preferences;
-using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Profiles.Releases;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.RemotePathMappings;
@@ -102,8 +101,7 @@ namespace NzbDrone.Core.Datastore
             Mapper.Entity<ContentHistory>("History").RegisterModel();
 
             Mapper.Entity<Game>("Games").RegisterModel()
-                  .Ignore(s => s.RootFolderPath)
-                  .HasOne(s => s.QualityProfile, s => s.QualityProfileId);
+                  .Ignore(s => s.RootFolderPath);
 
             Mapper.Entity<ContentFile>("ContentFiles").RegisterModel()
                   .HasOne(f => f.Game, f => f.GameId)
@@ -129,8 +127,6 @@ namespace NzbDrone.Core.Datastore
 
             Mapper.Entity<CustomFormat>("CustomFormats").RegisterModel();
 
-            Mapper.Entity<QualityProfile>("QualityProfiles").RegisterModel();
-            Mapper.Entity<QualityProfileQualityRank>("QualityProfileQualityRanks").RegisterModel();
             Mapper.Entity<Log>("Logs").RegisterModel();
             Mapper.Entity<NamingConfig>("NamingConfig").RegisterModel();
             Mapper.Entity<Blocklist>("Blocklist").RegisterModel();
@@ -170,7 +166,6 @@ namespace NzbDrone.Core.Datastore
             SqlMapper.RemoveTypeMap(typeof(DateTime));
             SqlMapper.AddTypeHandler(new DapperUtcConverter());
             SqlMapper.AddTypeHandler(new DapperQualityIntConverter());
-            SqlMapper.AddTypeHandler(new EmbeddedDocumentConverter<List<QualityProfileQualityItem>>(new QualityIntConverter()));
             SqlMapper.AddTypeHandler(new EmbeddedDocumentConverter<List<ICustomFormatSpecification>>(new CustomFormatSpecificationListConverter()));
             SqlMapper.AddTypeHandler(new EmbeddedDocumentConverter<List<IAutoTaggingSpecification>>(new AutoTaggingSpecificationConverter()));
             SqlMapper.AddTypeHandler(new EmbeddedDocumentConverter<QualityModel>(new QualityIntConverter()));

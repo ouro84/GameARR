@@ -50,7 +50,6 @@ function GameIndexOverviewOptionsModalContent({
     size,
     showMonitored,
     showPublisher,
-    showQualityProfile,
     showPreviousAiring,
     showAdded,
     showPortCount,
@@ -115,17 +114,6 @@ function GameIndexOverviewOptionsModalContent({
               type={inputTypes.CHECK}
               name="showPublisher"
               value={showPublisher}
-              onChange={onOverviewOptionChange}
-            />
-          </FormRow>
-
-          <FormRow>
-            <FormLabel>{translate('ShowQualityProfile')}</FormLabel>
-            <FormInputHelpText text={translate('ShowQualityProfileHelpText')} />
-            <FormInput
-              type={inputTypes.CHECK}
-              name="showQualityProfile"
-              value={showQualityProfile}
               onChange={onOverviewOptionChange}
             />
           </FormRow>

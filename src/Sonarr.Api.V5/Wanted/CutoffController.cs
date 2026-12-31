@@ -36,9 +36,7 @@ public class CutoffController : ContentControllerWithSignalR
         [FromQuery] PagingRequestResource paging,
         [FromQuery] bool monitored = true,
         [FromQuery] List<int>? gameIds = null,
-        [FromQuery] List<int>? qualityProfileIds = null,
         [FromQuery] HashSet<int>? gameTags = null,
-        [FromQuery] List<int>? quality = null,
         [FromQuery] CutoffSubresource[]? includeSubresources = null)
     {
         var pagingResource = new PagingResource<ContentResource>(paging);
@@ -47,8 +45,7 @@ public class CutoffController : ContentControllerWithSignalR
             {
                 "contents.releaseDate",
                 "contents.lastSearchTime",
-                "games.sortTitle",
-                "quality"
+                "games.sortTitle"
             },
             "contents.releaseDate",
             SortDirection.Ascending);
@@ -67,16 +64,11 @@ public class CutoffController : ContentControllerWithSignalR
             pagingSpec.FilterExpressions.Add(e => gameIds.Contains(e.GameId));
         }
 
-        if (qualityProfileIds?.Any() == true)
-        {
-            pagingSpec.FilterExpressions.Add(e => qualityProfileIds.Contains(e.Game.QualityProfileId));
-        }
-
         var includeGame = includeSubresources.Contains(CutoffSubresource.Game);
         var includeContentFile = includeSubresources.Contains(CutoffSubresource.ContentFile);
         var includeImages = includeSubresources.Contains(CutoffSubresource.Images);
 
-        var resource = pagingSpec.ApplyToPage(spec => _contentCutoffService.ContentsWhereCutoffUnmet(spec, gameTags, quality), v => MapToResource(v, includeGame, includeContentFile, includeImages));
+        var resource = pagingSpec.ApplyToPage(spec => _contentCutoffService.ContentsWhereCutoffUnmet(spec, gameTags), v => MapToResource(v, includeGame, includeContentFile, includeImages));
 
         return TypedResults.Ok(resource);
     }

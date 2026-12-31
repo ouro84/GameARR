@@ -6,7 +6,6 @@ import EnhancedSelectInput, {
   EnhancedSelectInputValue,
 } from 'Components/Form/Select/EnhancedSelectInput';
 import MonitorContentsSelectInput from 'Components/Form/Select/MonitorContentsSelectInput';
-import QualityProfileSelectInput from 'Components/Form/Select/QualityProfileSelectInput';
 import Label from 'Components/Label';
 import GamePoster from 'Game/GamePoster';
 import { kinds } from 'Helpers/Props';
@@ -55,13 +54,7 @@ function ImportGameCard({
 
   const item = useImportGameItem(unmappedFolder.id);
 
-  const {
-    relativePath,
-    monitor,
-    qualityProfileId,
-    seasonFolder,
-    selectedGame,
-  } = item ?? {};
+  const { relativePath, monitor, seasonFolder, selectedGame } = item ?? {};
 
   const { setItemStates, toggleSelected, useIsSelected } =
     useSelect<ImportGameItem>();
@@ -207,20 +200,6 @@ function ImportGameCard({
                 name="monitor"
                 value={monitor}
                 modalTitle={translate('Monitor')}
-                isDisabled={!selectedGame}
-                onChange={handleInputChange}
-              />
-            </div>
-
-            <div className={styles.setting}>
-              <div className={styles.settingLabel}>
-                {translate('QualityProfile')}
-              </div>
-
-              <QualityProfileSelectInput
-                name="qualityProfileId"
-                value={qualityProfileId}
-                modalTitle={translate('QualityProfile')}
                 isDisabled={!selectedGame}
                 onChange={handleInputChange}
               />

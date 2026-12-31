@@ -18,7 +18,7 @@ namespace NzbDrone.Core.Tv
         List<Content> GetContentByFileId(int fileId);
         List<Content> ContentsWithFiles(int gameId);
         PagingSpec<Content> ContentsWithoutFiles(PagingSpec<Content> pagingSpec, HashSet<int> gameTags = null);
-        PagingSpec<Content> ContentsWhereCutoffUnmet(PagingSpec<Content> pagingSpec, List<int> contentFileIds, HashSet<int> gameTags = null, List<int> quality = null);
+        PagingSpec<Content> ContentsWhereCutoffUnmet(PagingSpec<Content> pagingSpec, List<int> contentFileIds, HashSet<int> gameTags = null);
         List<Content> ContentsBetweenDates(DateTime startDate, DateTime endDate, bool includeUnmonitored);
         void SetMonitoredFlat(Content content, bool monitored);
         void SetMonitoredByPort(int gameId, int platformId, bool monitored);
@@ -93,15 +93,10 @@ namespace NzbDrone.Core.Tv
             return pagingSpec;
         }
 
-        public PagingSpec<Content> ContentsWhereCutoffUnmet(PagingSpec<Content> pagingSpec, List<int> contentFileIds, HashSet<int> gameTags = null, List<int> quality = null)
+        public PagingSpec<Content> ContentsWhereCutoffUnmet(PagingSpec<Content> pagingSpec, List<int> contentFileIds, HashSet<int> gameTags = null)
         {
-            var sortingByQuality = string.Equals(pagingSpec.SortKey, "quality", StringComparison.OrdinalIgnoreCase);
-            var customSortExpression = sortingByQuality ? "MAX(COALESCE(\"r\".\"Score\", -1))" : null;
-
-            pagingSpec.Records = GetPagedRecords(ContentsWhereCutoffUnmetBuilder(contentFileIds, gameTags, quality, sortingByQuality), pagingSpec, PagedQuery, customSortExpression);
-
-            var countTemplate = $"SELECT COUNT(*) FROM (SELECT /**select**/ FROM \"{TableMapping.Mapper.TableNameMapping(typeof(Content))}\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/) AS \"Inner\"";
-            pagingSpec.TotalRecords = GetPagedRecordCount(ContentsWhereCutoffUnmetBuilder(contentFileIds, gameTags, quality, sortingByQuality).Select(typeof(Content)), pagingSpec, countTemplate);
+            pagingSpec.Records = GetPagedRecords(ContentsWhereCutoffUnmetBuilder(contentFileIds, gameTags), pagingSpec, PagedQuery);
+            pagingSpec.TotalRecords = GetPagedRecordCount(ContentsWhereCutoffUnmetBuilder(contentFileIds, gameTags).SelectCountDistinct<Content>(x => x.Id), pagingSpec);
 
             return pagingSpec;
         }
@@ -240,33 +235,15 @@ namespace NzbDrone.Core.Tv
                                  currentTime.ToString("yyyy-MM-dd HH:mm:ss"));
         }
 
-        private SqlBuilder ContentsWhereCutoffUnmetBuilder(List<int> contentFileIds, HashSet<int> gameTags, List<int> qualities, bool joinQualityRanks)
+        private SqlBuilder ContentsWhereCutoffUnmetBuilder(List<int> contentFileIds, HashSet<int> gameTags)
         {
             var builder = Builder()
                 .Join<Content, Game>((e, s) => e.GameId == s.Id)
-                .LeftJoin<Content, ContentFile>((e, ef) => e.ContentFileId == ef.Id)
                 .Where($"\"Contents\".\"ContentFileId\" IN (SELECT value FROM json_each('[{string.Join(",", contentFileIds)}]'))");
 
             if (gameTags is { Count: > 0 })
             {
                 builder = builder.Where(BuildGameTagsWhereClause(gameTags));
-            }
-
-            if (qualities is { Count: > 0 })
-            {
-                builder = builder.Where(BuildQualityFilterWhereClause(qualities));
-            }
-
-            builder = builder
-                .GroupBy<Content>(e => e.Id)
-                .GroupBy<Game>(s => s.Id);
-
-            if (joinQualityRanks)
-            {
-                builder.LeftJoin(
-                    $"\"QualityProfileQualityRanks\" AS \"r\" " +
-                    $"ON \"r\".\"ProfileId\" = \"Games\".\"QualityProfileId\" " +
-                    $"AND \"r\".\"QualityId\" = json_extract(\"ContentFiles\".\"Quality\", '$.quality')");
             }
 
             return builder;
@@ -279,15 +256,6 @@ namespace NzbDrone.Core.Tv
             return string.Format(
                 "EXISTS (SELECT 1 FROM json_each(\"Games\".\"Tags\") WHERE json_each.value IN ({0}))",
                 ids);
-        }
-
-        private string BuildQualityFilterWhereClause(List<int> qualityIds)
-        {
-            var clauses = qualityIds
-                .Select(id => string.Format("\"ContentFiles\".\"Quality\" LIKE '%_quality_: {0},%'", id))
-                .ToList();
-
-            return string.Format("({0})", string.Join(" OR ", clauses));
         }
 
         private List<int> GetPlatformIdsWithMonitoredContents(IDbConnection conn, int gameId)

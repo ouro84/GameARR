@@ -10,7 +10,6 @@ import {
 import { useDeleteContentFile } from 'ContentFile/useContentFiles';
 import Game from 'Game/Game';
 import { useGame } from 'Game/useGames';
-import QualityProfileName from 'Settings/Profiles/Quality/QualityProfileName';
 import { useUiSettingsValues } from 'Settings/UI/useUiSettings';
 import formatDateTime from 'Utilities/Date/formatDateTime';
 import isBefore from 'Utilities/Date/isBefore';
@@ -32,7 +31,7 @@ function ContentSummary({
   contentFileId,
 }: ContentSummaryProps) {
   const queryClient = useQueryClient();
-  const { qualityProfileId, publisher } = useGame(gameId) as Game;
+  const { publisher } = useGame(gameId) as Game;
 
   const { releaseDate, overview } = useContent(
     contentId,
@@ -98,16 +97,6 @@ function ContentSummary({
             <span className={styles.metaValue}>{publisher}</span>
           </div>
         ) : null}
-
-        <div className={styles.metaItem}>
-          <span className={styles.metaLabel}>
-            {translate('QualityProfile')}
-          </span>
-
-          <span className={styles.metaValue}>
-            <QualityProfileName qualityProfileId={qualityProfileId} />
-          </span>
-        </div>
       </div>
 
       <div className={styles.overview}>

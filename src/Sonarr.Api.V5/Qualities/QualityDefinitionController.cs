@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using NzbDrone.Core.Datastore.Events;
 using NzbDrone.Core.Messaging.Events;
-using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Qualities;
 using NzbDrone.SignalR;
 using Sonarr.Http;
@@ -18,16 +17,13 @@ public class QualityDefinitionController :
     IHandle<CommandExecutedEvent>
 {
     private readonly IQualityDefinitionService _qualityDefinitionService;
-    private readonly IQualityProfileService _qualityProfileService;
 
     public QualityDefinitionController(
         IQualityDefinitionService qualityDefinitionService,
-        IQualityProfileService qualityProfileService,
         IBroadcastSignalRMessage signalRBroadcaster)
         : base(signalRBroadcaster)
     {
         _qualityDefinitionService = qualityDefinitionService;
-        _qualityProfileService = qualityProfileService;
     }
 
     [RestPutById]
@@ -37,11 +33,6 @@ public class QualityDefinitionController :
     {
         var model = resource.ToModel();
         _qualityDefinitionService.Update(model);
-
-        if (model.MinSize.HasValue || model.MaxSize.HasValue || model.PreferredSize.HasValue)
-        {
-            _qualityProfileService.UpdateAllSizeLimits(new QualityProfileSizeLimit(model));
-        }
 
         return TypedAccepted(model.Id);
     }
@@ -67,16 +58,6 @@ public class QualityDefinitionController :
         var qualityDefinitions = resource.ToModel().ToList();
 
         _qualityDefinitionService.UpdateMany(qualityDefinitions);
-
-        var toUpdate = qualityDefinitions
-            .Where(q => q.MinSize.HasValue || q.MaxSize.HasValue || q.PreferredSize.HasValue)
-            .Select(q => new QualityProfileSizeLimit(q))
-            .ToArray();
-
-        if (toUpdate.Any())
-        {
-            _qualityProfileService.UpdateAllSizeLimits(toUpdate);
-        }
 
         return TypedResults.Ok(_qualityDefinitionService.All().ToResource());
     }

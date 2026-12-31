@@ -5,6 +5,7 @@ using FizzWare.NBuilder;
 using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.Blocklisting;
+using NzbDrone.Core.Datastore;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
@@ -81,6 +82,36 @@ namespace NzbDrone.Core.Test.Blocklisting
             Subject.Insert(_blocklist);
 
             Subject.BlocklistedByTitle(_blocklist.GameId, _blocklist.SourceTitle.ToUpperInvariant()).Should().HaveCount(1);
+        }
+
+        [Test]
+        public void should_get_a_page_with_the_game_of_each_release()
+        {
+            var game = _game1;
+            game.Id = 0;
+            game.Id = Db.Insert(game).Id;
+
+            var releases = Builder<Blocklist>.CreateListOfSize(3)
+                .All()
+                .With(c => c.GameId = game.Id)
+                .With(c => c.Quality = new QualityModel())
+                .With(c => c.Languages = new List<Language>())
+                .With(c => c.ContentIds = new List<int> { 1 })
+                .BuildListOfNew();
+
+            Db.InsertMany(releases);
+
+            var page = Subject.GetPaged(new PagingSpec<Blocklist>
+            {
+                Page = 1,
+                PageSize = 2,
+                SortKey = "sourceTitle",
+                SortDirection = SortDirection.Descending
+            });
+
+            page.TotalRecords.Should().Be(3);
+            page.Records.Select(r => r.SourceTitle).Should().Equal("SourceTitle3", "SourceTitle2");
+            page.Records.Should().OnlyContain(r => r.Game.Id == game.Id);
         }
 
         [Test]

@@ -32,7 +32,6 @@ public class MissingController : ContentControllerWithSignalR
         [FromQuery] PagingRequestResource paging,
         [FromQuery] bool monitored = true,
         [FromQuery] List<int>? gameIds = null,
-        [FromQuery] List<int>? qualityProfileIds = null,
         [FromQuery] HashSet<int>? gameTags = null,
         [FromQuery] MissingSubresource[]? includeSubresources = null)
     {
@@ -59,11 +58,6 @@ public class MissingController : ContentControllerWithSignalR
         if (gameIds?.Any() == true)
         {
             pagingSpec.FilterExpressions.Add(e => gameIds.Contains(e.GameId));
-        }
-
-        if (qualityProfileIds?.Any() == true)
-        {
-            pagingSpec.FilterExpressions.Add(e => qualityProfileIds.Contains(e.Game.QualityProfileId));
         }
 
         var includeGame = includeSubresources.Contains(MissingSubresource.Game);

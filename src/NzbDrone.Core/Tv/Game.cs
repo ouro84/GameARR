@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Datastore;
-using NzbDrone.Core.Profiles.Qualities;
 
 namespace NzbDrone.Core.Tv
 {
@@ -25,7 +24,6 @@ namespace NzbDrone.Core.Tv
         public string Overview { get; set; }
         public bool Monitored { get; set; }
         public NewItemMonitorTypes MonitorNewItems { get; set; }
-        public int QualityProfileId { get; set; }
         public bool SeasonFolder { get; set; }
         public DateTime? LastInfoSync { get; set; }
         public List<MediaCover.MediaCover> Images { get; set; }
@@ -38,7 +36,6 @@ namespace NzbDrone.Core.Tv
         public List<string> Genres { get; set; }
         public string RootFolderPath { get; set; }
         public DateTime Added { get; set; }
-        public LazyLoaded<QualityProfile> QualityProfile { get; set; }
         public List<AlternativeTitle> AlternativeTitles { get; set; }
         public List<Port> Ports { get; set; }
         public HashSet<int> Tags { get; set; }
@@ -55,7 +52,6 @@ namespace NzbDrone.Core.Tv
 
             Ports = otherGame.Ports;
             Path = otherGame.Path;
-            QualityProfileId = otherGame.QualityProfileId;
 
             SeasonFolder = otherGame.SeasonFolder;
             Monitored = otherGame.Monitored;

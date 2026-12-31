@@ -7,7 +7,6 @@ public class ImportListBulkResource : ProviderBulkResource<ImportListBulkResourc
 {
     public bool? EnableAutomaticAdd { get; set; }
     public string? RootFolderPath { get; set; }
-    public int? QualityProfileId { get; set; }
     public TagExistingType? TagExisting { get; set; }
 }
 
@@ -19,7 +18,6 @@ public class ImportListBulkResourceMapper : ProviderBulkResourceMapper<ImportLis
         {
             existing.EnableAutomaticAdd = resource.EnableAutomaticAdd ?? existing.EnableAutomaticAdd;
             existing.RootFolderPath = resource.RootFolderPath ?? existing.RootFolderPath;
-            existing.QualityProfileId = resource.QualityProfileId ?? existing.QualityProfileId;
             existing.TagExisting = resource.TagExisting ?? existing.TagExisting;
         });
 

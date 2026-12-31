@@ -11,14 +11,6 @@ import findSelectedFilters from 'Utilities/Filter/findSelectedFilters';
 import translate from 'Utilities/String/translate';
 import { useStatisticsOption } from './statisticsOptionsStore';
 
-export interface QualityProfileStatistics {
-  qualityProfileId: number;
-  name: string;
-  gameCount: number;
-  contentFileCount: number;
-  sizeOnDisk: number;
-}
-
 export interface QualityStatistics {
   quality: Quality;
   contentFileCount: number;
@@ -50,7 +42,6 @@ export interface Statistics {
   unreleasedContentCount: number;
   contentFileCount: number;
   sizeOnDisk: number;
-  qualityProfileStatistics: QualityProfileStatistics[];
   qualityStatistics: QualityStatistics[];
   tagStatistics: TagStatistics[];
 }
@@ -76,12 +67,6 @@ export const FILTER_BUILDER: FilterBuilderProp<Statistics>[] = [
     valueType: filterBuilderValueTypes.BOOL,
   },
   {
-    name: 'qualityProfileId',
-    label: () => translate('QualityProfile'),
-    type: 'exact',
-    valueType: filterBuilderValueTypes.QUALITY_PROFILE,
-  },
-  {
     name: 'tags',
     label: () => translate('Tags'),
     type: 'array',
@@ -94,8 +79,6 @@ interface StatisticsQueryParams {
   rootFolderPathsNot?: boolean;
   tagIds?: number[];
   tagIdsNot?: boolean;
-  qualityProfileIds?: number[];
-  qualityProfileIdsNot?: boolean;
   monitored?: boolean;
 }
 
@@ -127,10 +110,6 @@ const mapFiltersToQueryParams = (
       case 'tags':
         params.tagIds = values.map(Number);
         params.tagIdsNot = isNegated || undefined;
-        break;
-      case 'qualityProfileId':
-        params.qualityProfileIds = values.map(Number);
-        params.qualityProfileIdsNot = isNegated || undefined;
         break;
       case 'monitored':
         params.monitored = isNegated ? !values[0] : Boolean(values[0]);

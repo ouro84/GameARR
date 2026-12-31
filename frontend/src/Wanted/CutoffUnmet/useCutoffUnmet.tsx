@@ -50,22 +50,10 @@ export const FILTER_BUILDER: FilterBuilderProp<Content>[] = [
     valueType: filterBuilderValueTypes.GAME,
   },
   {
-    name: 'qualityProfileIds',
-    label: () => translate('QualityProfile'),
-    type: 'equal',
-    valueType: filterBuilderValueTypes.QUALITY_PROFILE,
-  },
-  {
     name: 'gameTags',
     label: () => translate('Tags'),
     type: 'array',
     valueType: filterBuilderValueTypes.TAG,
-  },
-  {
-    name: 'quality',
-    label: () => translate('Quality'),
-    type: 'equal',
-    valueType: filterBuilderValueTypes.QUALITY,
   },
 ];
 

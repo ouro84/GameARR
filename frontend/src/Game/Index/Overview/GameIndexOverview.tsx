@@ -60,8 +60,7 @@ function GameIndexOverview(props: GameIndexOverviewProps) {
     isSelectMode,
   } = props;
 
-  const { game, qualityProfile, isRefreshingGame, isSearchingGame } =
-    useGameIndexItem(gameId);
+  const { game, isRefreshingGame, isSearchingGame } = useGameIndexItem(gameId);
 
   const overviewOptions = useGameOverviewOptions();
 
@@ -233,13 +232,11 @@ function GameIndexOverview(props: GameIndexOverviewProps) {
             previousAiring={previousAiring}
             added={added}
             portCount={portCount}
-            qualityProfile={qualityProfile}
             sizeOnDisk={sizeOnDisk}
             path={path}
             sortKey={sortKey}
             showPublisher={overviewOptions.showPublisher}
             showMonitored={overviewOptions.showMonitored}
-            showQualityProfile={overviewOptions.showQualityProfile}
             showPreviousAiring={overviewOptions.showPreviousAiring}
             showAdded={overviewOptions.showAdded}
             showPortCount={overviewOptions.showPortCount}

@@ -7,7 +7,6 @@ using NUnit.Framework;
 using NzbDrone.Core.Datastore;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
-using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
@@ -26,22 +25,9 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
         [SetUp]
         public void Setup()
         {
-            var profile = new QualityProfile
-            {
-                Id = 1,
-                Cutoff = Quality.WEBDL480p.Id,
-                Items = new List<QualityProfileQualityItem>
-                {
-                    new QualityProfileQualityItem { Allowed = true, Quality = Quality.SDTV },
-                    new QualityProfileQualityItem { Allowed = true, Quality = Quality.WEBDL480p },
-                    new QualityProfileQualityItem { Allowed = true, Quality = Quality.RAWHD }
-                }
-            };
-
             _monitoredGame = Builder<Game>.CreateNew()
                                               .With(s => s.Monitored = true)
                                               .With(s => s.TitleSlug = "Title3")
-                                              .With(s => s.QualityProfileId = profile.Id)
                                               .With(s => s.Tags = new HashSet<int> { 10, 20 })
                                               .BuildNew();
 
@@ -49,7 +35,6 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
                                                 .With(s => s.IgdbId = RandomNumber)
                                                 .With(s => s.Monitored = false)
                                                 .With(s => s.TitleSlug = "Title2")
-                                                .With(s => s.QualityProfileId = profile.Id)
                                                 .With(s => s.Tags = new HashSet<int> { 30 })
                                                 .BuildNew();
 
@@ -149,8 +134,22 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
 
             var spec = Subject.ContentsWhereCutoffUnmet(_pagingSpec, _contentFileIds);
 
+            spec.TotalRecords.Should().Be(2);
             spec.Records.Should().HaveCount(2);
             spec.Records.Should().OnlyContain(e => e.ContentFile.Value.Quality.Quality == Quality.SDTV);
+        }
+
+        [Test]
+        public void should_count_the_contents_of_every_page()
+        {
+            _pagingSpec.PageSize = 1;
+
+            GivenMonitoredFilterExpression();
+
+            var spec = Subject.ContentsWhereCutoffUnmet(_pagingSpec, _contentFileIds);
+
+            spec.TotalRecords.Should().Be(2);
+            spec.Records.Should().HaveCount(1);
         }
 
         [Test]
@@ -200,22 +199,11 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
         }
 
         [Test]
-        public void should_filter_cutoff_unmet_by_quality()
+        public void should_ignore_an_empty_list_of_game_tags()
         {
             GivenMonitoredFilterExpression();
 
-            var result = Subject.ContentsWhereCutoffUnmet(_pagingSpec, _contentFileIds, null, new List<int> { Quality.SDTV.Id });
-
-            result.Records.Should().NotBeEmpty();
-            result.Records.Should().OnlyContain(e => e.ContentFile.Value.Quality.Quality == Quality.SDTV);
-        }
-
-        [Test]
-        public void should_ignore_empty_filter_arrays()
-        {
-            GivenMonitoredFilterExpression();
-
-            var withEmpty = Subject.ContentsWhereCutoffUnmet(_pagingSpec, _contentFileIds, new HashSet<int>(), new List<int>());
+            var withEmpty = Subject.ContentsWhereCutoffUnmet(_pagingSpec, _contentFileIds, new HashSet<int>());
 
             var freshSpec = new PagingSpec<Content>
             {
@@ -225,7 +213,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
                 SortDirection = SortDirection.Ascending
             };
             freshSpec.FilterExpressions.Add(e => e.Monitored == true && e.Game.Monitored == true);
-            var withNull = Subject.ContentsWhereCutoffUnmet(freshSpec, _contentFileIds, null, null);
+            var withNull = Subject.ContentsWhereCutoffUnmet(freshSpec, _contentFileIds);
 
             withEmpty.TotalRecords.Should().Be(withNull.TotalRecords);
         }

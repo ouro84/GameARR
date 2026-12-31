@@ -6,7 +6,6 @@ import useGames from 'Game/useGames';
 import useInitializeLanguage from 'Language/useInitializeLanguage';
 import { useLanguages } from 'Language/useLanguages';
 import useIndexerFlags from 'Settings/Indexers/useIndexerFlags';
-import { useQualityProfiles } from 'Settings/Profiles/Quality/useQualityProfiles';
 import { useUiSettings } from 'Settings/UI/useUiSettings';
 import useSystemStatus from 'System/Status/useSystemStatus';
 import useTags from 'Tags/useTags';
@@ -32,9 +31,6 @@ const useAppPage = () => {
   const { isFetched: isUiSettingsFetched, error: uiSettingsError } =
     useUiSettings();
 
-  const { isFetched: isQualityProfilesFetched, error: qualityProfilesError } =
-    useQualityProfiles();
-
   const { isFetched: isLanguagesFetched, error: languagesError } =
     useLanguages();
 
@@ -50,7 +46,6 @@ const useAppPage = () => {
     isTagsFetched &&
     isTranslationsFetched &&
     isUiSettingsFetched &&
-    isQualityProfilesFetched &&
     isLanguagesFetched;
 
   const { hasError, errors } = useMemo(() => {
@@ -59,7 +54,6 @@ const useAppPage = () => {
         customFiltersError ||
         gamesError ||
         uiSettingsError ||
-        qualityProfilesError ||
         languagesError ||
         indexerFlagsError ||
         systemStatusError ||
@@ -71,7 +65,6 @@ const useAppPage = () => {
         customFiltersError,
         tagsError,
         uiSettingsError,
-        qualityProfilesError,
         languagesError,
         indexerFlagsError,
         systemStatusError,
@@ -82,7 +75,6 @@ const useAppPage = () => {
     customFiltersError,
     gamesError,
     uiSettingsError,
-    qualityProfilesError,
     languagesError,
     indexerFlagsError,
     systemStatusError,

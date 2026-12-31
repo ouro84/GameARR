@@ -30,7 +30,6 @@ export interface ImportGameItem {
   id: string;
   monitor: GameMonitor;
   path: string;
-  qualityProfileId: number;
   relativePath: string;
   seasonFolder: boolean;
   selectedGame?: Game;
@@ -55,7 +54,7 @@ const importGameStore = create<ImportGameState>()(() => defaultState);
 export const useEnsureImportGameItems = (
   unmappedFolders: UnamppedFolderItem[]
 ) => {
-  const { monitor, qualityProfileId, seasonFolder } = useAddGameOptions();
+  const { monitor, seasonFolder } = useAddGameOptions();
 
   useEffect(() => {
     unmappedFolders.forEach((unmappedFolder) => {
@@ -68,7 +67,6 @@ export const useEnsureImportGameItems = (
       const newItem: ImportGameItem = {
         ...unmappedFolder,
         monitor,
-        qualityProfileId,
         seasonFolder,
         hasSearched: false,
       };
@@ -80,7 +78,7 @@ export const useEnsureImportGameItems = (
         },
       }));
     });
-  }, [unmappedFolders, monitor, qualityProfileId, seasonFolder]);
+  }, [unmappedFolders, monitor, seasonFolder]);
 };
 
 export const updateImportGameItem = (

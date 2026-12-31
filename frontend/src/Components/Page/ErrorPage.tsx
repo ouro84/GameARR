@@ -11,7 +11,6 @@ interface ErrorPageProps {
   gamesError: ApiError | null;
   customFiltersError: ApiError | null;
   tagsError: ApiError | null;
-  qualityProfilesError: ApiError | null;
   uiSettingsError: ApiError | null;
   systemStatusError: ApiError | null;
 }
@@ -24,7 +23,6 @@ function ErrorPage(props: ErrorPageProps) {
     gamesError,
     customFiltersError,
     tagsError,
-    qualityProfilesError,
     uiSettingsError,
     systemStatusError,
   } = props;
@@ -52,11 +50,6 @@ function ErrorPage(props: ErrorPageProps) {
     errorMessage = getErrorMessage(
       tagsError,
       translate('FailedToLoadTagsFromApi')
-    );
-  } else if (qualityProfilesError) {
-    errorMessage = getErrorMessage(
-      qualityProfilesError,
-      translate('FailedToLoadQualityProfilesFromApi')
     );
   } else if (uiSettingsError) {
     errorMessage = getErrorMessage(

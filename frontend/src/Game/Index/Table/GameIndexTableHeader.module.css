@@ -24,12 +24,6 @@
   flex: 2 0 90px;
 }
 
-.qualityProfileId {
-  composes: headerCell from 'Components/Table/VirtualTableHeaderCell.module.css';
-
-  flex: 1 0 125px;
-}
-
 .releaseGroups,
 .genres {
   composes: headerCell from 'Components/Table/VirtualTableHeaderCell.module.css';

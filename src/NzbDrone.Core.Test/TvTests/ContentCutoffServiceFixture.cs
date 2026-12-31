@@ -35,9 +35,9 @@ namespace NzbDrone.Core.Test.TvTests
                   .Returns(new List<Platform> { PreferenceProfileTestHelpers.GetPlatform(1), noUpgrade });
 
             Mocker.GetMock<IContentRepository>()
-                  .Setup(s => s.ContentsWhereCutoffUnmet(It.IsAny<PagingSpec<Content>>(), It.IsAny<List<int>>(), null, null))
-                  .Callback<PagingSpec<Content>, List<int>, HashSet<int>, List<int>>((_, ids, _, _) => _contentFileIds = ids)
-                  .Returns<PagingSpec<Content>, List<int>, HashSet<int>, List<int>>((spec, _, _, _) => spec);
+                  .Setup(s => s.ContentsWhereCutoffUnmet(It.IsAny<PagingSpec<Content>>(), It.IsAny<List<int>>(), null))
+                  .Callback<PagingSpec<Content>, List<int>, HashSet<int>>((_, ids, _) => _contentFileIds = ids)
+                  .Returns<PagingSpec<Content>, List<int>, HashSet<int>>((spec, _, _) => spec);
         }
 
         private void GivenFiles(params (int Id, int PlatformId, ReleaseCriteria Criteria)[] files)

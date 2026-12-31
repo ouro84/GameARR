@@ -11,7 +11,6 @@ public class ImportListResource : ProviderResource<ImportListResource>
     public MonitorTypes ShouldMonitor { get; set; }
     public NewItemMonitorTypes MonitorNewItems { get; set; }
     public string? RootFolderPath { get; set; }
-    public int QualityProfileId { get; set; }
     public bool SeasonFolder { get; set; }
     public ImportListType ListType { get; set; }
     public int ListOrder { get; set; }
@@ -30,7 +29,6 @@ public class ImportListResourceMapper : ProviderResourceMapper<ImportListResourc
         resource.ShouldMonitor = definition.ShouldMonitor;
         resource.MonitorNewItems = definition.MonitorNewItems;
         resource.RootFolderPath = definition.RootFolderPath;
-        resource.QualityProfileId = definition.QualityProfileId;
         resource.SeasonFolder = definition.SeasonFolder;
         resource.ListType = definition.ListType;
         resource.ListOrder = (int)definition.ListType;
@@ -49,7 +47,6 @@ public class ImportListResourceMapper : ProviderResourceMapper<ImportListResourc
         definition.ShouldMonitor = resource.ShouldMonitor;
         definition.MonitorNewItems = resource.MonitorNewItems;
         definition.RootFolderPath = resource.RootFolderPath;
-        definition.QualityProfileId = resource.QualityProfileId;
         definition.SeasonFolder = resource.SeasonFolder;
         definition.ListType = resource.ListType;
         definition.MinRefreshInterval = resource.MinRefreshInterval;

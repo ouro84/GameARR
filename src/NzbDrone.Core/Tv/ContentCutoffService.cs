@@ -10,7 +10,7 @@ namespace NzbDrone.Core.Tv
 {
     public interface IContentCutoffService
     {
-        PagingSpec<Content> ContentsWhereCutoffUnmet(PagingSpec<Content> pagingSpec, HashSet<int> gameTags = null, List<int> quality = null);
+        PagingSpec<Content> ContentsWhereCutoffUnmet(PagingSpec<Content> pagingSpec, HashSet<int> gameTags = null);
     }
 
     public class ContentCutoffService : IContentCutoffService
@@ -31,7 +31,7 @@ namespace NzbDrone.Core.Tv
             _upgradableSpecification = upgradableSpecification;
         }
 
-        public PagingSpec<Content> ContentsWhereCutoffUnmet(PagingSpec<Content> pagingSpec, HashSet<int> gameTags = null, List<int> quality = null)
+        public PagingSpec<Content> ContentsWhereCutoffUnmet(PagingSpec<Content> pagingSpec, HashSet<int> gameTags = null)
         {
             var profiles = _platformService.All().ToDictionary(p => p.Id, p => p.PreferenceProfile);
 
@@ -48,7 +48,7 @@ namespace NzbDrone.Core.Tv
                 return pagingSpec;
             }
 
-            return _contentRepository.ContentsWhereCutoffUnmet(pagingSpec, contentFileIds, gameTags, quality);
+            return _contentRepository.ContentsWhereCutoffUnmet(pagingSpec, contentFileIds, gameTags);
         }
     }
 }

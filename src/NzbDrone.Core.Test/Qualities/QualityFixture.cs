@@ -1,8 +1,5 @@
-﻿using System.Collections.Generic;
-using System.Linq;
-using FluentAssertions;
+﻿using FluentAssertions;
 using NUnit.Framework;
-using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 
@@ -61,39 +58,6 @@ namespace NzbDrone.Core.Test.Qualities
         {
             var i = (int)source;
             i.Should().Be(expected);
-        }
-
-        public static List<QualityProfileQualityItem> GetDefaultQualities(params Quality[] allowed)
-        {
-            var qualities = new List<Quality>
-            {
-                Quality.Unknown,
-                Quality.SDTV,
-                Quality.WEBDL480p,
-                Quality.DVD,
-                Quality.HDTV720p,
-                Quality.HDTV1080p,
-                Quality.HDTV2160p,
-                Quality.RAWHD,
-                Quality.WEBDL720p,
-                Quality.WEBDL1080p,
-                Quality.WEBDL2160p,
-                Quality.Bluray720p,
-                Quality.Bluray1080p,
-                Quality.Bluray2160p,
-            };
-
-            if (allowed.Length == 0)
-            {
-                allowed = qualities.ToArray();
-            }
-
-            var items = qualities
-                .Except(allowed)
-                .Concat(allowed)
-                .Select(v => new QualityProfileQualityItem { Quality = v, Allowed = allowed.Contains(v) }).ToList();
-
-            return items;
         }
     }
 }

@@ -19,7 +19,6 @@ public class StatisticsRepository : IStatisticsRepository
     private const string _selectGamesTemplate = "SELECT /**select**/ FROM \"Games\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
     private const string _selectContentsTemplate = "SELECT /**select**/ FROM \"Contents\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
     private const string _selectContentFilesTemplate = "SELECT /**select**/ FROM \"ContentFiles\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
-    private const string _selectQualityProfilesTemplate = "SELECT /**select**/ FROM \"QualityProfiles\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
     private const string _selectTagsTemplate = "SELECT /**select**/ FROM \"Tags\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
 
     private readonly IMainDatabase _database;
@@ -45,8 +44,6 @@ public class StatisticsRepository : IStatisticsRepository
             @"COUNT(*) AS PortCount, COALESCE(SUM(CASE WHEN ""ContentCount"" > 0 AND ""ContentCount"" = ""ContentFileCount"" THEN 1 ELSE 0 END), 0) AS CompletedPortCount");
         var contentCounts = QuerySingle<ContentCounts>(ContentsBuilder(currentDate, gameFilter), _selectContentsTemplate);
         var contentFileCounts = QuerySingle<ContentFileCounts>(ContentFilesBuilder(gameFilter), _selectContentFilesTemplate);
-        var qualityProfileCounts = Query<QualityProfileCounts>(QualityProfilesBuilder(gameFilter), _selectQualityProfilesTemplate);
-        var qualityProfileFileCounts = Query<QualityProfileFileCounts>(ContentFilesPerProfileBuilder(gameFilter), _selectContentFilesTemplate);
         var qualityCounts = Query<QualityCounts>(ContentFilesPerQualityBuilder(gameFilter), _selectContentFilesTemplate);
         var tagCounts = Query<TagCounts>(TagsBuilder(gameFilter), _selectTagsTemplate);
         var tagFileCounts = Query<TagFileCounts>(ContentFilesPerTagBuilder(gameFilter), _selectContentFilesTemplate);
@@ -69,7 +66,6 @@ public class StatisticsRepository : IStatisticsRepository
             UnreleasedContentCount = contentCounts.UnreleasedContentCount,
             ContentFileCount = contentFileCounts.ContentFileCount,
             SizeOnDisk = contentFileCounts.SizeOnDisk,
-            QualityProfileStatistics = MapQualityProfileStatistics(qualityProfileCounts, qualityProfileFileCounts),
             QualityStatistics = MapQualityStatistics(qualityCounts),
             TagStatistics = MapTagStatistics(tagCounts, tagFileCounts)
         };
@@ -118,19 +114,6 @@ public class StatisticsRepository : IStatisticsRepository
             conditions.Add(BuildConditionGroup(tagConditions, filter.TagIdsNot));
         }
 
-        if (filter.QualityProfileIds?.Count > 0)
-        {
-            var profileConditions = new List<string>();
-
-            for (var i = 0; i < filter.QualityProfileIds.Count; i++)
-            {
-                profileConditions.Add($@"""Games"".""QualityProfileId"" = @qualityProfileIdFilter{i}");
-                parameters.Add($"qualityProfileIdFilter{i}", filter.QualityProfileIds[i], null);
-            }
-
-            conditions.Add(BuildConditionGroup(profileConditions, filter.QualityProfileIdsNot));
-        }
-
         if (filter.Monitored.HasValue)
         {
             conditions.Add(@"""Games"".""Monitored"" = @monitoredFilter");
@@ -154,25 +137,6 @@ public class StatisticsRepository : IStatisticsRepository
         var group = $"({string.Join(" OR ", conditions)})";
 
         return negate ? $"NOT {group}" : group;
-    }
-
-    private static List<QualityProfileStatistics> MapQualityProfileStatistics(List<QualityProfileCounts> profileCounts, List<QualityProfileFileCounts> fileCounts)
-    {
-        var fileCountsByProfile = fileCounts.ToDictionary(f => f.QualityProfileId);
-
-        return profileCounts.Select(p =>
-        {
-            var files = fileCountsByProfile.GetValueOrDefault(p.QualityProfileId);
-
-            return new QualityProfileStatistics
-            {
-                QualityProfileId = p.QualityProfileId,
-                Name = p.Name,
-                GameCount = p.GameCount,
-                ContentFileCount = files?.ContentFileCount ?? 0,
-                SizeOnDisk = files?.SizeOnDisk ?? 0
-            };
-        }).ToList();
     }
 
     private static List<TagStatistics> MapTagStatistics(List<TagCounts> tagCounts, List<TagFileCounts> fileCounts)
@@ -332,42 +296,6 @@ public class StatisticsRepository : IStatisticsRepository
         return builder;
     }
 
-    private SqlBuilder QualityProfilesBuilder(GameFilter gameFilter)
-    {
-        // Filtering in the join keeps profiles without matching game in the results
-        var gameJoin = @"""Games"" ON ""Games"".""QualityProfileId"" = ""QualityProfiles"".""Id""";
-
-        if (gameFilter != null)
-        {
-            gameJoin += $" AND {gameFilter.Condition}";
-        }
-
-        return new SqlBuilder()
-            .Select(@"""QualityProfiles"".""Id"" AS QualityProfileId,
-                        ""QualityProfiles"".""Name"" AS Name,
-                        COUNT(""Games"".""Id"") AS GameCount")
-            .LeftJoin(gameJoin, gameFilter?.Parameters)
-            .GroupBy(@"""QualityProfiles"".""Id"", ""QualityProfiles"".""Name""")
-            .OrderBy(@"""QualityProfiles"".""Name""");
-    }
-
-    private SqlBuilder ContentFilesPerProfileBuilder(GameFilter gameFilter)
-    {
-        var builder = new SqlBuilder()
-            .Select(@"""Games"".""QualityProfileId"" AS QualityProfileId,
-                        COUNT(*) AS ContentFileCount,
-                        COALESCE(SUM(COALESCE(""ContentFiles"".""Size"", 0)), 0) AS SizeOnDisk")
-            .Join<ContentFile, Game>((f, s) => f.GameId == s.Id)
-            .GroupBy(@"""Games"".""QualityProfileId""");
-
-        if (gameFilter != null)
-        {
-            builder.Where(gameFilter.Condition, gameFilter.Parameters);
-        }
-
-        return builder;
-    }
-
     private string GameHasTagExpression(string tagId)
     {
         return $@"EXISTS (SELECT 1 FROM json_each(COALESCE(""Games"".""Tags"", '[]')) AS ""gameTag"" WHERE ""gameTag"".""value"" = {tagId})";
@@ -467,20 +395,6 @@ public class StatisticsRepository : IStatisticsRepository
 
     private class ContentFileCounts
     {
-        public int ContentFileCount { get; set; }
-        public long SizeOnDisk { get; set; }
-    }
-
-    private class QualityProfileCounts
-    {
-        public int QualityProfileId { get; set; }
-        public string Name { get; set; }
-        public int GameCount { get; set; }
-    }
-
-    private class QualityProfileFileCounts
-    {
-        public int QualityProfileId { get; set; }
         public int ContentFileCount { get; set; }
         public long SizeOnDisk { get; set; }
     }

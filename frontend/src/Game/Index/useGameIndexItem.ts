@@ -1,11 +1,9 @@
 import CommandNames from 'Commands/CommandNames';
 import { useCommandExecuting } from 'Commands/useCommands';
-import useGameQualityProfile from 'Game/useGameQualityProfile';
 import { useGame } from 'Game/useGames';
 
 export function useGameIndexItem(gameId: number) {
   const game = useGame(gameId);
-  const qualityProfile = useGameQualityProfile(game);
 
   const isRefreshingGame = useCommandExecuting(CommandNames.RefreshGame, {
     gameIds: [gameId],
@@ -17,7 +15,6 @@ export function useGameIndexItem(gameId: number) {
 
   return {
     game,
-    qualityProfile,
     isRefreshingGame,
     isSearchingGame,
   };

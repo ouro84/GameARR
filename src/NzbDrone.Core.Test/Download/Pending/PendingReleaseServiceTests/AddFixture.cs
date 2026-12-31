@@ -5,14 +5,12 @@ using FizzWare.NBuilder;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Common.Extensions;
-using NzbDrone.Core.Datastore;
 using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.Download.Pending;
 using NzbDrone.Core.Lifecycle;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
-using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
@@ -25,7 +23,6 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
         private DownloadDecision _temporarilyRejected;
         private Game _game;
         private Content _content;
-        private QualityProfile _profile;
         private ReleaseInfo _release;
         private ParsedContentInfo _parsedContentInfo;
         private RemoteContent _remoteContent;
@@ -39,20 +36,6 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
 
             _content = Builder<Content>.CreateNew()
                                        .Build();
-
-            _profile = new QualityProfile
-                       {
-                           Name = "Test",
-                           Cutoff = Quality.HDTV720p.Id,
-                           Items = new List<QualityProfileQualityItem>
-                                   {
-                                       new QualityProfileQualityItem { Allowed = true, Quality = Quality.HDTV720p },
-                                       new QualityProfileQualityItem { Allowed = true, Quality = Quality.WEBDL720p },
-                                       new QualityProfileQualityItem { Allowed = true, Quality = Quality.Bluray720p }
-                                   },
-                       };
-
-            _game.QualityProfile = new LazyLoaded<QualityProfile>(_profile);
 
             _release = Builder<ReleaseInfo>.CreateNew().Build();
 

@@ -52,7 +52,6 @@ function AddNewGameModalContent({
 
   const {
     monitor,
-    qualityProfileId,
     rootFolderPath,
     searchForCutoffUnmetContents,
     searchForMissingContents,
@@ -61,15 +60,8 @@ function AddNewGameModalContent({
   } = settings;
 
   const handleInputChange = useCallback(
-    ({ name, value }: InputChanged<string | number | boolean | number[]>) => {
+    ({ name, value }: InputChanged<string | boolean | number[]>) => {
       setAddGameOption(name as keyof AddGameOptions, value);
-    },
-    []
-  );
-
-  const handleQualityProfileIdChange = useCallback(
-    ({ value }: InputChanged<string | number>) => {
-      setAddGameOption('qualityProfileId', value as number);
     },
     []
   );
@@ -83,7 +75,6 @@ function AddNewGameModalContent({
         searchForMissingContents: searchForMissingContents.value,
         searchForCutoffUnmetContents: searchForCutoffUnmetContents.value,
       },
-      qualityProfileId: qualityProfileId.value,
       seasonFolder: seasonFolder.value,
       tags: tags.value,
     });
@@ -91,7 +82,6 @@ function AddNewGameModalContent({
     game,
     rootFolderPath,
     monitor,
-    qualityProfileId,
     seasonFolder,
     searchForMissingContents,
     searchForCutoffUnmetContents,
@@ -191,17 +181,6 @@ function AddNewGameModalContent({
                   name="seasonFolder"
                   onChange={handleInputChange}
                   {...seasonFolder}
-                />
-              </FormRow>
-
-              <FormRow>
-                <FormLabel>{translate('QualityProfile')}</FormLabel>
-
-                <FormInput
-                  type={inputTypes.QUALITY_PROFILE_SELECT}
-                  name="qualityProfileId"
-                  onChange={handleQualityProfileIdChange}
-                  {...qualityProfileId}
                 />
               </FormRow>
             </Form>

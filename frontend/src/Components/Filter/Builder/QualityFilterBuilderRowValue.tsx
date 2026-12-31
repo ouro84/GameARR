@@ -1,6 +1,5 @@
 import React, { useMemo } from 'react';
-import { useQualityProfileSchema } from 'Settings/Profiles/Quality/useQualityProfiles';
-import getQualities from 'Utilities/Quality/getQualities';
+import { useQualityDefinitions } from 'Settings/Quality/Definition/useQualityDefinitions';
 import FilterBuilderRowValue, {
   FilterBuilderRowValueProps,
 } from './FilterBuilderRowValue';
@@ -13,11 +12,11 @@ type QualityFilterBuilderRowValueProps<T> = Omit<
 function QualityFilterBuilderRowValue<T>(
   props: QualityFilterBuilderRowValueProps<T>
 ) {
-  const { schema } = useQualityProfileSchema(true);
+  const { data } = useQualityDefinitions();
 
   const tagList = useMemo(() => {
-    return getQualities(schema.items);
-  }, [schema]);
+    return data.map(({ quality }) => quality);
+  }, [data]);
 
   return <FilterBuilderRowValue {...props} tagList={tagList} />;
 }
