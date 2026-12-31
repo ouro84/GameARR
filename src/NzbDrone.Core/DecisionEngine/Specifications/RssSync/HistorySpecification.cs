@@ -61,7 +61,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
                         case UpgradeableRejectReason.CutoffMet:
                             var reason = recent ? DownloadRejectionReason.HistoryRecentCutoffMet : DownloadRejectionReason.HistoryCdhDisabledCutoffMet;
 
-                            return DownloadSpecDecision.Reject(reason, "{0} grab event in history cannot be improved: {1}", rejectionSubject, mostRecent.Criteria);
+                            return DownloadSpecDecision.Reject(reason, "{0} grab event in history is good enough: {1}", rejectionSubject, mostRecent.Criteria);
 
                         case UpgradeableRejectReason.UnknownCriteria:
                         case UpgradeableRejectReason.HigherPreference:

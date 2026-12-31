@@ -140,6 +140,28 @@ namespace NzbDrone.Core.Test.Profiles.Preferences
             new ReleaseCriteriaComparer(_profile).IsBest(Read("French|Europe||verified")).Should().BeTrue();
         }
 
+        [TestCase("French|||", true)]
+        [TestCase("MULTI|||", true)]
+        [TestCase("English,MULTI|||", true)]
+        [TestCase("English,French|||", true)]
+        [TestCase("French|Usa|CHD|", true, Description = "a better region, format or dump does not justify a replacement")]
+        [TestCase("English|Europe|ISO|verified", false)]
+        [TestCase("|Europe|ISO|verified", false)]
+        [TestCase("Japanese|||", false)]
+        [TestCase("French|Germany||", false, Description = "the profile refuses this region")]
+        [TestCase("French||IMG|", false, Description = "the profile refuses this format")]
+        [TestCase("|||", false)]
+        public void should_tell_when_criteria_are_good_enough(string criteria, bool expected)
+        {
+            new ReleaseCriteriaComparer(_profile).MeetsCutoff(Read(criteria)).Should().Be(expected);
+        }
+
+        [Test]
+        public void should_not_take_unknown_criteria_for_good_enough()
+        {
+            new ReleaseCriteriaComparer(_profile).MeetsCutoff(null).Should().BeFalse();
+        }
+
         [TestCase("|||", "", "", "")]
         [TestCase("Japanese|||", "Japanese", "", "")]
         [TestCase("Japanese,German|||", "Japanese,German", "", "", Description = "German is missing from the profile")]

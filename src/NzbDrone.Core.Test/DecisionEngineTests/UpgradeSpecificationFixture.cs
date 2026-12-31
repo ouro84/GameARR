@@ -18,6 +18,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         private static readonly ReleaseCriteria Spanish = PreferenceProfileTestHelpers.GetCriteria(Language.Spanish);
         private static readonly ReleaseCriteria NoCriteria = PreferenceProfileTestHelpers.GetCriteria();
 
+        private static readonly ReleaseCriteria Multi = new() { IsMultiLanguage = true };
+
         private PreferenceProfile _profile;
 
         [SetUp]
@@ -41,9 +43,10 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_not_be_upgradable_when_current_is_the_best()
+        public void should_not_be_upgradable_when_current_is_good_enough()
         {
             Subject.IsUpgradable(_profile, French, French).Should().Be(UpgradeableRejectReason.CutoffMet);
+            Subject.IsUpgradable(_profile, Multi, French).Should().Be(UpgradeableRejectReason.CutoffMet);
         }
 
         [Test]
@@ -61,11 +64,12 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_look_for_better_until_the_best_is_found()
+        public void should_look_for_better_until_the_first_language_is_found()
         {
             Subject.CutoffNotMet(_profile, English).Should().BeTrue();
             Subject.CutoffNotMet(_profile, NoCriteria).Should().BeTrue();
             Subject.CutoffNotMet(_profile, French).Should().BeFalse();
+            Subject.CutoffNotMet(_profile, Multi).Should().BeFalse();
         }
 
         [Test]

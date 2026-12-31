@@ -41,6 +41,16 @@ public class ReleaseCriteriaComparer : IComparer<ReleaseCriteria>
         return criteria != null && GetRanks(criteria).All(r => r == 0);
     }
 
+    // Good enough to stop looking for a replacement: the first language, or MULTI, and nothing that the profile refuses.
+    // The other criteria only choose between the releases of a first download.
+    public bool MeetsCutoff(ReleaseCriteria criteria)
+    {
+        return criteria != null &&
+               GetLanguageRank(criteria) <= MultiLanguageRank &&
+               GetUnwantedRegions(criteria).Count == 0 &&
+               GetUnwantedFormats(criteria).Count == 0;
+    }
+
     // The values that refuse a release: empty as soon as one named value is allowed
     public List<Language> GetUnwantedLanguages(ReleaseCriteria criteria)
     {

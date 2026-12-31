@@ -48,7 +48,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                 switch (_upgradableSpecification.IsUpgradable(subject.Platform.PreferenceProfile, queued, subject.ParsedContentInfo.Criteria))
                 {
                     case UpgradeableRejectReason.CutoffMet:
-                        return DownloadSpecDecision.Reject(DownloadRejectionReason.QueueCutoffMet, "Release in queue cannot be improved: {0}", queued);
+                        return DownloadSpecDecision.Reject(DownloadRejectionReason.QueueCutoffMet, "Release in queue is good enough: {0}", queued);
 
                     case UpgradeableRejectReason.UnknownCriteria:
                     case UpgradeableRejectReason.HigherPreference:

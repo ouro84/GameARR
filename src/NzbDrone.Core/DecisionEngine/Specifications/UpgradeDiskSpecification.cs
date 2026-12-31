@@ -36,7 +36,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                         return DownloadSpecDecision.Reject(DownloadRejectionReason.DiskUnknownCriteria, "Existing file on disk comes from an unknown release");
 
                     case UpgradeableRejectReason.CutoffMet:
-                        return DownloadSpecDecision.Reject(DownloadRejectionReason.DiskCutoffMet, "Existing file on disk cannot be improved: {0}", file.Criteria);
+                        return DownloadSpecDecision.Reject(DownloadRejectionReason.DiskCutoffMet, "Existing file on disk is good enough: {0}", file.Criteria);
 
                     case UpgradeableRejectReason.HigherPreference:
                         return DownloadSpecDecision.Reject(DownloadRejectionReason.DiskHigherPreference, "Existing file on disk is of equal or higher preference: {0}", file.Criteria);

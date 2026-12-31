@@ -30,9 +30,9 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                 return UpgradeableRejectReason.UnknownCriteria;
             }
 
-            if (comparer.IsBest(current))
+            if (comparer.MeetsCutoff(current))
             {
-                _logger.Debug("Nothing can be better than the existing item, skipping. Existing: {0}. New: {1}", current, candidate);
+                _logger.Debug("Existing item is good enough for the profile, skipping. Existing: {0}. New: {1}", current, candidate);
                 return UpgradeableRejectReason.CutoffMet;
             }
 
@@ -55,7 +55,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
         // Whether GameARR still looks for something better
         public bool CutoffNotMet(PreferenceProfile profile, ReleaseCriteria current)
         {
-            return profile.UpgradeAllowed && current != null && !new ReleaseCriteriaComparer(profile).IsBest(current);
+            return profile.UpgradeAllowed && current != null && !new ReleaseCriteriaComparer(profile).MeetsCutoff(current);
         }
     }
 }
