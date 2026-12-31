@@ -96,7 +96,7 @@ export interface GameQueueDetails {
   contentsWithFiles: number;
 }
 
-export function useQueueDetailsForGame(gameId: number, platformId?: number) {
+export function useQueueDetailsForGame(gameId: number) {
   const queue = useContext(QueueDetailsContext);
 
   return useMemo<GameQueueDetails>(() => {
@@ -113,15 +113,6 @@ export function useQueueDetailsForGame(gameId: number, platformId?: number) {
           return acc;
         }
 
-        if (platformId != null) {
-          const port = item.ports?.find((s) => s.platformId === platformId);
-
-          acc.count += port?.contentCount ?? 0;
-          acc.contentsWithFiles += port?.contentsWithFilesCount ?? 0;
-
-          return acc;
-        }
-
         acc.count += item.contentIds.length;
         acc.contentsWithFiles += item.contentsWithFilesCount;
 
@@ -132,7 +123,7 @@ export function useQueueDetailsForGame(gameId: number, platformId?: number) {
         contentsWithFiles: 0,
       }
     );
-  }, [gameId, platformId, queue]);
+  }, [gameId, queue]);
 }
 
 export const useQueueDetails = () => {

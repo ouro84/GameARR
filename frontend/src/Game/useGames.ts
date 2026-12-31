@@ -767,6 +767,11 @@ export const useTogglePortMonitored = (gameId: number) => {
             };
           });
         });
+
+        // The server applies the flag to the contents of the port
+        return queryClient.invalidateQueries({
+          queryKey: ['/content', { gameId }],
+        });
       },
     },
   });
