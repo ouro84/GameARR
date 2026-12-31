@@ -2924,14 +2924,6 @@
         ],
         "parameters": [
           {
-            "name": "moveFiles",
-            "in": "query",
-            "schema": {
-              "type": "boolean",
-              "default": false
-            }
-          },
-          {
             "name": "id",
             "in": "path",
             "required": true,
@@ -3094,36 +3086,6 @@
         "responses": {
           "204": {
             "description": "No Content"
-          }
-        }
-      }
-    },
-    "/api/v5/game/{id}/folder": {
-      "get": {
-        "tags": [
-          "GameFolder"
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GameFolderResource"
-                }
-              }
-            }
           }
         }
       }
@@ -5577,20 +5539,6 @@
             }
           },
           {
-            "name": "gameFolderFormat",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "portFolderFormat",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
             "name": "id",
             "in": "query",
             "schema": {
@@ -6850,23 +6798,6 @@
           "Statistics"
         ],
         "parameters": [
-          {
-            "name": "rootFolderPaths",
-            "in": "query",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          {
-            "name": "rootFolderPathsNot",
-            "in": "query",
-            "schema": {
-              "type": "boolean"
-            }
-          },
           {
             "name": "tagIds",
             "in": "query",
@@ -8642,7 +8573,8 @@
           "diskHigherPreference",
           "diskCutoffMet",
           "diskUpgradesNotAllowed",
-          "beforeReleaseDate"
+          "beforeReleaseDate",
+          "platformFolderUnusable"
         ],
         "type": "string"
       },
@@ -8831,14 +8763,6 @@
           "monitorNewItems": {
             "$ref": "#/components/schemas/NewItemMonitorTypes"
           },
-          "seasonFolder": {
-            "type": "boolean",
-            "nullable": true
-          },
-          "rootFolderPath": {
-            "type": "string",
-            "nullable": true
-          },
           "tags": {
             "type": "array",
             "items": {
@@ -8850,27 +8774,11 @@
           "applyTags": {
             "$ref": "#/components/schemas/ApplyTags"
           },
-          "moveFiles": {
-            "type": "boolean"
-          },
           "deleteFiles": {
             "type": "boolean"
           },
           "addImportListExclusion": {
             "type": "boolean"
-          }
-        },
-        "additionalProperties": false
-      },
-      "GameFolderResource": {
-        "required": [
-          "folder"
-        ],
-        "type": "object",
-        "properties": {
-          "folder": {
-            "type": "string",
-            "nullable": true
           }
         },
         "additionalProperties": false
@@ -8937,17 +8845,6 @@
             "type": "integer",
             "format": "int32"
           },
-          "path": {
-            "type": "string",
-            "nullable": true
-          },
-          "pendingPath": {
-            "type": "string",
-            "nullable": true
-          },
-          "seasonFolder": {
-            "type": "boolean"
-          },
           "monitored": {
             "type": "boolean"
           },
@@ -8963,14 +8860,6 @@
             "nullable": true
           },
           "titleSlug": {
-            "type": "string",
-            "nullable": true
-          },
-          "rootFolderPath": {
-            "type": "string",
-            "nullable": true
-          },
-          "folder": {
             "type": "string",
             "nullable": true
           },
@@ -9238,8 +9127,6 @@
           "downloadClientStatusAllClients",
           "downloadClientStatusSingleClient",
           "igdbKeysMissing",
-          "importListRootFolderMissing",
-          "importListRootFolderMultipleMissing",
           "importListStatusAllUnavailable",
           "importListStatusUnavailable",
           "importMechanismEnableCompletedDownloadHandlingIfPossible",
@@ -9287,10 +9174,7 @@
           "remotePathMappingRemoteDownloadClient",
           "remotePathMappingWrongOSPath",
           "removedGameMultiple",
-          "removedGameSingle",
-          "rootFolderEmpty",
-          "rootFolderMissing",
-          "rootFolderMultipleMissing"
+          "removedGameSingle"
         ],
         "type": "string"
       },
@@ -9472,10 +9356,6 @@
             "type": "boolean",
             "nullable": true
           },
-          "rootFolderPath": {
-            "type": "string",
-            "nullable": true
-          },
           "tagExisting": {
             "$ref": "#/components/schemas/TagExistingType"
           }
@@ -9615,13 +9495,6 @@
           "monitorNewItems": {
             "$ref": "#/components/schemas/NewItemMonitorTypes"
           },
-          "rootFolderPath": {
-            "type": "string",
-            "nullable": true
-          },
-          "seasonFolder": {
-            "type": "boolean"
-          },
           "listType": {
             "$ref": "#/components/schemas/ImportListType"
           },
@@ -9691,7 +9564,9 @@
           "upgradesNotAllowed",
           "multipleGames",
           "multipleContents",
-          "noGameFile"
+          "noGameFile",
+          "platformFolderUnusable",
+          "notLinkable"
         ],
         "type": "string"
       },
@@ -10269,9 +10144,6 @@
             "format": "int32",
             "nullable": true
           },
-          "createEmptyGameFolders": {
-            "type": "boolean"
-          },
           "fileDate": {
             "$ref": "#/components/schemas/FileDateType"
           },
@@ -10382,17 +10254,6 @@
               "type": "string"
             },
             "nullable": true
-          },
-          "gameFolderExamples": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "nullable": true
-          },
-          "portFolderExample": {
-            "type": "string",
-            "nullable": true
           }
         },
         "additionalProperties": false
@@ -10419,14 +10280,6 @@
             "nullable": true
           },
           "standardContentFormat": {
-            "type": "string",
-            "nullable": true
-          },
-          "gameFolderFormat": {
-            "type": "string",
-            "nullable": true
-          },
-          "portFolderFormat": {
             "type": "string",
             "nullable": true
           }
@@ -12473,9 +12326,6 @@
     },
     {
       "name": "GameEditor"
-    },
-    {
-      "name": "GameFolder"
     },
     {
       "name": "GameImport"
