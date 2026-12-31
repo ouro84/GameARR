@@ -178,6 +178,24 @@ namespace NzbDrone.Core.Test.MediaFiles
             Mocker.SetConstant(probe);
         }
 
+        // The file came after the folder was read. The copy may be the same file as the one that a torrent client is seeding.
+        [Test]
+        public void should_never_write_a_playlist_over_a_file_of_the_game([Values(TransferMode.Move, TransferMode.Copy, TransferMode.HardLink)] TransferMode mode, [Values] bool isRenamed)
+        {
+            File.WriteAllText(Path.Combine(_source, "Hades.m3u"), "release");
+            File.WriteAllText(Path.Combine(_source, "old.m3u"), "old");
+
+            var layout = isRenamed ? new ElementLayout(".m3u", "old.m3u") : new ElementLayout(".m3u", null, "new");
+
+            Assert.Throws<DestinationAlreadyExistsException>(() => Subject.Transfer(_source, Path.Combine(_library, "Hades.m3u"), mode, null, layout));
+
+            VerifyComplete(_source);
+            File.ReadAllText(Path.Combine(_source, "Hades.m3u")).Should().Be("release");
+            File.ReadAllText(Path.Combine(_source, "old.m3u")).Should().Be("old");
+            VerifyNoOtherFolder();
+            ExceptionVerification.IgnoreWarns();
+        }
+
         [Test]
         public void should_start_again_after_an_import_that_was_cut_short()
         {
