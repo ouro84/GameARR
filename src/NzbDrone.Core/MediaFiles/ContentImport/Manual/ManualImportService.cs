@@ -548,6 +548,7 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
                 var localContent = new LocalContent
                 {
                     ExistingFile = existingFile,
+                    SceneSource = !existingFile,
                     Contents = contents,
                     FileContentInfo = fileContentInfo,
                     Path = element.Path,
@@ -569,7 +570,6 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
                 if (file.FolderName.IsNotNullOrWhiteSpace())
                 {
                     localContent.FolderContentInfo = GameReleaseParser.Parse(file.FolderName);
-                    localContent.SceneSource = !existingFile;
                 }
 
                 // Augment content file so imported files have all additional information an automatic import would

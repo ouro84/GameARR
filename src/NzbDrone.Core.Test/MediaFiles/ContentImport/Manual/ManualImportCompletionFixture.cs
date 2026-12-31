@@ -106,6 +106,18 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Manual
             };
         }
 
+        [TestCase(@"C:\Test\Downloads\[SNES] Chrono Trigger (France) [FR].sfc", true)]
+        [TestCase(@"C:\Test\TV\Game One\[SNES] Chrono Trigger (France) [FR].sfc", false)]
+        public void should_take_a_single_file_from_outside_the_library_for_a_release(string path, bool expected)
+        {
+            var file = new ManualImportFile { Path = path.AsOsAgnostic(), GameId = 1, ContentIds = [1] };
+
+            Subject.Execute(new ManualImportCommand { Files = [file] });
+
+            Mocker.GetMock<IAggregationService>()
+                  .Verify(s => s.Augment(It.Is<LocalContent>(l => l.SceneSource == expected), It.IsAny<DownloadClientItem>()), Times.Once());
+        }
+
         [Test]
         public void should_publish_download_completed_with_the_game_each_download_was_imported_into()
         {
