@@ -53,7 +53,6 @@ function CalendarEventGroup({
   const lastContent = events[events.length - 1];
   const releaseDate = firstContent.releaseDate;
   const startTime = moment(releaseDate);
-  const endTime = moment(lastContent.releaseDate).add(game.runtime, 'minutes');
   const platformId = firstContent.platformId;
 
   const { allDownloaded, anyGrabbed, anyMonitored } = useMemo(() => {
@@ -176,10 +175,7 @@ function CalendarEventGroup({
 
       <div className={styles.releaseDateInfo}>
         <div className={styles.releaseDate}>
-          {formatTime(releaseDate, timeFormat)} -{' '}
-          {formatTime(endTime.toISOString(), timeFormat, {
-            includeMinuteZero: true,
-          })}
+          {formatTime(releaseDate, timeFormat)}
         </div>
 
         {showContentInformation ? (

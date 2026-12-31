@@ -2,7 +2,6 @@ import React from 'react';
 import HeartRating from 'Components/HeartRating';
 import { Ratings } from 'Game/Game';
 import GameIndexTags from 'Game/Index/GameIndexTags';
-import Language from 'Language/Language';
 import { QualityProfileModel } from 'Settings/Profiles/Quality/useQualityProfiles';
 import formatDateTime from 'Utilities/Date/formatDateTime';
 import getRelativeDate from 'Utilities/Date/getRelativeDate';
@@ -11,7 +10,6 @@ import translate from 'Utilities/String/translate';
 import styles from './GameIndexPosterInfo.module.css';
 
 interface GameIndexPosterInfoProps {
-  originalLanguage?: Language;
   publisher?: string;
   showQualityProfile: boolean;
   qualityProfile?: QualityProfileModel;
@@ -32,7 +30,6 @@ interface GameIndexPosterInfoProps {
 
 function GameIndexPosterInfo(props: GameIndexPosterInfoProps) {
   const {
-    originalLanguage,
     publisher,
     qualityProfile,
     showQualityProfile,
@@ -55,14 +52,6 @@ function GameIndexPosterInfo(props: GameIndexPosterInfoProps) {
     return (
       <div className={styles.info} title={translate('Publisher')}>
         {publisher}
-      </div>
-    );
-  }
-
-  if (sortKey === 'originalLanguage' && !!originalLanguage?.name) {
-    return (
-      <div className={styles.info} title={translate('OriginalLanguage')}>
-        {originalLanguage.name}
       </div>
     );
   }

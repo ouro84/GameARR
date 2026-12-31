@@ -16,7 +16,7 @@ public class PreferenceProfile : IEmbeddedDocument
     private static readonly Language[] DefaultLanguages = [Language.French, Language.English];
     private static readonly Region[] DefaultRegions = [Region.Europe, Region.France, Region.World, Region.Usa, Region.Japan];
 
-    public static IReadOnlyList<Language> KnownLanguages { get; } = Language.All.Where(l => l != Language.Unknown && l != Language.Original).ToList();
+    public static IReadOnlyList<Language> KnownLanguages { get; } = Language.All.Where(l => l != Language.Unknown).ToList();
     public static IReadOnlyList<Region> KnownRegions { get; } = Enum.GetValues<Region>().Where(r => r != Region.Unknown).ToList();
 
     public List<PreferenceItem<Language>> Languages { get; set; } = [];

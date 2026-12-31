@@ -15,7 +15,6 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
         {
             var game = Builder<Game>.CreateNew()
                                         .With(s => s.Id = 0)
-                                        .With(s => s.Runtime = 30)
                                         .With(s => s.Monitored = true)
                                         .Build();
 

@@ -61,7 +61,7 @@ check_backend() {
   (
     test_lock="$PWD/scripts/test-lock.sh"
     cd "_tests/$framework/$runtime/publish"
-    [[ "$platform" == Posix ]] && chmod +x Sonarr.Test.Dummy ffprobe
+    [[ "$platform" == Posix ]] && chmod +x Sonarr.Test.Dummy
     bash "$test_lock" "$dotnet" test ./Sonarr.*.Test.dll \
       --filter "TestCategory!=ManualTest&TestCategory!=$excluded_os&TestCategory!=IntegrationTest&TestCategory!=AutomationTest"
 

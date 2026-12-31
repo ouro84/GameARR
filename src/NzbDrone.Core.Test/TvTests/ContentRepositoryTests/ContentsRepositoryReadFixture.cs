@@ -19,7 +19,6 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
         public void Setup()
         {
             _game = Builder<Game>.CreateNew()
-                                        .With(s => s.Runtime = 30)
                                         .BuildNew();
 
             Db.Insert(_game);

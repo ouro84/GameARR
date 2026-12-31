@@ -127,7 +127,7 @@ public class PlatformControllerFixture : TestBase
     public void should_reject_an_unknown_language()
     {
         var resource = _platforms[1].ToResource();
-        resource.PreferenceProfile.Languages.Add(new PreferredLanguageResource { Language = Language.Original });
+        resource.PreferenceProfile.Languages.Add(new PreferredLanguageResource { Language = Language.Unknown });
 
         AssertInvalid(resource, "Languages", "Contains an unknown language");
     }

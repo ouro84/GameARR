@@ -9,134 +9,60 @@ namespace NzbDrone.Core.Parser
     {
         private static readonly HashSet<IsoLanguage> All = new HashSet<IsoLanguage>
                                                            {
-                                                               new IsoLanguage("en", "", "eng", Language.English),
-                                                               new IsoLanguage("fr", "fr", "fra", Language.French),
-                                                               new IsoLanguage("es", "", "spa", Language.Spanish),
-                                                               new IsoLanguage("de", "de", "deu", Language.German),
-                                                               new IsoLanguage("it", "", "ita", Language.Italian),
-                                                               new IsoLanguage("da", "", "dan", Language.Danish),
-                                                               new IsoLanguage("nl", "", "nld", Language.Dutch),
-                                                               new IsoLanguage("ja", "", "jpn", Language.Japanese),
-                                                               new IsoLanguage("is", "", "isl", Language.Icelandic),
-                                                               new IsoLanguage("zh", "cn", "zho", Language.Chinese),
-                                                               new IsoLanguage("ru", "", "rus", Language.Russian),
-                                                               new IsoLanguage("pl", "", "pol", Language.Polish),
-                                                               new IsoLanguage("vi", "", "vie", Language.Vietnamese),
-                                                               new IsoLanguage("sv", "", "swe", Language.Swedish),
-                                                               new IsoLanguage("no", "", "nor", Language.Norwegian),
-                                                               new IsoLanguage("nb", "", "nob", Language.Norwegian), // Norwegian Bokmål
-                                                               new IsoLanguage("fi", "", "fin", Language.Finnish),
-                                                               new IsoLanguage("tr", "", "tur", Language.Turkish),
-                                                               new IsoLanguage("pt", "pt", "por", Language.Portuguese),
-                                                               new IsoLanguage("nl", "", "nld", Language.Flemish),
-                                                               new IsoLanguage("el", "", "ell", Language.Greek),
-                                                               new IsoLanguage("ko", "", "kor", Language.Korean),
-                                                               new IsoLanguage("hu", "", "hun", Language.Hungarian),
-                                                               new IsoLanguage("he", "", "heb", Language.Hebrew),
-                                                               new IsoLanguage("lt", "", "lit", Language.Lithuanian),
-                                                               new IsoLanguage("cs", "", "ces", Language.Czech),
-                                                               new IsoLanguage("ar", "", "ara", Language.Arabic),
-                                                               new IsoLanguage("hi", "", "hin", Language.Hindi),
-                                                               new IsoLanguage("bg", "", "bul", Language.Bulgarian),
-                                                               new IsoLanguage("ml", "", "mal", Language.Malayalam),
-                                                               new IsoLanguage("uk", "", "ukr", Language.Ukrainian),
-                                                               new IsoLanguage("sk", "", "slk", Language.Slovak),
-                                                               new IsoLanguage("th", "th", "tha", Language.Thai),
-                                                               new IsoLanguage("pt", "br", "por", Language.PortugueseBrazil),
-                                                               new IsoLanguage("es", "mx", "spa", Language.SpanishLatino),
-                                                               new IsoLanguage("ro", "", "ron", Language.Romanian),
-                                                               new IsoLanguage("lv", "", "lav", Language.Latvian),
-                                                               new IsoLanguage("fa", "", "fas", Language.Persian),
-                                                               new IsoLanguage("ca", "", "cat", Language.Catalan),
-                                                               new IsoLanguage("hr", "", "hrv", Language.Croatian),
-                                                               new IsoLanguage("sr", "", "srp", Language.Serbian),
-                                                               new IsoLanguage("bs", "", "bos", Language.Bosnian),
-                                                               new IsoLanguage("et", "", "est", Language.Estonian),
-                                                               new IsoLanguage("ta", "", "tam", Language.Tamil),
-                                                               new IsoLanguage("id", "", "ind", Language.Indonesian),
-                                                               new IsoLanguage("mk", "", "mkd", Language.Macedonian),
-                                                               new IsoLanguage("sl", "", "slv", Language.Slovenian),
-                                                               new IsoLanguage("az", "", "aze", Language.Azerbaijani),
-                                                               new IsoLanguage("uz", "", "uzb", Language.Uzbek),
-                                                               new IsoLanguage("ms", "", "msa", Language.Malay),
-                                                               new IsoLanguage("ur", "", "urd", Language.Urdu),
-                                                               new IsoLanguage("rm", "", "roh", Language.Romansh),
-                                                               new IsoLanguage("ka", "", "kat", Language.Georgian),
-                                                               new IsoLanguage("ga", "", "gle", Language.Irish)
+                                                               new IsoLanguage("en", "", Language.English),
+                                                               new IsoLanguage("fr", "fr", Language.French),
+                                                               new IsoLanguage("es", "", Language.Spanish),
+                                                               new IsoLanguage("de", "de", Language.German),
+                                                               new IsoLanguage("it", "", Language.Italian),
+                                                               new IsoLanguage("da", "", Language.Danish),
+                                                               new IsoLanguage("nl", "", Language.Dutch),
+                                                               new IsoLanguage("ja", "", Language.Japanese),
+                                                               new IsoLanguage("is", "", Language.Icelandic),
+                                                               new IsoLanguage("zh", "cn", Language.Chinese),
+                                                               new IsoLanguage("ru", "", Language.Russian),
+                                                               new IsoLanguage("pl", "", Language.Polish),
+                                                               new IsoLanguage("vi", "", Language.Vietnamese),
+                                                               new IsoLanguage("sv", "", Language.Swedish),
+                                                               new IsoLanguage("no", "", Language.Norwegian),
+                                                               new IsoLanguage("fi", "", Language.Finnish),
+                                                               new IsoLanguage("tr", "", Language.Turkish),
+                                                               new IsoLanguage("pt", "pt", Language.Portuguese),
+                                                               new IsoLanguage("nl", "", Language.Flemish),
+                                                               new IsoLanguage("el", "", Language.Greek),
+                                                               new IsoLanguage("ko", "", Language.Korean),
+                                                               new IsoLanguage("hu", "", Language.Hungarian),
+                                                               new IsoLanguage("he", "", Language.Hebrew),
+                                                               new IsoLanguage("lt", "", Language.Lithuanian),
+                                                               new IsoLanguage("cs", "", Language.Czech),
+                                                               new IsoLanguage("ar", "", Language.Arabic),
+                                                               new IsoLanguage("hi", "", Language.Hindi),
+                                                               new IsoLanguage("bg", "", Language.Bulgarian),
+                                                               new IsoLanguage("ml", "", Language.Malayalam),
+                                                               new IsoLanguage("uk", "", Language.Ukrainian),
+                                                               new IsoLanguage("sk", "", Language.Slovak),
+                                                               new IsoLanguage("th", "th", Language.Thai),
+                                                               new IsoLanguage("pt", "br", Language.PortugueseBrazil),
+                                                               new IsoLanguage("es", "mx", Language.SpanishLatino),
+                                                               new IsoLanguage("ro", "", Language.Romanian),
+                                                               new IsoLanguage("lv", "", Language.Latvian),
+                                                               new IsoLanguage("fa", "", Language.Persian),
+                                                               new IsoLanguage("ca", "", Language.Catalan),
+                                                               new IsoLanguage("hr", "", Language.Croatian),
+                                                               new IsoLanguage("sr", "", Language.Serbian),
+                                                               new IsoLanguage("bs", "", Language.Bosnian),
+                                                               new IsoLanguage("et", "", Language.Estonian),
+                                                               new IsoLanguage("ta", "", Language.Tamil),
+                                                               new IsoLanguage("id", "", Language.Indonesian),
+                                                               new IsoLanguage("mk", "", Language.Macedonian),
+                                                               new IsoLanguage("sl", "", Language.Slovenian),
+                                                               new IsoLanguage("az", "", Language.Azerbaijani),
+                                                               new IsoLanguage("uz", "", Language.Uzbek),
+                                                               new IsoLanguage("ms", "", Language.Malay),
+                                                               new IsoLanguage("ur", "", Language.Urdu),
+                                                               new IsoLanguage("rm", "", Language.Romansh),
+                                                               new IsoLanguage("ka", "", Language.Georgian),
+                                                               new IsoLanguage("ga", "", Language.Irish)
                                                            };
-
-        private static readonly Dictionary<string, Language> AlternateIsoCodeMappings = new Dictionary<string, Language>
-        {
-            { "cze", Language.Czech },
-            { "dut", Language.Dutch },
-            { "mac", Language.Macedonian },
-            { "rum", Language.Romanian },
-            { "yue", Language.Chinese },
-            { "zhtw", Language.Chinese }
-        };
-
-        // generated from https://www.loc.gov/standards/iso639-2/ISO-639-2_utf-8.txt
-        private static readonly Dictionary<string, string> Iso639BTMap = new Dictionary<string, string>
-        {
-            { "alb", "sqi" },
-            { "arm", "hye" },
-            { "baq", "eus" },
-            { "bur", "mya" },
-            { "chi", "zho" },
-            { "cze", "ces" },
-            { "dut", "nld" },
-            { "fre", "fra" },
-            { "geo", "kat" },
-            { "ger", "deu" },
-            { "gre", "ell" },
-            { "gsw", "deu" },
-            { "ice", "isl" },
-            { "mac", "mkd" },
-            { "mao", "mri" },
-            { "may", "msa" },
-            { "per", "fas" },
-            { "rum", "ron" },
-            { "slo", "slk" },
-            { "tib", "bod" },
-            { "wel", "cym" }
-        };
-
-        public static IsoLanguage Find(string isoCode)
-        {
-            var isoArray = isoCode.Split('-');
-            var langCode = isoArray[0].ToLowerInvariant();
-
-            if (langCode.Length == 2)
-            {
-                // Lookup ISO639-1 code
-                var isoLanguages = All.Where(l => l.TwoLetterCode == langCode).ToList();
-
-                if (isoArray.Length > 1)
-                {
-                    isoLanguages = isoLanguages.Any(l => l.CountryCode == isoArray[1].ToLowerInvariant()) ?
-                        isoLanguages.Where(l => l.CountryCode == isoArray[1].ToLowerInvariant()).ToList() :
-                        isoLanguages.Where(l => string.IsNullOrEmpty(l.CountryCode)).ToList();
-                }
-
-                return isoLanguages.FirstOrDefault();
-            }
-            else if (AlternateIsoCodeMappings.TryGetValue(isoCode, out var alternateLanguage))
-            {
-                return Get(alternateLanguage);
-            }
-            else if (langCode.Length == 3)
-            {
-                // Lookup ISO639-2T code
-                if (Iso639BTMap.TryGetValue(langCode, out var mapped))
-                {
-                    langCode = mapped;
-                }
-
-                return All.FirstOrDefault(l => l.ThreeLetterCode == langCode);
-            }
-
-            return null;
-        }
 
         public static IsoLanguage Get(Language language)
         {

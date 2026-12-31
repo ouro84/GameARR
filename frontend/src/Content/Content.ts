@@ -9,7 +9,6 @@ interface Content extends ModelBase {
   contentNumber: number;
   releaseDate?: string;
   lastSearchTime?: string;
-  runtime: number;
   overview: string;
   title: string;
   contentFile?: object;

@@ -329,9 +329,8 @@ non vérifié s'écrit « À CONFIRMER ».
   Ne remplace jamais l'un par l'autre avec un `?? new()` (décidé le
   2026-12-30 sur #8).
 - NBuilder remplit les champs numériques d'un objet de test avec des
-  valeurs de séquence (`Content.Runtime` vaut 1) : un test qui dépend
-  d'une valeur la fixe lui-même (mesuré le 2026-12-21 sur
-  `DetectSampleFixture`).
+  valeurs de séquence (1 pour `CreateNew`) : un test qui dépend d'une
+  valeur la fixe lui-même (mesuré le 2026-12-21).
 - Retirer un champ d'une déstructuration ou d'un type union sur
   plusieurs lignes fait échouer `corepack yarn lint` (prettier veut
   une seule ligne) : `corepack yarn eslint --fix <fichiers>` (mesuré

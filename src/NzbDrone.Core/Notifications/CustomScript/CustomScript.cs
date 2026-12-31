@@ -12,8 +12,6 @@ using NzbDrone.Core.Configuration;
 using NzbDrone.Core.HealthCheck;
 using NzbDrone.Core.Localization;
 using NzbDrone.Core.MediaFiles;
-using NzbDrone.Core.MediaFiles.MediaInfo;
-using NzbDrone.Core.Parser;
 using NzbDrone.Core.Tags;
 using NzbDrone.Core.ThingiProvider;
 using NzbDrone.Core.Tv;
@@ -111,20 +109,12 @@ namespace NzbDrone.Core.Notifications.CustomScript
             environmentVariables.Add("Sonarr_ContentFile_QualityVersion", contentFile.Quality.Revision.Version.ToString());
             environmentVariables.Add("Sonarr_ContentFile_ReleaseGroup", contentFile.ReleaseGroup ?? string.Empty);
             environmentVariables.Add("Sonarr_ContentFile_SceneName", contentFile.SceneName ?? string.Empty);
+            environmentVariables.Add("Sonarr_ContentFile_Languages", string.Join("|", contentFile.Languages));
             environmentVariables.Add("Sonarr_ContentFile_SourcePath", sourcePath);
             environmentVariables.Add("Sonarr_ContentFile_SourceFolder", Path.GetDirectoryName(sourcePath));
             environmentVariables.Add("Sonarr_Download_Client", message.DownloadClientInfo?.Name ?? string.Empty);
             environmentVariables.Add("Sonarr_Download_Client_Type", message.DownloadClientInfo?.Type ?? string.Empty);
             environmentVariables.Add("Sonarr_Download_Id", message.DownloadId ?? string.Empty);
-            environmentVariables.Add("Sonarr_ContentFile_MediaInfo_AudioChannels", MediaInfoFormatter.FormatAudioChannels(contentFile.MediaInfo.PrimaryAudioStream).ToString());
-            environmentVariables.Add("Sonarr_ContentFile_MediaInfo_AudioCodec", MediaInfoFormatter.FormatAudioCodec(contentFile.MediaInfo.PrimaryAudioStream, null));
-            environmentVariables.Add("Sonarr_ContentFile_MediaInfo_AudioLanguages", contentFile.MediaInfo.AudioStreams?.Select(l => l.Language).Distinct().ConcatToString(" / "));
-            environmentVariables.Add("Sonarr_ContentFile_MediaInfo_Languages", contentFile.MediaInfo.AudioStreams?.Select(l => l.Language).ConcatToString(" / "));
-            environmentVariables.Add("Sonarr_ContentFile_MediaInfo_Height", contentFile.MediaInfo.Height.ToString());
-            environmentVariables.Add("Sonarr_ContentFile_MediaInfo_Width", contentFile.MediaInfo.Width.ToString());
-            environmentVariables.Add("Sonarr_ContentFile_MediaInfo_Subtitles", contentFile.MediaInfo.SubtitleStreams?.Select(l => l.Language).ConcatToString(" / "));
-            environmentVariables.Add("Sonarr_ContentFile_MediaInfo_VideoCodec", MediaInfoFormatter.FormatVideoCodec(contentFile.MediaInfo, null));
-            environmentVariables.Add("Sonarr_ContentFile_MediaInfo_VideoDynamicRangeType", MediaInfoFormatter.FormatVideoDynamicRangeType(contentFile.MediaInfo));
             environmentVariables.Add("Sonarr_ContentFile_CustomFormat", string.Join("|", message.ContentInfo.CustomFormats));
             environmentVariables.Add("Sonarr_ContentFile_CustomFormatScore", message.ContentInfo.CustomFormatScore.ToString());
             environmentVariables.Add("Sonarr_Release_Indexer", message.Release?.Indexer);
@@ -384,7 +374,6 @@ namespace NzbDrone.Core.Notifications.CustomScript
             environmentVariables.Add("Sonarr_Game_Path", game.Path);
             environmentVariables.Add("Sonarr_Game_IgdbId", game.IgdbId.ToString());
             environmentVariables.Add("Sonarr_Game_Year", game.Year.ToString());
-            environmentVariables.Add("Sonarr_Game_OriginalLanguage", IsoLanguages.Get(game.OriginalLanguage).ThreeLetterCode);
             environmentVariables.Add("Sonarr_Game_Genres", string.Join("|", game.Genres));
             environmentVariables.Add("Sonarr_Game_Tags", string.Join("|", GetTagLabels(game)));
         }

@@ -80,11 +80,7 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Aggregation.Aggregators
 
             var quality = new QualityModel(QualityFinder.FindBySourceAndResolution(source, resolution), revision);
 
-            if (resolutionConfidence == Confidence.MediaInfo)
-            {
-                quality.ResolutionDetectionSource = QualityDetectionSource.MediaInfo;
-            }
-            else if (resolutionConfidence == Confidence.Fallback)
+            if (resolutionConfidence == Confidence.Fallback)
             {
                 quality.ResolutionDetectionSource = QualityDetectionSource.Extension;
             }

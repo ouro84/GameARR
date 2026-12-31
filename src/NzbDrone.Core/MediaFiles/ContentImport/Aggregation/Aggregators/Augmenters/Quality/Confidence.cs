@@ -4,7 +4,6 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Aggregation.Aggregators.Augment
     {
         Fallback,
         Default,
-        Tag,
-        MediaInfo
+        Tag
     }
 }

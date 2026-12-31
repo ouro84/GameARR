@@ -67,16 +67,7 @@ public class CalendarFeedController : Controller
             occurrence.Description = content.Overview;
             occurrence.Categories = new List<string>() { game.Publisher };
 
-            if (asAllDay)
-            {
-                occurrence.Start = new CalDateTime(content.ReleaseDate!.Value, false);
-            }
-            else
-            {
-                occurrence.Start = new CalDateTime(content.ReleaseDate!.Value, true);
-                occurrence.End = new CalDateTime(content.ReleaseDate.Value.AddMinutes(game.Runtime), true);
-            }
-
+            occurrence.Start = new CalDateTime(content.ReleaseDate!.Value, !asAllDay);
             occurrence.Summary = $"{game.Title} - {content.PlatformId}x{content.ContentNumber:00} - {content.Title}";
         }
 

@@ -25,7 +25,6 @@ namespace NzbDrone.Core.Test.GameStatsTests
         public void Setup()
         {
             _game = Builder<Game>.CreateNew()
-                                        .With(s => s.Runtime = 30)
                                         .BuildNew();
 
             _game.Id = Db.Insert(_game).Id;

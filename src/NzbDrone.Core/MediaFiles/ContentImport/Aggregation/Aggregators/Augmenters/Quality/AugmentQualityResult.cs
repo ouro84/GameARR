@@ -26,20 +26,5 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Aggregation.Aggregators.Augment
             Revision = revision;
             RevisionConfidence = revisionConfidence;
         }
-
-        public static AugmentQualityResult SourceOnly(QualitySource source, Confidence sourceConfidence)
-        {
-            return new AugmentQualityResult(source, sourceConfidence, 0, Confidence.Default, null, Confidence.Default);
-        }
-
-        public static AugmentQualityResult ResolutionOnly(int resolution, Confidence resolutionConfidence)
-        {
-            return new AugmentQualityResult(QualitySource.Unknown, Confidence.Default, resolution, resolutionConfidence, null, Confidence.Default);
-        }
-
-        public static AugmentQualityResult SourceAndResolutionOnly(QualitySource source, Confidence sourceConfidence, int resolution, Confidence resolutionConfidence)
-        {
-            return new AugmentQualityResult(source, sourceConfidence, resolution, resolutionConfidence, null, Confidence.Default);
-        }
     }
 }

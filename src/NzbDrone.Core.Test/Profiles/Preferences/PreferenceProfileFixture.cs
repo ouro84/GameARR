@@ -23,7 +23,7 @@ namespace NzbDrone.Core.Test.Profiles.Preferences
 
             languages.Where(l => l.Allowed).Select(l => l.Value).Should().Equal(Language.French, Language.English);
             languages.Take(2).Should().OnlyContain(l => l.Allowed);
-            languages.Select(l => l.Value).Should().BeEquivalentTo(Language.All.Except([Language.Unknown, Language.Original]));
+            languages.Select(l => l.Value).Should().BeEquivalentTo(Language.All.Except([Language.Unknown]));
         }
 
         [Test]

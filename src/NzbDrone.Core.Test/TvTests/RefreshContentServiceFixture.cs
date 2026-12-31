@@ -335,7 +335,6 @@ namespace NzbDrone.Core.Test.TvTests
         public void should_keep_the_release_date_of_contents_released_on_the_same_day()
         {
             var releaseDate = new DateTime(2017, 6, 30, 0, 0, 0, DateTimeKind.Utc);
-            _game.Runtime = 30;
             _remoteContents.RemoveAll(c => c.PlatformId != Switch);
             _remoteContents.ForEach(c => c.ReleaseDate = releaseDate);
 

@@ -24,7 +24,8 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Aggregation.Aggregators
 
         public LocalContent Aggregate(LocalContent localContent, DownloadClientItem downloadClientItem)
         {
-            var languages = new List<Language> { localContent.Game?.OriginalLanguage ?? Language.Unknown };
+            // A file that names no language counts as English, like a release
+            var languages = new List<Language> { localContent.Game == null ? Language.Unknown : Language.English };
             var languagesConfidence = Confidence.Default;
 
             foreach (var augmentLanguage in _augmentLanguages)

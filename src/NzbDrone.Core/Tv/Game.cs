@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Datastore;
-using NzbDrone.Core.Languages;
 using NzbDrone.Core.Profiles.Qualities;
 
 namespace NzbDrone.Core.Tv
@@ -16,7 +15,6 @@ namespace NzbDrone.Core.Tv
             Ports = new List<Port>();
             Tags = new HashSet<int>();
             AlternativeTitles = new List<AlternativeTitle>();
-            OriginalLanguage = Language.English;
         }
 
         public int IgdbId { get; set; }
@@ -30,7 +28,6 @@ namespace NzbDrone.Core.Tv
         public int QualityProfileId { get; set; }
         public bool SeasonFolder { get; set; }
         public DateTime? LastInfoSync { get; set; }
-        public int Runtime { get; set; }
         public List<MediaCover.MediaCover> Images { get; set; }
         public string Publisher { get; set; }
         public string TitleSlug { get; set; }
@@ -42,7 +39,6 @@ namespace NzbDrone.Core.Tv
         public string RootFolderPath { get; set; }
         public DateTime Added { get; set; }
         public LazyLoaded<QualityProfile> QualityProfile { get; set; }
-        public Language OriginalLanguage { get; set; }
         public List<AlternativeTitle> AlternativeTitles { get; set; }
         public List<Port> Ports { get; set; }
         public HashSet<int> Tags { get; set; }

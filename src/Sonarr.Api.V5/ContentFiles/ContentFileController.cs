@@ -6,7 +6,6 @@ using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.Datastore.Events;
 using NzbDrone.Core.DecisionEngine.Specifications;
 using NzbDrone.Core.Exceptions;
-using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging.Events;
@@ -163,8 +162,7 @@ public class ContentFileController : RestControllerWithSignalR<ContentFileResour
 
             if (resourceContentFile.Languages != null)
             {
-                // Don't allow user to set files with 'Original' language
-                contentFile.Languages = resourceContentFile.Languages.Where(l => l != null && l != Language.Original).ToList();
+                contentFile.Languages = resourceContentFile.Languages.Where(l => l != null).ToList();
             }
 
             if (resourceContentFile.Quality != null)

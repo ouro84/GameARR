@@ -18,7 +18,6 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Aggregation.Aggregators
     public class AggregateLanguageFixture : CoreTest<AggregateLanguage>
     {
         private LocalContent _localContent;
-        private Game _game;
         private string _simpleReleaseTitle = "Game.Title.S01E01.xyz-RlsGroup";
 
         [SetUp]
@@ -27,25 +26,20 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Aggregation.Aggregators
             var contents = Builder<Content>.CreateListOfSize(1)
                                            .BuildList();
 
-            _game = Builder<Game>.CreateNew()
-                       .With(m => m.OriginalLanguage = Language.English)
-                       .Build();
-
             _localContent = Builder<LocalContent>.CreateNew()
                                                  .With(l => l.DownloadClientContentInfo = null)
                                                  .With(l => l.FolderContentInfo = null)
                                                  .With(l => l.FileContentInfo = null)
                                                  .With(l => l.Contents = contents)
-                                                 .With(l => l.Game = _game)
+                                                 .With(l => l.Game = new Game())
                                                  .Build();
         }
 
-        private void GivenAugmenters(List<Language> fileNameLanguages, List<Language> folderNameLanguages, List<Language> clientLanguages, List<Language> mediaInfoLanguages)
+        private void GivenAugmenters(List<Language> fileNameLanguages, List<Language> folderNameLanguages, List<Language> clientLanguages)
         {
             var fileNameAugmenter = new Mock<IAugmentLanguage>();
             var folderNameAugmenter = new Mock<IAugmentLanguage>();
             var clientInfoAugmenter = new Mock<IAugmentLanguage>();
-            var mediaInfoAugmenter = new Mock<IAugmentLanguage>();
 
             fileNameAugmenter.Setup(s => s.AugmentLanguage(It.IsAny<LocalContent>(), It.IsAny<DownloadClientItem>()))
                    .Returns(new AugmentLanguageResult(fileNameLanguages, Confidence.Filename));
@@ -56,10 +50,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Aggregation.Aggregators
             clientInfoAugmenter.Setup(s => s.AugmentLanguage(It.IsAny<LocalContent>(), It.IsAny<DownloadClientItem>()))
                    .Returns(new AugmentLanguageResult(clientLanguages, Confidence.DownloadClientItem));
 
-            mediaInfoAugmenter.Setup(s => s.AugmentLanguage(It.IsAny<LocalContent>(), It.IsAny<DownloadClientItem>()))
-                   .Returns(new AugmentLanguageResult(mediaInfoLanguages, Confidence.MediaInfo));
-
-            var mocks = new List<Mock<IAugmentLanguage>> { fileNameAugmenter, folderNameAugmenter, clientInfoAugmenter, mediaInfoAugmenter };
+            var mocks = new List<Mock<IAugmentLanguage>> { fileNameAugmenter, folderNameAugmenter, clientInfoAugmenter };
 
             Mocker.SetConstant<IEnumerable<IAugmentLanguage>>(mocks.Select(c => c.Object));
         }
@@ -74,11 +65,11 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Aggregation.Aggregators
         }
 
         [Test]
-        public void should_return_default_if_no_info_is_known()
+        public void should_return_english_if_no_info_is_known()
         {
             var result = Subject.Aggregate(_localContent, null);
 
-            result.Languages.Should().Contain(_game.OriginalLanguage);
+            result.Languages.Should().Contain(Language.English);
         }
 
         [Test]
@@ -87,7 +78,6 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Aggregation.Aggregators
             _localContent.FileContentInfo = GetParsedContentInfo(new List<Language> { Language.French }, _simpleReleaseTitle);
 
             GivenAugmenters(new List<Language> { Language.French },
-                null,
                 null,
                 null);
 
@@ -102,7 +92,6 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Aggregation.Aggregators
 
             GivenAugmenters(new List<Language> { Language.French },
                 new List<Language> { Language.German },
-                null,
                 null);
 
             Subject.Aggregate(_localContent, null).Languages.Should().Equal(_localContent.FolderContentInfo.Criteria.Languages);
@@ -117,8 +106,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Aggregation.Aggregators
 
             GivenAugmenters(new List<Language> { Language.French },
                 new List<Language> { Language.German },
-                new List<Language> { Language.Spanish },
-                null);
+                new List<Language> { Language.Spanish });
 
             Subject.Aggregate(_localContent, null).Languages.Should().Equal(_localContent.DownloadClientContentInfo.Criteria.Languages);
         }
@@ -132,8 +120,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Aggregation.Aggregators
 
             GivenAugmenters(new List<Language> { Language.French },
                 new List<Language> { Language.Unknown },
-                new List<Language> { Language.Unknown },
-                null);
+                new List<Language> { Language.Unknown });
 
             Subject.Aggregate(_localContent, null).Languages.Should().Contain(_localContent.FileContentInfo.Criteria.Languages);
         }
@@ -143,21 +130,9 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Aggregation.Aggregators
         {
             GivenAugmenters(new List<Language> { Language.Unknown },
                             new List<Language> { Language.French, Language.German },
-                            new List<Language> { Language.Unknown },
-                            null);
+                            new List<Language> { Language.Unknown });
 
             Subject.Aggregate(_localContent, null).Languages.Should().Equal(new List<Language> { Language.French, Language.German });
-        }
-
-        [Test]
-        public void should_use_mediainfo_over_others()
-        {
-            GivenAugmenters(new List<Language> { Language.Unknown },
-                            new List<Language> { Language.French, Language.German },
-                            new List<Language> { Language.Unknown },
-                            new List<Language> { Language.Japanese, Language.English });
-
-            Subject.Aggregate(_localContent, null).Languages.Should().Equal(new List<Language> { Language.Japanese, Language.English });
         }
 
         [Test]
@@ -167,7 +142,6 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Aggregation.Aggregators
             _localContent.FileContentInfo = GetParsedContentInfo(new List<Language> { Language.Swedish }, "Game.Title.S01E01.The.Swedish.Job.720p.WEB-DL-RlsGrp");
 
             GivenAugmenters(new List<Language> { },
-                            null,
                             null,
                             null);
 
@@ -181,7 +155,6 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Aggregation.Aggregators
             _localContent.FileContentInfo = GetParsedContentInfo(new List<Language> { Language.French }, "Game.Title.S01E01.The.Swedish.Job.720p.WEB-DL-RlsGrp");
 
             GivenAugmenters(new List<Language> { Language.French },
-                null,
                 null,
                 null);
 

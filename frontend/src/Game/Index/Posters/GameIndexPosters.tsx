@@ -151,7 +151,6 @@ export default function GameIndexPosters({
 
     switch (sortKey) {
       case 'publisher':
-      case 'originalLanguage':
       case 'portCount':
       case 'previousAiring':
       case 'added':

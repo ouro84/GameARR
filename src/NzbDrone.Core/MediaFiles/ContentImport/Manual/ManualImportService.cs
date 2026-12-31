@@ -157,8 +157,8 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
 
             if (languageParse.Count <= 1 && languageParse.First() == Language.Unknown && game != null)
             {
-                languageParse = new List<Language> { game.OriginalLanguage };
-                _logger.Debug("Language couldn't be parsed from release, falling back to game original language: {0}", game.OriginalLanguage.Name);
+                languageParse = new List<Language> { Language.English };
+                _logger.Debug("Language couldn't be parsed from release, falling back to English");
             }
 
             if (contentIds.Any())

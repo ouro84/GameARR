@@ -64,7 +64,6 @@ import {
   House,
   Info,
   Keyboard,
-  Languages,
   Laptop,
   LayoutGrid,
   LayoutList,
@@ -165,7 +164,6 @@ export const INFO = Info;
 export const INTERACTIVE = User;
 export const INTERACTIVE_IMPORT = FolderInput;
 export const KEYBOARD = Keyboard;
-export const LANGUAGE = Languages;
 export const LOGOUT = LogOut;
 export const MANAGE = ListChecks;
 export const MEDIA_INFO = FileText;

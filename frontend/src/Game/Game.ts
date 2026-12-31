@@ -1,5 +1,4 @@
 import ModelBase from 'App/ModelBase';
-import Language from 'Language/Language';
 import Quality from 'Quality/Quality';
 
 export type GameMonitor =
@@ -61,7 +60,6 @@ interface Game extends ModelBase {
   monitored: boolean;
   monitorNewItems: MonitorNewItems;
   publisher: string;
-  originalLanguage: Language;
   overview: string;
   path: string;
   pendingPath?: string;
@@ -70,7 +68,6 @@ interface Game extends ModelBase {
   qualityProfileId: number;
   ratings: Ratings;
   rootFolderPath: string;
-  runtime: number;
   seasonFolder: boolean;
   ports: Port[];
   sortTitle: string;

@@ -4,7 +4,6 @@ using NUnit.Framework;
 using NzbDrone.Core.DecisionEngine.Specifications;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
-using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Profiles.Preferences;
 using NzbDrone.Core.Tv;
@@ -39,7 +38,6 @@ namespace NzbDrone.Api.Test.v5.ContentFiles
             var contentFile = new ContentFile
             {
                 RelativePath = "Okami.iso",
-                MediaInfo = new MediaInfoModel(),
                 Criteria = new ReleaseCriteria { Languages = [isFrench ? Language.French : Language.English] }
             };
 

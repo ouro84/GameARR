@@ -3,7 +3,7 @@ import { useTranslations } from 'App/useTranslations';
 import useCommands from 'Commands/useCommands';
 import useCustomFilters from 'Filters/useCustomFilters';
 import useGames from 'Game/useGames';
-import { useInitializeLanguage } from 'Language/useLanguageName';
+import useInitializeLanguage from 'Language/useInitializeLanguage';
 import { useLanguages } from 'Language/useLanguages';
 import useIndexerFlags from 'Settings/Indexers/useIndexerFlags';
 import { useQualityProfiles } from 'Settings/Profiles/Quality/useQualityProfiles';

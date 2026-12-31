@@ -122,7 +122,6 @@ function GameIndexPoster(props: GameIndexPosterProps) {
     status,
     path,
     titleSlug,
-    originalLanguage,
     publisher,
     nextAiring,
     previousAiring,
@@ -258,7 +257,6 @@ function GameIndexPoster(props: GameIndexPosterProps) {
       ) : null}
 
       <GameIndexPosterInfo
-        originalLanguage={originalLanguage}
         publisher={publisher}
         previousAiring={previousAiring}
         added={added}

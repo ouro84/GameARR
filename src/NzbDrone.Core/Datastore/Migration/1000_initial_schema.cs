@@ -123,7 +123,6 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("PlatformId").AsInt32().NotNullable()
                 .WithColumn("SceneName").AsString().Nullable()
                 .WithColumn("ReleaseGroup").AsString().Nullable()
-                .WithColumn("MediaInfo").AsString().Nullable()
                 .WithColumn("RelativePath").AsString().Nullable()
                 .WithColumn("IsFolder").AsBoolean().NotNullable()
                 .WithColumn("OriginalFilePath").AsString().Nullable()
@@ -147,8 +146,7 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("Ratings").AsString().Nullable()
                 .WithColumn("Images").AsString().Nullable()
                 .WithColumn("LastSearchTime").AsDateTimeOffset().Nullable()
-                .WithColumn("IgdbId").AsInt32().NotNullable()
-                .WithColumn("Runtime").AsInt32().NotNullable();
+                .WithColumn("IgdbId").AsInt32().NotNullable();
 
             Create.Index("IX_Contents_ContentFileId").OnTable("Contents")
                 .OnColumn("ContentFileId").Ascending();
@@ -362,7 +360,6 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("Monitored").AsBoolean().NotNullable()
                 .WithColumn("SeasonFolder").AsBoolean().NotNullable()
                 .WithColumn("LastInfoSync").AsDateTimeOffset().Nullable()
-                .WithColumn("Runtime").AsInt32().NotNullable()
                 .WithColumn("Publisher").AsString().Nullable()
                 .WithColumn("Year").AsInt32().Nullable()
                 .WithColumn("Ports").AsString().Nullable()
@@ -373,7 +370,6 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("Tags").AsString().Nullable()
                 .WithColumn("Added").AsDateTimeOffset().Nullable()
                 .WithColumn("AddOptions").AsString().Nullable()
-                .WithColumn("OriginalLanguage").AsInt32().NotNullable()
                 .WithColumn("MonitorNewItems").AsInt32().NotNullable()
                 .WithColumn("AlternativeTitles").AsString().Nullable()
                 .WithColumn("PendingPath").AsString().Nullable();

@@ -74,7 +74,6 @@ namespace NzbDrone.Core.Tv
                     contentToUpdate.Title = content.Title ?? "TBA";
                     contentToUpdate.Overview = content.Overview;
                     contentToUpdate.ReleaseDate = content.ReleaseDate;
-                    contentToUpdate.Runtime = content.Runtime;
                     contentToUpdate.Ratings = content.Ratings;
                     contentToUpdate.Images = content.Images;
 

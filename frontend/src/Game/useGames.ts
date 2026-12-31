@@ -160,12 +160,6 @@ const SORT_PREDICATES = {
     return item.statistics?.portCount ?? 0;
   },
 
-  originalLanguage: (item: Game, _: SortDirection) => {
-    const { originalLanguage } = item;
-
-    return originalLanguage?.name ?? '';
-  },
-
   ratings: (item: Game, _: SortDirection) => {
     const { ratings } = item;
 
@@ -232,12 +226,6 @@ const FILTER_PREDICATES = {
     const predicate = getFilterTypePredicate(type);
     const votes = item.ratings.votes ?? 0;
     return predicate(votes, filterValue);
-  },
-
-  originalLanguage: (item: Game, filterValue: string, type: FilterType) => {
-    const predicate = getFilterTypePredicate(type);
-    const languageName = item.originalLanguage?.name ?? '';
-    return predicate(languageName, filterValue);
   },
 
   releaseGroups: (item: Game, filterValue: string[], type: FilterType) => {
@@ -469,28 +457,6 @@ export const FILTER_BUILDER: FilterBuilderProp<Game>[] = [
       );
 
       return tagList.sort(sortByProp('name'));
-    },
-  },
-  {
-    name: 'originalLanguage',
-    label: () => translate('OriginalLanguage'),
-    type: filterBuilderTypes.EXACT,
-    optionsSelector: function (items: ReadonlyArray<Game>) {
-      const languageList = items.reduce<FilterBuilderTag<string, string>[]>(
-        (acc, game) => {
-          if (game.originalLanguage) {
-            acc.push({
-              id: game.originalLanguage.name,
-              name: game.originalLanguage.name,
-            });
-          }
-
-          return acc;
-        },
-        []
-      );
-
-      return languageList.sort(sortByProp('name'));
     },
   },
   {

@@ -385,7 +385,6 @@ function GameDetails({ gameId }: GameDetailsProps) {
     igdbId,
     title,
     titleSlug,
-    runtime,
     ratings,
     path,
     pendingPath,
@@ -393,7 +392,6 @@ function GameDetails({ gameId }: GameDetailsProps) {
     qualityProfileId,
     status,
     publisher,
-    originalLanguage,
     overview,
     images,
     ports,
@@ -591,12 +589,6 @@ function GameDetails({ gameId }: GameDetailsProps) {
                 </div>
 
                 <div className={styles.details}>
-                  {runtime ? (
-                    <span className={styles.runtime}>
-                      {translate('GameDetailsRuntime', { runtime })}
-                    </span>
-                  ) : null}
-
                   {ratings.value ? (
                     <HeartRating rating={ratings.value} votes={ratings.votes} />
                   ) : null}
@@ -727,19 +719,6 @@ function GameDetails({ gameId }: GameDetailsProps) {
                         {statusDetails.title}
                       </span>
                     </Label>
-
-                    {originalLanguage?.name ? (
-                      <Label
-                        className={styles.detailsLabel}
-                        title={translate('OriginalLanguage')}
-                        size={sizes.LARGE}
-                        icon={icons.LANGUAGE}
-                      >
-                        <span className={styles.originalLanguageName}>
-                          {originalLanguage.name}
-                        </span>
-                      </Label>
-                    ) : null}
 
                     {publisher ? (
                       <Label

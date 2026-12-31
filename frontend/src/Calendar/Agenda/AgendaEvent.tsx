@@ -59,7 +59,6 @@ function AgendaEvent(props: AgendaEventProps) {
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
 
   const startTime = moment(releaseDate);
-  const endTime = moment(releaseDate).add(game.runtime, 'minutes');
   const downloading = !!(queueItem || grabbed);
   const isMonitored = game.monitored && monitored;
   const statusStyle = getStatusStyle(
@@ -104,10 +103,7 @@ function AgendaEvent(props: AgendaEventProps) {
       <div className={styles.overlay}>
         <div className={classNames(styles.eventWrapper, styles[statusStyle])}>
           <div className={styles.time}>
-            {formatTime(releaseDate, timeFormat)} -{' '}
-            {formatTime(endTime.toISOString(), timeFormat, {
-              includeMinuteZero: true,
-            })}
+            {formatTime(releaseDate, timeFormat)}
           </div>
 
           <div className={styles.gameTitle}>{game.title}</div>

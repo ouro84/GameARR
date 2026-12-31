@@ -8434,9 +8434,6 @@
             "format": "int32",
             "nullable": true
           },
-          "mediaInfo": {
-            "$ref": "#/components/schemas/MediaInfoResource"
-          },
           "qualityCutoffNotMet": {
             "type": "boolean"
           }
@@ -8497,10 +8494,6 @@
             "format": "date-time",
             "nullable": true
           },
-          "runtime": {
-            "type": "integer",
-            "format": "int32"
-          },
           "overview": {
             "type": "string",
             "nullable": true
@@ -8513,11 +8506,6 @@
           },
           "monitored": {
             "type": "boolean"
-          },
-          "endTime": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
           },
           "grabDate": {
             "type": "string",
@@ -9305,9 +9293,6 @@
             },
             "nullable": true
           },
-          "originalLanguage": {
-            "$ref": "#/components/schemas/Language"
-          },
           "remotePoster": {
             "type": "string",
             "nullable": true
@@ -9343,10 +9328,6 @@
           },
           "monitorNewItems": {
             "$ref": "#/components/schemas/NewItemMonitorTypes"
-          },
-          "runtime": {
-            "type": "integer",
-            "format": "int32"
           },
           "igdbId": {
             "type": "integer",
@@ -10667,126 +10648,6 @@
         ],
         "type": "string"
       },
-      "MediaInfoAudioStreamResource": {
-        "type": "object",
-        "properties": {
-          "language": {
-            "type": "string",
-            "nullable": true
-          },
-          "codec": {
-            "type": "string",
-            "nullable": true
-          },
-          "profile": {
-            "type": "string",
-            "nullable": true
-          },
-          "bitrate": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "channels": {
-            "type": "number",
-            "format": "double"
-          },
-          "channelPositions": {
-            "type": "string",
-            "nullable": true
-          },
-          "title": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "MediaInfoResource": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "videoBitDepth": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "videoBitrate": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "videoCodec": {
-            "type": "string",
-            "nullable": true
-          },
-          "videoFps": {
-            "type": "number",
-            "format": "double"
-          },
-          "videoDynamicRange": {
-            "type": "string",
-            "nullable": true
-          },
-          "videoDynamicRangeType": {
-            "type": "string",
-            "nullable": true
-          },
-          "resolution": {
-            "type": "string",
-            "nullable": true
-          },
-          "runTime": {
-            "type": "string",
-            "nullable": true
-          },
-          "scanType": {
-            "type": "string",
-            "nullable": true
-          },
-          "audioStreams": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/MediaInfoAudioStreamResource"
-            },
-            "nullable": true
-          },
-          "subtitleStreams": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/MediaInfoSubtitleStreamResource"
-            },
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "MediaInfoSubtitleStreamResource": {
-        "type": "object",
-        "properties": {
-          "language": {
-            "type": "string",
-            "nullable": true
-          },
-          "format": {
-            "type": "string",
-            "nullable": true
-          },
-          "title": {
-            "type": "string",
-            "nullable": true
-          },
-          "forced": {
-            "type": "boolean",
-            "nullable": true
-          },
-          "hearingImpaired": {
-            "type": "boolean",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
       "MediaManagementSettingsResource": {
         "type": "object",
         "properties": {
@@ -10855,9 +10716,6 @@
           "scriptImportPath": {
             "type": "string",
             "nullable": true
-          },
-          "enableMediaInfo": {
-            "type": "boolean"
           },
           "userRejectedExtensions": {
             "type": "string",
