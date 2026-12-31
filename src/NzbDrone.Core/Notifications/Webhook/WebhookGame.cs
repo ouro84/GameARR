@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.Linq;
-using NzbDrone.Core.Languages;
 using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.Notifications.Webhook
@@ -16,7 +15,6 @@ namespace NzbDrone.Core.Notifications.Webhook
         public List<string> Genres { get; set; }
         public List<WebhookImage> Images { get; set; }
         public List<string> Tags { get; set; }
-        public Language OriginalLanguage { get; set; }
 
         public WebhookGame()
         {
@@ -33,7 +31,6 @@ namespace NzbDrone.Core.Notifications.Webhook
             Genres = game.Genres;
             Images = game.Images.Select(i => new WebhookImage(i)).ToList();
             Tags = tags;
-            OriginalLanguage = game.OriginalLanguage;
         }
     }
 }

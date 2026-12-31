@@ -22,7 +22,7 @@ namespace NzbDrone.Core.Test.CustomFormats.Specifications.LanguageSpecification
             _input = new CustomFormatInput
             {
                 ContentInfo = Builder<ParsedContentInfo>.CreateNew().Build(),
-                Game = Builder<Game>.CreateNew().With(s => s.OriginalLanguage = Language.English).Build(),
+                Game = Builder<Game>.CreateNew().Build(),
                 Size = 100.Megabytes(),
                 Languages = new List<Language>
                 {
@@ -46,16 +46,6 @@ namespace NzbDrone.Core.Test.CustomFormats.Specifications.LanguageSpecification
         public void should_match_language_if_other_languages_are_present()
         {
             Subject.Value = Language.French.Id;
-            Subject.ExceptLanguage = true;
-            Subject.Negate = false;
-
-            Subject.IsSatisfiedBy(_input).Should().BeTrue();
-        }
-
-        [Test]
-        public void should_match_language_if_not_original_language_is_present()
-        {
-            Subject.Value = Language.Original.Id;
             Subject.ExceptLanguage = true;
             Subject.Negate = false;
 

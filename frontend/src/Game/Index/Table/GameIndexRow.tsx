@@ -125,7 +125,6 @@ function GameIndexRow(props: GameIndexRowProps) {
     seasonFolder,
     images,
     publisher,
-    originalLanguage,
     year,
     genres = [],
     ratings,
@@ -219,14 +218,6 @@ function GameIndexRow(props: GameIndexRowProps) {
           return (
             <VirtualTableRowCell key={name} className={styles[name]}>
               {publisher}
-            </VirtualTableRowCell>
-          );
-        }
-
-        if (name === 'originalLanguage') {
-          return (
-            <VirtualTableRowCell key={name} className={styles[name]}>
-              {originalLanguage.name}
             </VirtualTableRowCell>
           );
         }

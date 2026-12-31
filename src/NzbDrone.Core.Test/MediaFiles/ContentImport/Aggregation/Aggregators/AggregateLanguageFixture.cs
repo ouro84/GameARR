@@ -18,7 +18,6 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Aggregation.Aggregators
     public class AggregateLanguageFixture : CoreTest<AggregateLanguage>
     {
         private LocalContent _localContent;
-        private Game _game;
         private string _simpleReleaseTitle = "Game.Title.S01E01.xyz-RlsGroup";
 
         [SetUp]
@@ -27,16 +26,12 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Aggregation.Aggregators
             var contents = Builder<Content>.CreateListOfSize(1)
                                            .BuildList();
 
-            _game = Builder<Game>.CreateNew()
-                       .With(m => m.OriginalLanguage = Language.English)
-                       .Build();
-
             _localContent = Builder<LocalContent>.CreateNew()
                                                  .With(l => l.DownloadClientContentInfo = null)
                                                  .With(l => l.FolderContentInfo = null)
                                                  .With(l => l.FileContentInfo = null)
                                                  .With(l => l.Contents = contents)
-                                                 .With(l => l.Game = _game)
+                                                 .With(l => l.Game = new Game())
                                                  .Build();
         }
 
@@ -70,11 +65,11 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Aggregation.Aggregators
         }
 
         [Test]
-        public void should_return_default_if_no_info_is_known()
+        public void should_return_english_if_no_info_is_known()
         {
             var result = Subject.Aggregate(_localContent, null);
 
-            result.Languages.Should().Contain(_game.OriginalLanguage);
+            result.Languages.Should().Contain(Language.English);
         }
 
         [Test]

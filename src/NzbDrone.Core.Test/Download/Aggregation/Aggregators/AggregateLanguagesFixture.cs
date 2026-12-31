@@ -18,7 +18,6 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
     public class AggregateLanguagesFixture : CoreTest<AggregateLanguages>
     {
         private RemoteContent _remoteContent;
-        private Game _game;
         private string _simpleReleaseTitle = "[Switch] Hades.v1.0 [EU] NSP";
 
         [SetUp]
@@ -27,14 +26,10 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
             var contents = Builder<Content>.CreateListOfSize(1)
                                            .BuildList();
 
-            _game = Builder<Game>.CreateNew()
-                       .With(m => m.OriginalLanguage = Language.English)
-                       .Build();
-
             _remoteContent = Builder<RemoteContent>.CreateNew()
                                                  .With(l => l.ParsedContentInfo = null)
                                                  .With(l => l.Contents = contents)
-                                                 .With(l => l.Game = _game)
+                                                 .With(l => l.Game = new Game())
                                                  .With(l => l.Release = new ReleaseInfo())
                                                  .Build();
         }
@@ -53,14 +48,6 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
         }
 
         [Test]
-        public void should_replace_original_with_the_language_of_the_game()
-        {
-            _remoteContent.ParsedContentInfo = GetParsedContentInfo(new List<Language> { Language.Original }, _simpleReleaseTitle);
-
-            Subject.Aggregate(_remoteContent).Languages.Should().Contain(_game.OriginalLanguage);
-        }
-
-        [Test]
         public void should_return_parsed_language()
         {
             _remoteContent.ParsedContentInfo = GetParsedContentInfo(new List<Language> { Language.French }, _simpleReleaseTitle);
@@ -75,7 +62,7 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
             var indexerDefinition = new IndexerDefinition
             {
                 Id = 1,
-                Settings = new TorrentRssIndexerSettings { MultiLanguages = new List<int> { Language.Original.Id, Language.French.Id } }
+                Settings = new TorrentRssIndexerSettings { MultiLanguages = new List<int> { Language.English.Id, Language.French.Id } }
             };
             Mocker.GetMock<IIndexerFactory>()
                 .Setup(v => v.Find(1))
@@ -85,7 +72,7 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
             _remoteContent.Release.IndexerId = 1;
             _remoteContent.Release.Title = releaseTitle;
 
-            Subject.Aggregate(_remoteContent).Languages.Should().BeEquivalentTo(new List<Language> { _game.OriginalLanguage, Language.French });
+            Subject.Aggregate(_remoteContent).Languages.Should().BeEquivalentTo(new List<Language> { Language.English, Language.French });
             Mocker.GetMock<IIndexerFactory>().Verify(c => c.Find(1), Times.Once());
             Mocker.GetMock<IIndexerFactory>().VerifyNoOtherCalls();
         }
@@ -98,13 +85,13 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
             {
                 Id = 1,
                 Name = "MyIndexer1",
-                Settings = new TorrentRssIndexerSettings { MultiLanguages = new List<int> { Language.Original.Id, Language.French.Id } }
+                Settings = new TorrentRssIndexerSettings { MultiLanguages = new List<int> { Language.English.Id, Language.French.Id } }
             };
             var indexerDefinition2 = new IndexerDefinition
             {
                 Id = 2,
                 Name = "MyIndexer2",
-                Settings = new TorrentRssIndexerSettings { MultiLanguages = new List<int> { Language.Original.Id, Language.German.Id } }
+                Settings = new TorrentRssIndexerSettings { MultiLanguages = new List<int> { Language.English.Id, Language.German.Id } }
             };
 
             Mocker.GetMock<IIndexerFactory>()
@@ -120,7 +107,7 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
             _remoteContent.Release.Indexer = "MyIndexer2";
             _remoteContent.Release.Title = releaseTitle;
 
-            Subject.Aggregate(_remoteContent).Languages.Should().BeEquivalentTo(new List<Language> { _game.OriginalLanguage, Language.French });
+            Subject.Aggregate(_remoteContent).Languages.Should().BeEquivalentTo(new List<Language> { Language.English, Language.French });
             Mocker.GetMock<IIndexerFactory>().Verify(c => c.Find(1), Times.Once());
             Mocker.GetMock<IIndexerFactory>().VerifyNoOtherCalls();
         }
@@ -133,7 +120,7 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
             {
                 Id = 1,
                 Name = "MyIndexer (Prowlarr)",
-                Settings = new TorrentRssIndexerSettings { MultiLanguages = new List<int> { Language.Original.Id, Language.French.Id } }
+                Settings = new TorrentRssIndexerSettings { MultiLanguages = new List<int> { Language.English.Id, Language.French.Id } }
             };
 
             Mocker.GetMock<IIndexerFactory>()
@@ -144,7 +131,7 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
             _remoteContent.Release.Indexer = "MyIndexer (Prowlarr)";
             _remoteContent.Release.Title = releaseTitle;
 
-            Subject.Aggregate(_remoteContent).Languages.Should().BeEquivalentTo(new List<Language> { _game.OriginalLanguage, Language.French });
+            Subject.Aggregate(_remoteContent).Languages.Should().BeEquivalentTo(new List<Language> { Language.English, Language.French });
             Mocker.GetMock<IIndexerFactory>().Verify(c => c.FindByName("MyIndexer (Prowlarr)"), Times.Once());
             Mocker.GetMock<IIndexerFactory>().VerifyNoOtherCalls();
         }
@@ -156,7 +143,7 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
             var indexerDefinition = new IndexerDefinition
             {
                 Id = 1,
-                Settings = new TorrentRssIndexerSettings { MultiLanguages = new List<int> { Language.Original.Id, Language.French.Id } }
+                Settings = new TorrentRssIndexerSettings { MultiLanguages = new List<int> { Language.English.Id, Language.French.Id } }
             };
             Mocker.GetMock<IIndexerFactory>()
                 .Setup(v => v.Find(1))
@@ -166,7 +153,7 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
             _remoteContent.Release.IndexerId = 1;
             _remoteContent.Release.Title = releaseTitle;
 
-            Subject.Aggregate(_remoteContent).Languages.Should().BeEquivalentTo(new List<Language> { _game.OriginalLanguage, Language.French });
+            Subject.Aggregate(_remoteContent).Languages.Should().BeEquivalentTo(new List<Language> { Language.English, Language.French });
             Mocker.GetMock<IIndexerFactory>().Verify(c => c.Find(1), Times.Once());
             Mocker.GetMock<IIndexerFactory>().VerifyNoOtherCalls();
         }
@@ -178,7 +165,7 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
             var indexerDefinition = new IndexerDefinition
             {
                 Id = 1,
-                Settings = new TorrentRssIndexerSettings { MultiLanguages = new List<int> { Language.Original.Id, Language.French.Id } }
+                Settings = new TorrentRssIndexerSettings { MultiLanguages = new List<int> { Language.English.Id, Language.French.Id } }
             };
             Mocker.GetMock<IIndexerFactory>()
                 .Setup(v => v.Find(1))
@@ -188,7 +175,7 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
             _remoteContent.Release.IndexerId = 1;
             _remoteContent.Release.Title = releaseTitle;
 
-            Subject.Aggregate(_remoteContent).Languages.Should().BeEquivalentTo(new List<Language> { _game.OriginalLanguage, Language.French });
+            Subject.Aggregate(_remoteContent).Languages.Should().BeEquivalentTo(new List<Language> { Language.English, Language.French });
             Mocker.GetMock<IIndexerFactory>().Verify(c => c.Find(1), Times.Once());
             Mocker.GetMock<IIndexerFactory>().VerifyNoOtherCalls();
         }
@@ -200,7 +187,7 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
             var indexerDefinition = new IndexerDefinition
             {
                 Id = 1,
-                Settings = new TorrentRssIndexerSettings { MultiLanguages = new List<int> { Language.Original.Id, Language.French.Id } }
+                Settings = new TorrentRssIndexerSettings { MultiLanguages = new List<int> { Language.English.Id, Language.French.Id } }
             };
             Mocker.GetMock<IIndexerFactory>()
                 .Setup(v => v.Find(1))
@@ -210,14 +197,14 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
             _remoteContent.Release.IndexerId = 1;
             _remoteContent.Release.Title = releaseTitle;
 
-            Subject.Aggregate(_remoteContent).Languages.Should().BeEquivalentTo(new List<Language> { _game.OriginalLanguage, Language.French, Language.German });
+            Subject.Aggregate(_remoteContent).Languages.Should().BeEquivalentTo(new List<Language> { Language.English, Language.French, Language.German });
             Mocker.GetMock<IIndexerFactory>().Verify(c => c.Find(1), Times.Once());
             Mocker.GetMock<IIndexerFactory>().VerifyNoOtherCalls();
         }
 
         [TestCase("[Switch] Hades.v1.0 [EU-MULTi] NSP")]
         [TestCase("[PS2] Silent Hill 2 [PAL-MULTI5] ISO")]
-        public void should_return_original_when_indexer_has_no_multi_languages_configuration(string releaseTitle)
+        public void should_return_english_when_indexer_has_no_multi_languages_configuration(string releaseTitle)
         {
             var indexerDefinition = new IndexerDefinition
             {
@@ -232,19 +219,19 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
             _remoteContent.Release.IndexerId = 1;
             _remoteContent.Release.Title = releaseTitle;
 
-            Subject.Aggregate(_remoteContent).Languages.Should().BeEquivalentTo(new List<Language> { _game.OriginalLanguage });
+            Subject.Aggregate(_remoteContent).Languages.Should().BeEquivalentTo(new List<Language> { Language.English });
             Mocker.GetMock<IIndexerFactory>().Verify(c => c.Find(1), Times.Once());
             Mocker.GetMock<IIndexerFactory>().VerifyNoOtherCalls();
         }
 
         [TestCase("[Switch] Hades.v1.0 [EU-MULTi] NSP")]
         [TestCase("[PS2] Silent Hill 2 [PAL-MULTI5] ISO")]
-        public void should_return_original_when_no_indexer_value(string releaseTitle)
+        public void should_return_english_when_no_indexer_value(string releaseTitle)
         {
             _remoteContent.ParsedContentInfo = GetParsedContentInfo(new List<Language> { }, releaseTitle);
             _remoteContent.Release.Title = releaseTitle;
 
-            Subject.Aggregate(_remoteContent).Languages.Should().BeEquivalentTo(new List<Language> { _game.OriginalLanguage });
+            Subject.Aggregate(_remoteContent).Languages.Should().BeEquivalentTo(new List<Language> { Language.English });
             Mocker.GetMock<IIndexerFactory>().VerifyNoOtherCalls();
         }
 
@@ -256,13 +243,13 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
             {
                 Id = 1,
                 Name = "MyIndexer1",
-                Settings = new TorrentRssIndexerSettings { MultiLanguages = new List<int> { Language.Original.Id, Language.French.Id } }
+                Settings = new TorrentRssIndexerSettings { MultiLanguages = new List<int> { Language.English.Id, Language.French.Id } }
             };
             var indexerDefinition2 = new IndexerDefinition
             {
                 Id = 2,
                 Name = "MyIndexer2",
-                Settings = new TorrentRssIndexerSettings { MultiLanguages = new List<int> { Language.Original.Id, Language.German.Id } }
+                Settings = new TorrentRssIndexerSettings { MultiLanguages = new List<int> { Language.English.Id, Language.German.Id } }
             };
 
             Mocker.GetMock<IIndexerFactory>()
@@ -282,7 +269,7 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
             _remoteContent.Release.Indexer = "MyIndexer1";
             _remoteContent.Release.Title = releaseTitle;
 
-            Subject.Aggregate(_remoteContent).Languages.Should().BeEquivalentTo(new List<Language> { _game.OriginalLanguage, Language.French });
+            Subject.Aggregate(_remoteContent).Languages.Should().BeEquivalentTo(new List<Language> { Language.English, Language.French });
             Mocker.GetMock<IIndexerFactory>().Verify(c => c.Find(10), Times.Once());
             Mocker.GetMock<IIndexerFactory>().Verify(c => c.FindByName("MyIndexer1"), Times.Once());
             Mocker.GetMock<IIndexerFactory>().VerifyNoOtherCalls();
@@ -296,13 +283,13 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
             {
                 Id = 1,
                 Name = "MyIndexer1",
-                Settings = new TorrentRssIndexerSettings { MultiLanguages = new List<int> { Language.Original.Id, Language.French.Id } }
+                Settings = new TorrentRssIndexerSettings { MultiLanguages = new List<int> { Language.English.Id, Language.French.Id } }
             };
             var indexerDefinition2 = new IndexerDefinition
             {
                 Id = 2,
                 Name = "MyIndexer2",
-                Settings = new TorrentRssIndexerSettings { MultiLanguages = new List<int> { Language.Original.Id, Language.German.Id } }
+                Settings = new TorrentRssIndexerSettings { MultiLanguages = new List<int> { Language.English.Id, Language.German.Id } }
             };
 
             Mocker.GetMock<IIndexerFactory>()
@@ -322,7 +309,7 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
             _remoteContent.Release.Indexer = "MyIndexer1";
             _remoteContent.Release.Title = releaseTitle;
 
-            Subject.Aggregate(_remoteContent).Languages.Should().BeEquivalentTo(new List<Language> { _game.OriginalLanguage, Language.French });
+            Subject.Aggregate(_remoteContent).Languages.Should().BeEquivalentTo(new List<Language> { Language.English, Language.French });
             Mocker.GetMock<IIndexerFactory>().Verify(c => c.Find(10), Times.Never());
             Mocker.GetMock<IIndexerFactory>().Verify(c => c.FindByName("MyIndexer1"), Times.Once());
             Mocker.GetMock<IIndexerFactory>().VerifyNoOtherCalls();

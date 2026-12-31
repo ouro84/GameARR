@@ -109,7 +109,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             {
                 Id = 1,
                 Name = "MyIndexer (Prowlarr)",
-                Settings = new TorrentRssIndexerSettings { MultiLanguages = new List<int> { Language.Original.Id, Language.French.Id } }
+                Settings = new TorrentRssIndexerSettings { MultiLanguages = new List<int> { Language.English.Id, Language.French.Id } }
             };
             Mocker.GetMock<IIndexerFactory>()
                 .Setup(v => v.Get(indexerDefinition.Id))

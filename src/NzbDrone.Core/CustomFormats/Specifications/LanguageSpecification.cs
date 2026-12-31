@@ -45,9 +45,7 @@ namespace NzbDrone.Core.CustomFormats
 
         protected override bool IsSatisfiedByWithoutNegate(CustomFormatInput input)
         {
-            var comparedLanguage = input.ContentInfo != null && input.Game != null && Value == Language.Original.Id && input.Game.OriginalLanguage != Language.Unknown
-                ? input.Game.OriginalLanguage
-                : (Language)Value;
+            var comparedLanguage = (Language)Value;
 
             if (ExceptLanguage)
             {
@@ -59,9 +57,7 @@ namespace NzbDrone.Core.CustomFormats
 
         private bool IsSatisfiedByWithNegate(CustomFormatInput input)
         {
-            var comparedLanguage = input.ContentInfo != null && input.Game != null && Value == Language.Original.Id && input.Game.OriginalLanguage != Language.Unknown
-                ? input.Game.OriginalLanguage
-                : (Language)Value;
+            var comparedLanguage = (Language)Value;
 
             if (ExceptLanguage)
             {

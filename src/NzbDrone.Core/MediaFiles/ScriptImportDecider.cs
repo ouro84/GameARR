@@ -8,7 +8,6 @@ using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Processes;
 using NzbDrone.Core.Configuration;
-using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Tags;
 
@@ -111,7 +110,6 @@ namespace NzbDrone.Core.MediaFiles
             environmentVariables.Add("Sonarr_Game_TitleSlug", game.TitleSlug);
             environmentVariables.Add("Sonarr_Game_Path", game.Path);
             environmentVariables.Add("Sonarr_Game_IgdbId", game.IgdbId.ToString());
-            environmentVariables.Add("Sonarr_Game_OriginalLanguage", IsoLanguages.Get(game.OriginalLanguage).ThreeLetterCode);
             environmentVariables.Add("Sonarr_Game_Genres", string.Join("|", game.Genres));
             environmentVariables.Add("Sonarr_Game_Tags", string.Join("|", _tagRepository.GetTags(game.Tags).Select(t => t.Label)));
 

@@ -22,7 +22,7 @@ namespace NzbDrone.Core.Test.CustomFormats.Specifications.LanguageSpecification
             _input = new CustomFormatInput
             {
                 ContentInfo = Builder<ParsedContentInfo>.CreateNew().Build(),
-                Game = Builder<Game>.CreateNew().With(s => s.OriginalLanguage = Language.English).Build(),
+                Game = Builder<Game>.CreateNew().Build(),
                 Size = 100.Megabytes(),
                 Languages = new List<Language>
                 {

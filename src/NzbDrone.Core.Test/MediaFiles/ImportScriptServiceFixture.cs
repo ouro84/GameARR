@@ -37,7 +37,6 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             _game = Builder<Game>.CreateNew()
                 .With(g => g.Path = @"C:\Games\Game Title".AsOsAgnostic())
-                .With(g => g.OriginalLanguage = Language.English)
                 .With(g => g.Genres = new List<string> { "Action", "Puzzle" })
                 .Build();
 
@@ -140,7 +139,7 @@ namespace NzbDrone.Core.Test.MediaFiles
                 SourcePath = _sourcePath
             });
 
-            importNames.Should().HaveCount(30);
+            importNames.Should().HaveCount(21);
             _variables.Keys.Cast<string>().Should().Contain(importNames);
         }
     }

@@ -89,7 +89,6 @@ namespace NzbDrone.Core.Tv
             game.Year = gameInfo.Year;
             game.TitleSlug = gameInfo.TitleSlug;
             game.Overview = gameInfo.Overview;
-            game.OriginalLanguage = gameInfo.OriginalLanguage;
             game.Status = gameInfo.Status;
             game.CleanTitle = gameInfo.CleanTitle;
             game.AlternativeTitles = gameInfo.AlternativeTitles;

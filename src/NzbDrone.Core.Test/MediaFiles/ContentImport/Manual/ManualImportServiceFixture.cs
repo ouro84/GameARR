@@ -6,7 +6,6 @@ using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.Download;
-using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles.ContentImport;
 using NzbDrone.Core.MediaFiles.ContentImport.Aggregation;
 using NzbDrone.Core.MediaFiles.ContentImport.Manual;
@@ -33,7 +32,6 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Manual
         {
             _game = Builder<Game>.CreateNew()
                 .With(s => s.Path = @"C:\Games\Game Title".AsOsAgnostic())
-                .With(s => s.OriginalLanguage = Language.English)
                 .Build();
 
             _path = @"C:\Downloads\Game.Title-GROUP\game.mkv".AsOsAgnostic();

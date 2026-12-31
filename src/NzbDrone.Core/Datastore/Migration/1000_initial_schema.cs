@@ -370,7 +370,6 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("Tags").AsString().Nullable()
                 .WithColumn("Added").AsDateTimeOffset().Nullable()
                 .WithColumn("AddOptions").AsString().Nullable()
-                .WithColumn("OriginalLanguage").AsInt32().NotNullable()
                 .WithColumn("MonitorNewItems").AsInt32().NotNullable()
                 .WithColumn("AlternativeTitles").AsString().Nullable()
                 .WithColumn("PendingPath").AsString().Nullable();

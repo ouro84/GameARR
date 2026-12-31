@@ -43,7 +43,6 @@ function AddNewGameSearchResult({ game }: AddNewGameSearchResultProps) {
     titleSlug,
     year,
     publisher,
-    originalLanguage,
     genres = [],
     status,
     statistics = {} as Statistics,
@@ -170,10 +169,6 @@ function AddNewGameSearchResult({ game }: AddNewGameSearchResultProps) {
 
             {publisher ? (
               <span className={styles.chip}>{publisher}</span>
-            ) : null}
-
-            {originalLanguage?.name ? (
-              <span className={styles.chip}>{originalLanguage.name}</span>
             ) : null}
 
             {genres.length > 0 ? (

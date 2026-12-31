@@ -127,8 +127,6 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("First.Game.KA-GROUP", "Georgian")]
         [TestCase("First.Game.Irish-GROUP", "Irish")]
         [TestCase("First.Game.Gaeilge-GROUP", "Irish")]
-        [TestCase("First.Game.Original-GROUP", "Original")]
-        [TestCase("First.Game.Orig-GROUP", "Original")]
         public void should_read_a_language(string title, string language)
         {
             ShouldRead(title, language);
@@ -155,8 +153,8 @@ namespace NzbDrone.Core.Test.ParserTests
         }
 
         // Not measured
-        [TestCase("First.Game.German.DL-GROUP", "German", "Original")]
-        [TestCase("First.Game.German.ML-GROUP", "German", "Original", "English")]
+        [TestCase("First.Game.German.DL-GROUP", "German")]
+        [TestCase("First.Game.German.ML-GROUP", "German", "English")]
         [TestCase("First.Game.German.WEB-DL-GROUP", "German")]
         public void should_read_the_other_languages_of_a_german_release(string title, params string[] languages)
         {

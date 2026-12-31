@@ -74,7 +74,6 @@
   color: var(--inkMuted);
 }
 
-.originalLanguage,
 .qualityProfileId {
   composes: cell;
 

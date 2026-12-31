@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http.HttpResults;
+using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.Tv;
 using NzbDrone.Test.Common;
@@ -16,11 +17,11 @@ public class CalendarFeedControllerFixture : TestBase<CalendarFeedController>
     public void Setup()
     {
         Mocker.GetMock<IContentService>()
-            .Setup(s => s.ContentsBetweenDates(Moq.It.IsAny<DateTime>(), Moq.It.IsAny<DateTime>(), false))
+            .Setup(s => s.ContentsBetweenDates(It.IsAny<DateTime>(), It.IsAny<DateTime>(), false))
             .Returns([new Content { Id = 7, GameId = 3, ReleaseDate = new DateTime(2017, 6, 30, 14, 0, 0, DateTimeKind.Utc) }]);
 
         Mocker.GetMock<IGameService>()
-            .Setup(s => s.FindGames(Moq.It.IsAny<IEnumerable<int>>()))
+            .Setup(s => s.FindGames(It.IsAny<IEnumerable<int>>()))
             .Returns([new Game { Id = 3, Title = "Okami" }]);
     }
 

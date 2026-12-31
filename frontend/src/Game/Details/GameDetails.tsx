@@ -392,7 +392,6 @@ function GameDetails({ gameId }: GameDetailsProps) {
     qualityProfileId,
     status,
     publisher,
-    originalLanguage,
     overview,
     images,
     ports,
@@ -720,19 +719,6 @@ function GameDetails({ gameId }: GameDetailsProps) {
                         {statusDetails.title}
                       </span>
                     </Label>
-
-                    {originalLanguage?.name ? (
-                      <Label
-                        className={styles.detailsLabel}
-                        title={translate('OriginalLanguage')}
-                        size={sizes.LARGE}
-                        icon={icons.LANGUAGE}
-                      >
-                        <span className={styles.originalLanguageName}>
-                          {originalLanguage.name}
-                        </span>
-                      </Label>
-                    ) : null}
 
                     {publisher ? (
                       <Label

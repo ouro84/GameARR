@@ -1,5 +1,4 @@
 using System.Text.Json.Serialization;
-using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaCover;
 using NzbDrone.Core.Tv;
 using Sonarr.Http.REST;
@@ -18,7 +17,6 @@ public class GameResource : RestResource
     public DateTime? PreviousAiring { get; set; }
     public string? Publisher { get; set; }
     public List<MediaCover>? Images { get; set; }
-    public Language? OriginalLanguage { get; set; }
     public string? RemotePoster { get; set; }
     public List<PortResource> Ports { get; set; } = [];
     public int Year { get; set; }
@@ -60,7 +58,6 @@ public static class GameResourceMapper
             Images = model.Images?.Select(i => new MediaCover(i.CoverType, i.RemoteUrl) { Url = i.Url }).ToList(),
             Ports = model.Ports.ToResource(includePortImages),
             Year = model.Year,
-            OriginalLanguage = model.OriginalLanguage,
             Path = model.Path,
             PendingPath = model.PendingPath,
             QualityProfileId = model.QualityProfileId,
@@ -91,7 +88,6 @@ public static class GameResourceMapper
             Images = resource.Images,
             Ports = resource.Ports?.ToModel() ?? [],
             Year = resource.Year,
-            OriginalLanguage = resource.OriginalLanguage,
             Path = resource.Path,
             QualityProfileId = resource.QualityProfileId,
             SeasonFolder = resource.SeasonFolder,

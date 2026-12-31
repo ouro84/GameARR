@@ -124,7 +124,6 @@ namespace NzbDrone.Core.Languages
         public static Language Romansh => new Language(51, "Romansh");
         public static Language Georgian => new Language(52, "Georgian");
         public static Language Irish => new Language(53, "Irish");
-        public static Language Original => new Language(-2, "Original");
 
         public static List<Language> All
         {
@@ -185,8 +184,7 @@ namespace NzbDrone.Core.Languages
                     Urdu,
                     Romansh,
                     Georgian,
-                    Irish,
-                    Original
+                    Irish
                 };
             }
         }

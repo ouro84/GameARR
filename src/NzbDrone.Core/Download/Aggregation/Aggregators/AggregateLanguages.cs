@@ -25,9 +25,8 @@ namespace NzbDrone.Core.Download.Aggregation.Aggregators
             var parsedContentInfo = remoteContent.ParsedContentInfo;
             var releaseInfo = remoteContent.Release;
             var languages = parsedContentInfo.Criteria.Languages;
-            var game = remoteContent.Game;
 
-            if (game == null)
+            if (remoteContent.Game == null)
             {
                 _logger.Debug("Unable to aggregate languages, using parsed values: {0}", string.Join(", ", languages.ToList()));
 
@@ -72,25 +71,11 @@ namespace NzbDrone.Core.Download.Aggregation.Aggregators
                 }
             }
 
-            // Use game language as fallback if we couldn't parse a language
+            // A release that names no language counts as English
             if (languages.Count == 0 || (languages.Count == 1 && languages.First() == Language.Unknown))
             {
-                languages = new List<Language> { game.OriginalLanguage };
-                _logger.Debug("Language couldn't be parsed from release, fallback to game original language: {0}", game.OriginalLanguage.Name);
-            }
-
-            if (languages.Contains(Language.Original))
-            {
-                languages.Remove(Language.Original);
-
-                if (!languages.Contains(game.OriginalLanguage))
-                {
-                    languages.Add(game.OriginalLanguage);
-                }
-                else
-                {
-                    languages.Add(Language.Unknown);
-                }
+                languages = new List<Language> { Language.English };
+                _logger.Debug("Language couldn't be parsed from release, falling back to English");
             }
 
             _logger.Debug("Selected languages: {0}", string.Join(", ", languages.ToList()));
