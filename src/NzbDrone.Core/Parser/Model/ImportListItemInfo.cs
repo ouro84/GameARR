@@ -1,24 +1,16 @@
 using System;
-using System.Collections.Generic;
 using NzbDrone.Core.Datastore;
-using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.Parser.Model
 {
     public class ImportListItemInfo : ModelBase
     {
-        public ImportListItemInfo()
-        {
-            Seasons = new List<Port>();
-        }
-
         public int ImportListId { get; set; }
         public string ImportList { get; set; }
         public string Title { get; set; }
         public int Year { get; set; }
         public int IgdbId { get; set; }
         public DateTime ReleaseDate { get; set; }
-        public List<Port> Seasons { get; set; }
 
         public override string ToString()
         {

@@ -188,14 +188,11 @@ namespace NzbDrone.Core.ImportLists
                         RootFolderPath = importList.RootFolderPath,
                         QualityProfileId = importList.QualityProfileId,
                         SeasonFolder = importList.SeasonFolder,
-                        Ports = item.Seasons,
                         Tags = new HashSet<int>(importList.Tags),
                         AddOptions = new AddGameOptions
                         {
                             SearchForMissingContents = importList.SearchForMissingContents,
-
-                            // If ports are provided use them for syncing monitored status, otherwise use the list setting.
-                            Monitor = item.Seasons.Any() ? MonitorTypes.Skip : importList.ShouldMonitor
+                            Monitor = importList.ShouldMonitor
                         }
                     };
 

@@ -8,10 +8,10 @@ namespace NzbDrone.Core.Test.ParserTests
     [TestFixture]
     public class NormalizeGameTitleFixture : CoreTest
     {
-        [TestCase("Series", "series")]
-        [TestCase("Series (2009)", "series2009")]
-        [TestCase("Series.2010", "series2010")]
-        [TestCase("Series_and_Title_Sonarr", "seriestitlesonarr")]
+        [TestCase("Tetris", "tetris")]
+        [TestCase("Doom (2016)", "doom2016")]
+        [TestCase("Doom.2016", "doom2016")]
+        [TestCase("Ratchet_and_Clank_Nexus", "ratchetclanknexus")]
         public void should_normalize_game_title(string parsedGameName, string gameName)
         {
             var result = parsedGameName.CleanGameTitle();
@@ -117,9 +117,9 @@ namespace NzbDrone.Core.Test.ParserTests
             }
         }
 
-        [TestCase("The Series", "theseries")]
-        [TestCase("The Series Show With Sonarr Dev", "theseriesshowwithsonarrdev")]
-        [TestCase("The.Series.Show", "theseriesshow")]
+        [TestCase("The Witness", "thewitness")]
+        [TestCase("The Legend Of Zelda Link's Awakening", "thelegendzeldalinksawakening")]
+        [TestCase("The.Last.Guardian", "thelastguardian")]
         public void should_not_remove_from_the_beginning_of_the_title(string parsedGameName, string gameName)
         {
             var result = parsedGameName.CleanGameTitle();
@@ -151,12 +151,12 @@ namespace NzbDrone.Core.Test.ParserTests
         [Test]
         public void should_not_clean_trailing_a()
         {
-            "Series Title A".CleanGameTitle().Should().Be("seriestitlea");
+            "Command Conquer A".CleanGameTitle().Should().Be("commandconquera");
         }
 
         [TestCase("3%", "3percent")]
-        [TestCase("Series Top & 100% Coding Developers", "seriestop100percentcodingdevelopers")]
-        [TestCase("Series Title What's Your F@%king Deal?!", "seriestitlewhatsyourfkingdeal")]
+        [TestCase("Sonic & 100% Orange Juice", "sonic100percentorangejuice")]
+        [TestCase("Game What's Your F@%king Deal?!", "gamewhatsyourfkingdeal")]
         public void should_replace_percent_sign_with_percent_following_numbers(string input, string expected)
         {
             input.CleanGameTitle().Should().Be(expected);
