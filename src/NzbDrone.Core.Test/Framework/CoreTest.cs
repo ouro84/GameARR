@@ -38,6 +38,21 @@ namespace NzbDrone.Core.Test.Framework
             var assembly = Assembly.Load(OsInfo.IsWindows ? "Sonarr.Windows" : "Sonarr.Mono");
             var type = assembly.GetTypes().Single(t => t.IsSubclassOf(typeof(DiskProviderBase)) && !t.IsAbstract);
 
+            // On Linux it reads the mounts and the links through two services of the same assembly. A mock of them
+            // finds no mount, which logs warnings.
+            var services = type.GetConstructors()
+                .Single()
+                .GetParameters()
+                .Select(p => p.ParameterType)
+                .Where(t => t.IsInterface && t.Assembly == assembly);
+
+            foreach (var service in services)
+            {
+                var implementation = assembly.GetTypes().Single(t => t.IsClass && service.IsAssignableFrom(t));
+
+                Mocker.Container.RegisterInstance(service, Mocker.Container.Resolve(implementation), ifAlreadyRegistered: IfAlreadyRegistered.Replace);
+            }
+
             Mocker.SetConstant((IDiskProvider)Mocker.Container.Resolve(type));
             Mocker.SetConstant<IDiskTransferService>(Mocker.Resolve<DiskTransferService>());
         }
