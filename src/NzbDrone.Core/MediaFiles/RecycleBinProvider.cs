@@ -1,9 +1,8 @@
 using System;
-using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using NLog;
 using NzbDrone.Common.Disk;
-using NzbDrone.Common.EnvironmentInfo;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.MediaFiles.Commands;
@@ -14,125 +13,124 @@ namespace NzbDrone.Core.MediaFiles
 {
     public interface IRecycleBinProvider
     {
-        void DeleteFolder(string path);
-        string DeleteFile(string path, string subfolder = "");
+        string Delete(string path, string subfolder = "");
+        RemovedElement Remove(string path, string subfolder);
+        bool PutBack(RemovedElement element);
+        void Forget(RemovedElement element);
         void Empty();
         void Cleanup();
     }
 
+    // Takes a file or a whole folder in one piece: what is in the recycling bin can always be put back
     public class RecycleBinProvider : IExecute<CleanUpRecycleBinCommand>, IRecycleBinProvider
     {
-        private readonly IDiskTransferService _diskTransferService;
+        private readonly IDiskElementTransferService _transferService;
         private readonly IDiskProvider _diskProvider;
         private readonly IConfigService _configService;
         private readonly Logger _logger;
 
-        public RecycleBinProvider(IDiskTransferService diskTransferService,
+        public RecycleBinProvider(IDiskElementTransferService transferService,
                                   IDiskProvider diskProvider,
                                   IConfigService configService,
                                   Logger logger)
         {
-            _diskTransferService = diskTransferService;
+            _transferService = transferService;
             _diskProvider = diskProvider;
             _configService = configService;
             _logger = logger;
         }
 
-        public void DeleteFolder(string path)
+        public string Delete(string path, string subfolder = "")
         {
-            _logger.Info("Attempting to send '{0}' to recycling bin", path);
+            var element = Remove(path, subfolder);
+
+            Forget(element);
+
+            return element.RecycleBinPath;
+        }
+
+        // Frees the path. Without a recycling bin, nothing is deleted before Forget.
+        public RemovedElement Remove(string path, string subfolder)
+        {
+            path = path.GetCleanPath();
+
             var recyclingBin = _configService.RecycleBin;
 
             if (string.IsNullOrWhiteSpace(recyclingBin))
             {
-                _logger.Info("Recycling Bin has not been configured, deleting permanently. {0}", path);
-                _diskProvider.DeleteFolder(path, true);
-                _logger.Debug("Folder has been permanently deleted: {0}", path);
+                _logger.Info("Recycling Bin has not been configured, will be deleted permanently: {0}", path);
+
+                return new RemovedElement(path, null, _transferService.SetAside(path));
             }
-            else
+
+            _logger.Debug("Attempting to send '{0}' to recycling bin", path);
+
+            if (path.PathEquals(recyclingBin) || path.IsParentPath(recyclingBin))
             {
-                var destination = Path.Combine(recyclingBin, new DirectoryInfo(path).Name);
+                throw new RecycleBinException($"Unable to move '{path}' to the recycling bin that it holds: '{recyclingBin}'");
+            }
 
+            var destinationFolder = Path.Combine(recyclingBin, subfolder);
+
+            try
+            {
+                _logger.Debug("Creating folder {0}", destinationFolder);
+                _diskProvider.CreateFolder(destinationFolder);
+            }
+            catch (IOException e)
+            {
+                _logger.Error(e, "Unable to create the folder '{0}' in the recycling bin for '{1}'", destinationFolder, path);
+                throw new RecycleBinException($"Unable to create the folder '{destinationFolder}' in the recycling bin for '{path}'", e);
+            }
+
+            var destination = GetFreePath(destinationFolder, path);
+
+            try
+            {
                 _logger.Debug("Moving '{0}' to '{1}'", path, destination);
-                _diskTransferService.TransferFolder(path, destination, TransferMode.Move);
+                Move(path, destination);
+            }
+            catch (IOException e)
+            {
+                _logger.Error(e, "Unable to move '{0}' to the recycling bin: '{1}'", path, destination);
+                throw new RecycleBinException($"Unable to move '{path}' to the recycling bin: '{destination}'", e);
+            }
 
-                _logger.Debug("Setting last accessed: {0}", path);
-                _diskProvider.FolderSetLastWriteTime(destination, DateTime.UtcNow);
-                foreach (var file in _diskProvider.GetFiles(destination, true))
-                {
-                    SetLastWriteTime(file, DateTime.UtcNow);
-                }
+            SetRecycledDate(destination, destinationFolder);
 
-                _logger.Debug("Folder has been moved to the recycling bin: {0}", destination);
+            _logger.Debug("'{0}' has been moved to the recycling bin: {1}", path, destination);
+
+            return new RemovedElement(path, destination, null);
+        }
+
+        public bool PutBack(RemovedElement element)
+        {
+            if (element.AsidePath != null)
+            {
+                return _transferService.PutBack(element.AsidePath, element.OriginalPath);
+            }
+
+            try
+            {
+                _diskProvider.EnsureFolder(element.OriginalPath.GetParentPath());
+                _transferService.Transfer(element.RecycleBinPath, element.OriginalPath, TransferMode.Move);
+                _logger.Warn("The game was put back from the recycling bin: {0}", element.OriginalPath);
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _logger.Error(ex, "The game could not be put back to [{0}], it is in the recycling bin: [{1}]", element.OriginalPath, element.RecycleBinPath);
+
+                return false;
             }
         }
 
-        public string DeleteFile(string path, string subfolder = "")
+        public void Forget(RemovedElement element)
         {
-            _logger.Debug("Attempting to send '{0}' to recycling bin", path);
-            var recyclingBin = _configService.RecycleBin;
-
-            if (string.IsNullOrWhiteSpace(recyclingBin))
+            if (element.AsidePath != null)
             {
-                _logger.Info("Recycling Bin has not been configured, deleting permanently. {0}", path);
-
-                if (OsInfo.IsWindows)
-                {
-                    _logger.Debug(_diskProvider.GetFileAttributes(path));
-                }
-
-                _diskProvider.DeleteFile(path);
-                _logger.Debug("File has been permanently deleted: {0}", path);
-
-                return null;
-            }
-            else
-            {
-                var fileInfo = new FileInfo(path);
-                var destinationFolder = Path.Combine(recyclingBin, subfolder);
-                var destination = Path.Combine(destinationFolder, fileInfo.Name);
-
-                try
-                {
-                    _logger.Debug("Creating folder {0}", destinationFolder);
-                    _diskProvider.CreateFolder(destinationFolder);
-                }
-                catch (IOException e)
-                {
-                    _logger.Error(e, "Unable to create the folder '{0}' in the recycling bin for the file '{1}'", destinationFolder, fileInfo.Name);
-                    throw new RecycleBinException($"Unable to create the folder '{destinationFolder}' in the recycling bin for the file '{fileInfo.Name}'", e);
-                }
-
-                var index = 1;
-                while (_diskProvider.FileExists(destination))
-                {
-                    index++;
-                    if (fileInfo.Extension.IsNullOrWhiteSpace())
-                    {
-                        destination = Path.Combine(destinationFolder, fileInfo.Name + "_" + index);
-                    }
-                    else
-                    {
-                        destination = Path.Combine(destinationFolder, Path.GetFileNameWithoutExtension(fileInfo.Name) + "_" + index + fileInfo.Extension);
-                    }
-                }
-
-                try
-                {
-                    _logger.Debug("Moving '{0}' to '{1}'", path, destination);
-                    _diskTransferService.TransferFile(path, destination, TransferMode.Move);
-                }
-                catch (IOException e)
-                {
-                    _logger.Error(e, "Unable to move '{0}' to the recycling bin: '{1}'", path, destination);
-                    throw new RecycleBinException($"Unable to move '{path}' to the recycling bin: '{destination}'", e);
-                }
-
-                SetLastWriteTime(destination, DateTime.UtcNow);
-
-                _logger.Debug("File has been moved to the recycling bin: {0}", destination);
-
-                return destination;
+                _transferService.DeleteAside(element.AsidePath);
             }
         }
 
@@ -177,43 +175,108 @@ namespace NzbDrone.Core.MediaFiles
 
             _logger.Info("Removing items older than {0} days from the recycling bin", cleanupDays);
 
-            var removedFiles = new List<string>();
-            var skippedFiles = new List<string>();
+            Cleanup(_configService.RecycleBin, DateTime.MinValue, DateTime.UtcNow.AddDays(-cleanupDays));
 
-            foreach (var file in _diskProvider.GetFiles(_configService.RecycleBin, true))
+            _logger.Debug("Recycling Bin has been cleaned up.");
+        }
+
+        // The files of a game keep their own dates, the date of its folder tells when it was recycled:
+        // nothing is older than the folders that hold it
+        private void Cleanup(string folder, DateTime recycledDate, DateTime expirationDate)
+        {
+            foreach (var file in _diskProvider.GetFiles(folder, false).ToList())
             {
-                if (_diskProvider.FileGetLastWrite(file).AddDays(cleanupDays) > DateTime.UtcNow)
+                if (recycledDate > expirationDate || _diskProvider.FileGetLastWrite(file) > expirationDate)
                 {
                     _logger.Debug("File hasn't expired yet, skipping: {0}", file);
-                    skippedFiles.Add(file);
                     continue;
                 }
 
-                removedFiles.Add(file);
                 _logger.Debug("File expired, deleting: {0}", file);
                 _diskProvider.DeleteFile(file);
             }
 
-            _diskProvider.RemoveEmptySubfolders(_configService.RecycleBin);
+            foreach (var subfolder in _diskProvider.GetDirectories(folder).ToList())
+            {
+                var info = new DirectoryInfo(subfolder);
+                var date = info.LastWriteTimeUtc > recycledDate ? info.LastWriteTimeUtc : recycledDate;
 
-            _logger.Debug("Recycling Bin has been cleaned up. Removed: {0}. Skipped: {1}", removedFiles.Count, skippedFiles.Count);
+                // What a link points to is not in the recycling bin
+                if (info.LinkTarget == null)
+                {
+                    Cleanup(subfolder, date, expirationDate);
+                }
+
+                if (date <= expirationDate && (info.LinkTarget != null || _diskProvider.FolderEmpty(subfolder)))
+                {
+                    _logger.Debug("Folder expired, deleting: {0}", subfolder);
+                    _diskProvider.DeleteFolder(subfolder, false);
+                }
+            }
         }
 
-        private void SetLastWriteTime(string file, DateTime dateTime)
+        private void Move(string path, string destination)
         {
-            // Swallow any IOException that may be thrown due to "Invalid parameter"
+            if (_transferService.TryRename(path, destination))
+            {
+                return;
+            }
+
+            // Another disk: the copy takes time, and a game that is running must not be half deleted
+            var asidePath = _transferService.SetAside(path);
+
             try
             {
-                _logger.Trace("Setting last write time for file: {0}", file);
-                _diskProvider.FileSetLastWriteTime(file, dateTime);
+                _transferService.Transfer(asidePath, destination, TransferMode.Copy);
             }
-            catch (IOException ex)
+            catch
             {
-                _logger.Warn(ex, "Failed to set last write time for file: {0}", file);
+                _transferService.PutBack(asidePath, path);
+
+                throw;
             }
-            catch (UnauthorizedAccessException ex)
+
+            _transferService.DeleteAside(asidePath);
+        }
+
+        private string GetFreePath(string folder, string path)
+        {
+            var name = Path.GetFileName(path);
+            var extension = _diskProvider.FolderExists(path) ? "" : Path.GetExtension(name);
+            var destination = Path.Combine(folder, name);
+            var index = 1;
+
+            while (_diskProvider.FileExists(destination) || _diskProvider.FolderExists(destination))
             {
-                _logger.Warn(ex, "Failed to set last write time for file: {0}", file);
+                index++;
+                destination = Path.Combine(folder, $"{name[..^extension.Length]}_{index}{extension}");
+            }
+
+            return destination;
+        }
+
+        // A file may be a hard link to the one that a torrent client is seeding: its folder is dated instead
+        private void SetRecycledDate(string destination, string destinationFolder)
+        {
+            var path = _diskProvider.FolderExists(destination) ? destination : destinationFolder;
+
+            try
+            {
+                _logger.Trace("Setting last write time for: {0}", path);
+
+                if (path.PathEquals(_configService.RecycleBin))
+                {
+                    _diskProvider.FileSetLastWriteTime(destination, DateTime.UtcNow);
+                }
+                else
+                {
+                    _diskProvider.FolderSetLastWriteTime(path, DateTime.UtcNow);
+                }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // Swallow any IOException that may be thrown due to "Invalid parameter"
+                _logger.Warn(ex, "Failed to set last write time for: {0}", path);
             }
         }
 

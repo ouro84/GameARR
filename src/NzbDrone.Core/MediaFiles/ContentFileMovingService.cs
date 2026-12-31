@@ -20,8 +20,8 @@ namespace NzbDrone.Core.MediaFiles
     public interface IMoveContentFiles
     {
         ContentFile MoveContentFile(ContentFile contentFile, Game game);
-        ContentFile MoveContentFile(ContentFile contentFile, LocalContent localContent);
-        ContentFile CopyContentFile(ContentFile contentFile, LocalContent localContent);
+        ContentFile MoveContentFile(ContentFile contentFile, LocalContent localContent, IElementReplacement replacement = null);
+        ContentFile CopyContentFile(ContentFile contentFile, LocalContent localContent, IElementReplacement replacement = null);
     }
 
     public class ContentFileMovingService : IMoveContentFiles
@@ -29,8 +29,7 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IContentService _contentService;
         private readonly IUpdateContentFileService _updateContentFileService;
         private readonly IBuildFileNames _buildFileNames;
-        private readonly IDiskTransferService _diskTransferService;
-        private readonly IGameFolderTransferService _gameFolderTransferService;
+        private readonly IDiskElementTransferService _transferService;
         private readonly IDiskProvider _diskProvider;
         private readonly IMediaFileAttributeService _mediaFileAttributeService;
         private readonly IImportScript _scriptImportDecider;
@@ -42,8 +41,7 @@ namespace NzbDrone.Core.MediaFiles
         public ContentFileMovingService(IContentService contentService,
                                 IUpdateContentFileService updateContentFileService,
                                 IBuildFileNames buildFileNames,
-                                IDiskTransferService diskTransferService,
-                                IGameFolderTransferService gameFolderTransferService,
+                                IDiskElementTransferService transferService,
                                 IDiskProvider diskProvider,
                                 IMediaFileAttributeService mediaFileAttributeService,
                                 IImportScript scriptImportDecider,
@@ -55,8 +53,7 @@ namespace NzbDrone.Core.MediaFiles
             _contentService = contentService;
             _updateContentFileService = updateContentFileService;
             _buildFileNames = buildFileNames;
-            _diskTransferService = diskTransferService;
-            _gameFolderTransferService = gameFolderTransferService;
+            _transferService = transferService;
             _diskProvider = diskProvider;
             _mediaFileAttributeService = mediaFileAttributeService;
             _scriptImportDecider = scriptImportDecider;
@@ -83,7 +80,7 @@ namespace NzbDrone.Core.MediaFiles
             return TransferFile(contentFile, game, contents, filePath, TransferMode.Move);
         }
 
-        public ContentFile MoveContentFile(ContentFile contentFile, LocalContent localContent)
+        public ContentFile MoveContentFile(ContentFile contentFile, LocalContent localContent, IElementReplacement replacement = null)
         {
             var filePath = _buildFileNames.BuildFilePath(localContent.Contents.First(), localContent.Game, contentFile, contentFile.GetExtension(), null, localContent.CustomFormats);
 
@@ -91,10 +88,10 @@ namespace NzbDrone.Core.MediaFiles
 
             _logger.Debug("Moving content file: {0} to {1}", contentFile.Path, filePath);
 
-            return TransferFile(contentFile, localContent.Game, localContent.Contents, filePath, TransferMode.Move, localContent);
+            return TransferFile(contentFile, localContent.Game, localContent.Contents, filePath, TransferMode.Move, localContent, replacement);
         }
 
-        public ContentFile CopyContentFile(ContentFile contentFile, LocalContent localContent)
+        public ContentFile CopyContentFile(ContentFile contentFile, LocalContent localContent, IElementReplacement replacement = null)
         {
             var filePath = _buildFileNames.BuildFilePath(localContent.Contents.First(), localContent.Game, contentFile, contentFile.GetExtension(), null, localContent.CustomFormats);
 
@@ -103,14 +100,14 @@ namespace NzbDrone.Core.MediaFiles
             if (_configService.CopyUsingHardlinks)
             {
                 _logger.Debug("Attempting to hardlink content file: {0} to {1}", contentFile.Path, filePath);
-                return TransferFile(contentFile, localContent.Game, localContent.Contents, filePath, TransferMode.HardLinkOrCopy, localContent);
+                return TransferFile(contentFile, localContent.Game, localContent.Contents, filePath, TransferMode.HardLinkOrCopy, localContent, replacement);
             }
 
             _logger.Debug("Copying content file: {0} to {1}", contentFile.Path, filePath);
-            return TransferFile(contentFile, localContent.Game, localContent.Contents, filePath, TransferMode.Copy, localContent);
+            return TransferFile(contentFile, localContent.Game, localContent.Contents, filePath, TransferMode.Copy, localContent, replacement);
         }
 
-        private ContentFile TransferFile(ContentFile contentFile, Game game, List<Content> contents, string destinationFilePath, TransferMode mode, LocalContent localContent = null)
+        private ContentFile TransferFile(ContentFile contentFile, Game game, List<Content> contents, string destinationFilePath, TransferMode mode, LocalContent localContent = null, IElementReplacement replacement = null)
         {
             Ensure.That(contentFile, () => contentFile).IsNotNull();
             Ensure.That(game, () => game).IsNotNull();
@@ -133,6 +130,12 @@ namespace NzbDrone.Core.MediaFiles
             if (localContent is not null)
             {
                 localContent.FileNameBeforeRename = contentFile.RelativePath;
+
+                // The script is told where the previous game went, and may write to the same path
+                if (_configService.UseScriptImport)
+                {
+                    replacement?.Remove();
+                }
             }
 
             if (localContent is not null && _scriptImportDecider.TryImport(contentFilePath, destinationFilePath, localContent, contentFile, mode) is var scriptImportDecision && scriptImportDecision != ScriptImportDecision.DeferMove)
@@ -148,20 +151,18 @@ namespace NzbDrone.Core.MediaFiles
                         _logger.Debug("No rename was required. File already exists at destination.");
                     }
                 }
-            }
-            else if (contentFile.IsFolder)
-            {
-                _gameFolderTransferService.Transfer(contentFilePath, destinationFilePath, mode);
+
+                replacement?.Confirm();
             }
             else
             {
-                _diskTransferService.TransferFile(contentFilePath, destinationFilePath, mode);
+                _transferService.Transfer(contentFilePath, destinationFilePath, mode, replacement);
             }
 
-            _updateContentFileService.ChangeFileDateForFile(contentFile, game, contents);
-
+            // The game is in place: from here on, nothing may fail the import
             try
             {
+                _updateContentFileService.ChangeFileDateForFile(contentFile, game, contents);
                 _mediaFileAttributeService.SetFolderLastWriteTime(game.Path, contentFile.DateAdded);
 
                 if (game.SeasonFolder)
@@ -176,13 +177,20 @@ namespace NzbDrone.Core.MediaFiles
                 _logger.Warn(ex, "Unable to set last write time");
             }
 
-            if (contentFile.IsFolder)
+            try
             {
-                _mediaFileAttributeService.SetGameFolderPermissions(destinationFilePath);
+                if (contentFile.IsFolder)
+                {
+                    _mediaFileAttributeService.SetGameFolderPermissions(destinationFilePath);
+                }
+                else
+                {
+                    _mediaFileAttributeService.SetFilePermissions(destinationFilePath);
+                }
             }
-            else
+            catch (Exception ex)
             {
-                _mediaFileAttributeService.SetFilePermissions(destinationFilePath);
+                _logger.Warn(ex, "Unable to set permissions");
             }
 
             return contentFile;

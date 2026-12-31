@@ -200,6 +200,34 @@ namespace NzbDrone.Core.Test.MediaFiles.DiskScanServiceTests
         }
 
         [Test]
+        public void should_keep_the_game_of_an_interrupted_import_and_never_propose_it()
+        {
+            Mocker.GetMock<IConfigService>().Setup(s => s.DeleteEmptyFolders).Returns(true);
+
+            GivenFiles("PC/.importing-0123456789abcdef/Hades/hades.exe", "PC/Hades (2020)/one.exe", "PC/Hades (2020)/two.exe");
+            Directory.CreateDirectory(Path.Combine(_game.Path, "PC", ".importing-0123456789abcdef", "Hades", "saves"));
+
+            Subject.Scan(_game);
+
+            _scannedPaths.Should().Equal("PC/Hades (2020)");
+            FileExists("PC/.importing-0123456789abcdef/Hades/hades.exe").Should().BeTrue();
+            Directory.Exists(Path.Combine(_game.Path, "PC", ".importing-0123456789abcdef", "Hades", "saves")).Should().BeTrue();
+        }
+
+        [Test]
+        public void should_put_abandoned_games_back_before_the_records_are_cleaned()
+        {
+            var isRecovered = false;
+
+            Mocker.GetMock<IAbandonedElementService>().Setup(s => s.Recover(_game)).Callback(() => isRecovered = true);
+            Mocker.GetMock<IMediaFileTableCleanupService>().Setup(s => s.Clean(_game)).Callback(() => isRecovered.Should().BeTrue());
+
+            Subject.Scan(_game);
+
+            Mocker.GetMock<IMediaFileTableCleanupService>().Verify(v => v.Clean(_game), Times.Once());
+        }
+
+        [Test]
         public void should_publish_the_end_of_the_scan()
         {
             Subject.Scan(_game);

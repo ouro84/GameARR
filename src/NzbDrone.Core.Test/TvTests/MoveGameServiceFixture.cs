@@ -5,6 +5,7 @@ using FizzWare.NBuilder;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Common.Disk;
+using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
@@ -58,8 +59,8 @@ namespace NzbDrone.Core.Test.TvTests
 
         private void GivenFailedMove()
         {
-            Mocker.GetMock<IDiskTransferService>()
-                  .Setup(s => s.TransferFolder(It.IsAny<string>(), It.IsAny<string>(), TransferMode.Move))
+            Mocker.GetMock<IDiskElementTransferService>()
+                  .Setup(s => s.Transfer(It.IsAny<string>(), It.IsAny<string>(), TransferMode.Move, null))
                   .Throws<IOException>();
         }
 
@@ -91,8 +92,8 @@ namespace NzbDrone.Core.Test.TvTests
         {
             Subject.Execute(_command);
 
-            Mocker.GetMock<IDiskTransferService>()
-                  .Verify(v => v.TransferFolder(_command.SourcePath, _command.DestinationPath, TransferMode.Move), Times.Once());
+            Mocker.GetMock<IDiskElementTransferService>()
+                  .Verify(v => v.Transfer(_command.SourcePath, _command.DestinationPath, TransferMode.Move, null), Times.Once());
 
             Mocker.GetMock<IGameService>()
                   .Verify(v => v.UpdateGame(It.Is<Game>(s => s.Path == _command.DestinationPath), It.IsAny<bool>(), It.IsAny<bool>()), Times.Once());
@@ -103,8 +104,8 @@ namespace NzbDrone.Core.Test.TvTests
         {
             Subject.Execute(_command);
 
-            Mocker.GetMock<IDiskTransferService>()
-                  .Verify(v => v.TransferFolder(_command.SourcePath, _command.DestinationPath, TransferMode.Move), Times.Once());
+            Mocker.GetMock<IDiskElementTransferService>()
+                  .Verify(v => v.Transfer(_command.SourcePath, _command.DestinationPath, TransferMode.Move, null), Times.Once());
 
             Mocker.GetMock<IBuildFileNames>()
                   .Verify(v => v.GetGameFolder(It.IsAny<Game>(), null), Times.Never());
@@ -122,8 +123,8 @@ namespace NzbDrone.Core.Test.TvTests
 
             Subject.Execute(_bulkCommand);
 
-            Mocker.GetMock<IDiskTransferService>()
-                  .Verify(v => v.TransferFolder(_bulkCommand.Games.First().SourcePath, expectedPath, TransferMode.Move), Times.Once());
+            Mocker.GetMock<IDiskElementTransferService>()
+                  .Verify(v => v.Transfer(_bulkCommand.Games.First().SourcePath, expectedPath, TransferMode.Move, null), Times.Once());
         }
 
         [Test]
@@ -139,8 +140,8 @@ namespace NzbDrone.Core.Test.TvTests
 
             Subject.Execute(_command);
 
-            Mocker.GetMock<IDiskTransferService>()
-                  .Verify(v => v.TransferFolder(_command.SourcePath, _command.DestinationPath, TransferMode.Move), Times.Never());
+            Mocker.GetMock<IDiskElementTransferService>()
+                  .Verify(v => v.Transfer(_command.SourcePath, _command.DestinationPath, TransferMode.Move, null), Times.Never());
 
             Mocker.GetMock<IBuildFileNames>()
                   .Verify(v => v.GetGameFolder(It.IsAny<Game>(), null), Times.Never());
@@ -160,8 +161,8 @@ namespace NzbDrone.Core.Test.TvTests
 
             ExceptionVerification.ExpectedWarns(1);
 
-            Mocker.GetMock<IDiskTransferService>()
-                  .Verify(v => v.TransferFolder(_command.SourcePath, _command.DestinationPath, TransferMode.Move), Times.Never());
+            Mocker.GetMock<IDiskElementTransferService>()
+                  .Verify(v => v.Transfer(_command.SourcePath, _command.DestinationPath, TransferMode.Move, null), Times.Never());
 
             Mocker.GetMock<IGameService>()
                   .Verify(v => v.UpdateGame(It.Is<Game>(s => s.Path == _command.DestinationPath && s.PendingPath == null), It.IsAny<bool>(), It.IsAny<bool>()), Times.Once());

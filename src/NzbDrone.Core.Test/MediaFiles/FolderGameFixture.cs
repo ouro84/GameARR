@@ -9,7 +9,6 @@ using NzbDrone.Common.Disk;
 using NzbDrone.Common.EnvironmentInfo;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.CustomFormats;
-using NzbDrone.Core.Exceptions;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Organizer;
@@ -62,7 +61,7 @@ namespace NzbDrone.Core.Test.MediaFiles
                   .Setup(s => s.TryImport(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<LocalContent>(), It.IsAny<ContentFile>(), It.IsAny<TransferMode>()))
                   .Returns(ScriptImportDecision.DeferMove);
 
-            Mocker.SetConstant<IGameFolderTransferService>(Mocker.Resolve<GameFolderTransferService>());
+            Mocker.SetConstant<IDiskElementTransferService>(Mocker.Resolve<DiskElementTransferService>());
         }
 
         private static void Write(string folder, string file, string text)
@@ -161,41 +160,6 @@ namespace NzbDrone.Core.Test.MediaFiles
             Mocker.Resolve<MediaFileAttributeService>().SetGameFolderPermissions(_download);
 
             VerifyNewGame(_download);
-        }
-
-        [TestCase(true, true)]
-        [TestCase(true, false)]
-        [TestCase(false, true)]
-        public void should_not_delete_anything_when_a_folder_is_replaced(bool existingIsFolder, bool newIsFolder)
-        {
-            var existingGame = GivenExistingGame(existingIsFolder);
-
-            if (!newIsFolder)
-            {
-                _localContent.IsFolder = false;
-                _localContent.Path = Path.Combine(_download, "hades.exe");
-            }
-
-            Assert.Throws<NotSupportedException>(() =>
-                Mocker.Resolve<UpgradeMediaFileService>().UpgradeContentFile(_localContent.ToContentFile(), _localContent));
-
-            ReadExistingGame(existingGame).Should().Be("old game");
-            VerifyNewGame(_download);
-
-            Mocker.GetMock<IMediaFileService>().Verify(v => v.Delete(It.IsAny<ContentFile>(), It.IsAny<DeleteMediaFileReason>()), Times.Never());
-        }
-
-        [Test]
-        public void should_not_delete_the_folder_of_a_game_nor_its_record()
-        {
-            var existingGame = GivenExistingGame(true);
-
-            Assert.Throws<NzbDroneClientException>(() =>
-                Mocker.Resolve<Core.MediaFiles.MediaFileDeletionService>().DeleteContentFile(_game, existingGame));
-
-            ReadExistingGame(existingGame).Should().Be("old game");
-
-            Mocker.GetMock<IMediaFileService>().Verify(v => v.Delete(It.IsAny<ContentFile>(), It.IsAny<DeleteMediaFileReason>()), Times.Never());
         }
 
         [Test]
