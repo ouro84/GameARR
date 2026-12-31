@@ -1,16 +1,18 @@
 import React, { useCallback, useState } from 'react';
+import Alert from 'Components/Alert';
 import FormInput from 'Components/Form/FormInput';
 import FormInputHelpText from 'Components/Form/FormInputHelpText';
 import FormLabel from 'Components/Form/FormLabel';
 import FormRow from 'Components/Form/FormRow';
 import Icon from 'Components/Icon';
 import Button from 'Components/Link/Button';
+import LoadingIndicator from 'Components/Loading/LoadingIndicator';
 import InlineMarkdown from 'Components/Markdown/InlineMarkdown';
 import ModalBody from 'Components/Modal/ModalBody';
 import ModalContent from 'Components/Modal/ModalContent';
 import ModalFooter from 'Components/Modal/ModalFooter';
 import ModalHeader from 'Components/Modal/ModalHeader';
-import { Statistics } from 'Game/Game';
+import useContentFiles from 'ContentFile/useContentFiles';
 import {
   setGameDeleteOptions,
   useGameDeleteOptions,
@@ -31,14 +33,20 @@ function DeleteGameModalContent({
   gameId,
   onModalClose,
 }: DeleteGameModalContentProps) {
-  const { title, path, statistics = {} as Statistics } = useGame(gameId)!;
+  const { title, path } = useGame(gameId)!;
 
   const { addImportListExclusion } = useGameDeleteOptions();
-  const { contentFileCount = 0, sizeOnDisk = 0 } = statistics;
+  const {
+    data: contentFiles,
+    hasContentFiles,
+    isLoading,
+    error,
+  } = useContentFiles({ gameId });
   const [deleteFiles, setDeleteFiles] = useState(false);
 
+  // Only what the window lists may leave the disk
   const { deleteGame } = useDeleteGame(gameId, {
-    deleteFiles,
+    deleteFiles: deleteFiles && hasContentFiles,
     addImportListExclusion,
   });
 
@@ -87,48 +95,52 @@ function DeleteGameModalContent({
           />
         </FormRow>
 
-        <FormRow>
-          <FormLabel>
-            {contentFileCount === 0
-              ? translate('DeleteGameFolder')
-              : translate('DeleteContentFiles', {
-                  contentFileCount,
-                })}
-          </FormLabel>
+        {isLoading ? <LoadingIndicator /> : null}
 
-          <FormInputHelpText
-            text={
-              contentFileCount === 0
-                ? translate('DeleteGameFolderHelpText')
-                : translate('DeleteContentFilesHelpText')
-            }
-          />
-          <FormInput
-            type={inputTypes.CHECK}
-            name="deleteFiles"
-            value={deleteFiles}
-            kind={kinds.DANGER}
-            onChange={handleDeleteFilesChange}
-          />
-        </FormRow>
+        {error ? (
+          <Alert kind={kinds.DANGER}>
+            {translate('ContentFilesLoadError')}
+          </Alert>
+        ) : null}
 
-        {deleteFiles ? (
+        {hasContentFiles ? (
+          <FormRow>
+            <FormLabel>
+              {translate('DeleteContentFiles', {
+                contentFileCount: contentFiles.length,
+              })}
+            </FormLabel>
+
+            <FormInputHelpText text={translate('DeleteContentFilesHelpText')} />
+            <FormInput
+              type={inputTypes.CHECK}
+              name="deleteFiles"
+              value={deleteFiles}
+              kind={kinds.DANGER}
+              onChange={handleDeleteFilesChange}
+            />
+          </FormRow>
+        ) : null}
+
+        {deleteFiles && hasContentFiles ? (
           <div className={styles.deleteFilesMessage}>
-            <div>
+            <div>{translate('DeleteContentFilesConfirmation')}</div>
+
+            <ul>
+              {contentFiles.map(({ id, relativePath, size }) => (
+                <li key={id}>
+                  <span className={styles.relativePath}>{relativePath}</span> (
+                  {formatBytes(size)})
+                </li>
+              ))}
+            </ul>
+
+            <div className={styles.keptFolder}>
               <InlineMarkdown
-                data={translate('DeleteGameFolderConfirmation', { path })}
+                data={translate('DeleteGameKeepsFolder', { path })}
                 blockClassName={styles.folderPath}
               />
             </div>
-
-            {contentFileCount ? (
-              <div className={styles.deleteCount}>
-                {translate('DeleteGameFolderContentCount', {
-                  contentFileCount,
-                  size: formatBytes(sizeOnDisk),
-                })}
-              </div>
-            ) : null}
           </div>
         ) : null}
       </ModalBody>

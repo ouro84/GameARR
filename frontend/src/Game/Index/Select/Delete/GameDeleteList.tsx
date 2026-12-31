@@ -28,11 +28,11 @@ function GameDeleteList({
   return (
     <>
       <ul>
-        {games.map(({ title, path, statistics = {} }) => {
+        {games.map(({ id, title, path, statistics = {} }) => {
           const { contentFileCount = 0, sizeOnDisk = 0 } = statistics;
 
           return (
-            <li key={title}>
+            <li key={id}>
               <span>{title}</span>
 
               {showFileDetails ? (
@@ -41,16 +41,14 @@ function GameDeleteList({
                     -<span className={styles.path}>{path}</span>
                   </span>
 
-                  {contentFileCount ? (
-                    <span className={styles.statistics}>
-                      (
-                      {translate('DeleteGameFolderContentCount', {
-                        contentFileCount,
-                        size: formatBytes(sizeOnDisk),
-                      })}
-                      )
-                    </span>
-                  ) : null}
+                  <span className={styles.statistics}>
+                    (
+                    {translate('DeleteGamesContentCount', {
+                      contentFileCount,
+                      size: formatBytes(sizeOnDisk),
+                    })}
+                    )
+                  </span>
                 </span>
               ) : null}
             </li>
@@ -58,13 +56,17 @@ function GameDeleteList({
         })}
       </ul>
 
-      {showFileDetails && totalContentFileCount ? (
-        <div className={styles.deleteFilesMessage}>
-          {translate('DeleteGameFolderContentCount', {
-            contentFileCount: totalContentFileCount,
-            size: formatBytes(totalSizeOnDisk),
-          })}
-        </div>
+      {showFileDetails ? (
+        <>
+          <div className={styles.deleteFilesMessage}>
+            {translate('DeleteGamesContentCount', {
+              contentFileCount: totalContentFileCount,
+              size: formatBytes(totalSizeOnDisk),
+            })}
+          </div>
+
+          <div>{translate('DeleteGamesKeepsFolders')}</div>
+        </>
       ) : null}
     </>
   );
