@@ -309,6 +309,26 @@ namespace NzbDrone.Common.Disk
         {
             Ensure.That(path, () => path).IsValidPath(PathValidationType.CurrentOs);
 
+            // The files that a link points to are elsewhere, and stay there
+            if (new DirectoryInfo(path).LinkTarget != null)
+            {
+                if (OsInfo.IsWindows)
+                {
+                    Directory.Delete(path, false);
+                }
+                else
+                {
+                    File.Delete(path);
+                }
+
+                return;
+            }
+
+            if (recursive)
+            {
+                RemoveReadOnlyFromFolders(path);
+            }
+
             var files = GetFiles(path, recursive).ToList();
 
             files.ForEach(RemoveReadOnly);
@@ -417,6 +437,27 @@ namespace NzbDrone.Common.Disk
                     var newAttributes = attributes & ~FileAttributes.ReadOnly;
                     File.SetAttributes(path, newAttributes);
                 }
+            }
+        }
+
+        // Windows refuses to delete a folder that has this attribute
+        private static void RemoveReadOnlyFromFolders(string path)
+        {
+            var folder = new DirectoryInfo(path);
+
+            if (folder.LinkTarget != null)
+            {
+                return;
+            }
+
+            if (folder.Attributes.HasFlag(FileAttributes.ReadOnly))
+            {
+                folder.Attributes &= ~FileAttributes.ReadOnly;
+            }
+
+            foreach (var subfolder in folder.EnumerateDirectories())
+            {
+                RemoveReadOnlyFromFolders(subfolder.FullName);
             }
         }
 
@@ -530,27 +571,6 @@ namespace NzbDrone.Common.Disk
             var di = new DirectoryInfo(path);
 
             return di.GetFiles().ToList();
-        }
-
-        public void RemoveEmptySubfolders(string path)
-        {
-            // Depth first search for empty subdirectories
-            foreach (var subdir in Directory.EnumerateDirectories(path))
-            {
-                RemoveEmptySubfolders(subdir);
-
-                if (Directory.EnumerateFileSystemEntries(subdir).Empty())
-                {
-                    try
-                    {
-                        Directory.Delete(subdir, false);
-                    }
-                    catch (Exception ex)
-                    {
-                        Logger.Warn(ex, "Failed to remove empty directory {0}", subdir);
-                    }
-                }
-            }
         }
 
         public void SaveStream(Stream stream, string path)

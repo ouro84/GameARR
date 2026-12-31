@@ -21,6 +21,7 @@ namespace NzbDrone.Core.MediaFiles
         List<string> GetCandidateFolders(string folder);
         List<string> GetCandidateFiles(string folder);
         bool HoldsOnlyAccessories(string folder);
+        bool CanRemove(Game game, string path);
     }
 
     // The only place that decides what a game is on disk. A platform that is not known stays unknown:
@@ -82,6 +83,12 @@ namespace NzbDrone.Core.MediaFiles
                 return Refuse(path, true, ImportRejectionReason.GameFolder, "Import path holds a game folder or a root folder");
             }
 
+            // Taken as a whole, this folder would carry away what may be the only copy of another game
+            if (_diskProvider.GetFiles(path, true).Any(file => GetFolders(path, file).Any(DiskElementTransferService.IsTemporaryFolder)))
+            {
+                return Refuse(path, true, ImportRejectionReason.InvalidFilePath, "An interrupted import left a game in this folder");
+            }
+
             return platform == null || platform.Key == PlatformCatalog.PcKey
                 ? FindInFreeFolder(path, platform)
                 : FindInConsoleFolder(path, platform);
@@ -118,6 +125,15 @@ namespace NzbDrone.Core.MediaFiles
         {
             return _diskProvider.GetFiles(folder, true).All(path =>
                 IsAccessory(folder, path, false) || SystemFileRegex.IsMatch(Path.GetFileName(path)));
+        }
+
+        // Asked before a game is replaced or deleted: only what is inside the folder of its Game, and
+        // never something that holds another Game or a root folder
+        public bool CanRemove(Game game, string path)
+        {
+            var fullPath = Path.GetFullPath(path);
+
+            return game.Path.IsParentPath(fullPath) && !HoldsLibrary(fullPath);
         }
 
         private static DiskElement FindFile(string path, PlatformDefinition platform)

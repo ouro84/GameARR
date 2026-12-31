@@ -13,7 +13,7 @@ using NzbDrone.Test.Common;
 namespace NzbDrone.Core.Test.MediaFiles
 {
     [TestFixture]
-    public class GameFolderTransferServiceFixture : CoreTest<GameFolderTransferService>
+    public class DiskElementTransferServiceFixture : CoreTest<DiskElementTransferService>
     {
         private static readonly string[] Files = ["game.exe", Path.Combine("data", "level.bin"), Path.Combine("data", ".hidden")];
 
@@ -161,19 +161,10 @@ namespace NzbDrone.Core.Test.MediaFiles
         // Only the rename of the source fails: everything else goes to the real disk
         private void GivenAnotherDisk()
         {
-            var realProvider = Mocker.Resolve<IDiskProvider>();
-            var mock = new Mock<IDiskProvider>();
+            var probe = DiskProbe<IDiskProvider>.Create(Mocker.Resolve<IDiskProvider>(), (method, arguments, call) =>
+                method == "MoveFolder" && (string)arguments[0] == _source ? throw new IOException("Another disk") : call());
 
-            mock.Setup(s => s.FolderExists(It.IsAny<string>())).Returns<string>(realProvider.FolderExists);
-            mock.Setup(s => s.FileExists(It.IsAny<string>())).Returns<string>(realProvider.FileExists);
-            mock.Setup(s => s.CreateFolder(It.IsAny<string>())).Callback<string>(realProvider.CreateFolder);
-            mock.Setup(s => s.GetFileInfos(It.IsAny<string>())).Returns<string>(realProvider.GetFileInfos);
-            mock.Setup(s => s.GetDirectoryInfos(It.IsAny<string>())).Returns<string>(realProvider.GetDirectoryInfos);
-            mock.Setup(s => s.DeleteFolder(It.IsAny<string>(), It.IsAny<bool>())).Callback<string, bool>(realProvider.DeleteFolder);
-            mock.Setup(s => s.MoveFolder(It.IsAny<string>(), It.IsAny<string>())).Callback<string, string>(realProvider.MoveFolder);
-            mock.Setup(s => s.MoveFolder(_source, It.IsAny<string>())).Throws(new IOException("Another disk"));
-
-            Mocker.SetConstant(mock.Object);
+            Mocker.SetConstant(probe);
         }
 
         [Test]
@@ -182,7 +173,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             GivenFailingCopy();
             Assert.Throws<IOException>(() => Subject.Transfer(_source, _destination, TransferMode.Copy));
 
-            var leftover = Path.Combine(_library, ".importing-" + HashConverter.GetHash("Hades").ToHexString()[..16]);
+            var leftover = Path.Combine(_library, DiskElementTransferService.CopyingPrefix + HashConverter.GetHash(_source + "|Hades").ToHexString()[..16]);
             Directory.CreateDirectory(leftover);
             File.WriteAllText(Path.Combine(leftover, "partial.bin"), "partial");
 

@@ -280,8 +280,29 @@ non vérifié s'écrit « À CONFIRMER ».
 - Un chemin de la bibliothèque peut être un dossier
   (`ContentFile.IsFolder`) : utilise `ElementExists`, `GetElementSize` et
   `RemoveEmptyFolders` (`DiskElementExtensions`), pas `FileExists`,
-  `GetFileSize` ni `RemoveEmptySubfolders`, qui viderait un jeu de ses
-  dossiers vides (relevé le 2026-12-31 sur #88).
+  `GetFileSize` ni un nettoyage qui viderait un jeu de ses dossiers vides
+  (relevé le 2026-12-31 sur #88).
+- `DiskElementTransferService` est le seul endroit qui déplace ou copie un
+  jeu, et `RecycleBinProvider` le seul qui retire un jeu de la
+  bibliothèque. Un jeu attend sous son propre nom dans un dossier
+  temporaire à côté de sa destination :
+  `.copying-` (copie, la source est intacte), `.importing-` (nouveau jeu
+  déplacé), `.replaced-` (ancien jeu mis de côté), `.deleting-`
+  (suppression commencée). Après une coupure, le scan du Jeu remet en place
+  un `.replaced-` encore lié en base, finit un `.deleting-`, et signale les
+  autres sans y toucher : ils peuvent être la seule copie du jeu
+  (`AbandonedElementService`, décidé le 2026-12-31 sur #88).
+- Windows refuse de supprimer un dossier qui porte l'attribut lecture
+  seule (mesuré le 2026-12-31 sur #88) : `DiskProviderBase.DeleteFolder`
+  le retire d'abord. Il supprime aussi un lien de dossier sans toucher aux
+  fichiers visés.
+- Un test qui fait échouer chaque étape tour à tour compte les étapes sur
+  un passage réussi : un passage qui échoue s'arrête plus tôt, et la
+  boucle s'arrêtait à la première. Retire une protection du code pour voir
+  le test échouer (mesuré le 2026-12-31 sur `GameReplacementFixture`).
+- `Mocker.Resolve<T>()` d'une classe concrète rend toujours la même
+  instance : après un `SetConstant` qui change une de ses dépendances,
+  construis-la avec `new` (mesuré le 2026-12-31 sur `DiskTransferService`).
 - Un test qui déplace ou supprime des fichiers appelle `UseRealDisk()`
   (`CoreTest`) et travaille dans `TempFolder` : un `IDiskProvider` simulé
   ne montre pas ce qui reste sur le disque (décidé le 2026-12-31 sur #88).

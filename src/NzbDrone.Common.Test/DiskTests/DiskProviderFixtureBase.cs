@@ -1,8 +1,10 @@
 using System;
+using System.Diagnostics;
 using System.IO;
 using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Common.Disk;
+using NzbDrone.Common.EnvironmentInfo;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Common.Test.DiskTests
@@ -224,35 +226,55 @@ namespace NzbDrone.Common.Test.DiskTests
         }
 
         [Test]
-        public void RemoveEmptySubfolders_should_remove_nested_empty_folder()
+        public void should_not_delete_the_files_that_a_link_points_to()
         {
-            var mainDir = GetTempFilePath();
-            var subDir1 = Path.Combine(mainDir, "depth1");
-            var subDir2 = Path.Combine(subDir1, "depth2");
-            Directory.CreateDirectory(subDir2);
+            var target = GetTempFilePath();
+            var folder = GetTempFilePath();
+            var link = Path.Combine(folder, "data", "link");
+            var file = Path.Combine(target, "file.txt");
 
-            Subject.RemoveEmptySubfolders(mainDir);
+            Directory.CreateDirectory(target);
+            Directory.CreateDirectory(Path.GetDirectoryName(link));
+            File.WriteAllText(file, "I should not be deleted");
+            CreateFolderLink(link, target);
 
-            Directory.Exists(mainDir).Should().Be(true);
-            Directory.Exists(subDir1).Should().Be(false);
+            Subject.DeleteFolder(folder, true);
+
+            Directory.Exists(folder).Should().BeFalse();
+            File.ReadAllText(file).Should().Be("I should not be deleted");
         }
 
         [Test]
-        public void RemoveEmptySubfolders_should_not_remove_nested_nonempty_folder()
+        public void should_delete_a_read_only_folder()
         {
-            var mainDir = GetTempFilePath();
-            var subDir1 = Path.Combine(mainDir, "depth1");
-            var subDir2 = Path.Combine(subDir1, "depth2");
-            var file = Path.Combine(subDir1, "file1.txt");
-            Directory.CreateDirectory(subDir2);
-            File.WriteAllText(file, "I should not be deleted");
+            WindowsOnly();
 
-            Subject.RemoveEmptySubfolders(mainDir);
+            var folder = GetTempFilePath();
+            var subfolder = Path.Combine(folder, "data");
 
-            Directory.Exists(mainDir).Should().Be(true);
-            Directory.Exists(subDir1).Should().Be(true);
-            Directory.Exists(subDir2).Should().Be(false);
-            File.Exists(file).Should().Be(true);
+            Directory.CreateDirectory(subfolder);
+            File.WriteAllText(Path.Combine(subfolder, "file.txt"), "file");
+            File.SetAttributes(subfolder, FileAttributes.ReadOnly | FileAttributes.Directory);
+            File.SetAttributes(folder, FileAttributes.ReadOnly | FileAttributes.Directory);
+
+            Subject.DeleteFolder(folder, true);
+
+            Directory.Exists(folder).Should().BeFalse();
+        }
+
+        // Windows asks for a privilege to create a symbolic link, not a junction
+        private static void CreateFolderLink(string link, string target)
+        {
+            if (OsInfo.IsNotWindows)
+            {
+                Directory.CreateSymbolicLink(link, target);
+                return;
+            }
+
+            using var process = Process.Start(new ProcessStartInfo("cmd.exe", $"/c mklink /J \"{link}\" \"{target}\"") { CreateNoWindow = true });
+
+            process.WaitForExit();
+            process.ExitCode.Should().Be(0);
         }
 
         private void DoHardLinkRename(FileShare fileShare)

@@ -40,6 +40,7 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IMediaFileTableCleanupService _mediaFileTableCleanupService;
         private readonly IRootFolderService _rootFolderService;
         private readonly IDiskElementService _diskElementService;
+        private readonly IAbandonedElementService _abandonedElementService;
         private readonly IContentService _contentService;
         private readonly IPlatformService _platformService;
         private readonly IBuildFileNames _buildFileNames;
@@ -55,6 +56,7 @@ namespace NzbDrone.Core.MediaFiles
                                IMediaFileTableCleanupService mediaFileTableCleanupService,
                                IRootFolderService rootFolderService,
                                IDiskElementService diskElementService,
+                               IAbandonedElementService abandonedElementService,
                                IContentService contentService,
                                IPlatformService platformService,
                                IBuildFileNames buildFileNames,
@@ -70,6 +72,7 @@ namespace NzbDrone.Core.MediaFiles
             _mediaFileTableCleanupService = mediaFileTableCleanupService;
             _rootFolderService = rootFolderService;
             _diskElementService = diskElementService;
+            _abandonedElementService = abandonedElementService;
             _contentService = contentService;
             _platformService = platformService;
             _buildFileNames = buildFileNames;
@@ -128,6 +131,9 @@ namespace NzbDrone.Core.MediaFiles
 
                 return;
             }
+
+            // First, or the record of a game that can be put back would be deleted
+            _abandonedElementService.Recover(game);
 
             CleanMediaFiles(game);
 
@@ -256,7 +262,7 @@ namespace NzbDrone.Core.MediaFiles
 
                 if (_diskProvider.FolderEmpty(path))
                 {
-                    _diskProvider.DeleteFolder(path, true);
+                    _diskProvider.DeleteFolder(path, false);
                 }
             }
         }

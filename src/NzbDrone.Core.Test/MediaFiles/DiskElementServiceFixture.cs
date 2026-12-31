@@ -106,6 +106,17 @@ namespace NzbDrone.Core.Test.MediaFiles
             element.Rejection.Message.Should().NotBeNullOrWhiteSpace();
         }
 
+        [TestCase("ps2")]
+        [TestCase("pc")]
+        [TestCase(null)]
+        public void should_never_take_an_interrupted_import_for_a_game(string platformKey)
+        {
+            GivenFiles(".importing-0123456789abcdef/Hades/game.iso", "game.iso");
+
+            Subject.Find(_folder, platformKey).Rejection.Reason.Should().Be(ImportRejectionReason.InvalidFilePath);
+            Subject.GetCandidates(_folder).Should().Equal(GetPath("game.iso"));
+        }
+
         [Test]
         public void should_refuse_an_empty_folder()
         {

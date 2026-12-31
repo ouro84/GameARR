@@ -38,6 +38,10 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaFileDeletionService
             Mocker.GetMock<IDiskProvider>()
                   .Setup(s => s.GetParentFolder(_contentFile.Path))
                   .Returns(_game.Path);
+
+            Mocker.GetMock<IDiskElementService>()
+                  .Setup(s => s.CanRemove(_game, _contentFile.Path))
+                  .Returns(true);
         }
 
         private void GivenRootFolderExists()
@@ -90,7 +94,7 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaFileDeletionService
             Subject.DeleteContentFile(_game, _contentFile);
 
             Mocker.GetMock<IMediaFileService>().Verify(v => v.Delete(_contentFile, DeleteMediaFileReason.Manual), Times.Once());
-            Mocker.GetMock<IRecycleBinProvider>().Verify(v => v.DeleteFile(_contentFile.Path, It.IsAny<string>()), Times.Never());
+            Mocker.GetMock<IRecycleBinProvider>().Verify(v => v.Delete(_contentFile.Path, It.IsAny<string>()), Times.Never());
         }
 
         [Test]
@@ -103,7 +107,7 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaFileDeletionService
             Subject.DeleteContentFile(_game, _contentFile);
 
             Mocker.GetMock<IMediaFileService>().Verify(v => v.Delete(_contentFile, DeleteMediaFileReason.Manual), Times.Once());
-            Mocker.GetMock<IRecycleBinProvider>().Verify(v => v.DeleteFile(_contentFile.Path, It.IsAny<string>()), Times.Never());
+            Mocker.GetMock<IRecycleBinProvider>().Verify(v => v.Delete(_contentFile.Path, It.IsAny<string>()), Times.Never());
         }
 
         [Test]
@@ -119,7 +123,7 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaFileDeletionService
 
             Subject.DeleteContentFile(_game, _contentFile);
 
-            Mocker.GetMock<IRecycleBinProvider>().Verify(v => v.DeleteFile(_contentFile.Path, "Game Title"), Times.Once());
+            Mocker.GetMock<IRecycleBinProvider>().Verify(v => v.Delete(_contentFile.Path, "Game Title"), Times.Once());
             Mocker.GetMock<IMediaFileService>().Verify(v => v.Delete(_contentFile, DeleteMediaFileReason.Manual), Times.Once());
         }
 
@@ -135,13 +139,13 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaFileDeletionService
                   .Returns(true);
 
             Mocker.GetMock<IRecycleBinProvider>()
-                  .Setup(s => s.DeleteFile(_contentFile.Path, "Game Title"))
+                  .Setup(s => s.Delete(_contentFile.Path, "Game Title"))
                   .Throws(new IOException());
 
             Assert.Throws<NzbDroneClientException>(() => Subject.DeleteContentFile(_game, _contentFile));
 
             ExceptionVerification.ExpectedErrors(1);
-            Mocker.GetMock<IRecycleBinProvider>().Verify(v => v.DeleteFile(_contentFile.Path, "Game Title"), Times.Once());
+            Mocker.GetMock<IRecycleBinProvider>().Verify(v => v.Delete(_contentFile.Path, "Game Title"), Times.Once());
             Mocker.GetMock<IMediaFileService>().Verify(v => v.Delete(_contentFile, DeleteMediaFileReason.Manual), Times.Never());
         }
     }

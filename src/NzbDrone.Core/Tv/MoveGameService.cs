@@ -4,6 +4,7 @@ using NLog;
 using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Instrumentation.Extensions;
+using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Organizer;
@@ -17,21 +18,21 @@ namespace NzbDrone.Core.Tv
         private readonly IGameService _gameService;
         private readonly IBuildFileNames _filenameBuilder;
         private readonly IDiskProvider _diskProvider;
-        private readonly IDiskTransferService _diskTransferService;
+        private readonly IDiskElementTransferService _transferService;
         private readonly IEventAggregator _eventAggregator;
         private readonly Logger _logger;
 
         public MoveGameService(IGameService gameService,
                                  IBuildFileNames filenameBuilder,
                                  IDiskProvider diskProvider,
-                                 IDiskTransferService diskTransferService,
+                                 IDiskElementTransferService transferService,
                                  IEventAggregator eventAggregator,
                                  Logger logger)
         {
             _gameService = gameService;
             _filenameBuilder = filenameBuilder;
             _diskProvider = diskProvider;
-            _diskTransferService = diskTransferService;
+            _transferService = transferService;
             _eventAggregator = eventAggregator;
             _logger = logger;
         }
@@ -82,7 +83,7 @@ namespace NzbDrone.Core.Tv
                 // Ensure the parent of the game folder exists, this will often just be the root folder, but
                 // in cases where people are using subfolders for first letter (etc) it may not yet exist.
                 _diskProvider.CreateFolder(new DirectoryInfo(destinationPath).Parent.FullName);
-                _diskTransferService.TransferFolder(sourcePath, destinationPath, TransferMode.Move);
+                _transferService.Transfer(sourcePath, destinationPath, TransferMode.Move);
 
                 _logger.ProgressInfo("{0} moved successfully to {1}", game.Title, destinationPath);
 

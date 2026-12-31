@@ -115,6 +115,7 @@ namespace NzbDrone.Core.Test.RootFolderTests
         [TestCase(".appledouble")]
         [TestCase("@eadir")]
         [TestCase(".grab")]
+        [TestCase(".copying-0123456789abcdef")]
         public void should_get_root_folder_with_subfolders_excluding_special_sub_folders(string subFolder)
         {
             var rootFolderPath = @"C:\Test\TV".AsOsAgnostic();

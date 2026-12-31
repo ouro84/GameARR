@@ -7,6 +7,7 @@ using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.MediaFiles.ContentImport;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.MediaFiles
 {
@@ -21,18 +22,21 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IMediaFileService _mediaFileService;
         private readonly IMoveContentFiles _contentFileMover;
         private readonly IDiskProvider _diskProvider;
+        private readonly IDiskElementService _diskElementService;
         private readonly Logger _logger;
 
         public UpgradeMediaFileService(IRecycleBinProvider recycleBinProvider,
                                        IMediaFileService mediaFileService,
                                        IMoveContentFiles contentFileMover,
                                        IDiskProvider diskProvider,
+                                       IDiskElementService diskElementService,
                                        Logger logger)
         {
             _recycleBinProvider = recycleBinProvider;
             _mediaFileService = mediaFileService;
             _contentFileMover = contentFileMover;
             _diskProvider = diskProvider;
+            _diskElementService = diskElementService;
             _logger = logger;
         }
 
@@ -43,7 +47,7 @@ namespace NzbDrone.Core.MediaFiles
                                             .Where(e => e.ContentFileId > 0)
                                             .Select(e => e.ContentFile.Value)
                                             .Where(e => e != null)
-                                            .GroupBy(e => e.Id)
+                                            .DistinctBy(e => e.Id)
                                             .ToList();
 
             var rootFolder = _diskProvider.GetParentFolder(localContent.Game.Path);
@@ -54,54 +58,135 @@ namespace NzbDrone.Core.MediaFiles
                 throw new RootFolderNotFoundException($"Root folder '{rootFolder}' was not found.");
             }
 
-            EnsureNoFolderIsReplaced(contentFile, localContent, existingFiles.Select(e => e.First()));
-
-            foreach (var existingFile in existingFiles)
-            {
-                var file = existingFile.First();
-                var contentFilePath = Path.Combine(localContent.Game.Path, file.RelativePath);
-                var subfolder = rootFolder.GetRelativePath(_diskProvider.GetParentFolder(contentFilePath));
-                string recycleBinPath = null;
-
-                if (_diskProvider.FileExists(contentFilePath))
-                {
-                    _logger.Debug("Removing existing content file: {0}", file);
-                    recycleBinPath = _recycleBinProvider.DeleteFile(contentFilePath, subfolder);
-                }
-                else
-                {
-                    _logger.Warn("Existing content file missing from disk: {0}", contentFilePath);
-                }
-
-                moveFileResult.OldFiles.Add(new DeletedContentFile(file, recycleBinPath));
-                _mediaFileService.Delete(file, DeleteMediaFileReason.Upgrade);
-            }
-
             localContent.OldFiles = moveFileResult.OldFiles;
 
-            if (copyOnly)
+            if (existingFiles.Empty())
             {
-                moveFileResult.ContentFile = _contentFileMover.CopyContentFile(contentFile, localContent);
+                moveFileResult.ContentFile = Transfer(contentFile, localContent, copyOnly, null);
+
+                return moveFileResult;
             }
-            else
+
+            var replacement = new Replacement(this, localContent.Game, existingFiles, moveFileResult.OldFiles);
+
+            try
             {
-                moveFileResult.ContentFile = _contentFileMover.MoveContentFile(contentFile, localContent);
+                moveFileResult.ContentFile = Transfer(contentFile, localContent, copyOnly, replacement);
             }
+            catch
+            {
+                replacement.PutBack();
+
+                throw;
+            }
+
+            replacement.Finish();
 
             return moveFileResult;
         }
 
-        // The old game is deleted before the new one is in place, which a folder cannot afford
-        private void EnsureNoFolderIsReplaced(ContentFile contentFile, LocalContent localContent, IEnumerable<ContentFile> existingFiles)
+        private ContentFile Transfer(ContentFile contentFile, LocalContent localContent, bool copyOnly, IElementReplacement replacement)
         {
-            foreach (var existingFile in existingFiles.Where(e => e.IsFolder || contentFile.IsFolder))
-            {
-                var path = Path.Combine(localContent.Game.Path, existingFile.RelativePath);
+            return copyOnly
+                ? _contentFileMover.CopyContentFile(contentFile, localContent, replacement)
+                : _contentFileMover.MoveContentFile(contentFile, localContent, replacement);
+        }
 
-                if (_diskProvider.ElementExists(path))
+        private class Replacement : IElementReplacement
+        {
+            private readonly UpgradeMediaFileService _service;
+            private readonly Game _game;
+            private readonly List<ContentFile> _existingFiles;
+            private readonly List<DeletedContentFile> _oldFiles;
+            private readonly List<RemovedElement> _removedElements = [];
+
+            private bool _isConfirmed;
+
+            public Replacement(UpgradeMediaFileService service, Game game, List<ContentFile> existingFiles, List<DeletedContentFile> oldFiles)
+            {
+                _service = service;
+                _game = game;
+                _existingFiles = existingFiles;
+                _oldFiles = oldFiles;
+
+                var refusedPath = existingFiles.Select(GetPath).FirstOrDefault(path => !service._diskElementService.CanRemove(game, path));
+
+                if (refusedPath != null)
                 {
-                    throw new NotSupportedException($"Replacing a game stored in a folder is not supported yet, delete '{path}' first");
+                    throw new InvalidOperationException($"'{refusedPath}' is not inside the game folder, or holds another game: it is not replaced");
                 }
+
+                Paths = existingFiles.Where(Exists).Select(GetPath).ToList();
+            }
+
+            public IReadOnlyCollection<string> Paths { get; }
+
+            public void Remove()
+            {
+                foreach (var file in _existingFiles.Skip(_oldFiles.Count).ToList())
+                {
+                    RemovedElement element = null;
+
+                    if (Exists(file))
+                    {
+                        var path = GetPath(file);
+                        var rootFolder = _service._diskProvider.GetParentFolder(_game.Path);
+                        var subfolder = rootFolder.GetRelativePath(_service._diskProvider.GetParentFolder(path));
+
+                        _service._logger.Debug("Removing existing content file: {0}", file);
+                        element = _service._recycleBinProvider.Remove(path, subfolder);
+                        _removedElements.Add(element);
+                    }
+                    else
+                    {
+                        _service._logger.Warn("Existing content file missing from disk: {0}", GetPath(file));
+                    }
+
+                    _oldFiles.Add(new DeletedContentFile(file, element?.RecycleBinPath));
+                }
+            }
+
+            public void Confirm()
+            {
+                foreach (var file in _existingFiles)
+                {
+                    _service._mediaFileService.Delete(file, DeleteMediaFileReason.Upgrade);
+                }
+
+                _isConfirmed = true;
+            }
+
+            public void PutBack()
+            {
+                if (_isConfirmed)
+                {
+                    Finish();
+
+                    return;
+                }
+
+                foreach (var element in _removedElements)
+                {
+                    _service._recycleBinProvider.PutBack(element);
+                }
+            }
+
+            public void Finish()
+            {
+                foreach (var element in _removedElements)
+                {
+                    _service._recycleBinProvider.Forget(element);
+                }
+            }
+
+            private string GetPath(ContentFile file)
+            {
+                return Path.Combine(_game.Path, file.RelativePath);
+            }
+
+            private bool Exists(ContentFile file)
+            {
+                return _service._diskProvider.ElementExists(GetPath(file), file.IsFolder);
             }
         }
     }
