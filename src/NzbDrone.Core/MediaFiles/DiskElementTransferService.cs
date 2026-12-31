@@ -13,7 +13,7 @@ namespace NzbDrone.Core.MediaFiles
 {
     public interface IDiskElementTransferService
     {
-        void Transfer(string sourcePath, string destinationPath, TransferMode mode, IElementReplacement replacement = null);
+        void Transfer(string sourcePath, string destinationPath, TransferMode mode, IElementReplacement replacement = null, ElementLayout layout = null);
         bool TryRename(string sourcePath, string destinationPath);
         string SetAside(string path);
         bool PutBack(string asidePath, string path);
@@ -62,7 +62,7 @@ namespace NzbDrone.Core.MediaFiles
             return _foldersInUse.ContainsKey(temporaryFolder);
         }
 
-        public void Transfer(string sourcePath, string destinationPath, TransferMode mode, IElementReplacement replacement = null)
+        public void Transfer(string sourcePath, string destinationPath, TransferMode mode, IElementReplacement replacement = null, ElementLayout layout = null)
         {
             sourcePath = sourcePath.GetCleanPath();
             destinationPath = destinationPath.GetCleanPath();
@@ -89,7 +89,9 @@ namespace NzbDrone.Core.MediaFiles
 
             _logger.Debug("{0} [{1}] > [{2}]", mode, sourcePath, destinationPath);
 
-            if (mode == TransferMode.Move && replacement == null && !changesOnlyCase)
+            var needsPlaylist = layout?.IsReady(Path.GetFileName(destinationPath)) == false;
+
+            if (mode == TransferMode.Move && replacement == null && !changesOnlyCase && !needsPlaylist)
             {
                 DeleteEmptyFolder(destinationPath);
 
@@ -103,6 +105,11 @@ namespace NzbDrone.Core.MediaFiles
 
             try
             {
+                if (needsPlaylist)
+                {
+                    PreparePlaylist(arrival, layout);
+                }
+
                 replacement?.Remove();
                 Place(arrival, destinationPath);
                 replacement?.Confirm();
@@ -303,6 +310,57 @@ namespace NzbDrone.Core.MediaFiles
             }
         }
 
+        // Before the game leaves the temporary folder. Its files may be hard links to those of the download: a file of the
+        // game is renamed, never written.
+        private void PreparePlaylist(Arrival arrival, ElementLayout layout)
+        {
+            var path = GetPlaylistPath(arrival);
+
+            if (Exists(path))
+            {
+                throw new DestinationAlreadyExistsException($"The game already has a file or a folder named '{Path.GetFileName(path)}'.");
+            }
+
+            if (layout.NewPlaylist == null)
+            {
+                _diskProvider.MoveFile(Path.Combine(arrival.CurrentPath, layout.PlaylistName), path);
+                arrival.PreviousPlaylistName = layout.PlaylistName;
+            }
+            else
+            {
+                arrival.HasNewPlaylist = true;
+                _diskProvider.WriteAllText(path, layout.NewPlaylist);
+            }
+        }
+
+        // The source was moved: it gets back the files that it had
+        private void UndoPlaylist(Arrival arrival)
+        {
+            var path = GetPlaylistPath(arrival);
+
+            try
+            {
+                if (arrival.PreviousPlaylistName != null)
+                {
+                    _diskProvider.MoveFile(path, Path.Combine(arrival.CurrentPath, arrival.PreviousPlaylistName));
+                }
+                else if (arrival.HasNewPlaylist && _diskProvider.FileExists(path))
+                {
+                    _diskProvider.DeleteFile(path);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.Warn(ex, "The playlist of the game could not be put back as it was: {0}", path);
+            }
+        }
+
+        // It has the name of the folder, which is the final one from the start
+        private static string GetPlaylistPath(Arrival arrival)
+        {
+            return Path.Combine(arrival.CurrentPath, Path.GetFileName(arrival.CurrentPath));
+        }
+
         private void Place(Arrival arrival, string destinationPath)
         {
             if (IsTaken(destinationPath))
@@ -324,6 +382,8 @@ namespace NzbDrone.Core.MediaFiles
             }
             else
             {
+                UndoPlaylist(arrival);
+
                 try
                 {
                     Rename(arrival.CurrentPath, arrival.SourcePath);
@@ -481,6 +541,8 @@ namespace NzbDrone.Core.MediaFiles
             public string TemporaryFolder { get; }
             public string CurrentPath { get; set; }
             public bool IsMoved { get; }
+            public bool HasNewPlaylist { get; set; }
+            public string PreviousPlaylistName { get; set; }
         }
     }
 }

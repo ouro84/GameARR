@@ -33,6 +33,7 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IContentService _contentService;
         private readonly IBuildFileNames _filenameBuilder;
         private readonly IPlatformPathService _platformPathService;
+        private readonly IElementLayoutService _elementLayoutService;
         private readonly Logger _logger;
 
         public RenameContentFileService(IGameService gameService,
@@ -42,6 +43,7 @@ namespace NzbDrone.Core.MediaFiles
                                         IContentService contentService,
                                         IBuildFileNames filenameBuilder,
                                         IPlatformPathService platformPathService,
+                                        IElementLayoutService elementLayoutService,
                                         Logger logger)
         {
             _gameService = gameService;
@@ -51,6 +53,7 @@ namespace NzbDrone.Core.MediaFiles
             _contentService = contentService;
             _filenameBuilder = filenameBuilder;
             _platformPathService = platformPathService;
+            _elementLayoutService = elementLayoutService;
             _logger = logger;
         }
 
@@ -115,7 +118,8 @@ namespace NzbDrone.Core.MediaFiles
                 }
 
                 var platformId = contentsInFile.First().PlatformId;
-                var newPath = _filenameBuilder.BuildFilePath(contentsInFile.First(), game, file, file.GetExtension());
+                var layout = _elementLayoutService.Read(file, contentFilePath);
+                var newPath = _filenameBuilder.BuildFilePath(contentsInFile.First(), game, file, layout.Extension);
 
                 if (!contentFilePath.PathEquals(newPath, StringComparison.Ordinal))
                 {

@@ -48,6 +48,21 @@ namespace NzbDrone.Core.Test.PlatformTests
             folders.Should().OnlyHaveUniqueItems();
         }
 
+        // The systems whose extensions hold .m3u in es_systems.xml, on Windows and on Linux (read on 2026-12-31)
+        [Test]
+        public void should_know_the_platforms_whose_playlists_es_de_reads()
+        {
+            PlatformCatalog.All.Where(p => p.ReadsPlaylists).Select(p => p.EsDeFolder).Should().BeEquivalentTo(
+                "dreamcast",
+                "gc",
+                "mastersystem",
+                "megadrive",
+                "ps2",
+                "psx",
+                "saturn",
+                "wii");
+        }
+
         [Test]
         public void should_have_unique_keys()
         {

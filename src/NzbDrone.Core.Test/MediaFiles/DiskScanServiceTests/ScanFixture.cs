@@ -57,6 +57,19 @@ namespace NzbDrone.Core.Test.MediaFiles.DiskScanServiceTests
         }
 
         [Test]
+        public void should_write_no_playlist()
+        {
+            GivenFiles("ps2/Hades (2020)/hades (Disc 1).iso", "ps2/Hades (2020)/hades (Disc 2).iso");
+
+            var files = LibraryFiles;
+
+            Scan(Hades);
+
+            GetLinkedName(Hades, Ps2Id).Should().Be("Hades (2020)");
+            LibraryFiles.Should().BeEquivalentTo(files);
+        }
+
+        [Test]
         public void should_link_each_element_to_its_own_game()
         {
             GivenFiles("ps2/Hades (2020).iso", "ps2/Celeste (2018).iso", "ps2/Tunic (2022).iso", "pc/Hades (2020)/hades.exe", "pc/Hades (2020)/data/level.bin");

@@ -27,6 +27,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentFileMovingServiceTests
             var folder = @"C:\Test\pc".AsOsAgnostic();
 
             GivenPlatformFolders(folder);
+            Mocker.SetConstant<IElementLayoutService>(Mocker.Resolve<ElementLayoutService>());
 
             _contentFile = new ContentFile { Id = 1, PlatformId = 1, RelativePath = "File.exe" };
             _localContent = new LocalContent

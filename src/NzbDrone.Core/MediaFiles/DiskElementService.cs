@@ -22,6 +22,7 @@ namespace NzbDrone.Core.MediaFiles
         List<string> GetCandidates(string folder);
         List<string> GetCandidateFolders(string folder);
         List<string> GetCandidateFiles(string folder, string platformKey = null);
+        List<string> GetGameFiles(string folder);
         bool HoldsOnlyAccessories(string folder);
         bool IsKeptNextToGame(string fileName);
         bool CanRemove(ContentFile file, out string refusal, GameDeletedEvent deletion = null);
@@ -31,13 +32,15 @@ namespace NzbDrone.Core.MediaFiles
     // the element is read again once the Content gives it.
     public class DiskElementService : IDiskElementService
     {
+        public const string Ps3GameFolder = "PS3_GAME";
+
         // These formats are made of several files: the image is useless without the files next to it
         private static readonly string[] FormatsWithOtherFiles = ["XEX", "RPX", "PKG"];
 
         // Folders that show a game without any known extension. Not measured on a real release.
         private static readonly Dictionary<string, string[]> FormatFolders = new()
         {
-            { "JB", ["PS3_GAME"] },
+            { "JB", [Ps3GameFolder] },
             { "GOD", ["00005000", "00007000"] }
         };
 
@@ -147,6 +150,12 @@ namespace NzbDrone.Core.MediaFiles
             return _diskProvider.GetFiles(folder, false)
                 .Where(path => FindFile(path, platform).Rejection == null)
                 .ToList();
+        }
+
+        // At any depth, without the known accessories
+        public List<string> GetGameFiles(string folder)
+        {
+            return GetFiles(folder).Where(file => !IsAccessory(folder, file, true)).ToList();
         }
 
         // Asked before a deletion: anything that is not a known accessory keeps the folder

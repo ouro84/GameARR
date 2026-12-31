@@ -11,7 +11,10 @@ namespace NzbDrone.Core.Platforms;
 public static class ElementName
 {
     // ES-DE shows a folder with one of these endings as one game
-    private static readonly string[] FolderSuffixes = [".m3u", ".ps3"];
+    public const string PlaylistSuffix = ".m3u";
+    public const string Ps3Suffix = ".ps3";
+
+    private static readonly string[] FolderSuffixes = [PlaylistSuffix, Ps3Suffix];
 
     // Path.Combine would accept an empty or absolute path, and give a folder that holds other games.
     // Windows drops the dots and the spaces at the end of a name: "..." and ". " name the folder itself.
@@ -34,9 +37,16 @@ public static class ElementName
     // What follows the last dot of a folder name is a part of the name
     public static string GetTitle(string name, bool isFolder)
     {
-        return isFolder && !FolderSuffixes.Contains(Path.GetExtension(name), StringComparer.OrdinalIgnoreCase)
+        return isFolder && GetFolderSuffix(name).Length == 0
             ? name
             : Path.GetFileNameWithoutExtension(name);
+    }
+
+    public static string GetFolderSuffix(string name)
+    {
+        var suffix = Path.GetExtension(name);
+
+        return FolderSuffixes.Contains(suffix, StringComparer.OrdinalIgnoreCase) ? suffix : string.Empty;
     }
 
     // Two games that only differ by their extension, their case or their type have the same name

@@ -493,7 +493,8 @@ namespace NzbDrone.Core.Organizer
 
             var path = contentFile.RelativePath.IsNullOrWhiteSpace() ? contentFile.Path : contentFile.RelativePath;
 
-            return contentFile.IsFolder ? Path.GetFileName(path) : Path.GetFileNameWithoutExtension(path);
+            // The suffix of a folder is given again with the extension
+            return ElementName.GetTitle(Path.GetFileName(path), contentFile.IsFolder);
         }
 
         private int GetLengthWithoutContentTitle(string pattern, NamingConfig namingConfig)
