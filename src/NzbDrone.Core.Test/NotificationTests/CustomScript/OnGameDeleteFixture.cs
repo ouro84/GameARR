@@ -1,0 +1,55 @@
+using System.Collections.Generic;
+using System.Collections.Specialized;
+using FluentAssertions;
+using Moq;
+using NUnit.Framework;
+using NzbDrone.Common.Processes;
+using NzbDrone.Core.Notifications;
+using NzbDrone.Core.Notifications.CustomScript;
+using NzbDrone.Core.Tags;
+using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Tv;
+using NzbDrone.Test.Common;
+
+namespace NzbDrone.Core.Test.NotificationTests.CustomScript
+{
+    [TestFixture]
+    public class OnGameDeleteFixture : CoreTest<Notifications.CustomScript.CustomScript>
+    {
+        private Game _game;
+        private StringDictionary _variables;
+
+        [SetUp]
+        public void Setup()
+        {
+            _game = new Game { Id = 1, Title = "Hades", Path = @"C:\Games\Hades".AsOsAgnostic() };
+
+            Subject.Definition = new NotificationDefinition { Settings = new CustomScriptSettings { Path = "script.sh" } };
+
+            Mocker.GetMock<IProcessProvider>()
+                .Setup(s => s.StartAndCapture(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<StringDictionary>()))
+                .Callback<string, string, StringDictionary>((_, _, variables) => _variables = variables)
+                .Returns(new ProcessOutput());
+            Mocker.GetMock<ITagRepository>().Setup(s => s.GetTags(It.IsAny<HashSet<int>>())).Returns([]);
+        }
+
+        [Test]
+        public void should_pass_the_elements_that_leave_the_disk()
+        {
+            Subject.OnGameDelete(new GameDeleteMessage(_game, [new() { RelativePath = "Hades", IsFolder = true }, new() { RelativePath = "Hades.iso" }], true));
+
+            _variables["Sonarr_EventType"].Should().Be("GameDelete");
+            _variables["Sonarr_DeletedRelativePaths"].Should().Be("Hades|Hades.iso");
+            _variables["Sonarr_DeletedPaths"].Should().Be(@"C:\Games\Hades\Hades".AsOsAgnostic() + "|" + @"C:\Games\Hades\Hades.iso".AsOsAgnostic());
+        }
+
+        [Test]
+        public void should_not_pass_any_path_when_nothing_is_deleted()
+        {
+            Subject.OnGameDelete(new GameDeleteMessage(_game, [], false));
+
+            _variables.ContainsKey("Sonarr_DeletedPaths").Should().BeFalse();
+            _variables.ContainsKey("Sonarr_DeletedRelativePaths").Should().BeFalse();
+        }
+    }
+}

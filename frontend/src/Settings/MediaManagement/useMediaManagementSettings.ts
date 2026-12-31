@@ -7,7 +7,6 @@ import {
 
 export interface MediaManagementSettingsModel {
   createEmptyGameFolders: boolean;
-  deleteEmptyFolders: boolean;
   contentTitleRequired: string;
   skipFreeSpaceCheckWhenGrabbing: boolean;
   skipFreeSpaceCheckWhenImporting: boolean;

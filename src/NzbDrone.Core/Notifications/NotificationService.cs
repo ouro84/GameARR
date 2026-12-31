@@ -5,6 +5,7 @@ using NLog;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.HealthCheck;
+using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Parser;
@@ -32,13 +33,15 @@ namespace NzbDrone.Core.Notifications
         private readonly INotificationFactory _notificationFactory;
         private readonly INotificationStatusService _notificationStatusService;
         private readonly IPlatformPathService _platformPathService;
+        private readonly IDiskElementService _diskElementService;
         private readonly Logger _logger;
 
-        public NotificationService(INotificationFactory notificationFactory, INotificationStatusService notificationStatusService, IPlatformPathService platformPathService, Logger logger)
+        public NotificationService(INotificationFactory notificationFactory, INotificationStatusService notificationStatusService, IPlatformPathService platformPathService, IDiskElementService diskElementService, Logger logger)
         {
             _notificationFactory = notificationFactory;
             _notificationStatusService = notificationStatusService;
             _platformPathService = platformPathService;
+            _diskElementService = diskElementService;
             _logger = logger;
         }
 
@@ -396,7 +399,10 @@ namespace NzbDrone.Core.Notifications
         {
             foreach (var game in message.Games)
             {
-                var deleteMessage = new GameDeleteMessage(game, message.DeleteFiles);
+                var deletedFiles = message.DeleteFiles
+                    ? message.ContentFiles.Where(f => f.GameId == game.Id && _diskElementService.CanRemove(f, out _, message)).ToList()
+                    : [];
+                var deleteMessage = new GameDeleteMessage(game, deletedFiles, message.DeleteFiles);
 
                 foreach (var notification in _notificationFactory.OnGameDeleteEnabled())
                 {

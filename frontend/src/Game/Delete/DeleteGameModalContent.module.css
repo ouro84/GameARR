@@ -13,10 +13,14 @@
 
 .deleteFilesMessage {
   margin-top: 20px;
-  color: var(--dangerColor);
+}
 
-  .deleteCount {
-    margin-top: 20px;
-    color: var(--warningColor);
-  }
+.relativePath {
+  color: var(--dangerColor);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.keptFolder {
+  margin-top: 20px;
 }

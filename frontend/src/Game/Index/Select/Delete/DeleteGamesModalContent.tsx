@@ -82,18 +82,8 @@ function DeleteGamesModalContent({
           </FormRow>
 
           <FormRow>
-            <FormLabel>
-              {games.length > 1
-                ? translate('DeleteGameFolders')
-                : translate('DeleteGameFolder')}
-            </FormLabel>
-            <FormInputHelpText
-              text={
-                games.length > 1
-                  ? translate('DeleteGameFoldersHelpText')
-                  : translate('DeleteGameFolderHelpText')
-              }
-            />
+            <FormLabel>{translate('DeleteFiles')}</FormLabel>
+            <FormInputHelpText text={translate('DeleteContentFilesHelpText')} />
             <FormInput
               type={inputTypes.CHECK}
               name="deleteFiles"
@@ -106,10 +96,10 @@ function DeleteGamesModalContent({
 
         <div className={styles.message}>
           {deleteFiles
-            ? translate('DeleteGameFolderCountWithFilesConfirmation', {
+            ? translate('DeleteSelectedGamesWithFilesConfirmation', {
                 count: games.length,
               })
-            : translate('DeleteGameFolderCountConfirmation', {
+            : translate('DeleteSelectedGamesConfirmation', {
                 count: games.length,
               })}
         </div>

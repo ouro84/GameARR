@@ -10,6 +10,7 @@ namespace NzbDrone.Core.Platforms;
 public interface IPlatformPathService
 {
     string GetPath(Game game, ContentFile file);
+    bool TryGetPath(Game game, ContentFile file, out string path);
 }
 
 // The only place that gives the full path of what a Content has on disk
@@ -18,17 +19,21 @@ public class PlatformPathService : IPlatformPathService
     // Path.Combine would accept an empty or absolute path, and give a folder that holds other games
     public string GetPath(Game game, ContentFile file)
     {
-        if (game.Path.IsNullOrWhiteSpace())
+        if (TryGetPath(game, file, out var path))
         {
-            throw new InvalidOperationException($"The game '{game.Title}' has no folder");
+            return path;
         }
 
-        if (!IsInsideFolder(file.RelativePath))
-        {
-            throw new InvalidOperationException($"'{file.RelativePath}' is not the path of a file or a folder inside '{game.Path}'");
-        }
+        throw new InvalidOperationException(game.Path.IsNullOrWhiteSpace()
+            ? $"The game '{game.Title}' has no folder"
+            : $"'{file.RelativePath}' is not the path of a file or a folder inside '{game.Path}'");
+    }
 
-        return Path.Combine(game.Path, file.RelativePath);
+    public bool TryGetPath(Game game, ContentFile file, out string path)
+    {
+        path = game.Path.IsNotNullOrWhiteSpace() && IsInsideFolder(file.RelativePath) ? Path.Combine(game.Path, file.RelativePath) : null;
+
+        return path != null;
     }
 
     // Windows drops the dots and the spaces at the end of a name: "..." and ". " name the folder itself

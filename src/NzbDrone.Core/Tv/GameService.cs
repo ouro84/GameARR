@@ -4,6 +4,7 @@ using NLog;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.AutoTagging;
 using NzbDrone.Core.Lifecycle;
+using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Messaging;
 using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Messaging.Events;
@@ -45,6 +46,7 @@ namespace NzbDrone.Core.Tv
         private readonly IGameRepository _gameRepository;
         private readonly IEventAggregator _eventAggregator;
         private readonly IContentService _contentService;
+        private readonly IMediaFileService _mediaFileService;
         private readonly IBuildGamePaths _gamePathBuilder;
         private readonly IAutoTaggingService _autoTaggingService;
         private readonly IManageCommandQueue _commandQueueManager;
@@ -53,6 +55,7 @@ namespace NzbDrone.Core.Tv
         public GameService(IGameRepository gameRepository,
                              IEventAggregator eventAggregator,
                              IContentService contentService,
+                             IMediaFileService mediaFileService,
                              IBuildGamePaths gamePathBuilder,
                              IAutoTaggingService autoTaggingService,
                              IManageCommandQueue commandQueueManager,
@@ -61,6 +64,7 @@ namespace NzbDrone.Core.Tv
             _gameRepository = gameRepository;
             _eventAggregator = eventAggregator;
             _contentService = contentService;
+            _mediaFileService = mediaFileService;
             _gamePathBuilder = gamePathBuilder;
             _autoTaggingService = autoTaggingService;
             _commandQueueManager = commandQueueManager;
@@ -149,8 +153,13 @@ namespace NzbDrone.Core.Tv
         public void DeleteGames(List<int> gameIds, bool deleteFiles, bool addImportListExclusion)
         {
             var games = _gameRepository.Get(gameIds).ToList();
+            var contentFiles = _mediaFileService.GetFilesByGameIds(gameIds);
+
+            // Once the games are deleted, nothing could load them from the database
+            contentFiles.ForEach(file => file.Game = games.Single(game => game.Id == file.GameId));
+
             _gameRepository.DeleteMany(gameIds);
-            _eventAggregator.PublishEvent(new GameDeletedEvent(games, deleteFiles, addImportListExclusion));
+            _eventAggregator.PublishEvent(new GameDeletedEvent(games, contentFiles, deleteFiles, addImportListExclusion));
         }
 
         public List<Game> GetAllGames()

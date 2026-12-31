@@ -32,7 +32,6 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IEventAggregator _eventAggregator;
         private readonly IContentService _contentService;
         private readonly IBuildFileNames _filenameBuilder;
-        private readonly IDiskProvider _diskProvider;
         private readonly IPlatformPathService _platformPathService;
         private readonly Logger _logger;
 
@@ -42,7 +41,6 @@ namespace NzbDrone.Core.MediaFiles
                                         IEventAggregator eventAggregator,
                                         IContentService contentService,
                                         IBuildFileNames filenameBuilder,
-                                        IDiskProvider diskProvider,
                                         IPlatformPathService platformPathService,
                                         Logger logger)
         {
@@ -52,7 +50,6 @@ namespace NzbDrone.Core.MediaFiles
             _eventAggregator = eventAggregator;
             _contentService = contentService;
             _filenameBuilder = filenameBuilder;
-            _diskProvider = diskProvider;
             _platformPathService = platformPathService;
             _logger = logger;
         }
@@ -177,8 +174,6 @@ namespace NzbDrone.Core.MediaFiles
 
             if (renamed.Any())
             {
-                _diskProvider.RemoveEmptyFolders(game.Path, _mediaFileService.GetFolderPaths(game));
-
                 _eventAggregator.PublishEvent(new GameRenamedEvent(game, renamed));
             }
 

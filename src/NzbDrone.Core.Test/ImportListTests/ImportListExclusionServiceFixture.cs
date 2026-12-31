@@ -29,7 +29,7 @@ namespace NzbDrone.Core.Test.ImportListTests
                 new() { IgdbId = 1802, Title = "Chrono Trigger" }
             };
 
-            Subject.HandleAsync(new GameDeletedEvent(games, false, true));
+            Subject.HandleAsync(new GameDeletedEvent(games, [], false, true));
 
             AllStoredModels.Select(e => (e.IgdbId, e.Title)).Should().BeEquivalentTo(new[] { (7346, "Zelda"), (1802, "Chrono Trigger") });
             Subject.FindByIgdbId(1802).Title.Should().Be("Chrono Trigger");

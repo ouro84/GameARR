@@ -5,11 +5,13 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
+using NzbDrone.Core.Configuration;
 using NzbDrone.Core.MediaFiles.ContentImport;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Platforms;
 using NzbDrone.Core.RootFolders;
 using NzbDrone.Core.Tv;
+using NzbDrone.Core.Tv.Events;
 
 namespace NzbDrone.Core.MediaFiles
 {
@@ -21,7 +23,7 @@ namespace NzbDrone.Core.MediaFiles
         List<string> GetCandidateFolders(string folder);
         List<string> GetCandidateFiles(string folder);
         bool HoldsOnlyAccessories(string folder);
-        bool CanRemove(Game game, string path);
+        bool CanRemove(ContentFile file, out string refusal, GameDeletedEvent deletion = null);
     }
 
     // The only place that decides what a game is on disk. A platform that is not known stays unknown:
@@ -62,13 +64,25 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IGameService _gameService;
         private readonly IRootFolderService _rootFolderService;
         private readonly IPlatformFolderService _platformFolderService;
+        private readonly IPlatformPathService _platformPathService;
+        private readonly IMediaFileService _mediaFileService;
+        private readonly IConfigService _configService;
 
-        public DiskElementService(IDiskProvider diskProvider, IGameService gameService, IRootFolderService rootFolderService, IPlatformFolderService platformFolderService)
+        public DiskElementService(IDiskProvider diskProvider,
+                                  IGameService gameService,
+                                  IRootFolderService rootFolderService,
+                                  IPlatformFolderService platformFolderService,
+                                  IPlatformPathService platformPathService,
+                                  IMediaFileService mediaFileService,
+                                  IConfigService configService)
         {
             _diskProvider = diskProvider;
             _gameService = gameService;
             _rootFolderService = rootFolderService;
             _platformFolderService = platformFolderService;
+            _platformPathService = platformPathService;
+            _mediaFileService = mediaFileService;
+            _configService = configService;
         }
 
         public DiskElement Find(string path, string platformKey)
@@ -129,13 +143,78 @@ namespace NzbDrone.Core.MediaFiles
                 IsAccessory(folder, path, false) || SystemFileRegex.IsMatch(Path.GetFileName(path)));
         }
 
-        // Asked before a game is replaced or deleted: only what is inside the folder of its Game, and
-        // never something that holds another Game, a root folder or the folder of a Platform
-        public bool CanRemove(Game game, string path)
+        // The only permission to delete or replace what is on disk. The rows of a deleted Game may already
+        // have left the database: its deletion carries them.
+        public bool CanRemove(ContentFile file, out string refusal, GameDeletedEvent deletion = null)
         {
-            var fullPath = Path.GetFullPath(path);
+            refusal = FindRefusal(file, deletion);
 
-            return game.Path.IsParentPath(fullPath) && !HoldsLibrary(fullPath);
+            return refusal == null;
+        }
+
+        private string FindRefusal(ContentFile file, GameDeletedEvent deletion)
+        {
+            var game = file.Game?.Value;
+
+            if (game == null || game.Id != file.GameId)
+            {
+                return "its game is not known";
+            }
+
+            if (game.Path.IsNullOrWhiteSpace())
+            {
+                return "its game has no folder";
+            }
+
+            var path = GetFullPath(game, file);
+
+            if (path == null || !game.Path.IsParentPath(path))
+            {
+                return $"it is not inside the folder of its game, '{game.Path}'";
+            }
+
+            if (Holds(path, _configService.RecycleBin))
+            {
+                return $"it holds the recycling bin, '{_configService.RecycleBin}'";
+            }
+
+            var otherGames = deletion?.Games.Where(g => g.Id != game.Id) ?? [];
+
+            if (HoldsLibrary(path) || otherGames.Any(g => Holds(path, g.Path)))
+            {
+                return "it holds the folder of another game, a root folder or the folder of a platform";
+            }
+
+            var otherPath = GetOtherPaths(file, path, deletion).FirstOrDefault(other => Holds(path, other) || Holds(other, path));
+
+            return otherPath == null ? null : $"another content file is linked to '{otherPath}'";
+        }
+
+        // Only a game whose folder is around this path can have an element that overlaps it
+        private IEnumerable<string> GetOtherPaths(ContentFile file, string path, GameDeletedEvent deletion)
+        {
+            var games = _gameService.GetAllGamePaths()
+                .Where(gamePath => Holds(gamePath.Value, path))
+                .ToDictionary(gamePath => gamePath.Key, gamePath => new Game { Id = gamePath.Key, Path = gamePath.Value });
+            var files = _mediaFileService.GetFilesByGameIds(games.Keys.ToList()).Select(f => (Game: games[f.GameId], File: f));
+            var deletedFiles = deletion?.ContentFiles.Select(f => (Game: f.Game.Value, File: f)) ?? [];
+
+            return files.Concat(deletedFiles)
+                .Where(other => other.File.Id != file.Id)
+                .Select(other => GetFullPath(other.Game, other.File))
+                .Where(otherPath => otherPath != null);
+        }
+
+        // Windows ignores the dots at the end of a name: two different texts may be the same element
+        private string GetFullPath(Game game, ContentFile file)
+        {
+            return _platformPathService.TryGetPath(game, file, out var path) ? Path.GetFullPath(path) : null;
+        }
+
+        // OsPath compares whole names, and gives true for the same path and false for an empty one
+        private static bool Holds(string folder, string path)
+        {
+            return new OsPath(folder).Contains(new OsPath(path));
         }
 
         private static DiskElement FindFile(string path, PlatformDefinition platform)

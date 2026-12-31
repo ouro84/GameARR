@@ -142,11 +142,10 @@ public class ContentFileController : RestControllerWithSignalR<ContentFileResour
     public NoContent DeleteContentFiles([FromBody] ContentFileListResource resource)
     {
         var contentFiles = _mediaFileService.GetFiles(resource.ContentFileIds);
-        var game = _gameService.GetGame(contentFiles.First().GameId);
 
         foreach (var contentFile in contentFiles)
         {
-            _mediaFileDeletionService.DeleteContentFile(game, contentFile);
+            _mediaFileDeletionService.DeleteContentFile(_gameService.GetGame(contentFile.GameId), contentFile);
         }
 
         return TypedResults.NoContent();
@@ -185,9 +184,7 @@ public class ContentFileController : RestControllerWithSignalR<ContentFileResour
 
         _mediaFileService.Update(contentFiles);
 
-        var game = _gameService.GetGame(contentFiles.First().GameId);
-
-        return TypedResults.Ok(contentFiles.ConvertAll(f => MapToResource(f, game)));
+        return TypedResults.Ok(contentFiles.ConvertAll(f => MapToResource(f, _gameService.GetGame(f.GameId))));
     }
 
     [NonAction]

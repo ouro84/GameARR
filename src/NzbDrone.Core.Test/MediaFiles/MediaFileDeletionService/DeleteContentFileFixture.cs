@@ -40,7 +40,7 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaFileDeletionService
                   .Returns(_game.Path);
 
             Mocker.GetMock<IDiskElementService>()
-                  .Setup(s => s.CanRemove(_game, _contentFile.Path))
+                  .Setup(s => s.CanRemove(_contentFile, out It.Ref<string>.IsAny, null))
                   .Returns(true);
         }
 

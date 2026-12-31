@@ -112,11 +112,14 @@ namespace NzbDrone.Core.MediaFiles
                 _existingFiles = existingFiles;
                 _oldFiles = oldFiles;
 
-                var refusedPath = existingFiles.Select(GetPath).FirstOrDefault(path => !service._diskElementService.CanRemove(game, path));
-
-                if (refusedPath != null)
+                foreach (var file in existingFiles)
                 {
-                    throw new InvalidOperationException($"'{refusedPath}' is not inside the game folder, or holds another game: it is not replaced");
+                    file.Game = game;
+
+                    if (!service._diskElementService.CanRemove(file, out var refusal))
+                    {
+                        throw new InvalidOperationException($"'{file.RelativePath}' is not replaced: {refusal}");
+                    }
                 }
 
                 Paths = existingFiles.Where(Exists).Select(GetPath).ToList();

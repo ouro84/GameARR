@@ -140,7 +140,8 @@ namespace NzbDrone.Core.Notifications.Webhook
                 InstanceName = _configFileProvider.InstanceName,
                 ApplicationUrl = _configService.ApplicationUrl,
                 Game = GetGame(deleteMessage.Game),
-                DeletedFiles = deleteMessage.DeletedFiles
+                DeletedFiles = deleteMessage.DeletedFiles,
+                ContentFiles = deleteMessage.ContentFiles.ConvertAll(e => new WebhookContentFile(e, _platformPathService.GetPath(deleteMessage.Game, e)))
             };
         }
 

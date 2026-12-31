@@ -4,7 +4,6 @@ using System.Linq;
 using FluentAssertions;
 using Moq;
 using NUnit.Framework;
-using NzbDrone.Core.Configuration;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.ContentImport;
 using NzbDrone.Core.MediaFiles.Events;
@@ -48,10 +47,6 @@ namespace NzbDrone.Core.Test.MediaFiles.DiskScanServiceTests
             GivenPlatform(6, "ps2", "PS2");
 
             Mocker.GetMock<IMediaFileService>().Setup(s => s.GetFilesByGame(1)).Returns(() => _gameFiles);
-            Mocker.GetMock<IMediaFileService>()
-                  .Setup(s => s.GetFolderPaths(_game))
-                  .Returns(() => _gameFiles.Where(f => f.IsFolder).Select(f => Path.Combine(_game.Path, f.RelativePath)).ToList());
-
             Mocker.GetMock<IMakeImportDecision>()
                   .Setup(s => s.GetImportDecisions(It.IsAny<List<string>>(), _game, false))
                   .Returns<List<string>, Game, bool>((paths, game, filter) =>
@@ -183,10 +178,8 @@ namespace NzbDrone.Core.Test.MediaFiles.DiskScanServiceTests
         }
 
         [Test]
-        public void should_only_remove_the_empty_folders_outside_of_a_game()
+        public void should_leave_every_empty_folder()
         {
-            Mocker.GetMock<IConfigService>().Setup(s => s.DeleteEmptyFolders).Returns(true);
-
             GivenFiles("PC/Hades/hades.exe");
             GivenLinked("PC/Hades", true);
             Directory.CreateDirectory(Path.Combine(_game.Path, "PC", "Hades", "saves"));
@@ -195,15 +188,21 @@ namespace NzbDrone.Core.Test.MediaFiles.DiskScanServiceTests
             Subject.Scan(_game);
 
             Directory.Exists(Path.Combine(_game.Path, "PC", "Hades", "saves")).Should().BeTrue();
-            Directory.Exists(Path.Combine(_game.Path, "PS2")).Should().BeFalse();
+            Directory.Exists(Path.Combine(_game.Path, "PS2", "empty")).Should().BeTrue();
             FileExists("PC/Hades/hades.exe").Should().BeTrue();
+        }
+
+        [Test]
+        public void should_leave_the_empty_folder_of_the_game()
+        {
+            Subject.Scan(_game);
+
+            Directory.Exists(_game.Path).Should().BeTrue();
         }
 
         [Test]
         public void should_keep_the_game_of_an_interrupted_import_and_never_propose_it()
         {
-            Mocker.GetMock<IConfigService>().Setup(s => s.DeleteEmptyFolders).Returns(true);
-
             GivenFiles("PC/.importing-0123456789abcdef/Hades/hades.exe", "PC/Hades (2020)/one.exe", "PC/Hades (2020)/two.exe");
             Directory.CreateDirectory(Path.Combine(_game.Path, "PC", ".importing-0123456789abcdef", "Hades", "saves"));
 

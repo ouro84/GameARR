@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using FizzWare.NBuilder;
 using FluentAssertions;
 using Moq;
@@ -61,6 +62,30 @@ namespace NzbDrone.Core.Test.NotificationTests
                 .And.Contain("\"europe\"")
                 .And.Contain("\"ISO\"")
                 .And.NotContain("isEmpty");
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void should_list_the_elements_that_leave_the_disk_with_a_game(bool deleteFiles)
+        {
+            WebhookPayload payload = null;
+
+            Mocker.GetMock<IWebhookProxy>()
+                .Setup(s => s.SendWebhook(It.IsAny<WebhookPayload>(), It.IsAny<WebhookSettings>()))
+                .Callback<WebhookPayload, WebhookSettings>((p, _) => payload = p);
+            Mocker.GetMock<ITagRepository>().Setup(s => s.GetTags(It.IsAny<HashSet<int>>())).Returns([]);
+
+            Subject.Definition = new NotificationDefinition { Settings = new WebhookSettings() };
+
+            var game = new Game { Id = 1, Title = "Hades", Path = @"C:\Games\Hades".AsOsAgnostic() };
+            var file = new ContentFile { Id = 7, RelativePath = "Hades.iso", Size = 42 };
+
+            Subject.OnGameDelete(new GameDeleteMessage(game, deleteFiles ? [file] : [], deleteFiles));
+
+            var deletePayload = payload.Should().BeOfType<WebhookGameDeletePayload>().Subject;
+
+            deletePayload.DeletedFiles.Should().Be(deleteFiles);
+            deletePayload.ContentFiles.Select(f => f.Path).Should().Equal(deleteFiles ? [@"C:\Games\Hades\Hades.iso".AsOsAgnostic()] : []);
         }
     }
 }
