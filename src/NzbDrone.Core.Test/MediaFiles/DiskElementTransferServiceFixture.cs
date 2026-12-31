@@ -77,6 +77,17 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
+        public void should_never_create_the_folder_that_receives_a_game([Values(TransferMode.Move, TransferMode.Copy)] TransferMode mode)
+        {
+            Directory.Delete(_library);
+
+            Assert.Throws<DirectoryNotFoundException>(() => Subject.Transfer(_source, _destination, mode));
+
+            Directory.Exists(_library).Should().BeFalse();
+            VerifyComplete(_source);
+        }
+
+        [Test]
         public void should_move_the_whole_folder()
         {
             Subject.Transfer(_source, _destination, TransferMode.Move);
