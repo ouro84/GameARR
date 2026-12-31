@@ -48,6 +48,16 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             return Storage.Insert(game);
         }
 
+        private Game GivenGameWithAnotherTitle(string title, string otherTitle, int year, params string[] platforms)
+        {
+            var game = GivenGame(title, year, platforms);
+
+            game.AlternativeTitles = [new AlternativeTitle { Title = otherTitle, CleanTitle = otherTitle.CleanGameTitle() }];
+            Storage.Update(game);
+
+            return game;
+        }
+
         private RemoteContent Map(string releaseTitle, SearchCriteriaBase searchCriteria = null)
         {
             return Subject.Map(GameReleaseParser.Parse(releaseTitle, [Pc]), searchCriteria);
@@ -203,6 +213,87 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
 
             result.Game.Title.Should().Be("Supraland");
             result.MatchType.Should().Be(GameMatchType.Title);
+        }
+
+        // The other titles are the ones IGDB gave on 2026-12-30
+        [TestCase("[SWITCH] Paper.Mario.La.Porte.Millenaire [EUR - MULTi] NSP -NOTAG", "Paper Mario: The Thousand-Year Door", "Paper Mario : La Porte millénaire")]
+        [TestCase("[PS2] Project Zero [EU - MULTI] ISO", "Fatal Frame", "Project Zero")]
+        [TestCase("Hades 2 v1.137792 [MacOS Multi] [DRM FREE]", "Hades II", "Hades 2")]
+        [TestCase("[Switch] Paper.Mario.La.Porte.Millenaire.Deluxe.Edition [EU] NSP", "Paper Mario: The Thousand-Year Door", "Paper Mario : La Porte millénaire", Description = "Not measured")]
+        public void should_find_a_game_by_another_of_its_titles(string releaseTitle, string gameTitle, string otherTitle)
+        {
+            GivenGame("Hades", 2020);
+            GivenGameWithAnotherTitle(gameTitle, otherTitle, 2001);
+
+            var result = Map(releaseTitle);
+
+            result.Game.Should().NotBeNull();
+            result.Game.Title.Should().Be(gameTitle);
+            result.GameMatchType.Should().Be(GameMatchType.Alias);
+        }
+
+        [TestCase("[PS2] Project Zero II - Crimson Butterfly [EU - MULTI] ISO")]
+        [TestCase("[PS2] Project Zero 3 - The Tormented [EU - MULTI] ISO")]
+        public void should_not_take_a_sequel_for_the_game_that_has_another_title(string releaseTitle)
+        {
+            GivenGameWithAnotherTitle("Fatal Frame", "Project Zero", 2001);
+
+            Map(releaseTitle).Game.Should().BeNull();
+        }
+
+        // IGDB gives the title of the film, and "Chrono Trigger", to unlicensed games
+        [TestCase("Final.Fantasy.VII.Advent.Children-GROUP", "Final Fantasy VII: Advent Children", "Final Fantasy VII")]
+        [TestCase("[SNES] Chrono Trigger [US] SFC", "Chrono Trigger", "Chāoshí Kōng zhī Lún")]
+        public void should_prefer_the_main_title_of_a_game_to_another_title_of_the_searched_game(string releaseTitle, string title, string searchedTitle)
+        {
+            // Not measured
+            var searched = GivenGameWithAnotherTitle(searchedTitle, title, 1997, "pc", "snes");
+            GivenGame(title, 2005, "ps1");
+
+            FindGame(releaseTitle).Title.Should().Be(title);
+
+            var result = Map(releaseTitle, new PortSearchCriteria { Game = searched, Contents = [] });
+
+            result.Game.Should().NotBeNull();
+            result.Game.Title.Should().Be(title);
+            result.GameMatchType.Should().Be(GameMatchType.Title);
+        }
+
+        [Test]
+        public void should_prefer_the_main_title_and_its_year_to_another_title()
+        {
+            // Not measured
+            GivenGameWithAnotherTitle("Doom Eternal", "Doom 2016", 2020);
+            GivenGame("Doom", 2016);
+
+            FindGame("Doom.2016-GROUP").Title.Should().Be("Doom");
+        }
+
+        [TestCase("[SWITCH] Paper.Mario.La.Porte.Millenaire [EUR - MULTi] NSP -NOTAG", 2024)]
+        [TestCase("[NGC] Paper.Mario.La.Porte.Millenaire [EU - FR] ISO", 2004, Description = "Not measured")]
+        [TestCase("Paper.Mario.La.Porte.Millenaire.2004-GROUP", 2004, Description = "Not measured")]
+        public void should_tell_a_remake_apart_when_it_shares_another_title(string releaseTitle, int year)
+        {
+            GivenGameWithAnotherTitle("Paper Mario: The Thousand-Year Door", "Paper Mario : La Porte millénaire", 2004, "gamecube");
+            GivenGameWithAnotherTitle("Paper Mario: The Thousand-Year Door", "Paper Mario : La Porte millénaire", 2024, "switch");
+
+            FindGame(releaseTitle).Year.Should().Be(year);
+        }
+
+        [Test]
+        public void should_report_ambiguous_games_when_they_share_another_title()
+        {
+            GivenGameWithAnotherTitle("Paper Mario: The Thousand-Year Door", "Paper Mario : La Porte millénaire", 2004, "switch");
+            var searched = GivenGameWithAnotherTitle("Paper Mario: The Thousand-Year Door", "Paper Mario : La Porte millénaire", 2024, "switch");
+            const string releaseTitle = "[SWITCH] Paper.Mario.La.Porte.Millenaire [EUR - MULTi] NSP -NOTAG";
+
+            var result = Map(releaseTitle);
+
+            result.Game.Should().BeNull();
+            result.GameMatchType.Should().Be(GameMatchType.Unknown);
+            result.AmbiguousGames.Select(g => g.Year).Should().BeEquivalentTo([2004, 2024]);
+
+            FindGame(releaseTitle, new PortSearchCriteria { Game = searched, Contents = [] }).Id.Should().Be(searched.Id);
         }
 
         [TestCase("")]

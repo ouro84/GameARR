@@ -11,6 +11,7 @@ namespace NzbDrone.Core.Tv
         bool GamePathExists(string path);
         List<Game> FindAllByTitle(string cleanTitle);
         List<Game> FindAllByTitlePrefix(string cleanTitle);
+        List<Game> FindAllByAlternativeTitlePrefix(string cleanTitle);
         Game FindByIgdbId(int igdbId);
         Game FindByPath(string path);
         List<Game> FindByIds(List<int> ids);
@@ -43,6 +44,13 @@ namespace NzbDrone.Core.Tv
         public List<Game> FindAllByTitlePrefix(string cleanTitle)
         {
             return Query(s => s.CleanTitle.StartsWith(cleanTitle));
+        }
+
+        public List<Game> FindAllByAlternativeTitlePrefix(string cleanTitle)
+        {
+            return Query(Builder().Where(
+                "EXISTS (SELECT 1 FROM json_each(\"Games\".\"AlternativeTitles\") WHERE json_extract(json_each.value, '$.cleanTitle') LIKE @cleanTitle || '%')",
+                new { cleanTitle }));
         }
 
         public Game FindByIgdbId(int igdbId)

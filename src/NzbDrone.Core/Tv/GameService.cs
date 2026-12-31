@@ -23,6 +23,7 @@ namespace NzbDrone.Core.Tv
         Game FindByIgdbId(int igdbId);
         List<Game> FindAllByTitle(string title);
         List<Game> FindAllByTitleWithoutVariant(string title);
+        List<Game> FindAllByAlternativeTitle(string title);
         Game FindByPath(string path);
         void DeleteGames(List<int> gameIds, bool deleteFiles, bool addImportListExclusion);
         List<Game> GetAllGames();
@@ -126,6 +127,25 @@ namespace NzbDrone.Core.Tv
             return _gameRepository.FindAllByTitlePrefix(cleanTitle)
                                   .Where(g => GameVariant.Remove(g.Title).CleanGameTitle() == cleanTitle)
                                   .ToList();
+        }
+
+        // The whole title first, then the title without its Variante
+        public List<Game> FindAllByAlternativeTitle(string title)
+        {
+            var cleanTitle = title.CleanGameTitle();
+            var cleanTitleWithoutVariant = GameVariant.Remove(title).CleanGameTitle();
+
+            if (cleanTitleWithoutVariant.IsNullOrWhiteSpace())
+            {
+                return new List<Game>();
+            }
+
+            var candidates = _gameRepository.FindAllByAlternativeTitlePrefix(cleanTitleWithoutVariant);
+            var games = candidates.Where(g => g.AlternativeTitles.Any(t => t.CleanTitle == cleanTitle)).ToList();
+
+            return games.Any()
+                ? games
+                : candidates.Where(g => g.AlternativeTitles.Any(t => GameVariant.Remove(t.Title).CleanGameTitle() == cleanTitleWithoutVariant)).ToList();
         }
 
         public void DeleteGames(List<int> gameIds, bool deleteFiles, bool addImportListExclusion)

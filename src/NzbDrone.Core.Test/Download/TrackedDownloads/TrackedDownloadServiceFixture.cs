@@ -555,11 +555,12 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             Subject.GetTrackedDownloads().First().RemoteContent.Game.Should().Be(game);
         }
 
-        [Test]
-        public void should_refresh_tracked_download_when_added_game_shares_its_title()
+        [TestCase("thegame", "anothertitle")]
+        [TestCase("anothergame", "thegame")]
+        public void should_refresh_tracked_download_when_added_game_shares_its_title(string cleanTitle, string otherCleanTitle)
         {
             var game = new Game { Id = 5, IgdbId = 81189, CleanTitle = "thegame" };
-            var addedGame = new Game { Id = 6, IgdbId = 81190, CleanTitle = "thegame" };
+            var addedGame = new Game { Id = 6, IgdbId = 81190, CleanTitle = cleanTitle, AlternativeTitles = [new AlternativeTitle { CleanTitle = otherCleanTitle }] };
 
             GivenTrackedDownloadForGame(game);
 
