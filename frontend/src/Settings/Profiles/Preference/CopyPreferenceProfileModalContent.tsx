@@ -23,6 +23,7 @@ import styles from './CopyPreferenceProfileModalContent.module.css';
 export interface CopyPreferenceProfileModalContentProps {
   id: number;
   preferenceProfile: PreferenceProfile;
+  changedPath?: string;
   isChanged: boolean;
   onCopied: () => void;
   onModalClose: () => void;
@@ -31,6 +32,7 @@ export interface CopyPreferenceProfileModalContentProps {
 function CopyPreferenceProfileModalContent({
   id,
   preferenceProfile,
+  changedPath,
   isChanged,
   onCopied,
   onModalClose,
@@ -87,7 +89,7 @@ function CopyPreferenceProfileModalContent({
 
     mutate(
       {
-        source: { ...source, preferenceProfile },
+        source: { ...source, path: changedPath, preferenceProfile },
         isSourceChanged: isChanged,
         targets,
       },
@@ -102,7 +104,15 @@ function CopyPreferenceProfileModalContent({
         },
       }
     );
-  }, [source, preferenceProfile, isChanged, targets, mutate, onCopied]);
+  }, [
+    source,
+    preferenceProfile,
+    changedPath,
+    isChanged,
+    targets,
+    mutate,
+    onCopied,
+  ]);
 
   // Closing while the platforms are being updated would hide the failures
   const handleClose = useCallback(() => {

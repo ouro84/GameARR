@@ -50,6 +50,8 @@ export interface PreferenceProfile {
 export interface Platform extends ModelBase {
   key: string;
   name: string;
+  path?: string;
+  esDeFolder?: string;
   preferenceProfile: PreferenceProfile;
 }
 
@@ -65,13 +67,19 @@ export interface CopyFailure {
 }
 
 const PATH = '/platform';
+const SENT_ONLY_IF_CHANGED: (keyof Platform)[] = ['path'];
 
 export const usePlatforms = () => {
   return useProviderSettings<Platform>({ path: PATH });
 };
 
 export const useManagePlatform = (id: number) => {
-  return useManageProviderSettings<Platform>(id, {} as Platform, PATH);
+  return useManageProviderSettings<Platform>(
+    id,
+    {} as Platform,
+    PATH,
+    SENT_ONLY_IF_CHANGED
+  );
 };
 
 export const getErrorMessages = (error: ApiError) => {
@@ -83,6 +91,7 @@ export const getErrorMessages = (error: ApiError) => {
 };
 
 // Copies the Preference Profile of a platform to others, except the formats, which belong to each platform.
+// The folder of the source is only saved when the source gives it, the ones of the targets never are.
 // Fails when the source cannot be saved. Otherwise returns the platforms that could not be updated.
 export const useCopyPreferenceProfile = () => {
   const queryClient = useQueryClient();
@@ -115,6 +124,7 @@ export const useCopyPreferenceProfile = () => {
         try {
           await savePlatform({
             ...platform,
+            path: undefined,
             preferenceProfile: {
               ...source.preferenceProfile,
               formats: platform.preferenceProfile.formats,

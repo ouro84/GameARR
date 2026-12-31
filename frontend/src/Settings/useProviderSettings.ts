@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { omit } from 'lodash';
 import { useCallback, useMemo, useRef } from 'react';
 import ModelBase from 'App/ModelBase';
 import useApiMutation, {
@@ -183,10 +184,15 @@ export const useTestProvider = <T extends ModelBase>(path: string) => {
   };
 };
 
+const NO_KEYS: never[] = [];
+
+// The keys in sentOnlyIfChanged are left out of the request unless the user changed them:
+// the cached value may be older than the one of the server.
 export const useManageProviderSettings = <T extends ModelBase>(
   id: number | undefined,
   defaultProvider: T,
-  path: string
+  path: string,
+  sentOnlyIfChanged: (keyof T)[] = NO_KEYS
 ): ManageProviderSettings<T> => {
   const provider = useProviderWithDefault<T>(id, defaultProvider, path);
   const lastSaveData = useRef<string | null>(null);
@@ -256,10 +262,10 @@ export const useManageProviderSettings = <T extends ModelBase>(
   }, [provider, changedValues, changedFields, hasChangedFields, mutationError]);
 
   const saveProvider = useCallback(() => {
-    let updatedSettings: T = {
-      ...provider,
+    let updatedSettings = {
+      ...omit(provider, sentOnlyIfChanged),
       ...changedValues,
-    };
+    } as T;
 
     // If there are pending field changes and the provider has fields
     if (isProviderWithFields(provider)) {
@@ -315,6 +321,7 @@ export const useManageProviderSettings = <T extends ModelBase>(
     hasChangedValues,
     hasChangedFields,
     mutationError,
+    sentOnlyIfChanged,
     save,
   ]);
 
