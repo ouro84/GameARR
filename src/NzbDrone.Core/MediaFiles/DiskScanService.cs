@@ -262,7 +262,7 @@ namespace NzbDrone.Core.MediaFiles
 
                 if (_diskProvider.FolderEmpty(path))
                 {
-                    _diskProvider.DeleteFolder(path, true);
+                    _diskProvider.DeleteFolder(path, false);
                 }
             }
         }
