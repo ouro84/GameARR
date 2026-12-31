@@ -5,7 +5,7 @@
   margin: 2px 4px;
   border: 1px solid var(--borderColor);
   border-radius: 8px;
-  background-color: var(--seasonBackgroundColor);
+  background-color: var(--portBackgroundColor);
   cursor: default;
 }
 
@@ -15,7 +15,7 @@
 
 .contents {
   padding: 0 4px;
-  background-color: var(--episodesBackgroundColor);
+  background-color: var(--contentsBackgroundColor);
   color: var(--defaultColor);
 }
 

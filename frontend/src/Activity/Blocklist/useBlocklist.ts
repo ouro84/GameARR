@@ -28,7 +28,7 @@ export const FILTER_BUILDER: FilterBuilderProp<Blocklist>[] = [
     name: 'gameIds',
     label: () => translate('Game'),
     type: 'equal',
-    valueType: filterBuilderValueTypes.SERIES,
+    valueType: filterBuilderValueTypes.GAME,
   },
   {
     name: 'protocols',

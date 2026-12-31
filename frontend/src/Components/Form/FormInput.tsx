@@ -28,9 +28,9 @@ import IndexerFlagsSelectInput, {
 import IndexerSelectInput, {
   IndexerSelectInputProps,
 } from './Select/IndexerSelectInput';
-import MonitorEpisodesSelectInput, {
-  MonitorEpisodesSelectInputProps,
-} from './Select/MonitorEpisodesSelectInput';
+import MonitorContentsSelectInput, {
+  MonitorContentsSelectInputProps,
+} from './Select/MonitorContentsSelectInput';
 import MonitorNewItemsSelectInput, {
   MonitorNewItemsSelectInputProps,
 } from './Select/MonitorNewItemsSelectInput';
@@ -45,7 +45,7 @@ import RootFolderSelectInput, {
 } from './Select/RootFolderSelectInput';
 import UMaskInput, { UMaskInputProps } from './Select/UMaskInput';
 import DeviceInput, { DeviceInputProps } from './Tag/DeviceInput';
-import SeriesTagInput, { SeriesTagInputProps } from './Tag/SeriesTagInput';
+import GameTagInput, { GameTagInputProps } from './Tag/GameTagInput';
 import TagSelectInput, { TagSelectInputProps } from './Tag/TagSelectInput';
 import TextTagInput, { TextTagInputProps } from './Tag/TextTagInput';
 import TextArea, { TextAreaProps } from './TextArea';
@@ -65,7 +65,7 @@ const componentMap: Record<InputType, ElementType> = {
   indexerFlagsSelect: IndexerFlagsSelectInput,
   indexerSelect: IndexerSelectInput,
   keyValueList: KeyValueListInput,
-  monitorEpisodesSelect: MonitorEpisodesSelectInput,
+  monitorContentsSelect: MonitorContentsSelectInput,
   monitorNewItemsSelect: MonitorNewItemsSelectInput,
   number: NumberInput,
   oauth: OAuthInput,
@@ -74,8 +74,8 @@ const componentMap: Record<InputType, ElementType> = {
   qualityProfileSelect: QualityProfileSelectInput,
   rootFolderSelect: RootFolderSelectInput,
   select: EnhancedSelectInput,
-  gameTag: SeriesTagInput,
-  tag: SeriesTagInput,
+  gameTag: GameTagInput,
+  tag: GameTagInput,
   tagSelect: TagSelectInput,
   text: TextInput,
   textArea: TextArea,
@@ -107,8 +107,8 @@ type PickProps<V, C extends InputType> = C extends 'autoComplete'
   ? IndexerSelectInputProps
   : C extends 'keyValueList'
   ? KeyValueListInputProps
-  : C extends 'monitorEpisodesSelect'
-  ? MonitorEpisodesSelectInputProps
+  : C extends 'monitorContentsSelect'
+  ? MonitorContentsSelectInputProps
   : C extends 'monitorNewItemsSelect'
   ? MonitorNewItemsSelectInputProps
   : C extends 'number'
@@ -127,9 +127,9 @@ type PickProps<V, C extends InputType> = C extends 'autoComplete'
   ? // eslint-disable-next-line @typescript-eslint/no-explicit-any
     EnhancedSelectInputProps<any, V>
   : C extends 'gameTag'
-  ? SeriesTagInputProps<V>
+  ? GameTagInputProps<V>
   : C extends 'tag'
-  ? SeriesTagInputProps<V>
+  ? GameTagInputProps<V>
   : C extends 'tagSelect'
   ? TagSelectInputProps
   : C extends 'text'

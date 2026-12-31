@@ -47,7 +47,7 @@ export const FILTER_BUILDER: FilterBuilderProp<Content>[] = [
     name: 'gameIds',
     label: () => translate('Game'),
     type: 'equal',
-    valueType: filterBuilderValueTypes.SERIES,
+    valueType: filterBuilderValueTypes.GAME,
   },
   {
     name: 'qualityProfileIds',

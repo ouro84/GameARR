@@ -3,19 +3,19 @@ import Label from 'Components/Label';
 import GamePoster from 'Game/GamePoster';
 import { kinds } from 'Helpers/Props';
 import { Tag } from 'Tags/useTags';
-import { SuggestedSeries } from './SeriesSearchInput';
-import styles from './SeriesSearchResult.module.css';
+import { SuggestedGame } from './GameSearchInput';
+import styles from './GameSearchResult.module.css';
 
 interface Match {
   key: string;
   refIndex: number;
 }
 
-interface SeriesSearchResultProps extends SuggestedSeries {
+interface GameSearchResultProps extends SuggestedGame {
   match: Match;
 }
 
-function SeriesSearchResult(props: SeriesSearchResultProps) {
+function GameSearchResult(props: GameSearchResultProps) {
   const { match, title, images, igdbId, tags } = props;
 
   let tag: Tag | null = null;
@@ -53,4 +53,4 @@ function SeriesSearchResult(props: SeriesSearchResultProps) {
   );
 }
 
-export default SeriesSearchResult;
+export default GameSearchResult;

@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router';
 import NotFound from 'Components/NotFound';
 import useGames from 'Game/useGames';
 import usePrevious from 'Helpers/Hooks/usePrevious';
-import getSeriesPath from 'Utilities/Series/getSeriesPath';
+import getGamePath from 'Utilities/Game/getGamePath';
 import translate from 'Utilities/String/translate';
 import GameDetails from './GameDetails';
 
@@ -26,7 +26,7 @@ function GameDetailsPage() {
   useEffect(() => {
     if (game) {
       if (!gameIdParam || game.titleSlug !== titleSlug) {
-        navigate(getSeriesPath(game), { replace: true });
+        navigate(getGamePath(game), { replace: true });
       }
 
       return;

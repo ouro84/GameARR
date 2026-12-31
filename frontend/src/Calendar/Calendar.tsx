@@ -30,7 +30,7 @@ function Calendar() {
   const contentRef = useRef<HTMLDivElement>(null);
   const stickyRef = useRef<HTMLDivElement>(null);
 
-  const isRefreshingGame = useCommandExecuting(CommandNames.RefreshSeries);
+  const isRefreshingGame = useCommandExecuting(CommandNames.RefreshGame);
 
   const wasRefreshingGame = usePrevious(isRefreshingGame);
 
@@ -65,8 +65,8 @@ function Calendar() {
     };
 
     registerPagePopulator(repopulate, [
-      'episodeFileUpdated',
-      'episodeFileDeleted',
+      'contentFileUpdated',
+      'contentFileDeleted',
     ]);
 
     return () => {

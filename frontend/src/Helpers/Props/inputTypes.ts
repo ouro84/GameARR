@@ -3,7 +3,7 @@ export const CAPTCHA = 'captcha';
 export const CHECK = 'check';
 export const DEVICE = 'device';
 export const KEY_VALUE_LIST = 'keyValueList';
-export const MONITOR_EPISODES_SELECT = 'monitorEpisodesSelect';
+export const MONITOR_CONTENTS_SELECT = 'monitorContentsSelect';
 export const MONITOR_NEW_ITEMS_SELECT = 'monitorNewItemsSelect';
 export const FLOAT = 'float';
 export const NUMBER = 'number';
@@ -31,7 +31,7 @@ export const all = [
   CHECK,
   DEVICE,
   KEY_VALUE_LIST,
-  MONITOR_EPISODES_SELECT,
+  MONITOR_CONTENTS_SELECT,
   MONITOR_NEW_ITEMS_SELECT,
   FLOAT,
   NUMBER,
@@ -60,7 +60,7 @@ export type InputType =
   | 'date'
   | 'device'
   | 'keyValueList'
-  | 'monitorEpisodesSelect'
+  | 'monitorContentsSelect'
   | 'monitorNewItemsSelect'
   | 'file'
   | 'float'

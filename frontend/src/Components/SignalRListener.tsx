@@ -164,12 +164,12 @@ function SignalRListener() {
         updateQueryClientItem(queryClient, ['/contentFile'], updatedItem, true);
 
         // Repopulate the page to handle recently imported file
-        repopulatePage('episodeFileUpdated');
+        repopulatePage('contentFileUpdated');
       } else if (body.action === 'deleted') {
         const id = body.resource.id;
 
         removeQueryClientItem(queryClient, ['/contentFile'], id);
-        repopulatePage('episodeFileDeleted');
+        repopulatePage('contentFileDeleted');
       }
 
       return;

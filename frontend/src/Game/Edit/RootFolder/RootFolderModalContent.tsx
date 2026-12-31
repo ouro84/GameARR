@@ -66,11 +66,11 @@ function RootFolderModalContent(props: RootFolderModalContentProps) {
             name="rootFolderPath"
             value={rootFolderPath}
             valueOptions={{
-              seriesFolder: data?.folder,
+              gameFolder: data?.folder,
               isWindows,
             }}
             selectedValueOptions={{
-              seriesFolder: data?.folder,
+              gameFolder: data?.folder,
               isWindows,
             }}
             onChange={onInputChange}

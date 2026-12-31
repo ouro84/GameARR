@@ -212,8 +212,8 @@ function MissingContent() {
 
     registerPagePopulator(repopulate, [
       'gameUpdated',
-      'episodeFileUpdated',
-      'episodeFileDeleted',
+      'contentFileUpdated',
+      'contentFileDeleted',
     ]);
 
     return () => {

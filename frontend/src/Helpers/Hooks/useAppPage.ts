@@ -19,7 +19,7 @@ const useAppPage = () => {
   const { isFetched: isCustomFiltersFetched, error: customFiltersError } =
     useCustomFilters();
 
-  const { isFetched: isSeriesFetched, error: seriesError } = useGames();
+  const { isFetched: isGamesFetched, error: gamesError } = useGames();
 
   const { isFetched: isSystemStatusFetched, error: systemStatusError } =
     useSystemStatus();
@@ -45,7 +45,7 @@ const useAppPage = () => {
     isCustomFiltersFetched &&
     isIndexerFlagsFetched &&
     isLanguageInitialized &&
-    isSeriesFetched &&
+    isGamesFetched &&
     isSystemStatusFetched &&
     isTagsFetched &&
     isTranslationsFetched &&
@@ -57,7 +57,7 @@ const useAppPage = () => {
     return {
       hasError: !!(
         customFiltersError ||
-        seriesError ||
+        gamesError ||
         uiSettingsError ||
         qualityProfilesError ||
         languagesError ||
@@ -67,7 +67,7 @@ const useAppPage = () => {
         translationsError
       ),
       errors: {
-        seriesError,
+        gamesError,
         customFiltersError,
         tagsError,
         uiSettingsError,
@@ -80,7 +80,7 @@ const useAppPage = () => {
     };
   }, [
     customFiltersError,
-    seriesError,
+    gamesError,
     uiSettingsError,
     qualityProfilesError,
     languagesError,

@@ -8,7 +8,7 @@ interface ErrorPageProps {
   version: string;
   isLocalStorageSupported: boolean;
   translationsError: ApiError | null;
-  seriesError: ApiError | null;
+  gamesError: ApiError | null;
   customFiltersError: ApiError | null;
   tagsError: ApiError | null;
   qualityProfilesError: ApiError | null;
@@ -21,7 +21,7 @@ function ErrorPage(props: ErrorPageProps) {
     version,
     isLocalStorageSupported,
     translationsError,
-    seriesError,
+    gamesError,
     customFiltersError,
     tagsError,
     qualityProfilesError,
@@ -38,10 +38,10 @@ function ErrorPage(props: ErrorPageProps) {
       translationsError,
       translate('FailedToLoadTranslationsFromApi')
     );
-  } else if (seriesError) {
+  } else if (gamesError) {
     errorMessage = getErrorMessage(
-      seriesError,
-      translate('FailedToLoadSeriesFromApi')
+      gamesError,
+      translate('FailedToLoadGamesFromApi')
     );
   } else if (customFiltersError) {
     errorMessage = getErrorMessage(

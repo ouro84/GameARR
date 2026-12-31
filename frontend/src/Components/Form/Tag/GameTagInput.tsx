@@ -4,14 +4,14 @@ import { InputChanged } from 'typings/inputs';
 import { useFormInputGroup } from '../FormInputGroupContext';
 import TagInput, { TagBase, TagInputProps } from './TagInput';
 
-interface SeriesTag extends TagBase {
+interface GameTag extends TagBase {
   id: number;
   name: string;
 }
 
-export interface SeriesTagInputProps<V>
+export interface GameTagInputProps<V>
   extends Omit<
-    TagInputProps<SeriesTag>,
+    TagInputProps<GameTag>,
     'tags' | 'tagList' | 'onTagAdd' | 'onTagDelete' | 'onChange'
   > {
   name: string;
@@ -19,12 +19,12 @@ export interface SeriesTagInputProps<V>
   onChange: (change: InputChanged<V>) => void;
 }
 
-function useSeriesTags(tags: number[]) {
+function useGameTags(tags: number[]) {
   const sortedTags = useSortedTagList();
   const filteredTagList = sortedTags.filter((tag) => !tags.includes(tag.id));
 
   return {
-    tags: tags.reduce((acc: SeriesTag[], tag) => {
+    tags: tags.reduce((acc: GameTag[], tag) => {
       const matchingTag = sortedTags.find((t) => t.id === tag);
 
       if (matchingTag) {
@@ -48,12 +48,12 @@ function useSeriesTags(tags: number[]) {
   };
 }
 
-export default function SeriesTagInput<V extends number | number[]>({
+export default function GameTagInput<V extends number | number[]>({
   name,
   value,
   onChange,
   ...otherProps
-}: SeriesTagInputProps<V>) {
+}: GameTagInputProps<V>) {
   const formInputActions = useFormInputGroup();
   const isArray = Array.isArray(value);
 
@@ -65,7 +65,7 @@ export default function SeriesTagInput<V extends number | number[]>({
     return value === 0 ? [] : [value as number];
   }, [isArray, value]);
 
-  const { tags, tagList, allTags } = useSeriesTags(arrayValue);
+  const { tags, tagList, allTags } = useGameTags(arrayValue);
 
   const handleTagCreated = useCallback(
     (tag: Tag) => {
@@ -84,7 +84,7 @@ export default function SeriesTagInput<V extends number | number[]>({
   const { addTag, addTagError } = useAddTag(handleTagCreated);
 
   const handleTagAdd = useCallback(
-    (newTag: SeriesTag) => {
+    (newTag: GameTag) => {
       if (newTag.id) {
         if (isArray) {
           onChange({ name, value: [...value, newTag.id] as V });

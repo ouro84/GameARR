@@ -15,7 +15,7 @@ import GameIndexPosterSelect from 'Game/Index/Select/GameIndexPosterSelect';
 import { useUiSettingsValues } from 'Settings/UI/useUiSettings';
 import formatDateTime from 'Utilities/Date/formatDateTime';
 import getRelativeDate from 'Utilities/Date/getRelativeDate';
-import getSeriesPath from 'Utilities/Series/getSeriesPath';
+import getGamePath from 'Utilities/Game/getGamePath';
 import translate from 'Utilities/String/translate';
 import useGameIndexItem from '../useGameIndexItem';
 import GameIndexPosterInfo from './GameIndexPosterInfo';
@@ -75,7 +75,7 @@ function GameIndexPoster(props: GameIndexPosterProps) {
 
   const onRefreshPress = useCallback(() => {
     executeCommand({
-      name: CommandNames.RefreshSeries,
+      name: CommandNames.RefreshGame,
       gameIds: [gameId],
     });
   }, [gameId, executeCommand]);
@@ -141,7 +141,7 @@ function GameIndexPoster(props: GameIndexPosterProps) {
     sizeOnDisk = 0,
   } = statistics;
 
-  const link = getSeriesPath({ id: gameId, titleSlug });
+  const link = getGamePath({ id: gameId, titleSlug });
 
   const elementStyle = {
     width: `${posterWidth}px`,

@@ -5,10 +5,10 @@ import Link from 'Components/Link/Link';
 import useKeyboardShortcuts from 'Helpers/Hooks/useKeyboardShortcuts';
 import { icons } from 'Helpers/Props';
 import translate from 'Utilities/String/translate';
+import GameSearchInput from './GameSearchInput';
 import KeyboardShortcutsModal from './KeyboardShortcutsModal';
 import PageHeaderActionsMenu from './PageHeaderActionsMenu';
 import PageHeaderToolsMenu from './PageHeaderToolsMenu';
-import SeriesSearchInput from './SeriesSearchInput';
 import styles from './PageHeader.module.css';
 
 function PageHeader() {
@@ -67,7 +67,7 @@ function PageHeader() {
         />
       </div>
 
-      <SeriesSearchInput />
+      <GameSearchInput />
 
       <div className={styles.right}>
         <IconButton

@@ -183,7 +183,7 @@ function EditImportListModalContent({
               </FormLabel>
 
               <FormInput
-                type={inputTypes.MONITOR_EPISODES_SELECT}
+                type={inputTypes.MONITOR_CONTENTS_SELECT}
                 name="shouldMonitor"
                 onChange={handleInputChange}
                 {...shouldMonitor}

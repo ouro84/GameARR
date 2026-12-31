@@ -63,7 +63,7 @@ function ChangeMonitoringModalContent({
             </FormLabel>
 
             <FormInput
-              type={inputTypes.MONITOR_EPISODES_SELECT}
+              type={inputTypes.MONITOR_CONTENTS_SELECT}
               name="monitor"
               value={monitor}
               includeNoChange={true}

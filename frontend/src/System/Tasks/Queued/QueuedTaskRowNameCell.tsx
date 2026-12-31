@@ -38,15 +38,15 @@ export default function QueuedTaskRowNameCell(
     gameIds.push(body.gameId);
   }
 
-  const series = useMultipleGames(gameIds);
-  const sortedSeries = series.sort(sortByProp('sortTitle'));
+  const games = useMultipleGames(gameIds);
+  const sortedGames = games.sort(sortByProp('sortTitle'));
 
   return (
     <TableRowCell>
       <span className={styles.commandName}>
         {commandName}
-        {sortedSeries.length ? (
-          <span> - {formatTitles(sortedSeries.map((s) => s.title))}</span>
+        {sortedGames.length ? (
+          <span> - {formatTitles(sortedGames.map((s) => s.title))}</span>
         ) : null}
         {'platformId' in body && body.platformId != null ? (
           <span>
