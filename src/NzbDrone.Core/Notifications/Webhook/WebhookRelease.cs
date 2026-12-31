@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Parser.Model;
-using NzbDrone.Core.Qualities;
 
 namespace NzbDrone.Core.Notifications.Webhook
 {
@@ -13,10 +12,9 @@ namespace NzbDrone.Core.Notifications.Webhook
         {
         }
 
-        public WebhookRelease(QualityModel quality, RemoteContent remoteContent)
+        public WebhookRelease(RemoteContent remoteContent)
         {
-            Quality = quality.Quality.Name;
-            QualityVersion = quality.Revision.Version;
+            Criteria = remoteContent.ParsedContentInfo.Criteria;
             ReleaseGroup = remoteContent.ParsedContentInfo.ReleaseGroup;
             ReleaseTitle = remoteContent.Release.Title;
             Indexer = remoteContent.Release.Indexer;
@@ -27,8 +25,7 @@ namespace NzbDrone.Core.Notifications.Webhook
             IndexerFlags = Enum.GetValues(typeof(IndexerFlags)).Cast<IndexerFlags>().Where(r => (remoteContent.Release.IndexerFlags & r) == r).Select(r => r.ToString()).ToList();
         }
 
-        public string Quality { get; set; }
-        public int QualityVersion { get; set; }
+        public ReleaseCriteria Criteria { get; set; }
         public string ReleaseGroup { get; set; }
         public string ReleaseTitle { get; set; }
         public string Indexer { get; set; }

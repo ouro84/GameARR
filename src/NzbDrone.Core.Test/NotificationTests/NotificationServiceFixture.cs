@@ -8,7 +8,6 @@ using NzbDrone.Core.Download.TrackedDownloads;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Notifications;
 using NzbDrone.Core.Parser.Model;
-using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
 using NzbDrone.Test.Common;
@@ -43,7 +42,7 @@ namespace NzbDrone.Core.Test.NotificationTests
             return new RemoteContent
             {
                 Game = _game,
-                ParsedContentInfo = new ParsedContentInfo { Quality = new QualityModel(Quality.Bluray1080p) },
+                ParsedContentInfo = new ParsedContentInfo { Criteria = new ReleaseCriteria { Regions = [Region.Europe] } },
                 Contents = platformIds
                     .SelectMany(s => Enumerable.Range(1, 2).Select(e => new Content { PlatformId = s, ContentNumber = e, Title = $"Content {e}" }))
                     .ToList()
@@ -78,7 +77,7 @@ namespace NzbDrone.Core.Test.NotificationTests
 
             Subject.Handle(new ContentGrabbedEvent(GivenRemoteContent(1, 2, 3)));
 
-            sent.Message.Should().Be("Game Title - Ports 1-3 [Bluray-1080p]");
+            sent.Message.Should().Be("Game Title - Ports 1-3 [Europe]");
         }
 
         [Test]
@@ -89,21 +88,30 @@ namespace NzbDrone.Core.Test.NotificationTests
 
             Subject.Handle(new ContentGrabbedEvent(GivenRemoteContent(2)));
 
-            sent.Message.Should().Be("Game Title - 2x01x02 - Content 1 + Content 2 [Bluray-1080p]");
+            sent.Message.Should().Be("Game Title - 2x01x02 - Content 1 + Content 2 [Europe]");
+        }
+
+        [Test]
+        public void should_leave_out_the_brackets_when_the_release_names_no_criterion()
+        {
+            var remoteContent = GivenRemoteContent(1, 2);
+            remoteContent.ParsedContentInfo.Criteria = new ReleaseCriteria();
+
+            GivenImportCompleteMessage(remoteContent).Should().Be("Game Title - Ports 1-2");
         }
 
         [Test]
         public void should_show_the_ports_when_several_ports_are_imported()
         {
             GivenImportCompleteMessage(GivenRemoteContent(1, 2, 3))
-                .Should().Be("Game Title - Ports 1-3 [Bluray-1080p]");
+                .Should().Be("Game Title - Ports 1-3 [Europe]");
         }
 
         [Test]
         public void should_list_ports_when_imported_ports_are_not_contiguous()
         {
             GivenImportCompleteMessage(GivenRemoteContent(1, 3))
-                .Should().Be("Game Title - Ports 1, 3 [Bluray-1080p]");
+                .Should().Be("Game Title - Ports 1, 3 [Europe]");
         }
     }
 }

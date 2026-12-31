@@ -1,6 +1,5 @@
 using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.Languages;
-using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Tv;
 using Sonarr.Api.V5.CustomFormats;
 using Sonarr.Http.REST;
@@ -13,7 +12,6 @@ public class ReleaseResource : RestResource
     public ReleaseInfoResource? Release { get; set; }
     public ReleaseDecisionResource? Decision { get; set; }
     public ReleaseHistoryResource? History { get; set; }
-    public int QualityWeight { get; set; }
     public List<Language> Languages { get; set; } = [];
     public int? MappedPlatformId { get; set; }
     public int[] MappedContentNumbers { get; set; } = [];
@@ -57,17 +55,6 @@ public static class ReleaseResourceMapper
         var release = decision.ToResource();
 
         release.ReleaseWeight = initialWeight;
-
-        if (release.ParsedInfo?.Quality == null)
-        {
-            release.QualityWeight = 0;
-        }
-        else
-        {
-            release.QualityWeight = Quality.DefaultQualityDefinitions.Single(q => q.Quality == release.ParsedInfo.Quality.Quality).Weight * 100;
-            release.QualityWeight += release.ParsedInfo.Quality.Revision.Real * 10;
-            release.QualityWeight += release.ParsedInfo.Quality.Revision.Version;
-        }
 
         return release;
     }

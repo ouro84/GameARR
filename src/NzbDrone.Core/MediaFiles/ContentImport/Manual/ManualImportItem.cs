@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.Languages;
-using NzbDrone.Core.Qualities;
+using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
@@ -17,8 +17,10 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
         public int? PlatformId { get; set; }
         public List<Content> Contents { get; set; }
         public int? ContentFileId { get; set; }
-        public QualityModel Quality { get; set; } = new();
         public List<Language> Languages { get; set; } = new();
+
+        // Null when the release is not known. Only to show it: the import reads it again.
+        public ReleaseCriteria Criteria { get; set; }
         public string ReleaseGroup { get; set; }
         public string DownloadId { get; set; }
         public List<CustomFormat> CustomFormats { get; set; } = new();

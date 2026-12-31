@@ -3,8 +3,8 @@
   min-width: var(--columnReleaseMinWidth);
 }
 
-.quality {
-  flex: 0 0 var(--columnQualityWidth);
+.criteria {
+  flex: 0 0 var(--columnCriteriaWidth);
 }
 
 .score {

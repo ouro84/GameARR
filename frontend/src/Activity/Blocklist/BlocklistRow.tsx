@@ -8,7 +8,7 @@ import Column from 'Components/Table/Column';
 import TableRow from 'Components/Table/TableRow';
 import ContentFormats from 'Content/ContentFormats';
 import ContentLanguages from 'Content/ContentLanguages';
-import ContentQuality from 'Content/ContentQuality';
+import ContentReleaseCriteria from 'Content/ContentReleaseCriteria';
 import GameTitleLink from 'Game/GameTitleLink';
 import { useGame } from 'Game/useGames';
 import { icons, kinds } from 'Helpers/Props';
@@ -28,7 +28,7 @@ function BlocklistRow({
   gameId,
   sourceTitle,
   languages,
-  quality,
+  criteria,
   customFormats,
   date,
   protocol,
@@ -110,10 +110,10 @@ function BlocklistRow({
           );
         }
 
-        if (name === 'quality') {
+        if (name === 'criteria') {
           return (
-            <TableRowCell key={name} className={styles.quality}>
-              <ContentQuality quality={quality} />
+            <TableRowCell key={name} className={styles.criteria}>
+              <ContentReleaseCriteria criteria={criteria} />
             </TableRowCell>
           );
         }

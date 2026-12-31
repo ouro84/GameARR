@@ -5,7 +5,6 @@ using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
-using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Statistics;
 using NzbDrone.Core.Tags;
 using NzbDrone.Core.Test.Framework;
@@ -56,13 +55,12 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
         Db.Insert(content);
     }
 
-    private void GivenContentFile(int gameId, long size, Quality quality = null)
+    private void GivenContentFile(int gameId, long size)
     {
         var contentFile = Builder<ContentFile>.CreateNew()
                                               .With(f => f.GameId = gameId)
                                               .With(f => f.RelativePath = $"Disc\\Content {_nextContentFileNumber++}.mkv")
                                               .With(f => f.Size = size)
-                                              .With(f => f.Quality = new QualityModel(quality ?? Quality.HDTV720p))
                                               .With(f => f.Languages = new List<Language> { Language.English })
                                               .BuildNew();
 
@@ -99,7 +97,6 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
         stats.UnreleasedContentCount.Should().Be(0);
         stats.ContentFileCount.Should().Be(0);
         stats.SizeOnDisk.Should().Be(0);
-        stats.QualityStatistics.Should().BeEmpty();
         stats.TagStatistics.Should().BeEmpty();
     }
 
@@ -253,8 +250,8 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
         GivenContent(game1.Id, monitored: true, releaseDate: DateTime.UtcNow.AddDays(-5));
         GivenContent(game2.Id, monitored: true, releaseDate: DateTime.UtcNow.AddDays(-5));
 
-        GivenContentFile(game1.Id, 100, Quality.HDTV720p);
-        GivenContentFile(game2.Id, 200, Quality.Bluray1080p);
+        GivenContentFile(game1.Id, 100);
+        GivenContentFile(game2.Id, 200);
 
         var stats = Subject.GetLibraryStatistics(new StatisticsFilter { RootFolderPaths = new List<string> { "/tv".AsOsAgnostic() } });
 
@@ -265,8 +262,6 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
         stats.CompletedPortCount.Should().Be(0);
         stats.ContentFileCount.Should().Be(1);
         stats.SizeOnDisk.Should().Be(100);
-        stats.QualityStatistics.Should().HaveCount(1);
-        stats.QualityStatistics[0].Quality.Should().Be(Quality.HDTV720p);
     }
 
     [Test]
@@ -462,29 +457,5 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
         stats.GameCount.Should().Be(1);
         stats.ContentFileCount.Should().Be(1);
         stats.SizeOnDisk.Should().Be(100);
-    }
-
-    [Test]
-    public void should_count_content_files_per_quality()
-    {
-        var game = GivenGame();
-
-        GivenContentFile(game.Id, 100, Quality.HDTV720p);
-        GivenContentFile(game.Id, 200, Quality.HDTV720p);
-        GivenContentFile(game.Id, 400, Quality.Bluray1080p);
-
-        var stats = Subject.GetLibraryStatistics();
-
-        stats.QualityStatistics.Should().HaveCount(2);
-
-        var hdtvStats = stats.QualityStatistics[0];
-        hdtvStats.Quality.Should().Be(Quality.HDTV720p);
-        hdtvStats.ContentFileCount.Should().Be(2);
-        hdtvStats.SizeOnDisk.Should().Be(300);
-
-        var blurayStats = stats.QualityStatistics[1];
-        blurayStats.Quality.Should().Be(Quality.Bluray1080p);
-        blurayStats.ContentFileCount.Should().Be(1);
-        blurayStats.SizeOnDisk.Should().Be(400);
     }
 }

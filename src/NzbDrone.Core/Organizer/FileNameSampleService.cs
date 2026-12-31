@@ -3,7 +3,6 @@ using System.Linq;
 using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Platforms;
-using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.Organizer
@@ -68,7 +67,6 @@ namespace NzbDrone.Core.Organizer
 
             var contentFile = new ContentFile
             {
-                Quality = new QualityModel(Quality.Unknown),
                 RelativePath = sample.SceneName,
                 SceneName = sample.SceneName,
                 ReleaseGroup = "RlsGrp"

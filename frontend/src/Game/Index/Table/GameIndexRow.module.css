@@ -81,12 +81,6 @@
   flex: 0 0 180px;
 }
 
-.contentFileQualities {
-  composes: cell;
-
-  flex: 0 0 220px;
-}
-
 .nextAiring,
 .previousAiring,
 .added {

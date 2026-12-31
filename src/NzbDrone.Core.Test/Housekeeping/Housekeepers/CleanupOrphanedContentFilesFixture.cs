@@ -6,7 +6,6 @@ using NUnit.Framework;
 using NzbDrone.Core.Housekeeping.Housekeepers;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
-using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
 
@@ -20,7 +19,6 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
         {
             var contentFile = Builder<ContentFile>.CreateNew()
                 .With(h => h.Languages = new List<Language> { Language.English })
-                .With(h => h.Quality = new QualityModel())
                 .BuildNew();
 
             Db.Insert(contentFile);
@@ -34,7 +32,6 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
             var contentFiles = Builder<ContentFile>.CreateListOfSize(2)
                 .All()
                 .With(h => h.Languages = new List<Language> { Language.English })
-                .With(h => h.Quality = new QualityModel())
                 .BuildListOfNew();
 
             Db.InsertMany(contentFiles);

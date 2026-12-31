@@ -14,7 +14,6 @@ using NzbDrone.Core.MediaFiles.ContentImport.Manual;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Platforms;
-using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
 using NzbDrone.Test.Common;
@@ -103,9 +102,20 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Manual
                 Path = @"C:\Test\Downloads\".AsOsAgnostic() + downloadId + "/Game.S01E01.720p.HDTV-Sonarr.mkv",
                 GameId = gameId,
                 ContentIds = new List<int> { gameId },
-                Quality = new QualityModel(Quality.HDTV720p),
                 DownloadId = downloadId
             };
+        }
+
+        [TestCase(@"C:\Test\Downloads\[SNES] Chrono Trigger (France) [FR].sfc", true)]
+        [TestCase(@"C:\Test\TV\Game One\[SNES] Chrono Trigger (France) [FR].sfc", false)]
+        public void should_take_a_single_file_from_outside_the_library_for_a_release(string path, bool expected)
+        {
+            var file = new ManualImportFile { Path = path.AsOsAgnostic(), GameId = 1, ContentIds = [1] };
+
+            Subject.Execute(new ManualImportCommand { Files = [file] });
+
+            Mocker.GetMock<IAggregationService>()
+                  .Verify(s => s.Augment(It.Is<LocalContent>(l => l.SceneSource == expected), It.IsAny<DownloadClientItem>()), Times.Once());
         }
 
         [Test]

@@ -8,8 +8,9 @@ import useContent, { ContentEntity } from 'Content/useContent';
 import { useContentFile } from 'ContentFile/ContentFileProvider';
 import { icons, kinds, sizes } from 'Helpers/Props';
 import isBefore from 'Utilities/Date/isBefore';
+import formatBytes from 'Utilities/Number/formatBytes';
 import translate from 'Utilities/String/translate';
-import ContentQuality from './ContentQuality';
+import ContentReleaseCriteria from './ContentReleaseCriteria';
 import styles from './ContentStatus.module.css';
 
 interface ContentStatusProps {
@@ -71,17 +72,15 @@ function ContentStatus({
   }
 
   if (hasContentFile) {
-    const quality = contentFile.quality;
-    const isCutoffNotMet = contentFile.qualityCutoffNotMet;
+    const { criteria, cutoffNotMet, size } = contentFile;
     const label = translate('ContentDownloaded');
 
     return (
       <StatusIndicator className={styles.center} label={label}>
-        <ContentQuality
-          quality={quality}
-          size={contentFile.size}
-          isCutoffNotMet={isCutoffNotMet}
-          title={label}
+        <ContentReleaseCriteria
+          criteria={criteria}
+          isCutoffNotMet={cutoffNotMet}
+          title={size ? `${label} - ${formatBytes(size)}` : label}
         />
       </StatusIndicator>
     );

@@ -9,7 +9,7 @@ using NzbDrone.Core.HealthCheck;
 using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Parser;
-using NzbDrone.Core.Qualities;
+using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.ThingiProvider;
 using NzbDrone.Core.Tv;
 using NzbDrone.Core.Tv.Events;
@@ -40,37 +40,26 @@ namespace NzbDrone.Core.Notifications
             _logger = logger;
         }
 
-        private string GetMessage(Game game, List<Content> contents, QualityModel quality)
+        private string GetMessage(Game game, List<Content> contents, ReleaseCriteria criteria)
         {
-            var qualityString = GetQualityString(quality);
+            var summary = criteria?.GetSummary();
+            var suffix = summary.IsNullOrWhiteSpace() ? string.Empty : $" [{summary}]";
 
             if (contents.Empty())
             {
-                return $"{game.Title} - [{qualityString}]";
+                return $"{game.Title}{suffix}";
             }
 
             if (contents.Select(e => e.PlatformId).Distinct().Count() > 1)
             {
-                return $"{game.Title} - {PlatformIdsFormatter.Format(contents.Select(e => e.PlatformId))} [{qualityString}]";
+                return $"{game.Title} - {PlatformIdsFormatter.Format(contents.Select(e => e.PlatformId))}{suffix}";
             }
 
             var contentNumbers = string.Concat(contents.Select(e => $"x{e.ContentNumber:00}"));
 
             var contentTitles = string.Join(" + ", contents.Select(e => e.Title));
 
-            return $"{game.Title} - {contents.First().PlatformId}{contentNumbers} - {contentTitles} [{qualityString}]";
-        }
-
-        private string GetQualityString(QualityModel quality)
-        {
-            var qualityString = quality.Quality.ToString();
-
-            if (quality.Revision.Version > 1)
-            {
-                qualityString += " Proper";
-            }
-
-            return qualityString;
+            return $"{game.Title} - {contents.First().PlatformId}{contentNumbers} - {contentTitles}{suffix}";
         }
 
         private bool ShouldHandleGame(ProviderDefinition definition, Game game)
@@ -116,9 +105,8 @@ namespace NzbDrone.Core.Notifications
         {
             var grabMessage = new GrabMessage
             {
-                Message = GetMessage(message.RemoteContent.Game, message.RemoteContent.Contents, message.RemoteContent.ParsedContentInfo.Quality),
+                Message = GetMessage(message.RemoteContent.Game, message.RemoteContent.Contents, message.RemoteContent.ParsedContentInfo.Criteria),
                 Game = message.RemoteContent.Game,
-                Quality = message.RemoteContent.ParsedContentInfo.Quality,
                 RemoteContent = message.RemoteContent,
                 DownloadClientType = message.DownloadClient,
                 DownloadClientName = message.DownloadClientName,
@@ -154,7 +142,7 @@ namespace NzbDrone.Core.Notifications
 
             var downloadMessage = new DownloadMessage
             {
-                Message = GetMessage(message.ContentInfo.Game, message.ContentInfo.Contents, message.ContentInfo.Quality),
+                Message = GetMessage(message.ContentInfo.Game, message.ContentInfo.Contents, message.ContentInfo.Criteria),
                 Game = message.ContentInfo.Game,
                 ContentInfo = message.ContentInfo,
                 ContentFile = message.ImportedContent,
@@ -194,7 +182,7 @@ namespace NzbDrone.Core.Notifications
 
             var downloadMessage = new ImportCompleteMessage
             {
-                Message = GetMessage(game, contents, parsedContentInfo.Quality),
+                Message = GetMessage(game, contents, parsedContentInfo.Criteria),
                 Game = game,
                 Contents = contents,
                 ContentFiles = message.ContentFiles,
@@ -204,7 +192,7 @@ namespace NzbDrone.Core.Notifications
                 SourcePath = message.TrackedDownload.DownloadItem.OutputPath.FullPath,
                 DestinationPath = message.ContentFiles.Select(e => Path.Join(game.Path, e.RelativePath)).ToList().GetLongestCommonPath(),
                 ReleaseGroup = parsedContentInfo.ReleaseGroup,
-                ReleaseQuality = parsedContentInfo.Quality
+                Criteria = parsedContentInfo.Criteria
             };
 
             foreach (var notification in _notificationFactory.OnImportCompleteEnabled())
@@ -236,7 +224,7 @@ namespace NzbDrone.Core.Notifications
 
             var downloadMessage = new ImportCompleteMessage
             {
-                Message = GetMessage(game, contents, parsedContentInfo.Quality),
+                Message = GetMessage(game, contents, parsedContentInfo.Criteria),
                 Game = game,
                 Contents = contents,
                 ContentFiles = message.ContentFiles,
@@ -244,7 +232,7 @@ namespace NzbDrone.Core.Notifications
                 SourceTitle = parsedContentInfo.ReleaseTitle,
                 DestinationPath = message.ContentFiles.Select(e => Path.Join(game.Path, e.RelativePath)).ToList().GetLongestCommonPath(),
                 ReleaseGroup = parsedContentInfo.ReleaseGroup,
-                ReleaseQuality = parsedContentInfo.Quality
+                Criteria = parsedContentInfo.Criteria
             };
 
             foreach (var notification in _notificationFactory.OnImportCompleteEnabled())
@@ -295,7 +283,7 @@ namespace NzbDrone.Core.Notifications
 
             if (game != null)
             {
-                mess = GetMessage(game, message.RemoteContent.Contents, message.RemoteContent.ParsedContentInfo.Quality);
+                mess = GetMessage(game, message.RemoteContent.Contents, message.RemoteContent.ParsedContentInfo.Criteria);
             }
 
             if (mess.IsNullOrWhiteSpace() && message.TrackedDownload.DownloadItem != null)
@@ -312,7 +300,6 @@ namespace NzbDrone.Core.Notifications
             {
                 Message = mess,
                 Game = game,
-                Quality = message.RemoteContent?.ParsedContentInfo?.Quality,
                 RemoteContent = message.RemoteContent,
                 TrackedDownload = message.TrackedDownload,
                 DownloadClientInfo = message.TrackedDownload.DownloadItem?.DownloadClientInfo,
@@ -350,7 +337,7 @@ namespace NzbDrone.Core.Notifications
             }
 
             var deleteMessage = new ContentFileDeleteMessage();
-            deleteMessage.Message = GetMessage(message.ContentFile.Game, message.ContentFile.Contents, message.ContentFile.Quality);
+            deleteMessage.Message = GetMessage(message.ContentFile.Game, message.ContentFile.Contents, message.ContentFile.Criteria);
             deleteMessage.Game = message.ContentFile.Game;
             deleteMessage.ContentFile = message.ContentFile;
             deleteMessage.Reason = message.Reason;

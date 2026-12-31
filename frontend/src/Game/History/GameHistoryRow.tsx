@@ -12,15 +12,15 @@ import Popover from 'Components/Tooltip/Popover';
 import ContentFormats from 'Content/ContentFormats';
 import ContentLanguages from 'Content/ContentLanguages';
 import ContentNumber from 'Content/ContentNumber';
-import ContentQuality from 'Content/ContentQuality';
+import ContentReleaseCriteria from 'Content/ContentReleaseCriteria';
 import PortContentNumber from 'Content/PortContentNumber';
 import useContent from 'Content/useContent';
 import { useGame } from 'Game/useGames';
 import { icons, kinds, tooltipPositions } from 'Helpers/Props';
 import Language from 'Language/Language';
-import { QualityModel } from 'Quality/Quality';
 import { CustomFormat } from 'Settings/CustomFormats/CustomFormats/useCustomFormats';
 import { HistoryData, HistoryEventType } from 'typings/History';
+import ReleaseCriteria from 'typings/ReleaseCriteria';
 import formatCustomFormatScore from 'Utilities/Number/formatCustomFormatScore';
 import translate from 'Utilities/String/translate';
 import styles from './GameHistoryRow.module.css';
@@ -32,8 +32,8 @@ interface GameHistoryRowProps {
   eventType: HistoryEventType;
   sourceTitle: string;
   languages?: Language[];
-  quality: QualityModel;
-  qualityCutoffNotMet: boolean;
+  criteria?: ReleaseCriteria;
+  cutoffNotMet: boolean;
   customFormats?: CustomFormat[];
   date: string;
   data: HistoryData;
@@ -49,8 +49,8 @@ function GameHistoryRow({
   eventType,
   sourceTitle,
   languages = [],
-  quality,
-  qualityCutoffNotMet,
+  criteria,
+  cutoffNotMet,
   customFormats = [],
   date,
   data,
@@ -124,9 +124,9 @@ function GameHistoryRow({
       </TableRowCell>
 
       <TableRowCell>
-        <ContentQuality
-          quality={quality}
-          isCutoffNotMet={qualityCutoffNotMet}
+        <ContentReleaseCriteria
+          criteria={criteria}
+          isCutoffNotMet={cutoffNotMet}
         />
       </TableRowCell>
 

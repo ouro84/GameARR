@@ -45,7 +45,6 @@ import {
   FileArchive,
   FileOutput,
   FileQuestion,
-  FileText,
   Flag,
   FlaskConical,
   Folder,
@@ -166,7 +165,6 @@ export const INTERACTIVE_IMPORT = FolderInput;
 export const KEYBOARD = Keyboard;
 export const LOGOUT = LogOut;
 export const MANAGE = ListChecks;
-export const MEDIA_INFO = FileText;
 export const MISSING = TriangleAlert;
 export const MONITORED = Bookmark;
 export const NETWORK = Radio;

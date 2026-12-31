@@ -16,7 +16,6 @@ using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Platforms;
-using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
@@ -25,7 +24,7 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
     {
         List<ManualImportItem> GetMediaFiles(int gameId, int? platformId);
         List<ManualImportItem> GetMediaFiles(string path, string downloadId, int? gameId, bool filterExistingFiles);
-        ManualImportItem ReprocessItem(string path, string downloadId, int gameId, int? platformId, List<int> contentIds, string releaseGroup, QualityModel quality, List<Language> languages, int indexerFlags);
+        ManualImportItem ReprocessItem(string path, string downloadId, int gameId, int? platformId, List<int> contentIds, string releaseGroup, List<Language> languages, int indexerFlags);
     }
 
     public class ManualImportService : IExecute<ManualImportCommand>, IManualImportService
@@ -107,7 +106,6 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
                         PlatformId = null,
                         Contents = new List<Content>(),
                         ReleaseGroup = null,
-                        Quality = new QualityModel(Quality.Unknown),
                         Languages = new List<Language> { Language.Unknown },
                         Size = _diskProvider.GetElementSize(element.Path),
                         Rejections = element.Rejection == null ? [] : [element.Rejection]
@@ -147,7 +145,7 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
             return ProcessFolder(path, downloadId, gameId, filterExistingFiles);
         }
 
-        public ManualImportItem ReprocessItem(string path, string downloadId, int gameId, int? platformId, List<int> contentIds, string releaseGroup, QualityModel quality, List<Language> languages, int indexerFlags)
+        public ManualImportItem ReprocessItem(string path, string downloadId, int gameId, int? platformId, List<int> contentIds, string releaseGroup, List<Language> languages, int indexerFlags)
         {
             var rootFolder = Path.GetDirectoryName(path);
             var isFolder = _diskProvider.FolderExists(path);
@@ -166,7 +164,6 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
                 var downloadClientItem = GetTrackedDownload(downloadId)?.DownloadItem;
                 var contents = _contentService.GetContents(contentIds);
                 var finalReleaseGroup = releaseGroup ?? Parser.Parser.ParsePath(path, isFolder)?.ReleaseGroup;
-                var finalQuality = quality.Quality == Quality.Unknown ? QualityParser.ParseQuality(path) : quality;
                 var finalLanguages =
                     languages?.Count <= 1 && (languages?.SingleOrDefault() ?? Language.Unknown) == Language.Unknown
                         ? languageParse
@@ -185,7 +182,6 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
                 localContent.Size = _diskProvider.GetElementSize(path);
                 localContent.ReleaseGroup = finalReleaseGroup;
                 localContent.Languages = finalLanguages;
-                localContent.Quality = finalQuality;
                 localContent.IndexerFlags = (IndexerFlags)indexerFlags;
 
                 _localContentFormatCalculator.UpdateContentCustomFormats(localContent);
@@ -197,7 +193,6 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
                 localContent.Game = game;
                 localContent.Contents = contents;
                 localContent.ReleaseGroup = finalReleaseGroup;
-                localContent.Quality = finalQuality;
                 localContent.Languages = finalLanguages;
                 localContent.IndexerFlags = (IndexerFlags)indexerFlags;
 
@@ -212,19 +207,20 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
                 return item;
             }
 
-            // This case will happen if the user selected a port, but didn't select the contents in the port then changed the language or quality.
+            // This case will happen if the user selected a port, but didn't select the contents in the port then changed the language.
             // Instead of overriding their port selection let it persist and reject it with an appropriate error.
 
             if (platformId.HasValue)
             {
                 var downloadClientItem = GetTrackedDownload(downloadId)?.DownloadItem;
+                var fileContentInfo = Parser.Parser.ParsePath(path, isFolder);
 
                 var localContent = new LocalContent
                 {
                     Game = game,
                     Contents = new List<Content>(),
                     IsFolder = isFolder,
-                    FileContentInfo = Parser.Parser.ParsePath(path, isFolder),
+                    FileContentInfo = fileContentInfo,
                     DownloadClientContentInfo = downloadClientItem == null
                         ? null
                         : GameReleaseParser.Parse(downloadClientItem.Title),
@@ -233,9 +229,9 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
                     SceneSource = SceneSource(game, rootFolder),
                     ExistingFile = game.Path.IsParentPath(path),
                     Size = _diskProvider.GetElementSize(path),
-                    ReleaseGroup = releaseGroup ?? Parser.Parser.ParsePath(path, isFolder)?.ReleaseGroup,
+                    ReleaseGroup = releaseGroup ?? fileContentInfo?.ReleaseGroup,
+                    Criteria = GetCriteria(fileContentInfo),
                     Languages = languages?.Count <= 1 && (languages?.SingleOrDefault() ?? Language.Unknown) == Language.Unknown ? LanguageParser.ParseLanguages(path) : languages,
-                    Quality = quality.Quality == Quality.Unknown ? QualityParser.ParseQuality(path) : quality,
                     IndexerFlags = (IndexerFlags)indexerFlags
                 };
 
@@ -334,7 +330,7 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
                     localContent.Path = path;
                     localContent.IsFolder = isFolder;
                     localContent.ReleaseGroup = fileContentInfo?.ReleaseGroup;
-                    localContent.Quality = QualityParser.ParseQuality(path);
+                    localContent.Criteria = GetCriteria(fileContentInfo);
                     localContent.Languages = LanguageParser.ParseLanguages(path);
 
                     var ambiguousGames = candidateMatches.FirstOrDefault(c => c.IsAmbiguous());
@@ -390,13 +386,18 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
                 var localContent = new LocalContent();
                 localContent.Path = path;
                 localContent.IsFolder = _diskProvider.FolderExists(path);
-                localContent.Quality = new QualityModel(Quality.Unknown);
                 localContent.Languages = new List<Language> { Language.Unknown };
 
                 items.Add(MapItem(new ImportDecision(localContent), rootFolder, null, null));
             }
 
             return items;
+        }
+
+        // A name that gives no criterion is not taken for the name of a release, as in AggregateCriteria
+        private static ReleaseCriteria GetCriteria(ParsedContentInfo contentInfo)
+        {
+            return contentInfo?.Criteria is { IsEmpty: false } criteria ? criteria : null;
         }
 
         private static string GetName(string path, bool isFolder)
@@ -451,8 +452,8 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
             }
 
             item.ReleaseGroup = decision.LocalContent.ReleaseGroup;
-            item.Quality = decision.LocalContent.Quality;
             item.Languages = decision.LocalContent.Languages;
+            item.Criteria = decision.LocalContent.Criteria;
             item.Size = _diskProvider.GetElementSize(decision.LocalContent.Path);
             item.Rejections = decision.Rejections;
             item.IndexerFlags = (int)decision.LocalContent.IndexerFlags;
@@ -483,8 +484,8 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
             item.PlatformId = contentFile.PlatformId;
             item.Contents = contents.Where(e => e.ContentFileId == contentFile.Id).ToList();
             item.ReleaseGroup = contentFile.ReleaseGroup;
-            item.Quality = contentFile.Quality;
             item.Languages = contentFile.Languages;
+            item.Criteria = contentFile.Criteria;
             item.IndexerFlags = (int)contentFile.IndexerFlags;
             item.Size = _diskProvider.GetElementSize(item.Path);
             item.Rejections = Enumerable.Empty<ImportRejection>();
@@ -547,12 +548,12 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
                 var localContent = new LocalContent
                 {
                     ExistingFile = existingFile,
+                    SceneSource = !existingFile,
                     Contents = contents,
                     FileContentInfo = fileContentInfo,
                     Path = element.Path,
                     IsFolder = element.IsFolder,
                     ReleaseGroup = file.ReleaseGroup,
-                    Quality = file.Quality,
                     Languages = file.Languages,
                     IndexerFlags = (IndexerFlags)file.IndexerFlags,
                     Game = game,
@@ -569,7 +570,6 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
                 if (file.FolderName.IsNotNullOrWhiteSpace())
                 {
                     localContent.FolderContentInfo = GameReleaseParser.Parse(file.FolderName);
-                    localContent.SceneSource = !existingFile;
                 }
 
                 // Augment content file so imported files have all additional information an automatic import would
@@ -579,7 +579,6 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
                 localContent.Game = game;
                 localContent.Contents = contents;
                 localContent.ReleaseGroup = file.ReleaseGroup;
-                localContent.Quality = file.Quality;
                 localContent.IndexerFlags = (IndexerFlags)file.IndexerFlags;
 
                 if (file.Languages is { Count: > 0 } && file.Languages.All(l => l is not null && l.IsValid()))

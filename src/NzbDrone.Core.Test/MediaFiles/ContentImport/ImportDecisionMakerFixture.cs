@@ -11,7 +11,6 @@ using NzbDrone.Core.MediaFiles.ContentImport;
 using NzbDrone.Core.MediaFiles.ContentImport.Aggregation;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Platforms;
-using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
 using NzbDrone.Test.Common;
@@ -24,7 +23,6 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport
         private List<string> _videoFiles;
         private LocalContent _localContent;
         private Game _game;
-        private QualityModel _quality;
 
         private Mock<IImportDecisionEngineSpecification> _pass1;
         private Mock<IImportDecisionEngineSpecification> _pass2;
@@ -57,12 +55,9 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport
                                      .With(e => e.Path = @"C:\Test\Game".AsOsAgnostic())
                                      .Build();
 
-            _quality = new QualityModel(Quality.DVD);
-
             _localContent = new LocalContent
             {
                 Game = _game,
-                Quality = _quality,
                 Languages = new List<Language> { Language.Spanish },
                 Contents = new List<Content> { new Content() },
                 Path = @"C:\Test\Unsorted\The.Office.S03E115.DVDRip.Spanish.XviD-OSiTV.avi"

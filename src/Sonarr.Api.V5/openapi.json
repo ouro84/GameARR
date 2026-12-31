@@ -3393,17 +3393,6 @@
             }
           },
           {
-            "name": "quality",
-            "in": "query",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "integer",
-                "format": "int32"
-              }
-            }
-          },
-          {
             "name": "includeSubresources",
             "in": "query",
             "schema": {
@@ -5837,132 +5826,6 @@
         }
       }
     },
-    "/api/v5/qualitydefinition/{id}": {
-      "put": {
-        "tags": [
-          "QualityDefinition"
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/QualityDefinitionResource"
-              }
-            }
-          }
-        },
-        "responses": {
-          "202": {
-            "description": "Accepted",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/QualityDefinitionResource"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found"
-          }
-        }
-      },
-      "get": {
-        "tags": [
-          "QualityDefinition"
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/QualityDefinitionResource"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found"
-          }
-        }
-      }
-    },
-    "/api/v5/qualitydefinition": {
-      "get": {
-        "tags": [
-          "QualityDefinition"
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/QualityDefinitionResource"
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
-      "put": {
-        "tags": [
-          "QualityDefinition"
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/components/schemas/QualityDefinitionResource"
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/QualityDefinitionResource"
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/v5/queue/{id}": {
       "delete": {
         "tags": [
@@ -6120,17 +5983,6 @@
           },
           {
             "name": "languages",
-            "in": "query",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "integer",
-                "format": "int32"
-              }
-            }
-          },
-          {
-            "name": "quality",
             "in": "query",
             "schema": {
               "type": "array",
@@ -7712,7 +7564,6 @@
           "customFormats",
           "game",
           "languages",
-          "quality",
           "sourceTitle"
         ],
         "type": "object",
@@ -7744,8 +7595,8 @@
             },
             "nullable": true
           },
-          "quality": {
-            "$ref": "#/components/schemas/QualityModel"
+          "criteria": {
+            "$ref": "#/components/schemas/ReleaseCriteria"
           },
           "customFormats": {
             "type": "array",
@@ -8198,9 +8049,6 @@
             },
             "nullable": true
           },
-          "quality": {
-            "$ref": "#/components/schemas/QualityModel"
-          },
           "criteria": {
             "$ref": "#/components/schemas/ReleaseCriteria"
           },
@@ -8220,7 +8068,7 @@
             "format": "int32",
             "nullable": true
           },
-          "qualityCutoffNotMet": {
+          "cutoffNotMet": {
             "type": "boolean"
           }
         },
@@ -9196,13 +9044,6 @@
             },
             "nullable": true
           },
-          "contentFileQualities": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Quality"
-            },
-            "nullable": true
-          },
           "percentOfContents": {
             "type": "number",
             "format": "double",
@@ -9491,7 +9332,6 @@
           "customFormats",
           "data",
           "languages",
-          "quality",
           "sourceTitle"
         ],
         "type": "object",
@@ -9519,9 +9359,6 @@
             },
             "nullable": true
           },
-          "quality": {
-            "$ref": "#/components/schemas/QualityModel"
-          },
           "criteria": {
             "$ref": "#/components/schemas/ReleaseCriteria"
           },
@@ -9536,7 +9373,7 @@
             "type": "integer",
             "format": "int32"
           },
-          "qualityCutoffNotMet": {
+          "cutoffNotMet": {
             "type": "boolean"
           },
           "date": {
@@ -10250,9 +10087,6 @@
             },
             "nullable": true
           },
-          "quality": {
-            "$ref": "#/components/schemas/QualityModel"
-          },
           "languages": {
             "type": "array",
             "items": {
@@ -10344,9 +10178,6 @@
             "type": "string",
             "nullable": true
           },
-          "quality": {
-            "$ref": "#/components/schemas/QualityModel"
-          },
           "languages": {
             "type": "array",
             "items": {
@@ -10354,9 +10185,8 @@
             },
             "nullable": true
           },
-          "qualityWeight": {
-            "type": "integer",
-            "format": "int32"
+          "criteria": {
+            "$ref": "#/components/schemas/ReleaseCriteria"
           },
           "downloadId": {
             "type": "string",
@@ -10434,9 +10264,6 @@
             "type": "integer",
             "format": "int32",
             "nullable": true
-          },
-          "downloadPropersAndRepacks": {
-            "$ref": "#/components/schemas/ProperDownloadTypes"
           },
           "createEmptyGameFolders": {
             "type": "boolean"
@@ -10633,9 +10460,6 @@
             "format": "int32",
             "nullable": true
           },
-          "quality": {
-            "$ref": "#/components/schemas/QualityModel"
-          },
           "languages": {
             "type": "array",
             "items": {
@@ -10706,9 +10530,6 @@
             "type": "string",
             "nullable": true
           },
-          "quality": {
-            "$ref": "#/components/schemas/QualityModel"
-          },
           "criteria": {
             "$ref": "#/components/schemas/ReleaseCriteria"
           },
@@ -10746,9 +10567,6 @@
       "ParsedContentInfoResource": {
         "type": "object",
         "properties": {
-          "quality": {
-            "$ref": "#/components/schemas/QualityModel"
-          },
           "criteria": {
             "$ref": "#/components/schemas/ReleaseCriteria"
           },
@@ -10895,13 +10713,6 @@
             "type": "array",
             "items": {
               "type": "string"
-            },
-            "nullable": true
-          },
-          "contentFileQualities": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Quality"
             },
             "nullable": true
           },
@@ -11052,14 +10863,6 @@
         },
         "additionalProperties": false
       },
-      "ProperDownloadTypes": {
-        "enum": [
-          "preferAndUpgrade",
-          "doNotUpgrade",
-          "doNotPrefer"
-        ],
-        "type": "string"
-      },
       "ProviderMessage": {
         "type": "object",
         "properties": {
@@ -11109,93 +10912,6 @@
           "socks5"
         ],
         "type": "string"
-      },
-      "Quality": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "name": {
-            "type": "string",
-            "nullable": true
-          },
-          "source": {
-            "$ref": "#/components/schemas/QualitySource"
-          },
-          "resolution": {
-            "type": "integer",
-            "format": "int32"
-          }
-        },
-        "additionalProperties": false
-      },
-      "QualityDefinitionResource": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "quality": {
-            "$ref": "#/components/schemas/Quality"
-          },
-          "title": {
-            "type": "string",
-            "nullable": true
-          },
-          "weight": {
-            "type": "integer",
-            "format": "int32"
-          }
-        },
-        "additionalProperties": false
-      },
-      "QualityModel": {
-        "type": "object",
-        "properties": {
-          "quality": {
-            "$ref": "#/components/schemas/Quality"
-          },
-          "revision": {
-            "$ref": "#/components/schemas/Revision"
-          }
-        },
-        "additionalProperties": false
-      },
-      "QualitySource": {
-        "enum": [
-          "unknown",
-          "television",
-          "televisionRaw",
-          "web",
-          "webRip",
-          "dvd",
-          "bluray",
-          "blurayRaw"
-        ],
-        "type": "string"
-      },
-      "QualityStatisticsResource": {
-        "required": [
-          "quality"
-        ],
-        "type": "object",
-        "properties": {
-          "quality": {
-            "$ref": "#/components/schemas/Quality"
-          },
-          "contentFileCount": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "sizeOnDisk": {
-            "type": "integer",
-            "format": "int64"
-          }
-        },
-        "additionalProperties": false
       },
       "QueueBlocklistMethod": {
         "enum": [
@@ -11291,9 +11007,6 @@
               "$ref": "#/components/schemas/Language"
             },
             "nullable": true
-          },
-          "quality": {
-            "$ref": "#/components/schemas/QualityModel"
           },
           "criteria": {
             "$ref": "#/components/schemas/ReleaseCriteria"
@@ -11888,10 +11601,6 @@
           "history": {
             "$ref": "#/components/schemas/ReleaseHistoryResource"
           },
-          "qualityWeight": {
-            "type": "integer",
-            "format": "int32"
-          },
           "languages": {
             "type": "array",
             "items": {
@@ -12016,23 +11725,6 @@
         ],
         "type": "string"
       },
-      "Revision": {
-        "type": "object",
-        "properties": {
-          "version": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "real": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "isRepack": {
-            "type": "boolean"
-          }
-        },
-        "additionalProperties": false
-      },
       "RootFolderResource": {
         "type": "object",
         "properties": {
@@ -12147,7 +11839,6 @@
       },
       "StatisticsResource": {
         "required": [
-          "qualityStatistics",
           "tagStatistics"
         ],
         "type": "object",
@@ -12219,13 +11910,6 @@
           "sizeOnDisk": {
             "type": "integer",
             "format": "int64"
-          },
-          "qualityStatistics": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/QualityStatisticsResource"
-            },
-            "nullable": true
           },
           "tagStatistics": {
             "type": "array",
@@ -12858,9 +12542,6 @@
     },
     {
       "name": "PortMonitor"
-    },
-    {
-      "name": "QualityDefinition"
     },
     {
       "name": "Queue"

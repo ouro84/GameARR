@@ -2,7 +2,6 @@ using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Organizer;
-using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
 
@@ -20,10 +19,6 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
             Mocker.GetMock<INamingConfigService>()
                   .Setup(c => c.GetConfig()).Returns(_namingConfig);
-
-            Mocker.GetMock<IQualityDefinitionService>()
-                  .Setup(v => v.Get(Quality.Unknown))
-                  .Returns(new QualityDefinition(Quality.Unknown));
         }
 
         [Test]
@@ -91,7 +86,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
         private static ContentFile GivenContentFile()
         {
-            return new ContentFile { Quality = new QualityModel(Quality.Unknown) };
+            return new ContentFile();
         }
     }
 }

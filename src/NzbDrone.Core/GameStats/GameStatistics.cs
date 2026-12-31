@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using NzbDrone.Core.Datastore;
-using NzbDrone.Core.Qualities;
 
 namespace NzbDrone.Core.GameStats
 {
@@ -16,7 +15,6 @@ namespace NzbDrone.Core.GameStats
         public int MonitoredContentCount { get; set; }
         public long SizeOnDisk { get; set; }
         public List<string> ReleaseGroups { get; set; }
-        public List<Quality> ContentFileQualities { get; set; }
         public List<PortStatistics> PortStatistics { get; set; }
     }
 }

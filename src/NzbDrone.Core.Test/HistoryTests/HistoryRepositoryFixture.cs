@@ -7,7 +7,6 @@ using NzbDrone.Core.Download;
 using NzbDrone.Core.History;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Parser.Model;
-using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
 
@@ -36,7 +35,6 @@ namespace NzbDrone.Core.Test.HistoryTests
         {
             var history = Builder<ContentHistory>.CreateNew()
                 .With(c => c.Languages = new List<Language> { Language.English })
-                .With(c => c.Quality = new QualityModel())
                 .BuildNew();
 
             history.Data.Add("key1", "value1");
@@ -52,7 +50,6 @@ namespace NzbDrone.Core.Test.HistoryTests
         {
             var history = Builder<ContentHistory>.CreateNew()
                 .With(c => c.Languages = new List<Language> { Language.English })
-                .With(c => c.Quality = new QualityModel())
                 .With(c => c.Criteria = new ReleaseCriteria { Regions = [Region.Europe], Formats = ["ISO"] })
                 .BuildNew();
 
@@ -74,7 +71,6 @@ namespace NzbDrone.Core.Test.HistoryTests
 
             var history = Builder<ContentHistory>.CreateNew()
                 .With(h => h.Languages = new List<Language> { Language.English })
-                .With(h => h.Quality = new QualityModel())
                 .With(h => h.GameId = game.Id)
                 .With(h => h.ContentId = content.Id)
                 .BuildNew();
@@ -101,7 +97,6 @@ namespace NzbDrone.Core.Test.HistoryTests
 
             var history = Builder<ContentHistory>.CreateNew()
                 .With(h => h.Languages = new List<Language> { Language.English })
-                .With(h => h.Quality = new QualityModel())
                 .With(h => h.GameId = game.Id)
                 .With(h => h.ContentId = content.Id)
                 .BuildNew();
@@ -118,26 +113,25 @@ namespace NzbDrone.Core.Test.HistoryTests
         [Test]
         public void should_get_download_history()
         {
-            var historyBluray = Builder<ContentHistory>.CreateNew()
+            var items = Builder<ContentHistory>.CreateListOfSize(4)
+                .All()
+                .With(c => c.Id = 0)
                 .With(c => c.Languages = new List<Language> { Language.English })
-                .With(c => c.Quality = new QualityModel(Quality.Bluray1080p))
                 .With(c => c.GameId = 12)
                 .With(c => c.EventType = ContentHistoryEventType.Grabbed)
-                .BuildNew();
+                .TheFirst(1)
+                .With(c => c.EventType = ContentHistoryEventType.DownloadFailed)
+                .TheNext(1)
+                .With(c => c.EventType = ContentHistoryEventType.ContentFileRenamed)
+                .TheNext(1)
+                .With(c => c.GameId = 13)
+                .BuildListOfNew();
 
-            var historyDvd = Builder<ContentHistory>.CreateNew()
-                .With(c => c.Languages = new List<Language> { Language.English })
-                .With(c => c.Quality = new QualityModel(Quality.DVD))
-                .With(c => c.GameId = 12)
-                .With(c => c.EventType = ContentHistoryEventType.Grabbed)
-             .BuildNew();
+            Db.InsertMany(items);
 
-            Subject.Insert(historyBluray);
-            Subject.Insert(historyDvd);
+            var downloadHistory = Subject.FindDownloadHistory(12);
 
-            var downloadHistory = Subject.FindDownloadHistory(12, new QualityModel(Quality.Bluray1080p));
-
-            downloadHistory.Should().HaveCount(1);
+            downloadHistory.Select(h => h.EventType).Should().BeEquivalentTo([ContentHistoryEventType.DownloadFailed, ContentHistoryEventType.Grabbed]);
         }
 
         [Test]
@@ -150,7 +144,6 @@ namespace NzbDrone.Core.Test.HistoryTests
                 .With(c => c.GameId = _game1.Id)
                 .All()
                 .With(c => c.Id = 0)
-                .With(c => c.Quality = new QualityModel(Quality.Bluray1080p))
                 .With(c => c.Languages = new List<Language> { Language.English })
                 .With(c => c.EventType = ContentHistoryEventType.Grabbed)
                 .BuildListOfNew();
@@ -175,7 +168,7 @@ namespace NzbDrone.Core.Test.HistoryTests
             var remoteContent = new RemoteContent
             {
                 GameMatchType = GameMatchType.Alias,
-                ParsedContentInfo = new ParsedContentInfo { Quality = new QualityModel(Quality.Bluray1080p) },
+                ParsedContentInfo = new ParsedContentInfo(),
                 Release = new ReleaseInfo { Title = "Game.Title-GROUP" },
                 Contents = [new Content { Id = 1, GameId = 2 }],
                 Languages = [Language.English]

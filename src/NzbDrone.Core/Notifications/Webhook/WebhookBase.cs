@@ -32,7 +32,6 @@ namespace NzbDrone.Core.Notifications.Webhook
         protected WebhookGrabPayload BuildOnGrabPayload(GrabMessage message)
         {
             var remoteContent = message.RemoteContent;
-            var quality = message.Quality;
 
             return new WebhookGrabPayload
             {
@@ -41,7 +40,7 @@ namespace NzbDrone.Core.Notifications.Webhook
                 ApplicationUrl = _configService.ApplicationUrl,
                 Game = GetGame(message.Game),
                 Contents = remoteContent.Contents.ConvertAll(x => new WebhookContent(x)),
-                Release = new WebhookRelease(quality, remoteContent),
+                Release = new WebhookRelease(remoteContent),
                 DownloadClient = message.DownloadClientName,
                 DownloadClientType = message.DownloadClientType,
                 DownloadId = message.DownloadId,
@@ -185,7 +184,6 @@ namespace NzbDrone.Core.Notifications.Webhook
         protected WebhookManualInteractionPayload BuildManualInteractionRequiredPayload(ManualInteractionRequiredMessage message)
         {
             var remoteContent = message.RemoteContent;
-            var quality = message.Quality;
 
             return new WebhookManualInteractionPayload
             {
@@ -194,7 +192,7 @@ namespace NzbDrone.Core.Notifications.Webhook
                 ApplicationUrl = _configService.ApplicationUrl,
                 Game = GetGame(message.Game),
                 Contents = remoteContent.Contents.ConvertAll(x => new WebhookContent(x)),
-                DownloadInfo = new WebhookDownloadClientItem(quality, message.TrackedDownload.DownloadItem),
+                DownloadInfo = new WebhookDownloadClientItem(remoteContent.ParsedContentInfo?.Criteria, message.TrackedDownload.DownloadItem),
                 DownloadClient = message.DownloadClientInfo?.Name,
                 DownloadClientType = message.DownloadClientInfo?.Type,
                 DownloadId = message.DownloadId,

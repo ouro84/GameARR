@@ -2,9 +2,9 @@ import ModelBase from 'App/ModelBase';
 import Content from 'Content/Content';
 import Game from 'Game/Game';
 import Language from 'Language/Language';
-import { QualityModel } from 'Quality/Quality';
 import { CustomFormat } from 'Settings/CustomFormats/CustomFormats/useCustomFormats';
 import Rejection from 'typings/Rejection';
+import ReleaseCriteria from 'typings/ReleaseCriteria';
 
 export interface InteractiveImportCommandOptions {
   path: string;
@@ -12,7 +12,6 @@ export interface InteractiveImportCommandOptions {
   gameId: number;
   contentIds: number[];
   releaseGroup?: string;
-  quality: QualityModel;
   languages: Language[];
   indexerFlags: number;
   downloadId?: string;
@@ -26,12 +25,11 @@ interface InteractiveImport extends ModelBase {
   name: string;
   size: number;
   releaseGroup: string;
-  quality: QualityModel;
+  criteria?: ReleaseCriteria;
   languages: Language[];
   game?: Game;
   platformId: number;
   contents: Content[];
-  qualityWeight: number;
   customFormats: CustomFormat[];
   indexerFlags: number;
   rejections: Rejection[];

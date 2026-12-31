@@ -7,7 +7,7 @@ using NUnit.Framework;
 using NzbDrone.Core.History;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
-using NzbDrone.Core.Qualities;
+using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
 
@@ -32,7 +32,6 @@ namespace NzbDrone.Core.Test.Datastore
         {
             var contentFile = Builder<ContentFile>.CreateNew()
                 .With(c => c.Languages = new List<Language> { Language.English })
-                .With(c => c.Quality = new QualityModel())
                 .BuildNew();
 
             Db.Insert(contentFile);
@@ -70,18 +69,17 @@ namespace NzbDrone.Core.Test.Datastore
         [Test]
         public void embedded_document_as_json()
         {
-            var quality = new QualityModel { Quality = Quality.Bluray720p, Revision = new Revision(version: 2) };
+            var criteria = new ReleaseCriteria { Languages = [Language.French], Regions = [Region.Europe], Formats = ["ISO"] };
 
             var history = Builder<ContentHistory>.CreateNew()
                 .With(c => c.Languages = new List<Language> { Language.English })
                 .With(c => c.Id = 0)
-                .With(c => c.Quality = quality)
+                .With(c => c.Criteria = criteria)
                 .Build();
 
             Db.Insert(history);
 
-            var loadedQuality = Db.Single<ContentHistory>().Quality;
-            loadedQuality.Should().Be(quality);
+            Db.Single<ContentHistory>().Criteria.Should().BeEquivalentTo(criteria);
         }
 
         [Test]
@@ -93,14 +91,15 @@ namespace NzbDrone.Core.Test.Datastore
                 .With(c => c.Languages = new List<Language> { Language.English })
                 .Build().ToList();
 
-            history[0].Quality = new QualityModel(Quality.HDTV1080p, new Revision(version: 2));
-            history[1].Quality = new QualityModel(Quality.Bluray720p, new Revision(version: 2));
+            history[0].Criteria = new ReleaseCriteria { Regions = [Region.Europe] };
+            history[1].Criteria = new ReleaseCriteria { Regions = [Region.Japan] };
 
             Db.InsertMany(history);
 
             var returnedHistory = Db.All<ContentHistory>();
 
-            returnedHistory[0].Quality.Quality.Should().Be(Quality.HDTV1080p);
+            returnedHistory[0].Criteria.Regions.Should().Equal(Region.Europe);
+            returnedHistory[1].Criteria.Regions.Should().Equal(Region.Japan);
         }
     }
 }

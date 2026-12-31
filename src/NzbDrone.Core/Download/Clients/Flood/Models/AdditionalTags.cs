@@ -7,8 +7,8 @@ namespace NzbDrone.Core.Download.Clients.Flood.Models
         [FieldOption(Hint = "big-buck-bunny")]
         TitleSlug = 0,
 
-        [FieldOption(Hint = "Bluray-2160p")]
-        Quality = 1,
+        [FieldOption(Hint = "Europe")]
+        Regions = 1,
 
         [FieldOption(Hint = "English")]
         Languages = 2,
@@ -23,6 +23,9 @@ namespace NzbDrone.Core.Download.Clients.Flood.Models
         Indexer = 5,
 
         [FieldOption(Hint = "Nintendo")]
-        Publisher = 6
+        Publisher = 6,
+
+        [FieldOption(Hint = "ISO")]
+        Formats = 7
     }
 }

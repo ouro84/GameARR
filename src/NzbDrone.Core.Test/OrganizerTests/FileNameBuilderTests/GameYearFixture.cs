@@ -1,10 +1,8 @@
-using System.Linq;
 using FizzWare.NBuilder;
 using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Organizer;
-using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
 using NzbDrone.Test.Common;
@@ -29,10 +27,6 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
             Mocker.GetMock<INamingConfigService>()
                   .Setup(c => c.GetConfig()).Returns(_namingConfig);
-
-            Mocker.GetMock<IQualityDefinitionService>()
-                .Setup(v => v.Get(Moq.It.IsAny<Quality>()))
-                .Returns<Quality>(v => Quality.DefaultQualityDefinitions.First(c => c.Quality == v));
         }
 
         [TestCase("The Witness", 2016, "2016\\The Witness")]
@@ -67,7 +61,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.StandardContentFormat = format;
 
             Subject.GetGameFolder(_game).Should().Be(expected);
-            Subject.BuildFileName(new Content(), _game, new ContentFile { Quality = new QualityModel(Quality.Unknown) }, ".sfc")
+            Subject.BuildFileName(new Content(), _game, new ContentFile(), ".sfc")
                    .Should().Be($"{expected}.sfc");
         }
 

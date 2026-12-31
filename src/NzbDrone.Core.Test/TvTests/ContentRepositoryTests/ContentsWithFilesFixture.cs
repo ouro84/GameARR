@@ -5,7 +5,6 @@ using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
-using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
 
@@ -23,7 +22,6 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
         {
             _contentFiles = Builder<ContentFile>.CreateListOfSize(5)
                                                 .All()
-                                                .With(c => c.Quality = new QualityModel())
                                                 .With(c => c.Languages = new List<Language> { Language.English })
                                                 .BuildListOfNew();
 
@@ -58,7 +56,6 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
         {
             var contentFile = Builder<ContentFile>.CreateNew()
                                                   .With(f => f.RelativePath = "another path")
-                                                  .With(c => c.Quality = new QualityModel())
                                                   .With(c => c.Languages = new List<Language> { Language.English })
                                                   .BuildNew();
 

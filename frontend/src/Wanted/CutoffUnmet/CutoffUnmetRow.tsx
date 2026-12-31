@@ -11,7 +11,7 @@ import ContentStatus from 'Content/ContentStatus';
 import ContentTitleLink from 'Content/ContentTitleLink';
 import PortContentNumber from 'Content/PortContentNumber';
 import ContentFileLanguages from 'ContentFile/ContentFileLanguages';
-import ContentFileQuality from 'ContentFile/ContentFileQuality';
+import ContentFileReleaseCriteria from 'ContentFile/ContentFileReleaseCriteria';
 import GameTitleLink from 'Game/GameTitleLink';
 import { useGame } from 'Game/useGames';
 import { SelectStateInputProps } from 'typings/props';
@@ -132,10 +132,10 @@ function CutoffUnmetRow({
           );
         }
 
-        if (name === 'quality') {
+        if (name === 'criteria') {
           return (
             <TableRowCell key={name}>
-              <ContentFileQuality contentFileId={contentFileId} />
+              <ContentFileReleaseCriteria contentFileId={contentFileId} />
             </TableRowCell>
           );
         }

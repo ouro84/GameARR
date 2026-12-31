@@ -65,7 +65,7 @@
   padding-left: 4px;
 }
 
-.qualityLabel {
+.criteriaLabel {
   composes: label from 'Components/Label.module.css';
 
   white-space: normal;

@@ -99,10 +99,9 @@ public class ContentFileController : RestControllerWithSignalR<ContentFileResour
 
     [RestPutById]
     [Consumes("application/json")]
-    public Results<Accepted<ContentFileResource>, NotFound> SetQuality([FromBody] ContentFileResource contentFileResource)
+    public Results<Accepted<ContentFileResource>, NotFound> UpdateContentFile([FromBody] ContentFileResource contentFileResource)
     {
         var contentFile = _mediaFileService.Get(contentFileResource.Id);
-        contentFile.Quality = contentFileResource.Quality;
 
         if (contentFileResource.SceneName != null && SceneChecker.IsSceneTitle(contentFileResource.SceneName))
         {
@@ -163,11 +162,6 @@ public class ContentFileController : RestControllerWithSignalR<ContentFileResour
             if (resourceContentFile.Languages != null)
             {
                 contentFile.Languages = resourceContentFile.Languages.Where(l => l != null).ToList();
-            }
-
-            if (resourceContentFile.Quality != null)
-            {
-                contentFile.Quality = resourceContentFile.Quality;
             }
 
             if (resourceContentFile.SceneName != null && SceneChecker.IsSceneTitle(resourceContentFile.SceneName))

@@ -7,7 +7,7 @@ using NzbDrone.Common.Serializer;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Notifications;
 using NzbDrone.Core.Notifications.Webhook;
-using NzbDrone.Core.Qualities;
+using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Tags;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
@@ -41,7 +41,7 @@ namespace NzbDrone.Core.Test.NotificationTests
             var contentFile = new ContentFile
             {
                 RelativePath = "file.mkv",
-                Quality = new QualityModel(),
+                Criteria = new ReleaseCriteria { Regions = [Region.Europe], Formats = ["ISO"] },
                 Game = game,
                 Contents = new List<Content> { new() { GameId = game.Id, PlatformId = 2, ContentNumber = 3 } }
             };
@@ -56,7 +56,11 @@ namespace NzbDrone.Core.Test.NotificationTests
                 .And.Contain("\"contentFile\":")
                 .And.Contain("\"gameId\":")
                 .And.Contain("\"platformId\": 2")
-                .And.Contain("\"contentNumber\": 3");
+                .And.Contain("\"contentNumber\": 3")
+                .And.Contain("\"criteria\":")
+                .And.Contain("\"europe\"")
+                .And.Contain("\"ISO\"")
+                .And.NotContain("isEmpty");
         }
     }
 }

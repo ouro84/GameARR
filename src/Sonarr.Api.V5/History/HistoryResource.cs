@@ -3,7 +3,6 @@ using NzbDrone.Core.History;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Profiles.Preferences;
-using NzbDrone.Core.Qualities;
 using Sonarr.Api.V5.Contents;
 using Sonarr.Api.V5.CustomFormats;
 using Sonarr.Api.V5.Games;
@@ -17,11 +16,10 @@ public class HistoryResource : RestResource
     public int GameId { get; set; }
     public required string SourceTitle { get; set; }
     public required List<Language> Languages { get; set; }
-    public required QualityModel Quality { get; set; }
     public ReleaseCriteria? Criteria { get; set; }
     public required List<CustomFormatResource> CustomFormats { get; set; }
     public int CustomFormatScore { get; set; }
-    public bool QualityCutoffNotMet { get; set; }
+    public bool CutoffNotMet { get; set; }
     public DateTime Date { get; set; }
     public string? DownloadId { get; set; }
     public ContentHistoryEventType EventType { get; set; }
@@ -44,7 +42,6 @@ public static class HistoryResourceMapper
             GameId = model.GameId,
             SourceTitle = model.SourceTitle,
             Languages = model.Languages,
-            Quality = model.Quality,
             Criteria = model.Criteria,
             CustomFormats = customFormats.ToResource(false),
             CustomFormatScore = customFormatScore,

@@ -16,7 +16,7 @@ namespace NzbDrone.Core.History
 {
     public interface IHistoryService
     {
-        PagingSpec<ContentHistory> Paged(PagingSpec<ContentHistory> pagingSpec, int[] languages, int[] qualities);
+        PagingSpec<ContentHistory> Paged(PagingSpec<ContentHistory> pagingSpec, int[] languages);
         ContentHistory MostRecentForContent(int contentId);
         List<ContentHistory> FindByContentId(int contentId);
         ContentHistory MostRecentForDownloadId(string downloadId);
@@ -48,9 +48,9 @@ namespace NzbDrone.Core.History
             _logger = logger;
         }
 
-        public PagingSpec<ContentHistory> Paged(PagingSpec<ContentHistory> pagingSpec, int[] languages, int[] qualities)
+        public PagingSpec<ContentHistory> Paged(PagingSpec<ContentHistory> pagingSpec, int[] languages)
         {
-            return _historyRepository.GetPaged(pagingSpec, languages, qualities);
+            return _historyRepository.GetPaged(pagingSpec, languages);
         }
 
         public ContentHistory MostRecentForContent(int contentId)
@@ -103,7 +103,7 @@ namespace NzbDrone.Core.History
             _logger.Debug("Trying to find downloadId for {0} from history", trackedDownload.ImportedContent.Path);
 
             var contentIds = trackedDownload.ContentInfo.Contents.Select(c => c.Id).ToList();
-            var allHistory = _historyRepository.FindDownloadHistory(trackedDownload.ContentInfo.Game.Id, trackedDownload.ImportedContent.Quality);
+            var allHistory = _historyRepository.FindDownloadHistory(trackedDownload.ContentInfo.Game.Id);
 
             // Find download related items for these contents
             var contentHistory = allHistory.Where(h => contentIds.Contains(h.ContentId)).ToList();
@@ -112,7 +112,11 @@ namespace NzbDrone.Core.History
                 .Where(c => c.EventType != ContentHistoryEventType.Grabbed && c.DownloadId != null)
                 .Select(c => c.DownloadId);
 
-            var stillDownloading = contentHistory.Where(c => c.EventType == ContentHistoryEventType.Grabbed && !processedDownloadId.Contains(c.DownloadId)).ToList();
+            // A grab that contradicts the imported file is another download: no id is better than the id of another download
+            var stillDownloading = contentHistory
+                .Where(c => c.EventType == ContentHistoryEventType.Grabbed && !processedDownloadId.Contains(c.DownloadId))
+                .Where(c => c.Criteria == null || !c.Criteria.Contradicts(trackedDownload.ImportedContent.Criteria))
+                .ToList();
 
             string downloadId = null;
 
@@ -149,7 +153,6 @@ namespace NzbDrone.Core.History
                 {
                     EventType = ContentHistoryEventType.Grabbed,
                     Date = DateTime.UtcNow,
-                    Quality = message.RemoteContent.ParsedContentInfo.Quality,
                     SourceTitle = message.RemoteContent.Release.Title,
                     GameId = content.GameId,
                     ContentId = content.Id,
@@ -205,7 +208,6 @@ namespace NzbDrone.Core.History
                 {
                     EventType = ContentHistoryEventType.DownloadFolderImported,
                     Date = DateTime.UtcNow,
-                    Quality = message.ContentInfo.Quality,
                     SourceTitle = message.ImportedContent.SceneName ?? message.ContentInfo.GetNameOnDisk(),
                     GameId = message.ImportedContent.GameId,
                     ContentId = content.Id,
@@ -236,7 +238,6 @@ namespace NzbDrone.Core.History
                 {
                     EventType = ContentHistoryEventType.DownloadFailed,
                     Date = DateTime.UtcNow,
-                    Quality = message.Quality,
                     SourceTitle = message.SourceTitle,
                     GameId = message.GameId,
                     ContentId = contentId,
@@ -276,7 +277,6 @@ namespace NzbDrone.Core.History
                 {
                     EventType = ContentHistoryEventType.ContentFileDeleted,
                     Date = DateTime.UtcNow,
-                    Quality = message.ContentFile.Quality,
                     SourceTitle = message.ContentFile.Path,
                     GameId = message.ContentFile.GameId,
                     ContentId = content.Id,
@@ -306,7 +306,6 @@ namespace NzbDrone.Core.History
                 {
                     EventType = ContentHistoryEventType.ContentFileRenamed,
                     Date = DateTime.UtcNow,
-                    Quality = message.ContentFile.Quality,
                     SourceTitle = message.OriginalPath,
                     GameId = message.ContentFile.GameId,
                     ContentId = content.Id,
@@ -336,7 +335,6 @@ namespace NzbDrone.Core.History
                 {
                     EventType = ContentHistoryEventType.DownloadIgnored,
                     Date = DateTime.UtcNow,
-                    Quality = message.Quality,
                     SourceTitle = message.SourceTitle,
                     GameId = message.GameId,
                     ContentId = contentId,

@@ -5,17 +5,10 @@ import { useCustomFiltersList } from 'Filters/useCustomFilters';
 import useApiQuery from 'Helpers/Hooks/useApiQuery';
 import { filterBuilderValueTypes } from 'Helpers/Props';
 import * as filterTypes from 'Helpers/Props/filterTypes';
-import Quality from 'Quality/Quality';
 import { QueryParams } from 'Utilities/Fetch/getQueryString';
 import findSelectedFilters from 'Utilities/Filter/findSelectedFilters';
 import translate from 'Utilities/String/translate';
 import { useStatisticsOption } from './statisticsOptionsStore';
-
-export interface QualityStatistics {
-  quality: Quality;
-  contentFileCount: number;
-  sizeOnDisk: number;
-}
 
 export interface TagStatistics {
   tagId: number;
@@ -42,7 +35,6 @@ export interface Statistics {
   unreleasedContentCount: number;
   contentFileCount: number;
   sizeOnDisk: number;
-  qualityStatistics: QualityStatistics[];
   tagStatistics: TagStatistics[];
 }
 

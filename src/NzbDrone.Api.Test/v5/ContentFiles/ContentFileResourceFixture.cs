@@ -44,7 +44,7 @@ namespace NzbDrone.Api.Test.v5.ContentFiles
             var resource = contentFile.ToResource(new Game { Path = "Okami" }, profile, new UpgradableSpecification(LogManager.GetCurrentClassLogger()), null);
 
             resource.Criteria.Should().Be(contentFile.Criteria);
-            resource.QualityCutoffNotMet.Should().Be(expected);
+            resource.CutoffNotMet.Should().Be(expected);
         }
     }
 }

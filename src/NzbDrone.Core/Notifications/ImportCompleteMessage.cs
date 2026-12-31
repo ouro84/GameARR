@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Parser.Model;
-using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.Notifications
@@ -20,7 +19,7 @@ namespace NzbDrone.Core.Notifications
         public GrabbedReleaseInfo Release { get; set; }
         public string DestinationPath { get; set; }
         public string ReleaseGroup { get; set; }
-        public QualityModel ReleaseQuality { get; set; }
+        public ReleaseCriteria Criteria { get; set; }
 
         public override string ToString()
         {

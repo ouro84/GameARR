@@ -2,8 +2,8 @@ import ModelBase from 'App/ModelBase';
 import Content from 'Content/Content';
 import DownloadProtocol from 'DownloadClient/DownloadProtocol';
 import Language from 'Language/Language';
-import { QualityModel } from 'Quality/Quality';
 import { CustomFormat } from 'Settings/CustomFormats/CustomFormats/useCustomFormats';
+import ReleaseCriteria from './ReleaseCriteria';
 
 export type QueueTrackedDownloadStatus = 'ok' | 'warning' | 'error';
 
@@ -30,7 +30,7 @@ export interface QueuePort {
 
 interface Queue extends ModelBase {
   languages: Language[];
-  quality: QualityModel;
+  criteria?: ReleaseCriteria;
   customFormats: CustomFormat[];
   customFormatScore: number;
   size: number;

@@ -5,7 +5,6 @@ using NUnit.Framework;
 using NzbDrone.Core.Blocklisting;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.Parser.Model;
-using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 
 namespace NzbDrone.Core.Test.Blocklisting
@@ -22,7 +21,6 @@ namespace NzbDrone.Core.Test.Blocklisting
                      {
                          GameId = 12345,
                          ContentIds = new List<int> { 1 },
-                         Quality = new QualityModel(Quality.Bluray720p),
                          SourceTitle = "game.title",
                          DownloadClient = "SabnzbdClient",
                          DownloadId = "Sabnzbd_nzo_2dfh73k"

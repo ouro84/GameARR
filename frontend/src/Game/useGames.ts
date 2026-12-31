@@ -234,18 +234,6 @@ const FILTER_PREDICATES = {
     return predicate(releaseGroups, filterValue);
   },
 
-  contentFileQualities: (
-    item: Game,
-    filterValue: number[],
-    type: FilterType
-  ) => {
-    const contentFileQualities = (
-      item.statistics?.contentFileQualities ?? []
-    ).map((q) => q.id);
-    const predicate = getFilterTypePredicate(type);
-    return predicate(contentFileQualities, filterValue);
-  },
-
   portCount: (item: Game, filterValue: number, type: FilterType) => {
     const predicate = getFilterTypePredicate(type);
     const portCount = item.statistics?.portCount ?? 0;
@@ -457,12 +445,6 @@ export const FILTER_BUILDER: FilterBuilderProp<Game>[] = [
     name: 'releaseGroups',
     label: () => translate('ReleaseGroups'),
     type: filterBuilderTypes.ARRAY,
-  },
-  {
-    name: 'contentFileQualities',
-    label: () => translate('ContentFileQualities'),
-    type: filterBuilderTypes.ARRAY,
-    valueType: filterBuilderValueTypes.QUALITY,
   },
   {
     name: 'ratings',

@@ -12,7 +12,6 @@ using NzbDrone.Core.Lifecycle;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
-using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
 
@@ -40,7 +39,6 @@ namespace NzbDrone.Core.Test.Download.Pending.PendingReleaseServiceTests
             _release = Builder<ReleaseInfo>.CreateNew().Build();
 
             _parsedContentInfo = Builder<ParsedContentInfo>.CreateNew().Build();
-            _parsedContentInfo.Quality = new QualityModel(Quality.HDTV720p);
 
             _remoteContent = new RemoteContent();
             _remoteContent.Contents = new List<Content> { _content };

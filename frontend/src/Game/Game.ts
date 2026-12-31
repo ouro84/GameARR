@@ -1,5 +1,4 @@
 import ModelBase from 'App/ModelBase';
-import Quality from 'Quality/Quality';
 
 export type GameMonitor =
   | 'all'
@@ -28,7 +27,6 @@ export interface Statistics {
   percentOfContents: number;
   previousAiring?: Date;
   releaseGroups: string[];
-  contentFileQualities: Quality[];
   sizeOnDisk: number;
   totalContentCount: number;
   monitoredContentCount: number;

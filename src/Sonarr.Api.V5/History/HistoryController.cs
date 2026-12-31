@@ -59,14 +59,14 @@ public class HistoryController : Controller
             resource.Content = model.Content.ToResource();
         }
 
-        resource.QualityCutoffNotMet = _upgradableSpecification.CutoffNotMet(profile, model.Criteria);
+        resource.CutoffNotMet = _upgradableSpecification.CutoffNotMet(profile, model.Criteria);
 
         return resource;
     }
 
     [HttpGet]
     [Produces("application/json")]
-    public Ok<PagingResource<HistoryResource>> GetHistory([FromQuery] PagingRequestResource paging, [FromQuery(Name = "eventType")] int[]? eventTypes, int? contentId, string? downloadId, [FromQuery] int[]? gameIds = null, [FromQuery] int[]? languages = null, [FromQuery] int[]? quality = null, [FromQuery] HistorySubresource[]? includeSubresources = null)
+    public Ok<PagingResource<HistoryResource>> GetHistory([FromQuery] PagingRequestResource paging, [FromQuery(Name = "eventType")] int[]? eventTypes, int? contentId, string? downloadId, [FromQuery] int[]? gameIds = null, [FromQuery] int[]? languages = null, [FromQuery] HistorySubresource[]? includeSubresources = null)
     {
         var pagingResource = new PagingResource<HistoryResource>(paging);
         var pagingSpec = pagingResource.MapToPagingSpec<HistoryResource, ContentHistory>(
@@ -101,7 +101,7 @@ public class HistoryController : Controller
         var includeGame = includeSubresources.Contains(HistorySubresource.Game);
         var includeContent = includeSubresources.Contains(HistorySubresource.Content);
 
-        return TypedResults.Ok(pagingSpec.ApplyToPage(h => _historyService.Paged(pagingSpec, languages, quality), h => MapToResource(h, includeGame, includeContent)));
+        return TypedResults.Ok(pagingSpec.ApplyToPage(h => _historyService.Paged(pagingSpec, languages), h => MapToResource(h, includeGame, includeContent)));
     }
 
     [HttpGet("since")]

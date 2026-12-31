@@ -2,7 +2,6 @@ using NzbDrone.Core.Download.TrackedDownloads;
 using NzbDrone.Core.Indexers;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Parser.Model;
-using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Queue;
 using Sonarr.Api.V5.Contents;
 using Sonarr.Api.V5.CustomFormats;
@@ -19,7 +18,6 @@ namespace Sonarr.Api.V5.Queue
         public GameResource? Game { get; set; }
         public List<ContentResource>? Contents { get; set; }
         public List<Language> Languages { get; set; } = [];
-        public QualityModel Quality { get; set; } = new(NzbDrone.Core.Qualities.Quality.Unknown);
         public ReleaseCriteria? Criteria { get; set; }
         public List<CustomFormatResource> CustomFormats { get; set; } = [];
         public int CustomFormatScore { get; set; }
@@ -68,7 +66,6 @@ namespace Sonarr.Api.V5.Queue
                 Game = includeGame && model.Game != null ? model.Game.ToResource() : null,
                 Contents = includeContents ? model.Contents?.ToResource() : null,
                 Languages = model.Languages,
-                Quality = model.Quality,
                 Criteria = model.RemoteContent?.ParsedContentInfo?.Criteria,
                 CustomFormats = customFormats?.ToResource(false) ?? [],
                 CustomFormatScore = customFormatScore,

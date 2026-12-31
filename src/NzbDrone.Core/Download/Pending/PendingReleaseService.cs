@@ -377,7 +377,6 @@ namespace NzbDrone.Core.Download.Pending
                 Game = pendingRelease.RemoteContent.Game,
                 Contents = contents,
                 Languages = pendingRelease.RemoteContent.Languages,
-                Quality = pendingRelease.RemoteContent.ParsedContentInfo.Quality,
                 Title = pendingRelease.Title,
                 Size = pendingRelease.RemoteContent.Release.Size,
                 SizeLeft = pendingRelease.RemoteContent.Release.Size,

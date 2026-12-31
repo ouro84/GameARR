@@ -93,13 +93,6 @@ function ImportGameSelectFolder() {
               <ul className={styles.tipsList}>
                 <li>
                   <InlineMarkdown
-                    data={translate(
-                      'LibraryImportTipsQualityInContentFilename'
-                    )}
-                  />
-                </li>
-                <li>
-                  <InlineMarkdown
                     data={translate('LibraryImportTipsGamesUseRootFolder', {
                       goodFolderExample,
                       badFolderExample,

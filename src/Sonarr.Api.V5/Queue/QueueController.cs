@@ -139,7 +139,7 @@ namespace Sonarr.Api.V5.Queue
 
         [HttpGet]
         [Produces("application/json")]
-        public Ok<PagingResource<QueueResource>> GetQueue([FromQuery] PagingRequestResource paging, bool includeUnknownGameItems = true, [FromQuery] int[]? gameIds = null, DownloadProtocol? protocol = null, [FromQuery] int[]? languages = null, [FromQuery] int[]? quality = null, [FromQuery] QueueStatus[]? status = null, [FromQuery] QueueSubresource[]? includeSubresources = null)
+        public Ok<PagingResource<QueueResource>> GetQueue([FromQuery] PagingRequestResource paging, bool includeUnknownGameItems = true, [FromQuery] int[]? gameIds = null, DownloadProtocol? protocol = null, [FromQuery] int[]? languages = null, [FromQuery] QueueStatus[]? status = null, [FromQuery] QueueSubresource[]? includeSubresources = null)
         {
             var pagingResource = new PagingResource<QueueResource>(paging);
             var pagingSpec = pagingResource.MapToPagingSpec<QueueResource, NzbDrone.Core.Queue.Queue>(
@@ -168,10 +168,10 @@ namespace Sonarr.Api.V5.Queue
             var includeGame = includeSubresources.Contains(QueueSubresource.Game);
             var includeContents = includeSubresources.Contains(QueueSubresource.Contents);
 
-            return TypedResults.Ok(pagingSpec.ApplyToPage((spec) => GetQueue(spec, gameIds?.ToHashSet() ?? [], protocol, languages?.ToHashSet() ?? [], quality?.ToHashSet() ?? [], status?.ToHashSet() ?? [], includeUnknownGameItems), (q) => MapToResource(q, includeGame, includeContents)));
+            return TypedResults.Ok(pagingSpec.ApplyToPage((spec) => GetQueue(spec, gameIds?.ToHashSet() ?? [], protocol, languages?.ToHashSet() ?? [], status?.ToHashSet() ?? [], includeUnknownGameItems), (q) => MapToResource(q, includeGame, includeContents)));
         }
 
-        private PagingSpec<NzbDrone.Core.Queue.Queue> GetQueue(PagingSpec<NzbDrone.Core.Queue.Queue> pagingSpec, HashSet<int> gameIds, DownloadProtocol? protocol, HashSet<int> languages, HashSet<int> quality, HashSet<QueueStatus> status, bool includeUnknownGameItems)
+        private PagingSpec<NzbDrone.Core.Queue.Queue> GetQueue(PagingSpec<NzbDrone.Core.Queue.Queue> pagingSpec, HashSet<int> gameIds, DownloadProtocol? protocol, HashSet<int> languages, HashSet<QueueStatus> status, bool includeUnknownGameItems)
         {
             var ascending = pagingSpec.SortDirection == SortDirection.Ascending;
             var orderByFunc = GetOrderByFunc(pagingSpec);
@@ -180,7 +180,6 @@ namespace Sonarr.Api.V5.Queue
             var pending = _pendingReleaseService.GetPendingQueue();
             var hasGameIdFilter = gameIds is { Count: > 0 };
             var hasLanguageFilter = languages is { Count: > 0 };
-            var hasQualityFilter = quality is { Count: > 0 };
             var hasStatusFilter = status is { Count: > 0 };
 
             var fullQueue = filteredQueue.Concat(pending).Where(q =>
@@ -200,11 +199,6 @@ namespace Sonarr.Api.V5.Queue
                 if (include && hasLanguageFilter)
                 {
                     include &= q.Languages.Any(l => languages.Contains(l.Id));
-                }
-
-                if (include && hasQualityFilter)
-                {
-                    include &= quality.Contains(q.Quality.Quality.Id);
                 }
 
                 if (include && hasStatusFilter)

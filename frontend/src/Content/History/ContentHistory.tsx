@@ -27,8 +27,8 @@ const columns: Column[] = [
     isVisible: true,
   },
   {
-    name: 'quality',
-    label: () => translate('Quality'),
+    name: 'criteria',
+    label: () => translate('Criteria'),
     isVisible: true,
   },
   {

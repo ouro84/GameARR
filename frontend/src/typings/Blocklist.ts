@@ -1,12 +1,12 @@
 import ModelBase from 'App/ModelBase';
 import DownloadProtocol from 'DownloadClient/DownloadProtocol';
 import Language from 'Language/Language';
-import { QualityModel } from 'Quality/Quality';
 import { CustomFormat } from 'Settings/CustomFormats/CustomFormats/useCustomFormats';
+import ReleaseCriteria from './ReleaseCriteria';
 
 interface Blocklist extends ModelBase {
   languages: Language[];
-  quality: QualityModel;
+  criteria?: ReleaseCriteria;
   customFormats: CustomFormat[];
   title: string;
   date?: string;

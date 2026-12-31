@@ -46,8 +46,8 @@ const { useOptions, useOption, setOptions, setOption, setSort } =
           isVisible: false,
         },
         {
-          name: 'quality',
-          label: () => translate('Quality'),
+          name: 'criteria',
+          label: () => translate('Criteria'),
           isVisible: true,
         },
         {

@@ -179,7 +179,7 @@ namespace NzbDrone.Core.Download
         {
             // If a release was already grabbed with matching contents we should store it as a fallback
             // and filter it out the next time it is processed.
-            // If a higher quality release failed to add to the download client, but a lower quality release
+            // If a better release failed to add to the download client, but a less good release
             // was sent to another client we still list it normally so it apparent that it'll grab next time.
             // Delayed is treated the same, but only the first is listed the subsequent items as stored as Fallback.
 

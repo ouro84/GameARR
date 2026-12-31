@@ -135,7 +135,7 @@ function InteractiveSearchResult({
         gameId={mappedGameId}
         contents={mappedContentInfo}
         languages={languages}
-        quality={parsedInfo.quality}
+        criteria={parsedInfo.criteria}
         protocol={protocol}
         isGrabbing={isGrabbing}
         grabError={grabError}

@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Languages;
-using NzbDrone.Core.Qualities;
 
 namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
 {
@@ -13,7 +12,6 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
         public int GameId { get; set; }
         public List<int> ContentIds { get; set; } = [];
         public int? ContentFileId { get; set; }
-        public QualityModel Quality { get; set; } = new();
         public List<Language> Languages { get; set; } = [];
         public string ReleaseGroup { get; set; }
         public int IndexerFlags { get; set; }

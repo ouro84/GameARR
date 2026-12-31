@@ -13,7 +13,6 @@ using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Notifications;
 using NzbDrone.Core.Notifications.CustomScript;
 using NzbDrone.Core.Parser.Model;
-using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Tags;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
@@ -50,9 +49,9 @@ namespace NzbDrone.Core.Test.MediaFiles
             {
                 Game = _game,
                 Contents = contents,
-                Quality = new QualityModel(Quality.Bluray1080p),
                 ReleaseGroup = "Group",
                 SceneName = "Scene.Name",
+                Criteria = new ReleaseCriteria { Regions = [Region.Europe], Formats = ["ISO"] },
                 Languages = new List<Language> { Language.French, Language.English },
                 CustomFormatScore = 10,
                 OldFiles = new List<DeletedContentFile>()
@@ -63,7 +62,6 @@ namespace NzbDrone.Core.Test.MediaFiles
                 Id = 7,
                 PlatformId = 2,
                 RelativePath = "file.mkv",
-                Quality = _localContent.Quality,
                 Languages = _localContent.Languages,
                 Contents = contents
             };
@@ -109,7 +107,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             variables["Sonarr_ContentFile_ContentNumbers"].Should().Be("3,4");
             variables["Sonarr_ContentFile_ContentTitles"].Should().Be("First Content|Second Content");
             variables["Sonarr_ContentFile_ContentOverviews"].Should().Be("First Overview|Second Overview");
-            variables["Sonarr_ContentFile_Quality"].Should().Be("Bluray-1080p");
+            variables["Sonarr_ContentFile_Criteria"].Should().Be("Europe, ISO");
             variables["Sonarr_ContentFile_ReleaseGroup"].Should().Be("Group");
             variables["Sonarr_ContentFile_SceneName"].Should().Be("Scene.Name");
             variables["Sonarr_ContentFile_Languages"].Should().Be("French|English");
@@ -139,7 +137,7 @@ namespace NzbDrone.Core.Test.MediaFiles
                 SourcePath = _sourcePath
             });
 
-            importNames.Should().HaveCount(21);
+            importNames.Should().HaveCount(20);
             _variables.Keys.Cast<string>().Should().Contain(importNames);
         }
     }

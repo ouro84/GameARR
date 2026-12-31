@@ -185,7 +185,6 @@ public static class GameReleaseParser
         {
             ReleaseTitle = releaseTitle,
             GameTitle = title,
-            Quality = QualityParser.ParseQuality(releaseTitle),
             PlatformKey = platform?.Key,
             Criteria = ParseCriteria(platform, details),
             Version = version.Success ? version.Groups["version"].Value : null,

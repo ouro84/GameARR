@@ -4,7 +4,6 @@ using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
-using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
 
@@ -28,7 +27,6 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
         public void should_get_contents_by_file()
         {
             var contentFile = Builder<ContentFile>.CreateNew()
-                .With(h => h.Quality = new QualityModel())
                 .With(h => h.Languages = new List<Language> { Language.English })
                 .BuildNew();
 

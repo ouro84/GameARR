@@ -6,7 +6,6 @@ import getRegionName from 'Region/getRegionName';
 import translate from 'Utilities/String/translate';
 import { ContentType, ParseModel } from './ParseModel';
 import ParseResultItem from './ParseResultItem';
-import styles from './ParseResult.module.css';
 
 interface ParseResultProps {
   item: ParseModel;
@@ -44,7 +43,6 @@ function ParseResult(props: ParseResultProps) {
     criteria,
     version,
     contents: contentTypes,
-    quality,
   } = parsedContentInfo;
 
   const languageNames = (languages ?? criteria.languages).map((l) => l.name);
@@ -94,44 +92,6 @@ function ParseResult(props: ParseResultProps) {
           title={translate('ReleaseGroup')}
           data={releaseGroup ?? '-'}
         />
-      </FieldSet>
-
-      <FieldSet legend={translate('Quality')}>
-        <div className={styles.container}>
-          <div className={styles.column}>
-            <ParseResultItem
-              title={translate('Quality')}
-              data={quality.quality.name}
-            />
-            <ParseResultItem
-              title={translate('Proper')}
-              data={
-                quality.revision.version > 1 && !quality.revision.isRepack
-                  ? translate('True')
-                  : '-'
-              }
-            />
-
-            <ParseResultItem
-              title={translate('Repack')}
-              data={quality.revision.isRepack ? translate('True') : '-'}
-            />
-          </div>
-
-          <div className={styles.column}>
-            <ParseResultItem
-              title={translate('Version')}
-              data={
-                quality.revision.version > 1 ? quality.revision.version : '-'
-              }
-            />
-
-            <ParseResultItem
-              title={translate('Real')}
-              data={quality.revision.real ? translate('True') : '-'}
-            />
-          </div>
-        </div>
       </FieldSet>
 
       <FieldSet legend={translate('Details')}>

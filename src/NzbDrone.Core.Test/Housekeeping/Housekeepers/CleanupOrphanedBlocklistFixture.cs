@@ -5,7 +5,6 @@ using NUnit.Framework;
 using NzbDrone.Core.Blocklisting;
 using NzbDrone.Core.Housekeeping.Housekeepers;
 using NzbDrone.Core.Languages;
-using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
 
@@ -20,7 +19,6 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
             var blocklist = Builder<Blocklist>.CreateNew()
                 .With(h => h.Languages = new List<Language> { Language.English })
                 .With(h => h.ContentIds = new List<int>())
-                .With(h => h.Quality = new QualityModel())
                 .BuildNew();
 
             Db.Insert(blocklist);
@@ -38,7 +36,6 @@ namespace NzbDrone.Core.Test.Housekeeping.Housekeepers
             var blocklist = Builder<Blocklist>.CreateNew()
                 .With(h => h.Languages = new List<Language> { Language.English })
                 .With(h => h.ContentIds = new List<int>())
-                .With(h => h.Quality = new QualityModel())
                 .With(b => b.GameId = game.Id)
                 .BuildNew();
 

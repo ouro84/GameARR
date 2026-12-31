@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.Parser.Model;
 
 namespace NzbDrone.Core.Notifications.Webhook
 {
@@ -16,8 +17,7 @@ namespace NzbDrone.Core.Notifications.Webhook
             Id = contentFile.Id;
             RelativePath = contentFile.RelativePath;
             Path = System.IO.Path.Combine(contentFile.Game.Value.Path, contentFile.RelativePath);
-            Quality = contentFile.Quality.Quality.Name;
-            QualityVersion = contentFile.Quality.Revision.Version;
+            Criteria = contentFile.Criteria;
             ReleaseGroup = contentFile.ReleaseGroup;
             SceneName = contentFile.SceneName;
             Size = contentFile.Size;
@@ -28,8 +28,7 @@ namespace NzbDrone.Core.Notifications.Webhook
         public int Id { get; set; }
         public string RelativePath { get; set; }
         public string Path { get; set; }
-        public string Quality { get; set; }
-        public int QualityVersion { get; set; }
+        public ReleaseCriteria Criteria { get; set; }
         public string ReleaseGroup { get; set; }
         public string SceneName { get; set; }
         public long Size { get; set; }

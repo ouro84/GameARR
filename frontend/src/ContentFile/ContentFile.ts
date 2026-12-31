@@ -1,7 +1,7 @@
 import ModelBase from 'App/ModelBase';
 import Language from 'Language/Language';
-import { QualityModel } from 'Quality/Quality';
 import { CustomFormat } from 'Settings/CustomFormats/CustomFormats/useCustomFormats';
+import ReleaseCriteria from 'typings/ReleaseCriteria';
 
 export interface ContentFile extends ModelBase {
   gameId: number;
@@ -13,9 +13,9 @@ export interface ContentFile extends ModelBase {
   sceneName: string;
   releaseGroup: string;
   languages: Language[];
-  quality: QualityModel;
+  criteria?: ReleaseCriteria;
   customFormats: CustomFormat[];
   customFormatScore: number;
   indexerFlags: number;
-  qualityCutoffNotMet: boolean;
+  cutoffNotMet: boolean;
 }

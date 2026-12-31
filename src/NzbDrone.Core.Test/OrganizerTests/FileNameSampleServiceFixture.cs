@@ -4,7 +4,6 @@ using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Platforms;
-using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 
 namespace NzbDrone.Core.Test.OrganizerTests
@@ -30,10 +29,6 @@ namespace NzbDrone.Core.Test.OrganizerTests
             Mocker.GetMock<IPlatformService>()
                   .Setup(s => s.GetById(It.IsAny<int>()))
                   .Returns<int>(id => platforms.Single(p => p.Id == id));
-
-            Mocker.GetMock<IQualityDefinitionService>()
-                  .Setup(v => v.Get(Quality.Unknown))
-                  .Returns(new QualityDefinition(Quality.Unknown));
 
             Mocker.SetConstant<IBuildFileNames>(Mocker.Resolve<FileNameBuilder>());
         }

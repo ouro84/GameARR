@@ -5,6 +5,7 @@ import Button from 'Components/Link/Button';
 import ClipboardButton from 'Components/Link/ClipboardButton';
 import ConfirmModal from 'Components/Modal/ConfirmModal';
 import ContentFormats from 'Content/ContentFormats';
+import getReleaseCriteriaSummary from 'Content/getReleaseCriteriaSummary';
 import { ContentFile } from 'ContentFile/ContentFile';
 import useModalOpenState from 'Helpers/Hooks/useModalOpenState';
 import { icons, kinds, sizes } from 'Helpers/Props';
@@ -62,8 +63,8 @@ function ContentFileCard({
     path,
     size,
     languages,
-    quality,
-    qualityCutoffNotMet,
+    criteria,
+    cutoffNotMet,
     customFormats,
     customFormatScore,
     releaseGroup,
@@ -83,16 +84,6 @@ function ContentFileCard({
   const folder = getFolder(path);
 
   const languageNames = languages.map(({ name }) => name).join(' · ');
-
-  const { revision } = quality;
-
-  const revisionText = [
-    revision.real > 0 ? translate('Real') : null,
-    revision.isRepack ? translate('Repack') : null,
-    !revision.isRepack && revision.version > 1 ? translate('Proper') : null,
-  ]
-    .filter(Boolean)
-    .join(' ');
 
   const score = formatCustomFormatScore(
     customFormatScore,
@@ -139,16 +130,11 @@ function ContentFileCard({
         <FileChip label={translate('Size')}>{formatBytes(size)}</FileChip>
 
         <FileChip
-          label={translate('Quality')}
-          title={
-            qualityCutoffNotMet ? translate('QualityCutoffNotMet') : undefined
-          }
+          label={translate('Criteria')}
+          title={cutoffNotMet ? translate('PreferenceCutoffNotMet') : undefined}
         >
-          {quality.quality.name}
-          {revisionText ? (
-            <span className={styles.revision}> {revisionText}</span>
-          ) : null}
-          {qualityCutoffNotMet ? (
+          {getReleaseCriteriaSummary(criteria)}
+          {cutoffNotMet ? (
             <Icon
               className={styles.cutoffIcon}
               name={icons.UPGRADE}

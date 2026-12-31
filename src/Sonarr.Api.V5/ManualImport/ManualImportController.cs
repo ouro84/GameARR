@@ -4,7 +4,6 @@ using Microsoft.AspNetCore.Mvc;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles.ContentImport.Manual;
-using NzbDrone.Core.Qualities;
 using Sonarr.Http;
 using Sonarr.Http.REST;
 
@@ -26,10 +25,7 @@ public class ManualImportController : Controller
     {
         if (gameId.HasValue && downloadIds == null)
         {
-            return TypedResults.Ok(_manualImportService.GetMediaFiles(gameId.Value, platformId)
-                .ToResource()
-                .Select(AddQualityWeight)
-                .ToList());
+            return TypedResults.Ok(_manualImportService.GetMediaFiles(gameId.Value, platformId).ToResource());
         }
 
         if (downloadIds != null && downloadIds.Any())
@@ -41,15 +37,10 @@ public class ManualImportController : Controller
                 files.AddRange(_manualImportService.GetMediaFiles(null, downloadId, gameId, filterExistingFiles));
             }
 
-            return TypedResults.Ok(files.ToResource()
-                .Select(AddQualityWeight)
-                .ToList());
+            return TypedResults.Ok(files.ToResource());
         }
 
-        return TypedResults.Ok(_manualImportService.GetMediaFiles(folder, null, gameId, filterExistingFiles)
-            .ToResource()
-            .Select(AddQualityWeight)
-            .ToList());
+        return TypedResults.Ok(_manualImportService.GetMediaFiles(folder, null, gameId, filterExistingFiles).ToResource());
     }
 
     [HttpPost]
@@ -65,18 +56,13 @@ public class ManualImportController : Controller
 
         foreach (var item in items)
         {
-            var processedItem = _manualImportService.ReprocessItem(item.Path, item.DownloadId, item.GameId, item.PlatformId, item.ContentIds ?? new List<int>(), item.ReleaseGroup, item.Quality, item.Languages, item.IndexerFlags);
+            var processedItem = _manualImportService.ReprocessItem(item.Path, item.DownloadId, item.GameId, item.PlatformId, item.ContentIds ?? new List<int>(), item.ReleaseGroup, item.Languages, item.IndexerFlags);
 
-            // Only use the processed item's languages, quality, and release group if the user hasn't specified them.
+            // Only use the processed item's languages and release group if the user hasn't specified them.
             // Languages won't be returned when reprocessing if the port/content isn't filled in yet and we don't want to return no languages to the client.
             if (processedItem.Languages.Empty() || item.Languages.Count > 1 || (item.Languages.SingleOrDefault() ?? Language.Unknown) == Language.Unknown)
             {
                 processedItem.Languages = item.Languages;
-            }
-
-            if (item.Quality?.Quality != Quality.Unknown)
-            {
-                processedItem.Quality = item.Quality;
             }
 
             if (item.ReleaseGroup != null)
@@ -98,17 +84,5 @@ public class ManualImportController : Controller
         }
 
         return TypedResults.Ok(updatedItems.ToResource());
-    }
-
-    private ManualImportResource AddQualityWeight(ManualImportResource item)
-    {
-        if (item.Quality != null)
-        {
-            item.QualityWeight = Quality.DefaultQualityDefinitions.Single(q => q.Quality == item.Quality.Quality).Weight;
-            item.QualityWeight += item.Quality.Revision.Real * 10;
-            item.QualityWeight += item.Quality.Revision.Version;
-        }
-
-        return item;
     }
 }
