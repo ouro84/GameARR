@@ -9,7 +9,6 @@ using NzbDrone.Core.Statistics;
 using NzbDrone.Core.Tags;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
-using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.StatisticsTests;
 
@@ -22,7 +21,6 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
 
     private Game GivenGame(bool monitored = true,
                                GameStatusType status = GameStatusType.Released,
-                               string path = null,
                                HashSet<int> tags = null)
     {
         var igdbId = _nextIgdbId++;
@@ -32,7 +30,6 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
                                     .With(s => s.TitleSlug = $"title-slug-{igdbId}")
                                     .With(s => s.Monitored = monitored)
                                     .With(s => s.Status = status)
-                                    .With(s => s.Path = (path ?? $"/tv/Title {igdbId}").AsOsAgnostic())
                                     .With(s => s.Tags = tags ?? new HashSet<int>())
                                     .BuildNew();
 
@@ -229,42 +226,6 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
     }
 
     [Test]
-    public void should_filter_game_counts_by_root_folder()
-    {
-        GivenGame(path: "/tv/Show 1".AsOsAgnostic());
-        GivenGame(path: "/tv2/Show 2".AsOsAgnostic());
-        GivenGame(path: "/films/Show 3".AsOsAgnostic());
-
-        Subject.GetLibraryStatistics().GameCount.Should().Be(3);
-        Subject.GetLibraryStatistics(new StatisticsFilter { RootFolderPaths = new List<string> { "/tv".AsOsAgnostic() } }).GameCount.Should().Be(1);
-        Subject.GetLibraryStatistics(new StatisticsFilter { RootFolderPaths = new List<string> { "/tv/".AsOsAgnostic() } }).GameCount.Should().Be(1);
-        Subject.GetLibraryStatistics(new StatisticsFilter { RootFolderPaths = new List<string> { "/music".AsOsAgnostic() } }).GameCount.Should().Be(0);
-    }
-
-    [Test]
-    public void should_filter_content_and_file_counts_by_root_folder()
-    {
-        var game1 = GivenGame(path: "/tv/Show 1".AsOsAgnostic());
-        var game2 = GivenGame(path: "/tv2/Show 2".AsOsAgnostic());
-
-        GivenContent(game1.Id, monitored: true, releaseDate: DateTime.UtcNow.AddDays(-5));
-        GivenContent(game2.Id, monitored: true, releaseDate: DateTime.UtcNow.AddDays(-5));
-
-        GivenContentFile(game1.Id, 100);
-        GivenContentFile(game2.Id, 200);
-
-        var stats = Subject.GetLibraryStatistics(new StatisticsFilter { RootFolderPaths = new List<string> { "/tv".AsOsAgnostic() } });
-
-        stats.TotalContentCount.Should().Be(1);
-        stats.MissingContentCount.Should().Be(1);
-        stats.PortCount.Should().Be(1);
-        stats.CompletedGameCount.Should().Be(0);
-        stats.CompletedPortCount.Should().Be(0);
-        stats.ContentFileCount.Should().Be(1);
-        stats.SizeOnDisk.Should().Be(100);
-    }
-
-    [Test]
     public void should_count_games_and_files_per_tag()
     {
         var hdTag = GivenTag("hd");
@@ -302,17 +263,17 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
     }
 
     [Test]
-    public void should_keep_all_tags_when_filtering_by_root_folder()
+    public void should_keep_all_tags_when_filtering()
     {
         var tag = GivenTag("hd");
 
-        var game1 = GivenGame(path: "/tv/Show 1".AsOsAgnostic(), tags: new HashSet<int> { tag.Id });
-        var game2 = GivenGame(path: "/tv2/Show 2".AsOsAgnostic(), tags: new HashSet<int> { tag.Id });
+        var game1 = GivenGame(tags: new HashSet<int> { tag.Id });
+        var game2 = GivenGame(monitored: false, tags: new HashSet<int> { tag.Id });
 
         GivenContentFile(game1.Id, 100);
         GivenContentFile(game2.Id, 200);
 
-        var stats = Subject.GetLibraryStatistics(new StatisticsFilter { RootFolderPaths = new List<string> { "/tv".AsOsAgnostic() } });
+        var stats = Subject.GetLibraryStatistics(new StatisticsFilter { Monitored = true });
 
         stats.TagStatistics.Should().HaveCount(1);
         stats.TagStatistics[0].GameCount.Should().Be(1);
@@ -363,26 +324,6 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
     }
 
     [Test]
-    public void should_filter_by_multiple_root_folders()
-    {
-        var game1 = GivenGame(path: "/tv/Show 1".AsOsAgnostic());
-        var game2 = GivenGame(path: "/films/Show 2".AsOsAgnostic());
-        GivenGame(path: "/tv2/Show 3".AsOsAgnostic());
-
-        GivenContentFile(game1.Id, 100);
-        GivenContentFile(game2.Id, 200);
-
-        var stats = Subject.GetLibraryStatistics(new StatisticsFilter
-        {
-            RootFolderPaths = new List<string> { "/tv".AsOsAgnostic(), "/films".AsOsAgnostic() }
-        });
-
-        stats.GameCount.Should().Be(2);
-        stats.ContentFileCount.Should().Be(2);
-        stats.SizeOnDisk.Should().Be(300);
-    }
-
-    [Test]
     public void should_filter_by_multiple_tags()
     {
         var tag1 = GivenTag("4k");
@@ -403,22 +344,6 @@ public class StatisticsRepositoryFixture : DbTest<StatisticsRepository, Game>
         stats.GameCount.Should().Be(2);
         stats.ContentFileCount.Should().Be(2);
         stats.SizeOnDisk.Should().Be(300);
-    }
-
-    [Test]
-    public void should_exclude_root_folders()
-    {
-        GivenGame(path: "/tv/Show 1".AsOsAgnostic());
-        GivenGame(path: "/tv2/Show 2".AsOsAgnostic());
-        GivenGame(path: "/films/Show 3".AsOsAgnostic());
-
-        var stats = Subject.GetLibraryStatistics(new StatisticsFilter
-        {
-            RootFolderPaths = new List<string> { "/tv".AsOsAgnostic() },
-            RootFolderPathsNot = true
-        });
-
-        stats.GameCount.Should().Be(2);
     }
 
     [Test]

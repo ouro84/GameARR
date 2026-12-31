@@ -78,26 +78,6 @@ public class StatisticsRepository : IStatisticsRepository
         var conditions = new List<string>();
         var parameters = new DynamicParameters();
 
-        if (filter.RootFolderPaths?.Count > 0)
-        {
-            var pathConditions = new List<string>();
-
-            for (var i = 0; i < filter.RootFolderPaths.Count; i++)
-            {
-                // Ensure a trailing separator so '/tv' doesn't match game under '/tv2'
-                var path = filter.RootFolderPaths[i];
-                var separator = path.Contains('\\') ? '\\' : '/';
-                var pathPrefix = path.TrimEnd('/', '\\') + separator;
-
-                // SUBSTR instead of LIKE so characters in the path aren't treated as wildcards
-                pathConditions.Add($@"SUBSTR(""Games"".""Path"", 1, @pathPrefixLength{i}) = @pathPrefix{i}");
-                parameters.Add($"pathPrefix{i}", pathPrefix, null);
-                parameters.Add($"pathPrefixLength{i}", pathPrefix.Length, null);
-            }
-
-            conditions.Add(BuildConditionGroup(pathConditions, filter.RootFolderPathsNot));
-        }
-
         if (filter.TagIds?.Count > 0)
         {
             var tagConditions = new List<string>();

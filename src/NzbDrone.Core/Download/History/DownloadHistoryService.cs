@@ -159,7 +159,7 @@ namespace NzbDrone.Core.Download.History
             history.Data.Add("DownloadClient", message.DownloadClientInfo.Type);
             history.Data.Add("DownloadClientName", message.DownloadClientInfo.Name);
             history.Data.Add("SourcePath", message.ContentInfo.Path);
-            history.Data.Add("DestinationPath", _platformPathService.GetPath(message.ContentInfo.Game, message.ImportedContent));
+            history.Data.Add("DestinationPath", _platformPathService.GetPath(message.ImportedContent));
 
             _repository.Insert(history);
         }

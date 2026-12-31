@@ -29,5 +29,7 @@ public enum ImportRejectionReason
     UpgradesNotAllowed,
     MultipleGames,
     MultipleContents,
-    NoGameFile
+    NoGameFile,
+    PlatformFolderUnusable,
+    NotLinkable
 }

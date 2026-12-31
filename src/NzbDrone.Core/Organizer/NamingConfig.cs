@@ -10,9 +10,7 @@ namespace NzbDrone.Core.Organizer
             ReplaceIllegalCharacters = true,
             ColonReplacementFormat = ColonReplacementFormat.Smart,
             CustomColonReplacementFormat = string.Empty,
-            StandardContentFormat = "{Game Title} ({Game Year})",
-            GameFolderFormat = "{Game Title} ({Game Year})",
-            PortFolderFormat = "{Platform}"
+            StandardContentFormat = "{Game Title} ({Game Year})"
         };
 
         public bool RenameContents { get; set; }
@@ -20,7 +18,5 @@ namespace NzbDrone.Core.Organizer
         public ColonReplacementFormat ColonReplacementFormat { get; set; }
         public string CustomColonReplacementFormat { get; set; }
         public string StandardContentFormat { get; set; }
-        public string GameFolderFormat { get; set; }
-        public string PortFolderFormat { get; set; }
     }
 }

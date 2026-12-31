@@ -17,8 +17,7 @@ namespace NzbDrone.Core.MediaFiles.Events
 
     public enum GameScanSkippedReason
     {
-        RootFolderDoesNotExist,
-        RootFolderIsEmpty,
+        PlatformFolderUnusable,
         NeverRescanAfterRefresh,
         RescanAfterManualRefreshOnly
     }

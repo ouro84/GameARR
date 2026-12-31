@@ -3,7 +3,6 @@ import React, { useCallback, useState } from 'react';
 import { useSelect } from 'App/Select/SelectContext';
 import CommandNames from 'Commands/CommandNames';
 import { useExecuteCommand } from 'Commands/useCommands';
-import CheckInput from 'Components/Form/CheckInput';
 import HeartRating from 'Components/HeartRating';
 import Link from 'Components/Link/Link';
 import RelativeDateCell from 'Components/Table/Cells/RelativeDateCell';
@@ -14,7 +13,6 @@ import DeleteGameModal from 'Game/Delete/DeleteGameModal';
 import EditGameModal from 'Game/Edit/EditGameModal';
 import { Statistics } from 'Game/Game';
 import GameBanner from 'Game/GameBanner';
-import GameMovePending from 'Game/GameMovePending';
 import { useGameTableOptions } from 'Game/gameOptionsStore';
 import GameTitleLink from 'Game/GameTitleLink';
 import { SelectStateInputProps } from 'typings/props';
@@ -89,10 +87,6 @@ function GameIndexRow(props: GameIndexRowProps) {
     setIsDeleteGameModalOpen(false);
   }, [setIsDeleteGameModalOpen]);
 
-  const checkInputCallback = useCallback(() => {
-    // Mock handler to satisfy `onChange` being required for `CheckInput`.
-  }, []);
-
   const onSelectedChange = useCallback(
     ({ id, value, shiftKey }: SelectStateInputProps) => {
       toggleSelected({
@@ -115,13 +109,10 @@ function GameIndexRow(props: GameIndexRowProps) {
     monitored,
     monitorNewItems,
     status,
-    path,
     titleSlug,
-    pendingPath,
     previousAiring,
     added,
     statistics = {} as Statistics,
-    seasonFolder,
     images,
     publisher,
     year,
@@ -280,19 +271,6 @@ function GameIndexRow(props: GameIndexRowProps) {
           );
         }
 
-        if (name === 'seasonFolder') {
-          return (
-            <VirtualTableRowCell key={name} className={styles[name]}>
-              <CheckInput
-                name="seasonFolder"
-                value={seasonFolder}
-                isDisabled={true}
-                onChange={checkInputCallback}
-              />
-            </VirtualTableRowCell>
-          );
-        }
-
         if (name === 'contentProgress') {
           return (
             <VirtualTableRowCell key={name} className={styles[name]}>
@@ -341,21 +319,6 @@ function GameIndexRow(props: GameIndexRowProps) {
           return (
             <VirtualTableRowCell key={name} className={styles[name]}>
               {year}
-            </VirtualTableRowCell>
-          );
-        }
-
-        if (name === 'path') {
-          return (
-            <VirtualTableRowCell key={name} className={styles[name]}>
-              {path}
-
-              {pendingPath ? (
-                <GameMovePending
-                  className={styles.movePendingIcon}
-                  pendingPath={pendingPath}
-                />
-              ) : null}
             </VirtualTableRowCell>
           );
         }

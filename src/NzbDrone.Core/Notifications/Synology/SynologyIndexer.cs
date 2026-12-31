@@ -31,14 +31,10 @@ namespace NzbDrone.Core.Notifications.Synology
             {
                 foreach (var oldFile in message.OldFiles)
                 {
-                    Delete(message.Game, oldFile.ContentFile);
+                    Delete(oldFile.ContentFile);
                 }
 
-                {
-                    var fullPath = _platformPathService.GetPath(message.Game, message.ContentFile);
-
-                    _indexerProxy.AddFile(fullPath);
-                }
+                Add(message.ContentFile);
             }
         }
 
@@ -46,7 +42,7 @@ namespace NzbDrone.Core.Notifications.Synology
         {
             if (Settings.UpdateLibrary)
             {
-                _indexerProxy.UpdateFolder(message.Game.Path);
+                message.ContentFiles.ForEach(Add);
             }
         }
 
@@ -54,7 +50,11 @@ namespace NzbDrone.Core.Notifications.Synology
         {
             if (Settings.UpdateLibrary)
             {
-                _indexerProxy.UpdateFolder(game.Path);
+                foreach (var renamedFile in renamedFiles)
+                {
+                    Delete(renamedFile.PreviousPath, renamedFile.ContentFile.IsFolder);
+                    Add(renamedFile.ContentFile);
+                }
             }
         }
 
@@ -62,15 +62,7 @@ namespace NzbDrone.Core.Notifications.Synology
         {
             if (Settings.UpdateLibrary)
             {
-                Delete(deleteMessage.Game, deleteMessage.ContentFile);
-            }
-        }
-
-        public override void OnGameAdd(GameAddMessage message)
-        {
-            if (Settings.UpdateLibrary)
-            {
-                _indexerProxy.UpdateFolder(message.Game.Path);
+                Delete(deleteMessage.ContentFile);
             }
         }
 
@@ -80,16 +72,34 @@ namespace NzbDrone.Core.Notifications.Synology
             {
                 foreach (var contentFile in deleteMessage.ContentFiles)
                 {
-                    Delete(deleteMessage.Game, contentFile);
+                    Delete(contentFile);
                 }
             }
         }
 
-        private void Delete(Game game, ContentFile contentFile)
+        // Only the element: the folder of the Platform holds other games
+        private void Add(ContentFile contentFile)
         {
-            var fullPath = _platformPathService.GetPath(game, contentFile);
+            var fullPath = _platformPathService.GetPath(contentFile);
 
             if (contentFile.IsFolder)
+            {
+                _indexerProxy.AddFolder(fullPath);
+            }
+            else
+            {
+                _indexerProxy.AddFile(fullPath);
+            }
+        }
+
+        private void Delete(ContentFile contentFile)
+        {
+            Delete(_platformPathService.GetPath(contentFile), contentFile.IsFolder);
+        }
+
+        private void Delete(string fullPath, bool isFolder)
+        {
+            if (isFolder)
             {
                 _indexerProxy.DeleteFolder(fullPath);
             }

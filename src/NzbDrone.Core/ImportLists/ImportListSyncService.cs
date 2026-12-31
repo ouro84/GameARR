@@ -185,8 +185,6 @@ namespace NzbDrone.Core.ImportLists
                         Year = item.Year,
                         Monitored = monitored,
                         MonitorNewItems = importList.MonitorNewItems,
-                        RootFolderPath = importList.RootFolderPath,
-                        SeasonFolder = importList.SeasonFolder,
                         Tags = new HashSet<int>(importList.Tags),
                         AddOptions = new AddGameOptions
                         {
@@ -393,7 +391,7 @@ namespace NzbDrone.Core.ImportLists
                 }
             }
 
-            _gameService.UpdateGames(gamesToUpdate, false);
+            _gameService.UpdateGames(gamesToUpdate);
             _importListStatusService.MarkListsAsCleaned();
         }
 

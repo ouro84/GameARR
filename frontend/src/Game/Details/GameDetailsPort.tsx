@@ -115,7 +115,7 @@ function GameDetailsPort({
   onExpandPress,
 }: GameDetailsPortProps) {
   const executeCommand = useExecuteCommand();
-  const { monitored: gameMonitored, path } = useGame(gameId)!;
+  const { monitored: gameMonitored } = useGame(gameId)!;
   const { data: items } = usePortContents(gameId, platformId);
 
   const { columns, sortKey, sortDirection } = useContentOptions();
@@ -588,7 +588,6 @@ function GameDetailsPort({
         gameId={gameId}
         platformId={platformId}
         title={portTitle}
-        folder={path}
         optionsStore={manageContentsOptionsStore}
         showGame={false}
         allowGameChange={false}

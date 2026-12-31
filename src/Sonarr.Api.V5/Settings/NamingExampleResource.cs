@@ -5,8 +5,6 @@ namespace Sonarr.Api.V5.Settings;
 public class NamingExampleResource
 {
     public List<string> ContentExamples { get; set; } = [];
-    public List<string> GameFolderExamples { get; set; } = [];
-    public string? PortFolderExample { get; set; }
 }
 
 public static class NamingConfigResourceMapper
@@ -21,9 +19,7 @@ public static class NamingConfigResourceMapper
             ReplaceIllegalCharacters = model.ReplaceIllegalCharacters,
             ColonReplacementFormat = (int)model.ColonReplacementFormat,
             CustomColonReplacementFormat = model.CustomColonReplacementFormat,
-            StandardContentFormat = model.StandardContentFormat,
-            GameFolderFormat = model.GameFolderFormat,
-            PortFolderFormat = model.PortFolderFormat
+            StandardContentFormat = model.StandardContentFormat
         };
     }
 
@@ -37,9 +33,7 @@ public static class NamingConfigResourceMapper
             ReplaceIllegalCharacters = resource.ReplaceIllegalCharacters,
             ColonReplacementFormat = (ColonReplacementFormat)resource.ColonReplacementFormat,
             CustomColonReplacementFormat = resource.CustomColonReplacementFormat ?? "",
-            StandardContentFormat = resource.StandardContentFormat,
-            GameFolderFormat = resource.GameFolderFormat,
-            PortFolderFormat = resource.PortFolderFormat
+            StandardContentFormat = resource.StandardContentFormat
         };
     }
 }

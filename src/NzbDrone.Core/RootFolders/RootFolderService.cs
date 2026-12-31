@@ -4,13 +4,9 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using NLog;
-using NzbDrone.Common;
-using NzbDrone.Common.Cache;
 using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.MediaFiles;
-using NzbDrone.Core.Organizer;
-using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.RootFolders
 {
@@ -21,18 +17,13 @@ namespace NzbDrone.Core.RootFolders
         RootFolder Add(RootFolder rootDir);
         void Remove(int id);
         RootFolder Get(int id, bool timeout);
-        string GetBestRootFolderPath(string path);
     }
 
     public class RootFolderService : IRootFolderService
     {
         private readonly IRootFolderRepository _rootFolderRepository;
         private readonly IDiskProvider _diskProvider;
-        private readonly IGameRepository _gameRepository;
-        private readonly INamingConfigService _namingConfigService;
         private readonly Logger _logger;
-
-        private readonly ICached<string> _cache;
 
         private static readonly HashSet<string> SpecialFolders = new HashSet<string>
                                                                  {
@@ -49,18 +40,11 @@ namespace NzbDrone.Core.RootFolders
 
         public RootFolderService(IRootFolderRepository rootFolderRepository,
                                  IDiskProvider diskProvider,
-                                 IGameRepository gameRepository,
-                                 INamingConfigService namingConfigService,
-                                 ICacheManager cacheManager,
                                  Logger logger)
         {
             _rootFolderRepository = rootFolderRepository;
             _diskProvider = diskProvider;
-            _gameRepository = gameRepository;
-            _namingConfigService = namingConfigService;
             _logger = logger;
-
-            _cache = cacheManager.GetCache<string>(GetType());
         }
 
         public List<RootFolder> All()
@@ -73,7 +57,6 @@ namespace NzbDrone.Core.RootFolders
         public List<RootFolder> AllWithUnmappedFolders()
         {
             var rootFolders = _rootFolderRepository.All().ToList();
-            var gamePaths = _gameRepository.AllGamePaths();
 
             rootFolders.ForEach(folder =>
             {
@@ -81,7 +64,7 @@ namespace NzbDrone.Core.RootFolders
                 {
                     if (folder.Path.IsPathValid(PathValidationType.CurrentOs))
                     {
-                        GetDetails(folder, gamePaths, true);
+                        GetDetails(folder, true);
                     }
                 }
 
@@ -121,10 +104,8 @@ namespace NzbDrone.Core.RootFolders
             }
 
             _rootFolderRepository.Insert(rootFolder);
-            var gamePaths = _gameRepository.AllGamePaths();
 
-            GetDetails(rootFolder, gamePaths, true);
-            _cache.Clear();
+            GetDetails(rootFolder, true);
 
             return rootFolder;
         }
@@ -132,10 +113,9 @@ namespace NzbDrone.Core.RootFolders
         public void Remove(int id)
         {
             _rootFolderRepository.Delete(id);
-            _cache.Clear();
         }
 
-        private List<UnmappedFolder> GetUnmappedFolders(string path, Dictionary<int, string> gamePaths)
+        private List<UnmappedFolder> GetUnmappedFolders(string path)
         {
             _logger.Debug("Generating list of unmapped folders");
 
@@ -152,18 +132,7 @@ namespace NzbDrone.Core.RootFolders
                 return results;
             }
 
-            var subFolderDepth = _namingConfigService.GetConfig().GameFolderFormat.Count(f => f == Path.DirectorySeparatorChar);
-            var possibleGameFolders = _diskProvider.GetDirectories(path).ToList();
-
-            if (subFolderDepth > 0)
-            {
-                for (var i = 0; i < subFolderDepth; i++)
-                {
-                    possibleGameFolders = possibleGameFolders.SelectMany(_diskProvider.GetDirectories).ToList();
-                }
-            }
-
-            var unmappedFolders = possibleGameFolders.Except(gamePaths.Select(s => s.Value), PathEqualityComparer.Instance).ToList();
+            var unmappedFolders = _diskProvider.GetDirectories(path);
 
             foreach (var unmappedFolder in unmappedFolders)
             {
@@ -187,19 +156,13 @@ namespace NzbDrone.Core.RootFolders
         public RootFolder Get(int id, bool timeout)
         {
             var rootFolder = _rootFolderRepository.Get(id);
-            var gamePaths = _gameRepository.AllGamePaths();
 
-            GetDetails(rootFolder, gamePaths, timeout);
+            GetDetails(rootFolder, timeout);
 
             return rootFolder;
         }
 
-        public string GetBestRootFolderPath(string path)
-        {
-            return _cache.Get(path, () => GetBestRootFolderPathInternal(path), TimeSpan.FromDays(1));
-        }
-
-        private void GetDetails(RootFolder rootFolder, Dictionary<int, string> gamePaths, bool timeout)
+        private void GetDetails(RootFolder rootFolder, bool timeout)
         {
             Task.Run(() =>
             {
@@ -209,23 +172,9 @@ namespace NzbDrone.Core.RootFolders
                     rootFolder.IsEmpty = _diskProvider.FolderEmpty(rootFolder.Path);
                     rootFolder.FreeSpace = _diskProvider.GetAvailableSpace(rootFolder.Path);
                     rootFolder.TotalSpace = _diskProvider.GetTotalSize(rootFolder.Path);
-                    rootFolder.UnmappedFolders = GetUnmappedFolders(rootFolder.Path, gamePaths);
+                    rootFolder.UnmappedFolders = GetUnmappedFolders(rootFolder.Path);
                 }
             }).Wait(timeout ? 5000 : -1);
-        }
-
-        private string GetBestRootFolderPathInternal(string path)
-        {
-            var possibleRootFolder = All().Where(r => r.Path.IsParentPath(path)).MaxBy(r => r.Path.Length);
-
-            if (possibleRootFolder == null)
-            {
-                var osPath = new OsPath(path);
-
-                return osPath.Directory.ToString().GetCleanPath();
-            }
-
-            return possibleRootFolder.Path.GetCleanPath();
         }
     }
 }

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect } from 'react';
 import Alert from 'Components/Alert';
 import FieldSet from 'Components/FieldSet';
 import Form from 'Components/Form/Form';
@@ -14,7 +14,7 @@ import useModalOpenState from 'Helpers/Hooks/useModalOpenState';
 import { inputTypes, kinds, sizes } from 'Helpers/Props';
 import { InputChanged } from 'typings/inputs';
 import translate from 'Utilities/String/translate';
-import NamingModal, { NamingModalOptions } from './NamingModal';
+import NamingModal from './NamingModal';
 import {
   NamingSettingsModel,
   useManageNamingSettings,
@@ -52,8 +52,6 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
 
   const [isNamingModalOpen, setNamingModalOpen, setNamingModalClosed] =
     useModalOpenState(false);
-  const [namingModalOptions, setNamingModalOptions] =
-    useState<NamingModalOptions | null>(null);
 
   const handleInputChange = useCallback(
     (change: InputChanged) => {
@@ -63,33 +61,6 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
     },
     [updateSetting]
   );
-
-  const handleStandardNamingModalOpenClick = useCallback(() => {
-    setNamingModalOpen();
-
-    setNamingModalOptions({
-      name: 'standardContentFormat',
-      platform: true,
-      file: true,
-    });
-  }, [setNamingModalOpen, setNamingModalOptions]);
-
-  const handleGameFolderNamingModalOpenClick = useCallback(() => {
-    setNamingModalOpen();
-
-    setNamingModalOptions({
-      name: 'gameFolderFormat',
-    });
-  }, [setNamingModalOpen, setNamingModalOptions]);
-
-  const handlePortFolderNamingModalOpenClick = useCallback(() => {
-    setNamingModalOpen();
-
-    setNamingModalOptions({
-      name: 'portFolderFormat',
-      platform: true,
-    });
-  }, [setNamingModalOpen, setNamingModalOptions]);
 
   const renameContents = hasSettings && settings.renameContents.value;
   const replaceIllegalCharacters =
@@ -114,10 +85,6 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
 
   const standardContentFormatHelpTexts = [];
   const standardContentFormatErrors = [];
-  const gameFolderFormatHelpTexts = [];
-  const gameFolderFormatErrors = [];
-  const portFolderFormatHelpTexts = [];
-  const portFolderFormatErrors = [];
 
   if (examplesPopulated) {
     if (examples.contentExamples.length) {
@@ -126,20 +93,6 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
       );
     } else {
       standardContentFormatErrors.push({ message: translate('InvalidFormat') });
-    }
-
-    if (examples.gameFolderExamples.length) {
-      gameFolderFormatHelpTexts.push(
-        ...examples.gameFolderExamples.map(formatExample)
-      );
-    } else {
-      gameFolderFormatErrors.push({ message: translate('InvalidFormat') });
-    }
-
-    if (examples.portFolderExample) {
-      portFolderFormatHelpTexts.push(formatExample(examples.portFolderExample));
-    } else {
-      portFolderFormatErrors.push({ message: translate('InvalidFormat') });
     }
   }
 
@@ -238,7 +191,7 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
                 type={inputTypes.TEXT}
                 name="standardContentFormat"
                 buttons={
-                  <FormInputButton onPress={handleStandardNamingModalOpenClick}>
+                  <FormInputButton onPress={setNamingModalOpen}>
                     ?
                   </FormInputButton>
                 }
@@ -252,69 +205,13 @@ function Naming({ setChildSave, onChildStateChange }: NamingProps) {
             </FormRow>
           ) : null}
 
-          <FormRow size={sizes.MEDIUM}>
-            <FormLabel>{translate('GameFolderFormat')}</FormLabel>
-
-            <FormInputHelpText text={translate('GameFolderFormatHelpText')} />
-
-            <div>
-              {gameFolderFormatHelpTexts.map((text, index) => (
-                <FormInputHelpText key={index} text={text} />
-              ))}
-            </div>
-
-            <FormInput
-              inputClassName={styles.namingInput}
-              type={inputTypes.TEXT}
-              name="gameFolderFormat"
-              buttons={
-                <FormInputButton onPress={handleGameFolderNamingModalOpenClick}>
-                  ?
-                </FormInputButton>
-              }
-              onChange={handleInputChange}
-              {...settings.gameFolderFormat}
-              errors={[
-                ...gameFolderFormatErrors,
-                ...settings.gameFolderFormat.errors,
-              ]}
-            />
-          </FormRow>
-
-          <FormRow size={sizes.MEDIUM}>
-            <FormLabel>{translate('PortFolderFormat')}</FormLabel>
-
-            {portFolderFormatHelpTexts.map((text, index) => (
-              <FormInputHelpText key={index} text={text} />
-            ))}
-
-            <FormInput
-              inputClassName={styles.namingInput}
-              type={inputTypes.TEXT}
-              name="portFolderFormat"
-              buttons={
-                <FormInputButton onPress={handlePortFolderNamingModalOpenClick}>
-                  ?
-                </FormInputButton>
-              }
-              onChange={handleInputChange}
-              {...settings.portFolderFormat}
-              errors={[
-                ...portFolderFormatErrors,
-                ...settings.portFolderFormat.errors,
-              ]}
-            />
-          </FormRow>
-
-          {namingModalOptions ? (
-            <NamingModal
-              isOpen={isNamingModalOpen}
-              {...namingModalOptions}
-              value={settings[namingModalOptions.name].value}
-              onInputChange={handleInputChange}
-              onModalClose={setNamingModalClosed}
-            />
-          ) : null}
+          <NamingModal
+            isOpen={isNamingModalOpen}
+            name="standardContentFormat"
+            value={settings.standardContentFormat.value}
+            onInputChange={handleInputChange}
+            onModalClose={setNamingModalClosed}
+          />
         </Form>
       ) : null}
     </FieldSet>

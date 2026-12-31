@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Data.SQLite;
 using System.Linq;
 using FizzWare.NBuilder;
 using FluentAssertions;
@@ -165,6 +166,20 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             removedItems.Should().HaveCount(0);
             nonRemovedItems.Should().HaveCount(1);
+        }
+
+        [Test]
+        public void should_give_an_element_of_a_platform_to_one_game_only()
+        {
+            ContentFile Row(int gameId, int platformId) => new() { GameId = gameId, PlatformId = platformId, RelativePath = "Hades (2020).iso", Languages = [Language.English] };
+
+            Subject.Insert(Row(_game1.Id, 1));
+            Subject.Insert(Row(_game1.Id, 2));
+
+            Assert.Throws<SQLiteException>(() => Subject.Insert(Row(_game2.Id, 1)));
+
+            Subject.GetFilesByPlatform(1).Should().ContainSingle().Which.GameId.Should().Be(_game1.Id);
+            Subject.GetFilesByPlatform(2).Should().ContainSingle();
         }
     }
 }

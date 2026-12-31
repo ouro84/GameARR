@@ -73,8 +73,10 @@ export const useDeleteContentFiles = () => {
     path: '/contentFile/bulk',
     method: 'DELETE',
     mutationOptions: {
-      onSuccess: () => {
+      // Some files may be gone even when others were refused
+      onSettled: () => {
         queryClient.invalidateQueries({ queryKey: ['/contentFile'] });
+        queryClient.invalidateQueries({ queryKey: ['/manualimport'] });
         queryClient.invalidateQueries({ queryKey: ['/content'] });
       },
     },

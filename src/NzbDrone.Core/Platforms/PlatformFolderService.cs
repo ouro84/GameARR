@@ -1,9 +1,12 @@
+using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using NzbDrone.Common.Disk;
 using NzbDrone.Common.EnvironmentInfo;
+using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Configuration;
-using NzbDrone.Core.Tv;
+using NzbDrone.Core.MediaFiles;
 
 namespace NzbDrone.Core.Platforms;
 
@@ -12,20 +15,23 @@ public interface IPlatformFolderService
     PlatformFolder FindHeldBy(string path);
     PlatformFolderConflict FindOverlap(string path);
     PlatformFolderConflict FindConflict(int platformId, string path);
+    List<string> FindMissingElements(int platformId, string path);
 }
 
 // Everything in the folder of a Platform is the library: these answers guard what deletes or moves folders
 public class PlatformFolderService : IPlatformFolderService
 {
     private readonly IPlatformService _platformService;
-    private readonly IGameService _gameService;
+    private readonly IMediaFileRepository _mediaFileRepository;
+    private readonly IDiskProvider _diskProvider;
     private readonly IConfigService _configService;
     private readonly IAppFolderInfo _appFolderInfo;
 
-    public PlatformFolderService(IPlatformService platformService, IGameService gameService, IConfigService configService, IAppFolderInfo appFolderInfo)
+    public PlatformFolderService(IPlatformService platformService, IMediaFileRepository mediaFileRepository, IDiskProvider diskProvider, IConfigService configService, IAppFolderInfo appFolderInfo)
     {
         _platformService = platformService;
-        _gameService = gameService;
+        _mediaFileRepository = mediaFileRepository;
+        _diskProvider = diskProvider;
         _configService = configService;
         _appFolderInfo = appFolderInfo;
     }
@@ -48,8 +54,7 @@ public class PlatformFolderService : IPlatformFolderService
     public PlatformFolderConflict FindConflict(int platformId, string path)
     {
         return FindOverlap(path, _platformService.GetFolders().Where(folder => folder.PlatformId != platformId)) ??
-               GetReservedFolders().Select(folder => Compare(path, folder.Name, folder.Path)).FirstOrDefault(conflict => conflict != null) ??
-               FindGameThatHolds(path);
+               GetReservedFolders().Select(folder => Compare(path, folder.Name, folder.Path)).FirstOrDefault(conflict => conflict != null);
     }
 
     private static PlatformFolderConflict FindOverlap(string path, IEnumerable<PlatformFolder> folders)
@@ -69,15 +74,19 @@ public class PlatformFolderService : IPlatformFolderService
         }
     }
 
-    // Deleting this Game would delete the folder. The Games inside the folder are fine.
-    private PlatformFolderConflict FindGameThatHolds(string path)
+    // The elements that the Games of the Platform would lose with this folder: GameARR does not move them
+    public List<string> FindMissingElements(int platformId, string path)
     {
-        var osPath = new OsPath(path);
+        var files = _mediaFileRepository.GetFilesByPlatform(platformId);
 
-        return _gameService.GetAllGamePaths().Values
-            .Where(gamePath => new OsPath(gamePath).Contains(osPath))
-            .Select(gamePath => Compare(path, "the folder of a game", gamePath))
-            .FirstOrDefault();
+        return files.Where(file => !IsInFolder(path, file)).Select(file => file.RelativePath).Order(StringComparer.InvariantCultureIgnoreCase).ToList();
+    }
+
+    private bool IsInFolder(string folder, ContentFile file)
+    {
+        return folder.IsNotNullOrWhiteSpace() &&
+               ElementName.IsValid(file.RelativePath) &&
+               _diskProvider.ElementExists(Path.Combine(folder, file.RelativePath), file.IsFolder);
     }
 
     // OsPath compares whole names, and gives false for a path that is empty or not absolute

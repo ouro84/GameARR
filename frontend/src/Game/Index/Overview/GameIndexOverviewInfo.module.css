@@ -24,16 +24,6 @@
   color: var(--statusAiring);
 }
 
-.chipPath {
-  overflow: hidden;
-  max-width: 260px;
-  color: var(--inkFaint);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 10.5px;
-  font-family: var(--monoSpaceFontFamily);
-}
-
 .chipTag::before {
   flex-shrink: 0;
   margin-right: 5px;

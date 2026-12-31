@@ -15,6 +15,7 @@ using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
+using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.HistoryTests
 {
@@ -23,6 +24,8 @@ namespace NzbDrone.Core.Test.HistoryTests
         [Test]
         public void should_use_file_name_for_source_title_if_scene_name_is_null()
         {
+            GivenPlatformFolders(@"C:\Games\pc".AsOsAgnostic());
+
             var game = Builder<Game>.CreateNew().Build();
             var contents = Builder<Content>.CreateListOfSize(1).Build().ToList();
             var contentFile = Builder<ContentFile>.CreateNew()

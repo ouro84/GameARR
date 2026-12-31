@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using System.Collections.Specialized;
+using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using NLog;
 using NzbDrone.Common.Disk;
-using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Processes;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Parser.Model;
@@ -111,7 +111,6 @@ namespace NzbDrone.Core.MediaFiles
             environmentVariables.Add("Sonarr_Game_Id", game.Id.ToString());
             environmentVariables.Add("Sonarr_Game_Title", game.Title);
             environmentVariables.Add("Sonarr_Game_TitleSlug", game.TitleSlug);
-            environmentVariables.Add("Sonarr_Game_Path", game.Path);
             environmentVariables.Add("Sonarr_Game_IgdbId", game.IgdbId.ToString());
             environmentVariables.Add("Sonarr_Game_Genres", string.Join("|", game.Genres));
             environmentVariables.Add("Sonarr_Game_Tags", string.Join("|", _tagRepository.GetTags(game.Tags).Select(t => t.Label)));
@@ -138,13 +137,14 @@ namespace NzbDrone.Core.MediaFiles
             if (oldFiles.Any())
             {
                 environmentVariables.Add("Sonarr_DeletedRelativePaths", string.Join("|", oldFiles.Select(e => e.ContentFile.RelativePath)));
-                environmentVariables.Add("Sonarr_DeletedPaths", string.Join("|", oldFiles.Select(e => _platformPathService.GetPath(game, e.ContentFile))));
+                environmentVariables.Add("Sonarr_DeletedPaths", string.Join("|", oldFiles.Select(e => _platformPathService.GetPath(e.ContentFile))));
                 environmentVariables.Add("Sonarr_DeletedDateAdded", string.Join("|", oldFiles.Select(e => e.ContentFile.DateAdded)));
                 environmentVariables.Add("Sonarr_DeletedRecycleBinPaths", string.Join("|", oldFiles.Select(e => e.RecycleBinPath ?? string.Empty)));
             }
 
             _logger.Debug("Executing external script: {0}", _configService.ScriptImportPath);
 
+            var previousElements = GetElements(contentFile.PlatformId);
             var processOutput = _processProvider.StartAndCapture(_configService.ScriptImportPath, $"\"{sourcePath}\" \"{destinationFilePath}\"", environmentVariables);
 
             _logger.Debug("Script Output: \r\n{0}", string.Join("\r\n", processOutput.Lines));
@@ -156,9 +156,17 @@ namespace NzbDrone.Core.MediaFiles
 
             var scriptImportInfo = ProcessOutput(processOutput.Lines);
 
+            // GameARR moves the game itself, to the destination that it gave to the script
+            if (scriptImportInfo.Decision == ScriptImportDecision.DeferMove)
+            {
+                return ScriptImportDecision.DeferMove;
+            }
+
             var mediaFile = scriptImportInfo.MediaFile ?? destinationFilePath;
 
-            contentFile.RelativePath = game.Path.GetRelativePath(mediaFile);
+            EnsureWrittenByScript(contentFile.PlatformId, mediaFile, previousElements);
+
+            contentFile.RelativePath = _platformPathService.GetRelativePath(contentFile.PlatformId, mediaFile);
             contentFile.Path = mediaFile;
 
             if (scriptImportInfo.MediaFile != null)
@@ -166,12 +174,7 @@ namespace NzbDrone.Core.MediaFiles
                 contentFile.IsFolder = _diskProvider.FolderExists(mediaFile);
             }
 
-            var exitCode = processOutput.ExitCode;
-
-            if (scriptImportInfo.Decision != ScriptImportDecision.DeferMove)
-            {
-                localContent.ScriptImported = true;
-            }
+            localContent.ScriptImported = true;
 
             if (scriptImportInfo.Decision == ScriptImportDecision.RenameRequested)
             {
@@ -179,6 +182,28 @@ namespace NzbDrone.Core.MediaFiles
             }
 
             return scriptImportInfo.Decision;
+        }
+
+        private HashSet<string> GetElements(int platformId)
+        {
+            var folder = _platformPathService.GetFolder(platformId);
+
+            return _diskProvider.GetFiles(folder, false).Concat(_diskProvider.GetDirectories(folder)).Select(path => ElementName.GetKey(Path.GetFileName(path))).ToHashSet();
+        }
+
+        // The previous game is deleted once the script is done: the new one has to be there. An element that was
+        // there before belongs to another game, or is not known.
+        private void EnsureWrittenByScript(int platformId, string mediaFile, HashSet<string> previousElements)
+        {
+            if (!_diskProvider.ElementExists(mediaFile))
+            {
+                throw new ScriptImportException("The script did not import the game to: {0}", mediaFile);
+            }
+
+            if (previousElements.Contains(ElementName.GetKey(_platformPathService.GetRelativePath(platformId, mediaFile))))
+            {
+                throw new ScriptImportException("The script returned a file or a folder that was already in the library: {0}", mediaFile);
+            }
         }
     }
 }

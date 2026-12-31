@@ -5,7 +5,6 @@ using NzbDrone.Core.GameStats;
 using NzbDrone.Core.ImportLists.Exclusions;
 using NzbDrone.Core.MediaCover;
 using NzbDrone.Core.MetadataSource;
-using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Tv;
 using Sonarr.Http;
 
@@ -15,14 +14,12 @@ namespace Sonarr.Api.V5.Games;
 public class GameLookupController : Controller
 {
     private readonly ISearchForNewGame _gameSearchService;
-    private readonly IBuildFileNames _fileNameBuilder;
     private readonly IMapCoversToLocal _coverMapper;
     private readonly IImportListExclusionService _importListExclusionService;
 
-    public GameLookupController(ISearchForNewGame gameSearchService, IBuildFileNames fileNameBuilder, IMapCoversToLocal coverMapper, IImportListExclusionService importListExclusionService)
+    public GameLookupController(ISearchForNewGame gameSearchService, IMapCoversToLocal coverMapper, IImportListExclusionService importListExclusionService)
     {
         _gameSearchService = gameSearchService;
-        _fileNameBuilder = fileNameBuilder;
         _coverMapper = coverMapper;
         _importListExclusionService = importListExclusionService;
     }
@@ -49,7 +46,6 @@ public class GameLookupController : Controller
                 resource.RemotePoster = poster.RemoteUrl;
             }
 
-            resource.Folder = _fileNameBuilder.GetGameFolder(game);
             resource.Statistics = new GameStatistics().ToResource(resource.Ports);
             resource.IsExcluded = _importListExclusionService.FindByIgdbId(game.IgdbId) is not null;
 

@@ -5,7 +5,6 @@ using NzbDrone.Core.Configuration;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Platforms;
-using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
 {
@@ -29,6 +28,16 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
 
         public virtual DownloadSpecDecision IsSatisfiedBy(RemoteContent subject, ReleaseDecisionInformation information)
         {
+            var platformIds = subject.Contents.Where(c => c.HasFile).Select(c => c.PlatformId).Distinct();
+            var unusableReason = platformIds.Select(_platformPathService.FindUnusableReason).FirstOrDefault(reason => reason != null);
+
+            // The file may still be there, on a disk that is not plugged in: it cannot be replaced either
+            if (unusableReason != null && information.SearchCriteria is not { InteractiveSearch: true })
+            {
+                _logger.Debug("{0}. Skipping", unusableReason);
+                return DownloadSpecDecision.Reject(DownloadRejectionReason.PlatformFolderUnusable, unusableReason);
+            }
+
             if (!_configService.AutoUnmonitorPreviouslyDownloadedContents)
             {
                 return DownloadSpecDecision.Accept();
@@ -44,7 +53,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
                                              .Where(v => v.ContentFileId != 0)
                                              .Select(v => v.ContentFile.Value)
                                              .DistinctBy(v => v.Id)
-                                             .Where(v => IsContentFileMissing(subject.Game, v))
+                                             .Where(IsContentFileMissing)
                                              .ToArray();
 
             if (missingContentFiles.Any())
@@ -61,11 +70,9 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
             return DownloadSpecDecision.Accept();
         }
 
-        private bool IsContentFileMissing(Game game, ContentFile contentFile)
+        private bool IsContentFileMissing(ContentFile contentFile)
         {
-            var fullPath = _platformPathService.GetPath(game, contentFile);
-
-            return !_diskProvider.ElementExists(fullPath);
+            return _platformPathService.TryGetPath(contentFile, out var path) && !_diskProvider.ElementExists(path);
         }
     }
 }

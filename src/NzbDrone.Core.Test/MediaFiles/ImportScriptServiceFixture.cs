@@ -24,7 +24,7 @@ namespace NzbDrone.Core.Test.MediaFiles
     public class ImportScriptServiceFixture : CoreTest<ImportScriptService>
     {
         private readonly string _sourcePath = @"C:\Downloads\file.mkv".AsOsAgnostic();
-        private readonly string _destinationPath = @"C:\Games\Game Title\file.mkv".AsOsAgnostic();
+        private readonly string _destinationPath = @"C:\Games\pc\file.mkv".AsOsAgnostic();
 
         private Game _game;
         private LocalContent _localContent;
@@ -35,7 +35,6 @@ namespace NzbDrone.Core.Test.MediaFiles
         public void Setup()
         {
             _game = Builder<Game>.CreateNew()
-                .With(g => g.Path = @"C:\Games\Game Title".AsOsAgnostic())
                 .With(g => g.Genres = new List<string> { "Action", "Puzzle" })
                 .Build();
 
@@ -66,6 +65,9 @@ namespace NzbDrone.Core.Test.MediaFiles
                 Contents = contents
             };
 
+            GivenPlatformFolders(@"C:\Games\ps2".AsOsAgnostic(), @"C:\Games\pc".AsOsAgnostic());
+
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.FileExists(_destinationPath)).Returns(() => _variables != null);
             Mocker.GetMock<IConfigService>()
                 .SetupGet(s => s.UseScriptImport)
                 .Returns(true);
@@ -99,7 +101,6 @@ namespace NzbDrone.Core.Test.MediaFiles
             variables["Sonarr_Game_Id"].Should().Be(_game.Id.ToString());
             variables["Sonarr_Game_Title"].Should().Be(_game.Title);
             variables["Sonarr_Game_IgdbId"].Should().Be(_game.IgdbId.ToString());
-            variables["Sonarr_Game_Path"].Should().Be(_game.Path);
             variables["Sonarr_Game_Genres"].Should().Be("Action|Puzzle");
             variables["Sonarr_ContentFile_ContentCount"].Should().Be("2");
             variables["Sonarr_ContentFile_ContentIds"].Should().Be("5,6");
@@ -137,7 +138,7 @@ namespace NzbDrone.Core.Test.MediaFiles
                 SourcePath = _sourcePath
             });
 
-            importNames.Should().HaveCount(20);
+            importNames.Should().HaveCount(19);
             _variables.Keys.Cast<string>().Should().Contain(importNames);
         }
     }

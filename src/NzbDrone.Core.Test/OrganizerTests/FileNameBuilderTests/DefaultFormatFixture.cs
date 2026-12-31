@@ -43,7 +43,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             var game = new Game { Title = title, Year = year };
 
             Subject.BuildFileName(new Content(), game, GivenContentFile(), ".sfc").Should().Be($"{expected}.sfc");
-            Subject.GetGameFolder(game).Should().Be(expected);
+            Subject.BuildFileName(new Content(), game, new ContentFile { IsFolder = true }).Should().Be(expected);
         }
 
         [TestCase(ColonReplacementFormat.Delete, "The Legend of Zelda Breath of the Wild (2017)")]
@@ -60,7 +60,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             var game = new Game { Title = "The Legend of Zelda: Breath of the Wild", Year = 2017 };
 
             Subject.BuildFileName(new Content(), game, GivenContentFile(), ".xci").Should().Be($"{expected}.xci");
-            Subject.GetGameFolder(game).Should().Be(expected);
+            Subject.BuildFileName(new Content(), game, new ContentFile { IsFolder = true }).Should().Be(expected);
         }
 
         [TestCase("{Game TitleThe} ({Game Year})", "Legend of Zelda - Breath of the Wild, The (2017)")]

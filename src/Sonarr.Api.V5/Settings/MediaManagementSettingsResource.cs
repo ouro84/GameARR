@@ -10,7 +10,6 @@ public class MediaManagementSettingsResource : RestResource
     public bool AutoUnmonitorPreviouslyDownloadedContents { get; set; }
     public string? RecycleBin { get; set; }
     public int? RecycleBinCleanupDays { get; set; }
-    public bool CreateEmptyGameFolders { get; set; }
     public FileDateType FileDate { get; set; }
     public RescanAfterRefreshType RescanAfterRefresh { get; set; }
 
@@ -37,7 +36,6 @@ public static class MediaManagementConfigResourceMapper
             AutoUnmonitorPreviouslyDownloadedContents = model.AutoUnmonitorPreviouslyDownloadedContents,
             RecycleBin = model.RecycleBin,
             RecycleBinCleanupDays = model.RecycleBinCleanupDays,
-            CreateEmptyGameFolders = model.CreateEmptyGameFolders,
             FileDate = model.FileDate,
             RescanAfterRefresh = model.RescanAfterRefresh,
 

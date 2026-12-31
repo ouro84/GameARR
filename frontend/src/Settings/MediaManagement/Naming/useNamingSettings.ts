@@ -14,14 +14,10 @@ export interface NamingSettingsModel {
   colonReplacementFormat: number;
   customColonReplacementFormat: string;
   standardContentFormat: string;
-  gameFolderFormat: string;
-  portFolderFormat: string;
 }
 
 export interface NamingExamples {
   contentExamples: string[];
-  gameFolderExamples: string[];
-  portFolderExample?: string;
 }
 
 export const useNamingSettings = () => {

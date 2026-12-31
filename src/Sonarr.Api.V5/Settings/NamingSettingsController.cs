@@ -2,7 +2,6 @@ using FluentValidation;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Organizer;
 using Sonarr.Http;
 using Sonarr.Http.REST;
@@ -23,8 +22,6 @@ public class NamingSettingsController : RestController<NamingSettingsResource>
         _filenameSampleService = filenameSampleService;
 
         SharedValidator.RuleFor(c => c.StandardContentFormat).ValidContentFormat();
-        SharedValidator.RuleFor(c => c.GameFolderFormat).ValidGameFolderFormat();
-        SharedValidator.RuleFor(c => c.PortFolderFormat).ValidPortFolderFormat();
         SharedValidator.RuleFor(c => c.CustomColonReplacementFormat).ValidCustomColonReplacement().When(c => c.ColonReplacementFormat == (int)ColonReplacementFormat.Custom);
     }
 
@@ -64,16 +61,6 @@ public class NamingSettingsController : RestController<NamingSettingsResource>
         if (FileNameValidation.IsValidContentFormat(nameSpec.StandardContentFormat))
         {
             sampleResource.ContentExamples = _filenameSampleService.GetContentSamples(nameSpec);
-        }
-
-        if (nameSpec.GameFolderFormat.IsNotNullOrWhiteSpace())
-        {
-            sampleResource.GameFolderExamples = _filenameSampleService.GetGameFolderSamples(nameSpec);
-        }
-
-        if (nameSpec.PortFolderFormat.IsNotNullOrWhiteSpace())
-        {
-            sampleResource.PortFolderExample = _filenameSampleService.GetPortFolderSample(nameSpec);
         }
 
         return TypedResults.Ok(sampleResource);

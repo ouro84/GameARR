@@ -10,8 +10,6 @@ public class ImportListResource : ProviderResource<ImportListResource>
     public bool SearchForMissingContents { get; set; }
     public MonitorTypes ShouldMonitor { get; set; }
     public NewItemMonitorTypes MonitorNewItems { get; set; }
-    public string? RootFolderPath { get; set; }
-    public bool SeasonFolder { get; set; }
     public ImportListType ListType { get; set; }
     public int ListOrder { get; set; }
     public TimeSpan MinRefreshInterval { get; set; }
@@ -28,8 +26,6 @@ public class ImportListResourceMapper : ProviderResourceMapper<ImportListResourc
         resource.SearchForMissingContents = definition.SearchForMissingContents;
         resource.ShouldMonitor = definition.ShouldMonitor;
         resource.MonitorNewItems = definition.MonitorNewItems;
-        resource.RootFolderPath = definition.RootFolderPath;
-        resource.SeasonFolder = definition.SeasonFolder;
         resource.ListType = definition.ListType;
         resource.ListOrder = (int)definition.ListType;
         resource.MinRefreshInterval = definition.MinRefreshInterval;
@@ -46,8 +42,6 @@ public class ImportListResourceMapper : ProviderResourceMapper<ImportListResourc
         definition.SearchForMissingContents = resource.SearchForMissingContents;
         definition.ShouldMonitor = resource.ShouldMonitor;
         definition.MonitorNewItems = resource.MonitorNewItems;
-        definition.RootFolderPath = resource.RootFolderPath;
-        definition.SeasonFolder = resource.SeasonFolder;
         definition.ListType = resource.ListType;
         definition.MinRefreshInterval = resource.MinRefreshInterval;
         definition.TagExisting = resource.TagExisting;

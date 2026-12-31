@@ -24,6 +24,8 @@ namespace NzbDrone.Core.Test.NotificationTests
         {
             WebhookPayload payload = null;
 
+            GivenPlatformFolders(@"C:\Games\pc".AsOsAgnostic());
+
             Mocker.GetMock<IWebhookProxy>()
                 .Setup(s => s.SendWebhook(It.IsAny<WebhookPayload>(), It.IsAny<WebhookSettings>()))
                 .Callback<WebhookPayload, WebhookSettings>((p, _) => payload = p);
@@ -35,12 +37,12 @@ namespace NzbDrone.Core.Test.NotificationTests
             Subject.Definition = new NotificationDefinition { Settings = new WebhookSettings() };
 
             var game = Builder<Game>.CreateNew()
-                .With(g => g.Path = @"C:\Games\Game Title".AsOsAgnostic())
                 .With(g => g.Images = new List<MediaCover.MediaCover>())
                 .Build();
 
             var contentFile = new ContentFile
             {
+                PlatformId = 1,
                 RelativePath = "file.mkv",
                 Criteria = new ReleaseCriteria { Regions = [Region.Europe], Formats = ["ISO"] },
                 Game = game,
@@ -70,6 +72,8 @@ namespace NzbDrone.Core.Test.NotificationTests
         {
             WebhookPayload payload = null;
 
+            GivenPlatformFolders(@"C:\Games\pc".AsOsAgnostic());
+
             Mocker.GetMock<IWebhookProxy>()
                 .Setup(s => s.SendWebhook(It.IsAny<WebhookPayload>(), It.IsAny<WebhookSettings>()))
                 .Callback<WebhookPayload, WebhookSettings>((p, _) => payload = p);
@@ -77,15 +81,15 @@ namespace NzbDrone.Core.Test.NotificationTests
 
             Subject.Definition = new NotificationDefinition { Settings = new WebhookSettings() };
 
-            var game = new Game { Id = 1, Title = "Hades", Path = @"C:\Games\Hades".AsOsAgnostic() };
-            var file = new ContentFile { Id = 7, RelativePath = "Hades.iso", Size = 42 };
+            var game = new Game { Id = 1, Title = "Hades" };
+            var file = new ContentFile { Id = 7, PlatformId = 1, RelativePath = "Hades.iso", Size = 42 };
 
             Subject.OnGameDelete(new GameDeleteMessage(game, deleteFiles ? [file] : [], deleteFiles));
 
             var deletePayload = payload.Should().BeOfType<WebhookGameDeletePayload>().Subject;
 
             deletePayload.DeletedFiles.Should().Be(deleteFiles);
-            deletePayload.ContentFiles.Select(f => f.Path).Should().Equal(deleteFiles ? [@"C:\Games\Hades\Hades.iso".AsOsAgnostic()] : []);
+            deletePayload.ContentFiles.Select(f => f.Path).Should().Equal(deleteFiles ? [@"C:\Games\pc\Hades.iso".AsOsAgnostic()] : []);
         }
     }
 }

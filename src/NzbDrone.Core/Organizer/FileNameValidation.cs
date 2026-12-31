@@ -10,8 +10,7 @@ namespace NzbDrone.Core.Organizer
 {
     public static class FileNameValidation
     {
-        private static readonly Regex PlatformRegex = new Regex(@"(\{platform(\:-?\d+)?\})",
-                                                                            RegexOptions.Compiled | RegexOptions.IgnoreCase);
+        private static readonly char[] FolderSeparators = ['\\', '/'];
 
         private static readonly Regex OriginalTokenRegex = new Regex(@"(\{original[- ._](?:title|filename)\})",
                                                                             RegexOptions.Compiled | RegexOptions.IgnoreCase);
@@ -20,31 +19,27 @@ namespace NzbDrone.Core.Organizer
         {
             ruleBuilder.SetValidator(new NotEmptyValidator(null));
             ruleBuilder.SetValidator(new IllegalCharactersValidator());
+            ruleBuilder.SetValidator(new FolderSeparatorValidator());
 
             return ruleBuilder.SetValidator(new ValidContentFormatValidator());
         }
 
-        // The name of a file must tell which game it holds
         public static bool IsValidContentFormat(string format)
+        {
+            return HasGameTitle(format) && !HasFolderSeparator(format);
+        }
+
+        // The name of a file must tell which game it holds
+        public static bool HasGameTitle(string format)
         {
             return format.IsNotNullOrWhiteSpace() &&
                    (FileNameBuilder.GameTitleRegex.IsMatch(format) || OriginalTokenRegex.IsMatch(format));
         }
 
-        public static IRuleBuilderOptions<T, string> ValidGameFolderFormat<T>(this IRuleBuilder<T, string> ruleBuilder)
+        // A game goes directly in the folder of its platform
+        public static bool HasFolderSeparator(string format)
         {
-            ruleBuilder.SetValidator(new NotEmptyValidator(null));
-            ruleBuilder.SetValidator(new IllegalCharactersValidator());
-
-            return ruleBuilder.SetValidator(new RegularExpressionValidator(FileNameBuilder.GameTitleRegex)).WithMessage("Must contain game title");
-        }
-
-        public static IRuleBuilderOptions<T, string> ValidPortFolderFormat<T>(this IRuleBuilder<T, string> ruleBuilder)
-        {
-            ruleBuilder.SetValidator(new NotEmptyValidator(null));
-            ruleBuilder.SetValidator(new IllegalCharactersValidator());
-
-            return ruleBuilder.SetValidator(new RegularExpressionValidator(PlatformRegex)).WithMessage("Must contain platform");
+            return format != null && format.IndexOfAny(FolderSeparators) >= 0;
         }
 
         public static IRuleBuilderOptions<T, string> ValidCustomColonReplacement<T>(this IRuleBuilder<T, string> ruleBuilder)
@@ -61,7 +56,17 @@ namespace NzbDrone.Core.Organizer
 
         protected override bool IsValid(PropertyValidatorContext context)
         {
-            return FileNameValidation.IsValidContentFormat(context.PropertyValue as string);
+            return FileNameValidation.HasGameTitle(context.PropertyValue as string);
+        }
+    }
+
+    public class FolderSeparatorValidator : PropertyValidator
+    {
+        protected override string GetDefaultMessageTemplate() => "Must not contain \\ or /: a game goes directly in the folder of its platform";
+
+        protected override bool IsValid(PropertyValidatorContext context)
+        {
+            return !FileNameValidation.HasFolderSeparator(context.PropertyValue as string);
         }
     }
 

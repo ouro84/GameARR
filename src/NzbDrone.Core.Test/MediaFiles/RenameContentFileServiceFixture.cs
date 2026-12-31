@@ -9,6 +9,7 @@ using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
+using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.MediaFiles
 {
@@ -22,6 +23,8 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             _game = Builder<Game>.CreateNew()
                                      .Build();
+
+            GivenPlatformFolders(@"C:\Games\pc".AsOsAgnostic());
 
             _contentFiles = Builder<ContentFile>.CreateListOfSize(2)
                                                 .All()

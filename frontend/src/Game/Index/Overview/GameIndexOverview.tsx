@@ -122,7 +122,6 @@ function GameIndexOverview(props: GameIndexOverviewProps) {
     title,
     monitored,
     status,
-    path,
     titleSlug,
     nextAiring,
     previousAiring,
@@ -233,14 +232,12 @@ function GameIndexOverview(props: GameIndexOverviewProps) {
             added={added}
             portCount={portCount}
             sizeOnDisk={sizeOnDisk}
-            path={path}
             sortKey={sortKey}
             showPublisher={overviewOptions.showPublisher}
             showMonitored={overviewOptions.showMonitored}
             showPreviousAiring={overviewOptions.showPreviousAiring}
             showAdded={overviewOptions.showAdded}
             showPortCount={overviewOptions.showPortCount}
-            showPath={overviewOptions.showPath}
             showSizeOnDisk={overviewOptions.showSizeOnDisk}
             showTags={overviewOptions.showTags}
             tags={tags}

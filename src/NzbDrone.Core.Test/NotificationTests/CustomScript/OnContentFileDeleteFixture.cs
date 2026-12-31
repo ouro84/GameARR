@@ -21,6 +21,8 @@ namespace NzbDrone.Core.Test.NotificationTests.CustomScript
         [Test]
         public void should_pass_game_and_content_file_variables()
         {
+            GivenPlatformFolders(@"C:\Games\pc".AsOsAgnostic(), @"C:\Games\ps2".AsOsAgnostic());
+
             Subject.Definition = new NotificationDefinition
             {
                 Settings = new CustomScriptSettings { Path = "script.sh" }
@@ -35,7 +37,6 @@ namespace NzbDrone.Core.Test.NotificationTests.CustomScript
                 .Returns(new List<Tag>());
 
             var game = Builder<Game>.CreateNew()
-                .With(g => g.Path = @"C:\Games\Game Title".AsOsAgnostic())
                 .With(g => g.Genres = new List<string>())
                 .Build();
 
@@ -59,6 +60,7 @@ namespace NzbDrone.Core.Test.NotificationTests.CustomScript
                         d["Sonarr_EventType"] == "ContentFileDelete" &&
                         d["Sonarr_Game_Id"] == game.Id.ToString() &&
                         d["Sonarr_ContentFile_Id"] == "7" &&
+                        d["Sonarr_ContentFile_Path"] == @"C:\Games\ps2\file.mkv".AsOsAgnostic() &&
                         d["Sonarr_ContentFile_ContentIds"] == "5" &&
                         d["Sonarr_ContentFile_PlatformId"] == "2" &&
                         d["Sonarr_ContentFile_ContentNumbers"] == "3" &&

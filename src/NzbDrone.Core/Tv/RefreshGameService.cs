@@ -1,9 +1,7 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using NLog;
-using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Instrumentation.Extensions;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Exceptions;
@@ -99,16 +97,6 @@ namespace NzbDrone.Core.Tv
             game.Ratings = gameInfo.Ratings;
             game.Genres = gameInfo.Genres;
 
-            try
-            {
-                game.Path = new DirectoryInfo(game.Path).FullName;
-                game.Path = game.Path.GetActualCasing();
-            }
-            catch (Exception e)
-            {
-                _logger.Warn(e, "Couldn't update game path for " + game.Path);
-            }
-
             game.Ports = UpdatePorts(game, gameInfo);
 
             _gameService.UpdateGame(game, publishUpdatedEvent: false);
@@ -144,7 +132,7 @@ namespace NzbDrone.Core.Tv
             return ports;
         }
 
-        private void RescanGame(Game game, bool isNew, CommandTrigger trigger)
+        private bool ShouldRescan(Game game, bool isNew, CommandTrigger trigger)
         {
             var rescanAfterRefresh = _configService.RescanAfterRefresh;
 
@@ -157,23 +145,31 @@ namespace NzbDrone.Core.Tv
                 _logger.Trace("Skipping rescan of {0}. Reason: never rescan after refresh", game);
                 _eventAggregator.PublishEvent(new GameScanSkippedEvent(game, GameScanSkippedReason.NeverRescanAfterRefresh));
 
-                return;
+                return false;
             }
             else if (rescanAfterRefresh == RescanAfterRefreshType.AfterManual && trigger != CommandTrigger.Manual)
             {
                 _logger.Trace("Skipping rescan of {0}. Reason: not after automatic scans", game);
                 _eventAggregator.PublishEvent(new GameScanSkippedEvent(game, GameScanSkippedReason.RescanAfterManualRefreshOnly));
 
-                return;
+                return false;
             }
+
+            return true;
+        }
+
+        // All at once: the folder of a Platform holds the elements of many Games, and is read only once
+        private void RescanGames(IEnumerable<Game> games, bool isNew, CommandTrigger trigger)
+        {
+            var gamesToScan = games.Where(game => ShouldRescan(game, isNew, trigger)).ToList();
 
             try
             {
-                _diskScanService.Scan(game);
+                _diskScanService.Scan(gamesToScan);
             }
             catch (Exception e)
             {
-                _logger.Error(e, "Couldn't rescan game {0}", game);
+                _logger.Error(e, "Couldn't rescan games {0}", string.Join(", ", gamesToScan));
             }
         }
 
@@ -191,6 +187,7 @@ namespace NzbDrone.Core.Tv
         {
             var trigger = message.Trigger;
             var isNew = message.IsNewGame;
+            var refreshedGames = new List<Game>();
 
             if (message.GameIds.Any())
             {
@@ -202,7 +199,7 @@ namespace NzbDrone.Core.Tv
                     {
                         game = RefreshGameInfo(gameId);
                         UpdateTags(game);
-                        RescanGame(game, isNew, trigger);
+                        refreshedGames.Add(game);
                     }
                     catch (GameNotFoundException e)
                     {
@@ -216,7 +213,7 @@ namespace NzbDrone.Core.Tv
                     {
                         _logger.Error(e, "Couldn't refresh info for {0}", game);
                         UpdateTags(game);
-                        RescanGame(game, isNew, trigger);
+                        refreshedGames.Add(game);
 
                         // Mark the result as indeterminate so it's not marked as a full success,
                         // but we can still process other games if needed.
@@ -248,16 +245,18 @@ namespace NzbDrone.Core.Tv
                         }
 
                         UpdateTags(gameLocal);
-                        RescanGame(gameLocal, false, trigger);
+                        refreshedGames.Add(gameLocal);
                     }
                     else
                     {
                         _logger.Info("Skipping refresh of game: {0}", gameLocal.Title);
                         UpdateTags(gameLocal);
-                        RescanGame(gameLocal, false, trigger);
+                        refreshedGames.Add(gameLocal);
                     }
                 }
             }
+
+            RescanGames(refreshedGames, isNew, trigger);
 
             _eventAggregator.PublishEvent(new GameRefreshCompleteEvent());
         }

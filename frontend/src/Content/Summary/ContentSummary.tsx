@@ -44,7 +44,7 @@ function ContentSummary({
   const hasContentFileContext = !!useContext(ContentFileContext);
   const contentFile = useContentFile(contentFileId);
 
-  const { deleteContentFile } = useDeleteContentFile(
+  const { deleteContentFile, deleteError } = useDeleteContentFile(
     contentFileId!,
     contentEntity
   );
@@ -106,6 +106,7 @@ function ContentSummary({
       {contentFile?.path ? (
         <ContentFileCard
           contentFile={contentFile}
+          deleteError={deleteError}
           onDeleteContentFile={handleDeleteContentFile}
         />
       ) : null}

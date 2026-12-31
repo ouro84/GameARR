@@ -5,11 +5,10 @@ using NUnit.Framework;
 using NzbDrone.Core.Tv;
 using NzbDrone.Test.Common;
 using Sonarr.Api.V5.Games;
-using Sonarr.Api.V5.RootFolders;
 
 namespace NzbDrone.Integration.Test
 {
-    // An application with a library folder, ready to add games
+    // An application ready to add games
     public abstract class GameIntegrationTest : IntegrationTest
     {
         private string _dataFolder;
@@ -22,8 +21,6 @@ namespace NzbDrone.Integration.Test
 
             _dataFolder = Path.Combine(TestContext.CurrentContext.TestDirectory, "_games_" + TestBase.GetUID());
             LibraryFolder = GivenFolder("library");
-
-            RootFolders.Post(new RootFolderResource { Path = LibraryFolder });
         }
 
         protected override void StopTestTarget()
@@ -50,10 +47,19 @@ namespace NzbDrone.Integration.Test
             MetadataSourceSettings.Put(settings);
         }
 
+        // The games of a platform share this folder
+        protected string GivenPlatformFolder(string key)
+        {
+            var platform = Platforms.All().Single(p => p.Key == key);
+
+            platform.Path = GivenFolder(Path.Combine("library", key));
+
+            return Platforms.Put(platform).Path;
+        }
+
         // Adds a game found by a search, and only monitors these platforms
         protected GameResource AddGame(GameResource game, params string[] platforms)
         {
-            game.RootFolderPath = LibraryFolder;
             game.Monitored = true;
             game.Ports.ForEach(p => p.Monitored = platforms.Contains(p.Title));
             game.AddOptions = new AddGameOptions { Monitor = MonitorTypes.Skip };

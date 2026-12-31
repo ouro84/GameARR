@@ -29,14 +29,9 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Manual
         [SetUp]
         public void Setup()
         {
-            _games = Builder<Game>.CreateListOfSize(2)
-                                     .All()
-                                     .With(s => s.Path = null)
-                                     .TheFirst(1)
-                                     .With(s => s.Path = @"C:\Test\TV\Game One".AsOsAgnostic())
-                                     .TheNext(1)
-                                     .With(s => s.Path = @"C:\Test\TV\Game Two".AsOsAgnostic())
-                                     .BuildList();
+            _games = Builder<Game>.CreateListOfSize(2).BuildList();
+
+            GivenPlatformFolders(@"C:\Test\ps2".AsOsAgnostic());
 
             _completedEvents = new List<DownloadCompletedEvent>();
 
@@ -65,9 +60,9 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Manual
                   .Setup(s => s.Find(It.IsAny<string>(), "ps2"))
                   .Returns<string, string>((path, _) => new DiskElement(path, false));
 
-            Mocker.GetMock<IDiskProvider>()
-                  .Setup(s => s.FolderExists(It.IsAny<string>()))
-                  .Returns(false);
+            Mocker.GetMock<IDiskElementService>()
+                  .Setup(s => s.FindInLibrary(It.IsAny<string>(), "ps2"))
+                  .Returns<string, string>((path, _) => new DiskElement(path, false));
 
             Mocker.GetMock<IEventAggregator>()
                   .Setup(s => s.PublishEvent(It.IsAny<DownloadCompletedEvent>()))
@@ -107,7 +102,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Manual
         }
 
         [TestCase(@"C:\Test\Downloads\[SNES] Chrono Trigger (France) [FR].sfc", true)]
-        [TestCase(@"C:\Test\TV\Game One\[SNES] Chrono Trigger (France) [FR].sfc", false)]
+        [TestCase(@"C:\Test\ps2\[SNES] Chrono Trigger (France) [FR].sfc", false)]
         public void should_take_a_single_file_from_outside_the_library_for_a_release(string path, bool expected)
         {
             var file = new ManualImportFile { Path = path.AsOsAgnostic(), GameId = 1, ContentIds = [1] };
@@ -162,7 +157,7 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Manual
         }
 
         [Test]
-        public void should_refuse_a_folder_that_holds_a_game_folder()
+        public void should_refuse_a_folder_that_holds_a_platform_folder()
         {
             GivenTrackedDownload("download1");
 

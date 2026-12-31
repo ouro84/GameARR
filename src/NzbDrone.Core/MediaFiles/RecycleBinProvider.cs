@@ -14,8 +14,8 @@ namespace NzbDrone.Core.MediaFiles
 {
     public interface IRecycleBinProvider
     {
-        string Delete(string path, string subfolder = "");
-        RemovedElement Remove(string path, string subfolder);
+        string Delete(string path);
+        RemovedElement Remove(string path);
         bool PutBack(RemovedElement element);
         void Forget(RemovedElement element);
         void Empty();
@@ -29,24 +29,27 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IDiskProvider _diskProvider;
         private readonly IConfigService _configService;
         private readonly IPlatformFolderService _platformFolderService;
+        private readonly IPlatformPathService _platformPathService;
         private readonly Logger _logger;
 
         public RecycleBinProvider(IDiskElementTransferService transferService,
                                   IDiskProvider diskProvider,
                                   IConfigService configService,
                                   IPlatformFolderService platformFolderService,
+                                  IPlatformPathService platformPathService,
                                   Logger logger)
         {
             _transferService = transferService;
             _diskProvider = diskProvider;
             _configService = configService;
             _platformFolderService = platformFolderService;
+            _platformPathService = platformPathService;
             _logger = logger;
         }
 
-        public string Delete(string path, string subfolder = "")
+        public string Delete(string path)
         {
-            var element = Remove(path, subfolder);
+            var element = Remove(path);
 
             Forget(element);
 
@@ -54,7 +57,7 @@ namespace NzbDrone.Core.MediaFiles
         }
 
         // Frees the path. Without a recycling bin, nothing is deleted before Forget.
-        public RemovedElement Remove(string path, string subfolder)
+        public RemovedElement Remove(string path)
         {
             path = path.GetCleanPath();
 
@@ -87,7 +90,10 @@ namespace NzbDrone.Core.MediaFiles
                 throw new RecycleBinException($"Unable to move '{path}' to the recycling bin '{recyclingBin}': it overlaps the folder of a platform");
             }
 
-            var destinationFolder = Path.Combine(recyclingBin, subfolder);
+            // One folder for each element: its date is the one of the element, and the bin is cleaned up by date
+            var platformKey = _platformPathService.FindByElementPath(path)?.PlatformKey;
+            var folderName = $"{platformKey} {DateTime.UtcNow:yyyy-MM-dd HH-mm-ss}".TrimStart();
+            var destinationFolder = GetFreeFolder(Path.Combine(recyclingBin, folderName));
 
             try
             {
@@ -100,7 +106,7 @@ namespace NzbDrone.Core.MediaFiles
                 throw new RecycleBinException($"Unable to create the folder '{destinationFolder}' in the recycling bin for '{path}'", e);
             }
 
-            var destination = GetFreePath(destinationFolder, path);
+            var destination = Path.Combine(destinationFolder, Path.GetFileName(path));
 
             try
             {
@@ -109,11 +115,18 @@ namespace NzbDrone.Core.MediaFiles
             }
             catch (IOException e)
             {
+                DeleteEmptyFolder(destinationFolder);
                 _logger.Error(e, "Unable to move '{0}' to the recycling bin: '{1}'", path, destination);
                 throw new RecycleBinException($"Unable to move '{path}' to the recycling bin: '{destination}'", e);
             }
+            catch
+            {
+                DeleteEmptyFolder(destinationFolder);
 
-            SetRecycledDate(destination, destinationFolder);
+                throw;
+            }
+
+            SetRecycledDate(destinationFolder);
 
             _logger.Debug("'{0}' has been moved to the recycling bin: {1}", path, destination);
 
@@ -129,8 +142,8 @@ namespace NzbDrone.Core.MediaFiles
 
             try
             {
-                _diskProvider.EnsureFolder(element.OriginalPath.GetParentPath());
                 _transferService.Transfer(element.RecycleBinPath, element.OriginalPath, TransferMode.Move);
+                DeleteEmptyFolder(element.RecycleBinPath.GetParentPath());
                 _logger.Warn("The game was put back from the recycling bin: {0}", element.OriginalPath);
 
                 return true;
@@ -222,7 +235,7 @@ namespace NzbDrone.Core.MediaFiles
             return true;
         }
 
-        // The files of a game keep their own dates, the date of its folder tells when it was recycled:
+        // The files of a game keep their own dates, the date of the folder made for it tells when it was recycled:
         // nothing is older than the folders that hold it
         private void Cleanup(string folder, DateTime recycledDate, DateTime expirationDate)
         {
@@ -281,44 +294,47 @@ namespace NzbDrone.Core.MediaFiles
             _transferService.DeleteAside(asidePath);
         }
 
-        private string GetFreePath(string folder, string path)
+        private string GetFreeFolder(string folder)
         {
-            var name = Path.GetFileName(path);
-            var extension = _diskProvider.FolderExists(path) ? "" : Path.GetExtension(name);
-            var destination = Path.Combine(folder, name);
+            var freeFolder = folder;
             var index = 1;
 
-            while (_diskProvider.FileExists(destination) || _diskProvider.FolderExists(destination))
+            while (_diskProvider.FileExists(freeFolder) || _diskProvider.FolderExists(freeFolder))
             {
                 index++;
-                destination = Path.Combine(folder, $"{name[..^extension.Length]}_{index}{extension}");
+                freeFolder = $"{folder}_{index}";
             }
 
-            return destination;
+            return freeFolder;
         }
 
-        // A file may be a hard link to the one that a torrent client is seeding: its folder is dated instead
-        private void SetRecycledDate(string destination, string destinationFolder)
+        private void DeleteEmptyFolder(string folder)
         {
-            var path = _diskProvider.FolderExists(destination) ? destination : destinationFolder;
-
             try
             {
-                _logger.Trace("Setting last write time for: {0}", path);
-
-                if (path.PathEquals(_configService.RecycleBin))
+                if (_diskProvider.FolderEmpty(folder))
                 {
-                    _diskProvider.FileSetLastWriteTime(destination, DateTime.UtcNow);
-                }
-                else
-                {
-                    _diskProvider.FolderSetLastWriteTime(path, DateTime.UtcNow);
+                    _diskProvider.DeleteFolder(folder, false);
                 }
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
+                _logger.Warn(ex, "Unable to delete an empty folder of the recycling bin: {0}", folder);
+            }
+        }
+
+        // Not the date of the element: a file may be a hard link to the one that a torrent client is seeding
+        private void SetRecycledDate(string folder)
+        {
+            try
+            {
+                _logger.Trace("Setting last write time for: {0}", folder);
+                _diskProvider.FolderSetLastWriteTime(folder, DateTime.UtcNow);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
                 // Swallow any IOException that may be thrown due to "Invalid parameter"
-                _logger.Warn(ex, "Failed to set last write time for: {0}", path);
+                _logger.Warn(ex, "Failed to set last write time for: {0}", folder);
             }
         }
 

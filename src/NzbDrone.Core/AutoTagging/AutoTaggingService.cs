@@ -3,7 +3,6 @@ using System.Linq;
 using NzbDrone.Common.Cache;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Messaging.Events;
-using NzbDrone.Core.RootFolders;
 using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.AutoTagging
@@ -22,17 +21,14 @@ namespace NzbDrone.Core.AutoTagging
     public class AutoTaggingService : IAutoTaggingService
     {
         private readonly IAutoTaggingRepository _repository;
-        private readonly RootFolderService _rootFolderService;
         private readonly IEventAggregator _eventAggregator;
         private readonly ICached<Dictionary<int, AutoTag>> _cache;
 
         public AutoTaggingService(IAutoTaggingRepository repository,
-                                  RootFolderService rootFolderService,
                                   IEventAggregator eventAggregator,
                                   ICacheManager cacheManager)
         {
             _repository = repository;
-            _rootFolderService = rootFolderService;
             _eventAggregator = eventAggregator;
 
             _cache = cacheManager.GetCache<Dictionary<int, AutoTag>>(typeof(AutoTag), "autoTags");
@@ -94,9 +90,6 @@ namespace NzbDrone.Core.AutoTagging
             {
                 return changes;
             }
-
-            // Set the root folder path on the game
-            game.RootFolderPath = _rootFolderService.GetBestRootFolderPath(game.Path);
 
             foreach (var autoTag in autoTags)
             {

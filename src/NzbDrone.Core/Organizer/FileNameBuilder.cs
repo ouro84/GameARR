@@ -19,9 +19,6 @@ namespace NzbDrone.Core.Organizer
     {
         string BuildFileName(Content content, Game game, ContentFile contentFile, string extension = "", NamingConfig namingConfig = null, List<CustomFormat> customFormats = null);
         string BuildFilePath(Content content, Game game, ContentFile contentFile, string extension, NamingConfig namingConfig = null, List<CustomFormat> customFormats = null);
-        string BuildPortPath(Game game, int platformId);
-        string GetGameFolder(Game game, NamingConfig namingConfig = null);
-        string GetPortFolder(Game game, int platformId, NamingConfig namingConfig = null);
         bool RequiresContentTitle();
     }
 
@@ -29,6 +26,7 @@ namespace NzbDrone.Core.Organizer
     {
         private readonly INamingConfigService _namingConfigService;
         private readonly IPlatformService _platformService;
+        private readonly IPlatformPathService _platformPathService;
         private readonly ICustomFormatCalculationService _formatCalculator;
         private readonly ICached<bool> _requiresContentTitleCache;
 
@@ -55,18 +53,18 @@ namespace NzbDrone.Core.Organizer
 
         private static readonly Regex BracketedYearRegex = new Regex(@"\(\{game[- ._]+year\}\)|\[\{game[- ._]+year\}\]", RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
-        private static readonly char[] FolderSeparators = new[] { '\\', '/' };
-
         public static readonly ImmutableArray<string> BadCharacters = ImmutableArray.Create("\\", "/", "<", ">", "?", "*", "|", "\"");
         public static readonly ImmutableArray<string> GoodCharacters = ImmutableArray.Create("+", "+", "", "", "!", "-", "", "");
 
         public FileNameBuilder(INamingConfigService namingConfigService,
                                ICacheManager cacheManager,
                                IPlatformService platformService,
+                               IPlatformPathService platformPathService,
                                ICustomFormatCalculationService formatCalculator)
         {
             _namingConfigService = namingConfigService;
             _platformService = platformService;
+            _platformPathService = platformPathService;
             _formatCalculator = formatCalculator;
             _requiresContentTitleCache = cacheManager.GetCache<bool>(GetType(), "requiresContentTitle");
         }
@@ -89,39 +87,35 @@ namespace NzbDrone.Core.Organizer
             }
 
             var maxLength = Math.Min(LongPathSupport.MaxFileNameLength, maxPath) - extension.GetByteCount();
-            var components = new List<string>();
+            var format = RemoveMissingYear(namingConfig.StandardContentFormat, game);
+            var tokenHandlers = new Dictionary<string, Func<TokenMatch, string>>(FileNameBuilderTokenEqualityComparer.Instance);
+            var hasGameTitle = GameTitleRegex.IsMatch(format);
+            var pattern = format.Replace("...", "{{ellipsis}}");
 
-            foreach (var splitPattern in SplitFormat(namingConfig.StandardContentFormat, game))
+            AddIdTokens(tokenHandlers, game);
+            AddPlatformToken(tokenHandlers, content.PlatformId);
+            AddContentFileTokens(tokenHandlers, contentFile, !hasGameTitle || contentFile.Id == 0);
+            AddCustomFormats(tokenHandlers, game, contentFile, customFormats);
+
+            var name = FitGameTitle(game.Title, maxLength, title =>
             {
-                var tokenHandlers = new Dictionary<string, Func<TokenMatch, string>>(FileNameBuilderTokenEqualityComparer.Instance);
-                var patternHasGameTitle = GameTitleRegex.IsMatch(splitPattern);
-                var pattern = splitPattern.Replace("...", "{{ellipsis}}");
+                AddGameTokens(tokenHandlers, title, game.Year);
+                AddContentTitlePlaceholderTokens(tokenHandlers);
 
-                AddIdTokens(tokenHandlers, game);
-                AddPlatformToken(tokenHandlers, content.PlatformId);
-                AddContentFileTokens(tokenHandlers, contentFile, !patternHasGameTitle || contentFile.Id == 0);
-                AddCustomFormats(tokenHandlers, game, contentFile, customFormats);
+                var component = ReplaceTokens(pattern, tokenHandlers, namingConfig, true).Trim();
+                var maxContentTitleLength = maxLength - GetLengthWithoutContentTitle(component, namingConfig);
 
-                components.Add(FitGameTitle(game.Title, maxLength, title =>
-                {
-                    AddGameTokens(tokenHandlers, title, game.Year);
-                    AddContentTitlePlaceholderTokens(tokenHandlers);
+                AddContentTitleTokens(tokenHandlers, content, maxContentTitleLength);
+                component = ReplaceTokens(component, tokenHandlers, namingConfig).Trim();
 
-                    var component = ReplaceTokens(pattern, tokenHandlers, namingConfig, true).Trim();
-                    var maxContentTitleLength = maxLength - GetLengthWithoutContentTitle(component, namingConfig);
+                component = FileNameCleanupRegex.Replace(component, match => match.Captures[0].Value[0].ToString());
+                component = TrimSeparatorsRegex.Replace(component, string.Empty);
+                component = component.Replace("{ellipsis}", "...");
 
-                    AddContentTitleTokens(tokenHandlers, content, maxContentTitleLength);
-                    component = ReplaceTokens(component, tokenHandlers, namingConfig).Trim();
+                return ReplaceReservedDeviceNames(component);
+            });
 
-                    component = FileNameCleanupRegex.Replace(component, match => match.Captures[0].Value[0].ToString());
-                    component = TrimSeparatorsRegex.Replace(component, string.Empty);
-                    component = component.Replace("{ellipsis}", "...");
-
-                    return ReplaceReservedDeviceNames(component);
-                }));
-            }
-
-            return JoinFolders(components) + extension;
+            return name + extension;
         }
 
         public string BuildFileName(Content content, Game game, ContentFile contentFile, string extension = "", NamingConfig namingConfig = null, List<CustomFormat> customFormats = null)
@@ -136,59 +130,12 @@ namespace NzbDrone.Core.Organizer
                 Ensure.That(extension, () => extension).IsNotNullOrWhiteSpace();
             }
 
-            var portPath = BuildPortPath(game, content.PlatformId);
-            var remainingPathLength = LongPathSupport.MaxFilePathLength - portPath.GetByteCount() - 1;
+            var folder = _platformPathService.GetFolder(content.PlatformId);
+            var remainingPathLength = LongPathSupport.MaxFilePathLength - folder.GetByteCount() - 1;
             var fileName = BuildFileName(content, game, contentFile, extension, remainingPathLength, namingConfig, customFormats);
 
-            return Path.Combine(portPath, fileName);
-        }
-
-        public string BuildPortPath(Game game, int platformId)
-        {
-            var path = game.Path;
-
-            if (game.SeasonFolder)
-            {
-                var portFolder = GetPortFolder(game, platformId);
-
-                portFolder = CleanFileName(portFolder);
-
-                path = Path.Combine(path, portFolder);
-            }
-
-            return path;
-        }
-
-        public string GetGameFolder(Game game, NamingConfig namingConfig = null)
-        {
-            if (namingConfig == null)
-            {
-                namingConfig = _namingConfigService.GetConfig();
-            }
-
-            var tokenHandlers = new Dictionary<string, Func<TokenMatch, string>>(FileNameBuilderTokenEqualityComparer.Instance);
-
-            AddIdTokens(tokenHandlers, game);
-
-            return JoinFolders(SplitFormat(namingConfig.GameFolderFormat, game)
-                .Select(pattern => BuildFolderName(pattern, game, tokenHandlers, namingConfig)));
-        }
-
-        public string GetPortFolder(Game game, int platformId, NamingConfig namingConfig = null)
-        {
-            if (namingConfig == null)
-            {
-                namingConfig = _namingConfigService.GetConfig();
-            }
-
-            var tokenHandlers = new Dictionary<string, Func<TokenMatch, string>>(FileNameBuilderTokenEqualityComparer.Instance);
-
-            AddIdTokens(tokenHandlers, game);
-            AddPlatformToken(tokenHandlers, platformId);
-
-            var pattern = RemoveMissingYear(namingConfig.PortFolderFormat, game);
-
-            return BuildFolderName(pattern, game, tokenHandlers, namingConfig);
+            // Windows drops the dots at the end of the name of a folder
+            return _platformPathService.GetPath(content.PlatformId, contentFile.IsFolder ? fileName.TrimEnd(' ', '.') : fileName);
         }
 
         public static string CleanTitle(string title)
@@ -281,13 +228,6 @@ namespace NzbDrone.Core.Organizer
             return CleanFileName(name, NamingConfig.Default);
         }
 
-        public static string CleanFolderName(string name)
-        {
-            name = FileNameCleanupRegex.Replace(name, match => match.Captures[0].Value[0].ToString());
-
-            return name.Trim(' ', '.');
-        }
-
         public bool RequiresContentTitle()
         {
             var namingConfig = _namingConfigService.GetConfig();
@@ -317,26 +257,6 @@ namespace NzbDrone.Core.Organizer
             });
         }
 
-        private string BuildFolderName(string pattern, Game game, Dictionary<string, Func<TokenMatch, string>> tokenHandlers, NamingConfig namingConfig)
-        {
-            return FitGameTitle(game.Title, LongPathSupport.MaxFileNameLength, title =>
-            {
-                AddGameTokens(tokenHandlers, title, game.Year);
-
-                var folderName = CleanFolderName(ReplaceTokens(pattern, tokenHandlers, namingConfig));
-
-                // "_" is the whole name when the first-character token finds no letter or digit
-                if (folderName != "_")
-                {
-                    folderName = TrimSeparatorsRegex.Replace(folderName, string.Empty);
-                }
-
-                folderName = folderName.Replace("{ellipsis}", "...");
-
-                return ReplaceReservedDeviceNames(folderName);
-            });
-        }
-
         // Cuts the title, never the year or the other tokens, until the name fits in maxLength bytes
         private static string FitGameTitle(string title, int maxLength, Func<string, string> buildName)
         {
@@ -357,17 +277,6 @@ namespace NzbDrone.Core.Organizer
             }
 
             return name;
-        }
-
-        private static IEnumerable<string> SplitFormat(string format, Game game)
-        {
-            return RemoveMissingYear(format, game).Split(FolderSeparators, StringSplitOptions.RemoveEmptyEntries);
-        }
-
-        // An empty value leaves an empty name, which would turn the rest into an absolute path
-        private static string JoinFolders(IEnumerable<string> names)
-        {
-            return string.Join(Path.DirectorySeparatorChar.ToString(), names.Where(name => name.IsNotNullOrWhiteSpace()));
         }
 
         // The brackets belong to the format, not to the token: "{Game Title} ({Game Year})"

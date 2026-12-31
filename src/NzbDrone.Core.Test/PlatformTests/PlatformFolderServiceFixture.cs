@@ -1,14 +1,15 @@
 using System;
-using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using FluentAssertions;
+using Moq;
 using NUnit.Framework;
 using NzbDrone.Common.Disk;
 using NzbDrone.Common.EnvironmentInfo;
 using NzbDrone.Core.Configuration;
+using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Platforms;
 using NzbDrone.Core.Test.Framework;
-using NzbDrone.Core.Tv;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.PlatformTests
@@ -20,10 +21,6 @@ namespace NzbDrone.Core.Test.PlatformTests
         public void Setup()
         {
             GivenPlatformFolders(@"D:\Jeux\snes".AsOsAgnostic(), @"E:\".AsOsAgnostic());
-
-            Mocker.GetMock<IGameService>()
-                  .Setup(s => s.GetAllGamePaths())
-                  .Returns(new Dictionary<int, string> { { 1, @"D:\Bibliothèque\Hades".AsOsAgnostic() } });
 
             Mocker.GetMock<IConfigService>().SetupGet(s => s.RecycleBin).Returns(@"D:\Corbeille".AsOsAgnostic());
             Mocker.GetMock<IAppFolderInfo>().SetupGet(s => s.AppDataFolder).Returns(@"D:\Données\GameARR".AsOsAgnostic());
@@ -101,8 +98,6 @@ namespace NzbDrone.Core.Test.PlatformTests
         [TestCase(@"D:\Programmes", "the folder of the application")]
         [TestCase(@"D:\Programmes\GameARR\bin", "the folder of the application")]
         [TestCase(@"D:\Programmes\GameARR\bin\nes", "the folder of the application")]
-        [TestCase(@"D:\Bibliothèque\Hades", "the folder of a game")]
-        [TestCase(@"D:\Bibliothèque\Hades\nes", "the folder of a game")]
         public void should_find_what_forbids_the_folder_of_a_platform(string path, string name)
         {
             var conflict = Subject.FindConflict(3, path.AsOsAgnostic());
@@ -139,7 +134,6 @@ namespace NzbDrone.Core.Test.PlatformTests
             conflict.Should().NotBeNull();
         }
 
-        // The folders of the games are still in the root folders, next to the ones of the platforms or inside
         [TestCase(@"D:\Jeux\snes2")]
         [TestCase(@"D:\Corbeille2")]
         [TestCase(@"D:\Bibliothèque")]
@@ -162,6 +156,48 @@ namespace NzbDrone.Core.Test.PlatformTests
             Mocker.GetMock<IConfigService>().SetupGet(s => s.RecycleBin).Returns(string.Empty);
 
             Subject.FindConflict(3, @"D:\Corbeille".AsOsAgnostic()).Should().BeNull();
+        }
+
+        private void GivenLinked(params ContentFile[] files)
+        {
+            Mocker.GetMock<IMediaFileRepository>().Setup(s => s.GetFilesByPlatform(1)).Returns(files.ToList());
+        }
+
+        [Test]
+        public void should_find_the_elements_that_are_not_in_the_new_folder()
+        {
+            var folder = @"D:\Jeux\snes2".AsOsAgnostic();
+
+            GivenLinked(new ContentFile { RelativePath = "Zelda (1991).sfc" },
+                new ContentFile { RelativePath = "Hades (2020)", IsFolder = true },
+                new ContentFile { RelativePath = "Celeste (2018)", IsFolder = true },
+                new ContentFile { RelativePath = "Another (1990).sfc" });
+
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.FileExists(Path.Combine(folder, "Zelda (1991).sfc"))).Returns(true);
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.FolderExists(Path.Combine(folder, "Hades (2020)"))).Returns(true);
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.GetFiles(Path.Combine(folder, "Hades (2020)"), true)).Returns(["hades.exe"]);
+
+            // A file has the name of the folder
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.FileExists(Path.Combine(folder, "Celeste (2018)"))).Returns(true);
+
+            Subject.FindMissingElements(1, folder).Should().Equal("Another (1990).sfc", "Celeste (2018)");
+        }
+
+        [TestCase("")]
+        [TestCase(null)]
+        public void should_miss_every_element_without_a_folder(string folder)
+        {
+            GivenLinked(new ContentFile { RelativePath = "Zelda (1991).sfc" });
+
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.FileExists(It.IsAny<string>())).Returns(true);
+
+            Subject.FindMissingElements(1, folder).Should().Equal("Zelda (1991).sfc");
+        }
+
+        [Test]
+        public void should_miss_nothing_when_no_game_is_linked()
+        {
+            Subject.FindMissingElements(1, "").Should().BeEmpty();
         }
     }
 }

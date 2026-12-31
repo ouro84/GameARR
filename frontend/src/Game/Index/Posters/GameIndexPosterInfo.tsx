@@ -13,7 +13,6 @@ interface GameIndexPosterInfoProps {
   previousAiring?: string;
   added?: string;
   portCount: number;
-  path: string;
   sizeOnDisk?: number;
   ratings: Ratings;
   tags: number[];
@@ -31,7 +30,6 @@ function GameIndexPosterInfo(props: GameIndexPosterInfoProps) {
     previousAiring,
     added,
     portCount,
-    path,
     sizeOnDisk = 0,
     ratings,
     tags,
@@ -107,14 +105,6 @@ function GameIndexPosterInfo(props: GameIndexPosterInfoProps) {
     return (
       <div className={styles.tags}>
         <GameIndexTags tags={tags} />
-      </div>
-    );
-  }
-
-  if (sortKey === 'path') {
-    return (
-      <div className={styles.info} title={translate('Path')}>
-        {path}
       </div>
     );
   }

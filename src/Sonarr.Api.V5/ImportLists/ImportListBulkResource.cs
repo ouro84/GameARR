@@ -6,7 +6,6 @@ namespace Sonarr.Api.V5.ImportLists;
 public class ImportListBulkResource : ProviderBulkResource<ImportListBulkResource>
 {
     public bool? EnableAutomaticAdd { get; set; }
-    public string? RootFolderPath { get; set; }
     public TagExistingType? TagExisting { get; set; }
 }
 
@@ -17,7 +16,6 @@ public class ImportListBulkResourceMapper : ProviderBulkResourceMapper<ImportLis
         existingDefinitions.ForEach(existing =>
         {
             existing.EnableAutomaticAdd = resource.EnableAutomaticAdd ?? existing.EnableAutomaticAdd;
-            existing.RootFolderPath = resource.RootFolderPath ?? existing.RootFolderPath;
             existing.TagExisting = resource.TagExisting ?? existing.TagExisting;
         });
 

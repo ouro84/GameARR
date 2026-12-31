@@ -61,7 +61,7 @@ namespace NzbDrone.Core.Notifications.Webhook
                 ApplicationUrl = _configService.ApplicationUrl,
                 Game = GetGame(message.Game),
                 Contents = contentFile.Contents.Value.ConvertAll(x => new WebhookContent(x)),
-                ContentFile = new WebhookContentFile(contentFile, _platformPathService.GetPath(message.Game, contentFile))
+                ContentFile = new WebhookContentFile(contentFile, _platformPathService.GetPath(contentFile))
                 {
                     SourcePath = message.SourcePath
                 },
@@ -75,7 +75,7 @@ namespace NzbDrone.Core.Notifications.Webhook
 
             if (message.OldFiles.Any())
             {
-                payload.DeletedFiles = message.OldFiles.ConvertAll(x => new WebhookContentFile(x.ContentFile, _platformPathService.GetPath(message.Game, x.ContentFile))
+                payload.DeletedFiles = message.OldFiles.ConvertAll(x => new WebhookContentFile(x.ContentFile, _platformPathService.GetPath(x.ContentFile))
                 {
                     RecycleBinPath = x.RecycleBinPath
                 });
@@ -95,7 +95,7 @@ namespace NzbDrone.Core.Notifications.Webhook
                 ApplicationUrl = _configService.ApplicationUrl,
                 Game = GetGame(message.Game),
                 Contents = message.Contents.ConvertAll(x => new WebhookContent(x)),
-                ContentFiles = contentFiles.ConvertAll(e => new WebhookContentFile(e, _platformPathService.GetPath(message.Game, e))),
+                ContentFiles = contentFiles.ConvertAll(e => new WebhookContentFile(e, _platformPathService.GetPath(e))),
                 Release = new WebhookGrabbedRelease(message.Release, contentFiles.First().IndexerFlags),
                 DownloadClient = message.DownloadClientInfo?.Name,
                 DownloadClientType = message.DownloadClientInfo?.Type,
@@ -116,7 +116,7 @@ namespace NzbDrone.Core.Notifications.Webhook
                 ApplicationUrl = _configService.ApplicationUrl,
                 Game = GetGame(deleteMessage.Game),
                 Contents = deleteMessage.ContentFile.Contents.Value.ConvertAll(x => new WebhookContent(x)),
-                ContentFile = new WebhookContentFile(deleteMessage.ContentFile, _platformPathService.GetPath(deleteMessage.Game, deleteMessage.ContentFile)),
+                ContentFile = new WebhookContentFile(deleteMessage.ContentFile, _platformPathService.GetPath(deleteMessage.ContentFile)),
                 DeleteReason = deleteMessage.Reason
             };
         }
@@ -141,7 +141,7 @@ namespace NzbDrone.Core.Notifications.Webhook
                 ApplicationUrl = _configService.ApplicationUrl,
                 Game = GetGame(deleteMessage.Game),
                 DeletedFiles = deleteMessage.DeletedFiles,
-                ContentFiles = deleteMessage.ContentFiles.ConvertAll(e => new WebhookContentFile(e, _platformPathService.GetPath(deleteMessage.Game, e)))
+                ContentFiles = deleteMessage.ContentFiles.ConvertAll(e => new WebhookContentFile(e, _platformPathService.GetPath(e)))
             };
         }
 
@@ -153,7 +153,7 @@ namespace NzbDrone.Core.Notifications.Webhook
                 InstanceName = _configFileProvider.InstanceName,
                 ApplicationUrl = _configService.ApplicationUrl,
                 Game = GetGame(game),
-                RenamedContentFiles = renamedFiles.ConvertAll(x => new WebhookRenamedContentFile(x, _platformPathService.GetPath(game, x.ContentFile)))
+                RenamedContentFiles = renamedFiles.ConvertAll(x => new WebhookRenamedContentFile(x, _platformPathService.GetPath(x.ContentFile)))
             };
         }
 
@@ -216,7 +216,6 @@ namespace NzbDrone.Core.Notifications.Webhook
                 {
                     Id = 1,
                     Title = "Test Title",
-                    Path = "C:\\testpath",
                     IgdbId = 1234,
                     Tags = new List<string> { "test-tag" }
                 },

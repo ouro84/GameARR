@@ -5,12 +5,10 @@ using FluentAssertions;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.Configuration;
-using NzbDrone.Core.Datastore;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.ContentImport;
 using NzbDrone.Core.RootFolders;
 using NzbDrone.Core.Test.Framework;
-using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.Test.MediaFiles
 {
@@ -19,7 +17,7 @@ namespace NzbDrone.Core.Test.MediaFiles
     {
         private string _folder;
         private string _libraryFolder;
-        private string _gameFolder;
+        private string _platformFolder;
         private List<ContentFile> _files;
 
         [SetUp]
@@ -29,14 +27,15 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             _folder = Path.Combine(TempFolder, "downloads", "Release");
             _libraryFolder = Path.Combine(TempFolder, "library");
-            _gameFolder = Path.Combine(_libraryFolder, "Game");
+            _platformFolder = Path.Combine(_libraryFolder, "pc");
             _files = [];
 
-            Mocker.GetMock<IGameService>().Setup(s => s.GetAllGamePaths()).Returns(new Dictionary<int, string> { { 1, _gameFolder } });
+            Directory.CreateDirectory(_platformFolder);
+            GivenPlatformFolders(_platformFolder);
             Mocker.GetMock<IRootFolderService>().Setup(s => s.All()).Returns([new RootFolder { Path = _libraryFolder }]);
             Mocker.GetMock<IMediaFileService>()
-                  .Setup(s => s.GetFilesByGameIds(It.IsAny<List<int>>()))
-                  .Returns<List<int>>(ids => _files.Where(f => ids.Contains(f.GameId)).ToList());
+                  .Setup(s => s.GetFilesByPlatform(It.IsAny<int>()))
+                  .Returns<int>(id => _files.Where(f => f.PlatformId == id).ToList());
         }
 
         private void GivenFiles(params string[] files)
@@ -168,10 +167,10 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_refuse_a_game_folder_a_root_folder_and_their_parents()
         {
-            _folder = _gameFolder;
+            _folder = _platformFolder;
             GivenFiles("game.exe", "data.bin");
 
-            foreach (var path in new[] { _gameFolder, _gameFolder + Path.DirectorySeparatorChar, _libraryFolder, TempFolder })
+            foreach (var path in new[] { _platformFolder, _platformFolder + Path.DirectorySeparatorChar, _libraryFolder, TempFolder })
             {
                 foreach (var platformKey in new[] { "pc", "ps2", null })
                 {
@@ -204,15 +203,9 @@ namespace NzbDrone.Core.Test.MediaFiles
             }
         }
 
-        private ContentFile GivenLinked(int id, int gameId, string gameFolder, string relativePath)
+        private ContentFile GivenLinked(int id, string relativePath, int platformId = 1)
         {
-            return new ContentFile
-            {
-                Id = id,
-                GameId = gameId,
-                Game = new Game { Id = gameId, Path = gameFolder },
-                RelativePath = Path.Combine(relativePath.Split('/'))
-            };
+            return new ContentFile { Id = id, GameId = id, PlatformId = platformId, RelativePath = relativePath.Replace('/', Path.DirectorySeparatorChar) };
         }
 
         private void VerifyRefused(ContentFile file, string reason)
@@ -230,139 +223,108 @@ namespace NzbDrone.Core.Test.MediaFiles
         [Test]
         public void should_never_allow_the_removal_of_an_element_that_holds_a_platform_folder()
         {
-            GivenPlatformFolders(Path.Combine(_gameFolder, "PC", "snes"));
+            GivenPlatformFolders(_platformFolder, Path.Combine(_platformFolder, "Game", "snes"), Path.Combine(_platformFolder, "nes"));
 
-            VerifyRefused(GivenLinked(1, 1, _gameFolder, "PC"), "platform");
-            VerifyRefused(GivenLinked(1, 1, _gameFolder, "PC/snes"), "platform");
-            VerifyAccepted(GivenLinked(1, 1, _gameFolder, "PC/snes2"));
+            VerifyRefused(GivenLinked(1, "Game"), "platform");
+            VerifyRefused(GivenLinked(1, "nes"), "platform");
+            VerifyAccepted(GivenLinked(1, "nes2"));
         }
 
         [Test]
-        public void should_never_allow_the_removal_of_an_element_that_holds_another_game_or_a_root_folder()
+        public void should_never_allow_the_removal_of_an_element_that_holds_a_root_folder()
         {
-            Mocker.GetMock<IGameService>()
-                  .Setup(s => s.GetAllGamePaths())
-                  .Returns(new Dictionary<int, string> { { 1, _gameFolder }, { 2, Path.Combine(_gameFolder, "PC", "Another") } });
-            Mocker.GetMock<IRootFolderService>().Setup(s => s.All()).Returns([new RootFolder { Path = Path.Combine(_gameFolder, "PS2", "root") }]);
+            Mocker.GetMock<IRootFolderService>().Setup(s => s.All()).Returns([new RootFolder { Path = Path.Combine(_platformFolder, "Game", "root") }]);
 
-            VerifyRefused(GivenLinked(1, 1, _gameFolder, "PC"), "game");
-            VerifyRefused(GivenLinked(1, 1, _gameFolder, "PC/Another"), "game");
-            VerifyRefused(GivenLinked(1, 1, _gameFolder, "PS2"), "root folder");
-            VerifyRefused(GivenLinked(1, 1, _gameFolder, "PS2/root"), "root folder");
-            VerifyAccepted(GivenLinked(1, 1, _gameFolder, "PC/Another2"));
+            VerifyRefused(GivenLinked(1, "Game"), "root folder");
+            VerifyAccepted(GivenLinked(1, "Game2"));
         }
 
         [Test]
         public void should_never_allow_the_removal_of_an_element_that_holds_the_recycling_bin()
         {
-            Mocker.GetMock<IConfigService>().SetupGet(s => s.RecycleBin).Returns(Path.Combine(_gameFolder, "PC", "bin") + Path.DirectorySeparatorChar);
+            Mocker.GetMock<IConfigService>().SetupGet(s => s.RecycleBin).Returns(Path.Combine(_platformFolder, "Game", "bin") + Path.DirectorySeparatorChar);
 
-            VerifyRefused(GivenLinked(1, 1, _gameFolder, "PC"), "recycling bin");
-            VerifyRefused(GivenLinked(1, 1, _gameFolder, "PC/bin"), "recycling bin");
-            VerifyAccepted(GivenLinked(1, 1, _gameFolder, "PC/bin2"));
+            VerifyRefused(GivenLinked(1, "Game"), "recycling bin");
+            VerifyAccepted(GivenLinked(1, "Game2"));
         }
 
         [TestCase("")]
         [TestCase(".")]
         [TestCase("..")]
+        [TestCase("...")]
         [TestCase("../Another")]
-        [TestCase("PC/../../Another")]
-        public void should_never_allow_the_removal_of_what_is_not_inside_the_game_folder(string relativePath)
+        [TestCase("Game/../../Another")]
+        [TestCase("Game/data")]
+        public void should_never_allow_the_removal_of_what_is_not_directly_in_the_platform_folder(string relativePath)
         {
-            VerifyRefused(GivenLinked(1, 1, _gameFolder, relativePath), "inside");
+            VerifyRefused(GivenLinked(1, relativePath), "not the name of a file or a folder");
         }
 
         [Test]
-        public void should_never_allow_a_removal_without_the_game_of_the_file()
+        public void should_never_allow_a_removal_in_a_folder_that_cannot_be_used()
         {
-            var file = GivenLinked(1, 1, _gameFolder, "PC/Game");
+            VerifyRefused(GivenLinked(1, "Game", 2), "No folder is set");
 
-            file.GameId = 2;
-            VerifyRefused(file, "its game");
+            Mocker.GetMock<IMediaFileRepository>().Setup(s => s.GetFilesByPlatform(1)).Returns([GivenLinked(1, "Game")]);
+            VerifyRefused(GivenLinked(1, "Game"), "may not be plugged in");
 
-            file.Game = new LazyLoaded<Game>(null);
-            VerifyRefused(file, "its game");
-
-            file = GivenLinked(1, 1, "", "PC/Game");
-            VerifyRefused(file, "no folder");
+            Directory.Delete(_platformFolder);
+            VerifyRefused(GivenLinked(1, "Game"), "does not exist");
         }
 
-        // The other file belongs to the same game, or to another one that shares the folder
-        [TestCase("PC/Game", false)]
-        [TestCase("PC", false)]
-        [TestCase("PC/Game/dlc", false)]
-        [TestCase("PC/Game/dlc/dlc.iso", false)]
-        [TestCase("PC/Game2", true)]
-        [TestCase("PC/Gam", true)]
-        [TestCase("PS2/Game", true)]
+        // The rows of an older version, or changed by hand, may name something deeper
+        [TestCase("Game", false)]
+        [TestCase("Game/dlc", false)]
+        [TestCase("Game/dlc/dlc.iso", false)]
+        [TestCase("Game2", true)]
+        [TestCase("Gam", true)]
+        [TestCase("Another/Game", true)]
+        [TestCase("", true)]
         public void should_only_allow_the_removal_of_what_no_other_file_overlaps(string otherPath, bool expected)
         {
-            var file = GivenLinked(1, 1, _gameFolder, "PC/Game");
+            var file = GivenLinked(1, "Game");
 
-            Mocker.GetMock<IGameService>()
-                  .Setup(s => s.GetAllGamePaths())
-                  .Returns(new Dictionary<int, string> { { 1, _gameFolder }, { 2, _gameFolder } });
+            _files = [file, GivenLinked(2, otherPath)];
 
-            foreach (var gameId in new[] { 1, 2 })
+            Subject.CanRemove(file, out var refusal).Should().Be(expected);
+
+            if (!expected)
             {
-                _files = [file, GivenLinked(2, gameId, _gameFolder, otherPath)];
-
-                Subject.CanRemove(file, out var refusal).Should().Be(expected);
-
-                if (!expected)
-                {
-                    refusal.Should().Contain("PC");
-                }
+                refusal.Should().Contain("Game");
             }
         }
 
-        // A game folder may be inside the one of another game
         [Test]
-        public void should_find_the_files_of_the_games_around_the_folder()
+        public void should_not_compare_with_the_files_of_another_platform()
         {
-            var file = GivenLinked(1, 1, _gameFolder, "PC/Game");
+            GivenPlatformFolders(_platformFolder, Path.Combine(_libraryFolder, "ps2"));
+            _files = [GivenLinked(1, "Game"), GivenLinked(2, "Game", 2)];
 
-            Mocker.GetMock<IGameService>()
-                  .Setup(s => s.GetAllGamePaths())
-                  .Returns(new Dictionary<int, string> { { 1, _gameFolder }, { 2, _libraryFolder } });
-
-            _files = [file, GivenLinked(2, 2, _libraryFolder, "Game/PC")];
-            VerifyRefused(file, "Game");
-
-            _files = [file, GivenLinked(2, 2, _libraryFolder, "Other")];
-            VerifyAccepted(file);
+            VerifyAccepted(_files.First());
         }
 
-        // It is nowhere on disk
         [Test]
-        public void should_ignore_another_file_without_a_valid_path()
+        public void should_accept_an_element_of_a_platform_folder()
         {
-            var file = GivenLinked(1, 1, _gameFolder, "PC/Game");
-
-            _files = [file, GivenLinked(2, 1, _gameFolder, "")];
-
-            VerifyAccepted(file);
-        }
-
-        // The folder of a platform may hold the folders of its games: their elements are still read and removed
-        [Test]
-        public void should_accept_an_element_of_a_game_inside_a_platform_folder()
-        {
-            GivenPlatformFolders(_libraryFolder);
-            _folder = Path.Combine(_gameFolder, "PC", "Game");
+            _folder = Path.Combine(_platformFolder, "Game");
             GivenFiles("game.exe", "data.bin");
 
             Subject.Find(_folder, "pc").Rejection.Should().BeNull();
-            VerifyAccepted(GivenLinked(1, 1, _gameFolder, "PC/Game"));
+            VerifyAccepted(GivenLinked(1, "Game"));
         }
 
+        // The user has linked the folder, not the image in it
         [Test]
-        public void should_accept_a_folder_inside_a_game_folder()
+        public void should_take_the_whole_folder_in_the_library()
         {
-            _folder = Path.Combine(_gameFolder, "PC", "Game");
-            GivenFiles("game.exe", "data.bin");
+            _folder = Path.Combine(_platformFolder, "Game");
+            GivenFiles("game.iso", "game.nfo");
 
-            Subject.Find(_folder, "pc").Rejection.Should().BeNull();
+            var element = Subject.FindInLibrary(_folder, "ps2");
+
+            element.Path.Should().Be(_folder);
+            element.IsFolder.Should().BeTrue();
+            element.Rejection.Should().BeNull();
         }
 
         [Test]

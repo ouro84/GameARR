@@ -4,8 +4,6 @@ import formatBytes from 'Utilities/Number/formatBytes';
 import translate from 'Utilities/String/translate';
 
 interface GameDeleteListStyles {
-  pathContainer: string;
-  path: string;
   statistics: string;
   deleteFilesMessage: string;
 }
@@ -28,7 +26,7 @@ function GameDeleteList({
   return (
     <>
       <ul>
-        {games.map(({ id, title, path, statistics = {} }) => {
+        {games.map(({ id, title, statistics = {} }) => {
           const { contentFileCount = 0, sizeOnDisk = 0 } = statistics;
 
           return (
@@ -36,19 +34,13 @@ function GameDeleteList({
               <span>{title}</span>
 
               {showFileDetails ? (
-                <span>
-                  <span className={styles.pathContainer}>
-                    -<span className={styles.path}>{path}</span>
-                  </span>
-
-                  <span className={styles.statistics}>
-                    (
-                    {translate('DeleteGamesContentCount', {
-                      contentFileCount,
-                      size: formatBytes(sizeOnDisk),
-                    })}
-                    )
-                  </span>
+                <span className={styles.statistics}>
+                  (
+                  {translate('DeleteGamesContentCount', {
+                    contentFileCount,
+                    size: formatBytes(sizeOnDisk),
+                  })}
+                  )
                 </span>
               ) : null}
             </li>
@@ -65,7 +57,7 @@ function GameDeleteList({
             })}
           </div>
 
-          <div>{translate('DeleteGamesKeepsFolders')}</div>
+          <div>{translate('DeletionKeepsOtherElements')}</div>
         </>
       ) : null}
     </>

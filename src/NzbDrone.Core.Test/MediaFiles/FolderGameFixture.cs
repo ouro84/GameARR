@@ -12,7 +12,6 @@ using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Parser.Model;
-using NzbDrone.Core.RootFolders;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
 
@@ -33,25 +32,24 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             UseRealDisk();
 
-            _library = Path.Combine(TempFolder, "library");
-            _game = new Game { Id = 1, Title = "Hades", Path = Path.Combine(_library, "Hades") };
+            _library = Path.Combine(TempFolder, "library", "pc");
+            _game = new Game { Id = 1, Title = "Hades" };
             _download = Path.Combine(TempFolder, "downloads", "Hades-TENOKE");
-            _destination = Path.Combine(_game.Path, "PC", "Hades");
+            _destination = Path.Combine(_library, "Hades");
 
             Write(_download, "hades.exe", "new game");
             Write(_download, Path.Combine("data", "level.bin"), "level");
-            Directory.CreateDirectory(_game.Path);
+            Directory.CreateDirectory(_library);
+            GivenPlatformFolders(_library);
 
             _localContent = new LocalContent
             {
                 Game = _game,
                 Path = _download,
                 IsFolder = true,
-                Contents = [new Content { Id = 3, PlatformId = 5, ReleaseDate = new DateTime(2020, 9, 17, 12, 0, 0, DateTimeKind.Utc) }]
+                Contents = [new Content { Id = 3, PlatformId = 1, ReleaseDate = new DateTime(2020, 9, 17, 12, 0, 0, DateTimeKind.Utc) }]
             };
 
-            Mocker.GetMock<IRootFolderService>().Setup(s => s.GetBestRootFolderPath(It.IsAny<string>())).Returns(_library);
-            Mocker.GetMock<IBuildFileNames>().Setup(s => s.BuildPortPath(_game, 5)).Returns(Path.Combine(_game.Path, "PC"));
             Mocker.GetMock<IBuildFileNames>()
                   .Setup(s => s.BuildFilePath(It.IsAny<Content>(), It.IsAny<Game>(), It.IsAny<ContentFile>(), "", null, It.IsAny<List<CustomFormat>>()))
                   .Returns(_destination);
@@ -60,6 +58,8 @@ namespace NzbDrone.Core.Test.MediaFiles
                   .Setup(s => s.TryImport(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<LocalContent>(), It.IsAny<ContentFile>(), It.IsAny<TransferMode>()))
                   .Returns(ScriptImportDecision.DeferMove);
 
+            Mocker.GetMock<IMediaFileService>().Setup(s => s.GetFilesByPlatform(1)).Returns([]);
+            Mocker.SetConstant<ILibraryElementService>(Mocker.Resolve<LibraryElementService>());
             Mocker.SetConstant<IDiskElementTransferService>(Mocker.Resolve<DiskElementTransferService>());
         }
 
@@ -83,7 +83,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             var contentFile = Mocker.Resolve<ContentFileMovingService>().MoveContentFile(_localContent.ToContentFile(), _localContent);
 
             contentFile.IsFolder.Should().BeTrue();
-            contentFile.RelativePath.Should().Be(Path.Combine("PC", "Hades"));
+            contentFile.RelativePath.Should().Be("Hades");
             VerifyNewGame(_destination);
             Directory.Exists(_download).Should().BeFalse();
         }
@@ -120,10 +120,12 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             var file = Path.Combine(_download, "hades.exe");
             var lastWrite = File.GetLastWriteTimeUtc(file);
-            var contentFile = new ContentFile { IsFolder = true, RelativePath = "Hades-TENOKE" };
+            var contentFile = new ContentFile { PlatformId = 1, IsFolder = true, RelativePath = "Hades-TENOKE" };
+
+            GivenPlatformFolders(Path.GetDirectoryName(_download));
 
             Mocker.Resolve<UpdateContentFileService>()
-                  .ChangeFileDateForFile(contentFile, new Game { Path = Path.GetDirectoryName(_download) }, _localContent.Contents);
+                  .ChangeFileDateForFile(contentFile, _localContent.Contents);
 
             Directory.GetLastWriteTimeUtc(_download).Should().Be(_localContent.Contents.Single().ReleaseDate);
             File.GetLastWriteTimeUtc(file).Should().Be(lastWrite);

@@ -9,7 +9,6 @@ using NzbDrone.Common.EnvironmentInfo;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Platforms;
 using NzbDrone.Core.RootFolders;
-using NzbDrone.Core.Tv;
 using NzbDrone.Core.Validation;
 using NzbDrone.Core.Validation.Paths;
 using NzbDrone.Test.Common;
@@ -27,13 +26,12 @@ public class MediaManagementSettingsControllerFixture : TestBase
             PathExistsValidator pathExistsValidator,
             FolderChmodValidator folderChmodValidator,
             FolderWritableValidator folderWritableValidator,
-            GamePathValidator gamePathValidator,
             StartupFolderValidator startupFolderValidator,
             SystemFolderValidator systemFolderValidator,
             RootFolderAncestorValidator rootFolderAncestorValidator,
             RootFolderValidator rootFolderValidator,
             PlatformFolderOverlapValidator platformFolderOverlapValidator)
-            : base(configFileProvider, configService, pathExistsValidator, folderChmodValidator, folderWritableValidator, gamePathValidator, startupFolderValidator, systemFolderValidator, rootFolderAncestorValidator, rootFolderValidator, platformFolderOverlapValidator)
+            : base(configFileProvider, configService, pathExistsValidator, folderChmodValidator, folderWritableValidator, startupFolderValidator, systemFolderValidator, rootFolderAncestorValidator, rootFolderValidator, platformFolderOverlapValidator)
         {
         }
 
@@ -43,7 +41,6 @@ public class MediaManagementSettingsControllerFixture : TestBase
     [SetUp]
     public void Setup()
     {
-        Mocker.GetMock<IGameService>().Setup(s => s.GetAllGamePaths()).Returns(new Dictionary<int, string>());
         Mocker.GetMock<IRootFolderService>().Setup(s => s.All()).Returns([new RootFolder { Path = @"D:\Jeux".AsOsAgnostic() }]);
         Mocker.GetMock<IAppFolderInfo>().SetupGet(s => s.StartUpFolder).Returns(@"C:\GameARR".AsOsAgnostic());
         Mocker.GetMock<IDiskProvider>().Setup(s => s.FolderExists(It.IsAny<string>())).Returns(true);

@@ -15,7 +15,6 @@ import translate from 'Utilities/String/translate';
 import NamingOption from './NamingOption';
 import TokenCase from './TokenCase';
 import TokenSeparator from './TokenSeparator';
-import { NamingSettingsModel } from './useNamingSettings';
 import styles from './NamingModal.module.css';
 
 interface Token {
@@ -48,11 +47,6 @@ function withFootNotes(
         }
       : token
   );
-}
-
-interface TokenFlags {
-  platform: boolean;
-  file: boolean;
 }
 
 type SeparatorInputOption = Omit<SelectInputOption, 'key'> & {
@@ -230,85 +224,55 @@ const originalTokens = [
   },
 ];
 
-function getNamingTokenGroups({ platform, file }: TokenFlags): TokenGroup[] {
-  const groups: TokenGroup[] = [];
-
-  if (file) {
-    groups.push({
+function getNamingTokenGroups(): TokenGroup[] {
+  return [
+    {
       legend: translate('Presets'),
       caption: translate('NamingPresetsHelpText'),
       tokens: fileNameTokens,
       size: sizes.LARGE,
       isFullFilename: true,
-    });
-  }
-
-  groups.push({
-    legend: translate('Game'),
-    tokens: withFootNotes(gameTokens, {
-      1: translate('GameFootNote'),
-      2: translate('GameYearFootNote'),
-    }),
-  });
-
-  groups.push({ legend: translate('IgdbId'), tokens: gameIdTokens });
-
-  if (platform) {
-    groups.push({ legend: translate('Platform'), tokens: platformTokens });
-  }
-
-  if (file) {
-    groups.push({
+    },
+    {
+      legend: translate('Game'),
+      tokens: withFootNotes(gameTokens, {
+        1: translate('GameFootNote'),
+        2: translate('GameYearFootNote'),
+      }),
+    },
+    { legend: translate('IgdbId'), tokens: gameIdTokens },
+    { legend: translate('Platform'), tokens: platformTokens },
+    {
       legend: translate('ContentTitle'),
       tokens: withFootNotes(contentTitleTokens, {
         1: translate('ContentTitleFootNote'),
       }),
-    });
-
-    groups.push({
+    },
+    {
       legend: translate('Other'),
       tokens: withFootNotes(otherTokens, {
         1: translate('ReleaseGroupFootNote'),
         2: translate('CustomFormatFootNote'),
       }),
-    });
-
-    groups.push({
+    },
+    {
       legend: translate('Original'),
       tokens: originalTokens,
       size: sizes.LARGE,
-    });
-  }
-
-  return groups;
+    },
+  ];
 }
 
-export interface NamingModalOptions {
-  name: keyof Pick<
-    NamingSettingsModel,
-    'standardContentFormat' | 'gameFolderFormat' | 'portFolderFormat'
-  >;
-  platform?: boolean;
-  file?: boolean;
-}
-
-interface NamingModalProps extends NamingModalOptions {
+interface NamingModalProps {
   isOpen: boolean;
+  name: string;
   value: string;
   onInputChange: ({ name, value }: { name: string; value: string }) => void;
   onModalClose: () => void;
 }
 
 function NamingModal(props: NamingModalProps) {
-  const {
-    isOpen,
-    name,
-    value,
-    platform = false,
-    file = false,
-    onInputChange,
-    onModalClose,
-  } = props;
+  const { isOpen, name, value, onInputChange, onModalClose } = props;
 
   const [tokenSeparator, setTokenSeparator] = useState<TokenSeparator>(' ');
   const [tokenCase, setTokenCase] = useState<TokenCase>('title');
@@ -367,14 +331,12 @@ function NamingModal(props: NamingModalProps) {
     [name, value, selectionEnd, selectionStart, onInputChange]
   );
 
-  const tokenGroups = getNamingTokenGroups({ platform, file });
+  const tokenGroups = getNamingTokenGroups();
 
   return (
     <Modal isOpen={isOpen} onModalClose={onModalClose}>
       <ModalContent onModalClose={onModalClose}>
-        <ModalHeader>
-          {file ? translate('FileNameTokens') : translate('FolderNameTokens')}
-        </ModalHeader>
+        <ModalHeader>{translate('FileNameTokens')}</ModalHeader>
 
         <ModalBody>
           <div className={styles.builder}>

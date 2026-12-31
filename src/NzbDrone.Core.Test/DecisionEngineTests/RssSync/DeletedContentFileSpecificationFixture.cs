@@ -20,6 +20,8 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
     [TestFixture]
     public class DeletedContentFileSpecificationFixture : CoreTest<DeletedContentFileSpecification>
     {
+        private readonly string _folder = @"C:\Games\switch".AsOsAgnostic();
+
         private RemoteContent _parseResultMulti;
         private RemoteContent _parseResultSingle;
         private ContentFile _firstFile;
@@ -28,29 +30,31 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
         [SetUp]
         public void Setup()
         {
+            GivenPlatformFolders(_folder);
+
             _firstFile = new ContentFile
             {
                 Id = 1,
+                PlatformId = 1,
                 RelativePath = "Hollow Knight.nsp",
                 DateAdded = DateTime.Now
             };
             _secondFile = new ContentFile
             {
                 Id = 2,
+                PlatformId = 1,
                 RelativePath = "Hades.nsp",
                 DateAdded = DateTime.Now
             };
 
-            var singleContentList = new List<Content> { new Content { ContentFile = _firstFile, ContentFileId = 1 } };
+            var singleContentList = new List<Content> { new Content { ContentFile = _firstFile, ContentFileId = 1, PlatformId = 1 } };
             var doubleContentList = new List<Content>
             {
-                new Content { ContentFile = _firstFile, ContentFileId = 1 },
-                new Content { ContentFile = _secondFile, ContentFileId = 2 }
+                new Content { ContentFile = _firstFile, ContentFileId = 1, PlatformId = 1 },
+                new Content { ContentFile = _secondFile, ContentFileId = 2, PlatformId = 1 }
             };
 
-            var fakeGame = Builder<Game>.CreateNew()
-                         .With(c => c.Path = @"C:\Games\Hollow Knight".AsOsAgnostic())
-                         .Build();
+            var fakeGame = Builder<Game>.CreateNew().Build();
 
             _parseResultMulti = new RemoteContent
             {
@@ -78,7 +82,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
 
         private void WithExistingFile(ContentFile contentFile)
         {
-            var path = Path.Combine(@"C:\Games\Hollow Knight".AsOsAgnostic(), contentFile.RelativePath);
+            var path = Path.Combine(_folder, contentFile.RelativePath);
 
             Mocker.GetMock<IDiskProvider>()
                   .Setup(v => v.FileExists(path))
@@ -128,6 +132,23 @@ namespace NzbDrone.Core.Test.DecisionEngineTests.RssSync
             WithExistingFile(_firstFile);
 
             Subject.IsSatisfiedBy(_parseResultMulti, new()).Accepted.Should().BeFalse();
+        }
+
+        // The games are not lost, their disk is unplugged. The user still chooses with the interactive search.
+        [Test]
+        public void should_download_nothing_again_when_the_disk_is_not_plugged_in([Values] bool isMissing, [Values] bool isUnmonitoring, [Values] bool isSearch)
+        {
+            GivenUnmonitorDeletedContents(isUnmonitoring);
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.FolderExists(_folder)).Returns(!isMissing);
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.FolderEmpty(_folder)).Returns(true);
+            Mocker.GetMock<IMediaFileRepository>().Setup(s => s.GetFilesByPlatform(1)).Returns([_firstFile]);
+
+            var information = new ReleaseDecisionInformation(false, isSearch ? new PortSearchCriteria() : null);
+            var decision = Subject.IsSatisfiedBy(_parseResultSingle, information);
+
+            decision.Accepted.Should().BeFalse();
+            decision.Reason.Should().Be(DownloadRejectionReason.PlatformFolderUnusable);
+            Subject.IsSatisfiedBy(_parseResultSingle, new ReleaseDecisionInformation(false, new PortSearchCriteria { InteractiveSearch = true })).Accepted.Should().BeTrue();
         }
     }
 }

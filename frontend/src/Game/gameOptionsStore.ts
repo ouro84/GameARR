@@ -27,7 +27,6 @@ export interface GameOptions {
     showPreviousAiring: boolean;
     showAdded: boolean;
     showPortCount: boolean;
-    showPath: boolean;
     showSizeOnDisk: boolean;
     showTags: boolean;
     showSearchAction: boolean;
@@ -67,7 +66,6 @@ const { useOptions, useOption, setOption, setSort, getOptions } =
         showPreviousAiring: false,
         showAdded: false,
         showPortCount: true,
-        showPath: false,
         showSizeOnDisk: false,
         showTags: false,
         showSearchAction: false,
@@ -126,12 +124,6 @@ const { useOptions, useOption, setOption, setSort, getOptions } =
           isVisible: true,
         },
         {
-          name: 'seasonFolder',
-          label: () => translate('SeasonFolder'),
-          isSortable: true,
-          isVisible: false,
-        },
-        {
           name: 'contentProgress',
           label: () => translate('Contents'),
           isSortable: true,
@@ -146,12 +138,6 @@ const { useOptions, useOption, setOption, setSort, getOptions } =
         {
           name: 'year',
           label: () => translate('Year'),
-          isSortable: true,
-          isVisible: false,
-        },
-        {
-          name: 'path',
-          label: () => translate('Path'),
           isSortable: true,
           isVisible: false,
         },

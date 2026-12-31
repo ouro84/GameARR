@@ -14,7 +14,6 @@ using NzbDrone.Core.Profiles;
 using NzbDrone.Core.Profiles.Preferences;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
-using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.MediaFiles.ContentImport
 {
@@ -34,7 +33,6 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport
             _englishCustomFormat = new CustomFormat("HasEnglish") { Id = 1 };
             _spanishCustomFormat = new CustomFormat("HasSpanish") { Id = 2 };
             _game = Builder<Game>.CreateNew()
-                                     .With(e => e.Path = @"C:\Test\Game".AsOsAgnostic())
                                      .Build();
 
             var profile = new PreferenceProfile

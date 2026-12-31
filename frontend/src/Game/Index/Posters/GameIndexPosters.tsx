@@ -153,7 +153,6 @@ export default function GameIndexPosters({
       case 'portCount':
       case 'previousAiring':
       case 'added':
-      case 'path':
       case 'sizeOnDisk':
       case 'ratings':
         heights.push(lineHeight);

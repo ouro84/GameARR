@@ -32,7 +32,7 @@ public class PlatformRepository : BasicRepository<Platform>, IPlatformRepository
     {
         using var connection = _database.OpenConnection();
 
-        return connection.Query<PlatformFolder>("SELECT \"Id\" AS \"PlatformId\", \"Name\" AS \"PlatformName\", \"Path\" FROM \"Platforms\" WHERE \"Path\" IS NOT NULL ORDER BY \"Id\"").ToList();
+        return connection.Query<PlatformFolder>("SELECT \"Id\" AS \"PlatformId\", \"Key\" AS \"PlatformKey\", \"Name\" AS \"PlatformName\", \"Path\" FROM \"Platforms\" WHERE \"Path\" IS NOT NULL ORDER BY \"Id\"").ToList();
     }
 
     // The database only holds the id of a custom format

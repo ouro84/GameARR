@@ -21,6 +21,7 @@ namespace NzbDrone.Core.Test.TvTests.GameServiceTests
     public class DeleteGamesFixture : DbTest
     {
         private List<Game> _games;
+        private string _folder;
         private GameDeletedEvent _event;
 
         [SetUp]
@@ -33,14 +34,15 @@ namespace NzbDrone.Core.Test.TvTests.GameServiceTests
                 .With(g => g.Id = 0)
                 .BuildListOfNew()
                 .ToList();
-            _games.ForEach(game => game.Path = Path.Combine(TempFolder, game.Title));
+            _folder = Path.Combine(TempFolder, "pc");
+            GivenPlatformFolders(_folder);
+            Directory.CreateDirectory(_folder);
             Db.InsertMany(_games);
 
             foreach (var game in _games)
             {
-                Directory.CreateDirectory(game.Path);
-                File.WriteAllText(Path.Combine(game.Path, "game.iso"), "game");
-                Db.Insert(new ContentFile { GameId = game.Id, PlatformId = 1, RelativePath = "game.iso", Languages = [Language.English] });
+                File.WriteAllText(Path.Combine(_folder, GetName(game)), "game");
+                Db.Insert(new ContentFile { GameId = game.Id, PlatformId = 1, RelativePath = GetName(game), Languages = [Language.English] });
             }
 
             Mocker.SetConstant<IGameRepository>(Mocker.Resolve<GameRepository>());
@@ -52,6 +54,11 @@ namespace NzbDrone.Core.Test.TvTests.GameServiceTests
             Mocker.GetMock<IEventAggregator>()
                   .Setup(s => s.PublishEvent(It.IsAny<GameDeletedEvent>()))
                   .Callback<GameDeletedEvent>(e => _event = e);
+        }
+
+        private static string GetName(Game game)
+        {
+            return $"{game.Title}.iso";
         }
 
         private void DeleteTheFirstTwoGames()
@@ -66,7 +73,7 @@ namespace NzbDrone.Core.Test.TvTests.GameServiceTests
 
             Mocker.Resolve<IGameRepository>().All().Should().ContainSingle();
             _event.ContentFiles.Select(f => f.GameId).Should().BeEquivalentTo(_games.Take(2).Select(g => g.Id));
-            _event.ContentFiles.Should().OnlyContain(f => f.RelativePath == "game.iso" && f.Game.Value.Path == _event.Games.Single(g => g.Id == f.GameId).Path);
+            _event.ContentFiles.Should().OnlyContain(f => f.Game.Value.Id == f.GameId && f.RelativePath == GetName(f.Game.Value));
         }
 
         [TestCase(true)]
@@ -88,7 +95,7 @@ namespace NzbDrone.Core.Test.TvTests.GameServiceTests
 
             Mocker.Resolve<Core.MediaFiles.MediaFileDeletionService>().HandleAsync(_event);
 
-            Directory.GetFiles(TempFolder, "game.iso", SearchOption.AllDirectories).Should().Equal(Path.Combine(_games.Last().Path, "game.iso"));
+            Directory.GetFiles(_folder, "*", SearchOption.AllDirectories).Should().Equal(Path.Combine(_folder, GetName(_games.Last())));
         }
     }
 }

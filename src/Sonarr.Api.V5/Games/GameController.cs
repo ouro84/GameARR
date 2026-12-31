@@ -11,7 +11,6 @@ using NzbDrone.Core.MediaCover;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging.Events;
-using NzbDrone.Core.RootFolders;
 using NzbDrone.Core.Tv;
 using NzbDrone.Core.Tv.Events;
 using NzbDrone.Core.Validation.Paths;
@@ -38,7 +37,6 @@ public class GameController : RestControllerWithSignalR<GameResource, Game>,
     private readonly IAddGameService _addGameService;
     private readonly IGameStatisticsService _gameStatisticsService;
     private readonly IMapCoversToLocal _coverMapper;
-    private readonly IRootFolderService _rootFolderService;
 
     private readonly LockByIdPool _gameLockPool = new();
 
@@ -47,46 +45,13 @@ public class GameController : RestControllerWithSignalR<GameResource, Game>,
                         IAddGameService addGameService,
                         IGameStatisticsService gameStatisticsService,
                         IMapCoversToLocal coverMapper,
-                        IRootFolderService rootFolderService,
-                        RootFolderValidator rootFolderValidator,
-                        MappedNetworkDriveValidator mappedNetworkDriveValidator,
-                        GamePathValidator gamePathValidator,
-                        GameExistsValidator gameExistsValidator,
-                        GameAncestorValidator gameAncestorValidator,
-                        SystemFolderValidator systemFolderValidator,
-                        RootFolderExistsValidator rootFolderExistsValidator,
-                        GameFolderAsRootFolderValidator gameFolderAsRootFolderValidator)
+                        GameExistsValidator gameExistsValidator)
         : base(signalRBroadcaster)
     {
         _gameService = gameService;
         _addGameService = addGameService;
         _gameStatisticsService = gameStatisticsService;
         _coverMapper = coverMapper;
-        _rootFolderService = rootFolderService;
-
-        SharedValidator.RuleFor(s => s.Path).Cascade(CascadeMode.Stop)
-            .IsValidPath()
-            .SetValidator(rootFolderValidator)
-            .SetValidator(mappedNetworkDriveValidator)
-            .SetValidator(gamePathValidator)
-            .SetValidator(gameAncestorValidator)
-            .SetValidator(systemFolderValidator)
-            .When(s => s.Path.IsNotNullOrWhiteSpace());
-
-        PostValidator.RuleFor(s => s.Path).Cascade(CascadeMode.Stop)
-            .NotEmpty()
-            .IsValidPath()
-            .When(s => s.RootFolderPath.IsNullOrWhiteSpace());
-        PostValidator.RuleFor(s => s.RootFolderPath).Cascade(CascadeMode.Stop)
-            .NotEmpty()
-            .IsValidPath()
-            .SetValidator(rootFolderExistsValidator)
-            .SetValidator(gameFolderAsRootFolderValidator)
-            .When(s => s.Path.IsNullOrWhiteSpace());
-
-        PutValidator.RuleFor(s => s.Path).Cascade(CascadeMode.Stop)
-            .NotEmpty()
-            .IsValidPath();
 
         PostValidator.RuleFor(s => s.Title).NotEmpty();
         PostValidator.RuleFor(s => s.IgdbId).GreaterThan(0).SetValidator(gameExistsValidator);
@@ -111,7 +76,6 @@ public class GameController : RestControllerWithSignalR<GameResource, Game>,
 
         MapCoversToLocal(gameResources.ToArray());
         LinkGameStatistics(gameResources, gameStats.ToDictionary(x => x.GameId));
-        gameResources.ForEach(LinkRootFolderPath);
 
         return TypedResults.Ok(gameResources);
     }
@@ -177,15 +141,12 @@ public class GameController : RestControllerWithSignalR<GameResource, Game>,
     [RestPutById]
     [Consumes("application/json")]
     [Produces("application/json")]
-    public Results<Accepted<GameResource>, NotFound> UpdateGame([FromBody] GameResource gameResource, [FromQuery] bool moveFiles = false)
+    public Results<Accepted<GameResource>, NotFound> UpdateGame([FromBody] GameResource gameResource)
     {
         var game = _gameService.GetGame(gameResource.Id);
-        var sourcePath = game.Path;
-        var destinationPath = gameResource.Path;
-
         var model = gameResource.ToModel(game);
 
-        _gameService.UpdateGame(model, sourcePath, destinationPath, moveFiles);
+        _gameService.UpdateGame(model);
 
         return TypedAccepted(gameResource.Id);
     }
@@ -233,7 +194,6 @@ public class GameController : RestControllerWithSignalR<GameResource, Game>,
         var resource = game.ToResource(includePortImages);
         MapCoversToLocal(resource);
         FetchAndLinkGameStatistics(resource);
-        LinkRootFolderPath(resource);
 
         return resource;
     }
@@ -275,11 +235,6 @@ public class GameController : RestControllerWithSignalR<GameResource, Game>,
                 port.Statistics = gameStatistics.PortStatistics?.SingleOrDefault(s => s.PlatformId == port.PlatformId)?.ToResource();
             }
         }
-    }
-
-    private void LinkRootFolderPath(GameResource resource)
-    {
-        resource.RootFolderPath = _rootFolderService.GetBestRootFolderPath(resource.Path);
     }
 
     [NonAction]

@@ -915,9 +915,13 @@ function InteractiveImportModalContentInner(
         </div>
 
         <div className={styles.rightButtons}>
-          {interactiveImportErrorMessage ? (
+          {interactiveImportErrorMessage || deleteError ? (
             <span className={styles.errorMessage}>
-              {interactiveImportErrorMessage}
+              {interactiveImportErrorMessage ??
+                getErrorMessage(
+                  deleteError,
+                  translate('DeleteContentFileError')
+                )}
             </span>
           ) : null}
 
@@ -928,7 +932,7 @@ function InteractiveImportModalContentInner(
             isDisabled={!selectedIds.length || !!invalidRowsSelected.length}
             onPress={handleImportSelectedPress}
           >
-            {folder ? translate('Apply') : translate('Import')}
+            {folder || gameId ? translate('Apply') : translate('Import')}
           </Button>
         </div>
       </ModalFooter>

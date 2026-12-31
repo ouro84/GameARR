@@ -1,13 +1,9 @@
 using System.Collections.Generic;
 using System.Linq;
-using NzbDrone.Common.Disk;
-using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Configuration.Events;
 using NzbDrone.Core.Localization;
-using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Platforms;
-using NzbDrone.Core.Tv;
 using NzbDrone.Core.Tv.Events;
 
 namespace NzbDrone.Core.HealthCheck.Checks
@@ -15,30 +11,23 @@ namespace NzbDrone.Core.HealthCheck.Checks
     [CheckOn(typeof(PreferenceProfilesUpdatedEvent))]
     [CheckOn(typeof(ConfigSavedEvent))]
     [CheckOn(typeof(GameDeletedEvent))]
-    [CheckOn(typeof(GameMovedEvent))]
     [CheckOn(typeof(ContentImportedEvent), CheckOnCondition.FailedOnly)]
     [CheckOn(typeof(ContentImportFailedEvent), CheckOnCondition.SuccessfulOnly)]
     public class PlatformFolderCheck : HealthCheckBase
     {
         private readonly IPlatformService _platformService;
         private readonly IPlatformFolderService _platformFolderService;
-        private readonly IGameService _gameService;
-        private readonly IMediaFileService _mediaFileService;
-        private readonly IDiskProvider _diskProvider;
+        private readonly IPlatformPathService _platformPathService;
 
         public PlatformFolderCheck(IPlatformService platformService,
                                    IPlatformFolderService platformFolderService,
-                                   IGameService gameService,
-                                   IMediaFileService mediaFileService,
-                                   IDiskProvider diskProvider,
+                                   IPlatformPathService platformPathService,
                                    ILocalizationService localizationService)
             : base(localizationService)
         {
             _platformService = platformService;
             _platformFolderService = platformFolderService;
-            _gameService = gameService;
-            _mediaFileService = mediaFileService;
-            _diskProvider = diskProvider;
+            _platformPathService = platformPathService;
         }
 
         public override HealthCheck Check()
@@ -65,14 +54,14 @@ namespace NzbDrone.Core.HealthCheck.Checks
                 }
             }
 
-            var missingFolders = folders.Where(f => !f.Path.IsPathValid(PathValidationType.CurrentOs) || !_diskProvider.FolderExists(f.Path)).ToList();
+            var missingFolders = folders.Where(f => _platformPathService.GetState(f.PlatformId) == PlatformFolderState.Missing).ToList();
 
             if (missingFolders.Any())
             {
                 return GetFoldersCheck(HealthCheckReason.PlatformFolderMissing, "PlatformFolderMissingHealthCheckMessage", missingFolders, "#missing-platform-folder");
             }
 
-            var unpluggedFolders = folders.Where(IsUnplugged).ToList();
+            var unpluggedFolders = folders.Where(f => _platformPathService.GetState(f.PlatformId) == PlatformFolderState.Unplugged).ToList();
 
             if (unpluggedFolders.Any())
             {
@@ -92,15 +81,6 @@ namespace NzbDrone.Core.HealthCheck.Checks
                     { "platformFolders", string.Join(" | ", folders.Select(f => $"{f.PlatformName}: {f.Path}")) }
                 }),
                 wikiFragment);
-        }
-
-        // The mount point of a disk that is not plugged in is an empty folder
-        private bool IsUnplugged(PlatformFolder folder)
-        {
-            return _diskProvider.FolderEmpty(folder.Path) &&
-                   _gameService.GetAllGamePaths()
-                       .Where(game => new OsPath(folder.Path).Contains(new OsPath(game.Value)))
-                       .Any(game => _mediaFileService.GetFilesByGame(game.Key).Any());
         }
     }
 }

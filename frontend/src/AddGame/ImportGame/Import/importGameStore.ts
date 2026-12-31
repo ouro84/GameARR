@@ -31,7 +31,6 @@ export interface ImportGameItem {
   monitor: GameMonitor;
   path: string;
   relativePath: string;
-  seasonFolder: boolean;
   selectedGame?: Game;
   name: string;
   hasSearched: boolean;
@@ -54,7 +53,7 @@ const importGameStore = create<ImportGameState>()(() => defaultState);
 export const useEnsureImportGameItems = (
   unmappedFolders: UnamppedFolderItem[]
 ) => {
-  const { monitor, seasonFolder } = useAddGameOptions();
+  const { monitor } = useAddGameOptions();
 
   useEffect(() => {
     unmappedFolders.forEach((unmappedFolder) => {
@@ -67,7 +66,6 @@ export const useEnsureImportGameItems = (
       const newItem: ImportGameItem = {
         ...unmappedFolder,
         monitor,
-        seasonFolder,
         hasSearched: false,
       };
 
@@ -78,7 +76,7 @@ export const useEnsureImportGameItems = (
         },
       }));
     });
-  }, [unmappedFolders, monitor, seasonFolder]);
+  }, [unmappedFolders, monitor]);
 };
 
 export const updateImportGameItem = (
@@ -103,18 +101,12 @@ export const updateImportGameItem = (
   });
 };
 
-export const removeImportGameItemByPath = (path: string) => {
-  importGameStore.setState((state) => {
-    const item = Object.values(state.items).find((i) => i.path === path);
-
-    if (!item) {
-      return state;
-    }
-
-    const { [item.id]: removed, ...items } = state.items;
-
-    return { items };
-  });
+export const removeImportGameItems = (ids: string[]) => {
+  importGameStore.setState((state) => ({
+    items: Object.fromEntries(
+      Object.entries(state.items).filter(([id]) => !ids.includes(id))
+    ),
+  }));
 };
 
 export const clearImportGames = () => {

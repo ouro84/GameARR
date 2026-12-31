@@ -34,6 +34,7 @@ namespace NzbDrone.Integration.Test
         private GameResource _game;
         private GameResource _otherGame;
         private int _platformId;
+        private string _unknownFile;
 
         private ContentResource Content => GetContent(_game, _platformId);
 
@@ -66,9 +67,17 @@ namespace NzbDrone.Integration.Test
             DownloadClients.Post(downloadClient);
 
             GivenIgdbKeys();
+            GivenPlatformFolder("ps2");
+            GivenPlatformFolder("snes");
+            GivenPlatformFolder("ps1");
 
             _game = AddGame(Games.Lookup("igdb:5106").Single(), "PS2");
             _platformId = GetPlatformId(_game, "PS2");
+
+            // A game that the user put in the same folder
+            _unknownFile = Path.Combine(Platforms.Get(_platformId).Path, "Unknown Game.iso");
+            File.WriteAllText(_unknownFile, "unknown");
+
             _otherGame = AddGame(Games.Lookup("igdb:1802").Single(), "SNES", "PS1");
         }
 
@@ -146,7 +155,8 @@ namespace NzbDrone.Integration.Test
             var contentFile = ContentFiles.All(ForGame(game.Id)).Should().ContainSingle(f => f.PlatformId == platformId).Subject;
 
             contentFile.Id.Should().Be(GetContent(game, platformId).ContentFileId);
-            contentFile.Path.Should().StartWith(LibraryFolder + Path.DirectorySeparatorChar);
+            Path.GetDirectoryName(contentFile.Path).Should().Be(Platforms.Get(platformId).Path);
+            File.ReadAllText(_unknownFile).Should().Be("unknown");
 
             return contentFile;
         }

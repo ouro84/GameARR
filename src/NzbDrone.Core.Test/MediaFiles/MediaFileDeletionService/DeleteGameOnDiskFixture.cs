@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -11,7 +10,6 @@ using NUnit.Framework;
 using NzbDrone.Common.EnvironmentInfo;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.MediaFiles;
-using NzbDrone.Core.RootFolders;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
 using NzbDrone.Core.Tv.Events;
@@ -19,111 +17,32 @@ using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.MediaFiles.MediaFileDeletionService
 {
-    // What remains on disk after the deletion of a Game, on real files. Two Games may share a folder.
+    // What remains on disk after the deletion of a Game, in folders that two Games share
     [TestFixture]
-    public class DeleteGameOnDiskFixture : CoreTest<Core.MediaFiles.MediaFileDeletionService>
+    public class DeleteGameOnDiskFixture : LibraryTest<Core.MediaFiles.MediaFileDeletionService>
     {
-        private string _bin;
-        private string _library;
-        private Dictionary<int, string> _gamePaths;
-        private List<ContentFile> _files;
-        private Game _hades;
-        private Game _another;
-
-        [SetUp]
-        public void Setup()
-        {
-            UseRealDisk();
-
-            _bin = Path.Combine(TempFolder, "bin");
-            _library = Path.Combine(TempFolder, "library");
-            _gamePaths = [];
-            _files = [];
-            _hades = GivenGame(1, "Hades");
-            _another = GivenGame(2, "Another");
-
-            Mocker.GetMock<IRootFolderService>().Setup(s => s.All()).Returns([new RootFolder { Path = _library }]);
-            Mocker.GetMock<IGameService>().Setup(s => s.GetAllGamePaths()).Returns(() => new Dictionary<int, string>(_gamePaths));
-            Mocker.GetMock<IMediaFileService>()
-                  .Setup(s => s.GetFilesByGameIds(It.IsAny<List<int>>()))
-                  .Returns<List<int>>(ids => _files.Where(f => ids.Contains(f.GameId)).ToList());
-
-            Mocker.SetConstant<IDiskElementTransferService>(Mocker.Resolve<DiskElementTransferService>());
-            Mocker.SetConstant<IRecycleBinProvider>(Mocker.Resolve<RecycleBinProvider>());
-            Mocker.SetConstant<IDiskElementService>(Mocker.Resolve<DiskElementService>());
-        }
-
-        private Game GivenGame(int id, string folder)
-        {
-            var game = new Game { Id = id, Title = $"Game {id}", Path = GetPath(folder) };
-
-            _gamePaths[id] = game.Path;
-            Directory.CreateDirectory(game.Path);
-
-            return game;
-        }
-
-        private void GivenRecycleBin(bool isConfigured)
-        {
-            Mocker.GetMock<IConfigService>().SetupGet(s => s.RecycleBin).Returns(isConfigured ? _bin : "");
-        }
-
-        private string GetPath(string path)
-        {
-            return Path.Combine(_library, Path.Combine(path.Split('/')));
-        }
-
-        private void GivenFiles(params string[] paths)
-        {
-            foreach (var path in paths.Select(GetPath))
-            {
-                Directory.CreateDirectory(Path.GetDirectoryName(path));
-                File.WriteAllText(path, Path.GetFileName(path));
-            }
-        }
-
-        private ContentFile GivenLinked(Game game, string relativePath, bool isFolder = false)
-        {
-            var file = new ContentFile
-            {
-                Id = _files.Count + 1,
-                GameId = game.Id,
-                Game = game,
-                IsFolder = isFolder,
-                RelativePath = relativePath.Replace('/', Path.DirectorySeparatorChar)
-            };
-
-            _files.Add(file);
-
-            return file;
-        }
-
         // The subscribers of the event run at the same time: the rows of the files may be deleted before or after
         private void DeleteGames(bool areRowsDeleted, params Game[] games)
         {
-            var ids = games.Select(g => g.Id).ToList();
-            var files = _files.Where(f => ids.Contains(f.GameId)).ToList();
+            var files = Files.Where(f => games.Any(g => g.Id == f.GameId)).ToList();
 
-            ids.ForEach(id => _gamePaths.Remove(id));
+            files.ForEach(f => f.Game = games.Single(g => g.Id == f.GameId));
+
+            var message = new GameDeletedEvent(games.ToList(), files, true, false);
+
+            Mocker.Resolve<IGameRepository>().DeleteMany(games.Select(g => g.Id));
 
             if (areRowsDeleted)
             {
-                _files.RemoveAll(files.Contains);
+                Mocker.Resolve<MediaFileService>().HandleAsync(message);
             }
 
-            Subject.HandleAsync(new GameDeletedEvent(games.ToList(), files, true, false));
+            Subject.HandleAsync(message);
         }
 
         private void DeleteGames(params Game[] games)
         {
             DeleteGames(true, games);
-        }
-
-        private static string[] GetFiles(string folder)
-        {
-            return Directory.Exists(folder)
-                ? Directory.GetFiles(folder, "*", SearchOption.AllDirectories).Select(path => Path.GetRelativePath(folder, path).Replace('\\', '/')).ToArray()
-                : [];
         }
 
         // Windows asks for a privilege to create a symbolic link, not a junction
@@ -145,89 +64,95 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaFileDeletionService
         public void should_leave_everything_that_is_not_linked_to_the_game([Values] bool hasBin, [Values] bool areRowsDeleted)
         {
             GivenRecycleBin(hasBin);
-            _another.Path = _gamePaths[2] = _hades.Path;
+            GivenFiles("pc/Hades (2020)/hades.exe",
+                "pc/Hades (2020)/data/level.bin",
+                "pc/Unknown/unknown.exe",
+                "ps2/Hades (2020).iso",
+                "ps2/Celeste (2018).iso",
+                "ps2/unknown.iso");
+            Directory.CreateDirectory(GetPath("pc/Unknown/saves"));
+            Directory.CreateDirectory(GetPath("pc/empty"));
+            GivenLinked(Hades, "pc/Hades (2020)", true);
+            GivenLinked(Hades, "ps2/Hades (2020).iso");
+            GivenLinked(Celeste, "ps2/Celeste (2018).iso");
 
-            GivenFiles("Hades/PC/Hades/hades.exe",
-                "Hades/PC/Hades/data/level.bin",
-                "Hades/PS2/Hades.iso",
-                "Hades/PS2/Another.iso",
-                "Hades/unknown.iso",
-                "Hades/PC/Unknown/unknown.exe");
-            Directory.CreateDirectory(GetPath("Hades/PC/Unknown/saves"));
-            Directory.CreateDirectory(GetPath("Hades/empty"));
-            GivenLinked(_hades, "PC/Hades", true);
-            GivenLinked(_hades, "PS2/Hades.iso");
-            GivenLinked(_another, "PS2/Another.iso");
+            DeleteGames(areRowsDeleted, Hades);
 
-            DeleteGames(areRowsDeleted, _hades);
-
-            GetFiles(_library).Should().BeEquivalentTo("Hades/PS2/Another.iso", "Hades/unknown.iso", "Hades/PC/Unknown/unknown.exe");
-            Directory.Exists(GetPath("Hades/PC/Unknown/saves")).Should().BeTrue();
-            Directory.Exists(GetPath("Hades/empty")).Should().BeTrue();
-            GetFiles(_bin).Should().BeEquivalentTo(hasBin ? ["Hades/PC/Hades/hades.exe", "Hades/PC/Hades/data/level.bin", "Hades/PS2/Hades.iso"] : []);
+            LibraryFiles.Should().BeEquivalentTo("ps2/Celeste (2018).iso", "ps2/unknown.iso", "pc/Unknown/unknown.exe");
+            VerifyFolderExists("pc/Unknown/saves");
+            VerifyFolderExists("pc/empty");
+            BinFiles.Should().BeEquivalentTo(hasBin ? ["Hades (2020)/hades.exe", "Hades (2020)/data/level.bin", "Hades (2020).iso"] : []);
+            GetLinkedName(Celeste, Ps2Id).Should().Be("Celeste (2018).iso");
         }
 
         [Test]
-        public void should_leave_the_empty_folder_of_the_game([Values] bool hasBin)
+        public void should_leave_the_empty_folder_of_the_platform([Values] bool hasBin)
         {
             GivenRecycleBin(hasBin);
-            GivenFiles("Hades/Hades.iso");
-            GivenLinked(_hades, "Hades.iso");
+            GivenFiles("ps2/Hades (2020).iso");
+            GivenLinked(Hades, "ps2/Hades (2020).iso");
 
-            DeleteGames(_hades);
+            DeleteGames(Hades);
 
-            Directory.Exists(_hades.Path).Should().BeTrue();
-            Directory.GetFileSystemEntries(_hades.Path).Should().BeEmpty();
+            VerifyFolderExists("ps2");
+            Directory.GetFileSystemEntries(GetPath("ps2")).Should().BeEmpty();
         }
 
+        // Its name is the one that GameARR would give to the game
         [Test]
         public void should_delete_nothing_for_a_game_without_files([Values] bool hasBin)
         {
             GivenRecycleBin(hasBin);
-            GivenFiles("Hades/Hades.iso");
+            GivenFiles("ps2/Hades (2020).iso");
 
-            DeleteGames(_hades);
+            DeleteGames(Hades);
 
-            GetFiles(_library).Should().Equal("Hades/Hades.iso");
-            Directory.Exists(_bin).Should().BeFalse();
+            LibraryFiles.Should().Equal("ps2/Hades (2020).iso");
+            Directory.Exists(Bin).Should().BeFalse();
         }
 
         [Test]
         public void should_delete_nothing_when_the_files_are_kept()
         {
-            GivenFiles("Hades/Hades.iso");
-            var file = GivenLinked(_hades, "Hades.iso");
+            GivenFiles("ps2/Hades (2020).iso");
 
-            Subject.HandleAsync(new GameDeletedEvent([_hades], [file], false, false));
+            var file = GivenLinked(Hades, "ps2/Hades (2020).iso");
 
-            GetFiles(_library).Should().Equal("Hades/Hades.iso");
+            Subject.HandleAsync(new GameDeletedEvent([Hades], [file], false, false));
+
+            LibraryFiles.Should().Equal("ps2/Hades (2020).iso");
         }
 
-        // An empty path or a dot is the folder of the game, the others are outside of it
+        // An empty name or a dot is the folder of the Platform, the others are not directly in it
         [Test]
-        public void should_refuse_a_path_outside_of_the_game_folder_and_go_on([Values("", ".", "..", "../Another", "../Another/Another.iso", "PC/../../Another", "...")] string relativePath,
+        public void should_refuse_what_is_not_directly_in_the_folder_of_the_platform_and_go_on(
+            [Values("", ".", "..", "../ps2", "../ps2/Celeste (2018).iso", "Hades (2020)/../../ps2", "Unknown/unknown.exe", "...")] string relativePath,
             [Values] bool hasBin)
         {
             GivenRecycleBin(hasBin);
-            GivenFiles("Hades/unknown.iso", "Hades/Hades.iso", "Another/Another.iso");
-            GivenLinked(_hades, relativePath, !relativePath.EndsWith(".iso"));
-            GivenLinked(_hades, "Hades.iso");
+            GivenFiles("pc/Unknown/unknown.exe", "ps2/Hades (2020).iso", "ps2/Celeste (2018).iso");
+            GivenLinked(Hades, "pc/" + relativePath, !relativePath.EndsWith(".iso") && !relativePath.EndsWith(".exe"));
+            GivenLinked(Hades, "ps2/Hades (2020).iso");
 
-            DeleteGames(_hades);
+            DeleteGames(Hades);
 
-            GetFiles(_library).Should().BeEquivalentTo("Hades/unknown.iso", "Another/Another.iso");
+            LibraryFiles.Should().BeEquivalentTo("pc/Unknown/unknown.exe", "ps2/Celeste (2018).iso");
             ExceptionVerification.ExpectedWarns(1);
         }
 
         [Test]
         public void should_refuse_an_absolute_path()
         {
-            GivenFiles("Another/Another.iso");
-            GivenLinked(_hades, "x").RelativePath = GetPath("Another/Another.iso");
+            GivenFiles("pc/unknown.exe", "ps2/Celeste (2018).iso");
 
-            DeleteGames(_hades);
+            var file = GivenLinked(Hades, "pc/x");
 
-            GetFiles(_library).Should().Equal("Another/Another.iso");
+            file.RelativePath = GetPath("ps2/Celeste (2018).iso");
+            Mocker.Resolve<IMediaFileRepository>().Update(file);
+
+            DeleteGames(Hades);
+
+            LibraryFiles.Should().BeEquivalentTo("pc/unknown.exe", "ps2/Celeste (2018).iso");
             ExceptionVerification.ExpectedWarns(1);
         }
 
@@ -235,14 +160,14 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaFileDeletionService
         public void should_go_on_with_the_next_game_after_a_refusal([Values] bool hasBin)
         {
             GivenRecycleBin(hasBin);
-            GivenFiles("Hades/PC/hades.exe", "Hades/PC/Third/third.iso", "Another/Another.iso");
-            GivenLinked(_hades, "PC", true);
-            GivenLinked(_another, "Another.iso");
-            GivenGame(3, "Hades/PC/Third");
+            GivenFiles("pc/Hades (2020)/hades.exe", "pc/Hades (2020)/snes/unknown.sfc", "ps2/Celeste (2018).iso");
+            GivenPlatformFolder("snes", GetPath("pc/Hades (2020)/snes"));
+            GivenLinked(Hades, "pc/Hades (2020)", true);
+            GivenLinked(Celeste, "ps2/Celeste (2018).iso");
 
-            DeleteGames(_hades, _another);
+            DeleteGames(Hades, Celeste);
 
-            GetFiles(_library).Should().BeEquivalentTo("Hades/PC/hades.exe", "Hades/PC/Third/third.iso");
+            LibraryFiles.Should().BeEquivalentTo("pc/Hades (2020)/hades.exe", "pc/Hades (2020)/snes/unknown.sfc");
             ExceptionVerification.ExpectedWarns(1);
         }
 
@@ -250,23 +175,23 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaFileDeletionService
         public void should_go_on_with_the_next_element_after_a_failure([Values] bool hasBin)
         {
             GivenRecycleBin(hasBin);
-            GivenFiles("Hades/One.iso", "Hades/Two.iso", "Another/Another.iso");
-            GivenLinked(_hades, "One.iso");
-            GivenLinked(_hades, "Two.iso");
-            GivenLinked(_another, "Another.iso");
+            GivenFiles("pc/Hades (2020).exe", "ps2/Hades (2020).iso", "ps2/Celeste (2018).iso");
+            GivenLinked(Hades, "pc/Hades (2020).exe");
+            GivenLinked(Hades, "ps2/Hades (2020).iso");
+            GivenLinked(Celeste, "ps2/Celeste (2018).iso");
 
             var recycleBin = Mocker.Resolve<IRecycleBinProvider>();
             var failingBin = new Mock<IRecycleBinProvider>();
 
-            failingBin.Setup(s => s.Delete(It.IsAny<string>(), It.IsAny<string>()))
-                      .Returns<string, string>((path, subfolder) => path == GetPath("Hades/One.iso")
+            failingBin.Setup(s => s.Delete(It.IsAny<string>()))
+                      .Returns<string>(path => path == GetPath("pc/Hades (2020).exe")
                           ? throw new IOException("The disk is full")
-                          : recycleBin.Delete(path, subfolder));
+                          : recycleBin.Delete(path));
             Mocker.SetConstant(failingBin.Object);
 
-            DeleteGames(_hades, _another);
+            DeleteGames(Hades, Celeste);
 
-            GetFiles(_library).Should().Equal("Hades/One.iso");
+            LibraryFiles.Should().Equal("pc/Hades (2020).exe");
             ExceptionVerification.ExpectedWarns(1);
         }
 
@@ -275,60 +200,64 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaFileDeletionService
         {
             WindowsOnly();
             GivenRecycleBin(hasBin);
-            GivenFiles("Hades/PC/Hades/hades.exe", "Hades/PC/Hades/data/level.bin", "Hades/PS2/Hades.iso", "Another/Another.iso");
-            GivenLinked(_hades, "PC/Hades", true);
-            GivenLinked(_hades, "PS2/Hades.iso");
-            GivenLinked(_another, "Another.iso");
+            GivenFiles("pc/Hades (2020)/hades.exe", "pc/Hades (2020)/data/level.bin", "ps2/Hades (2020).iso", "ps2/Celeste (2018).iso");
+            GivenLinked(Hades, "pc/Hades (2020)", true);
+            GivenLinked(Hades, "ps2/Hades (2020).iso");
+            GivenLinked(Celeste, "ps2/Celeste (2018).iso");
 
-            using (File.Open(GetPath("Hades/PC/Hades/data/level.bin"), FileMode.Open, FileAccess.Read, FileShare.Read))
+            using (File.Open(GetPath("pc/Hades (2020)/data/level.bin"), FileMode.Open, FileAccess.Read, FileShare.Read))
             {
-                DeleteGames(_hades, _another);
+                DeleteGames(Hades, Celeste);
             }
 
-            GetFiles(_library).Should().BeEquivalentTo("Hades/PC/Hades/hades.exe", "Hades/PC/Hades/data/level.bin");
-            Directory.GetFileSystemEntries(GetPath("Hades/PC")).Should().ContainSingle();
+            LibraryFiles.Should().BeEquivalentTo("pc/Hades (2020)/hades.exe", "pc/Hades (2020)/data/level.bin");
+            Directory.GetFileSystemEntries(GetPath("pc")).Should().ContainSingle();
             ExceptionVerification.ExpectedWarns(1);
         }
 
         [Test]
         public void should_go_on_after_an_element_that_is_no_longer_on_disk()
         {
-            GivenFiles("Hades/Hades.iso", "Hades/Folder.iso/file.bin");
-            GivenLinked(_hades, "Missing.iso");
-            GivenLinked(_hades, "Missing", true);
-            GivenLinked(_hades, "Folder.iso");
-            GivenLinked(_hades, "Hades.iso");
+            GivenFiles("pc/unknown.exe", "ps2/Folder.iso/file.bin", "ps2/Hades (2020).iso");
+            GivenLinked(Hades, "pc/Missing.exe");
+            GivenLinked(Hades, "pc/Missing", true);
+            GivenLinked(Hades, "ps2/Folder.iso");
+            GivenLinked(Hades, "ps2/Hades (2020).iso");
 
-            DeleteGames(_hades);
+            DeleteGames(Hades);
 
-            GetFiles(_library).Should().Equal("Hades/Folder.iso/file.bin");
+            LibraryFiles.Should().BeEquivalentTo("pc/unknown.exe", "ps2/Folder.iso/file.bin");
         }
 
+        // Its files are on a disk that is not plugged in
         [Test]
-        public void should_do_nothing_when_the_folder_of_the_game_is_missing()
+        public void should_do_nothing_when_the_folder_of_the_platform_cannot_be_used([Values] bool isMissing)
         {
-            Directory.Delete(_hades.Path);
-            GivenLinked(_hades, "Hades.iso");
+            GivenLinked(Hades, "ps2/Hades (2020).iso");
 
-            DeleteGames(_hades);
+            if (isMissing)
+            {
+                Directory.Delete(GetPath("ps2"));
+            }
 
-            Directory.GetFileSystemEntries(_library).Should().Equal(_another.Path);
+            DeleteGames(false, Hades);
+
+            Directory.Exists(GetPath("ps2")).Should().Be(!isMissing);
+            ExceptionVerification.ExpectedWarns(1);
         }
 
-        [TestCase("PC/Hades", true, "PC/Hades/dlc/another.iso", false)]
-        [TestCase("PC/Hades/dlc/another.iso", false, "PC/Hades", true)]
-        [TestCase("PC/Hades", true, "PC/Hades", true)]
+        [TestCase("Hades (2020)", true, "Hades (2020)/dlc/another.iso", false)]
+        [TestCase("Hades (2020)/dlc/another.iso", false, "Hades (2020)", true)]
         public void should_never_delete_what_belongs_to_another_file_too(string path, bool isFolder, string otherPath, bool otherIsFolder)
         {
-            _another.Path = _gamePaths[2] = _hades.Path;
-            GivenFiles("Hades/PC/Hades/hades.exe", "Hades/PC/Hades/dlc/another.iso", "Hades/PC/Hades.iso");
-            GivenLinked(_hades, path, isFolder);
-            GivenLinked(_hades, "PC/Hades.iso");
-            GivenLinked(_another, otherPath, otherIsFolder);
+            GivenFiles("pc/Hades (2020)/hades.exe", "pc/Hades (2020)/dlc/another.iso", "ps2/Hades (2020).iso");
+            GivenLinked(Hades, "pc/" + path, isFolder);
+            GivenLinked(Hades, "ps2/Hades (2020).iso");
+            GivenLinked(Celeste, "pc/" + otherPath, otherIsFolder);
 
-            DeleteGames(_hades);
+            DeleteGames(Hades);
 
-            GetFiles(_library).Should().BeEquivalentTo("Hades/PC/Hades/hades.exe", "Hades/PC/Hades/dlc/another.iso");
+            LibraryFiles.Should().BeEquivalentTo("pc/Hades (2020)/hades.exe", "pc/Hades (2020)/dlc/another.iso");
             ExceptionVerification.ExpectedWarns(1);
         }
 
@@ -336,41 +265,38 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaFileDeletionService
         [Test]
         public void should_give_the_same_answer_whether_the_rows_are_deleted_or_not([Values] bool areRowsDeleted)
         {
-            GivenFiles("Hades/PC/Hades/hades.exe", "Hades/PC/Hades/dlc/dlc.iso");
-            GivenLinked(_hades, "PC/Hades", true);
-            GivenLinked(_hades, "PC/Hades/dlc/dlc.iso");
+            GivenFiles("pc/Hades (2020)/hades.exe", "pc/Hades (2020)/dlc/dlc.iso");
+            GivenLinked(Hades, "pc/Hades (2020)", true);
+            GivenLinked(Hades, "pc/Hades (2020)/dlc/dlc.iso");
 
-            DeleteGames(areRowsDeleted, _hades);
+            DeleteGames(areRowsDeleted, Hades);
 
-            GetFiles(_library).Should().HaveCount(2);
+            LibraryFiles.Should().HaveCount(2);
             ExceptionVerification.ExpectedWarns(2);
         }
 
-        // Its folder may hold what no Content is linked to
         [Test]
-        public void should_never_delete_the_folder_of_another_game_deleted_at_the_same_time()
+        public void should_only_delete_on_its_own_platform_a_name_that_two_platforms_have()
         {
-            var third = GivenGame(3, "Hades/PC/Third");
+            GivenFiles("pc/Hades (2020).iso", "ps2/Hades (2020).iso");
+            GivenLinked(Hades, "pc/Hades (2020).iso");
+            GivenLinked(Celeste, "ps2/Hades (2020).iso");
 
-            GivenFiles("Hades/PC/hades.exe", "Hades/PC/Third/unknown.iso");
-            GivenLinked(_hades, "PC", true);
+            DeleteGames(Hades);
 
-            DeleteGames(_hades, third);
-
-            GetFiles(_library).Should().BeEquivalentTo("Hades/PC/hades.exe", "Hades/PC/Third/unknown.iso");
-            ExceptionVerification.ExpectedWarns(1);
+            LibraryFiles.Should().Equal("ps2/Hades (2020).iso");
         }
 
         [Test]
         public void should_never_delete_the_recycling_bin()
         {
-            GivenFiles("Hades/PC/hades.exe", "Hades/PC/bin/old.iso");
-            GivenLinked(_hades, "PC", true);
-            Mocker.GetMock<IConfigService>().SetupGet(s => s.RecycleBin).Returns(GetPath("Hades/PC/bin"));
+            GivenFiles("pc/Hades (2020)/hades.exe", "pc/Hades (2020)/bin/old.iso");
+            GivenLinked(Hades, "pc/Hades (2020)", true);
+            Mocker.GetMock<IConfigService>().SetupGet(s => s.RecycleBin).Returns(GetPath("pc/Hades (2020)/bin"));
 
-            DeleteGames(_hades);
+            DeleteGames(Hades);
 
-            GetFiles(_library).Should().BeEquivalentTo("Hades/PC/hades.exe", "Hades/PC/bin/old.iso");
+            LibraryFiles.Should().BeEquivalentTo("pc/Hades (2020)/hades.exe", "pc/Hades (2020)/bin/old.iso");
             ExceptionVerification.ExpectedWarns(1);
         }
 
@@ -380,18 +306,18 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaFileDeletionService
             GivenRecycleBin(hasBin);
 
             var target = Path.Combine(TempFolder, "elsewhere");
+            var link = GetPath(isInsideTheElement ? "pc/Hades (2020)/link" : "pc/link");
 
-            Directory.CreateDirectory(target);
-            File.WriteAllText(Path.Combine(target, "hades.exe"), "hades.exe");
-            GivenFiles("Hades/PC/other.txt");
-            CreateFolderLink(GetPath("Hades/PC/link"), target);
-            GivenLinked(_hades, isInsideTheElement ? "PC" : "PC/link", true);
+            Write(Path.Combine(target, "hades.exe"));
+            GivenFiles("pc/Hades (2020)/other.txt");
+            CreateFolderLink(link, target);
+            GivenLinked(Hades, isInsideTheElement ? "pc/Hades (2020)" : "pc/link", true);
 
-            DeleteGames(_hades);
+            DeleteGames(Hades);
 
-            Directory.Exists(GetPath("Hades/PC/link")).Should().BeFalse();
+            Directory.Exists(link).Should().BeFalse();
             GetFiles(target).Should().Equal("hades.exe");
-            File.Exists(GetPath("Hades/PC/other.txt")).Should().Be(!isInsideTheElement);
+            File.Exists(GetPath("pc/Hades (2020)/other.txt")).Should().Be(!isInsideTheElement);
         }
 
         [Test]
@@ -400,29 +326,15 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaFileDeletionService
             PosixOnly();
             GivenRecycleBin(hasBin);
 
-            var target = Path.Combine(TempFolder, "elsewhere.iso");
+            var target = Write(Path.Combine(TempFolder, "elsewhere.iso"), "game");
 
-            File.WriteAllText(target, "game");
-            File.CreateSymbolicLink(GetPath("Hades/Hades.iso"), target);
-            GivenLinked(_hades, "Hades.iso");
+            File.CreateSymbolicLink(GetPath("ps2/Hades (2020).iso"), target);
+            GivenLinked(Hades, "ps2/Hades (2020).iso");
 
-            DeleteGames(_hades);
+            DeleteGames(Hades);
 
-            File.Exists(GetPath("Hades/Hades.iso")).Should().BeFalse();
+            File.Exists(GetPath("ps2/Hades (2020).iso")).Should().BeFalse();
             File.ReadAllText(target).Should().Be("game");
-        }
-
-        [Test]
-        public void should_only_delete_its_elements_when_the_folder_of_the_game_is_the_root_folder()
-        {
-            _hades.Path = _gamePaths[1] = _library;
-            GivenFiles("Hades.iso", "unknown.iso", "Another/Another.iso");
-            GivenLinked(_hades, "Hades.iso");
-            GivenLinked(_another, "Another.iso");
-
-            DeleteGames(_hades);
-
-            GetFiles(_library).Should().BeEquivalentTo("unknown.iso", "Another/Another.iso");
         }
 
         [Test]
@@ -437,13 +349,13 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaFileDeletionService
             factory.ReconfigExistingLoggers();
 
             Mocker.SetConstant(factory.GetLogger("Deletion"));
-            GivenFiles("Hades/PC/hades.exe", "Hades/PC/bin/old.iso");
-            GivenLinked(_hades, "PC", true);
-            Mocker.GetMock<IConfigService>().SetupGet(s => s.RecycleBin).Returns(GetPath("Hades/PC/bin"));
+            GivenFiles("pc/Hades (2020)/hades.exe", "pc/Hades (2020)/bin/old.iso");
+            GivenLinked(Hades, "pc/Hades (2020)", true);
+            Mocker.GetMock<IConfigService>().SetupGet(s => s.RecycleBin).Returns(GetPath("pc/Hades (2020)/bin"));
 
-            DeleteGames(_hades);
+            DeleteGames(Hades);
 
-            target.Logs.Should().ContainSingle(log => log.StartsWith("Warn") && log.Contains(GetPath("Hades/PC")) && log.Contains("recycling bin"));
+            target.Logs.Should().ContainSingle(log => log.StartsWith("Warn") && log.Contains(GetPath("pc/Hades (2020)")) && log.Contains("recycling bin"));
         }
     }
 }

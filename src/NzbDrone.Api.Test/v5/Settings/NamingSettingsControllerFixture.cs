@@ -33,27 +33,19 @@ public class NamingSettingsControllerFixture : TestBase
 
         var filenameSampleService = new Mock<IFilenameSampleService>();
         filenameSampleService.Setup(s => s.GetContentSamples(It.IsAny<NamingConfig>())).Returns(new List<string> { "content" });
-        filenameSampleService.Setup(s => s.GetGameFolderSamples(It.IsAny<NamingConfig>())).Returns(new List<string> { "game" });
-        filenameSampleService.Setup(s => s.GetPortFolderSample(It.IsAny<NamingConfig>())).Returns("port");
 
         _controller = new TestNamingSettingsController(namingConfigService.Object, filenameSampleService.Object);
     }
 
     // The form shows a validation failure under the field whose name matches PropertyName
-    [Test]
-    public void should_report_each_invalid_format_on_its_own_property()
+    [TestCase("{Content Title}")]
+    [TestCase("{Platform}/{Game Title}")]
+    [TestCase("{Platform}\\{Game Title}")]
+    public void should_report_an_invalid_format_on_its_own_property(string format)
     {
-        var resource = new NamingSettingsResource
-        {
-            StandardContentFormat = "{Content Title}",
-            GameFolderFormat = "{Game Year}",
-            PortFolderFormat = "{Game Title}"
-        };
+        var resource = new NamingSettingsResource { StandardContentFormat = format };
 
-        _controller.ValidateShared(resource).Errors.Select(e => e.PropertyName).Should().Equal(
-            nameof(NamingSettingsResource.StandardContentFormat),
-            nameof(NamingSettingsResource.GameFolderFormat),
-            nameof(NamingSettingsResource.PortFolderFormat));
+        _controller.ValidateShared(resource).Errors.Select(e => e.PropertyName).Should().Equal(nameof(NamingSettingsResource.StandardContentFormat));
     }
 
     [Test]
@@ -66,9 +58,7 @@ public class NamingSettingsControllerFixture : TestBase
             ReplaceIllegalCharacters = true,
             ColonReplacementFormat = ColonReplacementFormat.Custom,
             CustomColonReplacementFormat = "_",
-            StandardContentFormat = "{Game Title}",
-            GameFolderFormat = "{Game TitleYear}",
-            PortFolderFormat = "{Platform}"
+            StandardContentFormat = "{Game Title}"
         };
 
         config.ToResource().ToModel().Should().BeEquivalentTo(config);
@@ -80,8 +70,6 @@ public class NamingSettingsControllerFixture : TestBase
         var examples = _controller.GetExamples(new NamingSettingsResource()).Value;
 
         examples.ContentExamples.Should().Equal("content");
-        examples.GameFolderExamples.Should().Equal("game");
-        examples.PortFolderExample.Should().Be("port");
     }
 
     [Test]
@@ -90,7 +78,5 @@ public class NamingSettingsControllerFixture : TestBase
         var examples = _controller.GetExamples(new NamingSettingsResource { Id = 1, StandardContentFormat = "{Content Title}" }).Value;
 
         examples.ContentExamples.Should().BeEmpty();
-        examples.GameFolderExamples.Should().BeEmpty();
-        examples.PortFolderExample.Should().BeNull();
     }
 }

@@ -66,8 +66,6 @@ namespace NzbDrone.Core.HealthCheck
         DownloadClientStatusAllClients,
         DownloadClientStatusSingleClient,
         IgdbKeysMissing,
-        ImportListRootFolderMissing,
-        ImportListRootFolderMultipleMissing,
         ImportListStatusAllUnavailable,
         ImportListStatusUnavailable,
         ImportMechanismEnableCompletedDownloadHandlingIfPossible,
@@ -115,9 +113,6 @@ namespace NzbDrone.Core.HealthCheck
         RemotePathMappingRemoteDownloadClient,
         RemotePathMappingWrongOSPath,
         RemovedGameMultiple,
-        RemovedGameSingle,
-        RootFolderEmpty,
-        RootFolderMissing,
-        RootFolderMultipleMissing
+        RemovedGameSingle
     }
 }

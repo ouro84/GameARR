@@ -15,7 +15,6 @@ interface GameIndexOverviewInfoProps {
   showPreviousAiring: boolean;
   showAdded: boolean;
   showPortCount: boolean;
-  showPath: boolean;
   showSizeOnDisk: boolean;
   showTags: boolean;
   monitored: boolean;
@@ -24,7 +23,6 @@ interface GameIndexOverviewInfoProps {
   previousAiring?: string;
   added?: string;
   portCount: number;
-  path: string;
   sizeOnDisk?: number;
   tags: number[];
   sortKey: string;
@@ -40,7 +38,6 @@ const GameIndexOverviewInfo = forwardRef<
     showPreviousAiring,
     showAdded,
     showPortCount,
-    showPath,
     showSizeOnDisk,
     showTags,
     monitored,
@@ -49,7 +46,6 @@ const GameIndexOverviewInfo = forwardRef<
     previousAiring,
     added,
     portCount,
-    path,
     sizeOnDisk = 0,
     tags,
     sortKey,
@@ -173,14 +169,6 @@ const GameIndexOverviewInfo = forwardRef<
           </span>
         );
       });
-  }
-
-  if (path && (showPath || sortKey === 'path')) {
-    chips.push(
-      <span key="path" className={styles.chipPath}>
-        {path}
-      </span>
-    );
   }
 
   if (chips.length === 0) {

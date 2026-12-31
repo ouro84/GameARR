@@ -51,5 +51,6 @@ public enum DownloadRejectionReason
     DiskHigherPreference,
     DiskCutoffMet,
     DiskUpgradesNotAllowed,
-    BeforeReleaseDate
+    BeforeReleaseDate,
+    PlatformFolderUnusable
 }

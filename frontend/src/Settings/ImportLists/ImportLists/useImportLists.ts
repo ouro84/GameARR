@@ -29,8 +29,6 @@ export interface ImportListModel extends Provider {
   searchForMissingContents: boolean;
   shouldMonitor: GameMonitor;
   monitorNewItems: MonitorNewItems;
-  rootFolderPath: string;
-  seasonFolder: boolean;
   listType: string;
   listOrder: number;
   minRefreshInterval: string;
@@ -165,8 +163,6 @@ export const useManageImportList = (
         name: selectedSchema.presetName ?? schema.implementationName,
         enableAutomaticAdd: true,
         shouldMonitor: 'all' as GameMonitor,
-        seasonFolder: true,
-        rootFolderPath: '',
       };
     }
 

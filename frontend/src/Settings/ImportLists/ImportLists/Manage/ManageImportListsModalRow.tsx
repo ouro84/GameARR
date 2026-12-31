@@ -17,7 +17,6 @@ import styles from './ManageImportListsModalRow.module.css';
 interface ManageImportListsModalRowProps {
   id: number;
   name: string;
-  rootFolderPath: string;
   implementation: string;
   tags: number[];
   tagExisting: TagExisting;
@@ -26,15 +25,8 @@ interface ManageImportListsModalRowProps {
 }
 
 function ManageImportListsModalRow(props: ManageImportListsModalRowProps) {
-  const {
-    id,
-    name,
-    rootFolderPath,
-    implementation,
-    enableAutomaticAdd,
-    tags,
-    tagExisting,
-  } = props;
+  const { id, name, implementation, enableAutomaticAdd, tags, tagExisting } =
+    props;
 
   const { toggleSelected, useIsSelected } = useSelect<ImportListModel>();
   const isSelected = useIsSelected(id);
@@ -62,10 +54,6 @@ function ManageImportListsModalRow(props: ManageImportListsModalRowProps) {
 
       <TableRowCell className={styles.implementation}>
         {implementation}
-      </TableRowCell>
-
-      <TableRowCell className={styles.rootFolderPath}>
-        {rootFolderPath}
       </TableRowCell>
 
       <TableRowCell className={styles.enableAutomaticAdd}>

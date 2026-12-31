@@ -24,17 +24,13 @@ namespace NzbDrone.Core.Tv
         public string Overview { get; set; }
         public bool Monitored { get; set; }
         public NewItemMonitorTypes MonitorNewItems { get; set; }
-        public bool SeasonFolder { get; set; }
         public DateTime? LastInfoSync { get; set; }
         public List<MediaCover.MediaCover> Images { get; set; }
         public string Publisher { get; set; }
         public string TitleSlug { get; set; }
-        public string Path { get; set; }
-        public string PendingPath { get; set; }
         public int Year { get; set; }
         public Ratings Ratings { get; set; }
         public List<string> Genres { get; set; }
-        public string RootFolderPath { get; set; }
         public DateTime Added { get; set; }
         public List<AlternativeTitle> AlternativeTitles { get; set; }
         public List<Port> Ports { get; set; }
@@ -51,13 +47,9 @@ namespace NzbDrone.Core.Tv
             IgdbId = otherGame.IgdbId;
 
             Ports = otherGame.Ports;
-            Path = otherGame.Path;
-
-            SeasonFolder = otherGame.SeasonFolder;
             Monitored = otherGame.Monitored;
             MonitorNewItems = otherGame.MonitorNewItems;
 
-            RootFolderPath = otherGame.RootFolderPath;
             Tags = otherGame.Tags;
             AddOptions = otherGame.AddOptions;
         }

@@ -9,7 +9,6 @@ namespace NzbDrone.Core.Notifications.Webhook
         public int Id { get; set; }
         public string Title { get; set; }
         public string TitleSlug { get; set; }
-        public string Path { get; set; }
         public int IgdbId { get; set; }
         public int Year { get; set; }
         public List<string> Genres { get; set; }
@@ -25,7 +24,6 @@ namespace NzbDrone.Core.Notifications.Webhook
             Id = game.Id;
             Title = game.Title;
             TitleSlug = game.TitleSlug;
-            Path = game.Path;
             IgdbId = game.IgdbId;
             Year = game.Year;
             Genres = game.Genres;

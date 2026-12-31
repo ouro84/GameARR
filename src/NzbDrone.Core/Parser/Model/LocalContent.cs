@@ -86,7 +86,7 @@ namespace NzbDrone.Core.Parser.Model
 
         public ContentFile ToContentFile()
         {
-            var contentFile = new ContentFile
+            return new ContentFile
             {
                 DateAdded = DateTime.UtcNow,
                 GameId = Game.Id,
@@ -102,13 +102,6 @@ namespace NzbDrone.Core.Parser.Model
                 SceneName = SceneName,
                 OriginalFilePath = GetOriginalFilePath()
             };
-
-            if (Game.Path.IsParentPath(contentFile.Path))
-            {
-                contentFile.RelativePath = Game.Path.GetRelativePath(Path.CleanFilePath());
-            }
-
-            return contentFile;
         }
 
         private string GetOriginalFilePath()

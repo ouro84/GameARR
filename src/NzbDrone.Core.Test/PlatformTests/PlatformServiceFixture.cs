@@ -98,7 +98,7 @@ namespace NzbDrone.Core.Test.PlatformTests
 
             Start();
 
-            Subject.GetFolders().Should().ContainSingle().Which.Should().BeEquivalentTo(new PlatformFolder { PlatformId = ps2.Id, PlatformName = "PS2", Path = path });
+            Subject.GetFolders().Should().ContainSingle().Which.Should().BeEquivalentTo(new PlatformFolder { PlatformId = ps2.Id, PlatformKey = "ps2", PlatformName = "PS2", Path = path });
         }
 
         [Test]

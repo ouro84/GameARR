@@ -1,8 +1,6 @@
-using FluentValidation;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Tv;
 using Sonarr.Http;
 
@@ -12,12 +10,10 @@ namespace Sonarr.Api.V5.Games;
 public class GameEditorController : Controller
 {
     private readonly IGameService _gameService;
-    private readonly GameEditorValidator _gameEditorValidator;
 
-    public GameEditorController(IGameService gameService, GameEditorValidator gameEditorValidator)
+    public GameEditorController(IGameService gameService)
     {
         _gameService = gameService;
-        _gameEditorValidator = gameEditorValidator;
     }
 
     [HttpPut]
@@ -39,16 +35,6 @@ public class GameEditorController : Controller
                 game.MonitorNewItems = resource.MonitorNewItems.Value;
             }
 
-            if (resource.SeasonFolder.HasValue)
-            {
-                game.SeasonFolder = resource.SeasonFolder.Value;
-            }
-
-            if (resource.RootFolderPath.IsNotNullOrWhiteSpace())
-            {
-                game.RootFolderPath = resource.RootFolderPath;
-            }
-
             if (resource.Tags != null)
             {
                 var newTags = resource.Tags;
@@ -67,16 +53,9 @@ public class GameEditorController : Controller
                         break;
                 }
             }
-
-            var validationResult = _gameEditorValidator.Validate(game);
-
-            if (!validationResult.IsValid)
-            {
-                throw new ValidationException(validationResult.Errors);
-            }
         }
 
-        var updated = _gameService.UpdateGames(gamesToUpdate, resource.MoveFiles);
+        var updated = _gameService.UpdateGames(gamesToUpdate);
 
         return TypedResults.Ok(updated.ToResource());
     }

@@ -1,13 +1,10 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using NLog;
 using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
-using NzbDrone.Core.MediaFiles.ContentImport;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Platforms;
-using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.MediaFiles
 {
@@ -53,13 +50,8 @@ namespace NzbDrone.Core.MediaFiles
                                             .DistinctBy(e => e.Id)
                                             .ToList();
 
-            var rootFolder = _diskProvider.GetParentFolder(localContent.Game.Path);
-
-            // If there are existing content files and the root folder is missing, throw, so the old file isn't left behind during the import process.
-            if (existingFiles.Any() && !_diskProvider.FolderExists(rootFolder))
-            {
-                throw new RootFolderNotFoundException($"Root folder '{rootFolder}' was not found.");
-            }
+            // On a disk that is not plugged in, the previous game would seem to be missing and lose its link
+            _platformPathService.EnsureUsable(contentFile.PlatformId);
 
             localContent.OldFiles = moveFileResult.OldFiles;
 
@@ -70,7 +62,7 @@ namespace NzbDrone.Core.MediaFiles
                 return moveFileResult;
             }
 
-            var replacement = new Replacement(this, localContent.Game, existingFiles, moveFileResult.OldFiles);
+            var replacement = new Replacement(this, existingFiles, moveFileResult.OldFiles);
 
             try
             {
@@ -98,27 +90,23 @@ namespace NzbDrone.Core.MediaFiles
         private class Replacement : IElementReplacement
         {
             private readonly UpgradeMediaFileService _service;
-            private readonly Game _game;
             private readonly List<ContentFile> _existingFiles;
             private readonly List<DeletedContentFile> _oldFiles;
             private readonly List<RemovedElement> _removedElements = [];
 
             private bool _isConfirmed;
 
-            public Replacement(UpgradeMediaFileService service, Game game, List<ContentFile> existingFiles, List<DeletedContentFile> oldFiles)
+            public Replacement(UpgradeMediaFileService service, List<ContentFile> existingFiles, List<DeletedContentFile> oldFiles)
             {
                 _service = service;
-                _game = game;
                 _existingFiles = existingFiles;
                 _oldFiles = oldFiles;
 
                 foreach (var file in existingFiles)
                 {
-                    file.Game = game;
-
                     if (!service._diskElementService.CanRemove(file, out var refusal))
                     {
-                        throw new InvalidOperationException($"'{file.RelativePath}' is not replaced: {refusal}");
+                        throw new DeletionRefusedException($"'{file.RelativePath}' is not replaced: {refusal}");
                     }
                 }
 
@@ -136,11 +124,9 @@ namespace NzbDrone.Core.MediaFiles
                     if (Exists(file))
                     {
                         var path = GetPath(file);
-                        var rootFolder = _service._diskProvider.GetParentFolder(_game.Path);
-                        var subfolder = rootFolder.GetRelativePath(_service._diskProvider.GetParentFolder(path));
 
                         _service._logger.Debug("Removing existing content file: {0}", file);
-                        element = _service._recycleBinProvider.Remove(path, subfolder);
+                        element = _service._recycleBinProvider.Remove(path);
                         _removedElements.Add(element);
                     }
                     else
@@ -187,7 +173,7 @@ namespace NzbDrone.Core.MediaFiles
 
             private string GetPath(ContentFile file)
             {
-                return _service._platformPathService.GetPath(_game, file);
+                return _service._platformPathService.GetPath(file);
             }
 
             private bool Exists(ContentFile file)

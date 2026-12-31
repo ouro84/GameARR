@@ -301,9 +301,27 @@ non vérifié s'écrit « À CONFIRMER ».
   2026-12-31 sur #88). Aucun code n'efface les dossiers vides de la
   bibliothèque : un jeu peut avoir besoin des siens (décidé le 2026-12-31
   sur #7).
+- `ContentFile.RelativePath` est le nom d'un élément posé directement dans
+  le dossier de sa Plateforme, sans séparateur (`ElementName`). Ce dossier
+  est partagé entre tous les Jeux : aucune opération ne le vise, et aucune
+  ne le parcourt pour décider quoi effacer. Un index unique (`PlatformId`,
+  `RelativePath`) empêche deux lignes de désigner le même élément
+  (décidé le 2026-12-31 sur #7).
+- Un dossier de Plateforme peut être non réglé, absent ou débranché (vide
+  alors que des éléments y sont liés) : `PlatformFolderState`. Avant de
+  détacher, importer, remplacer, effacer ou retélécharger, demande
+  `IPlatformPathService.FindUnusableReason` ou `EnsureUsable`, et
+  n'interprète jamais un élément introuvable sans cette réponse. Aucun code
+  ne crée le dossier d'une Plateforme (décidé le 2026-12-31 sur #7).
+- `LibraryElementService` décide si un élément est libre :
+  `EnsureFree` avant d'écrire sous un nom, `FindLinkRefusal` avant de lier
+  un élément déjà rangé. Un même nom sous une autre extension ou une autre
+  casse, un fichier face à un dossier, un élément inconnu : tout refuse,
+  avant le transfert et avant le script d'import (décidé le 2026-12-31
+  sur #7).
 - Rien ne quitte la bibliothèque sans l'accord de
   `DiskElementService.CanRemove(ContentFile)` : la suppression d'un Jeu
-  efface ses éléments un par un, jamais son dossier. Un élément égal à
+  efface ses éléments un par un, jamais un dossier de Plateforme. Un élément égal à
   celui d'un autre `ContentFile`, dedans ou autour, est refusé avec sa
   raison (décidé le 2026-12-31 sur #7).
 - Les abonnés `IHandleAsync` d'un même événement partent en même temps :
@@ -320,7 +338,7 @@ non vérifié s'écrit « À CONFIRMER ».
   temporaire à côté de sa destination :
   `.copying-` (copie, la source est intacte), `.importing-` (nouveau jeu
   déplacé), `.replaced-` (ancien jeu mis de côté), `.deleting-`
-  (suppression commencée). Après une coupure, le scan du Jeu remet en place
+  (suppression commencée). Après une coupure, le scan du dossier remet en place
   un `.replaced-` encore lié en base, finit un `.deleting-`, et signale les
   autres sans y toucher : ils peuvent être la seule copie du jeu
   (`AbandonedElementService`, décidé le 2026-12-31 sur #88).
@@ -334,10 +352,11 @@ non vérifié s'écrit « À CONFIRMER ».
   (relevé le 2026-12-31 sur #88).
 - `PlatformPathService` est le seul endroit qui calcule le chemin complet
   de l'élément d'un Contenu : n'écris pas
-  `Path.Combine(game.Path, file.RelativePath)`. Il lève une exception sur
-  un chemin relatif vide, absolu ou qui remonte (`..`), au lieu de rendre
-  le dossier du Jeu. `CoreTest` fournit la vraie classe à tous les tests
-  (décidé le 2026-12-31 sur #7).
+  `Path.Combine(platform.Path, file.RelativePath)`. Il lève une exception
+  sur un nom vide, absolu, avec un séparateur ou qui remonte (`..`), au
+  lieu de rendre le dossier de la Plateforme ; `TryGetPath` rend `false`
+  dans ces cas et quand aucun dossier n'est réglé. `CoreTest` fournit la
+  vraie classe à tous les tests (décidé le 2026-12-31 sur #7).
 - `PlatformFolderService` compare un chemin aux dossiers des Plateformes
   avec `OsPath.Contains`, vrai aussi pour deux chemins égaux.
   `IsParentPath` est strict : seul, il laisse passer l'égalité (relevé le
@@ -361,6 +380,13 @@ non vérifié s'écrit « À CONFIRMER ».
 - Un test qui déplace ou supprime des fichiers appelle `UseRealDisk()`
   (`CoreTest`) et travaille dans `TempFolder` : un `IDiskProvider` simulé
   ne montre pas ce qui reste sur le disque (décidé le 2026-12-31 sur #88).
+  Pour la bibliothèque, pars de `LibraryTest` : une vraie base, un vrai
+  dossier par Plateforme, deux Jeux, et des éléments inconnus que le test
+  retrouve intacts à la fin.
+- Une instance de validateur FluentValidation partagée par deux règles
+  cumule leurs `.When` : avec deux conditions contraires, elle ne
+  s'exécute jamais, sans erreur. Donne à chaque condition son propre
+  validateur (mesuré le 2026-12-31 sur `PlatformController`).
 - IGDB donne parfois à un Jeu le titre d'une autre œuvre dans
   `alternative_names`, vu sur deux copies non officielles : « Final
   Fantasy VII: Advent Children », un film, pour l'entrée 2406 (copie

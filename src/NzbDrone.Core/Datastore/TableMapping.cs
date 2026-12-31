@@ -99,8 +99,7 @@ namespace NzbDrone.Core.Datastore
 
             Mapper.Entity<ContentHistory>("History").RegisterModel();
 
-            Mapper.Entity<Game>("Games").RegisterModel()
-                  .Ignore(s => s.RootFolderPath);
+            Mapper.Entity<Game>("Games").RegisterModel();
 
             Mapper.Entity<ContentFile>("ContentFiles").RegisterModel()
                   .HasOne(f => f.Game, f => f.GameId)

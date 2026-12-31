@@ -59,12 +59,6 @@ export interface RenameFilesCommandBody extends BaseCommandBody {
   files: number[];
 }
 
-export interface MoveGameCommandBody extends BaseCommandBody {
-  gameId: number;
-  sourcePath: string;
-  destinationPath: string;
-}
-
 export interface DownloadsScanCommandBody extends BaseCommandBody {
   path?: string;
   downloadClientId?: string;
@@ -83,7 +77,6 @@ export type CommandBody =
   | ContentCommandBody
   | WantedContentSearchCommandBody
   | RenameFilesCommandBody
-  | MoveGameCommandBody
   | DownloadsScanCommandBody
   | ManualImportCommandBody
   | BaseCommandBody;
@@ -97,7 +90,6 @@ export interface NewCommandBody {
   platformId?: number;
   contentIds?: number[];
   files?: number[] | InteractiveImportCommandOptions[];
-  destinationPath?: string;
   [key: string]: string | number | boolean | number[] | object | undefined;
 }
 
@@ -110,7 +102,6 @@ export interface CommandBodyMap {
   CutoffUnmetContentSearch: WantedContentSearchCommandBody;
   RenameFiles: RenameFilesCommandBody;
   RenameGames: MultipleGameCommandBody;
-  MoveGame: MoveGameCommandBody;
   ManualImport: ManualImportCommandBody;
   DownloadedContentsScan: DownloadsScanCommandBody;
   RssSync: BaseCommandBody;

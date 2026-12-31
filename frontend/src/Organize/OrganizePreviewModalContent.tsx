@@ -11,7 +11,6 @@ import ModalBody from 'Components/Modal/ModalBody';
 import ModalContent from 'Components/Modal/ModalContent';
 import ModalFooter from 'Components/Modal/ModalFooter';
 import ModalHeader from 'Components/Modal/ModalHeader';
-import { useGame } from 'Game/useGames';
 import { kinds } from 'Helpers/Props';
 import formatPort from 'Port/formatPort';
 import { useNamingSettings } from 'Settings/MediaManagement/Naming/useNamingSettings';
@@ -56,8 +55,6 @@ function OrganizePreviewModalContentInner({
     error: namingError,
     data: naming,
   } = useNamingSettings();
-
-  const game = useGame(gameId)!;
 
   const { allSelected, allUnselected, getSelectedIds, selectAll, unselectAll } =
     useSelect<OrganizePreviewModel>();
@@ -123,21 +120,10 @@ function OrganizePreviewModalContentInner({
         {!isFetching && isPopulated && items.length ? (
           <div>
             <Alert>
-              <div>
-                <InlineMarkdown
-                  data={translate('OrganizeRelativePaths', {
-                    path: game.path,
-                  })}
-                  blockClassName={styles.path}
-                />
-              </div>
-
-              <div>
-                <InlineMarkdown
-                  data={translate('OrganizeNamingPattern', { contentFormat })}
-                  blockClassName={styles.contentFormat}
-                />
-              </div>
+              <InlineMarkdown
+                data={translate('OrganizeNamingPattern', { contentFormat })}
+                blockClassName={styles.contentFormat}
+              />
             </Alert>
 
             <div className={styles.previews}>

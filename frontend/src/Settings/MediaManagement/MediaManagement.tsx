@@ -178,24 +178,6 @@ function MediaManagement() {
               validationWarnings={validationWarnings}
             >
               <FieldSet
-                legend={translate('Folders')}
-                caption={translate('FoldersCaption')}
-              >
-                <FormRow size={sizes.MEDIUM}>
-                  <FormLabel>{translate('CreateEmptyGameFolders')}</FormLabel>
-                  <FormInputHelpText
-                    text={translate('CreateEmptyGameFoldersHelpText')}
-                  />
-                  <FormInput
-                    type={inputTypes.CHECK}
-                    name="createEmptyGameFolders"
-                    onChange={handleInputChange}
-                    {...settings.createEmptyGameFolders}
-                  />
-                </FormRow>
-              </FieldSet>
-
-              <FieldSet
                 legend={translate('Importing')}
                 caption={translate('ImportingCaption')}
               >

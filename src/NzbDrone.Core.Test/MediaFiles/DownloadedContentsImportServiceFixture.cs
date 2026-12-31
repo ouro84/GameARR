@@ -26,6 +26,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         private const string Ps2Release = "[PS2] Silent Hill 2 [EU-MULTI] ISO";
 
         private Game _game;
+        private string _library;
         private string _dropFolder;
         private TrackedDownload _trackedDownload;
         private List<string> _importedPaths;
@@ -35,15 +36,12 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             UseRealDisk();
 
-            _game = new Game { Id = 1, Title = "Game", Path = Path.Combine(TempFolder, "library", "Game") };
+            _game = new Game { Id = 1, Title = "Game" };
+            _library = Path.Combine(TempFolder, "library", "pc");
             _dropFolder = Path.Combine(TempFolder, "drop");
             _importedPaths = [];
 
             Directory.CreateDirectory(_dropFolder);
-
-            Mocker.GetMock<IGameService>()
-                  .Setup(s => s.GetAllGamePaths())
-                  .Returns(() => new Dictionary<int, string> { { _game.Id, _game.Path } });
 
             Mocker.GetMock<IRootFolderService>()
                   .Setup(s => s.All())
@@ -53,7 +51,7 @@ namespace NzbDrone.Core.Test.MediaFiles
                   .Setup(s => s.FindByKey(It.IsAny<string>()))
                   .Returns<string>(key => new Platform { Key = key });
 
-            GivenPlatformFolders();
+            GivenPlatformFolders(_library);
             Mocker.SetConstant<IDiskElementService>(Mocker.Resolve<DiskElementService>());
             Mocker.SetConstant<IDownloadRemovalService>(Mocker.Resolve<DownloadRemovalService>());
             Mocker.SetConstant<IRejectedFileExtensionService>(Mocker.Resolve<RejectedFileExtensionService>());
@@ -101,9 +99,9 @@ namespace NzbDrone.Core.Test.MediaFiles
 
         private bool MoveToLibrary(string path)
         {
-            var target = Path.Combine(_game.Path, Path.GetFileName(path));
+            var target = Path.Combine(_library, Path.GetFileName(path));
 
-            Directory.CreateDirectory(_game.Path);
+            Directory.CreateDirectory(_library);
 
             if (Directory.Exists(path))
             {
@@ -209,18 +207,18 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
-        public void should_never_import_a_folder_that_holds_a_game_folder_or_a_root_folder()
+        public void should_never_import_a_folder_that_holds_a_platform_folder_or_a_root_folder()
         {
-            Directory.CreateDirectory(_game.Path);
-            File.WriteAllText(Path.Combine(_game.Path, "game.iso"), "game");
+            Directory.CreateDirectory(_library);
+            File.WriteAllText(Path.Combine(_library, "game.iso"), "game");
 
-            foreach (var path in new[] { _game.Path, Path.Combine(TempFolder, "library"), TempFolder })
+            foreach (var path in new[] { _library, Path.Combine(TempFolder, "library"), TempFolder })
             {
                 ReasonOf(ProcessDownload(path)).Should().Be(ImportRejectionReason.GameFolder);
             }
 
             _importedPaths.Should().BeEmpty();
-            File.Exists(Path.Combine(_game.Path, "game.iso")).Should().BeTrue();
+            File.Exists(Path.Combine(_library, "game.iso")).Should().BeTrue();
         }
 
         [TestCase("drop/Release")]
@@ -257,7 +255,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         [TestCase("library")]
         public void should_never_ask_for_the_deletion_of_a_folder_of_the_library(string platformFolder)
         {
-            var folder = platformFolder == "library" ? _game.Path : GivenFiles("Release", "sh2.nfo");
+            var folder = platformFolder == "library" ? _library : GivenFiles("Release", "sh2.nfo");
 
             Directory.CreateDirectory(folder);
 
@@ -332,7 +330,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             Directory.Exists(folder).Should().BeFalse();
             Directory.Exists(_dropFolder).Should().BeTrue();
-            File.Exists(Path.Combine(_game.Path, "sh2.iso")).Should().BeTrue();
+            File.Exists(Path.Combine(_library, "sh2.iso")).Should().BeTrue();
         }
 
         [TestCase("sh2.rar")]
@@ -345,7 +343,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             Subject.ProcessPath(folder);
 
             File.Exists(Path.Combine(folder, file)).Should().BeTrue();
-            File.Exists(Path.Combine(_game.Path, "sh2.iso")).Should().BeTrue();
+            File.Exists(Path.Combine(_library, "sh2.iso")).Should().BeTrue();
 
             ExceptionVerification.ExpectedWarns(1);
         }
@@ -358,8 +356,8 @@ namespace NzbDrone.Core.Test.MediaFiles
             Subject.ProcessPath(folder);
 
             Directory.Exists(folder).Should().BeFalse();
-            File.Exists(Path.Combine(_game.Path, PcRelease, "setup.exe")).Should().BeTrue();
-            File.Exists(Path.Combine(_game.Path, PcRelease, "data", "data.bin")).Should().BeTrue();
+            File.Exists(Path.Combine(_library, PcRelease, "setup.exe")).Should().BeTrue();
+            File.Exists(Path.Combine(_library, PcRelease, "data", "data.bin")).Should().BeTrue();
         }
 
         [TestCase(Ps2Release, "sh2.iso")]

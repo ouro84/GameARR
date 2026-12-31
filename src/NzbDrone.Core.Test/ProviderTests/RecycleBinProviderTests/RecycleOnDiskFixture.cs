@@ -7,6 +7,7 @@ using NzbDrone.Core.Configuration;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.Commands;
 using NzbDrone.Core.MediaFiles.ContentImport;
+using NzbDrone.Core.Platforms;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Test.Common;
 
@@ -91,12 +92,17 @@ namespace NzbDrone.Core.Test.ProviderTests.RecycleBinProviderTests
             Directory.GetFileSystemEntries(_library).Should().BeEmpty();
         }
 
+        // The name of its platform and the date of its deletion tell where it comes from
         [Test]
-        public void should_keep_a_file_in_its_subfolder()
+        public void should_keep_an_element_in_a_folder_of_its_own()
         {
-            var path = Subject.Delete(Write(Path.Combine(_library, "game.iso"), "game"), Path.Combine("Hades", "PS2"));
+            Mocker.GetMock<IPlatformService>().Setup(s => s.GetFolders()).Returns([new PlatformFolder { PlatformId = 1, PlatformKey = "ps2", Path = _library }]);
 
-            path.Should().Be(Path.Combine(_bin, "Hades", "PS2", "game.iso"));
+            var path = Subject.Delete(Write(Path.Combine(_library, "game.iso"), "game"));
+
+            Path.GetFileName(path).Should().Be("game.iso");
+            Path.GetFileName(Path.GetDirectoryName(path)).Should().MatchRegex(@"^ps2 \d{4}-\d{2}-\d{2} \d{2}-\d{2}-\d{2}$");
+            Path.GetDirectoryName(Path.GetDirectoryName(path)).Should().Be(_bin);
             File.ReadAllText(path).Should().Be("game");
             Directory.GetFileSystemEntries(_library).Should().BeEmpty();
         }
@@ -104,17 +110,18 @@ namespace NzbDrone.Core.Test.ProviderTests.RecycleBinProviderTests
         [Test]
         public void should_never_mix_two_games_with_the_same_name()
         {
-            var firstFolder = Subject.Delete(GivenFolderGame("Hades v1.2", "first"), "Hades");
-            var secondFolder = Subject.Delete(GivenFolderGame("Hades v1.2", "second"), "Hades");
-            var firstFile = Subject.Delete(Write(Path.Combine(_library, "game.iso"), "first"), "Hades");
-            var secondFile = Subject.Delete(Write(Path.Combine(_library, "game.iso"), "second"), "Hades");
+            var firstFolder = Subject.Delete(GivenFolderGame("Hades v1.2", "first"));
+            var secondFolder = Subject.Delete(GivenFolderGame("Hades v1.2", "second"));
+            var firstFile = Subject.Delete(Write(Path.Combine(_library, "game.iso"), "first"));
+            var secondFile = Subject.Delete(Write(Path.Combine(_library, "game.iso"), "second"));
 
             VerifyFolderGame(firstFolder, "first");
             VerifyFolderGame(secondFolder, "second");
             File.ReadAllText(firstFile).Should().Be("first");
             File.ReadAllText(secondFile).Should().Be("second");
-            Path.GetFileName(secondFolder).Should().Be("Hades v1.2_2");
-            Path.GetFileName(secondFile).Should().Be("game_2.iso");
+            Path.GetFileName(secondFolder).Should().Be("Hades v1.2");
+            Path.GetFileName(secondFile).Should().Be("game.iso");
+            Directory.GetDirectories(_bin).Should().HaveCount(4);
         }
 
         [Test]
@@ -241,7 +248,7 @@ namespace NzbDrone.Core.Test.ProviderTests.RecycleBinProviderTests
             }
 
             var folder = GivenFolderGame("Hades", "game");
-            var element = Subject.Remove(folder, "Hades");
+            var element = Subject.Remove(folder);
 
             Directory.Exists(folder).Should().BeFalse();
             Subject.PutBack(element).Should().BeTrue();
@@ -261,7 +268,7 @@ namespace NzbDrone.Core.Test.ProviderTests.RecycleBinProviderTests
             }
 
             var folder = GivenFolderGame("Hades", "game");
-            var element = Subject.Remove(folder, "Hades");
+            var element = Subject.Remove(folder);
 
             GivenFolderGame("Hades", "another game");
             Subject.PutBack(element).Should().BeFalse();
@@ -278,7 +285,7 @@ namespace NzbDrone.Core.Test.ProviderTests.RecycleBinProviderTests
 
             SetAge(folder, 1000);
 
-            var path = Subject.Delete(folder, "Hades");
+            var path = Subject.Delete(folder);
 
             Subject.Cleanup();
 
@@ -293,30 +300,31 @@ namespace NzbDrone.Core.Test.ProviderTests.RecycleBinProviderTests
 
             File.SetLastWriteTimeUtc(file, date);
 
-            var path = Subject.Delete(file, "Hades");
-            var pathWithoutSubfolder = Subject.Delete(Write(Path.Combine(_library, "other.iso"), "game"));
+            var path = Subject.Delete(file);
+            var otherPath = Subject.Delete(Write(Path.Combine(_library, "other.iso"), "game"));
 
             Subject.Cleanup();
 
             // The file may be a hard link to a seeding torrent
             File.GetLastWriteTimeUtc(path).Should().BeCloseTo(date, TimeSpan.FromSeconds(2));
-            File.Exists(pathWithoutSubfolder).Should().BeTrue();
+            File.Exists(otherPath).Should().BeTrue();
         }
 
         [Test]
         public void should_only_delete_what_has_expired()
         {
-            Subject.Delete(GivenFolderGame("Old", "old"), "Old");
-            Subject.Delete(Write(Path.Combine(_library, "old.iso"), "old"), Path.Combine("Old", "PS2"));
-            SetAge(Path.Combine(_bin, "Old"), 8);
+            var oldPaths = new[] { Subject.Delete(GivenFolderGame("Old", "old")), Subject.Delete(Write(Path.Combine(_library, "old.iso"), "old")) };
 
-            var recentPath = Subject.Delete(GivenFolderGame("Recent", "recent"), "Recent");
-            SetAge(Path.Combine(_bin, "Recent"), 6);
+            oldPaths.Select(Path.GetDirectoryName).ToList().ForEach(folder => SetAge(folder, 8));
+
+            var recentPath = Subject.Delete(GivenFolderGame("Recent", "recent"));
+
+            SetAge(Path.GetDirectoryName(recentPath), 6);
 
             Subject.Cleanup();
 
             VerifyFolderGame(recentPath, "recent");
-            Directory.GetFileSystemEntries(_bin).Should().Equal(Path.Combine(_bin, "Recent"));
+            Directory.GetFileSystemEntries(_bin).Should().Equal(Path.GetDirectoryName(recentPath));
         }
 
         [Test]
@@ -324,7 +332,7 @@ namespace NzbDrone.Core.Test.ProviderTests.RecycleBinProviderTests
         {
             Mocker.GetMock<IConfigService>().SetupGet(s => s.RecycleBinCleanupDays).Returns(0);
 
-            var path = Subject.Delete(GivenFolderGame("Old", "old"), "Old");
+            var path = Subject.Delete(GivenFolderGame("Old", "old"));
 
             SetAge(_bin, 1000);
             Subject.Cleanup();

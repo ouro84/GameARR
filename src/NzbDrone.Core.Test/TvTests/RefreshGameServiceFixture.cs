@@ -239,9 +239,26 @@ namespace NzbDrone.Core.Test.TvTests
             Subject.Execute(new RefreshGameCommand(new List<int> { _game.Id }));
 
             Mocker.GetMock<IDiskScanService>()
-                  .Verify(v => v.Scan(_game), Times.Once());
+                  .Verify(v => v.Scan(It.Is<List<Game>>(l => l.Contains(_game))), Times.Once());
 
             ExceptionVerification.ExpectedErrors(1);
+        }
+
+        // The scan reads each folder of a platform once for all the games
+        [Test]
+        public void should_scan_all_the_refreshed_games_at_once()
+        {
+            var games = new[] { 5, 6 }.Select(id => Builder<Game>.CreateNew().With(g => g.Id = id).With(g => g.IgdbId = id).With(g => g.Ports = []).Build()).ToList();
+
+            Mocker.GetMock<IGameService>().Setup(s => s.GetGame(It.IsAny<int>())).Returns<int>(id => games.Single(g => g.Id == id));
+            Mocker.GetMock<IProvideGameInfo>().Setup(s => s.GetGameInfo(It.IsAny<int>())).Throws(new IOException());
+
+            Subject.Execute(new RefreshGameCommand([5, 6]));
+
+            Mocker.GetMock<IDiskScanService>().Verify(v => v.Scan(It.Is<List<Game>>(l => l.SequenceEqual(games))), Times.Once());
+            Mocker.GetMock<IDiskScanService>().Verify(v => v.Scan(It.IsAny<List<Game>>()), Times.Once());
+
+            ExceptionVerification.ExpectedErrors(2);
         }
 
         [Test]
@@ -254,7 +271,7 @@ namespace NzbDrone.Core.Test.TvTests
             Subject.Execute(new RefreshGameCommand(new List<int> { _game.Id }));
 
             Mocker.GetMock<IDiskScanService>()
-                  .Verify(v => v.Scan(_game), Times.Never());
+                  .Verify(v => v.Scan(It.Is<List<Game>>(l => l.Contains(_game))), Times.Never());
 
             ExceptionVerification.ExpectedErrors(1);
         }

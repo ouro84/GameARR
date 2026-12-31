@@ -6,13 +6,12 @@ using NLog;
 using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Platforms;
-using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.MediaFiles
 {
     public interface IAbandonedElementService
     {
-        void Recover(Game game);
+        void Recover(PlatformFolder folder);
     }
 
     // Reads what an interruption, as a power cut, left in the temporary folders of
@@ -22,27 +21,37 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IDiskProvider _diskProvider;
         private readonly IMediaFileService _mediaFileService;
         private readonly IDiskElementTransferService _transferService;
-        private readonly IPlatformPathService _platformPathService;
         private readonly Logger _logger;
 
         public AbandonedElementService(IDiskProvider diskProvider,
                                        IMediaFileService mediaFileService,
                                        IDiskElementTransferService transferService,
-                                       IPlatformPathService platformPathService,
                                        Logger logger)
         {
             _diskProvider = diskProvider;
             _mediaFileService = mediaFileService;
             _transferService = transferService;
-            _platformPathService = platformPathService;
             _logger = logger;
         }
 
-        public void Recover(Game game)
+        // The temporary folders are next to the elements of all the Games of the Platform
+        public void Recover(PlatformFolder platformFolder)
         {
-            var linkedPaths = _mediaFileService.GetFilesByGame(game.Id).Select(f => _platformPathService.GetPath(game, f)).ToList();
+            var temporaryFolders = _diskProvider.GetDirectories(platformFolder.Path)
+                .Where(path => DiskElementTransferService.IsTemporaryFolder(Path.GetFileName(path)))
+                .ToList();
 
-            foreach (var folder in FindTemporaryFolders(game.Path, linkedPaths).ToList())
+            if (temporaryFolders.Empty())
+            {
+                return;
+            }
+
+            var linkedNames = _mediaFileService.GetFilesByPlatform(platformFolder.PlatformId)
+                .Where(f => ElementName.IsValid(f.RelativePath))
+                .Select(f => ElementName.GetKey(f.RelativePath))
+                .ToHashSet();
+
+            foreach (var folder in temporaryFolders)
             {
                 // An import may be running at the same time
                 if (_transferService.IsInUse(folder))
@@ -52,7 +61,7 @@ namespace NzbDrone.Core.MediaFiles
 
                 try
                 {
-                    Recover(folder, linkedPaths);
+                    Recover(folder, linkedNames);
                 }
                 catch (Exception ex)
                 {
@@ -61,7 +70,7 @@ namespace NzbDrone.Core.MediaFiles
             }
         }
 
-        private void Recover(string folder, List<string> linkedPaths)
+        private void Recover(string folder, HashSet<string> linkedNames)
         {
             if (_diskProvider.FolderEmpty(folder))
             {
@@ -90,7 +99,7 @@ namespace NzbDrone.Core.MediaFiles
                 var path = Path.Combine(folder.GetParentPath(), Path.GetFileName(elements.First()));
 
                 // Still linked: the replacement or the deletion was not confirmed
-                if (elements.Count == 1 && linkedPaths.Any(linkedPath => linkedPath.PathEquals(path)) && !_diskProvider.ElementExists(path))
+                if (elements.Count == 1 && linkedNames.Contains(ElementName.GetKey(Path.GetFileName(path))) && !_diskProvider.ElementExists(path))
                 {
                     _transferService.PutBack(elements.Single(), path);
                     return;
@@ -98,24 +107,6 @@ namespace NzbDrone.Core.MediaFiles
             }
 
             _logger.Warn("An interrupted import left a game in [{0}]. It may be its only copy: move it out of this folder, or delete it", folder);
-        }
-
-        private IEnumerable<string> FindTemporaryFolders(string folder, List<string> linkedPaths)
-        {
-            foreach (var path in _diskProvider.GetDirectories(folder).ToList())
-            {
-                if (DiskElementTransferService.IsTemporaryFolder(Path.GetFileName(path)))
-                {
-                    yield return path;
-                }
-                else if (!linkedPaths.Any(linkedPath => linkedPath.PathEquals(path)))
-                {
-                    foreach (var temporaryFolder in FindTemporaryFolders(path, linkedPaths))
-                    {
-                        yield return temporaryFolder;
-                    }
-                }
-            }
         }
     }
 }

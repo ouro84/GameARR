@@ -1,11 +1,10 @@
 using System;
 using System.IO;
-using FizzWare.NBuilder;
 using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Common.EnvironmentInfo;
+using NzbDrone.Core.Platforms;
 using NzbDrone.Core.Test.Framework;
-using NzbDrone.Core.Tv;
 using NzbDrone.Core.Validation.Paths;
 using NzbDrone.Test.Common;
 
@@ -13,12 +12,12 @@ namespace NzbDrone.Core.Test.ValidationTests
 {
     public class SystemFolderValidatorFixture : CoreTest<SystemFolderValidator>
     {
-        private TestValidator<Game> _validator;
+        private TestValidator<Platform> _validator;
 
         [SetUp]
         public void Setup()
         {
-            _validator = new TestValidator<Game>
+            _validator = new TestValidator<Platform>
                             {
                                 v => v.RuleFor(s => s.Path).SetValidator(Subject)
                             };
@@ -29,11 +28,9 @@ namespace NzbDrone.Core.Test.ValidationTests
         {
             WindowsOnly();
 
-            var game = Builder<Game>.CreateNew()
-                                        .With(s => s.Path = Environment.GetFolderPath(Environment.SpecialFolder.Windows))
-                                        .Build();
+            var platform = new Platform { Path = Environment.GetFolderPath(Environment.SpecialFolder.Windows) };
 
-            _validator.Validate(game).IsValid.Should().BeFalse();
+            _validator.Validate(platform).IsValid.Should().BeFalse();
         }
 
         [Test]
@@ -41,11 +38,9 @@ namespace NzbDrone.Core.Test.ValidationTests
         {
             WindowsOnly();
 
-            var game = Builder<Game>.CreateNew()
-                                        .With(s => s.Path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "Test"))
-                                        .Build();
+            var platform = new Platform { Path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "Test") };
 
-            _validator.Validate(game).IsValid.Should().BeFalse();
+            _validator.Validate(platform).IsValid.Should().BeFalse();
         }
 
         [Test]
@@ -54,11 +49,9 @@ namespace NzbDrone.Core.Test.ValidationTests
             PosixOnly();
 
             var bin = OsInfo.IsOsx ? "/System" : "/bin";
-            var game = Builder<Game>.CreateNew()
-                                        .With(s => s.Path = bin)
-                                        .Build();
+            var platform = new Platform { Path = bin };
 
-            _validator.Validate(game).IsValid.Should().BeFalse();
+            _validator.Validate(platform).IsValid.Should().BeFalse();
         }
 
         [Test]
@@ -67,11 +60,9 @@ namespace NzbDrone.Core.Test.ValidationTests
             PosixOnly();
 
             var bin = OsInfo.IsOsx ? "/System" : "/bin";
-            var game = Builder<Game>.CreateNew()
-                                        .With(s => s.Path = Path.Combine(bin, "test"))
-                                        .Build();
+            var platform = new Platform { Path = Path.Combine(bin, "test") };
 
-            _validator.Validate(game).IsValid.Should().BeFalse();
+            _validator.Validate(platform).IsValid.Should().BeFalse();
         }
     }
 }

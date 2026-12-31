@@ -31,7 +31,7 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
     {
         private readonly IDiskProvider _diskProvider;
         private readonly IParsingService _parsingService;
-        private readonly IDiskScanService _diskScanService;
+        private readonly ILibraryElementService _libraryElementService;
         private readonly IDiskElementService _diskElementService;
         private readonly IMakeImportDecision _importDecisionMaker;
         private readonly IGameService _gameService;
@@ -50,7 +50,7 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
 
         public ManualImportService(IDiskProvider diskProvider,
                                    IParsingService parsingService,
-                                   IDiskScanService diskScanService,
+                                   ILibraryElementService libraryElementService,
                                    IDiskElementService diskElementService,
                                    IMakeImportDecision importDecisionMaker,
                                    IGameService gameService,
@@ -69,7 +69,7 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
         {
             _diskProvider = diskProvider;
             _parsingService = parsingService;
-            _diskScanService = diskScanService;
+            _libraryElementService = libraryElementService;
             _diskElementService = diskElementService;
             _importDecisionMaker = importDecisionMaker;
             _gameService = gameService;
@@ -90,32 +90,45 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
         public List<ManualImportItem> GetMediaFiles(int gameId, int? platformId)
         {
             var game = _gameService.GetGame(gameId);
-            var directoryInfo = new DirectoryInfo(game.Path);
             var gameFiles = platformId.HasValue ? _mediaFileService.GetFilesByPort(gameId, platformId.Value) : _mediaFileService.GetFilesByGame(gameId);
             var contents = _contentService.GetContentByGame(game.Id);
+            var items = gameFiles.Select(contentFile => MapItem(contentFile, game, contents)).ToList();
 
-            var items = gameFiles.Select(contentFile => MapItem(contentFile, game, directoryInfo.Name, contents)).ToList();
-
-            if (!platformId.HasValue && directoryInfo.Exists)
+            if (platformId.HasValue)
             {
-                items.AddRange(_diskScanService.FindUnlinkedElements(game, gameFiles).Select(element =>
-                    new ManualImportItem
+                return items;
+            }
+
+            foreach (var folder in GetUsableFolders(contents.Select(c => c.PlatformId).Distinct().ToList()))
+            {
+                items.AddRange(_libraryElementService.FindUnlinked(folder).Select(element =>
+                {
+                    var rejection = _diskElementService.FindInLibrary(element.Path, folder.PlatformKey).Rejection;
+
+                    return new ManualImportItem
                     {
                         Path = element.Path,
-                        FolderName = directoryInfo.Name,
-                        RelativePath = game.Path.GetRelativePath(element.Path),
+                        RelativePath = folder.Path.GetRelativePath(element.Path),
                         Name = GetName(element.Path, element.IsFolder),
                         Game = game,
-                        PlatformId = null,
+                        PlatformId = folder.PlatformId,
                         Contents = new List<Content>(),
                         ReleaseGroup = null,
                         Languages = new List<Language> { Language.Unknown },
                         Size = _diskProvider.GetElementSize(element.Path),
-                        Rejections = element.Rejection == null ? [] : [element.Rejection]
-                    }));
+                        Rejections = rejection == null ? [] : [rejection]
+                    };
+                }));
             }
 
             return items;
+        }
+
+        // An element of a folder that may be on an unplugged disk is not offered
+        private IEnumerable<PlatformFolder> GetUsableFolders(List<int> platformIds)
+        {
+            return _platformService.GetFolders()
+                .Where(folder => platformIds.Contains(folder.PlatformId) && _platformPathService.GetState(folder.PlatformId) == PlatformFolderState.Usable);
         }
 
         public List<ManualImportItem> GetMediaFiles(string path, string downloadId, int? gameId, bool filterExistingFiles)
@@ -180,8 +193,8 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
                 localContent.DownloadClientContentInfo = downloadClientItem == null ? null : GameReleaseParser.Parse(downloadClientItem.Title);
                 localContent.DownloadItem = downloadClientItem;
                 localContent.Path = path;
-                localContent.SceneSource = SceneSource(game, rootFolder);
-                localContent.ExistingFile = game.Path.IsParentPath(path);
+                localContent.SceneSource = !IsInLibrary(path);
+                localContent.ExistingFile = IsInLibrary(path);
                 localContent.Size = _diskProvider.GetElementSize(path);
                 localContent.ReleaseGroup = finalReleaseGroup;
                 localContent.Languages = finalLanguages;
@@ -229,8 +242,8 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
                         : GameReleaseParser.Parse(downloadClientItem.Title),
                     DownloadItem = downloadClientItem,
                     Path = path,
-                    SceneSource = SceneSource(game, rootFolder),
-                    ExistingFile = game.Path.IsParentPath(path),
+                    SceneSource = !IsInLibrary(path),
+                    ExistingFile = IsInLibrary(path),
                     Size = _diskProvider.GetElementSize(path),
                     ReleaseGroup = releaseGroup ?? fileContentInfo?.ReleaseGroup,
                     Criteria = GetCriteria(fileContentInfo),
@@ -246,25 +259,40 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
 
         private List<ManualImportItem> ProcessFolder(string folder, string downloadId, int? gameId, bool filterExistingFiles)
         {
+            var platformFolder = _platformService.GetFolders().FirstOrDefault(f => f.Path.PathEquals(folder));
+
+            if (platformFolder != null)
+            {
+                return ProcessPlatformFolder(platformFolder, filterExistingFiles);
+            }
+
             var trackedDownload = GetTrackedDownload(downloadId);
             var folderName = new DirectoryInfo(folder).Name;
             var game = gameId.HasValue
                 ? _gameService.GetGame(gameId.Value)
                 : _parsingService.GetGame(folderName) ?? trackedDownload?.RemoteContent?.Game;
 
-            if (game != null && !SceneSource(game, folder))
-            {
-                return ProcessLibraryFolder(folder, folderName, game, filterExistingFiles);
-            }
-
-            // A download is one game. Any other folder is one game too when its name gives the game.
-            if (game != null || trackedDownload != null)
+            // A download is one game, and so is a folder of the library. Any other folder is one game too when its
+            // name gives the game.
+            if (game != null || trackedDownload != null || IsInLibrary(folder))
             {
                 return new List<ManualImportItem> { ProcessElement(folder.GetParentPath(), folder, downloadId, game) };
             }
 
-            var candidates = _diskElementService.GetCandidates(folder);
+            return ProcessCandidates(folder, _diskElementService.GetCandidates(folder), downloadId);
+        }
 
+        private List<ManualImportItem> ProcessPlatformFolder(PlatformFolder folder, bool filterExistingFiles)
+        {
+            var candidates = filterExistingFiles
+                ? _libraryElementService.FindUnlinked(folder).Select(element => element.Path).ToList()
+                : _diskElementService.GetCandidateFolders(folder.Path).Concat(_diskElementService.GetCandidateFiles(folder.Path, folder.PlatformKey)).ToList();
+
+            return ProcessCandidates(folder.Path, candidates, null);
+        }
+
+        private List<ManualImportItem> ProcessCandidates(string folder, List<string> candidates, string downloadId)
+        {
             if (candidates.Count > 100)
             {
                 _logger.Warn("Unable to determine game from folder name and found more than 100 files and folders. Skipping parsing");
@@ -272,19 +300,6 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
             }
 
             return candidates.Select(path => ProcessElement(folder, path, downloadId)).ToList();
-        }
-
-        private List<ManualImportItem> ProcessLibraryFolder(string folder, string folderName, Game game, bool filterExistingFiles)
-        {
-            var gameFiles = filterExistingFiles ? _mediaFileService.GetFilesByGame(game.Id) : new List<ContentFile>();
-            var paths = _diskScanService.FindUnlinkedElements(game, gameFiles)
-                .Select(element => element.Path)
-                .Where(path => folder.PathEquals(path) || folder.IsParentPath(path))
-                .ToList();
-
-            return _importDecisionMaker.GetImportDecisions(paths, game, null, null, null, false, false)
-                .Select(decision => MapItem(decision, folder, null, folderName))
-                .ToList();
         }
 
         private ManualImportItem ProcessElement(string rootFolder, string path, string downloadId, Game game = null)
@@ -357,7 +372,7 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
                     trackedDownload?.DownloadItem,
                     downloadClientItemInfo,
                     isFolder ? GameReleaseParser.Parse(folderName) : null,
-                    SceneSource(game, path));
+                    !IsInLibrary(path));
 
                 if (importDecisions.Any())
                 {
@@ -408,9 +423,9 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
             return isFolder ? Path.GetFileName(path) : Path.GetFileNameWithoutExtension(path);
         }
 
-        private bool SceneSource(Game game, string folder)
+        private bool IsInLibrary(string path)
         {
-            return !(game.Path.PathEquals(folder) || game.Path.IsParentPath(folder));
+            return _platformPathService.FindByElementPath(path) != null;
         }
 
         private TrackedDownload GetTrackedDownload(string downloadId)
@@ -475,14 +490,13 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
             return item;
         }
 
-        private ManualImportItem MapItem(ContentFile contentFile, Game game, string folderName, List<Content> contents)
+        private ManualImportItem MapItem(ContentFile contentFile, Game game, List<Content> contents)
         {
             var item = new ManualImportItem();
 
-            item.Path = _platformPathService.GetPath(game, contentFile);
-            item.FolderName = folderName;
+            item.Path = _platformPathService.TryGetPath(contentFile, out var path) ? path : contentFile.RelativePath;
             item.RelativePath = contentFile.RelativePath;
-            item.Name = GetName(item.Path, contentFile.IsFolder);
+            item.Name = GetName(contentFile.RelativePath, contentFile.IsFolder);
             item.Game = game;
             item.PlatformId = contentFile.PlatformId;
             item.Contents = contents.Where(e => e.ContentFileId == contentFile.Id).ToList();
@@ -490,7 +504,7 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
             item.Languages = contentFile.Languages;
             item.Criteria = contentFile.Criteria;
             item.IndexerFlags = (int)contentFile.IndexerFlags;
-            item.Size = _diskProvider.GetElementSize(item.Path);
+            item.Size = path != null && _diskProvider.ElementExists(path) ? _diskProvider.GetElementSize(path) : contentFile.Size;
             item.Rejections = Enumerable.Empty<ImportRejection>();
             item.ContentFileId = contentFile.Id;
             item.CustomFormats = _formatCalculator.ParseCustomFormat(contentFile, game);
@@ -500,7 +514,7 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
         }
 
         // The user can overrule the import rules, not what a game is on disk (ADR 0007)
-        private ImportRejection FindElement(string path, List<Content> contents, out DiskElement element)
+        private ImportRejection FindElement(string path, List<Content> contents, bool isInLibrary, out DiskElement element)
         {
             element = null;
 
@@ -511,9 +525,18 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
                     : new ImportRejection(ImportRejectionReason.MultipleContents, "A file or a folder can only hold one content");
             }
 
-            element = _diskElementService.Find(path, _platformService.GetById(contents.Single().PlatformId).Key);
+            var platformKey = _platformService.GetById(contents.Single().PlatformId).Key;
 
-            return element.Rejection;
+            element = isInLibrary ? _diskElementService.FindInLibrary(path, platformKey) : _diskElementService.Find(path, platformKey);
+
+            if (element.Rejection != null || !isInLibrary)
+            {
+                return element.Rejection;
+            }
+
+            var refusal = _libraryElementService.FindLinkRefusal(path, contents);
+
+            return refusal == null ? null : new ImportRejection(ImportRejectionReason.NotLinkable, refusal);
         }
 
         public void Execute(ManualImportCommand message)
@@ -531,8 +554,11 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
                 var file = message.Files[i];
                 var game = _gameService.GetGame(file.GameId);
                 var contents = _contentService.GetContents(file.ContentIds);
-                var existingFile = game.Path.IsParentPath(file.Path);
-                var rejection = FindElement(file.Path, contents, out var element);
+
+                // What is in the library is linked where it is, even when it comes from a download: moving it could
+                // take the element of another game
+                var existingFile = IsInLibrary(file.Path);
+                var rejection = FindElement(file.Path, contents, existingFile, out var element);
 
                 if (rejection != null)
                 {
@@ -604,7 +630,7 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
                 }
                 else
                 {
-                    var importResult = _importApprovedContents.Import(new List<ImportDecision> { importDecision }, true, trackedDownload.DownloadItem, message.ImportMode).First();
+                    var importResult = _importApprovedContents.Import(new List<ImportDecision> { importDecision }, !existingFile, trackedDownload.DownloadItem, message.ImportMode).First();
 
                     imported.Add(importResult);
 
@@ -631,7 +657,10 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Manual
                     var contentFiles = groupedUntrackedImport.Select(u => u.ContentFile).ToList();
                     var localContent = localContents.First();
                     var game = localContent.Game;
-                    var sourcePath = localContents.Select(l => l.Path).ToList().GetLongestCommonPath();
+
+                    // The folder that elements of the library have in common holds other games
+                    var paths = localContents.Select(l => l.Path).ToList();
+                    var sourcePath = paths.Count > 1 && !IsInLibrary(paths.First()) ? paths.GetLongestCommonPath() : paths.First();
                     var contents = localContents.SelectMany(l => l.Contents).ToList();
                     var parsedContentInfo = localContent.FolderContentInfo ?? localContent.FileContentInfo;
 

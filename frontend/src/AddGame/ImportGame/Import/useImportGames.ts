@@ -2,10 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 import Game from 'Game/Game';
 import useApiMutation from 'Helpers/Hooks/useApiMutation';
-import {
-  getImportGameItems,
-  removeImportGameItemByPath,
-} from './importGameStore';
+import { getImportGameItems, removeImportGameItems } from './importGameStore';
 
 export const useImportGames = () => {
   const queryClient = useQueryClient();
@@ -14,7 +11,7 @@ export const useImportGames = () => {
     path: '/game/import',
     method: 'POST',
     mutationOptions: {
-      onSuccess: (data, newGames) => {
+      onSuccess: (data) => {
         queryClient.invalidateQueries({ queryKey: ['/rootFolder'] });
         queryClient.setQueryData<Game[]>(['/game'], (oldGames) => {
           if (!oldGames) {
@@ -22,10 +19,6 @@ export const useImportGames = () => {
           }
 
           return [...oldGames, ...data];
-        });
-
-        newGames.forEach((game) => {
-          removeImportGameItemByPath(game.path);
         });
       },
     },
@@ -49,8 +42,6 @@ export const useImportGames = () => {
             ...selectedGame,
             monitored: true,
             monitorNewItems: 'all',
-            path: item.path,
-            seasonFolder: item.seasonFolder,
             addOptions: {
               monitor: item.monitor,
               searchForMissingContents: false,
@@ -58,8 +49,6 @@ export const useImportGames = () => {
             },
             tags: [],
           };
-
-          newGame.path = item.path;
 
           addedIds.push(id);
           acc.push(newGame);
@@ -69,7 +58,9 @@ export const useImportGames = () => {
       }, []);
 
       if (allNewGames.length > 0) {
-        mutate(allNewGames);
+        mutate(allNewGames, {
+          onSuccess: () => removeImportGameItems(addedIds),
+        });
       }
     },
     [mutate]

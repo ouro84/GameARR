@@ -2,9 +2,7 @@ using System.Collections.Generic;
 using System.IO;
 using FizzWare.NBuilder;
 using FluentAssertions;
-using Moq;
 using NUnit.Framework;
-using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.ContentImport;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
@@ -23,7 +21,6 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport
         public void Setup()
         {
             var game = Builder<Game>.CreateNew()
-                                        .With(s => s.Path = @"C:\Test\Games\Lost Soul Aside".AsOsAgnostic())
                                         .Build();
 
             var content = Builder<Content>.CreateNew()
@@ -33,16 +30,9 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport
                             {
                                 Game = game,
                                 Contents = new List<Content> { content },
-                                Path = Path.Combine(game.Path, "Lost Soul Aside.mkv"),
+                                Path = Path.Combine(@"C:\Test\pc".AsOsAgnostic(), "Lost Soul Aside.mkv"),
                                 ReleaseGroup = "DRONE"
                             };
-        }
-
-        private void GivenExistingFileOnDisk()
-        {
-            Mocker.GetMock<IMediaFileService>()
-                  .Setup(s => s.GetFilesWithRelativePath(It.IsAny<int>(), It.IsAny<string>()))
-                  .Returns(new List<ContentFile>());
         }
 
         [Test]

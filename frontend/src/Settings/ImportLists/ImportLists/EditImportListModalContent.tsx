@@ -68,9 +68,7 @@ function EditImportListModalContent({
     searchForMissingContents,
     minRefreshInterval,
     shouldMonitor,
-    rootFolderPath,
     monitorNewItems,
-    seasonFolder,
     tags,
     tagExisting,
     fields,
@@ -207,29 +205,6 @@ function EditImportListModalContent({
                 name="monitorNewItems"
                 {...monitorNewItems}
                 onChange={handleInputChange}
-              />
-            </FormRow>
-
-            <FormRow>
-              <FormLabel>{translate('RootFolder')}</FormLabel>
-              <FormInputHelpText text={translate('ListRootFolderHelpText')} />
-              <FormInput
-                type={inputTypes.ROOT_FOLDER_SELECT}
-                name="rootFolderPath"
-                {...rootFolderPath}
-                includeMissingValue={true}
-                onChange={handleInputChange}
-              />
-            </FormRow>
-
-            <FormRow>
-              <FormLabel>{translate('SeasonFolder')}</FormLabel>
-
-              <FormInput
-                type={inputTypes.CHECK}
-                name="seasonFolder"
-                onChange={handleInputChange}
-                {...seasonFolder}
               />
             </FormRow>
           </ModalSection>

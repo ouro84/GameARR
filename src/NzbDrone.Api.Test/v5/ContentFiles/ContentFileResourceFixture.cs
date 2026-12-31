@@ -1,5 +1,6 @@
 using System.IO;
 using FluentAssertions;
+using Moq;
 using NLog;
 using NUnit.Framework;
 using NzbDrone.Core.DecisionEngine.Specifications;
@@ -43,9 +44,13 @@ namespace NzbDrone.Api.Test.v5.ContentFiles
                 Criteria = new ReleaseCriteria { Languages = [isFrench ? Language.French : Language.English] }
             };
 
-            var resource = contentFile.ToResource(new Game { Path = "Okami" }, profile, new UpgradableSpecification(LogManager.GetCurrentClassLogger()), null, new PlatformPathService());
+            var path = Path.Combine("ps2", "Okami.iso");
+            var platformPathService = new Mock<IPlatformPathService>();
+            platformPathService.Setup(s => s.TryGetPath(contentFile, out path)).Returns(true);
 
-            resource.Path.Should().Be(Path.Combine("Okami", "Okami.iso"));
+            var resource = contentFile.ToResource(new Game(), profile, new UpgradableSpecification(LogManager.GetCurrentClassLogger()), null, platformPathService.Object);
+
+            resource.Path.Should().Be(path);
             resource.Criteria.Should().Be(contentFile.Criteria);
             resource.CutoffNotMet.Should().Be(expected);
         }

@@ -6,6 +6,7 @@ using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Platforms;
 
 namespace NzbDrone.Core.MediaFiles.ContentImport.Specifications
 {
@@ -13,12 +14,14 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Specifications
     {
         private readonly IDiskProvider _diskProvider;
         private readonly IConfigService _configService;
+        private readonly IPlatformPathService _platformPathService;
         private readonly Logger _logger;
 
-        public FreeSpaceSpecification(IDiskProvider diskProvider, IConfigService configService, Logger logger)
+        public FreeSpaceSpecification(IDiskProvider diskProvider, IConfigService configService, IPlatformPathService platformPathService, Logger logger)
         {
             _diskProvider = diskProvider;
             _configService = configService;
+            _platformPathService = platformPathService;
             _logger = logger;
         }
 
@@ -38,8 +41,15 @@ namespace NzbDrone.Core.MediaFiles.ContentImport.Specifications
                     return ImportSpecDecision.Accept();
                 }
 
-                var path = Directory.GetParent(localContent.Game.Path);
-                var freeSpace = _diskProvider.GetAvailableSpace(path.FullName);
+                // PlatformFolderSpecification gives the reason
+                if (_platformPathService.GetState(localContent.PlatformId) != PlatformFolderState.Usable)
+                {
+                    _logger.Debug("Skipping free space check, the folder of the platform cannot be used");
+                    return ImportSpecDecision.Accept();
+                }
+
+                var path = _platformPathService.GetFolder(localContent.PlatformId);
+                var freeSpace = _diskProvider.GetAvailableSpace(path);
 
                 if (!freeSpace.HasValue)
                 {
