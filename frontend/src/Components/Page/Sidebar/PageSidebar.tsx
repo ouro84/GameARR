@@ -136,7 +136,6 @@ const GROUPS: SidebarGroup[] = [
             to: '/settings/mediamanagement',
           },
           { title: () => translate('Profiles'), to: '/settings/profiles' },
-          { title: () => translate('Quality'), to: '/settings/quality' },
           {
             title: () => translate('CustomFormats'),
             to: '/settings/customformats',

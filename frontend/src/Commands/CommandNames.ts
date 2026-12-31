@@ -17,7 +17,6 @@ enum CommandNames {
   RenameFiles = 'RenameFiles',
   RenameGames = 'RenameGames',
   ResetApiKey = 'ResetApiKey',
-  ResetQualityDefinitions = 'ResetQualityDefinitions',
   RssSync = 'RssSync',
 }
 

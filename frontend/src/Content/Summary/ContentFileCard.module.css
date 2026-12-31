@@ -122,11 +122,6 @@
   font-weight: 500;
 }
 
-.revision {
-  color: var(--inkSoft);
-  font-weight: 400;
-}
-
 .cutoffIcon {
   margin-left: 4px;
   color: var(--inkMuted);

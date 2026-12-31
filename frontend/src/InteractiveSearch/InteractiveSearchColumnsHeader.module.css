@@ -17,9 +17,9 @@
   composes: release from './InteractiveSearchColumns.module.css';
 }
 
-.quality {
+.criteria {
   composes: cell;
-  composes: quality from './InteractiveSearchColumns.module.css';
+  composes: criteria from './InteractiveSearchColumns.module.css';
 }
 
 .score {

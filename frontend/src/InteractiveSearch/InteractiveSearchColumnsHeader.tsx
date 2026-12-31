@@ -17,9 +17,9 @@ const COLUMNS = [
   { name: 'size', className: styles.size, label: () => translate('Size') },
   { name: 'peers', className: styles.peers, label: () => translate('Peers') },
   {
-    name: 'qualityWeight',
-    className: styles.quality,
-    label: () => translate('Quality'),
+    name: 'criteria',
+    className: styles.criteria,
+    label: () => translate('Criteria'),
   },
   {
     name: 'customFormatScore',

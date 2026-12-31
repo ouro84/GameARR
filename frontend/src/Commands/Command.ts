@@ -120,7 +120,6 @@ export interface CommandBodyMap {
   DeleteLogFiles: BaseCommandBody;
   RefreshMonitoredDownloads: BaseCommandBody;
   ResetApiKey: BaseCommandBody;
-  ResetQualityDefinitions: BaseCommandBody;
 }
 
 export type CommandBodyForName<T extends keyof CommandBodyMap> =

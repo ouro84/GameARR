@@ -167,22 +167,6 @@ function Statistics() {
     ];
   }, [colors, data]);
 
-  const qualityItems = useMemo<BarChartItem[]>(() => {
-    if (!data) {
-      return [];
-    }
-
-    return data.qualityStatistics.map((quality) => {
-      return {
-        label: quality.quality.name,
-        value: quality.contentFileCount,
-        tooltipLines: [
-          `${translate('SizeOnDisk')}: ${formatBytes(quality.sizeOnDisk)}`,
-        ],
-      };
-    });
-  }, [data]);
-
   const tagItems = useMemo<BarChartItem[]>(() => {
     if (!data) {
       return [];
@@ -247,16 +231,11 @@ function Statistics() {
               />
             </div>
 
-            <div className={styles.charts}>
-              <BarChart
-                title={translate('ContentQualities')}
-                items={qualityItems}
-              />
-
-              {tagItems.length ? (
+            {tagItems.length ? (
+              <div className={styles.charts}>
                 <BarChart title={translate('GameTags')} items={tagItems} />
-              ) : null}
-            </div>
+              </div>
+            ) : null}
           </div>
         ) : null}
       </PageContentBody>

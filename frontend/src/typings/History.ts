@@ -1,6 +1,6 @@
 import Language from 'Language/Language';
-import { QualityModel } from 'Quality/Quality';
 import { CustomFormat } from 'Settings/CustomFormats/CustomFormats/useCustomFormats';
+import ReleaseCriteria from './ReleaseCriteria';
 
 export type HistoryEventType =
   | 'grabbed'
@@ -76,10 +76,10 @@ export default interface History {
   gameId: number;
   sourceTitle: string;
   languages: Language[];
-  quality: QualityModel;
+  criteria?: ReleaseCriteria;
   customFormats: CustomFormat[];
   customFormatScore: number;
-  qualityCutoffNotMet: boolean;
+  cutoffNotMet: boolean;
   date: string;
   downloadId: string;
   eventType: HistoryEventType;

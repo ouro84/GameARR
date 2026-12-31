@@ -221,11 +221,6 @@ function SignalRListener() {
       return;
     }
 
-    if (name === 'qualitydefinition') {
-      queryClient.invalidateQueries({ queryKey: ['/qualitydefinition'] });
-      return;
-    }
-
     if (name === 'queue') {
       throttledRefreshQueue();
       return;

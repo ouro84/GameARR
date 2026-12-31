@@ -138,7 +138,6 @@ function GameIndexRow(props: GameIndexRowProps) {
     totalContentCount = 0,
     sizeOnDisk = 0,
     releaseGroups = [],
-    contentFileQualities = [],
   } = statistics;
 
   return (
@@ -408,25 +407,6 @@ function GameIndexRow(props: GameIndexRowProps) {
           return (
             <VirtualTableRowCell key={name} className={styles[name]}>
               <span title={joinedReleaseGroups}>{truncatedReleaseGroups}</span>
-            </VirtualTableRowCell>
-          );
-        }
-
-        if (name === 'contentFileQualities') {
-          const joinedQualities = contentFileQualities
-            .map((q) => q.name)
-            .join(', ');
-          const truncatedQualities =
-            contentFileQualities.length > 3
-              ? `${contentFileQualities
-                  .slice(0, 3)
-                  .map((q) => q.name)
-                  .join(', ')}...`
-              : joinedQualities;
-
-          return (
-            <VirtualTableRowCell key={name} className={styles[name]}>
-              <span title={joinedQualities}>{truncatedQualities}</span>
             </VirtualTableRowCell>
           );
         }

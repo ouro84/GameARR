@@ -186,12 +186,6 @@ const { useOptions, useOption, setOption, setSort, getOptions } =
           isVisible: false,
         },
         {
-          name: 'contentFileQualities',
-          label: () => translate('ContentFileQualities'),
-          isSortable: false,
-          isVisible: false,
-        },
-        {
           name: 'tags',
           label: () => translate('Tags'),
           isSortable: true,

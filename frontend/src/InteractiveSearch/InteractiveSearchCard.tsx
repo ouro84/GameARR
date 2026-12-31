@@ -5,7 +5,7 @@ import Link from 'Components/Link/Link';
 import Tooltip from 'Components/Tooltip/Tooltip';
 import ContentFormats from 'Content/ContentFormats';
 import ContentLanguages from 'Content/ContentLanguages';
-import ContentQuality from 'Content/ContentQuality';
+import ContentReleaseCriteria from 'Content/ContentReleaseCriteria';
 import { kinds, tooltipPositions } from 'Helpers/Props';
 import { useUiSettingsValues } from 'Settings/UI/useUiSettings';
 import formatDateTime from 'Utilities/Date/formatDateTime';
@@ -46,8 +46,6 @@ function InteractiveSearchCard(props: InteractiveSearchCardProps) {
     actions,
   } = props;
 
-  const { quality } = parsedInfo;
-
   const {
     age,
     ageHours,
@@ -79,10 +77,9 @@ function InteractiveSearchCard(props: InteractiveSearchCardProps) {
 
       <div className={styles.details}>
         <div className={styles.group}>
-          <ContentQuality
-            className={styles.qualityLabel}
-            quality={quality}
-            showRevision={true}
+          <ContentReleaseCriteria
+            className={styles.criteriaLabel}
+            criteria={parsedInfo.criteria}
           />
           <ContentLanguages languages={languages} />
 

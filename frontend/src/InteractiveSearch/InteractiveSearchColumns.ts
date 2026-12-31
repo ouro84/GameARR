@@ -5,7 +5,7 @@ const COLUMN_WIDTHS = {
   age: 92,
   size: 84,
   peers: 130,
-  quality: 170,
+  criteria: 170,
   score: 64,
   actions: 76,
 };
@@ -25,7 +25,7 @@ export const COLUMN_STYLE = {
   '--columnAgeWidth': `${COLUMN_WIDTHS.age}px`,
   '--columnSizeWidth': `${COLUMN_WIDTHS.size}px`,
   '--columnPeersWidth': `${COLUMN_WIDTHS.peers}px`,
-  '--columnQualityWidth': `${COLUMN_WIDTHS.quality}px`,
+  '--columnCriteriaWidth': `${COLUMN_WIDTHS.criteria}px`,
   '--columnScoreWidth': `${COLUMN_WIDTHS.score}px`,
   '--columnActionsWidth': `${COLUMN_WIDTHS.actions}px`,
   '--columnGap': `${COLUMN_GAP}px`,

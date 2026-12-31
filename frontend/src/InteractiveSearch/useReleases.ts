@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { create } from 'zustand';
 import ModelBase from 'App/ModelBase';
 import { FilterBuilderTag } from 'Components/Filter/Builder/FilterBuilderRowValue';
+import getReleaseCriteriaSummary from 'Content/getReleaseCriteriaSummary';
 import type DownloadProtocol from 'DownloadClient/DownloadProtocol';
 import { Filter, FilterBuilderProp } from 'Filters/Filter';
 import { useCustomFiltersList } from 'Filters/useCustomFilters';
@@ -14,9 +15,9 @@ import { FilterType } from 'Helpers/Props/filterTypes';
 import getFilterTypePredicate from 'Helpers/Props/getFilterTypePredicate';
 import { SortDirection } from 'Helpers/Props/sortDirections';
 import Language from 'Language/Language';
-import { QualityModel } from 'Quality/Quality';
 import { CustomFormat } from 'Settings/CustomFormats/CustomFormats/useCustomFormats';
 import Rejection from 'typings/Rejection';
+import ReleaseCriteria from 'typings/ReleaseCriteria';
 import sortByProp from 'Utilities/Array/sortByProp';
 import clientSideFilterAndSort from 'Utilities/Filter/clientSideFilterAndSort';
 import enumToTitle from 'Utilities/String/enumToTitle';
@@ -42,7 +43,6 @@ export interface Release extends ModelBase {
   release: ReleaseInfo;
   decision: Decision;
   history?: ReleaseHistory;
-  qualityWeight: number;
   languages: Language[];
   mappedGameId?: number;
   mappedPlatformId?: number;
@@ -56,7 +56,7 @@ export interface Release extends ModelBase {
 }
 
 export interface ParsedInfo {
-  quality: QualityModel;
+  criteria?: ReleaseCriteria;
   releaseGroup: string;
   gameTitle: string;
 }
@@ -142,12 +142,6 @@ export const FILTER_BUILDER: FilterBuilderProp<Release>[] = [
     type: filterBuilderTypes.NUMBER,
   },
   {
-    name: 'quality',
-    label: () => translate('Quality'),
-    type: filterBuilderTypes.EXACT,
-    valueType: filterBuilderValueTypes.QUALITY,
-  },
-  {
     name: 'languages',
     label: () => translate('Languages'),
     type: filterBuilderTypes.ARRAY,
@@ -228,14 +222,6 @@ const FILTER_PREDICATES = {
     return applyFilterPredicate(item.release.protocol, value, type);
   },
 
-  quality: (item: Release, value: number, type: FilterType) => {
-    return applyFilterPredicate(
-      item.parsedInfo.quality.quality.id,
-      value,
-      type
-    );
-  },
-
   rejectionCount: (item: Release, value: number, type: FilterType) => {
     return applyFilterPredicate(item.decision.rejections.length, value, type);
   },
@@ -262,6 +248,10 @@ const FILTER_PREDICATES = {
 } as const;
 
 const SORT_PREDICATES = {
+  criteria: (item: Release, _direction: SortDirection) => {
+    return getReleaseCriteriaSummary(item.parsedInfo.criteria);
+  },
+
   age: function (item: Release, _direction: SortDirection) {
     return item.release.ageMinutes;
   },
@@ -297,10 +287,6 @@ const SORT_PREDICATES = {
 
   protocol: (item: Release, _direction: SortDirection) => {
     return item.release.protocol;
-  },
-
-  qualityWeight: (item: Release, _direction: SortDirection) => {
-    return item.qualityWeight;
   },
 
   rejections: (item: Release, _direction: SortDirection) => {
@@ -462,7 +448,6 @@ interface OverrideRelease {
   gameId: number;
   contentIds: number[];
   downloadClientId: number | null;
-  quality: QualityModel;
   languages: Language[];
 }
 

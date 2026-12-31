@@ -19,7 +19,6 @@ import MediaManagement from 'Settings/MediaManagement/MediaManagement';
 import MetadataSourceSettings from 'Settings/MetadataSource/MetadataSourceSettings';
 import NotificationSettings from 'Settings/Notifications/NotificationSettings';
 import Profiles from 'Settings/Profiles/Profiles';
-import Quality from 'Settings/Quality/Quality';
 import Settings from 'Settings/Settings';
 import TagSettings from 'Settings/Tags/TagSettings';
 import UISettings from 'Settings/UI/UISettings';
@@ -93,8 +92,6 @@ export function appRouteElements() {
       <Route path="/settings/mediamanagement" element={<MediaManagement />} />
 
       <Route path="/settings/profiles" element={<Profiles />} />
-
-      <Route path="/settings/quality" element={<Quality />} />
 
       <Route
         path="/settings/customformats"

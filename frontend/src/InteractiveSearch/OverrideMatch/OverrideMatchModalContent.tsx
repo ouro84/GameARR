@@ -8,7 +8,7 @@ import ModalContent from 'Components/Modal/ModalContent';
 import ModalFooter from 'Components/Modal/ModalFooter';
 import ModalHeader from 'Components/Modal/ModalHeader';
 import ContentLanguages from 'Content/ContentLanguages';
-import ContentQuality from 'Content/ContentQuality';
+import ContentReleaseCriteria from 'Content/ContentReleaseCriteria';
 import DownloadProtocol from 'DownloadClient/DownloadProtocol';
 import Game from 'Game/Game';
 import { useGame } from 'Game/useGames';
@@ -18,12 +18,11 @@ import { SelectedContent } from 'InteractiveImport/Content/SelectContentModalCon
 import SelectGameModal from 'InteractiveImport/Game/SelectGameModal';
 import SelectLanguageModal from 'InteractiveImport/Language/SelectLanguageModal';
 import SelectPortModal from 'InteractiveImport/Port/SelectPortModal';
-import SelectQualityModal from 'InteractiveImport/Quality/SelectQualityModal';
 import { ReleaseContent, useGrabRelease } from 'InteractiveSearch/useReleases';
 import Language from 'Language/Language';
 import formatPorts from 'Port/formatPorts';
-import { QualityModel } from 'Quality/Quality';
 import { useEnabledDownloadClients } from 'Settings/DownloadClients/DownloadClients/useDownloadClients';
+import ReleaseCriteria from 'typings/ReleaseCriteria';
 import padNumber from 'Utilities/Number/padNumber';
 import translate from 'Utilities/String/translate';
 import SelectDownloadClientModal from './DownloadClient/SelectDownloadClientModal';
@@ -35,7 +34,6 @@ type SelectType =
   | 'game'
   | 'port'
   | 'content'
-  | 'quality'
   | 'language'
   | 'downloadClient';
 
@@ -46,7 +44,7 @@ export interface OverrideMatchModalContentProps {
   gameId?: number;
   contents: ReleaseContent[];
   languages: Language[];
-  quality: QualityModel;
+  criteria?: ReleaseCriteria;
   protocol: DownloadProtocol;
   isGrabbing: boolean;
   grabError?: string;
@@ -61,6 +59,7 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
     title,
     guid,
     protocol,
+    criteria,
     isGrabbing,
     grabError,
     grabRelease,
@@ -73,7 +72,6 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
   );
   const [contents, setContents] = useState(props.contents);
   const [languages, setLanguages] = useState(props.languages);
-  const [quality, setQuality] = useState(props.quality);
   const [downloadClientId, setDownloadClientId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [selectModalOpen, setSelectModalOpen] = useState<SelectType | null>(
@@ -138,18 +136,6 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
     [setContents, setSelectModalOpen]
   );
 
-  const onSelectQualityPress = useCallback(() => {
-    setSelectModalOpen('quality');
-  }, [setSelectModalOpen]);
-
-  const onQualitySelect = useCallback(
-    (quality: QualityModel) => {
-      setQuality(quality);
-      setSelectModalOpen(null);
-    },
-    [setQuality, setSelectModalOpen]
-  );
-
   const onSelectLanguagesPress = useCallback(() => {
     setSelectModalOpen('language');
   }, [setSelectModalOpen]);
@@ -181,9 +167,6 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
     } else if (!contents.length) {
       setError(translate('OverrideGrabNoContent'));
       return;
-    } else if (!quality) {
-      setError(translate('OverrideGrabNoQuality'));
-      return;
     } else if (!languages.length) {
       setError(translate('OverrideGrabNoLanguage'));
       return;
@@ -195,7 +178,6 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
       override: {
         gameId,
         contentIds: contents.map((e) => e.id),
-        quality,
         languages,
         downloadClientId,
       },
@@ -205,7 +187,6 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
     guid,
     gameId,
     contents,
-    quality,
     languages,
     downloadClientId,
     setError,
@@ -267,15 +248,8 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
 
           <DescriptionListItem
             className={styles.item}
-            title={translate('Quality')}
-            data={
-              <OverrideMatchData
-                value={
-                  <ContentQuality className={styles.label} quality={quality} />
-                }
-                onPress={onSelectQualityPress}
-              />
-            }
+            title={translate('Criteria')}
+            data={<ContentReleaseCriteria criteria={criteria} />}
           />
 
           <DescriptionListItem
@@ -353,16 +327,6 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
         selectedDetails={title}
         modalTitle={modalTitle}
         onContentsSelect={onContentsSelect}
-        onModalClose={onSelectModalClose}
-      />
-
-      <SelectQualityModal
-        isOpen={selectModalOpen === 'quality'}
-        qualityId={quality ? quality.quality.id : 0}
-        proper={quality ? quality.revision.version > 1 : false}
-        real={quality ? quality.revision.real > 0 : false}
-        modalTitle={modalTitle}
-        onQualitySelect={onQualitySelect}
         onModalClose={onSelectModalClose}
       />
 

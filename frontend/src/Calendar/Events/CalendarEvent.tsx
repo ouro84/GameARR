@@ -131,12 +131,12 @@ function CalendarEvent(props: CalendarEventProps) {
 
             {showCutoffUnmetIcon &&
             !!contentFile &&
-            contentFile.qualityCutoffNotMet ? (
+            contentFile.cutoffNotMet ? (
               <Icon
                 className={styles.statusIcon}
                 name={icons.CUTOFF_NOT_MET}
                 kind={kinds.WARNING}
-                title={translate('QualityCutoffNotMet')}
+                title={translate('PreferenceCutoffNotMet')}
               />
             ) : null}
           </div>

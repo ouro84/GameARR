@@ -208,11 +208,6 @@ const contentTitleTokens = [
   },
 ];
 
-const qualityTokens = [
-  { token: '{Quality Full}', example: 'WEBDL-1080p Proper' },
-  { token: '{Quality Title}', example: 'WEBDL-1080p' },
-];
-
 const otherTokens = [
   { token: '{Release Group}', example: 'Rls Grp', footNotes: '1' },
   { token: '{Custom Formats}', example: 'Verified Dump' },
@@ -269,8 +264,6 @@ function getNamingTokenGroups({ platform, file }: TokenFlags): TokenGroup[] {
         1: translate('ContentTitleFootNote'),
       }),
     });
-
-    groups.push({ legend: translate('Quality'), tokens: qualityTokens });
 
     groups.push({
       legend: translate('Other'),

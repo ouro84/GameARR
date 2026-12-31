@@ -14,7 +14,7 @@ import {
 const SORT_OPTIONS = [
   { name: 'releaseWeight', label: () => translate('Preferred') },
   { name: 'title', label: () => translate('Title') },
-  { name: 'qualityWeight', label: () => translate('Quality') },
+  { name: 'criteria', label: () => translate('Criteria') },
   { name: 'customFormatScore', label: () => translate('CustomFormatScore') },
   { name: 'languages', label: () => translate('Languages') },
   { name: 'size', label: () => translate('Size') },

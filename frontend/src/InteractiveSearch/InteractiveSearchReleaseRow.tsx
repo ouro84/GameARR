@@ -4,7 +4,7 @@ import Link from 'Components/Link/Link';
 import Tooltip from 'Components/Tooltip/Tooltip';
 import ContentFormats from 'Content/ContentFormats';
 import ContentLanguages from 'Content/ContentLanguages';
-import ContentQuality from 'Content/ContentQuality';
+import ContentReleaseCriteria from 'Content/ContentReleaseCriteria';
 import { tooltipPositions } from 'Helpers/Props';
 import { useUiSettingsValues } from 'Settings/UI/useUiSettings';
 import formatDateTime from 'Utilities/Date/formatDateTime';
@@ -32,8 +32,6 @@ function InteractiveSearchReleaseRow(props: InteractiveSearchReleaseRowProps) {
     customFormats,
     actions,
   } = props;
-
-  const { quality } = parsedInfo;
 
   const {
     age,
@@ -97,11 +95,10 @@ function InteractiveSearchReleaseRow(props: InteractiveSearchReleaseRowProps) {
         ) : null}
       </div>
 
-      <div className={styles.quality}>
-        <ContentQuality
-          className={styles.qualityLabel}
-          quality={quality}
-          showRevision={true}
+      <div className={styles.criteria}>
+        <ContentReleaseCriteria
+          className={styles.criteriaLabel}
+          criteria={parsedInfo.criteria}
         />
       </div>
 

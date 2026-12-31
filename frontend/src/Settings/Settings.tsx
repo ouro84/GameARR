@@ -30,12 +30,6 @@ function buildSections(): SectionEntry[] {
       summary: translate('ProfilesSettingsSummary'),
     },
     {
-      to: '/settings/quality',
-      iconName: icons.MEDIA_INFO,
-      title: translate('Quality'),
-      summary: translate('QualitySettingsSummary'),
-    },
-    {
       to: '/settings/customformats',
       iconName: icons.MANAGE,
       title: translate('CustomFormats'),

@@ -8,7 +8,7 @@ import Tooltip from 'Components/Tooltip/Tooltip';
 import contentEntities from 'Content/contentEntities';
 import ContentFormats from 'Content/ContentFormats';
 import ContentLanguages from 'Content/ContentLanguages';
-import ContentQuality from 'Content/ContentQuality';
+import ContentReleaseCriteria from 'Content/ContentReleaseCriteria';
 import ContentTitleLink from 'Content/ContentTitleLink';
 import PortContentNumber from 'Content/PortContentNumber';
 import useContent from 'Content/useContent';
@@ -16,9 +16,9 @@ import GameTitleLink from 'Game/GameTitleLink';
 import { useGame } from 'Game/useGames';
 import { icons, tooltipPositions } from 'Helpers/Props';
 import Language from 'Language/Language';
-import { QualityModel } from 'Quality/Quality';
 import { CustomFormat } from 'Settings/CustomFormats/CustomFormats/useCustomFormats';
 import { HistoryData, HistoryEventType } from 'typings/History';
+import ReleaseCriteria from 'typings/ReleaseCriteria';
 import formatCustomFormatScore from 'Utilities/Number/formatCustomFormatScore';
 import translate from 'Utilities/String/translate';
 import HistoryDetailsModal from './Details/HistoryDetailsModal';
@@ -30,10 +30,10 @@ interface HistoryRowProps {
   contentId: number;
   gameId: number;
   languages: Language[];
-  quality: QualityModel;
+  criteria?: ReleaseCriteria;
   customFormats?: CustomFormat[];
   customFormatScore: number;
-  qualityCutoffNotMet: boolean;
+  cutoffNotMet: boolean;
   eventType: HistoryEventType;
   sourceTitle: string;
   date: string;
@@ -50,10 +50,10 @@ function HistoryRow(props: HistoryRowProps) {
     contentId,
     gameId,
     languages,
-    quality,
+    criteria,
     customFormats = [],
     customFormatScore,
-    qualityCutoffNotMet,
+    cutoffNotMet,
     eventType,
     sourceTitle,
     date,
@@ -144,12 +144,12 @@ function HistoryRow(props: HistoryRowProps) {
           );
         }
 
-        if (name === 'quality') {
+        if (name === 'criteria') {
           return (
             <TableRowCell key={name}>
-              <ContentQuality
-                quality={quality}
-                isCutoffNotMet={qualityCutoffNotMet}
+              <ContentReleaseCriteria
+                criteria={criteria}
+                isCutoffNotMet={cutoffNotMet}
               />
             </TableRowCell>
           );

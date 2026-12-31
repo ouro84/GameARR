@@ -11,7 +11,7 @@ import Popover from 'Components/Tooltip/Popover';
 import Content from 'Content/Content';
 import ContentFormats from 'Content/ContentFormats';
 import ContentLanguages from 'Content/ContentLanguages';
-import ContentQuality from 'Content/ContentQuality';
+import ContentReleaseCriteria from 'Content/ContentReleaseCriteria';
 import IndexerFlags from 'Content/IndexerFlags';
 import Game from 'Game/Game';
 import { icons, kinds, tooltipPositions } from 'Helpers/Props';
@@ -22,14 +22,13 @@ import SelectIndexerFlagsModal from 'InteractiveImport/IndexerFlags/SelectIndexe
 import InteractiveImport from 'InteractiveImport/InteractiveImport';
 import SelectLanguageModal from 'InteractiveImport/Language/SelectLanguageModal';
 import SelectPortModal from 'InteractiveImport/Port/SelectPortModal';
-import SelectQualityModal from 'InteractiveImport/Quality/SelectQualityModal';
 import SelectReleaseGroupModal from 'InteractiveImport/ReleaseGroup/SelectReleaseGroupModal';
 import { useUpdateInteractiveImportItem } from 'InteractiveImport/useInteractiveImport';
 import Language from 'Language/Language';
-import { QualityModel } from 'Quality/Quality';
 import { CustomFormat } from 'Settings/CustomFormats/CustomFormats/useCustomFormats';
 import { SelectStateInputProps } from 'typings/props';
 import Rejection from 'typings/Rejection';
+import ReleaseCriteria from 'typings/ReleaseCriteria';
 import formatBytes from 'Utilities/Number/formatBytes';
 import formatCustomFormatScore from 'Utilities/Number/formatCustomFormatScore';
 import translate from 'Utilities/String/translate';
@@ -41,7 +40,6 @@ type SelectType =
   | 'port'
   | 'content'
   | 'releaseGroup'
-  | 'quality'
   | 'language'
   | 'indexerFlags';
 
@@ -57,7 +55,7 @@ interface InteractiveImportRowProps {
   platformId?: number;
   contents?: Content[];
   releaseGroup?: string;
-  quality?: QualityModel;
+  criteria?: ReleaseCriteria;
   languages?: Language[];
   size: number;
   customFormats?: CustomFormat[];
@@ -81,7 +79,7 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
     game,
     platformId,
     contents = [],
-    quality,
+    criteria,
     languages,
     releaseGroup,
     size,
@@ -122,7 +120,6 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
         game &&
         platformId != null &&
         contents.length &&
-        quality &&
         languages &&
         size > 0
       ) {
@@ -143,7 +140,6 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
       game &&
       platformId != null &&
       contents.length &&
-      quality &&
       languages
     );
 
@@ -152,16 +148,7 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
     } else {
       onValidRowChange(id, true);
     }
-  }, [
-    id,
-    game,
-    platformId,
-    contents,
-    quality,
-    languages,
-    isSelected,
-    onValidRowChange,
-  ]);
+  }, [id, game, platformId, contents, languages, isSelected, onValidRowChange]);
 
   const handleSelectedChange = useCallback(
     (result: SelectStateInputProps) => {
@@ -280,27 +267,6 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
     ]
   );
 
-  const onSelectQualityPress = useCallback(() => {
-    setSelectModalOpen('quality');
-  }, [setSelectModalOpen]);
-
-  const onQualitySelect = useCallback(
-    (quality: QualityModel) => {
-      updateInteractiveImportItem(id, { quality });
-      onReprocessItems([id]);
-
-      setSelectModalOpen(null);
-      selectRowAfterChange();
-    },
-    [
-      id,
-      updateInteractiveImportItem,
-      onReprocessItems,
-      setSelectModalOpen,
-      selectRowAfterChange,
-    ]
-  );
-
   const onSelectLanguagePress = useCallback(() => {
     setSelectModalOpen('language');
   }, [setSelectModalOpen]);
@@ -362,7 +328,6 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
   const showContentNumbersPlaceholder =
     isSelected && Number.isInteger(platformId) && !contents.length;
   const showReleaseGroupPlaceholder = isSelected && !releaseGroup;
-  const showQualityPlaceholder = isSelected && !quality;
   const showLanguagePlaceholder = isSelected && !languages;
   const showIndexerFlagsPlaceholder = isSelected && !indexerFlags;
 
@@ -435,17 +400,9 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
         )}
       </TableRowCellButton>
 
-      <TableRowCellButton
-        className={styles.quality}
-        title={translate('ClickToChangeQuality')}
-        onPress={onSelectQualityPress}
-      >
-        {showQualityPlaceholder && <InteractiveImportRowCellPlaceholder />}
-
-        {!showQualityPlaceholder && !!quality && (
-          <ContentQuality className={styles.label} quality={quality} />
-        )}
-      </TableRowCellButton>
+      <TableRowCell>
+        <ContentReleaseCriteria criteria={criteria} />
+      </TableRowCell>
 
       <TableRowCellButton
         className={styles.languages}
@@ -551,16 +508,6 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
         releaseGroup={releaseGroup ?? ''}
         modalTitle={modalTitle}
         onReleaseGroupSelect={onReleaseGroupSelect}
-        onModalClose={onSelectModalClose}
-      />
-
-      <SelectQualityModal
-        isOpen={selectModalOpen === 'quality'}
-        qualityId={quality ? quality.quality.id : 0}
-        proper={quality ? quality.revision.version > 1 : false}
-        real={quality ? quality.revision.real > 0 : false}
-        modalTitle={modalTitle}
-        onQualitySelect={onQualitySelect}
         onModalClose={onSelectModalClose}
       />
 

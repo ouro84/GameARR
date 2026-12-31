@@ -133,14 +133,12 @@ function AgendaEvent(props: AgendaEventProps) {
             />
           ) : null}
 
-          {showCutoffUnmetIcon &&
-          contentFile &&
-          contentFile.qualityCutoffNotMet ? (
+          {showCutoffUnmetIcon && contentFile && contentFile.cutoffNotMet ? (
             <Icon
               className={styles.statusIcon}
               name={icons.CUTOFF_NOT_MET}
               kind={kinds.WARNING}
-              title={translate('QualityCutoffNotMet')}
+              title={translate('PreferenceCutoffNotMet')}
             />
           ) : null}
         </div>

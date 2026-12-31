@@ -69,27 +69,6 @@ const rescanAfterRefreshOptions: EnhancedSelectInputValue<string>[] = [
   },
 ];
 
-const downloadPropersAndRepacksOptions: EnhancedSelectInputValue<string>[] = [
-  {
-    key: 'preferAndUpgrade',
-    get value() {
-      return translate('PreferAndUpgrade');
-    },
-  },
-  {
-    key: 'doNotUpgrade',
-    get value() {
-      return translate('DoNotUpgradeAutomatically');
-    },
-  },
-  {
-    key: 'doNotPrefer',
-    get value() {
-      return translate('DoNotPrefer');
-    },
-  },
-];
-
 const fileDateOptions: EnhancedSelectInputValue<string>[] = [
   {
     key: 'none',
@@ -385,35 +364,6 @@ function MediaManagement() {
                     name="autoUnmonitorPreviouslyDownloadedContents"
                     onChange={handleInputChange}
                     {...settings.autoUnmonitorPreviouslyDownloadedContents}
-                  />
-                </FormRow>
-
-                <FormRow size={sizes.MEDIUM}>
-                  <FormLabel>
-                    {translate('DownloadPropersAndRepacks')}
-                  </FormLabel>
-                  <FormInputHelpText
-                    text={translate('DownloadPropersAndRepacksHelpText')}
-                  />
-                  <FormInputHelpText
-                    text={translate(
-                      'DownloadPropersAndRepacksHelpTextCustomFormat'
-                    )}
-                  />
-                  <FormInputHelpText
-                    text={
-                      settings.downloadPropersAndRepacks.value === 'doNotPrefer'
-                        ? translate('DownloadPropersAndRepacksHelpTextWarning')
-                        : undefined
-                    }
-                    isWarning={true}
-                  />
-                  <FormInput
-                    type={inputTypes.SELECT}
-                    name="downloadPropersAndRepacks"
-                    values={downloadPropersAndRepacksOptions}
-                    onChange={handleInputChange}
-                    {...settings.downloadPropersAndRepacks}
                   />
                 </FormRow>
 

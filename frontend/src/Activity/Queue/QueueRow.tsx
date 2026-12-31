@@ -12,7 +12,7 @@ import TableRow from 'Components/Table/TableRow';
 import Tooltip from 'Components/Tooltip/Tooltip';
 import ContentFormats from 'Content/ContentFormats';
 import ContentLanguages from 'Content/ContentLanguages';
-import ContentQuality from 'Content/ContentQuality';
+import ContentReleaseCriteria from 'Content/ContentReleaseCriteria';
 import { useContentsWithIds } from 'Content/useContent';
 import DownloadProtocol from 'DownloadClient/DownloadProtocol';
 import GameTitleLink from 'Game/GameTitleLink';
@@ -20,7 +20,6 @@ import { useGame } from 'Game/useGames';
 import { icons, kinds, tooltipPositions } from 'Helpers/Props';
 import InteractiveImportModal from 'InteractiveImport/InteractiveImportModal';
 import Language from 'Language/Language';
-import { QualityModel } from 'Quality/Quality';
 import { CustomFormat } from 'Settings/CustomFormats/CustomFormats/useCustomFormats';
 import { useUiSettingsValues } from 'Settings/UI/useUiSettings';
 import { SelectStateInputProps } from 'typings/props';
@@ -30,6 +29,7 @@ import Queue, {
   QueueTrackedDownloadStatus,
   StatusMessage,
 } from 'typings/Queue';
+import ReleaseCriteria from 'typings/ReleaseCriteria';
 import formatDateTime from 'Utilities/Date/formatDateTime';
 import getRelativeDate from 'Utilities/Date/getRelativeDate';
 import formatBytes from 'Utilities/Number/formatBytes';
@@ -55,7 +55,7 @@ interface QueueRowProps {
   statusMessages?: StatusMessage[];
   errorMessage?: string;
   languages: Language[];
-  quality: QualityModel;
+  criteria?: ReleaseCriteria;
   customFormats?: CustomFormat[];
   customFormatScore: number;
   protocol: DownloadProtocol;
@@ -87,7 +87,7 @@ function QueueRow(props: QueueRowProps) {
     statusMessages,
     errorMessage,
     languages,
-    quality,
+    criteria,
     customFormats = [],
     customFormatScore,
     protocol,
@@ -299,10 +299,10 @@ function QueueRow(props: QueueRowProps) {
           );
         }
 
-        if (name === 'quality') {
+        if (name === 'criteria') {
           return (
             <TableRowCell key={name}>
-              {quality ? <ContentQuality quality={quality} /> : null}
+              <ContentReleaseCriteria criteria={criteria} />
             </TableRowCell>
           );
         }

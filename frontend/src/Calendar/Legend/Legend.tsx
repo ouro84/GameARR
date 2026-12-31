@@ -58,7 +58,7 @@ function Legend() {
             icon={icons.CUTOFF_NOT_MET}
             kind={kinds.WARNING}
             fullColorEvents={fullColorEvents}
-            tooltip={translate('QualityCutoffNotMet')}
+            tooltip={translate('PreferenceCutoffNotMet')}
           />
         </div>
       ) : null}

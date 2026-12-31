@@ -43,7 +43,6 @@ import {
 } from 'InteractiveImport/interactiveImportOptionsStore';
 import SelectLanguageModal from 'InteractiveImport/Language/SelectLanguageModal';
 import SelectPortModal from 'InteractiveImport/Port/SelectPortModal';
-import SelectQualityModal from 'InteractiveImport/Quality/SelectQualityModal';
 import SelectReleaseGroupModal from 'InteractiveImport/ReleaseGroup/SelectReleaseGroupModal';
 import useInteractiveImport, {
   useReprocessInteractiveImportItems,
@@ -51,7 +50,6 @@ import useInteractiveImport, {
   useUpdateInteractiveImportItems,
 } from 'InteractiveImport/useInteractiveImport';
 import Language from 'Language/Language';
-import { QualityModel } from 'Quality/Quality';
 import { SortCallback } from 'typings/callbacks';
 import { CheckInputChanged } from 'typings/inputs';
 import formatBytes from 'Utilities/Number/formatBytes';
@@ -67,7 +65,6 @@ type SelectType =
   | 'port'
   | 'content'
   | 'releaseGroup'
-  | 'quality'
   | 'language'
   | 'indexerFlags';
 
@@ -105,8 +102,8 @@ const COLUMNS = [
     isVisible: true,
   },
   {
-    name: 'quality',
-    label: () => translate('Quality'),
+    name: 'criteria',
+    label: () => translate('Criteria'),
     isSortable: true,
     isVisible: true,
   },
@@ -359,10 +356,6 @@ function InteractiveImportModalContentInner(
         disabled: contentSelectDisabled,
       },
       {
-        key: 'quality',
-        value: translate('SelectQuality'),
-      },
-      {
         key: 'releaseGroup',
         value: translate('SelectReleaseGroup'),
       },
@@ -503,7 +496,6 @@ function InteractiveImportModalContentInner(
           platformId,
           contents,
           releaseGroup,
-          quality,
           languages,
           indexerFlags,
           contentFileId,
@@ -526,13 +518,6 @@ function InteractiveImportModalContentInner(
         if (!contents || !contents.length) {
           setInteractiveImportErrorMessage(
             translate('InteractiveImportNoContent')
-          );
-          return;
-        }
-
-        if (!quality) {
-          setInteractiveImportErrorMessage(
-            translate('InteractiveImportNoQuality')
           );
           return;
         }
@@ -566,7 +551,6 @@ function InteractiveImportModalContentInner(
             existingFiles.push({
               id: contentFileId,
               releaseGroup,
-              quality,
               languages,
               indexerFlags,
             });
@@ -581,7 +565,6 @@ function InteractiveImportModalContentInner(
           gameId: game.id,
           contentIds: contents.map((e) => e.id),
           releaseGroup,
-          quality,
           languages,
           indexerFlags,
           downloadId,
@@ -763,21 +746,6 @@ function InteractiveImportModalContentInner(
   const handleLanguagesSelect = useCallback(
     (newLanguages: Language[]) => {
       updateInteractiveImportItems(selectedIds, { languages: newLanguages });
-
-      handleReprocessItems(selectedIds);
-      setSelectModalOpen(null);
-    },
-    [
-      selectedIds,
-      updateInteractiveImportItems,
-      setSelectModalOpen,
-      handleReprocessItems,
-    ]
-  );
-
-  const handleQualitySelect = useCallback(
-    (quality: QualityModel) => {
-      updateInteractiveImportItems(selectedIds, { quality });
 
       handleReprocessItems(selectedIds);
       setSelectModalOpen(null);
@@ -1007,16 +975,6 @@ function InteractiveImportModalContentInner(
         languageIds={[0]}
         modalTitle={modalTitle}
         onLanguagesSelect={handleLanguagesSelect}
-        onModalClose={handleSelectModalClose}
-      />
-
-      <SelectQualityModal
-        isOpen={selectModalOpen === 'quality'}
-        qualityId={0}
-        proper={false}
-        real={false}
-        modalTitle={modalTitle}
-        onQualitySelect={handleQualitySelect}
         onModalClose={handleSelectModalClose}
       />
 

@@ -1,10 +1,10 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useMemo } from 'react';
 import ModelBase from 'App/ModelBase';
+import getReleaseCriteriaSummary from 'Content/getReleaseCriteriaSummary';
 import useApiMutation from 'Helpers/Hooks/useApiMutation';
 import useApiQuery from 'Helpers/Hooks/useApiQuery';
 import Language from 'Language/Language';
-import { QualityModel } from 'Quality/Quality';
 import clientSideFilterAndSort from 'Utilities/Filter/clientSideFilterAndSort';
 import InteractiveImport from './InteractiveImport';
 import { InteractiveImportOptionsStore } from './interactiveImportOptionsStore';
@@ -44,7 +44,8 @@ const useInteractiveImport = (
   const { data: sortedItems } = useMemo(() => {
     const sortPredicates = {
       game: (item: InteractiveImport) => item.game?.title || '',
-      quality: (item: InteractiveImport) => item.quality?.quality?.name || '',
+      criteria: (item: InteractiveImport) =>
+        getReleaseCriteriaSummary(item.criteria),
       languages: (item: InteractiveImport) =>
         item.languages?.map((l) => l.name).join(', ') || '',
     };
@@ -122,7 +123,6 @@ interface ReprocessInteractiveImportItem extends ModelBase {
   gameId: number | undefined;
   platformId: number | undefined;
   contentIds: number[] | undefined;
-  quality: QualityModel | undefined;
   languages: Language[];
   releaseGroup: string | undefined;
   downloadId: string | undefined;
@@ -185,7 +185,6 @@ export const useReprocessInteractiveImportItems = () => {
             gameId: item.game ? item.game.id : undefined,
             platformId: item.platformId,
             contentIds: (item.contents || []).map((e) => e.id),
-            quality: item.quality,
             languages: item.languages,
             releaseGroup: item.releaseGroup,
             indexerFlags: item.indexerFlags,
