@@ -13,16 +13,19 @@ namespace NzbDrone.Core.Download
         private readonly IConfigService _configService;
         private readonly IProvideDownloadClient _downloadClientProvider;
         private readonly ITrackedDownloadService _trackedDownloadService;
+        private readonly IDownloadRemovalService _downloadRemovalService;
         private readonly Logger _logger;
 
         public DownloadEventHub(IConfigService configService,
             IProvideDownloadClient downloadClientProvider,
             ITrackedDownloadService trackedDownloadService,
+            IDownloadRemovalService downloadRemovalService,
             Logger logger)
         {
             _configService = configService;
             _downloadClientProvider = downloadClientProvider;
             _trackedDownloadService = trackedDownloadService;
+            _downloadRemovalService = downloadRemovalService;
             _logger = logger;
         }
 
@@ -89,8 +92,12 @@ namespace NzbDrone.Core.Download
             try
             {
                 _logger.Debug("[{0}] Removing download from {1} history", trackedDownload.DownloadItem.Title, trackedDownload.DownloadItem.DownloadClientInfo.Name);
-                downloadClient.RemoveItem(trackedDownload.DownloadItem, true);
+                _downloadRemovalService.Remove(downloadClient, trackedDownload.DownloadItem);
                 _trackedDownloadService.StopTracking(trackedDownload.DownloadItem.DownloadId);
+            }
+            catch (DownloadInLibraryException e)
+            {
+                _logger.Warn(e.Message);
             }
             catch (NotSupportedException)
             {

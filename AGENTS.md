@@ -292,6 +292,12 @@ non vérifié s'écrit « À CONFIRMER ».
   un `.replaced-` encore lié en base, finit un `.deleting-`, et signale les
   autres sans y toucher : ils peuvent être la seule copie du jeu
   (`AbandonedElementService`, décidé le 2026-12-31 sur #88).
+- `DownloadRemovalService` est le seul endroit qui demande à un client de
+  téléchargement de supprimer un téléchargement avec ses données : il
+  refuse un chemin qui est dans un Jeu, ou qui contient un Jeu ou un
+  dossier racine. La plupart des clients suppriment eux-mêmes les données,
+  un contrôle dans `DownloadClientBase.DeleteItemData` ne suffirait pas
+  (relevé le 2026-12-31 sur #88).
 - Windows refuse de supprimer un dossier qui porte l'attribut lecture
   seule (mesuré le 2026-12-31 sur #88) : `DiskProviderBase.DeleteFolder`
   le retire d'abord. Il supprime aussi un lien de dossier sans toucher aux

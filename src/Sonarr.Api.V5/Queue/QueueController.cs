@@ -34,6 +34,7 @@ namespace Sonarr.Api.V5.Queue
         private readonly IIgnoredDownloadService _ignoredDownloadService;
         private readonly IProvideDownloadClient _downloadClientProvider;
         private readonly IBlocklistService _blocklistService;
+        private readonly IDownloadRemovalService _downloadRemovalService;
 
         public QueueController(IBroadcastSignalRMessage broadcastSignalRMessage,
                            IQueueService queueService,
@@ -43,7 +44,8 @@ namespace Sonarr.Api.V5.Queue
                            IFailedDownloadService failedDownloadService,
                            IIgnoredDownloadService ignoredDownloadService,
                            IProvideDownloadClient downloadClientProvider,
-                           IBlocklistService blocklistService)
+                           IBlocklistService blocklistService,
+                           IDownloadRemovalService downloadRemovalService)
             : base(broadcastSignalRMessage)
         {
             _queueService = queueService;
@@ -54,6 +56,7 @@ namespace Sonarr.Api.V5.Queue
             _ignoredDownloadService = ignoredDownloadService;
             _downloadClientProvider = downloadClientProvider;
             _blocklistService = blocklistService;
+            _downloadRemovalService = downloadRemovalService;
         }
 
         [NonAction]
@@ -357,7 +360,14 @@ namespace Sonarr.Api.V5.Queue
                     throw new BadRequestException();
                 }
 
-                downloadClient.RemoveItem(trackedDownload.DownloadItem, true);
+                try
+                {
+                    _downloadRemovalService.Remove(downloadClient, trackedDownload.DownloadItem);
+                }
+                catch (DownloadInLibraryException e)
+                {
+                    throw new BadRequestException(e.Message);
+                }
             }
             else if (removalMethod == QueueRemovalMethod.ChangeCategory)
             {
