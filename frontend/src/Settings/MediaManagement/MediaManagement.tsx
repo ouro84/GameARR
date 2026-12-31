@@ -193,19 +193,6 @@ function MediaManagement() {
                     {...settings.createEmptyGameFolders}
                   />
                 </FormRow>
-
-                <FormRow size={sizes.MEDIUM}>
-                  <FormLabel>{translate('DeleteEmptyFolders')}</FormLabel>
-                  <FormInputHelpText
-                    text={translate('DeleteEmptyGameFoldersHelpText')}
-                  />
-                  <FormInput
-                    type={inputTypes.CHECK}
-                    name="deleteEmptyFolders"
-                    onChange={handleInputChange}
-                    {...settings.deleteEmptyFolders}
-                  />
-                </FormRow>
               </FieldSet>
 
               <FieldSet

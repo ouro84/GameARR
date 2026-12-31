@@ -27,7 +27,6 @@ namespace NzbDrone.Core.Configuration
         string RecycleBin { get; set; }
         int RecycleBinCleanupDays { get; set; }
         bool CreateEmptyGameFolders { get; set; }
-        bool DeleteEmptyFolders { get; set; }
         FileDateType FileDate { get; set; }
         bool SkipFreeSpaceCheckWhenGrabbing { get; set; }
         bool SkipFreeSpaceCheckWhenImporting { get; set; }

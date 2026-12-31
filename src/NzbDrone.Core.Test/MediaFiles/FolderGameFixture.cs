@@ -10,7 +10,6 @@ using NzbDrone.Common.EnvironmentInfo;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.MediaFiles;
-using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.RootFolders;
@@ -78,25 +77,6 @@ namespace NzbDrone.Core.Test.MediaFiles
             File.ReadAllText(Path.Combine(folder, "data", "level.bin")).Should().Be("level");
         }
 
-        private ContentFile GivenExistingGame(bool isFolder)
-        {
-            var relativePath = Path.Combine("PC", isFolder ? "Hades old" : "Hades old.iso");
-
-            Write(_game.Path, isFolder ? Path.Combine(relativePath, "old.exe") : relativePath, "old game");
-
-            var contentFile = new ContentFile { Id = 9, IsFolder = isFolder, RelativePath = relativePath, Path = Path.Combine(_game.Path, relativePath) };
-
-            _localContent.Contents.Single().ContentFileId = 9;
-            _localContent.Contents.Single().ContentFile = contentFile;
-
-            return contentFile;
-        }
-
-        private string ReadExistingGame(ContentFile contentFile)
-        {
-            return File.ReadAllText(contentFile.IsFolder ? Path.Combine(contentFile.Path, "old.exe") : contentFile.Path);
-        }
-
         [Test]
         public void should_move_the_folder_of_a_game()
         {
@@ -160,29 +140,6 @@ namespace NzbDrone.Core.Test.MediaFiles
             Mocker.Resolve<MediaFileAttributeService>().SetGameFolderPermissions(_download);
 
             VerifyNewGame(_download);
-        }
-
-        [Test]
-        public void should_only_remove_the_empty_folders_outside_of_the_other_games_after_a_deletion()
-        {
-            Mocker.GetMock<IConfigService>().Setup(s => s.DeleteEmptyFolders).Returns(true);
-
-            var existingGame = GivenExistingGame(true);
-            var saves = Path.Combine(existingGame.Path, "saves");
-            var emptyPort = Path.Combine(_game.Path, "PS2");
-
-            Directory.CreateDirectory(saves);
-            Directory.CreateDirectory(emptyPort);
-
-            Mocker.GetMock<IMediaFileService>().Setup(s => s.GetFolderPaths(_game)).Returns([existingGame.Path]);
-
-            var deletedFile = new ContentFile { Path = Path.Combine(emptyPort, "Hades.iso"), Game = _game };
-
-            Mocker.Resolve<Core.MediaFiles.MediaFileDeletionService>().Handle(new ContentFileDeletedEvent(deletedFile, DeleteMediaFileReason.Manual));
-
-            Directory.Exists(emptyPort).Should().BeFalse();
-            Directory.Exists(saves).Should().BeTrue();
-            ReadExistingGame(existingGame).Should().Be("old game");
         }
     }
 }

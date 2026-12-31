@@ -22,7 +22,6 @@ namespace NzbDrone.Core.MediaFiles
         List<ContentFile> GetFilesByPort(int gameId, int platformId);
         List<ContentFile> GetFiles(IEnumerable<int> ids);
         List<string> FilterExistingFiles(List<string> files, Game game);
-        List<string> GetFolderPaths(Game game);
         ContentFile Get(int id);
         List<ContentFile> Get(IEnumerable<int> ids);
         List<ContentFile> GetFilesWithRelativePath(int gameId, string relativePath);
@@ -95,11 +94,6 @@ namespace NzbDrone.Core.MediaFiles
             var gameFiles = GetFilesByGame(game.Id);
 
             return FilterExistingFiles(files, gameFiles, game);
-        }
-
-        public List<string> GetFolderPaths(Game game)
-        {
-            return GetFolderPaths(GetFilesByGame(game.Id), game);
         }
 
         public ContentFile Get(int id)

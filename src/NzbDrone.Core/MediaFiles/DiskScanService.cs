@@ -111,17 +111,10 @@ namespace NzbDrone.Core.MediaFiles
             {
                 if (_configService.CreateEmptyGameFolders)
                 {
-                    if (_configService.DeleteEmptyFolders)
-                    {
-                        _logger.Debug("Not creating missing game folder: {0} because delete empty game folders is enabled", game.Path);
-                    }
-                    else
-                    {
-                        _logger.Debug("Creating missing game folder: {0}", game.Path);
+                    _logger.Debug("Creating missing game folder: {0}", game.Path);
 
-                        _diskProvider.CreateFolder(game.Path);
-                        SetPermissions(game.Path);
-                    }
+                    _diskProvider.CreateFolder(game.Path);
+                    SetPermissions(game.Path);
                 }
                 else
                 {
@@ -178,8 +171,6 @@ namespace NzbDrone.Core.MediaFiles
 
             fileInfoStopwatch.Stop();
             _logger.Trace("Reprocessing existing files complete for: {0} [{1}]", game, decisionsStopwatch.Elapsed);
-
-            RemoveEmptyGameFolder(game);
 
             CompletedScanning(game);
         }
@@ -251,21 +242,6 @@ namespace NzbDrone.Core.MediaFiles
             {
                 _logger.Warn(ex, "Unable to apply permissions to: " + path);
                 _logger.Debug(ex, ex.Message);
-            }
-        }
-
-        private void RemoveEmptyGameFolder(Game game)
-        {
-            var path = game.Path;
-
-            if (_configService.DeleteEmptyFolders)
-            {
-                _diskProvider.RemoveEmptyFolders(path, _mediaFileService.GetFolderPaths(game));
-
-                if (_diskProvider.FolderEmpty(path))
-                {
-                    _diskProvider.DeleteFolder(path, false);
-                }
             }
         }
 

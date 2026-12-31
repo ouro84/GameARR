@@ -63,7 +63,6 @@ namespace NzbDrone.Core.Test.MediaFiles
             var file = new ContentFile { Id = 9, GameId = 1, IsFolder = isFolder, RelativePath = Path.Combine("PC", name) };
 
             Mocker.GetMock<IMediaFileService>().Setup(s => s.Get(It.IsAny<IEnumerable<int>>())).Returns([file]);
-            Mocker.GetMock<IMediaFileService>().Setup(s => s.GetFolderPaths(_game)).Returns(() => isFolder ? [Path.Combine(_game.Path, file.RelativePath)] : []);
             Mocker.GetMock<IBuildFileNames>()
                   .Setup(s => s.BuildFilePath(It.IsAny<Content>(), _game, file, It.IsAny<string>(), It.IsAny<NamingConfig>(), It.IsAny<List<CustomFormat>>()))
                   .Returns(Path.Combine(_portFolder, newName));
@@ -92,6 +91,21 @@ namespace NzbDrone.Core.Test.MediaFiles
             {
                 Directory.Exists(Path.Combine(_portFolder, newName, "saves")).Should().BeTrue();
             }
+        }
+
+        [TestCase("Hades-TENOKE", "Hades", true)]
+        [TestCase("hades-rune.iso", "Hades.iso", false)]
+        public void should_leave_the_empty_folders_around_a_renamed_game(string name, string newName, bool isFolder)
+        {
+            var emptyFolders = new[] { Path.Combine(_portFolder, "Unknown", "saves"), Path.Combine(_game.Path, "PS2") };
+
+            GivenGame(name, isFolder, "game");
+            emptyFolders.ToList().ForEach(folder => Directory.CreateDirectory(folder));
+
+            Rename(name, newName, isFolder);
+
+            Read(newName, isFolder).Should().Be("game");
+            emptyFolders.Should().OnlyContain(folder => Directory.Exists(folder));
         }
 
         [TestCase("Hades-TENOKE", "Hades", true)]
