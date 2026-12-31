@@ -19,7 +19,6 @@ import { useGame } from 'Game/useGames';
 import { icons } from 'Helpers/Props';
 import formatBytes from 'Utilities/Number/formatBytes';
 import formatCustomFormatScore from 'Utilities/Number/formatCustomFormatScore';
-import formatRuntime from 'Utilities/Number/formatRuntime';
 import translate from 'Utilities/String/translate';
 import styles from './ContentRow.module.css';
 
@@ -31,7 +30,6 @@ interface ContentRowProps {
   platformId: number;
   contentNumber: number;
   releaseDate?: string;
-  runtime?: number;
   title: string;
   isSaving?: boolean;
   // contentFilePath?: string;
@@ -57,7 +55,6 @@ function ContentRow({
   platformId,
   contentNumber,
   releaseDate,
-  runtime,
   title,
   isSaving,
   // contentFilePath,
@@ -141,14 +138,6 @@ function ContentRow({
 
         if (name === 'releaseDate') {
           return <RelativeDateCell key={name} date={releaseDate} />;
-        }
-
-        if (name === 'runtime') {
-          return (
-            <TableRowCell key={name} className={styles.runtime}>
-              {formatRuntime(runtime)}
-            </TableRowCell>
-          );
         }
 
         if (name === 'customFormats') {

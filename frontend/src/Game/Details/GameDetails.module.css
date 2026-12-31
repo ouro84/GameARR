@@ -146,7 +146,6 @@
   content: "·";
 }
 
-.runtime,
 .genres {
   display: inline-flex;
   align-items: center;

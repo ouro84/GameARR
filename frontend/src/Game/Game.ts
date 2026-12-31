@@ -70,7 +70,6 @@ interface Game extends ModelBase {
   qualityProfileId: number;
   ratings: Ratings;
   rootFolderPath: string;
-  runtime: number;
   seasonFolder: boolean;
   ports: Port[];
   sortTitle: string;

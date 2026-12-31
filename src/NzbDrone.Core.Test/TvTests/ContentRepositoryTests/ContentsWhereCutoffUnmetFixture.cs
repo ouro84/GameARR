@@ -39,7 +39,6 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
             };
 
             _monitoredGame = Builder<Game>.CreateNew()
-                                              .With(s => s.Runtime = 30)
                                               .With(s => s.Monitored = true)
                                               .With(s => s.TitleSlug = "Title3")
                                               .With(s => s.QualityProfileId = profile.Id)
@@ -48,7 +47,6 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
 
             _unmonitoredGame = Builder<Game>.CreateNew()
                                                 .With(s => s.IgdbId = RandomNumber)
-                                                .With(s => s.Runtime = 30)
                                                 .With(s => s.Monitored = false)
                                                 .With(s => s.TitleSlug = "Title2")
                                                 .With(s => s.QualityProfileId = profile.Id)

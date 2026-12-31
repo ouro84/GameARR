@@ -30,7 +30,6 @@ namespace NzbDrone.Core.Tv
         public int QualityProfileId { get; set; }
         public bool SeasonFolder { get; set; }
         public DateTime? LastInfoSync { get; set; }
-        public int Runtime { get; set; }
         public List<MediaCover.MediaCover> Images { get; set; }
         public string Publisher { get; set; }
         public string TitleSlug { get; set; }

@@ -385,7 +385,6 @@ function GameDetails({ gameId }: GameDetailsProps) {
     igdbId,
     title,
     titleSlug,
-    runtime,
     ratings,
     path,
     pendingPath,
@@ -591,12 +590,6 @@ function GameDetails({ gameId }: GameDetailsProps) {
                 </div>
 
                 <div className={styles.details}>
-                  {runtime ? (
-                    <span className={styles.runtime}>
-                      {translate('GameDetailsRuntime', { runtime })}
-                    </span>
-                  ) : null}
-
                   {ratings.value ? (
                     <HeartRating rating={ratings.value} votes={ratings.votes} />
                   ) : null}

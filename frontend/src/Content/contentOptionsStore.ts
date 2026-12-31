@@ -56,12 +56,6 @@ const { useOptions, setOptions, setSort } =
           isSortable: true,
         },
         {
-          name: 'runtime',
-          label: () => translate('Runtime'),
-          isVisible: false,
-          isSortable: true,
-        },
-        {
           name: 'languages',
           label: () => translate('Languages'),
           isVisible: false,

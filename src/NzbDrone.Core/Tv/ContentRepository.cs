@@ -224,7 +224,7 @@ namespace NzbDrone.Core.Tv
             var builder = Builder()
                 .Join<Content, Game>((l, r) => l.GameId == r.Id)
                 .Where<Content>(f => f.ContentFileId == 0)
-                .Where(BuildAirDateUtcCutoffWhereClause(currentTime));
+                .Where(BuildReleasedWhereClause(currentTime));
 
             if (gameTags is { Count: > 0 })
             {
@@ -234,9 +234,9 @@ namespace NzbDrone.Core.Tv
             return builder;
         }
 
-        private string BuildAirDateUtcCutoffWhereClause(DateTime currentTime)
+        private string BuildReleasedWhereClause(DateTime currentTime)
         {
-            return string.Format("datetime(strftime('%s', \"Contents\".\"ReleaseDate\") + \"Games\".\"Runtime\" * 60,  'unixepoch') <= '{0}'",
+            return string.Format("datetime(\"Contents\".\"ReleaseDate\") <= '{0}'",
                                  currentTime.ToString("yyyy-MM-dd HH:mm:ss"));
         }
 

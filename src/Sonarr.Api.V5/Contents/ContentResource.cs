@@ -18,12 +18,10 @@ namespace Sonarr.Api.V5.Contents
         public string? Title { get; set; }
         public DateTime? ReleaseDate { get; set; }
         public DateTime? LastSearchTime { get; set; }
-        public int Runtime { get; set; }
         public string? Overview { get; set; }
         public ContentFileResource? ContentFile { get; set; }
         public bool HasFile { get; set; }
         public bool Monitored { get; set; }
-        public DateTime? EndTime { get; set; }
         public DateTime? GrabDate { get; set; }
         public GameResource? Game { get; set; }
         public List<MediaCover>? Images { get; set; }
@@ -49,7 +47,6 @@ namespace Sonarr.Api.V5.Contents
                 ContentNumber = model.ContentNumber,
                 Title = model.Title,
                 ReleaseDate = model.ReleaseDate,
-                Runtime = model.Runtime,
                 Overview = model.Overview,
                 LastSearchTime = model.LastSearchTime,
 

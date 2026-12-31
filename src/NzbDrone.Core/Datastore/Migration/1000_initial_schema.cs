@@ -146,8 +146,7 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("Ratings").AsString().Nullable()
                 .WithColumn("Images").AsString().Nullable()
                 .WithColumn("LastSearchTime").AsDateTimeOffset().Nullable()
-                .WithColumn("IgdbId").AsInt32().NotNullable()
-                .WithColumn("Runtime").AsInt32().NotNullable();
+                .WithColumn("IgdbId").AsInt32().NotNullable();
 
             Create.Index("IX_Contents_ContentFileId").OnTable("Contents")
                 .OnColumn("ContentFileId").Ascending();
@@ -361,7 +360,6 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("Monitored").AsBoolean().NotNullable()
                 .WithColumn("SeasonFolder").AsBoolean().NotNullable()
                 .WithColumn("LastInfoSync").AsDateTimeOffset().Nullable()
-                .WithColumn("Runtime").AsInt32().NotNullable()
                 .WithColumn("Publisher").AsString().Nullable()
                 .WithColumn("Year").AsInt32().Nullable()
                 .WithColumn("Ports").AsString().Nullable()

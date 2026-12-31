@@ -75,7 +75,6 @@ function CalendarEvent(props: CalendarEventProps) {
   }
 
   const startTime = moment(releaseDate);
-  const endTime = moment(releaseDate).add(game.runtime, 'minutes');
   const isDownloading = !!(queueItem || grabbed);
   const isMonitored = game.monitored && monitored;
   const statusStyle = getStatusStyle(
@@ -154,10 +153,7 @@ function CalendarEvent(props: CalendarEventProps) {
         ) : null}
 
         <div className={styles.releaseDate}>
-          {formatTime(releaseDate, timeFormat)} -{' '}
-          {formatTime(endTime.toISOString(), timeFormat, {
-            includeMinuteZero: true,
-          })}
+          {formatTime(releaseDate, timeFormat)}
         </div>
       </div>
 

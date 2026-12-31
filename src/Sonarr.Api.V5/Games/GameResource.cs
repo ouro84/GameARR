@@ -28,7 +28,6 @@ public class GameResource : RestResource
     public bool SeasonFolder { get; set; }
     public bool Monitored { get; set; }
     public NewItemMonitorTypes MonitorNewItems { get; set; }
-    public int Runtime { get; set; }
     public int IgdbId { get; set; }
     public string? CleanTitle { get; set; }
     public string? TitleSlug { get; set; }
@@ -68,7 +67,6 @@ public static class GameResourceMapper
             SeasonFolder = model.SeasonFolder,
             Monitored = model.Monitored,
             MonitorNewItems = model.MonitorNewItems,
-            Runtime = model.Runtime,
             IgdbId = model.IgdbId,
             CleanTitle = model.CleanTitle,
             TitleSlug = model.TitleSlug,
@@ -99,7 +97,6 @@ public static class GameResourceMapper
             SeasonFolder = resource.SeasonFolder,
             Monitored = resource.Monitored,
             MonitorNewItems = resource.MonitorNewItems,
-            Runtime = resource.Runtime,
             IgdbId = resource.IgdbId,
             CleanTitle = resource.CleanTitle,
             TitleSlug = resource.TitleSlug,

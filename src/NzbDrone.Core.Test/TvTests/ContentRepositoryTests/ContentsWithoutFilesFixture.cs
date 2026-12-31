@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using FizzWare.NBuilder;
 using FluentAssertions;
 using NUnit.Framework;
@@ -22,7 +21,6 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
         {
             _monitoredGame = Builder<Game>.CreateNew()
                                         .With(s => s.Id = 0)
-                                        .With(s => s.Runtime = 30)
                                         .With(s => s.Monitored = true)
                                         .With(s => s.Tags = new HashSet<int> { 10, 20 })
                                         .With(s => s.TitleSlug = "Title3")
@@ -31,7 +29,6 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
             _unmonitoredGame = Builder<Game>.CreateNew()
                                         .With(s => s.Id = 0)
                                         .With(s => s.IgdbId = RandomNumber)
-                                        .With(s => s.Runtime = 30)
                                         .With(s => s.Monitored = false)
                                         .With(s => s.Tags = new HashSet<int> { 30 })
                                         .With(s => s.TitleSlug = "Title2")
@@ -129,7 +126,7 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
         }
 
         [Test]
-        public void should_not_return_unaired()
+        public void should_not_return_unreleased_contents()
         {
             var contents = Subject.ContentsWithoutFiles(_pagingSpec);
 
@@ -137,22 +134,22 @@ namespace NzbDrone.Core.Test.TvTests.ContentRepositoryTests
         }
 
         [Test]
-        public void should_not_return_contents_on_air()
+        public void should_return_a_content_as_soon_as_it_is_released()
         {
-            var onAirContent = Builder<Content>.CreateNew()
-                                               .With(e => e.Id = 0)
-                                               .With(e => e.GameId = _monitoredGame.Id)
-                                               .With(e => e.ContentFileId = 0)
-                                               .With(e => e.ReleaseDate = DateTime.Now.AddMinutes(-15))
-                                               .With(e => e.Monitored = true)
-                                               .Build();
+            var releasedContent = Builder<Content>.CreateNew()
+                                                  .With(e => e.Id = 0)
+                                                  .With(e => e.GameId = _monitoredGame.Id)
+                                                  .With(e => e.ContentFileId = 0)
+                                                  .With(e => e.ReleaseDate = DateTime.Now.AddMinutes(-1))
+                                                  .With(e => e.Monitored = true)
+                                                  .Build();
 
-            Db.Insert(onAirContent);
+            Db.Insert(releasedContent);
 
             var contents = Subject.ContentsWithoutFiles(_pagingSpec);
 
-            contents.TotalRecords.Should().Be(6);
-            contents.Records.Where(e => e.Id == onAirContent.Id).Should().BeEmpty();
+            contents.TotalRecords.Should().Be(7);
+            contents.Records.Should().Contain(e => e.Id == releasedContent.Id);
         }
 
         [Test]
