@@ -270,6 +270,21 @@ non vérifié s'écrit « À CONFIRMER ».
   historique, client de téléchargement) n'a plus cette catégorie : prends
   la Plateforme ou les Contenus de la release récupérée, sans la deviner
   (relevé le 2026-12-30 sur #4).
+- `DiskElementService` est le seul endroit qui décide si un chemin est un
+  jeu, et s'il s'agit d'un fichier ou d'un dossier (ADR 0007). Les
+  extensions viennent des formats de `PlatformCatalog`, par
+  `GameFileExtensions` : n'écris pas d'autre liste. Quand le jeu se
+  réduit à un fichier, contrôle quand même les extensions refusées de tout
+  le dossier téléchargé : un `.lnk` à côté de l'`.iso` passait sinon
+  inaperçu (mesuré le 2026-12-31 sur #88).
+- Un chemin de la bibliothèque peut être un dossier
+  (`ContentFile.IsFolder`) : utilise `ElementExists`, `GetElementSize` et
+  `RemoveEmptyFolders` (`DiskElementExtensions`), pas `FileExists`,
+  `GetFileSize` ni `RemoveEmptySubfolders`, qui viderait un jeu de ses
+  dossiers vides (relevé le 2026-12-31 sur #88).
+- Un test qui déplace ou supprime des fichiers appelle `UseRealDisk()`
+  (`CoreTest`) et travaille dans `TempFolder` : un `IDiskProvider` simulé
+  ne montre pas ce qui reste sur le disque (décidé le 2026-12-31 sur #88).
 - IGDB donne parfois à un Jeu le titre d'une autre œuvre dans
   `alternative_names`, vu sur deux copies non officielles : « Final
   Fantasy VII: Advent Children », un film, pour l'entrée 2406 (copie
