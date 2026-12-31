@@ -6,10 +6,6 @@ interface SettingsCardStatusProps {
   segments: ReactNode[];
 }
 
-export function SettingsCardStatusValue({ children }: { children: ReactNode }) {
-  return <span className={styles.statusValue}>{children}</span>;
-}
-
 function SettingsCardStatus({ dot, segments }: SettingsCardStatusProps) {
   const visibleSegments = segments.filter(Boolean);
 

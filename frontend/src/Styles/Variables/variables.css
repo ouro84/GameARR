@@ -32,11 +32,6 @@
   --formLabelLargeWidth: 250px;
   --formLabelRightMarginWidth: 20px;
 
-  /* Quality profile */
-  --dragHandleWidth: 40px;
-  --qualityProfileItemHeight: 30px;
-  --qualityProfileItemDragSourcePadding: 4px;
-
   /* Progress bar */
   --progressBarSmallHeight: 5px;
   --progressBarMediumHeight: 15px;
