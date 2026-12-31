@@ -296,10 +296,24 @@ non vérifié s'écrit « À CONFIRMER ».
   le dossier téléchargé : un `.lnk` à côté de l'`.iso` passait sinon
   inaperçu (mesuré le 2026-12-31 sur #88).
 - Un chemin de la bibliothèque peut être un dossier
-  (`ContentFile.IsFolder`) : utilise `ElementExists`, `GetElementSize` et
-  `RemoveEmptyFolders` (`DiskElementExtensions`), pas `FileExists`,
-  `GetFileSize` ni un nettoyage qui viderait un jeu de ses dossiers vides
-  (relevé le 2026-12-31 sur #88).
+  (`ContentFile.IsFolder`) : utilise `ElementExists` et `GetElementSize`
+  (`DiskElementExtensions`), pas `FileExists` ni `GetFileSize` (relevé le
+  2026-12-31 sur #88). Aucun code n'efface les dossiers vides de la
+  bibliothèque : un jeu peut avoir besoin des siens (décidé le 2026-12-31
+  sur #7).
+- Rien ne quitte la bibliothèque sans l'accord de
+  `DiskElementService.CanRemove(ContentFile)` : la suppression d'un Jeu
+  efface ses éléments un par un, jamais son dossier. Un élément égal à
+  celui d'un autre `ContentFile`, dedans ou autour, est refusé avec sa
+  raison (décidé le 2026-12-31 sur #7).
+- Les abonnés `IHandleAsync` d'un même événement partent en même temps :
+  l'un efface les lignes de la base pendant que l'autre les lit. Ce dont
+  un abonné a besoin après une suppression voyage dans l'événement, comme
+  `GameDeletedEvent.ContentFiles`, lu avant l'effacement en base (relevé
+  dans le code le 2026-12-31 sur #7).
+- `GameStatistics.ContentFileCount` compte les Contenus qui ont un
+  fichier, pas les fichiers : un élément lié à deux Contenus compte pour
+  deux (relevé dans le code le 2026-12-31 sur #7).
 - `DiskElementTransferService` est le seul endroit qui déplace ou copie un
   jeu, et `RecycleBinProvider` le seul qui retire un jeu de la
   bibliothèque. Un jeu attend sous son propre nom dans un dossier
