@@ -10272,9 +10272,6 @@
           "createEmptyGameFolders": {
             "type": "boolean"
           },
-          "deleteEmptyFolders": {
-            "type": "boolean"
-          },
           "fileDate": {
             "$ref": "#/components/schemas/FileDateType"
           },
