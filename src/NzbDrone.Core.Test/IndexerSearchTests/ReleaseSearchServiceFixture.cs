@@ -269,6 +269,51 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
             contentCriteria[0].ContentNumber.Should().Be(1);
         }
 
+        [TestCase("Chrono Trigger", new string[0], new[] { "Chrono Trigger" })]
+        [TestCase("Paper Mario: The Thousand-Year Door", new[] { "Paper Mario : La Porte millénaire" }, new[] { "Paper Mario: The Thousand-Year Door", "Paper Mario : La Porte millénaire" })]
+        [TestCase("Hades II", new[] { "Hades 2" }, new[] { "Hades II", "Hades 2" })]
+        public async Task should_search_the_main_title_then_the_other_ones(string title, string[] otherTitles, string[] searched)
+        {
+            GivenTitles(title, otherTitles);
+
+            (await SearchedTitles()).Should().Equal(searched);
+        }
+
+        [TestCase("Final Fantasy VII", "Final Fantasy VII: Advent Children")]
+        [TestCase("Chrono Trigger", "BS Chrono-Trigger: Music Library")]
+        [TestCase("The Legend of Zelda", "Zelda, Legend of")]
+        public async Task should_not_search_a_title_that_holds_every_word_of_another(string title, string otherTitle)
+        {
+            GivenTitles(title, otherTitle);
+
+            (await SearchedTitles()).Should().Equal(title);
+        }
+
+        [Test]
+        public async Task should_search_three_titles_at_most()
+        {
+            GivenTitles("Main", "First", "Main and more", "Second", "Third");
+
+            (await SearchedTitles()).Should().Equal("Main", "First", "Second");
+        }
+
+        private void GivenTitles(string title, params string[] otherTitles)
+        {
+            _game.Title = title;
+            _game.AlternativeTitles = otherTitles.Select(t => new AlternativeTitle { Title = t }).ToList();
+        }
+
+        private async Task<List<string>> SearchedTitles()
+        {
+            WithContent(1, 1);
+
+            var allCriteria = WatchForSearchCriteria();
+
+            await Subject.PortSearch(_game.Id, 1, false, false, true, false);
+
+            return allCriteria.Should().ContainSingle().Subject.SceneTitles;
+        }
+
         [Test]
         public async Task portsearch_should_search_platform_zero_like_any_other_port()
         {
