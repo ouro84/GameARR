@@ -132,6 +132,12 @@ namespace NzbDrone.Core.Datastore.Migration
             Create.Index("IX_ContentFiles_GameId").OnTable("ContentFiles")
                 .OnColumn("GameId").Ascending();
 
+            // An element of the folder of a Platform belongs to one Game
+            Create.Index("IX_ContentFiles_PlatformId_RelativePath").OnTable("ContentFiles")
+                .OnColumn("PlatformId").Ascending()
+                .OnColumn("RelativePath").Ascending()
+                .WithOptions().Unique();
+
             Create.TableForModel("Contents")
                 .WithColumn("GameId").AsInt32().NotNullable()
                 .WithColumn("PlatformId").AsInt32().NotNullable()
@@ -215,10 +221,8 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("Settings").AsString().Nullable()
                 .WithColumn("ConfigContract").AsString().Nullable()
                 .WithColumn("EnableAutomaticAdd").AsBoolean().Nullable()
-                .WithColumn("RootFolderPath").AsString().NotNullable()
                 .WithColumn("ShouldMonitor").AsInt32().NotNullable()
                 .WithColumn("Tags").AsString().Nullable()
-                .WithColumn("SeasonFolder").AsBoolean().NotNullable()
                 .WithColumn("SearchForMissingContents").AsBoolean().NotNullable()
                 .WithColumn("MonitorNewItems").AsInt32().NotNullable()
                 .WithColumn("TagExisting").AsInt32().NotNullable().WithDefaultValue(0);
@@ -246,8 +250,6 @@ namespace NzbDrone.Core.Datastore.Migration
             Create.TableForModel("NamingConfig")
                 .WithColumn("RenameContents").AsBoolean().Nullable()
                 .WithColumn("StandardContentFormat").AsString().Nullable()
-                .WithColumn("PortFolderFormat").AsString().Nullable()
-                .WithColumn("GameFolderFormat").AsString().Nullable()
                 .WithColumn("ReplaceIllegalCharacters").AsBoolean().NotNullable().WithDefaultValue(true)
                 .WithColumn("ColonReplacementFormat").AsInt32().NotNullable().WithDefaultValue(4)
                 .WithColumn("CustomColonReplacementFormat").AsString().NotNullable().WithDefaultValue("");
@@ -333,9 +335,7 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("Status").AsInt32().NotNullable()
                 .WithColumn("Overview").AsString().Nullable()
                 .WithColumn("Images").AsString().NotNullable()
-                .WithColumn("Path").AsString().NotNullable()
                 .WithColumn("Monitored").AsBoolean().NotNullable()
-                .WithColumn("SeasonFolder").AsBoolean().NotNullable()
                 .WithColumn("LastInfoSync").AsDateTimeOffset().Nullable()
                 .WithColumn("Publisher").AsString().Nullable()
                 .WithColumn("Year").AsInt32().Nullable()
@@ -347,14 +347,10 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("Added").AsDateTimeOffset().Nullable()
                 .WithColumn("AddOptions").AsString().Nullable()
                 .WithColumn("MonitorNewItems").AsInt32().NotNullable()
-                .WithColumn("AlternativeTitles").AsString().Nullable()
-                .WithColumn("PendingPath").AsString().Nullable();
+                .WithColumn("AlternativeTitles").AsString().Nullable();
 
             Create.Index("IX_Games_CleanTitle").OnTable("Games")
                 .OnColumn("CleanTitle").Ascending();
-
-            Create.Index("IX_Games_Path").OnTable("Games")
-                .OnColumn("Path").Ascending();
 
             Create.Index("IX_Games_TitleSlug").OnTable("Games")
                 .OnColumn("TitleSlug").Ascending();

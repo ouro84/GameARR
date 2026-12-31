@@ -11,7 +11,7 @@ namespace NzbDrone.Core.MediaFiles
         List<ContentFile> GetFilesByGame(int gameId);
         List<ContentFile> GetFilesByGameIds(List<int> gameIds);
         List<ContentFile> GetFilesByPort(int gameId, int platformId);
-        List<ContentFile> GetFilesWithRelativePath(int gameId, string relativePath);
+        List<ContentFile> GetFilesByPlatform(int platformId);
         List<ContentFile> GetCriteriaOfFiles();
         void DeleteForGames(List<int> gameIds);
     }
@@ -38,10 +38,9 @@ namespace NzbDrone.Core.MediaFiles
             return Query(c => c.GameId == gameId && c.PlatformId == platformId).ToList();
         }
 
-        public List<ContentFile> GetFilesWithRelativePath(int gameId, string relativePath)
+        public List<ContentFile> GetFilesByPlatform(int platformId)
         {
-            return Query(c => c.GameId == gameId && c.RelativePath == relativePath)
-                        .ToList();
+            return Query(c => c.PlatformId == platformId).ToList();
         }
 
         // Only the columns that a comparison with a Preference Profile needs, without the files of unknown criteria
