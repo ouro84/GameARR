@@ -34,6 +34,7 @@ import { SortDirection } from 'Helpers/Props/sortDirections';
 import InteractiveImportModal from 'InteractiveImport/InteractiveImportModal';
 import { manageContentsOptionsStore } from 'InteractiveImport/interactiveImportOptionsStore';
 import OrganizePreviewModal from 'Organize/OrganizePreviewModal';
+import useGetPlatformName from 'Platform/useGetPlatformName';
 import { TableOptionsChangePayload } from 'typings/Table';
 import { findCommand, isCommandExecuting } from 'Utilities/Command';
 import isAfter from 'Utilities/Date/isAfter';
@@ -150,9 +151,7 @@ function GameDetailsPort({
   const lastToggledContent = useRef<number | null>(null);
   const hasSetInitalExpand = useRef(false);
 
-  const portTitle = translate('PortNumberToken', {
-    platformId,
-  });
+  const portTitle = useGetPlatformName()(platformId);
   const portActionsLabel = translate('PortActions', {
     port: portTitle,
   });

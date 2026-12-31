@@ -2,6 +2,7 @@ import React from 'react';
 import { CommandBody } from 'Commands/Command';
 import TableRowCell from 'Components/Table/Cells/TableRowCell';
 import { useMultipleGames } from 'Game/useGames';
+import useGetPlatformName from 'Platform/useGetPlatformName';
 import sortByProp from 'Utilities/Array/sortByProp';
 import translate from 'Utilities/String/translate';
 import styles from './QueuedTaskRowNameCell.module.css';
@@ -32,6 +33,7 @@ export default function QueuedTaskRowNameCell(
   props: QueuedTaskRowNameCellProps
 ) {
   const { commandName, body, clientUserAgent } = props;
+  const getPlatformName = useGetPlatformName();
   const gameIds = 'gameIds' in body ? [...body.gameIds] : [];
 
   if ('gameId' in body && body.gameId) {
@@ -50,10 +52,8 @@ export default function QueuedTaskRowNameCell(
         ) : null}
         {'platformId' in body && body.platformId != null ? (
           <span>
-            {' '}
-            {translate('PortNumberToken', {
-              platformId: body.platformId,
-            })}
+            {' - '}
+            {getPlatformName(body.platformId)}
           </span>
         ) : null}
       </span>

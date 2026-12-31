@@ -7,7 +7,7 @@ import TableRowCell from 'Components/Table/Cells/TableRowCell';
 import { ContentEntity } from 'Content/useContent';
 import useModalOpenState from 'Helpers/Hooks/useModalOpenState';
 import { icons } from 'Helpers/Props';
-import padNumber from 'Utilities/Number/padNumber';
+import useGetPlatformName from 'Platform/useGetPlatformName';
 import translate from 'Utilities/String/translate';
 import ContentDetailsModal from './ContentDetailsModal';
 import styles from './ContentSearchCell.module.css';
@@ -18,7 +18,6 @@ interface ContentSearchCellProps {
   gameId: number;
   gameTitle: string;
   platformId: number;
-  contentNumber: number;
   contentTitle: string;
 }
 
@@ -28,7 +27,6 @@ function ContentSearchCell({
   gameId,
   gameTitle,
   platformId,
-  contentNumber,
   contentTitle,
 }: ContentSearchCellProps) {
   const isSearching = useCommandExecuting(CommandNames.ContentSearch, {
@@ -40,15 +38,15 @@ function ContentSearchCell({
   const [isDetailsModalOpen, setDetailsModalOpen, setDetailsModalClosed] =
     useModalOpenState(false);
 
-  const content = `${platformId}x${padNumber(contentNumber, 2)}`;
+  const platform = useGetPlatformName()(platformId);
   const automaticSearchLabel = translate('AutomaticSearchForContent', {
     gameTitle,
-    content,
+    platform,
     contentTitle,
   });
   const interactiveSearchLabel = translate('InteractiveSearchForContent', {
     gameTitle,
-    content,
+    platform,
     contentTitle,
   });
 

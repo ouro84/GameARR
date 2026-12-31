@@ -8,7 +8,7 @@ import { scrollDirections } from 'Helpers/Props';
 import InteractiveSearch from 'InteractiveSearch/InteractiveSearch';
 import InteractiveSearchFilters from 'InteractiveSearch/InteractiveSearchFilters';
 import { useClearReleasesOnUnmount } from 'InteractiveSearch/useReleases';
-import formatPort from 'Port/formatPort';
+import useGetPlatformName from 'Platform/useGetPlatformName';
 import translate from 'Utilities/String/translate';
 import styles from './PortInteractiveSearchModalContent.module.css';
 
@@ -26,6 +26,7 @@ function PortInteractiveSearchModalContent({
   onModalClose,
 }: PortInteractiveSearchModalContentProps) {
   useClearReleasesOnUnmount({ gameId, platformId });
+  const getPlatformName = useGetPlatformName();
   const modalBodyRef = useRef<HTMLDivElement>(null);
   const [filter, setFilter] = useState('');
 
@@ -40,7 +41,7 @@ function PortInteractiveSearchModalContent({
         {platformId === null
           ? translate('InteractiveSearchModalHeader')
           : translate('InteractiveSearchModalHeaderPort', {
-              port: formatPort(platformId),
+              port: getPlatformName(platformId),
             })}
       </ModalHeader>
 

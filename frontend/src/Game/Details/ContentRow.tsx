@@ -221,7 +221,6 @@ function ContentRow({
               gameId={gameId}
               gameTitle={gameTitle}
               platformId={platformId}
-              contentNumber={contentNumber}
               contentTitle={title}
             />
           );

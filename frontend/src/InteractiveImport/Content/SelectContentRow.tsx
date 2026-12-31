@@ -5,8 +5,8 @@ import TableRowCell from 'Components/Table/Cells/TableRowCell';
 import TableSelectCell from 'Components/Table/Cells/TableSelectCell';
 import TableRowButton from 'Components/Table/TableRowButton';
 import Content from 'Content/Content';
+import useGetPlatformName from 'Platform/useGetPlatformName';
 import { SelectStateInputProps } from 'typings/props';
-import padNumber from 'Utilities/Number/padNumber';
 
 interface SelectContentRowProps {
   id: number;
@@ -23,6 +23,7 @@ function SelectContentRow({
   title,
   releaseDate,
 }: SelectContentRowProps) {
+  const getPlatformName = useGetPlatformName();
   const { toggleSelected, useIsSelected } = useSelect<Content>();
   const isSelected = useIsSelected(id);
 
@@ -50,9 +51,7 @@ function SelectContentRow({
       />
 
       <TableRowCell>
-        {platformId === undefined
-          ? contentNumber
-          : `${platformId}x${padNumber(contentNumber, 2)}`}
+        {platformId === undefined ? contentNumber : getPlatformName(platformId)}
       </TableRowCell>
 
       <TableRowCell>{title}</TableRowCell>

@@ -10,12 +10,12 @@ import ContentFormats from 'Content/ContentFormats';
 import ContentLanguages from 'Content/ContentLanguages';
 import ContentReleaseCriteria from 'Content/ContentReleaseCriteria';
 import ContentTitleLink from 'Content/ContentTitleLink';
-import PortContentNumber from 'Content/PortContentNumber';
 import useContent from 'Content/useContent';
 import GameTitleLink from 'Game/GameTitleLink';
 import { useGame } from 'Game/useGames';
 import { icons, tooltipPositions } from 'Helpers/Props';
 import Language from 'Language/Language';
+import useGetPlatformName from 'Platform/useGetPlatformName';
 import { CustomFormat } from 'Settings/CustomFormats/CustomFormats/useCustomFormats';
 import { HistoryData, HistoryEventType } from 'typings/History';
 import ReleaseCriteria from 'typings/ReleaseCriteria';
@@ -62,6 +62,7 @@ function HistoryRow(props: HistoryRowProps) {
     columns,
   } = props;
 
+  const getPlatformName = useGetPlatformName();
   const game = useGame(gameId);
   const content = useContent(contentId, 'contents');
 
@@ -115,10 +116,7 @@ function HistoryRow(props: HistoryRowProps) {
         if (name === 'contents.contentNumber') {
           return (
             <TableRowCell key={name}>
-              <PortContentNumber
-                platformId={content.platformId}
-                contentNumber={content.contentNumber}
-              />
+              {getPlatformName(content.platformId)}
             </TableRowCell>
           );
         }

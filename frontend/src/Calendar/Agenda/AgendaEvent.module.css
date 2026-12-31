@@ -126,11 +126,10 @@
   color: var(--inkSoft);
 }
 
-.portContentNumber {
-  flex: 0 0 90px;
+.platform {
+  flex: 0 0 160px;
   color: var(--inkMuted);
   font-size: 12px;
-  font-family: var(--monoSpaceFontFamily);
 }
 
 .contentSeparator {
@@ -175,7 +174,7 @@
 
   .time,
   .gameTitle,
-  .portContentNumber,
+  .platform,
   .contentTitle {
     flex: 0 0 auto;
     margin: 0;

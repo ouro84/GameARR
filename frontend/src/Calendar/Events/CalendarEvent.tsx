@@ -11,10 +11,10 @@ import contentEntities from 'Content/contentEntities';
 import { useContentFile } from 'ContentFile/ContentFileProvider';
 import { useGame } from 'Game/useGames';
 import { icons, kinds } from 'Helpers/Props';
+import useGetPlatformName from 'Platform/useGetPlatformName';
 import { useUiSettingsValues } from 'Settings/UI/useUiSettings';
 import formatDateTime from 'Utilities/Date/formatDateTime';
 import formatTime from 'Utilities/Date/formatTime';
-import padNumber from 'Utilities/Number/padNumber';
 import translate from 'Utilities/String/translate';
 import CalendarEventQueueDetails from './CalendarEventQueueDetails';
 import getCalendarStatusLabel from './getCalendarStatusLabel';
@@ -26,7 +26,6 @@ interface CalendarEventProps {
   contentFileId?: number;
   title: string;
   platformId: number;
-  contentNumber: number;
   releaseDate: string;
   monitored: boolean;
   hasFile: boolean;
@@ -41,7 +40,6 @@ function CalendarEvent(props: CalendarEventProps) {
     contentFileId,
     title,
     platformId,
-    contentNumber,
     releaseDate,
     monitored,
     hasFile,
@@ -52,6 +50,7 @@ function CalendarEvent(props: CalendarEventProps) {
   const game = useGame(gameId);
   const contentFile = useContentFile(contentFileId);
   const queueItem = useQueueItemForContent(id);
+  const platform = useGetPlatformName()(platformId);
 
   const { longDateFormat, timeFormat } = useUiSettingsValues();
 
@@ -85,7 +84,7 @@ function CalendarEvent(props: CalendarEventProps) {
   );
   const eventLabel = translate('CalendarOpenContentDetails', {
     game: game.title,
-    content: `${platformId}x${padNumber(contentNumber, 2)}`,
+    platform,
     title,
     releaseDate: formatDateTime(releaseDate, longDateFormat, timeFormat),
     status: getCalendarStatusLabel(statusStyle),
@@ -146,9 +145,7 @@ function CalendarEvent(props: CalendarEventProps) {
           <div className={styles.contentInfo}>
             <div className={styles.contentTitle}>{title}</div>
 
-            <div>
-              {platformId}x{padNumber(contentNumber, 2)}
-            </div>
+            <div>{platform}</div>
           </div>
         ) : null}
 

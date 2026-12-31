@@ -15,10 +15,10 @@ import Icon from 'Components/Icon';
 import Link from 'Components/Link/Link';
 import { useGame } from 'Game/useGames';
 import { icons } from 'Helpers/Props';
+import useGetPlatformName from 'Platform/useGetPlatformName';
 import { useUiSettingsValues } from 'Settings/UI/useUiSettings';
 import { CalendarItem } from 'typings/Calendar';
 import formatTime from 'Utilities/Date/formatTime';
-import padNumber from 'Utilities/Number/padNumber';
 import translate from 'Utilities/String/translate';
 import CalendarEvent from './CalendarEvent';
 import getCalendarStatusLabel from './getCalendarStatusLabel';
@@ -50,10 +50,9 @@ function CalendarEventGroup({
   const restoreToggleFocus = useRef(false);
 
   const firstContent = events[0];
-  const lastContent = events[events.length - 1];
   const releaseDate = firstContent.releaseDate;
   const startTime = moment(releaseDate);
-  const platformId = firstContent.platformId;
+  const platform = useGetPlatformName()(firstContent.platformId);
 
   const { allDownloaded, anyGrabbed, anyMonitored } = useMemo(() => {
     let files = 0;
@@ -92,12 +91,12 @@ function CalendarEventGroup({
   const expandLabel = translate('CalendarExpandContentGroup', {
     count: events.length,
     game: game.title,
-    port: platformId,
+    platform,
     status: getCalendarStatusLabel(statusStyle),
   });
   const collapseLabel = translate('CalendarCollapseContentGroup', {
     game: game.title,
-    port: platformId,
+    platform,
   });
 
   const handleExpandPress = useCallback(() => {
@@ -179,10 +178,7 @@ function CalendarEventGroup({
         </div>
 
         {showContentInformation ? (
-          <div className={styles.contentInfo}>
-            {platformId}x{padNumber(firstContent.contentNumber, 2)}-
-            {padNumber(lastContent.contentNumber, 2)}
-          </div>
+          <div className={styles.contentInfo}>{platform}</div>
         ) : (
           <Link
             id={toggleButtonId}

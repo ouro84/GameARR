@@ -1,6 +1,5 @@
-import React from 'react';
 import Content from 'Content/Content';
-import PortContentNumber from 'Content/PortContentNumber';
+import useGetPlatformName from 'Platform/useGetPlatformName';
 
 interface ContentCellContentProps {
   contents: Content[];
@@ -9,35 +8,13 @@ interface ContentCellContentProps {
 export default function ContentCellContent({
   contents,
 }: ContentCellContentProps) {
+  const getPlatformName = useGetPlatformName();
+
   if (contents.length === 0) {
     return '-';
   }
 
-  if (contents.length === 1) {
-    const content = contents[0];
+  const platformIds = [...new Set(contents.map((c) => c.platformId))];
 
-    return (
-      <PortContentNumber
-        platformId={content.platformId}
-        contentNumber={content.contentNumber}
-      />
-    );
-  }
-
-  const firstContent = contents[0];
-  const lastContent = contents[contents.length - 1];
-
-  return (
-    <>
-      <PortContentNumber
-        platformId={firstContent.platformId}
-        contentNumber={firstContent.contentNumber}
-      />
-      {' - '}
-      <PortContentNumber
-        platformId={lastContent.platformId}
-        contentNumber={lastContent.contentNumber}
-      />
-    </>
-  );
+  return platformIds.map(getPlatformName).join(', ');
 }

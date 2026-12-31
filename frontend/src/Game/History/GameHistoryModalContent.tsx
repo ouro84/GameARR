@@ -11,7 +11,7 @@ import Column from 'Components/Table/Column';
 import Table from 'Components/Table/Table';
 import TableBody from 'Components/Table/TableBody';
 import { icons } from 'Helpers/Props';
-import formatPort from 'Port/formatPort';
+import useGetPlatformName from 'Platform/useGetPlatformName';
 import translate from 'Utilities/String/translate';
 import GameHistoryRow from './GameHistoryRow';
 import styles from './GameHistoryModalContent.module.css';
@@ -23,8 +23,8 @@ const columns: Column[] = [
     isVisible: true,
   },
   {
-    name: 'content',
-    label: () => translate('Content'),
+    name: 'platform',
+    label: () => translate('Platform'),
     isVisible: true,
   },
   {
@@ -80,12 +80,12 @@ function GameHistoryModalContent({
   platformId,
   onModalClose,
 }: GameHistoryModalContentProps) {
+  const getPlatformName = useGetPlatformName();
   const { isFetching, isFetched, error, data } = useGameHistory(
     gameId,
     platformId
   );
 
-  const fullGame = platformId == null;
   const hasItems = !!data.length;
 
   return (
@@ -94,7 +94,7 @@ function GameHistoryModalContent({
         {platformId == null
           ? translate('History')
           : translate('HistoryModalHeaderPort', {
-              port: formatPort(platformId),
+              port: getPlatformName(platformId),
             })}
       </ModalHeader>
 
@@ -113,9 +113,7 @@ function GameHistoryModalContent({
           <Table columns={columns}>
             <TableBody>
               {data.map((item) => {
-                return (
-                  <GameHistoryRow key={item.id} fullGame={fullGame} {...item} />
-                );
+                return <GameHistoryRow key={item.id} {...item} />;
               })}
             </TableBody>
           </Table>

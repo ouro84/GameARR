@@ -11,13 +11,12 @@ import TableRow from 'Components/Table/TableRow';
 import Popover from 'Components/Tooltip/Popover';
 import ContentFormats from 'Content/ContentFormats';
 import ContentLanguages from 'Content/ContentLanguages';
-import ContentNumber from 'Content/ContentNumber';
 import ContentReleaseCriteria from 'Content/ContentReleaseCriteria';
-import PortContentNumber from 'Content/PortContentNumber';
 import useContent from 'Content/useContent';
 import { useGame } from 'Game/useGames';
 import { icons, kinds, tooltipPositions } from 'Helpers/Props';
 import Language from 'Language/Language';
+import useGetPlatformName from 'Platform/useGetPlatformName';
 import { CustomFormat } from 'Settings/CustomFormats/CustomFormats/useCustomFormats';
 import { HistoryData, HistoryEventType } from 'typings/History';
 import ReleaseCriteria from 'typings/ReleaseCriteria';
@@ -38,7 +37,6 @@ interface GameHistoryRowProps {
   date: string;
   data: HistoryData;
   downloadId?: string;
-  fullGame: boolean;
   customFormatScore: number;
 }
 
@@ -55,15 +53,13 @@ function GameHistoryRow({
   date,
   data,
   downloadId,
-  fullGame,
   customFormatScore,
 }: GameHistoryRowProps) {
+  const getPlatformName = useGetPlatformName();
   const game = useGame(gameId);
   const content = useContent(contentId, 'contents');
   const { markAsFailed } = useMarkAsFailed(id, 'game');
   const [isMarkAsFailedModalOpen, setIsMarkAsFailedModalOpen] = useState(false);
-
-  const ContentComponent = fullGame ? PortContentNumber : ContentNumber;
 
   const title = useMemo(() => {
     switch (eventType) {
@@ -110,12 +106,7 @@ function GameHistoryRow({
     <TableRow>
       <HistoryEventTypeCell eventType={eventType} data={data} />
 
-      <TableRowCell>
-        <ContentComponent
-          platformId={content.platformId}
-          contentNumber={content.contentNumber}
-        />
-      </TableRowCell>
+      <TableRowCell>{getPlatformName(content.platformId)}</TableRowCell>
 
       <TableRowCell className={styles.sourceTitle}>{sourceTitle}</TableRowCell>
 

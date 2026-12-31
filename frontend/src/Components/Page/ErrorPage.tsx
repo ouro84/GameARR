@@ -13,6 +13,7 @@ interface ErrorPageProps {
   tagsError: ApiError | null;
   uiSettingsError: ApiError | null;
   systemStatusError: ApiError | null;
+  platformsError: ApiError | null;
 }
 
 function ErrorPage(props: ErrorPageProps) {
@@ -25,6 +26,7 @@ function ErrorPage(props: ErrorPageProps) {
     tagsError,
     uiSettingsError,
     systemStatusError,
+    platformsError,
   } = props;
 
   let errorMessage = translate('FailedToLoadSonarr');
@@ -60,6 +62,11 @@ function ErrorPage(props: ErrorPageProps) {
     errorMessage = getErrorMessage(
       systemStatusError,
       translate('FailedToLoadSystemStatusFromApi')
+    );
+  } else if (platformsError) {
+    errorMessage = getErrorMessage(
+      platformsError,
+      translate('FailedToLoadPlatformsFromApi')
     );
   }
 
