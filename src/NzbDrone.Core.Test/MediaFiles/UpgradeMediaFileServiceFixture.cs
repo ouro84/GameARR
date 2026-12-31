@@ -46,7 +46,7 @@ namespace NzbDrone.Core.Test.MediaFiles
                   .Returns<string>(c => Path.GetDirectoryName(c));
 
             Mocker.GetMock<IDiskElementService>()
-                  .Setup(c => c.CanRemove(_localContent.Game, It.IsAny<string>()))
+                  .Setup(c => c.CanRemove(It.IsAny<ContentFile>(), out It.Ref<string>.IsAny, null))
                   .Returns(true);
 
             Mocker.GetMock<IMoveContentFiles>()

@@ -238,6 +238,12 @@ namespace NzbDrone.Core.Notifications.CustomScript
             AddInstanceVariables(environmentVariables, "GameDelete");
             AddGameVariables(environmentVariables, game);
 
+            if (deleteMessage.ContentFiles.Any())
+            {
+                environmentVariables.Add("Sonarr_DeletedRelativePaths", string.Join("|", deleteMessage.ContentFiles.Select(e => e.RelativePath)));
+                environmentVariables.Add("Sonarr_DeletedPaths", string.Join("|", deleteMessage.ContentFiles.Select(e => _platformPathService.GetPath(game, e))));
+            }
+
             ExecuteScript(environmentVariables);
         }
 

@@ -97,5 +97,39 @@ namespace NzbDrone.Core.Test.NotificationTests
             Mocker.GetMock<ISynologyIndexerProxy>()
                 .Verify(v => v.UpdateFolder(@"C:\Test\".AsOsAgnostic()), Times.Once());
         }
+
+        [Test]
+        public void should_only_remove_the_elements_of_a_deleted_game()
+        {
+            var file = new ContentFile { RelativePath = "game.iso" };
+            var folder = new ContentFile { RelativePath = "folder", IsFolder = true };
+
+            Subject.OnGameDelete(new GameDeleteMessage(_game, [file, folder], true));
+
+            Mocker.GetMock<ISynologyIndexerProxy>().Verify(v => v.DeleteFile(@"C:\Test\game.iso".AsOsAgnostic()), Times.Once());
+            Mocker.GetMock<ISynologyIndexerProxy>().Verify(v => v.DeleteFolder(@"C:\Test\folder".AsOsAgnostic()), Times.Once());
+            Mocker.GetMock<ISynologyIndexerProxy>().VerifyNoOtherCalls();
+        }
+
+        [Test]
+        public void should_remove_nothing_when_the_files_of_a_deleted_game_are_kept()
+        {
+            Subject.OnGameDelete(new GameDeleteMessage(_game, [], false));
+
+            Mocker.GetMock<ISynologyIndexerProxy>().VerifyNoOtherCalls();
+        }
+
+        [Test]
+        public void should_remove_a_deleted_folder_as_a_folder()
+        {
+            var folder = new ContentFile { RelativePath = "folder", IsFolder = true };
+
+            Subject.OnContentFileDelete(new ContentFileDeleteMessage { Game = _game, ContentFile = folder });
+            _upgrade.OldFiles = [new DeletedContentFile(folder, null)];
+            Subject.OnDownload(_upgrade);
+
+            Mocker.GetMock<ISynologyIndexerProxy>().Verify(v => v.DeleteFolder(@"C:\Test\folder".AsOsAgnostic()), Times.Exactly(2));
+            Mocker.GetMock<ISynologyIndexerProxy>().Verify(v => v.DeleteFile(It.IsAny<string>()), Times.Never());
+        }
     }
 }

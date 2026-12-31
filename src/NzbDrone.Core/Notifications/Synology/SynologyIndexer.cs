@@ -31,9 +31,7 @@ namespace NzbDrone.Core.Notifications.Synology
             {
                 foreach (var oldFile in message.OldFiles)
                 {
-                    var fullPath = _platformPathService.GetPath(message.Game, oldFile.ContentFile);
-
-                    _indexerProxy.DeleteFile(fullPath);
+                    Delete(message.Game, oldFile.ContentFile);
                 }
 
                 {
@@ -64,8 +62,7 @@ namespace NzbDrone.Core.Notifications.Synology
         {
             if (Settings.UpdateLibrary)
             {
-                var fullPath = _platformPathService.GetPath(deleteMessage.Game, deleteMessage.ContentFile);
-                _indexerProxy.DeleteFile(fullPath);
+                Delete(deleteMessage.Game, deleteMessage.ContentFile);
             }
         }
 
@@ -79,12 +76,26 @@ namespace NzbDrone.Core.Notifications.Synology
 
         public override void OnGameDelete(GameDeleteMessage deleteMessage)
         {
-            if (deleteMessage.DeletedFiles)
+            if (Settings.UpdateLibrary)
             {
-                if (Settings.UpdateLibrary)
+                foreach (var contentFile in deleteMessage.ContentFiles)
                 {
-                    _indexerProxy.DeleteFolder(deleteMessage.Game.Path);
+                    Delete(deleteMessage.Game, contentFile);
                 }
+            }
+        }
+
+        private void Delete(Game game, ContentFile contentFile)
+        {
+            var fullPath = _platformPathService.GetPath(game, contentFile);
+
+            if (contentFile.IsFolder)
+            {
+                _indexerProxy.DeleteFolder(fullPath);
+            }
+            else
+            {
+                _indexerProxy.DeleteFile(fullPath);
             }
         }
 

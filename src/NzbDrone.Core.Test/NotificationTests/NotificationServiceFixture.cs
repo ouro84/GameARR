@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using FluentAssertions;
 using Moq;
@@ -10,6 +11,7 @@ using NzbDrone.Core.Notifications;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
+using NzbDrone.Core.Tv.Events;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.NotificationTests
@@ -112,6 +114,49 @@ namespace NzbDrone.Core.Test.NotificationTests
         {
             GivenImportCompleteMessage(GivenRemoteContent(1, 3))
                 .Should().Be("Game Title - Ports 1, 3 [Europe]");
+        }
+
+        private List<GameDeleteMessage> GivenGameDeleteNotification()
+        {
+            var sent = new List<GameDeleteMessage>();
+
+            _notification.Setup(n => n.OnGameDelete(It.IsAny<GameDeleteMessage>())).Callback<GameDeleteMessage>(sent.Add);
+            Mocker.GetMock<INotificationFactory>().Setup(s => s.OnGameDeleteEnabled(It.IsAny<bool>())).Returns([_notification.Object]);
+
+            return sent;
+        }
+
+        [Test]
+        public void should_only_announce_the_elements_that_can_be_deleted_with_each_game()
+        {
+            var sent = GivenGameDeleteNotification();
+            var another = new Game { Id = 2, Title = "Another" };
+            var file = new ContentFile { Id = 1, GameId = 1, RelativePath = "game.iso" };
+            var refusedFile = new ContentFile { Id = 2, GameId = 1, RelativePath = "refused.iso" };
+            var anotherFile = new ContentFile { Id = 3, GameId = 2, RelativePath = "another.iso" };
+            var deletedEvent = new GameDeletedEvent([_game, another], [file, refusedFile, anotherFile], true, false);
+
+            Mocker.GetMock<IDiskElementService>().Setup(s => s.CanRemove(file, out It.Ref<string>.IsAny, deletedEvent)).Returns(true);
+            Mocker.GetMock<IDiskElementService>().Setup(s => s.CanRemove(anotherFile, out It.Ref<string>.IsAny, deletedEvent)).Returns(true);
+
+            Subject.Handle(deletedEvent);
+
+            sent.Select(m => m.Game).Should().Equal(_game, another);
+            sent[0].ContentFiles.Should().Equal(file);
+            sent[0].Message.Should().Contain("game.iso").And.NotContain("refused.iso");
+            sent[1].ContentFiles.Should().Equal(anotherFile);
+        }
+
+        [Test]
+        public void should_announce_no_element_when_the_files_are_kept()
+        {
+            var sent = GivenGameDeleteNotification();
+
+            Subject.Handle(new GameDeletedEvent([_game], [new ContentFile { Id = 1, GameId = 1, RelativePath = "game.iso" }], false, false));
+
+            sent.Single().DeletedFiles.Should().BeFalse();
+            sent.Single().ContentFiles.Should().BeEmpty();
+            sent.Single().Message.Should().Contain("not deleted");
         }
     }
 }

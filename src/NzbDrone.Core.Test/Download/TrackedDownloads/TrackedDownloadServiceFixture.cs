@@ -323,7 +323,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                   .Setup(s => s.Map(It.IsAny<ParsedContentInfo>(), (SearchCriteriaBase)null))
                   .Returns(default(RemoteContent));
 
-            Subject.Handle(new GameDeletedEvent([remoteContent.Game], true, true));
+            Subject.Handle(new GameDeletedEvent([remoteContent.Game], [], true, true));
 
             var trackedDownloads = Subject.GetTrackedDownloads();
             trackedDownloads.Should().HaveCount(1);
@@ -551,7 +551,7 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
                   .Setup(s => s.Map(It.IsAny<ParsedContentInfo>(), (SearchCriteriaBase)null))
                   .Returns(new RemoteContent { Game = game, Contents = [] });
 
-            Subject.Handle(new GameDeletedEvent([otherGame], false, false));
+            Subject.Handle(new GameDeletedEvent([otherGame], [], false, false));
 
             Subject.GetTrackedDownloads().First().RemoteContent.Game.Should().Be(game);
         }

@@ -13,7 +13,6 @@ using NzbDrone.Core.MediaFiles.Commands;
 using NzbDrone.Core.RootFolders;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
-using NzbDrone.Core.Tv.Events;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.MediaFiles.MediaFileDeletionService
@@ -36,8 +35,8 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaFileDeletionService
             _bin = Path.Combine(TempFolder, "bin");
             _library = Path.Combine(TempFolder, "library");
             _game = new Game { Id = 1, Title = "Hades", Path = Path.Combine(_library, "Hades") };
-            _folderFile = new ContentFile { Id = 1, IsFolder = true, RelativePath = Path.Combine("PC", "Hades") };
-            _file = new ContentFile { Id = 2, RelativePath = Path.Combine("PS2", "Hades.iso") };
+            _folderFile = new ContentFile { Id = 1, GameId = 1, IsFolder = true, RelativePath = Path.Combine("PC", "Hades") };
+            _file = new ContentFile { Id = 2, GameId = 1, RelativePath = Path.Combine("PS2", "Hades.iso") };
 
             Write(Path.Combine(_game.Path, "PC", "Hades", "hades.exe"));
             Write(Path.Combine(_game.Path, "PC", "Hades", "data", "level.bin"));
@@ -51,6 +50,7 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaFileDeletionService
                   .Setup(s => s.GetAllGamePaths())
                   .Returns(() => new Dictionary<int, string> { { 1, _game.Path }, { 2, Path.Combine(_library, "Another") } });
             Mocker.GetMock<IMediaFileService>().Setup(s => s.GetFilesByGame(1)).Returns([_folderFile, _file]);
+            Mocker.GetMock<IMediaFileService>().Setup(s => s.GetFilesByGameIds(It.IsAny<List<int>>())).Returns([_folderFile, _file]);
 
             Mocker.SetConstant<IDiskElementTransferService>(Mocker.Resolve<DiskElementTransferService>());
             Mocker.SetConstant<IRecycleBinProvider>(Mocker.Resolve<RecycleBinProvider>());
@@ -186,31 +186,31 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaFileDeletionService
             ExceptionVerification.ExpectedErrors(1);
         }
 
-        [TestCase(true)]
-        [TestCase(false)]
-        public void should_delete_a_game_with_its_folder_games(bool hasBin)
+        [Test]
+        public void should_refuse_a_file_of_another_game()
         {
-            GivenRecycleBin(hasBin);
+            var files = GetFiles(_library);
 
-            Subject.HandleAsync(new GameDeletedEvent([_game], true, false));
+            _file.GameId = 2;
 
-            GetFiles(_library).Should().BeEquivalentTo("Another/game.iso");
-            Directory.GetFileSystemEntries(_library).Should().ContainSingle();
-            GetFiles(_bin).Should().BeEquivalentTo(hasBin ? ["Hades/PC/Hades/hades.exe", "Hades/PC/Hades/data/level.bin", "Hades/PS2/Hades.iso"] : []);
+            Assert.Throws<NzbDroneClientException>(() => Subject.DeleteContentFile(_game, _file));
+
+            GetFiles(_library).Should().BeEquivalentTo(files);
+            VerifyDeletedFromDatabase(_file, Times.Never());
+            ExceptionVerification.ExpectedErrors(1);
         }
 
         [Test]
-        public void should_never_delete_a_root_folder_with_a_game()
+        public void should_leave_the_empty_folders_around_a_deleted_file()
         {
-            var files = GetFiles(TempFolder);
+            Directory.CreateDirectory(Path.Combine(_game.Path, "PS2", "empty"));
 
-            _game.Path = _library;
-            Mocker.GetMock<IGameService>().Setup(s => s.GetAllGamePaths()).Returns(new Dictionary<int, string> { { 1, _library } });
+            Subject.DeleteContentFile(_game, _folderFile);
+            Subject.DeleteContentFile(_game, _file);
 
-            Subject.HandleAsync(new GameDeletedEvent([_game], true, false));
-
-            GetFiles(TempFolder).Should().BeEquivalentTo(files);
-            ExceptionVerification.ExpectedErrors(1);
+            GetFiles(_library).Should().Equal("Another/game.iso");
+            Directory.Exists(Path.Combine(_game.Path, "PC")).Should().BeTrue();
+            Directory.Exists(Path.Combine(_game.Path, "PS2", "empty")).Should().BeTrue();
         }
     }
 }
