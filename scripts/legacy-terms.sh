@@ -11,14 +11,23 @@ cd "$(git rev-parse --show-toplevel)"
 
 PATTERN='series|season|episode'
 
-# Paths allowed to keep the legacy terms (license, upstream credits).
+# Paths allowed to keep the legacy terms: license, upstream credits, and real
+# responses of remote services, where the words are those of the service.
 EXCLUDES=(
   ':!LICENSE.md'
   ':!COPYRIGHT.md'
   ':!scripts/legacy-terms.sh'
+  ':!src/NzbDrone.Core.Test/Files/Igdb'
+  ':!src/NzbDrone.Core.Test/Files/Indexers/TorrentRss/ShowRSS.info.xml'
+  ':!src/NzbDrone.Core.Test/Files/Indexers/Torznab/torznab_game_caps.xml'
 )
 
-counts=$(git grep -c -i -E "$PATTERN" -- src frontend "${EXCLUDES[@]}" || true)
+# Anchors of the Sonarr wiki: another name would break the link.
+WIKI_ANCHORS='#series-mount-ro|#how-does-sonarr-find-episodes'
+
+# One "path:count" line per file.
+counts=$(git grep -n -i -E "$PATTERN" -- src frontend "${EXCLUDES[@]}" \
+  | grep -v -E "$WIKI_ANCHORS" | cut -d: -f1 | uniq -c | awk '{print $2 ":" $1}' || true)
 
 if [[ "${1:-}" == "--total" ]]; then
   echo "$counts" | awk -F: '{t += $NF} END {print t + 0}'
