@@ -140,9 +140,12 @@ namespace NzbDrone.App.Test
         [TestCase("index.html")]
         [TestCase("frontend/src/login.html")]
         [TestCase("frontend/src/logout.html")]
-        public void should_not_name_sonarr_on_a_page(string file)
+        public void should_only_name_sonarr_on_a_page_in_the_copyright_notice(string file)
         {
-            Read(file).Should().NotContainEquivalentOf("sonarr");
+            // The notice stays the one of Sonarr: the license asks to keep it
+            Regex.Replace(Read(file), @"<span>&copy;</span>\s*<span id=""year""></span>\s*<span>-</span>\s*<span>Sonarr</span>", string.Empty)
+                 .Should()
+                 .NotContainEquivalentOf("sonarr");
         }
 
         [TestCase("src/NzbDrone.Core/Localization/Core/en.json")]
