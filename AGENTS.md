@@ -366,6 +366,27 @@ non vérifié s'écrit « À CONFIRMER ».
 - `GameStatistics.ContentFileCount` compte les Contenus qui ont un
   fichier, pas les fichiers : un élément lié à deux Contenus compte pour
   deux (relevé dans le code le 2026-12-31 sur #7).
+- L'import d'une bibliothèque (`LibraryImportService`, commande
+  `LibraryImport`) lie des éléments là où ils sont et ne touche jamais au
+  disque. Il ajoute un Jeu par `AddGameService.AddGameWithContents`, qui crée
+  les Contenus avant de rendre la main. `AddGame` laisse ce travail à une
+  commande en file : l'attendre depuis une autre commande peut bloquer (trois
+  fils, et une commande exclusive arrête la file), et le scan qui la suit
+  lierait lui-même des éléments. Le Jeu ajouté n'est surveillé qu'une fois son
+  élément lié, sinon il serait téléchargé (décidé le 2027-01-01 sur #7).
+- La table `Contents` n'a pas d'index unique sur (`GameId`, `PlatformId`,
+  `ContentNumber`) : deux rafraîchissements du même Jeu en même temps créent
+  ses Contenus en double, sans erreur (relevé dans le code le 2027-01-01
+  sur #7).
+- Une commande rend un résultat détaillé dans son propre corps
+  (`LibraryImportElement.Result` et `Reason`), lu par `GET /command/{id}` et
+  SignalR. La base ne garde que le corps envoyé : le résultat se perd avec la
+  file, cinq minutes au moins après la fin. Laisse ces champs hors de
+  l'égalité, sinon la même commande envoyée deux fois s'exécute deux fois
+  (relevé dans le code le 2027-01-01 sur #7).
+- `GetFolderSize` lit chaque fichier : 24 s à froid, 12 s à chaud pour
+  30 729 fichiers sur le SSD du poste (mesuré le 2027-01-01). Une liste ne
+  donne la taille d'un dossier que sur demande.
 - `DiskElementTransferService` est le seul endroit qui déplace ou copie un
   jeu, et `RecycleBinProvider` le seul qui retire un jeu de la
   bibliothèque. Un jeu attend sous son propre nom dans un dossier
