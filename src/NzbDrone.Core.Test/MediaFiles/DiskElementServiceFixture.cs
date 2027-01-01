@@ -7,7 +7,6 @@ using NUnit.Framework;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.ContentImport;
-using NzbDrone.Core.RootFolders;
 using NzbDrone.Core.Test.Framework;
 
 namespace NzbDrone.Core.Test.MediaFiles
@@ -32,7 +31,6 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             Directory.CreateDirectory(_platformFolder);
             GivenPlatformFolders(_platformFolder);
-            Mocker.GetMock<IRootFolderService>().Setup(s => s.All()).Returns([]);
             Mocker.GetMock<IMediaFileService>()
                   .Setup(s => s.GetFilesByPlatform(It.IsAny<int>()))
                   .Returns<int>(id => _files.Where(f => f.PlatformId == id).ToList());
@@ -207,15 +205,6 @@ namespace NzbDrone.Core.Test.MediaFiles
             VerifyRefused(GivenLinked(1, "Game"), "platform");
             VerifyRefused(GivenLinked(1, "nes"), "platform");
             VerifyAccepted(GivenLinked(1, "nes2"));
-        }
-
-        [Test]
-        public void should_never_allow_the_removal_of_an_element_that_holds_a_root_folder()
-        {
-            Mocker.GetMock<IRootFolderService>().Setup(s => s.All()).Returns([new RootFolder { Path = Path.Combine(_platformFolder, "Game", "root") }]);
-
-            VerifyRefused(GivenLinked(1, "Game"), "root folder");
-            VerifyAccepted(GivenLinked(1, "Game2"));
         }
 
         [Test]

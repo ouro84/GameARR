@@ -9,14 +9,13 @@ using NzbDrone.Core.Download.Clients;
 using NzbDrone.Core.HealthCheck;
 using NzbDrone.Core.HealthCheck.Checks;
 using NzbDrone.Core.Localization;
-using NzbDrone.Core.RootFolders;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.HealthCheck.Checks
 {
     [TestFixture]
-    public class DownloadClientRootFolderCheckFixture : CoreTest<DownloadClientRootFolderCheck>
+    public class DownloadClientPlatformFolderCheckFixture : CoreTest<DownloadClientPlatformFolderCheck>
     {
         private readonly string _downloadRootPath = @"c:\Test".AsOsAgnostic();
 
@@ -61,8 +60,6 @@ namespace NzbDrone.Core.Test.HealthCheck.Checks
             Mocker.GetMock<ILocalizationService>()
                 .Setup(s => s.GetLocalizedString(It.IsAny<string>(), It.IsAny<Dictionary<string, object>>()))
                 .Returns<string, Dictionary<string, object>>((key, tokens) => $"{key} {string.Join(" ", tokens.Values)}");
-
-            Mocker.GetMock<IRootFolderService>().Setup(s => s.All()).Returns([]);
         }
 
         [TestCase("c:\\Test")]

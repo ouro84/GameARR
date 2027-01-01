@@ -5,7 +5,6 @@ using NUnit.Framework;
 using NzbDrone.Common.Disk;
 using NzbDrone.Core.Download.Clients.rTorrent;
 using NzbDrone.Core.Download.Clients.RTorrent;
-using NzbDrone.Core.RootFolders;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Test.Common;
 
@@ -17,7 +16,6 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.RTorrentTests
         [SetUp]
         public void Setup()
         {
-            Mocker.GetMock<IRootFolderService>().Setup(s => s.All()).Returns([]);
             Mocker.GetMock<IDiskProvider>().Setup(s => s.FolderExists(It.IsAny<string>())).Returns(true);
 
             GivenPlatformFolders(@"D:\Jeux\snes".AsOsAgnostic(), @"E:\".AsOsAgnostic());

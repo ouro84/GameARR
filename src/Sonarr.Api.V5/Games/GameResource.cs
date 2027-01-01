@@ -105,9 +105,4 @@ public static class GameResourceMapper
     {
         return games.Select(s => ToResource(s, includePortImages)).ToList();
     }
-
-    public static List<Game> ToModel(this IEnumerable<GameResource> resources)
-    {
-        return resources.Select(ToModel).ToList();
-    }
 }
