@@ -11,6 +11,7 @@ namespace NzbDrone.Core.Platforms;
 public static class PlatformCatalog
 {
     public const string PcKey = "pc";
+    public const string Ps3Key = "ps3";
 
     public static readonly IReadOnlyList<PlatformDefinition> All =
     [
@@ -26,8 +27,8 @@ public static class PlatformCatalog
         new("n64", "N64", "n64", ["N64", "NINTENDO64"], ["N64", "Z64", "V64", "ZIP", "7Z"], [4]),
 
         // "GC" and "GCN" not measured
-        new("gamecube", "GameCube", "gc", ["NGC", "GAMECUBE", "GC", "GCN"], ["ISO", "RVZ", "CISO", "GCZ"], [21]),
-        new("wii", "Wii", "wii", ["WII"], ["WBFS", "ISO", "RVZ"], [5]),
+        new("gamecube", "GameCube", "gc", ["NGC", "GAMECUBE", "GC", "GCN"], ["ISO", "RVZ", "CISO", "GCZ"], [21], ReadsPlaylists: true),
+        new("wii", "Wii", "wii", ["WII"], ["WBFS", "ISO", "RVZ"], [5], ReadsPlaylists: true),
         new("wiiu", "Wii U", "wiiu", ["WIIU"], ["WUA", "WUX", "WUD", "RPX"], [41]),
         new("switch", "Switch", "switch", ["SWITCH", "NSW"], ["NSP", "XCI", "NSZ", "XCZ"], [130], ["NSZ", "XCZ"]),
 
@@ -47,25 +48,25 @@ public static class PlatformCatalog
         new("3ds", "3DS", "n3ds", ["3DS", "N3DS", "NINTENDO3DS"], ["3DS", "CIA", "CCI"], [37], ["CIA"]),
 
         // "PSX" and "PSONE" not measured
-        new("ps1", "PS1", "psx", ["PS1", "PSX", "PSONE"], ["BIN/CUE", "CHD", "PBP"], [7]),
-        new("ps2", "PS2", "ps2", ["PS2"], ["ISO", "CHD", "IMG", "CSO"], [8]),
-        new("ps3", "PS3", "ps3", ["PS3"], ["ISO", "PKG", "JB"], [9], ["PKG"]),
+        new("ps1", "PS1", "psx", ["PS1", "PSX", "PSONE"], ["BIN/CUE", "CHD", "PBP"], [7], ReadsPlaylists: true),
+        new("ps2", "PS2", "ps2", ["PS2"], ["ISO", "CHD", "IMG", "CSO"], [8], ReadsPlaylists: true),
+        new(Ps3Key, "PS3", "ps3", ["PS3"], ["ISO", "PKG", "JB"], [9], ["PKG"]),
         new("psp", "PSP", "psp", ["PSP"], ["ISO", "CSO", "CHD", "PBP"], [38]),
 
         // Not measured
         new("psvita", "PS Vita", "psvita", ["PSVITA", "PSV", "VITA"], ["VPK", "PKG"], [46], ["VPK", "PKG"]),
 
         // Not measured
-        new("mastersystem", "Master System", "mastersystem", ["MASTERSYSTEM", "SMS"], ["SMS", "ZIP", "7Z"], [64]),
+        new("mastersystem", "Master System", "mastersystem", ["MASTERSYSTEM", "SMS"], ["SMS", "ZIP", "7Z"], [64], ReadsPlaylists: true),
 
         // Not measured
-        new("megadrive", "Mega Drive", "megadrive", ["MEGADRIVE", "MD", "GENESIS"], ["MD", "GEN", "SMD", "ZIP", "7Z"], [29]),
+        new("megadrive", "Mega Drive", "megadrive", ["MEGADRIVE", "MD", "GENESIS"], ["MD", "GEN", "SMD", "ZIP", "7Z"], [29], ReadsPlaylists: true),
 
         // Not measured
-        new("saturn", "Saturn", "saturn", ["SATURN", "SS"], ["CHD", "BIN/CUE", "GDI", "CDI"], [32]),
+        new("saturn", "Saturn", "saturn", ["SATURN", "SS"], ["CHD", "BIN/CUE", "GDI", "CDI"], [32], ReadsPlaylists: true),
 
         // Not measured
-        new("dreamcast", "Dreamcast", "dreamcast", ["DREAMCAST", "DC"], ["CHD", "BIN/CUE", "GDI", "CDI"], [23]),
+        new("dreamcast", "Dreamcast", "dreamcast", ["DREAMCAST", "DC"], ["CHD", "BIN/CUE", "GDI", "CDI"], [23], ReadsPlaylists: true),
 
         // Not measured
         new("xbox", "Xbox", "xbox", ["XBOX"], ["ISO", "XEX", "GOD"], [11], ["XEX", "GOD"]),

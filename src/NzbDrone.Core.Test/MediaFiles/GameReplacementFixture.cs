@@ -277,6 +277,7 @@ namespace NzbDrone.Core.Test.MediaFiles
                 Mocker.Resolve<IMediaFileAttributeService>(),
                 Mocker.Resolve<IImportScript>(),
                 new LibraryElementService(Mocker.Resolve<IMediaFileService>(), GetElementService(disk), Mocker.Resolve<IPlatformPathService>(), disk),
+                new ElementLayoutService(disk, GetElementService(disk), Mocker.Resolve<IPlatformService>(), TestLogger),
                 config,
                 Mocker.Resolve<IPlatformPathService>(),
                 TestLogger);

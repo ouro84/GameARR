@@ -328,6 +328,27 @@ non vérifié s'écrit « À CONFIRMER ».
   casse, un fichier face à un dossier, un élément inconnu : tout refuse,
   avant le transfert et avant le script d'import (décidé le 2026-12-31
   sur #7).
+- ES-DE affiche un dossier comme un seul jeu s'il s'appelle `X.m3u` et
+  contient `X.m3u`, ou s'il s'appelle `X.ps3`. `ElementLayoutService` est
+  le seul endroit qui choisit ce suffixe ; il ne fait que lire. Dans le
+  doute (ordre des disques incertain, plusieurs `.m3u`, `.m3u` qui ne liste
+  pas les disques, image non comptée), le dossier garde un nom simple et
+  rien n'y change. `DiskElementTransferService` crée ou renomme le `.m3u`
+  dans le dossier temporaire, avant la mise en place, et le défait si la
+  suite échoue. Un `.m3u` créé s'écrit à part puis prend sa place d'un seul
+  renommage : une coupure n'en laisse pas un morceau dans le jeu (décidé
+  le 2027-01-01 sur #7). Un fichier du jeu n'est jamais ouvert en
+  écriture : il peut être un lien physique vers le téléchargement (décidé
+  le 2026-12-31 sur #7).
+- `PlatformDefinition.ReadsPlaylists` suit la liste des extensions
+  d'ES-DE, `resources/systems/{windows,linux}/es_systems.xml` du dépôt
+  `es-de/emulationstation-de`, branche `master` : `.m3u` pour `psx`,
+  `ps2`, `gc`, `wii`, `saturn`, `dreamcast`, `mastersystem` et
+  `megadrive` (lu le 2026-12-31). ES-DE ne liste pas `.cue` pour `ps2` :
+  un jeu PS2 en `.cue` ne reçoit pas de `.m3u`.
+- À CONFIRMER, aucun émulateur n'a été essayé : la lecture d'un `.m3u` en
+  UTF-8 avec des accents, des chemins `CD1/disc.cue` avec `/` sous
+  Windows, et des disques `.pbp`, `.gdi` ou PS2 listés dans un `.m3u`.
 - Rien ne quitte la bibliothèque sans l'accord de
   `DiskElementService.CanRemove(ContentFile)` : la suppression d'un Jeu
   efface ses éléments un par un, jamais un dossier de Plateforme. Un élément égal à
@@ -346,10 +367,12 @@ non vérifié s'écrit « À CONFIRMER ».
   bibliothèque. Un jeu attend sous son propre nom dans un dossier
   temporaire à côté de sa destination :
   `.copying-` (copie, la source est intacte), `.importing-` (nouveau jeu
-  déplacé), `.replaced-` (ancien jeu mis de côté), `.deleting-`
-  (suppression commencée). Après une coupure, le scan du dossier remet en place
-  un `.replaced-` encore lié en base, finit un `.deleting-`, et signale les
-  autres sans y toucher : ils peuvent être la seule copie du jeu
+  déplacé), `.replaced-` (ancien jeu mis de côté, ou jeu en cours de
+  renommage, sous le nom que porte sa ligne en base), `.deleting-`
+  (suppression commencée, ou `.m3u` en cours d'écriture). Après une
+  coupure, le scan du dossier remet en place un `.replaced-` encore
+  lié en base, finit un `.deleting-`, et signale les autres sans y
+  toucher : ils peuvent être la seule copie du jeu
   (`AbandonedElementService`, décidé le 2026-12-31 sur #88).
 - `DownloadRemovalService` est le seul endroit qui demande à un client de
   téléchargement de supprimer un téléchargement avec ses données : il

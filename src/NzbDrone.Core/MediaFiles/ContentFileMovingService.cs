@@ -30,6 +30,7 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IMediaFileAttributeService _mediaFileAttributeService;
         private readonly IImportScript _scriptImportDecider;
         private readonly ILibraryElementService _libraryElementService;
+        private readonly IElementLayoutService _elementLayoutService;
         private readonly IConfigService _configService;
         private readonly IPlatformPathService _platformPathService;
         private readonly Logger _logger;
@@ -42,6 +43,7 @@ namespace NzbDrone.Core.MediaFiles
                                 IMediaFileAttributeService mediaFileAttributeService,
                                 IImportScript scriptImportDecider,
                                 ILibraryElementService libraryElementService,
+                                IElementLayoutService elementLayoutService,
                                 IConfigService configService,
                                 IPlatformPathService platformPathService,
                                 Logger logger)
@@ -54,6 +56,7 @@ namespace NzbDrone.Core.MediaFiles
             _mediaFileAttributeService = mediaFileAttributeService;
             _scriptImportDecider = scriptImportDecider;
             _libraryElementService = libraryElementService;
+            _elementLayoutService = elementLayoutService;
             _configService = configService;
             _platformPathService = platformPathService;
             _logger = logger;
@@ -67,37 +70,40 @@ namespace NzbDrone.Core.MediaFiles
 
         private ContentFile MoveContentFile(ContentFile contentFile, Game game, List<Content> contents)
         {
-            var filePath = _buildFileNames.BuildFilePath(contents.First(), game, contentFile, contentFile.GetExtension());
+            var layout = _elementLayoutService.Read(contentFile, GetPath(contentFile));
+            var filePath = _buildFileNames.BuildFilePath(contents.First(), game, contentFile, layout.Extension);
 
             _logger.Debug("Renaming content file: {0} to {1}", contentFile, filePath);
 
-            return TransferFile(contentFile, game, contents, filePath, TransferMode.Move);
+            return TransferFile(contentFile, game, contents, filePath, layout, TransferMode.Move);
         }
 
         public ContentFile MoveContentFile(ContentFile contentFile, LocalContent localContent, IElementReplacement replacement = null)
         {
-            var filePath = _buildFileNames.BuildFilePath(localContent.Contents.First(), localContent.Game, contentFile, contentFile.GetExtension(), null, localContent.CustomFormats);
+            var layout = _elementLayoutService.Read(contentFile, contentFile.Path);
+            var filePath = _buildFileNames.BuildFilePath(localContent.Contents.First(), localContent.Game, contentFile, layout.Extension, null, localContent.CustomFormats);
 
             _logger.Debug("Moving content file: {0} to {1}", contentFile.Path, filePath);
 
-            return TransferFile(contentFile, localContent.Game, localContent.Contents, filePath, TransferMode.Move, localContent, replacement);
+            return TransferFile(contentFile, localContent.Game, localContent.Contents, filePath, layout, TransferMode.Move, localContent, replacement);
         }
 
         public ContentFile CopyContentFile(ContentFile contentFile, LocalContent localContent, IElementReplacement replacement = null)
         {
-            var filePath = _buildFileNames.BuildFilePath(localContent.Contents.First(), localContent.Game, contentFile, contentFile.GetExtension(), null, localContent.CustomFormats);
+            var layout = _elementLayoutService.Read(contentFile, contentFile.Path);
+            var filePath = _buildFileNames.BuildFilePath(localContent.Contents.First(), localContent.Game, contentFile, layout.Extension, null, localContent.CustomFormats);
 
             if (_configService.CopyUsingHardlinks)
             {
                 _logger.Debug("Attempting to hardlink content file: {0} to {1}", contentFile.Path, filePath);
-                return TransferFile(contentFile, localContent.Game, localContent.Contents, filePath, TransferMode.HardLinkOrCopy, localContent, replacement);
+                return TransferFile(contentFile, localContent.Game, localContent.Contents, filePath, layout, TransferMode.HardLinkOrCopy, localContent, replacement);
             }
 
             _logger.Debug("Copying content file: {0} to {1}", contentFile.Path, filePath);
-            return TransferFile(contentFile, localContent.Game, localContent.Contents, filePath, TransferMode.Copy, localContent, replacement);
+            return TransferFile(contentFile, localContent.Game, localContent.Contents, filePath, layout, TransferMode.Copy, localContent, replacement);
         }
 
-        private ContentFile TransferFile(ContentFile contentFile, Game game, List<Content> contents, string destinationFilePath, TransferMode mode, LocalContent localContent = null, IElementReplacement replacement = null)
+        private ContentFile TransferFile(ContentFile contentFile, Game game, List<Content> contents, string destinationFilePath, ElementLayout layout, TransferMode mode, LocalContent localContent = null, IElementReplacement replacement = null)
         {
             Ensure.That(contentFile, () => contentFile).IsNotNull();
             Ensure.That(game, () => game).IsNotNull();
@@ -105,14 +111,15 @@ namespace NzbDrone.Core.MediaFiles
 
             _platformPathService.EnsureUsable(contentFile.PlatformId);
 
-            var contentFilePath = contentFile.Path ?? _platformPathService.GetPath(contentFile);
+            var contentFilePath = GetPath(contentFile);
 
             if (!_diskProvider.ElementExists(contentFilePath))
             {
                 throw new FileNotFoundException("Content file path does not exist", contentFilePath);
             }
 
-            if (contentFilePath == destinationFilePath)
+            // A script may have given its name to a folder and left its playlist to GameARR
+            if (contentFilePath == destinationFilePath && layout.IsReady(Path.GetFileName(destinationFilePath)))
             {
                 throw new SameFilenameException("File not moved, source and destination are the same", contentFilePath);
             }
@@ -153,7 +160,7 @@ namespace NzbDrone.Core.MediaFiles
             }
             else
             {
-                _transferService.Transfer(contentFilePath, destinationFilePath, mode, replacement);
+                _transferService.Transfer(contentFilePath, destinationFilePath, mode, replacement, layout);
             }
 
             // The game is in place: from here on, nothing may fail the import
@@ -186,6 +193,11 @@ namespace NzbDrone.Core.MediaFiles
             }
 
             return contentFile;
+        }
+
+        private string GetPath(ContentFile contentFile)
+        {
+            return contentFile.Path ?? _platformPathService.GetPath(contentFile);
         }
     }
 }

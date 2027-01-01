@@ -88,6 +88,7 @@ namespace NzbDrone.Core.Test.Framework
             Mocker.SetConstant<IGameService>(Mocker.Resolve<GameService>());
             Mocker.SetConstant<IDiskElementService>(Mocker.Resolve<DiskElementService>());
             Mocker.SetConstant<ILibraryElementService>(Mocker.Resolve<LibraryElementService>());
+            Mocker.SetConstant<IElementLayoutService>(Mocker.Resolve<ElementLayoutService>());
             Mocker.SetConstant<IDiskElementTransferService>(Mocker.Resolve<DiskElementTransferService>());
             Mocker.SetConstant<IRecycleBinProvider>(Mocker.Resolve<RecycleBinProvider>());
 

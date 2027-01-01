@@ -36,6 +36,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             Mocker.GetMock<IMediaFileService>().Setup(s => s.GetFilesByPlatform(1)).Returns([]);
 
             Mocker.SetConstant<ILibraryElementService>(Mocker.Resolve<LibraryElementService>());
+            Mocker.SetConstant<IElementLayoutService>(Mocker.Resolve<ElementLayoutService>());
             Mocker.SetConstant<IDiskElementTransferService>(Mocker.Resolve<DiskElementTransferService>());
             Mocker.SetConstant<IMoveContentFiles>(Mocker.Resolve<ContentFileMovingService>());
         }
