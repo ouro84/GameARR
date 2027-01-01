@@ -405,7 +405,7 @@
   --progressBarFrontTextColor: oklch(90% 0.007 260);
   --progressBarBackTextColor: oklch(90% 0.007 260);
   --progressBarBackgroundColor: oklch(36% 0.016 260);
-  --progressBarPrimaryColor: color-mix(in oklab, var(--accent) 80%, oklch(0% 0 0));
+  --progressBarPrimaryColor: color-mix(in oklab, var(--infoColor) 80%, oklch(0% 0 0));
   --progressBarSuccessColor: color-mix(in oklab, var(--successColor) 80%, oklch(0% 0 0));
   --progressBarDangerColor: color-mix(in oklab, var(--dangerColor) 80%, oklch(0% 0 0));
   --progressBarWarningColor: color-mix(in oklab, var(--warningColor) 80%, oklch(0% 0 0));
@@ -435,7 +435,7 @@
 }
 
 [data-color-impaired] {
-  --progressBarPrimaryColor: color-mix(in oklab, var(--accent) 87%, oklch(0% 0 0));
+  --progressBarPrimaryColor: oklch(68% 0.113 215);
   --progressBarSuccessColor: var(--successColor);
   --progressBarDangerColor: var(--dangerColor);
   --progressBarWarningColor: var(--warningColor);
@@ -448,7 +448,7 @@
 }
 
 [data-theme=dark][data-color-impaired] {
-  --progressBarPrimaryColor: color-mix(in oklab, var(--accent) 80%, oklch(0% 0 0));
+  --progressBarPrimaryColor: color-mix(in oklab, var(--infoColor) 80%, oklch(0% 0 0));
   --progressBarSuccessColor: color-mix(in oklab, var(--successColor) 80%, oklch(0% 0 0));
   --progressBarDangerColor: color-mix(in oklab, var(--dangerColor) 80%, oklch(0% 0 0));
   --progressBarWarningColor: color-mix(in oklab, var(--warningColor) 80%, oklch(0% 0 0));
