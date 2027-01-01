@@ -74,6 +74,22 @@ namespace NzbDrone.Api.Test.v5.ContentFiles
         }
 
         [Test]
+        public void should_unlink_the_other_files_when_one_is_refused_and_delete_none()
+        {
+            Mocker.GetMock<IUserUnlinkedElementService>()
+                  .Setup(s => s.Unlink(_files[0]))
+                  .Throws(new NzbDroneClientException(HttpStatusCode.Conflict, "'one.iso' was not unlinked. {0}", "reason"));
+
+            var exception = Assert.Throws<NzbDroneClientException>(() => Subject.UnlinkContentFiles(new ContentFileListResource { ContentFileIds = [1, 2, 3] }));
+
+            exception.StatusCode.Should().Be(HttpStatusCode.Conflict);
+            exception.Message.Should().Be("'one.iso' was not unlinked. reason");
+            Mocker.GetMock<IUserUnlinkedElementService>().Verify(v => v.Unlink(_files[1]), Times.Once());
+            Mocker.GetMock<IUserUnlinkedElementService>().Verify(v => v.Unlink(_files[2]), Times.Once());
+            Mocker.GetMock<IDeleteMediaFiles>().VerifyNoOtherCalls();
+        }
+
+        [Test]
         public void should_give_each_updated_file_its_path_in_the_folder_of_its_platform()
         {
             var resources = _files.ConvertAll(f => new ContentFileResource { Id = f.Id });
