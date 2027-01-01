@@ -4757,6 +4757,43 @@
         }
       }
     },
+    "/api/v5/libraryimport": {
+      "get": {
+        "tags": [
+          "LibraryImport"
+        ],
+        "parameters": [
+          {
+            "name": "platformId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "includeFolderSizes",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LibraryFolderResource"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v5/localization": {
       "get": {
         "tags": [
@@ -9154,6 +9191,7 @@
           "passwordResetTokenConfigured",
           "platformFolderConflict",
           "platformFolderMissing",
+          "platformFolderNotSet",
           "platformFolderUnplugged",
           "proxyFailed",
           "proxyResolveIp",
@@ -9784,6 +9822,66 @@
             "type": "string",
             "nullable": true,
             "readOnly": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "LibraryElementResource": {
+        "required": [
+          "name",
+          "title"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "isFolder": {
+            "type": "boolean"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "year": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "gameId": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "hasFile": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "LibraryFolderResource": {
+        "type": "object",
+        "properties": {
+          "platformId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "unusableReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "elements": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LibraryElementResource"
+            },
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -12362,6 +12460,9 @@
     },
     {
       "name": "Language"
+    },
+    {
+      "name": "LibraryImport"
     },
     {
       "name": "Localization"
