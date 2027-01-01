@@ -1,9 +1,7 @@
 import { keepPreviousData } from '@tanstack/react-query';
-import { useEffect, useMemo } from 'react';
+import { useEffect } from 'react';
 import useApiQuery from 'Helpers/Hooks/useApiQuery';
-import clientSideFilterAndSort from 'Utilities/Filter/clientSideFilterAndSort';
 import Content from './Content';
-import { useContentOptions } from './contentOptionsStore';
 import { setContentQueryKey } from './useContent';
 
 const DEFAULT_CONTENTS: Content[] = [];
@@ -75,25 +73,3 @@ const useContents = (
 };
 
 export default useContents;
-
-export const usePortContents = (gameId: number, platformId: number) => {
-  const { data, ...result } = useContents({ gameId });
-  const { sortKey, sortDirection } = useContentOptions();
-
-  const portContents = useMemo(() => {
-    const { data: portContents } = clientSideFilterAndSort(
-      data.filter((content) => content.platformId === platformId),
-      {
-        sortKey,
-        sortDirection,
-      }
-    );
-
-    return portContents;
-  }, [data, platformId, sortKey, sortDirection]);
-
-  return {
-    ...result,
-    data: portContents,
-  };
-};

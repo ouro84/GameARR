@@ -4,6 +4,7 @@ import {
   useIsQueueDetailsLoaded,
   useQueueItemForContent,
 } from 'Activity/Queue/Details/QueueDetailsProvider';
+import getQueueProgress from 'Activity/Queue/getQueueProgress';
 import getQueueStatus from 'Activity/Queue/getQueueStatus';
 import QueueStatusMessages from 'Activity/Queue/QueueStatusMessages';
 import getStatusStyle from 'Calendar/getStatusStyle';
@@ -51,16 +52,16 @@ function getStatusText(status: CalendarStatus, releaseDate?: string) {
   }
 }
 
-function QueueLabel({
-  title,
-  size,
-  sizeLeft,
-  status,
-  trackedDownloadStatus,
-  trackedDownloadState,
-  statusMessages = [],
-  errorMessage,
-}: Queue) {
+function QueueLabel(queueItem: Queue) {
+  const {
+    title,
+    status,
+    trackedDownloadStatus,
+    trackedDownloadState,
+    statusMessages = [],
+    errorMessage,
+  } = queueItem;
+
   const {
     iconName,
     title: statusTitle,
@@ -74,15 +75,7 @@ function QueueLabel({
     errorMessage,
   });
 
-  const showProgress =
-    (status === 'downloading' || status === 'paused') &&
-    !hasWarning &&
-    !hasError &&
-    size > 0;
-
-  const progress = showProgress
-    ? Math.min(100, Math.max(0, Math.floor(100 - (sizeLeft / size) * 100)))
-    : null;
+  const progress = getQueueProgress(queueItem);
 
   return (
     <Popover

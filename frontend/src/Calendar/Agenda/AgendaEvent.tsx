@@ -14,10 +14,10 @@ import { useContentFile } from 'ContentFile/ContentFileProvider';
 import GamePoster from 'Game/GamePoster';
 import { useGame } from 'Game/useGames';
 import { icons, kinds } from 'Helpers/Props';
+import useGetPlatformName from 'Platform/useGetPlatformName';
 import { useUiSettingsValues } from 'Settings/UI/useUiSettings';
 import formatDateTime from 'Utilities/Date/formatDateTime';
 import formatTime from 'Utilities/Date/formatTime';
-import padNumber from 'Utilities/Number/padNumber';
 import translate from 'Utilities/String/translate';
 import styles from './AgendaEvent.module.css';
 
@@ -27,7 +27,6 @@ interface AgendaEventProps {
   contentFileId: number;
   title: string;
   platformId: number;
-  contentNumber: number;
   releaseDate: string;
   monitored: boolean;
   hasFile: boolean;
@@ -41,7 +40,6 @@ function AgendaEvent(props: AgendaEventProps) {
     contentFileId,
     title,
     platformId,
-    contentNumber,
     releaseDate,
     monitored,
     hasFile,
@@ -51,6 +49,7 @@ function AgendaEvent(props: AgendaEventProps) {
   const game = useGame(gameId)!;
   const contentFile = useContentFile(contentFileId);
   const queueItem = useQueueItemForContent(id);
+  const platform = useGetPlatformName()(platformId);
   const { longDateFormat, timeFormat } = useUiSettingsValues();
 
   const { showCoverArt, showContentInformation, showCutoffUnmetIcon } =
@@ -69,7 +68,7 @@ function AgendaEvent(props: AgendaEventProps) {
   );
   const eventLabel = translate('CalendarOpenContentDetails', {
     game: game.title,
-    content: `${platformId}x${padNumber(contentNumber, 2)}`,
+    platform,
     title,
     releaseDate: formatDateTime(releaseDate, longDateFormat, timeFormat),
     status: getCalendarStatusLabel(statusStyle),
@@ -109,8 +108,8 @@ function AgendaEvent(props: AgendaEventProps) {
           <div className={styles.gameTitle}>{game.title}</div>
 
           {showContentInformation ? (
-            <div className={styles.portContentNumber}>
-              {platformId}x{padNumber(contentNumber, 2)}
+            <div className={styles.platform}>
+              {platform}
               <div className={styles.contentSeparator}> - </div>
             </div>
           ) : null}

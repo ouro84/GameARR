@@ -4,6 +4,7 @@ import {
   addOrUpdateQueryClientItem,
   getValidationFailures,
 } from 'Helpers/Hooks/useApiMutation';
+import { QueryOptions } from 'Helpers/Hooks/useApiQuery';
 import Language from 'Language/Language';
 import Region from 'Region/Region';
 import {
@@ -69,8 +70,10 @@ export interface CopyFailure {
 const PATH = '/platform';
 const SENT_ONLY_IF_CHANGED: (keyof Platform)[] = ['path'];
 
-export const usePlatforms = () => {
-  return useProviderSettings<Platform>({ path: PATH });
+export const usePlatforms = (
+  queryOptions?: QueryOptions<Platform[]>['queryOptions']
+) => {
+  return useProviderSettings<Platform>({ path: PATH, queryOptions });
 };
 
 export const useManagePlatform = (id: number) => {

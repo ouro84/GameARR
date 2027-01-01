@@ -2,7 +2,7 @@ import React, { useCallback } from 'react';
 import Icon from 'Components/Icon';
 import Link from 'Components/Link/Link';
 import { icons } from 'Helpers/Props';
-import translate from 'Utilities/String/translate';
+import useGetPlatformName from 'Platform/useGetPlatformName';
 import styles from './SelectPortRow.module.css';
 
 interface SelectPortRowProps {
@@ -13,6 +13,8 @@ interface SelectPortRowProps {
 
 function SelectPortRow(props: SelectPortRowProps) {
   const { platformId, isSelected, onPortSelect } = props;
+
+  const getPlatformName = useGetPlatformName();
 
   const onPortSelectWrapper = useCallback(() => {
     onPortSelect(platformId);
@@ -26,7 +28,7 @@ function SelectPortRow(props: SelectPortRowProps) {
           name={isSelected ? icons.CHECK_SQUARE : icons.SQUARE}
         />
       )}
-      {translate('PortNumberToken', { platformId })}
+      {getPlatformName(platformId)}
     </Link>
   );
 }

@@ -202,6 +202,7 @@
   }
 }
 
+.portsDownloaded,
 .sizeOnDisk,
 .statusName,
 .publisher,
@@ -307,21 +308,6 @@
 .contentContainer {
   padding: 28px 32px 64px;
   background-color: var(--pageBackground);
-}
-
-.gameProgressLabel {
-  composes: label from 'Components/Label.module.css';
-
-  margin: 0;
-  padding: 6px 12px;
-  border: none;
-  border-radius: 999px;
-  background-color: var(--gameOverlayBackdrop);
-  color: color-mix(in oklch, var(--gameOverlayInk) 95%, transparent);
-  letter-spacing: 0.02em;
-  font-weight: 500;
-  font-size: 12px;
-  backdrop-filter: blur(8px);
 }
 
 @media (--breakpointSmall) {

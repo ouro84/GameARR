@@ -3,7 +3,7 @@ import React, { useCallback } from 'react';
 import MonitorToggleButton from 'Components/MonitorToggleButton';
 import { Statistics } from 'Game/Game';
 import { useTogglePortMonitored } from 'Game/useGames';
-import formatPort from 'Port/formatPort';
+import useGetPlatformName from 'Platform/useGetPlatformName';
 import translate from 'Utilities/String/translate';
 import styles from './PortPassPort.module.css';
 
@@ -28,6 +28,7 @@ function PortPassPort(props: PortPassPortProps) {
 
   const { contentFileCount, totalContentCount, percentOfContents } = statistics;
 
+  const getPlatformName = useGetPlatformName();
   const { togglePortMonitored, isTogglingPortMonitored } =
     useTogglePortMonitored(gameId);
   const onPortMonitoredPress = useCallback(() => {
@@ -43,7 +44,7 @@ function PortPassPort(props: PortPassPortProps) {
           onPress={onPortMonitoredPress}
         />
 
-        <span>{formatPort(platformId, true)}</span>
+        <span>{getPlatformName(platformId)}</span>
       </div>
 
       <div

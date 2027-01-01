@@ -20,10 +20,9 @@ import SelectLanguageModal from 'InteractiveImport/Language/SelectLanguageModal'
 import SelectPortModal from 'InteractiveImport/Port/SelectPortModal';
 import { ReleaseContent, useGrabRelease } from 'InteractiveSearch/useReleases';
 import Language from 'Language/Language';
-import formatPorts from 'Port/formatPorts';
+import useGetPlatformName from 'Platform/useGetPlatformName';
 import { useEnabledDownloadClients } from 'Settings/DownloadClients/DownloadClients/useDownloadClients';
 import ReleaseCriteria from 'typings/ReleaseCriteria';
-import padNumber from 'Utilities/Number/padNumber';
 import translate from 'Utilities/String/translate';
 import SelectDownloadClientModal from './DownloadClient/SelectDownloadClientModal';
 import OverrideMatchData from './OverrideMatchData';
@@ -82,16 +81,18 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
   const game: Game | undefined = useGame(gameId);
   const { data: downloadClients } = useEnabledDownloadClients(protocol);
 
+  const getPlatformName = useGetPlatformName();
+
   const contentInfo = useMemo(() => {
     return contents.map((content) => {
       return (
         <div key={content.id}>
-          {content.platformId}x{padNumber(content.contentNumber, 2)}
+          {getPlatformName(content.platformId)}
           {` - ${content.title}`}
         </div>
       );
     });
-  }, [contents]);
+  }, [contents, getPlatformName]);
 
   const onSelectModalClose = useCallback(() => {
     setSelectModalOpen(null);
@@ -223,11 +224,7 @@ function OverrideMatchModalContent(props: OverrideMatchModalContentProps) {
             title={translate('PortSingular')}
             data={
               <OverrideMatchData
-                value={
-                  platformIds.length > 1
-                    ? formatPorts(platformIds)
-                    : platformIds[0]
-                }
+                value={platformIds.map(getPlatformName).join(', ')}
                 isDisabled={!game}
                 onPress={onSelectPortPress}
               />

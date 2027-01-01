@@ -5,8 +5,10 @@ import Icon from 'Components/Icon';
 import Button from 'Components/Link/Button';
 import ClipboardButton from 'Components/Link/ClipboardButton';
 import ConfirmModal from 'Components/Modal/ConfirmModal';
+import Popover from 'Components/Tooltip/Popover';
 import ContentFormats from 'Content/ContentFormats';
 import getReleaseCriteriaSummary from 'Content/getReleaseCriteriaSummary';
+import IndexerFlags from 'Content/IndexerFlags';
 import { ContentFile } from 'ContentFile/ContentFile';
 import useModalOpenState from 'Helpers/Hooks/useModalOpenState';
 import { icons, kinds, sizes } from 'Helpers/Props';
@@ -73,6 +75,7 @@ function ContentFileCard({
     customFormats,
     customFormatScore,
     releaseGroup,
+    indexerFlags,
   } = contentFile;
 
   const [
@@ -160,6 +163,17 @@ function ContentFileCard({
 
         {releaseGroup ? (
           <FileChip label={translate('Group')}>{releaseGroup}</FileChip>
+        ) : null}
+
+        {indexerFlags ? (
+          <FileChip label={translate('IndexerFlags')}>
+            <Popover
+              anchor={<Icon name={icons.FLAG} />}
+              title={translate('IndexerFlags')}
+              body={<IndexerFlags indexerFlags={indexerFlags} />}
+              position="top"
+            />
+          </FileChip>
         ) : null}
       </div>
 

@@ -24,10 +24,10 @@ import {
   hasFetchedReleases,
   useClearReleasesOnUnmount,
 } from 'InteractiveSearch/useReleases';
+import useGetPlatformName from 'Platform/useGetPlatformName';
 import getGamePath from 'Utilities/Game/getGamePath';
 import translate from 'Utilities/String/translate';
 import ContentHistory from './History/ContentHistory';
-import PortContentNumber from './PortContentNumber';
 import ContentSearch from './Search/ContentSearch';
 import ContentSummary from './Summary/ContentSummary';
 import styles from './ContentDetailsModalContent.module.css';
@@ -60,6 +60,7 @@ function ContentDetailsModalContent({
   const [filter, setFilter] = useState('');
 
   const queryClient = useQueryClient();
+  const getPlatformName = useGetPlatformName();
 
   const [isInteractiveSearchOpen, setIsInteractiveSearchOpen] = useState(
     () =>
@@ -74,7 +75,7 @@ function ContentDetailsModalContent({
 
   const content = useContent(contentId, contentEntity) as Content;
 
-  const { contentFileId, platformId, contentNumber, monitored } = content;
+  const { contentFileId, platformId, monitored } = content;
 
   const { toggleContentsMonitored, isToggling } = useToggleContentsMonitored(
     getQueryKey(contentEntity)!
@@ -133,10 +134,7 @@ function ContentDetailsModalContent({
           <span className={styles.scopeSeparator}>/</span>
 
           <span className={styles.scopeContent}>
-            <PortContentNumber
-              platformId={platformId}
-              contentNumber={contentNumber}
-            />
+            {getPlatformName(platformId)}
           </span>
         </div>
 

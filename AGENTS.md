@@ -202,6 +202,15 @@ non vérifié s'écrit « À CONFIRMER ».
   pas les DLC, le fournisseur les rend donc avec le numéro 0 ; un DLC se
   retrouve par (`PlatformId`, `IgdbId`), jamais par ce 0 (décidé le
   2026-12-30 sur #3).
+- `Port.Monitored` ne dit pas si un Portage est cherché : le flux RSS, la
+  recherche des manquants et `PortSearchCommand` lisent `Game.Monitored`
+  et `Content.Monitored`. Les deux divergent quand un Contenu est surveillé
+  ou non à part, et `GameService.UpdateGame` applique l'état d'un Portage à
+  ses Contenus seulement si cet état change. `PUT /game/{id}/port`
+  l'applique donc toujours. À l'écran, un Portage est surveillé quand son
+  jeu de base l'est ; `GameSearchService` cherche les Plateformes qui ont un
+  Contenu surveillé. L'index des Jeux (filtres, fenêtre des Portages) lit
+  encore `Port.Monitored` (relevé dans le code le 2027-01-01 sur #19).
 - Un `.Returns<T1, T2, …>(…)` de Moq qui liste les types des paramètres
   compile encore quand la méthode simulée perd un paramètre, et échoue à
   l'exécution (« Invalid callback. Setup on method with 5 parameter(s) »).

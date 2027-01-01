@@ -25,6 +25,7 @@ import SelectPortModal from 'InteractiveImport/Port/SelectPortModal';
 import SelectReleaseGroupModal from 'InteractiveImport/ReleaseGroup/SelectReleaseGroupModal';
 import { useUpdateInteractiveImportItem } from 'InteractiveImport/useInteractiveImport';
 import Language from 'Language/Language';
+import useGetPlatformName from 'Platform/useGetPlatformName';
 import { CustomFormat } from 'Settings/CustomFormats/CustomFormats/useCustomFormats';
 import { SelectStateInputProps } from 'typings/props';
 import Rejection from 'typings/Rejection';
@@ -96,6 +97,7 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
     onValidRowChange,
   } = props;
 
+  const getPlatformName = useGetPlatformName();
   const { useIsSelected } = useSelect<InteractiveImport>();
   const isSelected = useIsSelected(id);
   const { updateInteractiveImportItem } = useUpdateInteractiveImportItem();
@@ -365,7 +367,7 @@ function InteractiveImportRow(props: InteractiveImportRowProps) {
         {showPlatformIdPlaceholder ? (
           <InteractiveImportRowCellPlaceholder />
         ) : (
-          platformId
+          platformId != null && getPlatformName(platformId)
         )}
 
         {isReprocessing && platformId == null ? (

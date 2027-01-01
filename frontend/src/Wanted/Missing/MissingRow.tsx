@@ -9,9 +9,9 @@ import Content from 'Content/Content';
 import ContentSearchCell from 'Content/ContentSearchCell';
 import ContentStatus from 'Content/ContentStatus';
 import ContentTitleLink from 'Content/ContentTitleLink';
-import PortContentNumber from 'Content/PortContentNumber';
 import GameTitleLink from 'Game/GameTitleLink';
 import { useGame } from 'Game/useGames';
+import useGetPlatformName from 'Platform/useGetPlatformName';
 import { SelectStateInputProps } from 'typings/props';
 import styles from './MissingRow.module.css';
 
@@ -20,7 +20,6 @@ interface MissingRowProps {
   gameId: number;
   contentFileId?: number;
   platformId: number;
-  contentNumber: number;
   releaseDate?: string;
   lastSearchTime?: string;
   title: string;
@@ -32,12 +31,12 @@ function MissingRow({
   gameId,
   contentFileId = 0,
   platformId,
-  contentNumber,
   releaseDate,
   lastSearchTime,
   title,
   columns,
 }: MissingRowProps) {
+  const getPlatformName = useGetPlatformName();
   const game = useGame(gameId);
   const { toggleSelected, useIsSelected } = useSelect<Content>();
   const isSelected = useIsSelected(id);
@@ -87,10 +86,7 @@ function MissingRow({
         if (name === 'contents.contentNumber') {
           return (
             <TableRowCell key={name} className={styles.content}>
-              <PortContentNumber
-                platformId={platformId}
-                contentNumber={contentNumber}
-              />
+              {getPlatformName(platformId)}
             </TableRowCell>
           );
         }
@@ -142,7 +138,6 @@ function MissingRow({
               gameId={game.id}
               gameTitle={game.title}
               platformId={platformId}
-              contentNumber={contentNumber}
               contentTitle={title}
               contentEntity="wanted.missing"
             />

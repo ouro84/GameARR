@@ -3,7 +3,7 @@ import Popover from 'Components/Tooltip/Popover';
 import Content from 'Content/Content';
 import ContentTitleLink from 'Content/ContentTitleLink';
 import Game from 'Game/Game';
-import padNumber from 'Utilities/Number/padNumber';
+import useGetPlatformName from 'Platform/useGetPlatformName';
 import translate from 'Utilities/String/translate';
 import styles from './ContentTitleCellContent.module.css';
 
@@ -18,6 +18,8 @@ export default function ContentTitleCellContent({
   isMultiPort,
   game,
 }: ContentTitleCellContentProps) {
+  const getPlatformName = useGetPlatformName();
+
   if (contents.length === 0 || !game) {
     return '-';
   }
@@ -46,14 +48,11 @@ export default function ContentTitleCellContent({
           {contents.map((content) => {
             return (
               <div key={content.id} className={styles.row}>
-                <div className={styles.contentNumber}>
-                  {isMultiPort
-                    ? `${content.platformId}x${padNumber(
-                        content.contentNumber,
-                        2
-                      )}`
-                    : content.contentNumber}
-                </div>
+                {isMultiPort ? (
+                  <div className={styles.platform}>
+                    {getPlatformName(content.platformId)}
+                  </div>
+                ) : null}
 
                 <ContentTitleLink
                   contentId={content.id}

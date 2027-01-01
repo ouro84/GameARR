@@ -1,0 +1,246 @@
+.card {
+  overflow: hidden;
+  border: 1px solid var(--borderColor);
+  border-radius: 12px;
+  background-color: var(--cardBackgroundColor);
+}
+
+.list,
+.tags {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.noPorts {
+  margin: 0;
+  color: var(--inkMuted);
+}
+
+/** Row of the table **/
+
+.row {
+  composes: row from 'Components/Table/TableRow.module.css';
+}
+
+.dlc {
+  background-color: color-mix(in oklab, var(--paperWarm) 50%, transparent);
+}
+
+.cell {
+  composes: cell from 'Components/Table/Cells/TableRowCell.module.css';
+
+  vertical-align: top;
+}
+
+.monitoredCell,
+.sizeCell,
+.dateCell,
+.actionsCell {
+  composes: cell;
+
+  width: 1%;
+  white-space: nowrap;
+}
+
+.monitoredCell {
+  text-align: center;
+}
+
+.nameCell {
+  composes: cell;
+
+  width: 20%;
+  white-space: normal;
+}
+
+.stateCell {
+  composes: cell;
+
+  width: 22%;
+  white-space: normal;
+}
+
+.fileCell {
+  composes: cell;
+
+  white-space: normal;
+}
+
+.dlc .nameCell {
+  padding-left: 28px;
+}
+
+.platform {
+  font-weight: 600;
+  font-size: 15px;
+
+  /* The name opens the details of the base game and keeps its look */
+  & button {
+    font-weight: inherit;
+  }
+}
+
+.dlcButton {
+  composes: link from 'Components/Link/Link.module.css';
+
+  display: inline-flex;
+  align-items: center;
+  margin-top: 4px;
+  color: var(--inkMuted);
+  font-weight: 500;
+  font-size: 12px;
+  gap: 4px;
+
+  &:hover {
+    color: var(--ink);
+  }
+}
+
+.fileName {
+  overflow-wrap: anywhere;
+}
+
+.secondary {
+  color: var(--inkMuted);
+  font-size: 12px;
+}
+
+/** State **/
+
+.state {
+  display: inline-flex;
+  align-items: flex-start;
+  font-weight: 600;
+  gap: 6px;
+}
+
+.stateIcon {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.progress {
+  margin-top: 6px;
+  max-width: 200px;
+}
+
+/** Actions **/
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.actionButton {
+  composes: button from 'Components/Link/IconButton.module.css';
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  width: 28px;
+  height: 28px;
+  color: var(--inkSoft);
+
+  &:disabled {
+    color: var(--iconButtonDisabledColor);
+  }
+}
+
+/** Item of the list on a small screen **/
+
+.item {
+  display: flex;
+  align-items: flex-start;
+  padding: 12px;
+  font-size: 13px;
+  gap: 8px;
+}
+
+.item.dlc {
+  padding-left: 28px;
+}
+
+.item + .item {
+  border-top: 1px solid var(--borderColor);
+}
+
+.itemContent {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  gap: 6px;
+}
+
+.itemHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.itemName {
+  min-width: 0;
+}
+
+.itemDate {
+  composes: secondary;
+
+  white-space: nowrap;
+}
+
+/** Platforms that are not monitored **/
+
+.otherPorts {
+  margin-top: 24px;
+}
+
+.otherPortsTitle {
+  margin: 0 0 10px;
+  color: var(--inkSoft);
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tag {
+  composes: link from 'Components/Link/Link.module.css';
+
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border: 1px solid var(--borderColor);
+  border-radius: 999px;
+  background-color: var(--cardBackgroundColor);
+  color: var(--inkSoft);
+  font-size: 13px;
+  gap: 8px;
+
+  &:hover {
+    background-color: var(--menuItemHoverBackgroundColor);
+    color: var(--ink);
+  }
+
+  &:disabled {
+    color: var(--disabledColor);
+    cursor: not-allowed;
+  }
+}
+
+.tagName {
+  font-weight: 600;
+}
+
+.tagDate {
+  color: var(--inkMuted);
+  font-size: 12px;
+}

@@ -1,4 +1,4 @@
-using System;
+using System.Collections.Generic;
 using System.Linq;
 using NLog;
 using NzbDrone.Common.Extensions;
@@ -41,39 +41,27 @@ namespace NzbDrone.Core.IndexerSearch
             var userInvokedSearch = message.Trigger == CommandTrigger.Manual;
             var searched = new SearchedReleases();
 
-            if (game.Ports.None(s => s.Monitored))
+            // The same flags as the RSS sync: a content can be monitored apart from its port
+            var platformIds = game.Monitored
+                ? _contentService.GetContentByGame(game.Id)
+                    .Where(c => c.Monitored)
+                    .Select(c => c.PlatformId)
+                    .Distinct()
+                    .Order()
+                    .ToList()
+                : new List<int>();
+
+            if (platformIds.Empty())
             {
-                _logger.Debug("No ports of {0} are monitored, searching for all monitored contents", game.Title);
-
-                var contents = _contentService.GetContentByGame(game.Id)
-                    .Where(e => e.Monitored &&
-                                !e.HasFile &&
-                                e.ReleaseDate.HasValue &&
-                                e.ReleaseDate.Value.Before(DateTime.UtcNow))
-                    .ToList();
-
-                foreach (var content in contents)
-                {
-                    var decisions = _releaseSearchService.ContentSearch(content, userInvokedSearch, false, searched).GetAwaiter().GetResult();
-                    var processDecisions = _processDownloadDecisions.ProcessDecisions(decisions).GetAwaiter().GetResult();
-                    downloadedCount += processDecisions.Grabbed.Count;
-                }
+                _logger.Debug("Nothing is monitored for {0}, skipping search", game.Title);
             }
-            else
-            {
-                foreach (var port in game.Ports.OrderBy(s => s.PlatformId))
-                {
-                    if (!port.Monitored)
-                    {
-                        _logger.Debug("Platform {0} of {1} is not monitored, skipping search", port.PlatformId, game.Title);
-                        continue;
-                    }
 
-                    var upgradeAllowed = _platformService.GetById(port.PlatformId).PreferenceProfile.UpgradeAllowed;
-                    var decisions = _releaseSearchService.PortSearch(message.GameId, port.PlatformId, !upgradeAllowed, true, userInvokedSearch, false, searched).GetAwaiter().GetResult();
-                    var processDecisions = _processDownloadDecisions.ProcessDecisions(decisions).GetAwaiter().GetResult();
-                    downloadedCount += processDecisions.Grabbed.Count;
-                }
+            foreach (var platformId in platformIds)
+            {
+                var upgradeAllowed = _platformService.GetById(platformId).PreferenceProfile.UpgradeAllowed;
+                var decisions = _releaseSearchService.PortSearch(message.GameId, platformId, !upgradeAllowed, true, userInvokedSearch, false, searched).GetAwaiter().GetResult();
+                var processDecisions = _processDownloadDecisions.ProcessDecisions(decisions).GetAwaiter().GetResult();
+                downloadedCount += processDecisions.Grabbed.Count;
             }
 
             _logger.ProgressInfo("Game search completed. {0} reports downloaded.", downloadedCount);

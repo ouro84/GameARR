@@ -12,7 +12,7 @@ import ModalContent from 'Components/Modal/ModalContent';
 import ModalFooter from 'Components/Modal/ModalFooter';
 import ModalHeader from 'Components/Modal/ModalHeader';
 import { kinds } from 'Helpers/Props';
-import formatPort from 'Port/formatPort';
+import useGetPlatformName from 'Platform/useGetPlatformName';
 import { useNamingSettings } from 'Settings/MediaManagement/Naming/useNamingSettings';
 import { CheckInputChanged } from 'typings/inputs';
 import translate from 'Utilities/String/translate';
@@ -41,6 +41,7 @@ function OrganizePreviewModalContentInner({
   platformId,
   onModalClose,
 }: OrganizePreviewModalContentProps) {
+  const getPlatformName = useGetPlatformName();
   const executeCommand = useExecuteCommand();
   const {
     items,
@@ -96,7 +97,7 @@ function OrganizePreviewModalContentInner({
         {platformId == null
           ? translate('OrganizeModalHeader')
           : translate('OrganizeModalHeaderPort', {
-              port: formatPort(platformId),
+              port: getPlatformName(platformId),
             })}
       </ModalHeader>
 

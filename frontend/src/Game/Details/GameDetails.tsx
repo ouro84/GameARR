@@ -21,9 +21,9 @@ import PageContentBody from 'Components/Page/PageContentBody';
 import { OverflowDivider } from 'Components/Page/Toolbar/Overflow';
 import PageToolbar from 'Components/Page/Toolbar/PageToolbar';
 import PageToolbarSeparator from 'Components/Page/Toolbar/PageToolbarSeparator';
-import PageToolbarSpacer from 'Components/Page/Toolbar/PageToolbarSpacer';
 import ToolbarItem from 'Components/Page/Toolbar/ToolbarItem';
 import Tooltip from 'Components/Tooltip/Tooltip';
+import Content from 'Content/Content';
 import useContents from 'Content/useContents';
 import useContentFiles from 'ContentFile/useContentFiles';
 import DeleteGameModal from 'Game/Delete/DeleteGameModal';
@@ -48,22 +48,33 @@ import {
   unregisterPagePopulator,
 } from 'Utilities/pagePopulator';
 import translate from 'Utilities/String/translate';
-import toggleSelected from 'Utilities/Table/toggleSelected';
 import GameDetailsLinks from './GameDetailsLinks';
-import GameDetailsPort from './GameDetailsPort';
 import GameDetailsProvider from './GameDetailsProvider';
-import GameProgressLabel from './GameProgressLabel';
+import GamePorts from './GamePorts';
 import GameTags from './GameTags';
+import { isBaseGame } from './getGamePorts';
 import styles from './GameDetails.module.css';
 
 function getFanartUrl(images: Image[]) {
   return images.find((image) => image.coverType === 'fanart')?.url;
 }
 
-interface ExpandedState {
-  allExpanded: boolean;
-  allCollapsed: boolean;
-  ports: Record<number, boolean>;
+function getPortsDownloadedMessage(contents: ReadonlyArray<Content>) {
+  const monitoredPorts = contents.filter((c) => isBaseGame(c) && c.monitored);
+  const monitored = monitoredPorts.length;
+  const downloaded = monitoredPorts.filter((c) => c.contentFileId).length;
+
+  if (!monitored) {
+    return translate('NoMonitoredPorts');
+  }
+
+  if (monitored === 1) {
+    return translate('PortDownloadedOfOneMonitored', { downloaded });
+  }
+
+  return downloaded > 1
+    ? translate('PortsDownloadedOfMonitored', { downloaded, monitored })
+    : translate('PortDownloadedOfMonitored', { downloaded, monitored });
 }
 
 interface GameDetailsProps {
@@ -197,11 +208,6 @@ function GameDetails({ gameId }: GameDetailsProps) {
   const [isGameHistoryModalOpen, setIsGameHistoryModalOpen] = useState(false);
   const [isMonitorOptionsModalOpen, setIsMonitorOptionsModalOpen] =
     useState(false);
-  const [expandedState, setExpandedState] = useState<ExpandedState>({
-    allExpanded: false,
-    allCollapsed: false,
-    ports: {},
-  });
   const wasRefreshing = usePrevious(isRefreshing);
   const wasRenaming = usePrevious(isRenaming);
 
@@ -253,53 +259,6 @@ function GameDetails({ gameId }: GameDetailsProps) {
   const handleMonitorOptionsClose = useCallback(() => {
     setIsMonitorOptionsModalOpen(false);
   }, []);
-
-  const handleExpandAllPress = useCallback(() => {
-    const expandAll = !expandedState.allExpanded;
-
-    const newPorts = Object.keys(expandedState.ports).reduce<
-      Record<number | string, boolean>
-    >((acc, item) => {
-      acc[item] = expandAll;
-      return acc;
-    }, {});
-
-    setExpandedState({
-      allExpanded: expandAll,
-      allCollapsed: !expandAll,
-      ports: newPorts,
-    });
-  }, [expandedState]);
-
-  const handleExpandPress = useCallback(
-    (platformId: number, isExpanded: boolean) => {
-      setExpandedState((state) => {
-        const { allExpanded, allCollapsed } = state;
-
-        const convertedState = {
-          allSelected: allExpanded,
-          allUnselected: allCollapsed,
-          selectedState: state.ports,
-          lastToggled: null,
-        };
-
-        const newState = toggleSelected(
-          convertedState,
-          [],
-          platformId,
-          isExpanded,
-          false
-        );
-
-        return {
-          allExpanded: newState.allSelected,
-          allCollapsed: newState.allUnselected,
-          ports: newState.selectedState,
-        };
-      });
-    },
-    []
-  );
 
   const handleMonitorToggle = useCallback(() => {
     toggleGameMonitored({
@@ -367,14 +326,6 @@ function GameDetails({ gameId }: GameDetailsProps) {
     return () => observer.disconnect();
   }, [game?.overview, isOverviewExpanded]);
 
-  let expandIcon = icons.EXPAND_INDETERMINATE;
-
-  if (expandedState.allExpanded) {
-    expandIcon = icons.COLLAPSE;
-  } else if (expandedState.allCollapsed) {
-    expandIcon = icons.EXPAND;
-  }
-
   if (!game) {
     return null;
   }
@@ -389,13 +340,12 @@ function GameDetails({ gameId }: GameDetailsProps) {
     publisher,
     overview,
     images,
-    ports,
     genres,
     tags,
     year,
   } = game;
 
-  const { contentCount = 0, contentFileCount = 0, sizeOnDisk = 0 } = statistics;
+  const { contentFileCount = 0, sizeOnDisk = 0 } = statistics;
 
   const statusDetails = getGameStatusDetails(status);
 
@@ -507,21 +457,6 @@ function GameDetails({ gameId }: GameDetailsProps) {
             label={translate('Delete')}
             iconName={icons.DELETE}
             onPress={handleDeleteGamePress}
-          />
-
-          <PageToolbarSpacer />
-
-          <ToolbarItem
-            id="expand-all"
-            priority={2}
-            groupId="right"
-            label={
-              expandedState.allExpanded
-                ? translate('CollapseAll')
-                : translate('ExpandAll')
-            }
-            iconName={expandIcon}
-            onPress={handleExpandAllPress}
           />
         </PageToolbar>
 
@@ -664,13 +599,17 @@ function GameDetails({ gameId }: GameDetailsProps) {
                   </div>
 
                   <div className={styles.chipsRow}>
-                    <GameProgressLabel
-                      className={styles.gameProgressLabel}
-                      gameId={gameId}
-                      monitored={monitored}
-                      contentCount={contentCount}
-                      contentFileCount={contentFileCount}
-                    />
+                    {hasContents ? (
+                      <Label
+                        className={styles.detailsLabel}
+                        size={sizes.LARGE}
+                        icon={icons.DOWNLOADED}
+                      >
+                        <span className={styles.portsDownloaded}>
+                          {getPortsDownloadedMessage(data)}
+                        </span>
+                      </Label>
+                    ) : null}
 
                     <Tooltip
                       accessibleLabel={translate('SizeOnDisk')}
@@ -768,26 +707,11 @@ function GameDetails({ gameId }: GameDetailsProps) {
               </Alert>
             ) : null}
 
-            {isPopulated && !!ports.length ? (
-              <div>
-                {ports
-                  .slice(0)
-                  .reverse()
-                  .map((port) => {
-                    return (
-                      <GameDetailsPort
-                        key={port.platformId}
-                        gameId={gameId}
-                        {...port}
-                        isExpanded={expandedState.ports[port.platformId]}
-                        onExpandPress={handleExpandPress}
-                      />
-                    );
-                  })}
-              </div>
+            {isPopulated && hasContents ? (
+              <GamePorts gameId={gameId} contents={data} />
             ) : null}
 
-            {isPopulated && !ports.length ? (
+            {isPopulated && !hasContents && !contentsError ? (
               <Alert kind={kinds.WARNING}>
                 {translate('NoContentInformation')}
               </Alert>
