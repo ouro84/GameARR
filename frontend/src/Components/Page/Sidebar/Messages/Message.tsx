@@ -29,6 +29,8 @@ function Message({ id, hideAfter, name, message, type }: MessageProps) {
         return icons.SEARCH;
       case 'Housekeeping':
         return icons.HOUSEKEEPING;
+      case 'LibraryImport':
+        return icons.DRIVE;
       case 'PortSearch':
         return icons.SEARCH;
       case 'RefreshGame':
