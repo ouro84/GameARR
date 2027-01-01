@@ -83,7 +83,7 @@ function AddNewGame() {
               className={styles.searchInput}
               name="gameLookup"
               value={term}
-              placeholder="eg. Chrono Trigger, igdb:####"
+              placeholder={translate('AddNewGamePlaceholder')}
               autoFocus={true}
               onChange={handleSearchInputChange}
             />

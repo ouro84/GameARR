@@ -41,6 +41,8 @@ function getTitle(eventType: HistoryEventType, data: HistoryData) {
         : translate('ContentFileDeleted');
     case 'contentFileRenamed':
       return translate('ContentFileRenamed');
+    case 'downloadIgnored':
+      return translate('DownloadIgnored');
     default:
       return translate('Unknown');
   }

@@ -65,7 +65,9 @@ function ErrorBoundaryError(props: ErrorBoundaryErrorProps) {
           <div>{info.componentStack}</div>
         )}
 
-        <div className={styles.version}>Version: {window.GameARR.version}</div>
+        <div className={styles.version}>
+          {translate('Version')}: {window.GameARR.version}
+        </div>
       </details>
     </div>
   );

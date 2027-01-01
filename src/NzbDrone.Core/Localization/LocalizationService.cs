@@ -157,13 +157,18 @@ namespace NzbDrone.Core.Localization
 
             await CopyInto(dictionary, baseFilenamePath, true).ConfigureAwait(false);
 
+            var hasLanguageFile = false;
+
             if (culture.Contains('_'))
             {
                 var languageBaseFilenamePath = Path.Combine(prefix, GetResourceFilename(culture.Split('_')[0]));
+
+                hasLanguageFile = File.Exists(languageBaseFilenamePath);
                 await CopyInto(dictionary, languageBaseFilenamePath, false).ConfigureAwait(false);
             }
 
-            await CopyInto(dictionary, alternativeFilenamePath, true).ConfigureAwait(false);
+            // fr.json is enough for fr_FR: the file of a country only holds what differs
+            await CopyInto(dictionary, alternativeFilenamePath, !hasLanguageFile).ConfigureAwait(false);
 
             return dictionary;
         }

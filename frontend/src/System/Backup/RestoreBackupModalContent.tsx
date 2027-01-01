@@ -136,7 +136,7 @@ function RestoreBackupModalContent({
 
   return (
     <ModalContent onModalClose={onModalClose}>
-      <ModalHeader>Restore Backup</ModalHeader>
+      <ModalHeader>{translate('RestoreBackup')}</ModalHeader>
 
       <ModalBody>
         {id && name ? (

@@ -79,9 +79,9 @@ namespace NzbDrone.Core.Indexers.FileList
 
     public enum FileListCategories
     {
-        [FieldOption(Label = "Games PC")]
+        [FieldOption(Label = "IndexerFileListSettingsCategoryGamesPc")]
         Games_PC = 9,
-        [FieldOption(Label = "Games Console")]
+        [FieldOption(Label = "IndexerFileListSettingsCategoryGamesConsole")]
         Games_Console = 10
     }
 }

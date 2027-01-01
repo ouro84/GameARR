@@ -1,5 +1,4 @@
 import React, { useCallback, useMemo } from 'react';
-import Alert from 'Components/Alert';
 import Form from 'Components/Form/Form';
 import FormInput from 'Components/Form/FormInput';
 import FormInputHelpText from 'Components/Form/FormInputHelpText';
@@ -8,7 +7,6 @@ import FormRow from 'Components/Form/FormRow';
 import ProviderFieldFormGroup from 'Components/Form/ProviderFieldFormGroup';
 import Button from 'Components/Link/Button';
 import SpinnerErrorButton from 'Components/Link/SpinnerErrorButton';
-import InlineMarkdown from 'Components/Markdown/InlineMarkdown';
 import ModalBody from 'Components/Modal/ModalBody';
 import ModalContent from 'Components/Modal/ModalContent';
 import ModalFooter from 'Components/Modal/ModalFooter';
@@ -135,30 +133,6 @@ function EditSpecificationModalContent({
           validationErrors={validationErrors}
           validationWarnings={validationWarnings}
         >
-          {fields && fields.some((x) => x.label === 'Regular Expression') && (
-            <Alert kind={kinds.INFO}>
-              <div>
-                <InlineMarkdown
-                  data={translate('ConditionUsingRegularExpressions')}
-                />
-              </div>
-              <div>
-                <InlineMarkdown
-                  data={translate('RegularExpressionsTutorialLink', {
-                    url: 'https://www.regular-expressions.info/tutorial.html',
-                  })}
-                />
-              </div>
-              <div>
-                <InlineMarkdown
-                  data={translate('RegularExpressionsCanBeTested', {
-                    url: 'http://regexstorm.net/tester',
-                  })}
-                />
-              </div>
-            </Alert>
-          )}
-
           <FormRow>
             <FormLabel>{translate('Name')}</FormLabel>
 
