@@ -74,7 +74,7 @@ function GameContentRow({
             <div className={styles.itemName}>{name}</div>
 
             <RelativeDateCell
-              className={styles.secondary}
+              className={styles.itemDate}
               component="span"
               date={content.releaseDate}
             />

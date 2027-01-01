@@ -187,6 +187,12 @@
   min-width: 0;
 }
 
+.itemDate {
+  composes: secondary;
+
+  white-space: nowrap;
+}
+
 /** Platforms that are not monitored **/
 
 .otherPorts {
