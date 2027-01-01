@@ -7,7 +7,7 @@ export const createPersist = <T>(
   options: Omit<PersistOptions<T>, 'name' | 'storage'> = {}
 ) => {
   const instanceName =
-    window.Sonarr.instanceName.toLowerCase().replace(/ /g, '_') ?? 'sonarr';
+    window.GameARR.instanceName.toLowerCase().replace(/ /g, '_') ?? 'sonarr';
 
   // The prefix keeps the keys apart from those of a Sonarr behind the same
   // reverse proxy, which shares the local storage.

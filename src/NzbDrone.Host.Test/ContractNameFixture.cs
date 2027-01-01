@@ -93,6 +93,24 @@ namespace NzbDrone.App.Test
             }
         }
 
+        [Test]
+        public void should_name_the_object_of_the_window_the_same_way_everywhere()
+        {
+            var declared = Regex.Match(Read("frontend/typings/Globals.d.ts"), @"interface Window \{\s*(?<name>\w+): \{").Groups["name"].Value;
+
+            declared.Should().Be("GameARR");
+            Read("index.html").Should().Contain($"window.{declared} = {{");
+
+            var used = FrontendFiles()
+                .Append(PathOf("index.html"))
+                .Append(PathOf("src/NzbDrone.Automation.Test/AutomationTest.cs"))
+                .SelectMany(file => Regex.Matches(File.ReadAllText(file), @"\bwindow\.(?<name>(?:Sonarr|GameARR)\w*)"))
+                .Select(m => m.Groups["name"].Value)
+                .Distinct();
+
+            used.Should().BeEquivalentTo(declared, $"{declared}Api");
+        }
+
         private AuthOptions GetAuthOptions()
         {
             var context = new StartupContext($"/{StartupContext.APPDATA}={TempFolder}");

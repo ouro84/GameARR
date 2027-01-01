@@ -70,7 +70,7 @@ Une clé construite dynamiquement (préfixe de fournisseur) se vérifie à
 la main.
 
 Le préfixe d'API du frontend vient aussi du backend :
-`window.Sonarr.apiRoot`, servi par
+`window.GameARR.apiRoot`, servi par
 `src/Sonarr.Http/Frontend/InitializeJsonController.cs`. Un grep sur
 `frontend/` ne le trouve pas.
 

@@ -18,7 +18,7 @@ function NotFound(props: NotFoundProps) {
         <img
           alt=""
           className={styles.image}
-          src={`${window.Sonarr.urlBase}/Content/Images/404.png`}
+          src={`${window.GameARR.urlBase}/Content/Images/404.png`}
         />
       </div>
     </PageContent>
