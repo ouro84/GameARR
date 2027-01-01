@@ -46,6 +46,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         private string _download;
         private int _changes;
         private int _failingChange;
+        private bool _isCut;
         private string _unreadableExtension;
 
         [SetUp]
@@ -54,6 +55,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             _download = Path.Combine(Downloads, "FF7-RELEASE");
             _changes = 0;
             _failingChange = 0;
+            _isCut = false;
             _unreadableExtension = null;
 
             var disk = DiskProbe<IDiskProvider>.Create(Mocker.Resolve<IDiskProvider>(), CallDisk);
@@ -68,7 +70,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             GivenRecycleBin();
         }
 
-        // A write fails as on a full disk: a part of the file is there
+        // A write fails as on a full disk: a part of the file is there. Nothing changes any more after a cut.
         private object CallDisk(string method, object[] arguments, Func<object> call)
         {
             if (method == "ReadAllText" && _unreadableExtension != null && ((string)arguments[0]).EndsWith(_unreadableExtension))
@@ -76,9 +78,9 @@ namespace NzbDrone.Core.Test.MediaFiles
                 throw new IOException("Unreadable");
             }
 
-            if (ChangingCalls.Contains(method) && ++_changes == _failingChange)
+            if (ChangingCalls.Contains(method) && (++_changes == _failingChange || (_isCut && _changes > _failingChange)))
             {
-                if (method == "WriteAllText")
+                if (method == "WriteAllText" && _changes == _failingChange)
                 {
                     File.WriteAllText((string)arguments[0], "ff");
                 }
@@ -382,7 +384,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
         // Each change on the disk fails in turn. After the last one, nothing fails.
         [Test]
-        public void should_keep_both_games_as_they_were_when_any_step_fails([Range(1, 14)] int step, [Values] Import import, [Values] bool hasPlaylist)
+        public void should_keep_both_games_as_they_were_when_any_step_fails([Range(1, 17)] int step, [Values] Import import, [Values] bool hasPlaylist)
         {
             var game = GivenGameOn("ps1", out var platformId);
 
@@ -419,7 +421,7 @@ namespace NzbDrone.Core.Test.MediaFiles
                 Read(_download).Should().BeEquivalentTo(files);
             }
 
-            if (step == 14)
+            if (step == 17)
             {
                 _changes.Should().BeLessThan(step);
                 isImported.Should().BeTrue();
@@ -505,40 +507,111 @@ namespace NzbDrone.Core.Test.MediaFiles
             GetLinkedName(game, platformId).Should().Be(Name + ".ps3");
         }
 
+        // Each change on the disk fails in turn. After the last one, nothing fails.
         [Test]
-        public void should_keep_the_game_as_it_was_when_any_step_of_a_rename_fails([Range(1, 6)] int step, [Values] bool hasPlaylist)
+        public void should_keep_a_complete_game_when_any_step_of_a_rename_fails([Range(1, 9)] int step, [Values] bool hasPlaylist)
         {
-            var game = GivenGameOn("ps1", out var platformId);
-
-            WriteGame(GetPath("ps1/FF7"), TwoDiscs);
-
-            if (hasPlaylist)
-            {
-                WriteBytes(GetPath("ps1/FF7"), "ff7.m3u", ReleasePlaylist);
-            }
-
+            var file = GivenGameToRename("FF7", hasPlaylist, out var game);
             var files = Read(GetPath("ps1/FF7"));
-            var file = GivenLinked(game, "ps1/FF7", true);
 
             _failingChange = step;
             Rename(file);
 
-            // A folder that cannot be moved is copied (2). Once the game has its name, only the empty temporary folder is left (5).
-            var isRenamed = step is 2 or > 4;
+            var name = GetLinkedName(game, file.PlatformId);
 
-            Directory.Exists(GetPath(isRenamed ? "ps1/FF7" : $"ps1/{Name}.m3u")).Should().BeFalse();
-            GetLinkedName(game, platformId).Should().Be(isRenamed ? Name + ".m3u" : "FF7");
+            // As it was, or as it should be: nothing between the two
+            name.Should().BeOneOf("FF7", Name + ".m3u");
+            VerifyOnlyGame(name, name == "FF7" ? files : WithFinalPlaylist(files, hasPlaylist));
 
-            if (isRenamed)
+            if (step == 9)
             {
-                files.Remove("ff7.m3u");
-                files = With(files, Name + ".m3u", hasPlaylist ? ReleasePlaylist : TwoDiscsPlaylist);
+                _changes.Should().BeLessThan(step);
+                name.Should().Be(Name + ".m3u");
             }
 
-            Read(GetPath(isRenamed ? $"ps1/{Name}.m3u" : "ps1/FF7")).Should().BeEquivalentTo(files);
+            _failingChange = 0;
+            Scan(game);
+
+            VerifyElements("ps1", name);
+            GetLinkedName(game, file.PlatformId).Should().Be(name);
 
             ExceptionVerification.IgnoreWarns();
             ExceptionVerification.IgnoreErrors();
+        }
+
+        // As a power cut, before the row has the new name. The second name only changes its case.
+        [Test]
+        public void should_keep_the_link_of_a_game_when_everything_stops_during_its_rename([Range(1, 9)] int step, [Values("FF7", "final fantasy vii (1997).m3u")] string oldName, [Values] bool hasPlaylist)
+        {
+            var file = GivenGameToRename(oldName, hasPlaylist, out var game);
+            var files = Read(GetPath("ps1/" + oldName));
+
+            _failingChange = step;
+            _isCut = true;
+            Rename(file);
+
+            _failingChange = 0;
+            _isCut = false;
+            Mocker.Resolve<IMediaFileRepository>().Update(file);
+            Mocker.SetConstant<IDiskElementTransferService>(new DiskElementTransferService(Mocker.Resolve<IDiskProvider>(), Mocker.Resolve<IDiskTransferService>(), TestLogger));
+            Scan(game);
+
+            var name = GetLinkedName(game, file.PlatformId);
+
+            name.Should().NotBeNull();
+            VerifyElements("ps1", Directory.GetDirectories(GetPath("ps1")).Select(Path.GetFileName).Single(folder => folder.Equals(name, DiskProviderBase.PathStringComparison)));
+            Read(GetPath("ps1/" + name)).Should().Match<Dictionary<string, string>>(actual => IsSame(actual, files) || IsSame(actual, WithFinalPlaylist(files, hasPlaylist)));
+
+            Rename(Files.Single(f => f.GameId == game.Id));
+
+            VerifyElements("ps1", Name + ".m3u");
+            VerifyOnlyGame(Name + ".m3u", WithFinalPlaylist(files, hasPlaylist));
+            GetLinkedName(game, file.PlatformId).Should().Be(Name + ".m3u");
+
+            ExceptionVerification.IgnoreWarns();
+            ExceptionVerification.IgnoreErrors();
+        }
+
+        private ContentFile GivenGameToRename(string name, bool hasPlaylist, out Game game)
+        {
+            game = GivenGameOn("ps1", out _);
+
+            WriteGame(GetPath("ps1/" + name), TwoDiscs);
+
+            if (hasPlaylist)
+            {
+                WriteBytes(GetPath("ps1/" + name), "ff7.m3u", ReleasePlaylist);
+            }
+
+            return GivenLinked(game, "ps1/" + name, true);
+        }
+
+        private static Dictionary<string, string> WithFinalPlaylist(Dictionary<string, string> files, bool hasPlaylist)
+        {
+            var finalFiles = With(files, Name + ".m3u", hasPlaylist ? ReleasePlaylist : TwoDiscsPlaylist);
+
+            finalFiles.Remove("ff7.m3u");
+
+            return finalFiles;
+        }
+
+        private static bool IsSame(Dictionary<string, string> files, Dictionary<string, string> otherFiles)
+        {
+            return files.Count == otherFiles.Count && !files.Except(otherFiles).Any();
+        }
+
+        // No other file than those of this game, and the one that GameARR does not know
+        private void VerifyOnlyGame(string name, Dictionary<string, string> files)
+        {
+            Read(GetPath("ps1/" + name)).Should().BeEquivalentTo(files);
+            GetFiles(GetPath("ps1")).Should().HaveCount(files.Count + 1);
+        }
+
+        private void Scan(Game game)
+        {
+            Mocker.SetConstant<IMediaFileTableCleanupService>(Mocker.Resolve<MediaFileTableCleanupService>());
+            Mocker.SetConstant<IAbandonedElementService>(Mocker.Resolve<AbandonedElementService>());
+            Mocker.Resolve<DiskScanService>().Scan([game]);
         }
 
         [Test]
