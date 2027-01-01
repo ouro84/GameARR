@@ -22,6 +22,7 @@ import Scroller from 'Components/Scroller/Scroller';
 import { icons } from 'Helpers/Props';
 import dimensions from 'Styles/Variables/dimensions';
 import HealthStatus from 'System/Status/Health/HealthStatus';
+import { APP_NAME } from 'Utilities/appName';
 import translate from 'Utilities/String/translate';
 import Messages from './Messages/Messages';
 import PageSidebarItem from './PageSidebarItem';
@@ -310,7 +311,7 @@ function PageSidebar() {
                 src={`${window.GameARR.urlBase}/Content/Images/logo.svg`}
                 alt=""
               />
-              <span className={styles.brandName}>Sonarr</span>
+              <span className={styles.brandName}>{APP_NAME}</span>
             </Link>
           </div>
 

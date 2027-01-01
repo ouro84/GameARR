@@ -1,3 +1,5 @@
+import { APP_NAME } from 'Utilities/appName';
+
 let translations: Record<string, string> = {};
 
 export function setTranslations(translationData: Record<string, string>) {
@@ -20,7 +22,7 @@ export function translate(
 
   const translation = translations[key] || key;
 
-  tokens.appName = 'Sonarr';
+  tokens.appName = APP_NAME;
 
   return translation.replace(/\{([a-z0-9]+?)\}/gi, (match, tokenMatch) =>
     String(tokens[tokenMatch] ?? match)

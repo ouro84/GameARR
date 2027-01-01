@@ -24,7 +24,7 @@ namespace NzbDrone.Common.EnvironmentInfo
             }
         }
 
-        public static string AppName { get; } = "Sonarr";
+        public static string AppName { get; } = "GameARR";
 
         public static Version Version { get; }
         public static string Branch { get; }

@@ -126,6 +126,24 @@ namespace NzbDrone.App.Test
             Read("frontend/src/Calendar/iCal/CalendarLinkModalContent.tsx").Should().Contain($"/feed/v5/calendar/{route}?");
         }
 
+        // The interface has the name in one constant, and the pages that are not built from it write it
+        [TestCase("frontend/src/Utilities/appName.ts", "APP_NAME = '(?<name>[^']*)'")]
+        [TestCase("index.html", "<title>(?<name>[^<]*)</title>")]
+        [TestCase("frontend/src/login.html", "<title>Login - (?<name>[^<]*)</title>")]
+        [TestCase("frontend/src/logout.html", "<title>Signed Out - (?<name>[^<]*)</title>")]
+        public void should_give_the_application_the_same_name_in_the_interface(string file, string pattern)
+        {
+            Regex.Match(Read(file), pattern).Groups["name"].Value.Should().Be(BuildInfo.AppName);
+        }
+
+        [TestCase("index.html")]
+        [TestCase("frontend/src/login.html")]
+        [TestCase("frontend/src/logout.html")]
+        public void should_not_name_sonarr_on_a_page(string file)
+        {
+            Read(file).Should().NotContainEquivalentOf("sonarr");
+        }
+
         private AuthOptions GetAuthOptions()
         {
             var context = new StartupContext($"/{StartupContext.APPDATA}={TempFolder}");

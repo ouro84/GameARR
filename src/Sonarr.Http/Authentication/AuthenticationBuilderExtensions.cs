@@ -13,6 +13,7 @@ using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Net.Http.Headers;
 using NLog;
+using NzbDrone.Common.EnvironmentInfo;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Http.Dispatchers;
 using NzbDrone.Core.Authentication;
@@ -22,7 +23,7 @@ namespace Sonarr.Http.Authentication
 {
     public static class AuthenticationBuilderExtensions
     {
-        private const string AuthorizedProperty = "sonarr.authorized";
+        private const string AuthorizedProperty = "gamearr.authorized";
 
         // A browser sends a cookie to each port of a host: with the same name, signing in to GameARR would sign out of a
         // Sonarr of the same host. The name of the instance alone does not tell them apart.
@@ -118,7 +119,7 @@ namespace Sonarr.Http.Authentication
                         !configFileProvider.IsOidcConfigured())
                     {
                         options.Authority = "https://localhost";
-                        options.ClientId = "Sonarr";
+                        options.ClientId = BuildInfo.AppName;
 
                         return;
                     }
