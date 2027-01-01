@@ -125,6 +125,13 @@ non vérifié s'écrit « À CONFIRMER ».
   ne lance que `ci-ok`. Un nouveau job obligatoire s'ajoute aux `needs`
   de `ci-ok`, jamais comme check obligatoire séparé : un job sauté par
   le filtre resterait « en attente » et bloquerait la PR.
+- Les jobs `docker` et `docker-arm64` construisent l'image et la vérifient
+  par `scripts/check-docker.sh` ; aucun ne publie. Docker n'est pas installé
+  sur le poste et ne doit pas l'être : seule la CI les joue, `check.sh` ne
+  les remplace pas. Leur filtre vise ce qui compose l'image et le démarrage
+  de l'application, pas chaque fichier de `src/` : une PR qui peut casser
+  l'image par un autre chemin ajoute ce chemin au filtre (décidé le
+  2027-01-01 sur #150).
 - Ne passe pas une PR en « prête » dans la même seconde qu'un push :
   laisse GitHub enregistrer le commit avant de déclencher la CI.
 - `main` exige une branche à jour (protection `strict: true`) : une PR
@@ -329,6 +336,26 @@ non vérifié s'écrit « À CONFIRMER ».
   refusée. Ne pose pas de `RuleFor` sur un champ secret ; écris l'erreur
   avec `new NzbDroneValidationFailure(propriété, message)`, sans valeur
   (relevé dans le code le 2026-12-30 sur #3).
+- La console, donc `docker logs`, ne masque les secrets que dans un build de
+  production : `RuntimeInfo.IsProduction`, faux dès que la version majeure
+  vaut 10 ou plus, comme le `10.0.0.*` par défaut. L'image fixe donc
+  `AssemblyVersion` (`VERSION` dans `docker/Dockerfile`) ; un autre paquet
+  doit faire de même (relevé dans le code le 2027-01-01 sur #150).
+- SIGTERM (`docker stop`) arrête l'hôte ASP.NET sans publier
+  `ApplicationShutdownRequested` : une commande en cours est coupée, pas
+  terminée. SQLite est en WAL et les déplacements de jeux se reprennent au
+  démarrage ; un nouveau travail long doit supporter cette coupure (relevé
+  dans le code le 2027-01-01 sur #150).
+- Dans l'image, `docker/entrypoint.sh` est le seul code qui change un
+  propriétaire, et seulement dans `/config`, sans entrer dans un dossier
+  monté dedans. Le contexte de build est une liste d'autorisations
+  (`.dockerignore`) : un nouveau fichier nécessaire au build s'y ajoute, et
+  à la liste attendue de `check-docker.sh` (décidé le 2027-01-01 sur #150).
+- Publier un seul `.csproj`, comme le fait `docker/Dockerfile`, demande
+  `SolutionDir`, `--framework` et le `.editorconfig` de la racine : sans ce
+  fichier, SYSLIB0006 devient une erreur. `Sonarr.Mono` se publie à part :
+  il est chargé par son nom, aucun projet ne le référence (mesuré le
+  2027-01-01 sur #150).
 - `GameReleaseParser` est le seul lecteur de noms de releases. Un titre
   PC n'a souvent aucun label de Plateforme (`Supraland-PLAZA`) : elle
   vient alors de la catégorie Newznab donnée par l'indexeur
