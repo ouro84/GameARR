@@ -26,7 +26,7 @@ public class CalendarFeedController : Controller
         _tagService = tagService;
     }
 
-    [HttpGet("Sonarr.ics")]
+    [HttpGet("gamearr.ics")]
     public Results<ContentHttpResult, NoContent> GetCalendarFeed(int pastDays = 7, int futureDays = 28, string tags = "", bool unmonitored = false, bool asAllDay = false)
     {
         var start = DateTime.Today.AddDays(-pastDays);

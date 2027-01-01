@@ -2,9 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Text.RegularExpressions;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using NUnit.Framework;
@@ -12,6 +14,7 @@ using NzbDrone.Common.EnvironmentInfo;
 using NzbDrone.Common.Options;
 using NzbDrone.Host;
 using NzbDrone.Test.Common;
+using Sonarr.Api.V5.Calendar;
 using Sonarr.Http.Extensions;
 
 namespace NzbDrone.App.Test
@@ -109,6 +112,18 @@ namespace NzbDrone.App.Test
                 .Distinct();
 
             used.Should().BeEquivalentTo(declared, $"{declared}Api");
+        }
+
+        [Test]
+        public void should_link_to_the_address_of_the_calendar_feed()
+        {
+            var route = typeof(CalendarFeedController)
+                .GetMethod(nameof(CalendarFeedController.GetCalendarFeed))!
+                .GetCustomAttribute<HttpGetAttribute>()!
+                .Template;
+
+            route.Should().Be("gamearr.ics");
+            Read("frontend/src/Calendar/iCal/CalendarLinkModalContent.tsx").Should().Contain($"/feed/v5/calendar/{route}?");
         }
 
         private AuthOptions GetAuthOptions()

@@ -47,7 +47,7 @@ function CalendarLinkModalContent({
   );
 
   const { iCalHttpUrl, iCalWebCalUrl } = useMemo(() => {
-    let icalUrl = `${window.location.host}${window.GameARR.urlBase}/feed/v5/calendar/Sonarr.ics?`;
+    let icalUrl = `${window.location.host}${window.GameARR.urlBase}/feed/v5/calendar/gamearr.ics?`;
 
     if (unmonitored) {
       icalUrl += 'unmonitored=true&';
