@@ -48,7 +48,7 @@ function BackupSettings({
         <FormInput
           type={inputTypes.NUMBER}
           name="backupInterval"
-          unit="days"
+          unit={translate('UnitDays')}
           onChange={onInputChange}
           {...backupInterval}
         />
@@ -59,7 +59,7 @@ function BackupSettings({
         <FormInput
           type={inputTypes.NUMBER}
           name="backupRetention"
-          unit="days"
+          unit={translate('UnitDays')}
           onChange={onInputChange}
           {...backupRetention}
         />
