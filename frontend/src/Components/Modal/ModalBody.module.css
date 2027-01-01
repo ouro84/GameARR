@@ -1,6 +1,7 @@
 .modalBody {
   flex: 1 0 1px;
   padding: var(--modalBodyPadding);
+  overflow-wrap: break-word;
 }
 
 .modalScroller {
@@ -9,4 +10,5 @@
 
 .innerModalBody {
   padding: var(--modalBodyPadding);
+  overflow-wrap: break-word;
 }
