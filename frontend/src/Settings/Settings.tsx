@@ -49,7 +49,7 @@ function buildSections(): SectionEntry[] {
     },
     {
       to: '/settings/importlists',
-      iconName: icons.ROOT_FOLDER,
+      iconName: icons.FOLDER_TREE,
       title: translate('ImportLists'),
       summary: translate('ImportListsSettingsSummary'),
     },

@@ -243,12 +243,6 @@ function SignalRListener() {
       return;
     }
 
-    if (name === 'rootfolder') {
-      queryClient.invalidateQueries({ queryKey: ['/rootFolder'] });
-
-      return;
-    }
-
     if (name === 'game') {
       if (body.action === 'updated') {
         const updatedItem = body.resource as Game;

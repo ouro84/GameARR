@@ -85,8 +85,6 @@ function ProviderFieldFormGroup<T>({
         return 'text';
       case 'oAuth':
         return 'oauth';
-      case 'rootFolder':
-        return 'rootFolderSelect';
       default:
         return 'text';
     }

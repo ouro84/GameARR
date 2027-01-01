@@ -37,9 +37,6 @@ import MonitorNewItemsSelectInput, {
 import ProviderDataSelectInput, {
   ProviderOptionSelectInputProps,
 } from './Select/ProviderOptionSelectInput';
-import RootFolderSelectInput, {
-  RootFolderSelectInputProps,
-} from './Select/RootFolderSelectInput';
 import UMaskInput, { UMaskInputProps } from './Select/UMaskInput';
 import DeviceInput, { DeviceInputProps } from './Tag/DeviceInput';
 import GameTagInput, { GameTagInputProps } from './Tag/GameTagInput';
@@ -68,7 +65,6 @@ const componentMap: Record<InputType, ElementType> = {
   oauth: OAuthInput,
   password: PasswordInput,
   path: PathInput,
-  rootFolderSelect: RootFolderSelectInput,
   select: EnhancedSelectInput,
   gameTag: GameTagInput,
   tag: GameTagInput,
@@ -115,8 +111,6 @@ type PickProps<V, C extends InputType> = C extends 'autoComplete'
   ? TextInputProps
   : C extends 'path'
   ? PathInputProps
-  : C extends 'rootFolderSelect'
-  ? RootFolderSelectInputProps
   : C extends 'select'
   ? // eslint-disable-next-line @typescript-eslint/no-explicit-any
     EnhancedSelectInputProps<any, V>
