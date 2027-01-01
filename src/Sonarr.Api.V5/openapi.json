@@ -1600,6 +1600,27 @@
         }
       }
     },
+    "/api/v5/contentfile/unlink": {
+      "post": {
+        "tags": [
+          "ContentFile"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContentFileListResource"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
     "/api/v5/customfilter": {
       "get": {
         "tags": [

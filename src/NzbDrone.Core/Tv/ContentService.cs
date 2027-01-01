@@ -184,6 +184,9 @@ namespace NzbDrone.Core.Tv
                                          message.Reason != DeleteMediaFileReason.ManualOverride &&
                                          message.Reason != DeleteMediaFileReason.MissingFromDisk;
 
+                // Whatever the setting, or a release would be grabbed for the Content that the user has just unlinked
+                var unmonitor = unmonitorForReason && (unmonitorContents || message.Reason == DeleteMediaFileReason.Unlinked);
+
                 // If content is being unlinked because it's missing from disk store it for
                 if (message.Reason == DeleteMediaFileReason.MissingFromDisk && unmonitorContents)
                 {
@@ -195,12 +198,12 @@ namespace NzbDrone.Core.Tv
                     }
                 }
 
-                if (content.Monitored && unmonitorForReason && unmonitorContents)
+                if (content.Monitored && unmonitor)
                 {
                     unmonitoredGameIds.Add(content.GameId);
                 }
 
-                _contentRepository.ClearFileId(content, unmonitorForReason && unmonitorContents);
+                _contentRepository.ClearFileId(content, unmonitor);
             }
 
             if (unmonitoredGameIds.Any())

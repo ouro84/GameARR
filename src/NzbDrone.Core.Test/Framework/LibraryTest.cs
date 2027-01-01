@@ -59,7 +59,11 @@ namespace NzbDrone.Core.Test.Framework
 
             Mocker.GetMock<IEventAggregator>()
                   .Setup(s => s.PublishEvent(It.IsAny<ContentFileAddedEvent>()))
-                  .Callback<ContentFileAddedEvent>(e => Mocker.Resolve<ContentService>().Handle(e));
+                  .Callback<ContentFileAddedEvent>(e =>
+                  {
+                      Mocker.Resolve<ContentService>().Handle(e);
+                      Mocker.Resolve<UserUnlinkedElementService>().Handle(e);
+                  });
             Mocker.GetMock<IEventAggregator>()
                   .Setup(s => s.PublishEvent(It.IsAny<ContentFileDeletedEvent>()))
                   .Callback<ContentFileDeletedEvent>(e => Mocker.Resolve<ContentService>().Handle(e));
@@ -75,6 +79,7 @@ namespace NzbDrone.Core.Test.Framework
             Mocker.SetConstant<IGameRepository>(Mocker.Resolve<GameRepository>());
             Mocker.SetConstant<IContentRepository>(Mocker.Resolve<ContentRepository>());
             Mocker.SetConstant<IMediaFileRepository>(Mocker.Resolve<MediaFileRepository>());
+            Mocker.SetConstant<IUserUnlinkedElementRepository>(Mocker.Resolve<UserUnlinkedElementRepository>());
 
             var platformService = Mocker.Resolve<PlatformService>();
 
@@ -88,6 +93,7 @@ namespace NzbDrone.Core.Test.Framework
             Mocker.SetConstant<IGameService>(Mocker.Resolve<GameService>());
             Mocker.SetConstant<IDiskElementService>(Mocker.Resolve<DiskElementService>());
             Mocker.SetConstant<ILibraryElementService>(Mocker.Resolve<LibraryElementService>());
+            Mocker.SetConstant<IUserUnlinkedElementService>(Mocker.Resolve<UserUnlinkedElementService>());
             Mocker.SetConstant<IElementLayoutService>(Mocker.Resolve<ElementLayoutService>());
             Mocker.SetConstant<IDiskElementTransferService>(Mocker.Resolve<DiskElementTransferService>());
             Mocker.SetConstant<IRecycleBinProvider>(Mocker.Resolve<RecycleBinProvider>());

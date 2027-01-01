@@ -28,6 +28,7 @@ public class ContentFileController : RestControllerWithSignalR<ContentFileResour
 {
     private readonly IMediaFileService _mediaFileService;
     private readonly IDeleteMediaFiles _mediaFileDeletionService;
+    private readonly IUserUnlinkedElementService _userUnlinkedElementService;
     private readonly IGameService _gameService;
     private readonly ICustomFormatCalculationService _formatCalculator;
     private readonly IUpgradableSpecification _upgradableSpecification;
@@ -37,6 +38,7 @@ public class ContentFileController : RestControllerWithSignalR<ContentFileResour
     public ContentFileController(IBroadcastSignalRMessage signalRBroadcaster,
                          IMediaFileService mediaFileService,
                          IDeleteMediaFiles mediaFileDeletionService,
+                         IUserUnlinkedElementService userUnlinkedElementService,
                          IGameService gameService,
                          ICustomFormatCalculationService formatCalculator,
                          IUpgradableSpecification upgradableSpecification,
@@ -46,6 +48,7 @@ public class ContentFileController : RestControllerWithSignalR<ContentFileResour
     {
         _mediaFileService = mediaFileService;
         _mediaFileDeletionService = mediaFileDeletionService;
+        _userUnlinkedElementService = userUnlinkedElementService;
         _gameService = gameService;
         _formatCalculator = formatCalculator;
         _upgradableSpecification = upgradableSpecification;
@@ -139,6 +142,25 @@ public class ContentFileController : RestControllerWithSignalR<ContentFileResour
     [Consumes("application/json")]
     public NoContent DeleteContentFiles([FromBody] ContentFileListResource resource)
     {
+        ForEachFile(resource, _mediaFileDeletionService.DeleteContentFile);
+
+        return TypedResults.NoContent();
+    }
+
+    // Takes the files from their Game, and leaves them where they are. Not an option of the deletion: once forgotten, it would
+    // delete them.
+    [HttpPost("unlink")]
+    [Consumes("application/json")]
+    public NoContent UnlinkContentFiles([FromBody] ContentFileListResource resource)
+    {
+        ForEachFile(resource, _userUnlinkedElementService.Unlink);
+
+        return TypedResults.NoContent();
+    }
+
+    // A refusal does not stop the others
+    private void ForEachFile(ContentFileListResource resource, Action<ContentFile> action)
+    {
         var contentFiles = _mediaFileService.GetFiles(resource.ContentFileIds);
 
         var failures = new List<NzbDroneClientException>();
@@ -147,7 +169,7 @@ public class ContentFileController : RestControllerWithSignalR<ContentFileResour
         {
             try
             {
-                _mediaFileDeletionService.DeleteContentFile(contentFile);
+                action(contentFile);
             }
             catch (NzbDroneClientException e)
             {
@@ -155,13 +177,10 @@ public class ContentFileController : RestControllerWithSignalR<ContentFileResour
             }
         }
 
-        // The others are deleted all the same
         if (failures.Any())
         {
             throw new NzbDroneClientException(failures.First().StatusCode, "{0}", string.Join(". ", failures.Select(e => e.Message)));
         }
-
-        return TypedResults.NoContent();
     }
 
     [HttpPut("bulk")]

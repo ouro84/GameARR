@@ -108,6 +108,8 @@ namespace NzbDrone.Core.Datastore
                             t => t.Id > 0)
                   .Ignore(f => f.Path);
 
+            Mapper.Entity<UserUnlinkedElement>("UserUnlinkedElements").RegisterModel();
+
             Mapper.Entity<Content>("Contents").RegisterModel()
                   .Ignore(e => e.GameTitle)
                   .Ignore(e => e.Game)

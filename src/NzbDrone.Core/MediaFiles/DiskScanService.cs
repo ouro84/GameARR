@@ -35,6 +35,7 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IMediaFileService _mediaFileService;
         private readonly IMediaFileTableCleanupService _mediaFileTableCleanupService;
         private readonly ILibraryElementService _libraryElementService;
+        private readonly IUserUnlinkedElementService _userUnlinkedElementService;
         private readonly IAbandonedElementService _abandonedElementService;
         private readonly IContentService _contentService;
         private readonly IParsingService _parsingService;
@@ -50,6 +51,7 @@ namespace NzbDrone.Core.MediaFiles
                                IMediaFileService mediaFileService,
                                IMediaFileTableCleanupService mediaFileTableCleanupService,
                                ILibraryElementService libraryElementService,
+                               IUserUnlinkedElementService userUnlinkedElementService,
                                IAbandonedElementService abandonedElementService,
                                IContentService contentService,
                                IParsingService parsingService,
@@ -65,6 +67,7 @@ namespace NzbDrone.Core.MediaFiles
             _mediaFileService = mediaFileService;
             _mediaFileTableCleanupService = mediaFileTableCleanupService;
             _libraryElementService = libraryElementService;
+            _userUnlinkedElementService = userUnlinkedElementService;
             _abandonedElementService = abandonedElementService;
             _contentService = contentService;
             _parsingService = parsingService;
@@ -106,6 +109,7 @@ namespace NzbDrone.Core.MediaFiles
 
             foreach (var folder in folders)
             {
+                Try(() => _userUnlinkedElementService.Clean(folder), folder);
                 Try(() => LinkElements(folder, scannedGames), folder);
                 Try(() => UpdateSizes(folder, gameIds), folder);
             }
@@ -157,7 +161,8 @@ namespace NzbDrone.Core.MediaFiles
             }
         }
 
-        // Only an element whose name designates one Content without a file. The others are left to the user.
+        // Only an element whose name designates one Content without a file, and that the user did not take from a Game.
+        // The others are left to the user.
         private void LinkElements(PlatformFolder folder, List<Game> games)
         {
             var gameIds = games.Select(g => g.Id).ToHashSet();
@@ -167,6 +172,7 @@ namespace NzbDrone.Core.MediaFiles
                 .Where(element => years.Any(element.Name.Contains))
                 .Select(element => (element.Path, Content: _parsingService.FindLibraryContent(element.Name, folder)))
                 .Where(element => element.Content != null && gameIds.Contains(element.Content.GameId))
+                .Where(element => !_userUnlinkedElementService.IsUnlinked(folder.PlatformId, Path.GetFileName(element.Path)))
                 .GroupBy(element => element.Content.Id);
 
             var decisions = new List<ImportDecision>();
