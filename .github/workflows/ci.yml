@@ -44,6 +44,7 @@ jobs:
     outputs:
       backend: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.backend == 'true' }}
       frontend: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.frontend == 'true' }}
+      docker: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.docker == 'true' }}
     steps:
       - name: Detect changed paths
         id: filter
@@ -62,6 +63,29 @@ jobs:
               - 'package.json'
               - 'yarn.lock'
               - 'tsconfig.json'
+              - 'vite.config.ts'
+              - '.github/workflows/ci.yml'
+            # What the image is made of and how the application starts, not
+            # every source file: the jobs above check those.
+            docker:
+              - 'docker/**'
+              - '.dockerignore'
+              - 'scripts/check-docker.sh'
+              - '.editorconfig'
+              - 'global.json'
+              - 'src/**/*.csproj'
+              - 'src/Directory.Build.*'
+              - 'src/Targets/**'
+              - 'src/NuGet.Config'
+              - 'src/NzbDrone.Console/**'
+              - 'src/NzbDrone.Host/**'
+              - 'src/NzbDrone.Common/EnvironmentInfo/**'
+              - 'src/NzbDrone.Common/Instrumentation/**'
+              - 'src/NzbDrone.Common/Options/**'
+              - 'package.json'
+              - 'yarn.lock'
+              - '.yarnrc'
+              - 'index.html'
               - 'vite.config.ts'
               - '.github/workflows/ci.yml'
 
@@ -178,6 +202,63 @@ jobs:
       - name: Build
         run: yarn build
 
+  # Builds both images on one machine, as a release would, and checks this one.
+  # Nothing is published.
+  docker:
+    needs: changes
+    if: needs.changes.outputs.docker == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Build for amd64
+        run: docker build --file docker/Dockerfile --tag gamearr:amd64 .
+
+      - name: Check the amd64 image
+        run: bash scripts/check-docker.sh gamearr:amd64
+
+      # Only for the "apk add" of the last stage
+      - name: Setup QEMU
+        uses: docker/setup-qemu-action@v4
+        with:
+          platforms: arm64
+
+      - name: Build for arm64
+        run: |
+          docker build --platform linux/arm64 --provenance=false --file docker/Dockerfile --tag gamearr:arm64 .
+          docker save gamearr:arm64 | gzip > "$RUNNER_TEMP/gamearr-arm64.tar.gz"
+
+      - name: Hand over the arm64 image
+        uses: actions/upload-artifact@v7
+        with:
+          name: docker-arm64
+          path: ${{ runner.temp }}/gamearr-arm64.tar.gz
+          compression-level: 0
+          retention-days: 1
+
+  # On a real arm64 machine: .NET does not support QEMU
+  docker-arm64:
+    needs: [changes, docker]
+    if: needs.changes.outputs.docker == 'true'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Get the arm64 image
+        uses: actions/download-artifact@v8
+        with:
+          name: docker-arm64
+          path: ${{ runner.temp }}
+
+      - name: Check the arm64 image
+        run: |
+          docker load --input "$RUNNER_TEMP/gamearr-arm64.tar.gz"
+          bash scripts/check-docker.sh gamearr:arm64
+
   # Informational until v1, then blocking with a target of 0 (ADR 0001).
   legacy-terms:
     needs: changes
@@ -204,16 +285,16 @@ jobs:
           echo "Legacy terms: $total lines"
 
   ci-ok:
-    needs: [changes, backend, openapi, frontend, legacy-terms]
+    needs: [changes, backend, openapi, frontend, docker, docker-arm64, legacy-terms]
     if: always() && github.event.pull_request.draft != true
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Check required jobs
         env:
-          RESULTS: ${{ needs.changes.result }} ${{ needs.backend.result }} ${{ needs.openapi.result }} ${{ needs.frontend.result }}
+          RESULTS: ${{ needs.changes.result }} ${{ needs.backend.result }} ${{ needs.openapi.result }} ${{ needs.frontend.result }} ${{ needs.docker.result }} ${{ needs.docker-arm64.result }}
         run: |
-          echo "changes, backend, openapi, frontend: $RESULTS"
+          echo "changes, backend, openapi, frontend, docker, docker-arm64: $RESULTS"
           for result in $RESULTS; do
             case "$result" in
               success|skipped) ;;
