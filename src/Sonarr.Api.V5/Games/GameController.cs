@@ -172,7 +172,7 @@ public class GameController : RestControllerWithSignalR<GameResource, Game>,
             port.Monitored = portResource.Monitored;
 
             // UpdateGame skips the contents of a port whose own flag does not change,
-            // although its base game can be unmonitored while the port is monitored
+            // although a DLC can be monitored while its port is not
             _contentService.SetContentMonitoredByPort(id, port.PlatformId, port.Monitored);
             _gameService.UpdateGame(game);
 

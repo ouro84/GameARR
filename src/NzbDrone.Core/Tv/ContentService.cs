@@ -166,6 +166,8 @@ namespace NzbDrone.Core.Tv
 
         public void Handle(ContentFileDeletedEvent message)
         {
+            var unmonitoredGameIds = new HashSet<int>();
+
             foreach (var content in GetContentsByFileId(message.ContentFile.Id))
             {
                 _logger.Debug("Detaching content {0} from file.", content.Id);
@@ -187,7 +189,17 @@ namespace NzbDrone.Core.Tv
                     }
                 }
 
+                if (content.Monitored && unmonitorForReason && unmonitorContents)
+                {
+                    unmonitoredGameIds.Add(content.GameId);
+                }
+
                 _contentRepository.ClearFileId(content, unmonitorForReason && unmonitorContents);
+            }
+
+            if (unmonitoredGameIds.Any())
+            {
+                _eventAggregator.PublishEvent(new GameContentsMonitoredChangedEvent(unmonitoredGameIds.ToList()));
             }
         }
 
@@ -219,16 +231,25 @@ namespace NzbDrone.Core.Tv
 
         public void HandleAsync(GameScannedEvent message)
         {
+            bool hasMissingContents;
+
             lock (_cache)
             {
                 var ids = _cache.Find(message.Game.Id.ToString());
 
-                if (ids?.Any() == true)
+                hasMissingContents = ids?.Any() == true;
+
+                if (hasMissingContents)
                 {
                     _contentRepository.SetMonitored(ids, false);
                 }
 
                 _cache.Remove(message.Game.Id.ToString());
+            }
+
+            if (hasMissingContents)
+            {
+                _eventAggregator.PublishEvent(new GameContentsMonitoredChangedEvent([message.Game.Id]));
             }
         }
     }

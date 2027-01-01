@@ -72,7 +72,7 @@ namespace NzbDrone.Core.Tv
                 // IGDB did answer: ask again at the pace of the other games
                 game.Status = GameStatusType.Deleted;
                 game.LastInfoSync = DateTime.UtcNow;
-                _gameService.UpdateGame(game, publishUpdatedEvent: false);
+                _gameService.UpdateGame(game, updateContentsToMatchPort: false, publishUpdatedEvent: false);
 
                 if (!wasDeleted)
                 {
@@ -99,7 +99,7 @@ namespace NzbDrone.Core.Tv
 
             game.Ports = UpdatePorts(game, gameInfo);
 
-            _gameService.UpdateGame(game, publishUpdatedEvent: false);
+            _gameService.UpdateGame(game, updateContentsToMatchPort: false, publishUpdatedEvent: false);
             _refreshContentService.RefreshContentInfo(game, contents);
 
             _logger.Debug("Finished game refresh for {0}", game.Title);
@@ -179,7 +179,7 @@ namespace NzbDrone.Core.Tv
 
             if (tagsUpdated)
             {
-                _gameService.UpdateGame(game);
+                _gameService.UpdateGame(game, updateContentsToMatchPort: false);
             }
         }
 

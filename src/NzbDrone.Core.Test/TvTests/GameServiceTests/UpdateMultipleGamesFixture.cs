@@ -26,6 +26,10 @@ namespace NzbDrone.Core.Test.TvTests.GameServiceTests
             Mocker.GetMock<IAutoTaggingService>()
                 .Setup(s => s.GetTagChanges(It.IsAny<Game>()))
                 .Returns(new AutoTaggingChanges());
+
+            Mocker.GetMock<IContentService>()
+                .Setup(s => s.GetContentsByGames(It.IsAny<List<int>>()))
+                .Returns([]);
         }
 
         [Test]
