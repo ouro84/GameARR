@@ -764,7 +764,7 @@
         }
       }
     },
-    "/feed/v5/calendar/sonarr.ics": {
+    "/feed/v5/calendar/gamearr.ics": {
       "get": {
         "tags": [
           "CalendarFeed"
