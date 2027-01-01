@@ -1,6 +1,7 @@
 import React from 'react';
 import Label from 'Components/Label';
 import { kinds } from 'Helpers/Props';
+import translate from 'Utilities/String/translate';
 
 function getKind(seeders: number = 0) {
   if (seeders > 50) {
@@ -18,18 +19,6 @@ function getKind(seeders: number = 0) {
   return kinds.DANGER;
 }
 
-function getPeersTooltipPart(peersUnit: string, peers?: number) {
-  if (peers == null) {
-    return `Unknown ${peersUnit}s`;
-  }
-
-  if (peers === 1) {
-    return `1 ${peersUnit}`;
-  }
-
-  return `${peers} ${peersUnit}s`;
-}
-
 interface PeersProps {
   seeders?: number;
   leechers?: number;
@@ -43,10 +32,10 @@ function Peers(props: PeersProps) {
   return (
     <Label
       kind={kind}
-      title={`${getPeersTooltipPart('seeder', seeders)}, ${getPeersTooltipPart(
-        'leecher',
-        leechers
-      )}`}
+      title={translate('PeersTooltip', {
+        seeders: seeders ?? translate('Unknown'),
+        leechers: leechers ?? translate('Unknown'),
+      })}
     >
       {seeders == null ? '-' : seeders} / {leechers == null ? '-' : leechers}
     </Label>

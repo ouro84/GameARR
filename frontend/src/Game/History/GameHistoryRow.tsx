@@ -68,21 +68,23 @@ function GameHistoryRow({
   const title = useMemo(() => {
     switch (eventType) {
       case 'grabbed':
-        return 'Grabbed';
+        return translate('Grabbed');
       case 'gameFolderImported':
-        return 'Game Folder Imported';
+        return translate('GameFolderImported');
       case 'downloadFolderImported':
-        return 'Download Folder Imported';
+        return translate('DownloadFolderImported');
       case 'downloadFailed':
-        return 'Download Failed';
+        return translate('DownloadFailed');
       case 'contentFileDeleted':
         return (data as ContentFileDeletedHistory).reason === 'Unlinked'
           ? translate('ContentFileUnlinked')
-          : 'Content File Deleted';
+          : translate('ContentFileDeleted');
       case 'contentFileRenamed':
-        return 'Content File Renamed';
+        return translate('ContentFileRenamed');
+      case 'downloadIgnored':
+        return translate('DownloadIgnored');
       default:
-        return 'Unknown';
+        return translate('Unknown');
     }
   }, [eventType, data]);
 

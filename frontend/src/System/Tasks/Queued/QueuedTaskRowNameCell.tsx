@@ -15,7 +15,10 @@ function formatTitles(titles: string[]) {
   if (titles.length > 11) {
     return (
       <span title={titles.join(', ')}>
-        {titles.slice(0, 10).join(', ')}, {titles.length - 10} more
+        {translate('ListAndMore', {
+          list: titles.slice(0, 10).join(', '),
+          count: titles.length - 10,
+        })}
       </span>
     );
   }

@@ -76,6 +76,10 @@ aussi ses clés dans `en.json` et `fr.json` ; un lot qui supprime du code
 retire les clés devenues orphelines, après un `git grep` sans appelant.
 Une clé construite dynamiquement (préfixe de fournisseur) se vérifie à
 la main.
+`ContractNameFixture` (`Host.Test`) compare les deux fichiers (clés et
+variables) et refuse une clé qui n'apparaît pas entre guillemets dans le
+code : une clé construite par morceaux entre dans sa liste d'exceptions,
+avec sa raison (décidé le 2027-01-01 sur #37).
 
 Le préfixe d'API du frontend vient aussi du backend :
 `window.GameARR.apiRoot`, servi par

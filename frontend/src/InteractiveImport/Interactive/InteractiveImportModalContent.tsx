@@ -925,7 +925,7 @@ function InteractiveImportModalContentInner(
             </span>
           ) : null}
 
-          <Button onPress={onModalClose}>Cancel</Button>
+          <Button onPress={onModalClose}>{translate('Cancel')}</Button>
 
           <Button
             kind={kinds.SUCCESS}

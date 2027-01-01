@@ -65,7 +65,7 @@ function DeviceInput({
 
       return {
         id: valueDevice,
-        name: `Unknown (${valueDevice})`,
+        name: `${translate('Unknown')} (${valueDevice})`,
       };
     });
 

@@ -1,5 +1,6 @@
 import React from 'react';
 import monitorNewItemsOptions from 'Utilities/Game/monitorNewItemsOptions';
+import translate from 'Utilities/String/translate';
 import EnhancedSelectInput, {
   EnhancedSelectInputProps,
   EnhancedSelectInputValue,
@@ -30,7 +31,7 @@ function MonitorNewItemsSelectInput(props: MonitorNewItemsSelectInputProps) {
   if (includeNoChange) {
     values.unshift({
       key: 'noChange',
-      value: 'No Change',
+      value: translate('NoChange'),
       isDisabled: includeNoChangeDisabled,
     });
   }
@@ -38,7 +39,7 @@ function MonitorNewItemsSelectInput(props: MonitorNewItemsSelectInputProps) {
   if (includeMixed) {
     values.unshift({
       key: 'mixed',
-      value: '(Mixed)',
+      value: `(${translate('Mixed')})`,
       isDisabled: true,
     });
   }

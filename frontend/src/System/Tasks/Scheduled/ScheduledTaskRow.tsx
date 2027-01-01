@@ -118,11 +118,15 @@ function ScheduledTaskRow({
       ) : null}
 
       {executeNow && isQueued ? (
-        <TableRowCell className={styles.nextExecution}>queued</TableRowCell>
+        <TableRowCell className={styles.nextExecution}>
+          {translate('ScheduledTaskQueued')}
+        </TableRowCell>
       ) : null}
 
       {executeNow && !isQueued ? (
-        <TableRowCell className={styles.nextExecution}>now</TableRowCell>
+        <TableRowCell className={styles.nextExecution}>
+          {translate('ScheduledTaskNow')}
+        </TableRowCell>
       ) : null}
 
       {hasNextExecutionTime ? (

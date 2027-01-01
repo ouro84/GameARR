@@ -60,7 +60,7 @@ export default function QueuedTasks() {
   if (isError) {
     return (
       <FieldSet legend={translate('Queue')}>
-        <div>Error loading commands</div>
+        <div>{translate('QueuedTasksLoadError')}</div>
       </FieldSet>
     );
   }

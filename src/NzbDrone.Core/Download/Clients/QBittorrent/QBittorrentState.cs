@@ -7,7 +7,7 @@ namespace NzbDrone.Core.Download.Clients.QBittorrent
         [FieldOption(Label = "Started")]
         Start = 0,
 
-        [FieldOption(Label = "Force Started")]
+        [FieldOption(Label = "ForceStarted")]
         ForceStart = 1,
 
         [FieldOption(Label = "Stopped")]

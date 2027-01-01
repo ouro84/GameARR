@@ -47,7 +47,9 @@ function ScheduledTasks() {
   if (error) {
     return (
       <FieldSet legend={translate('Scheduled')}>
-        <div>Error loading tasks: {error.message}</div>
+        <div>
+          {translate('ScheduledTasksLoadError', { message: error.message })}
+        </div>
       </FieldSet>
     );
   }
@@ -66,7 +68,9 @@ function ScheduledTasks() {
         </Table>
       )}
 
-      {!isLoading && tasks.length === 0 && <div>No scheduled tasks found.</div>}
+      {!isLoading && tasks.length === 0 && (
+        <div>{translate('NoScheduledTasks')}</div>
+      )}
     </FieldSet>
   );
 }
