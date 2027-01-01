@@ -9,6 +9,7 @@ import ModalContent from 'Components/Modal/ModalContent';
 import ModalFooter from 'Components/Modal/ModalFooter';
 import ModalHeader from 'Components/Modal/ModalHeader';
 import useKeyboardShortcuts from 'Helpers/Hooks/useKeyboardShortcuts';
+import translate from 'Utilities/String/translate';
 
 interface ConfirmModalProps extends Omit<ModalProps, 'onModalClose'> {
   kind?: SpinnerButtonProps['kind'];
@@ -29,7 +30,7 @@ function ConfirmModal({
   title,
   message,
   confirmLabel = 'OK',
-  cancelLabel = 'Cancel',
+  cancelLabel = translate('Cancel'),
   hideCancelButton,
   isSpinning = false,
   onConfirm,

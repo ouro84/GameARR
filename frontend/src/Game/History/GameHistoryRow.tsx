@@ -18,7 +18,11 @@ import { icons, kinds, tooltipPositions } from 'Helpers/Props';
 import Language from 'Language/Language';
 import useGetPlatformName from 'Platform/useGetPlatformName';
 import { CustomFormat } from 'Settings/CustomFormats/CustomFormats/useCustomFormats';
-import { HistoryData, HistoryEventType } from 'typings/History';
+import {
+  ContentFileDeletedHistory,
+  HistoryData,
+  HistoryEventType,
+} from 'typings/History';
 import ReleaseCriteria from 'typings/ReleaseCriteria';
 import formatCustomFormatScore from 'Utilities/Number/formatCustomFormatScore';
 import translate from 'Utilities/String/translate';
@@ -72,13 +76,15 @@ function GameHistoryRow({
       case 'downloadFailed':
         return 'Download Failed';
       case 'contentFileDeleted':
-        return 'Content File Deleted';
+        return (data as ContentFileDeletedHistory).reason === 'Unlinked'
+          ? translate('ContentFileUnlinked')
+          : 'Content File Deleted';
       case 'contentFileRenamed':
         return 'Content File Renamed';
       default:
         return 'Unknown';
     }
-  }, [eventType]);
+  }, [eventType, data]);
 
   const handleMarkAsFailedPress = useCallback(() => {
     setIsMarkAsFailedModalOpen(true);

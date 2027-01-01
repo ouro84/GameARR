@@ -1,13 +1,16 @@
 import { useQueryClient } from '@tanstack/react-query';
 import moment from 'moment-timezone';
-import React, { useCallback, useContext, useEffect } from 'react';
+import React, { useCallback, useContext, useEffect, useRef } from 'react';
 import Content from 'Content/Content';
 import useContent, { ContentEntity } from 'Content/useContent';
 import {
   ContentFileContext,
   useContentFile,
 } from 'ContentFile/ContentFileProvider';
-import { useDeleteContentFile } from 'ContentFile/useContentFiles';
+import {
+  useDeleteContentFile,
+  useUnlinkContentFiles,
+} from 'ContentFile/useContentFiles';
 import Game from 'Game/Game';
 import { useGame } from 'Game/useGames';
 import { useUiSettingsValues } from 'Settings/UI/useUiSettings';
@@ -52,6 +55,34 @@ function ContentSummary({
   const handleDeleteContentFile = useCallback(() => {
     deleteContentFile();
   }, [deleteContentFile]);
+
+  const { unlinkContentFiles, isUnlinking, unlinkError, resetUnlinkError } =
+    useUnlinkContentFiles(contentEntity);
+
+  // Enter reaches the confirmation twice, as a shortcut and as a click, before
+  // `isUnlinking` changes
+  const isUnlinkSent = useRef(false);
+
+  const handleUnlinkContentFile = useCallback(
+    (onSuccess: () => void) => {
+      if (isUnlinkSent.current) {
+        return;
+      }
+
+      isUnlinkSent.current = true;
+
+      unlinkContentFiles(
+        { contentFileIds: [contentFileId!] },
+        {
+          onSuccess,
+          onSettled: () => {
+            isUnlinkSent.current = false;
+          },
+        }
+      );
+    },
+    [contentFileId, unlinkContentFiles]
+  );
 
   const contentFilePath = contentFile?.path;
 
@@ -107,7 +138,11 @@ function ContentSummary({
         <ContentFileCard
           contentFile={contentFile}
           deleteError={deleteError}
+          isUnlinking={isUnlinking}
+          unlinkError={unlinkError}
           onDeleteContentFile={handleDeleteContentFile}
+          onUnlinkContentFile={handleUnlinkContentFile}
+          onUnlinkModalClose={resetUnlinkError}
         />
       ) : null}
     </div>

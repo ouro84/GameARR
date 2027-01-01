@@ -15,13 +15,17 @@ import ContentReleaseCriteria from 'Content/ContentReleaseCriteria';
 import { icons, kinds, tooltipPositions } from 'Helpers/Props';
 import Language from 'Language/Language';
 import { CustomFormat } from 'Settings/CustomFormats/CustomFormats/useCustomFormats';
-import { HistoryData, HistoryEventType } from 'typings/History';
+import {
+  ContentFileDeletedHistory,
+  HistoryData,
+  HistoryEventType,
+} from 'typings/History';
 import ReleaseCriteria from 'typings/ReleaseCriteria';
 import formatCustomFormatScore from 'Utilities/Number/formatCustomFormatScore';
 import translate from 'Utilities/String/translate';
 import styles from './ContentHistoryRow.module.css';
 
-function getTitle(eventType: HistoryEventType) {
+function getTitle(eventType: HistoryEventType, data: HistoryData) {
   switch (eventType) {
     case 'grabbed':
       return 'Grabbed';
@@ -32,7 +36,9 @@ function getTitle(eventType: HistoryEventType) {
     case 'downloadFailed':
       return 'Download Failed';
     case 'contentFileDeleted':
-      return 'Content File Deleted';
+      return (data as ContentFileDeletedHistory).reason === 'Unlinked'
+        ? translate('ContentFileUnlinked')
+        : 'Content File Deleted';
     case 'contentFileRenamed':
       return 'Content File Renamed';
     default:
@@ -119,7 +125,7 @@ function ContentHistoryRow({
         <Popover
           anchor={<Icon name={icons.INFO} />}
           accessibleLabel={detailsLabel}
-          title={getTitle(eventType)}
+          title={getTitle(eventType, data)}
           body={
             <HistoryDetails
               eventType={eventType}

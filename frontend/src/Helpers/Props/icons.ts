@@ -94,6 +94,7 @@ import {
   Trash,
   TriangleAlert,
   Ungroup,
+  Unlink,
   User,
   UserPlus,
   Wrench,
@@ -215,6 +216,7 @@ export const TEST = FlaskConical;
 export const TOOLS = Hammer;
 export const UNGROUP = Ungroup;
 export const UNKNOWN = CircleHelp;
+export const UNLINK = Unlink;
 export const UNMONITORED = BookmarkX;
 export const UPDATE = RefreshCcw;
 export const UPGRADE = CircleArrowUp;

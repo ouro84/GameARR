@@ -258,6 +258,9 @@ function HistoryDetails(props: HistoryDetailsProps) {
       case 'MissingFromDisk':
         reasonMessage = translate('DeletedReasonContentMissingFromDisk');
         break;
+      case 'Unlinked':
+        reasonMessage = translate('DeletedReasonUnlinked');
+        break;
       case 'Upgrade':
         reasonMessage = translate('DeletedReasonUpgrade');
         break;

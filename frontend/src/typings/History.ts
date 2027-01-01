@@ -48,7 +48,7 @@ export interface DownloadFolderImportedHistory {
 
 export interface ContentFileDeletedHistory {
   customFormatScore?: string;
-  reason: 'Manual' | 'MissingFromDisk' | 'Upgrade';
+  reason: 'Manual' | 'MissingFromDisk' | 'Unlinked' | 'Upgrade';
   size: string;
 }
 
