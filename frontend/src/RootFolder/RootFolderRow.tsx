@@ -82,7 +82,7 @@ function RootFolderRow(props: RootFolderRowProps) {
       {isSelectable && !isUnavailable ? (
         <Link
           className={styles.underlay}
-          to={`/add/import/${id}`}
+          to="/add/import"
           aria-label={translate('ImportFromRootFolder', { path })}
         />
       ) : null}
@@ -133,7 +133,7 @@ function RootFolderRow(props: RootFolderRowProps) {
         {isSelectable || isUnavailable ? null : (
           <Button
             size={sizes.SMALL}
-            to={`/add/import/${id}`}
+            to="/add/import"
             aria-label={translate('ImportFromRootFolder', { path })}
           >
             {translate('Import')}

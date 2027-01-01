@@ -1,110 +1,19 @@
-import React, { useEffect, useMemo, useRef } from 'react';
-import { useParams } from 'react-router';
-import { SelectProvider } from 'App/Select/SelectContext';
-import Alert from 'Components/Alert';
-import LoadingIndicator from 'Components/Loading/LoadingIndicator';
-import PageContent from 'Components/Page/PageContent';
-import PageContentBody from 'Components/Page/PageContentBody';
-import PageHeading from 'Components/Page/PageHeading';
-import { kinds } from 'Helpers/Props';
-import useRootFolders, { useRootFolder } from 'RootFolder/useRootFolders';
-import translate from 'Utilities/String/translate';
-import ImportGameFooter from './ImportGameFooter';
-import ImportGameList from './ImportGameList';
-import { clearImportGames } from './importGameStore';
-import styles from './ImportGame.module.css';
+import React from 'react';
+import { Navigate, useParams } from 'react-router';
+import { usePlatforms } from 'Platform/usePlatforms';
+import ImportGameContent from './ImportGameContent';
 
 function ImportGame() {
-  const { rootFolderId: rootFolderIdString = '' } = useParams<{
-    rootFolderId: string;
-  }>();
-  const rootFolderId = parseInt(rootFolderIdString);
+  const { platformId = '' } = useParams<{ platformId: string }>();
+  const { data: platforms } = usePlatforms();
+  const platform = platforms.find(({ id }) => id === parseInt(platformId));
 
-  const {
-    isFetching: rootFoldersFetching,
-    isFetched: rootFoldersFetched,
-    error: rootFoldersError,
-    data: rootFolders,
-  } = useRootFolders();
+  // The list of platforms says where to choose a folder
+  if (!platform?.path) {
+    return <Navigate to="/add/import" replace={true} />;
+  }
 
-  useRootFolder(rootFolderId, false);
-
-  const { path, unmappedFolders } = useMemo(() => {
-    const rootFolder = rootFolders.find((r) => r.id === rootFolderId);
-
-    return {
-      path: rootFolder?.path ?? '',
-      unmappedFolders:
-        rootFolder?.unmappedFolders.map((unmappedFolders) => {
-          return {
-            ...unmappedFolders,
-            id: unmappedFolders.name,
-          };
-        }) ?? [],
-    };
-  }, [rootFolders, rootFolderId]);
-
-  const scrollerRef = useRef<HTMLDivElement>(null);
-
-  const items = useMemo(() => {
-    return unmappedFolders.map((unmappedFolder) => {
-      return {
-        ...unmappedFolder,
-        id: unmappedFolder.name,
-      };
-    });
-  }, [unmappedFolders]);
-
-  useEffect(() => {
-    return () => {
-      clearImportGames();
-    };
-  }, [rootFolderId]);
-
-  return (
-    <SelectProvider items={items}>
-      <PageContent title={translate('ImportGames')}>
-        <PageContentBody ref={scrollerRef}>
-          <div className={styles.content}>
-            <PageHeading
-              scope={translate('Media')}
-              title={translate('ImportGames')}
-            />
-
-            {rootFoldersFetching && !rootFoldersFetched ? (
-              <LoadingIndicator />
-            ) : null}
-
-            {!rootFoldersFetching && !!rootFoldersError ? (
-              <Alert kind={kinds.DANGER}>
-                {translate('RootFoldersLoadError')}
-              </Alert>
-            ) : null}
-
-            {!rootFoldersError &&
-            !rootFoldersFetching &&
-            rootFoldersFetched &&
-            !unmappedFolders.length ? (
-              <Alert kind={kinds.INFO}>
-                {translate('AllGamesInRootFolderHaveBeenImported', { path })}
-              </Alert>
-            ) : null}
-
-            {!rootFoldersError &&
-            rootFoldersFetched &&
-            !!unmappedFolders.length &&
-            scrollerRef.current ? (
-              <ImportGameList items={items} scrollerRef={scrollerRef} />
-            ) : null}
-          </div>
-        </PageContentBody>
-
-        {!rootFoldersError && rootFoldersFetched && !!unmappedFolders.length ? (
-          <ImportGameFooter />
-        ) : null}
-      </PageContent>
-    </SelectProvider>
-  );
+  return <ImportGameContent key={platform.id} platform={platform} />;
 }
 
 export default ImportGame;

@@ -1,65 +1,62 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { useAddGameOptions } from 'AddGame/addGameOptionsStore';
 import { useSelect } from 'App/Select/SelectContext';
+import Alert from 'Components/Alert';
 import CheckInput from 'Components/Form/CheckInput';
 import Icon from 'Components/Icon';
 import Button from 'Components/Link/Button';
 import SpinnerButton from 'Components/Link/SpinnerButton';
 import PageContentFooter from 'Components/Page/PageContentFooter';
-import Popover from 'Components/Tooltip/Popover';
-import useGames from 'Game/useGames';
-import { icons, kinds, tooltipPositions } from 'Helpers/Props';
+import { icons, kinds } from 'Helpers/Props';
 import MetadataSettingsModal from 'Settings/MetadataSource/MetadataSettingsModal';
 import { CheckInputChanged } from 'typings/inputs';
+import { ApiError } from 'Utilities/Fetch/fetchJson';
+import getErrorMessage from 'Utilities/Object/getErrorMessage';
 import translate from 'Utilities/String/translate';
-import ImportGameDefaults from './ImportGameDefaults';
 import {
-  getImportGameEligibility,
+  getFailureReason,
   getImportGameSelection,
+  ImportGameEligibilityResult,
 } from './importGameEligibility';
 import {
   ImportGameItem,
+  ImportGameResult,
   setImportGameViewOption,
   startProcessing,
   stopProcessing,
-  updateImportGameItem,
-  useImportGameItems,
   useImportGameViewOption,
+  useLookupError,
   useLookupQueueHasItems,
 } from './importGameStore';
-import { useImportGames } from './useImportGames';
 import styles from './ImportGameFooter.module.css';
 
-function ImportGameFooter() {
-  const defaults = useAddGameOptions();
-  const items = useImportGameItems();
+interface ImportGameFooterProps {
+  items: ImportGameItem[];
+  eligibility: ImportGameEligibilityResult;
+  results: Record<string, ImportGameResult>;
+  isImporting: boolean;
+  importError: ApiError | null;
+  onImportPress: (ids: string[]) => void;
+}
+
+function ImportGameFooter({
+  items,
+  eligibility,
+  results,
+  isImporting,
+  importError,
+  onImportPress,
+}: ImportGameFooterProps) {
   const compactRows = useImportGameViewOption('compactRows');
   const isLookingUpGames = useLookupQueueHasItems();
-  const { data: existingGames = [] } = useGames();
-
-  const existingIgdbIds = useMemo(() => {
-    return new Set(existingGames.map((game) => game.igdbId));
-  }, [existingGames]);
+  const lookupError = useLookupError();
 
   const { setItemStates, unselectAll, useSelectedIds } =
     useSelect<ImportGameItem>();
   const selectedIds = useSelectedIds();
 
-  const { importGames, isImporting, importError } = useImportGames();
-
-  const eligibility = useMemo(
-    () => getImportGameEligibility(items, existingIgdbIds),
-    [items, existingIgdbIds]
-  );
-
   const { importableIds } = useMemo(
     () => getImportGameSelection(eligibility, selectedIds),
     [eligibility, selectedIds]
-  );
-
-  const importableIdSet = useMemo(
-    () => new Set(importableIds),
-    [importableIds]
   );
 
   const selectableCount = useMemo(() => {
@@ -76,40 +73,48 @@ function ImportGameFooter() {
 
   const {
     existingCount,
-    hasUnsearchedItems,
-    lookupCount,
-    needsAttentionCount,
+    failedCount,
+    importedCount,
+    importingCount,
+    pendingCount,
     readyCount,
+    unsearchedCount,
   } = useMemo(() => {
-    let unsearchedCount = 0;
-    let readyCount = 0;
-    let existingCount = 0;
+    const importableIdSet = new Set(importableIds);
+    const counts = {
+      existingCount: 0,
+      failedCount: 0,
+      importedCount: 0,
+      importingCount: 0,
+      pendingCount: 0,
+      readyCount: 0,
+      unsearchedCount: 0,
+    };
 
     items.forEach((item) => {
-      if (!item.hasSearched) {
-        unsearchedCount++;
-      }
-
       const status = eligibility.eligibilityById.get(item.id);
 
-      if (status === 'existing') {
-        existingCount++;
-      } else if (
-        status === 'ready' ||
-        (status === 'duplicate' && importableIdSet.has(item.id))
-      ) {
-        readyCount++;
+      if (!item.hasSearched) {
+        counts.unsearchedCount++;
+      }
+
+      if (status === 'imported') {
+        counts.importedCount++;
+      } else if (status === 'importing') {
+        counts.importingCount++;
+      } else if (status === 'existing') {
+        counts.existingCount++;
+      } else if (getFailureReason(item, results[item.id])) {
+        counts.failedCount++;
+      } else if (status === 'ready' || importableIdSet.has(item.id)) {
+        counts.readyCount++;
+      } else {
+        counts.pendingCount++;
       }
     });
 
-    return {
-      existingCount,
-      hasUnsearchedItems: !isLookingUpGames && unsearchedCount > 0,
-      lookupCount: unsearchedCount,
-      needsAttentionCount: items.length - readyCount - existingCount,
-      readyCount,
-    };
-  }, [items, isLookingUpGames, eligibility, importableIdSet]);
+    return counts;
+  }, [items, eligibility, results, importableIds]);
 
   const selectAllValue = useMemo(() => {
     if (importableIds.length > 0 && importableIds.length === selectableCount) {
@@ -159,17 +164,13 @@ function ImportGameFooter() {
     []
   );
 
-  const handleLookupPress = useCallback(() => {
-    startProcessing();
-  }, []);
-
   const handleCancelLookupPress = useCallback(() => {
     stopProcessing();
   }, []);
 
   const handleImportPress = useCallback(() => {
-    importGames(importableIds);
-  }, [importGames, importableIds]);
+    onImportPress(importableIds);
+  }, [onImportPress, importableIds]);
 
   const [isMetadataSettingsModalOpen, setIsMetadataSettingsModalOpen] =
     useState(false);
@@ -182,23 +183,19 @@ function ImportGameFooter() {
     setIsMetadataSettingsModalOpen(false);
   }, []);
 
-  const handleApplyDefaults = useCallback(() => {
-    importableIds.forEach((id) => {
-      updateImportGameItem({
-        id,
-        monitor: defaults.monitor,
-      });
-    });
-  }, [defaults, importableIds]);
+  const errorMessage = importError
+    ? getErrorMessage(importError) || importError.message
+    : lookupError;
 
   return (
     <PageContentFooter className={styles.footerShell}>
-      <ImportGameDefaults
-        isApplyDisabled={!importableIds.length}
-        onApplyDefaults={handleApplyDefaults}
-      />
-
       <div className={styles.footerContent}>
+        {errorMessage ? (
+          <Alert className={styles.error} kind={kinds.DANGER}>
+            {errorMessage}
+          </Alert>
+        ) : null}
+
         <div className={styles.footerRow}>
           <div className={styles.selectionGroup}>
             <CheckInput
@@ -224,17 +221,31 @@ function ImportGameFooter() {
               <strong>{translate('CountReady', { count: readyCount })}</strong>
             </span>
 
-            {needsAttentionCount ? (
+            {pendingCount ? (
               <span className={styles.statusItem}>
                 <span className={styles.attentionDot} />
-                {translate('CountPending', { count: needsAttentionCount })}
+                {translate('CountPending', { count: pendingCount })}
               </span>
             ) : null}
 
             {existingCount ? (
               <span className={styles.statusItem}>
                 <span className={styles.existingDot} />
-                {translate('CountAlreadyInLibrary', { count: existingCount })}
+                {translate('CountAlreadyHaveFile', { count: existingCount })}
+              </span>
+            ) : null}
+
+            {importedCount ? (
+              <span className={styles.statusItem}>
+                <span className={styles.readyDot} />
+                {translate('CountImported', { count: importedCount })}
+              </span>
+            ) : null}
+
+            {failedCount ? (
+              <span className={styles.statusItem}>
+                <span className={styles.failedDot} />
+                {translate('CountFailed', { count: failedCount })}
               </span>
             ) : null}
           </div>
@@ -268,7 +279,7 @@ function ImportGameFooter() {
                 onPress={handleImportPress}
               >
                 {translate('ImportCountGames', {
-                  selectedCount: importableIds.length,
+                  selectedCount: importingCount || importableIds.length,
                 })}
               </SpinnerButton>
 
@@ -284,41 +295,14 @@ function ImportGameFooter() {
                 </Button>
               ) : null}
 
-              {hasUnsearchedItems ? (
+              {unsearchedCount && !isLookingUpGames ? (
                 <Button
                   className={styles.loadingButton}
                   kind={kinds.PRIMARY}
-                  onPress={handleLookupPress}
+                  onPress={startProcessing}
                 >
-                  {lookupCount === 1
-                    ? translate('SearchCountFolder', { count: lookupCount })
-                    : translate('SearchCountFolders', { count: lookupCount })}
+                  {translate('FindCountGames', { count: unsearchedCount })}
                 </Button>
-              ) : null}
-
-              {importError ? (
-                <Popover
-                  anchor={
-                    <Icon
-                      className={styles.importError}
-                      name={icons.WARNING}
-                      kind={kinds.WARNING}
-                    />
-                  }
-                  title={translate('ImportErrors')}
-                  body={
-                    <ul>
-                      {Array.isArray(importError.statusBody) ? (
-                        importError.statusBody.map((error, index) => {
-                          return <li key={index}>{error.errorMessage}</li>;
-                        })
-                      ) : (
-                        <li>{JSON.stringify(importError.statusBody)}</li>
-                      )}
-                    </ul>
-                  }
-                  position={tooltipPositions.RIGHT}
-                />
               ) : null}
             </div>
           </div>

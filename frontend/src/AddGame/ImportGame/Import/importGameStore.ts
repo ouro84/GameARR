@@ -1,10 +1,8 @@
-import { useEffect } from 'react';
 import { create } from 'zustand';
 import { useShallow } from 'zustand/react/shallow';
-import { useAddGameOptions } from 'AddGame/addGameOptionsStore';
-import Game, { GameMonitor } from 'Game/Game';
+import Game from 'Game/Game';
 import { createOptionsStore } from 'Helpers/Hooks/useOptionsStore';
-import { UnmappedFolder } from 'RootFolder/useRootFolders';
+import { LibraryElement } from '../useLibraryFolder';
 
 interface ImportGameViewOptions {
   compactRows: boolean;
@@ -22,61 +20,79 @@ const viewOptions = createOptionsStore<ImportGameViewOptions>(
 export const useImportGameViewOption = viewOptions.useOption;
 export const setImportGameViewOption = viewOptions.setOption;
 
-export interface UnamppedFolderItem extends UnmappedFolder {
+export interface ImportGameItem {
+  // The name of the element
   id: string;
+  element: LibraryElement;
+  selectedGame?: Game;
+  hasSearched: boolean;
+  isEditing: boolean;
 }
 
-export interface ImportGameItem {
-  id: string;
-  monitor: GameMonitor;
-  path: string;
-  relativePath: string;
-  selectedGame?: Game;
-  name: string;
-  hasSearched: boolean;
+// What became of an element, with the Game that was chosen for it
+export interface ImportGameResult {
+  igdbId: number;
+  isImported: boolean;
+  reason?: string;
 }
 
 interface ImportGameState {
   items: Record<string, ImportGameItem>;
+  results: Record<string, ImportGameResult>;
   lookupQueue: string[];
-  isProcessing: boolean;
+  lookupError?: string;
 }
 
 const defaultState: ImportGameState = {
   items: {},
+  results: {},
   lookupQueue: [],
-  isProcessing: false,
+  lookupError: undefined,
 };
 
 const importGameStore = create<ImportGameState>()(() => defaultState);
 
-export const useEnsureImportGameItems = (
-  unmappedFolders: UnamppedFolderItem[]
+// A Game that the library already has is proposed without searching for it
+export const setImportGameElements = (
+  elements: LibraryElement[],
+  games: readonly Game[]
 ) => {
-  const { monitor } = useAddGameOptions();
+  importGameStore.setState((state) => {
+    const items = elements.reduce<Record<string, ImportGameItem>>(
+      (acc, element) => {
+        const id = element.name;
+        const item = state.items[id];
 
-  useEffect(() => {
-    unmappedFolders.forEach((unmappedFolder) => {
-      const existingItem = importGameStore.getState().items[unmappedFolder.id];
+        if (item?.element === element) {
+          acc[id] = item;
 
-      if (existingItem) {
-        return;
-      }
+          return acc;
+        }
 
-      const newItem: ImportGameItem = {
-        ...unmappedFolder,
-        monitor,
-        hasSearched: false,
-      };
+        const selectedGame =
+          item?.selectedGame ??
+          (element.gameId == null
+            ? undefined
+            : games.find((game) => game.id === element.gameId));
 
-      importGameStore.setState((state) => ({
-        items: {
-          ...state.items,
-          [unmappedFolder.id]: newItem,
-        },
-      }));
-    });
-  }, [unmappedFolders, monitor]);
+        acc[id] = {
+          id,
+          element,
+          selectedGame,
+          hasSearched: !!item?.hasSearched || !!selectedGame,
+          isEditing: !!item?.isEditing,
+        };
+
+        return acc;
+      },
+      {}
+    );
+
+    return {
+      items,
+      lookupQueue: state.lookupQueue.filter((id) => id in items),
+    };
+  });
 };
 
 export const updateImportGameItem = (
@@ -101,10 +117,15 @@ export const updateImportGameItem = (
   });
 };
 
-export const removeImportGameItems = (ids: string[]) => {
+// An undefined result forgets the previous one
+export const setImportGameResults = (
+  results: Record<string, ImportGameResult | undefined>
+) => {
   importGameStore.setState((state) => ({
-    items: Object.fromEntries(
-      Object.entries(state.items).filter(([id]) => !ids.includes(id))
+    results: Object.fromEntries(
+      Object.entries({ ...state.results, ...results }).filter(
+        (entry): entry is [string, ImportGameResult] => entry[1] != null
+      )
     ),
   }));
 };
@@ -114,73 +135,52 @@ export const clearImportGames = () => {
 };
 
 export const startProcessing = () => {
-  importGameStore.setState((state) => {
-    const items = Object.values(state.items).reduce<string[]>((acc, item) => {
-      if (!item.hasSearched) {
-        acc.push(item.id);
-      }
-
-      return acc;
-    }, []);
-
-    return { isProcessing: true, lookupQueue: items };
-  });
+  importGameStore.setState((state) => ({
+    lookupQueue: Object.values(state.items)
+      .filter((item) => !item.hasSearched)
+      .map((item) => item.id),
+    lookupError: undefined,
+  }));
 };
 
-export const stopProcessing = () => {
-  importGameStore.setState({ isProcessing: false, lookupQueue: [] });
+export const stopProcessing = (lookupError?: string) => {
+  importGameStore.setState({ lookupQueue: [], lookupError });
 };
 
-export const addToLookupQueue = (id: string, addToStart = false) => {
-  importGameStore.setState((state) => {
-    if (state.lookupQueue.includes(id)) {
-      return state;
-    }
+export const completeLookup = (id: string, selectedGame?: Game) => {
+  updateImportGameItem({ id, hasSearched: true, selectedGame });
 
-    return {
-      lookupQueue: addToStart
-        ? [id, ...state.lookupQueue]
-        : [...state.lookupQueue, id],
-    };
-  });
-};
-
-export const removeFromLookupQueue = (id: string) => {
   importGameStore.setState((state) => ({
     lookupQueue: state.lookupQueue.filter((queuedId) => queuedId !== id),
   }));
 };
 
-export const useIsCurrentLookupQueueItem = (id: string) => {
-  return importGameStore((state) => state.lookupQueue[0] === id);
-};
-
-export const useIsCurrentItemQueued = (id: string) => {
-  return importGameStore((state) => state.lookupQueue.includes(id));
+// The queue is processed one item at a time
+export const useCurrentLookupItem = (): ImportGameItem | undefined => {
+  return importGameStore((state) => state.items[state.lookupQueue[0]]);
 };
 
 export const useLookupQueueHasItems = () => {
   return importGameStore((state) => state.lookupQueue.length > 0);
 };
 
-export const useImportGameItem = (id: string) => {
-  return importGameStore((state) => state.items[id]);
+export const useLookupError = () => {
+  return importGameStore((state) => state.lookupError);
 };
 
-export const useImportGameItems = () => {
-  return importGameStore(useShallow((state) => Object.values(state.items)));
+// In the order of the ids
+export const useImportGameItems = (ids: string[]) => {
+  return importGameStore(
+    useShallow((state) => ids.flatMap((id) => state.items[id] ?? []))
+  );
+};
+
+export const useImportGameResults = () => {
+  return importGameStore((state) => state.results);
 };
 
 export const getImportGameItems = (ids: string[]) => {
-  const state = importGameStore.getState();
+  const { items } = importGameStore.getState();
 
-  return ids.reduce<ImportGameItem[]>((acc, id) => {
-    const item = state.items[id];
-
-    if (item != null) {
-      acc.push(item);
-    }
-
-    return acc;
-  }, []);
+  return ids.flatMap((id) => items[id] ?? []);
 };
