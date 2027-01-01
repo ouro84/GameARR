@@ -6,14 +6,17 @@ using FluentValidation.Results;
 using NLog;
 using NzbDrone.Common.EnsureThat;
 using NzbDrone.Core.Exceptions;
+using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.MetadataSource;
 using NzbDrone.Core.Parser;
+using NzbDrone.Core.Tv.Events;
 
 namespace NzbDrone.Core.Tv
 {
     public interface IAddGameService
     {
         Game AddGame(Game newGame);
+        Game AddGameWithContents(Game gameInfo, List<Content> contents);
         List<Game> AddGames(List<Game> newGames, bool ignoreErrors = false);
     }
 
@@ -21,14 +24,23 @@ namespace NzbDrone.Core.Tv
     {
         private readonly IGameService _gameService;
         private readonly IProvideGameInfo _gameInfo;
+        private readonly IGameRepository _gameRepository;
+        private readonly IRefreshContentService _refreshContentService;
+        private readonly IEventAggregator _eventAggregator;
         private readonly Logger _logger;
 
         public AddGameService(IGameService gameService,
                                 IProvideGameInfo gameInfo,
+                                IGameRepository gameRepository,
+                                IRefreshContentService refreshContentService,
+                                IEventAggregator eventAggregator,
                                 Logger logger)
         {
             _gameService = gameService;
             _gameInfo = gameInfo;
+            _gameRepository = gameRepository;
+            _refreshContentService = refreshContentService;
+            _eventAggregator = eventAggregator;
             _logger = logger;
         }
 
@@ -43,6 +55,24 @@ namespace NzbDrone.Core.Tv
             _gameService.AddGame(newGame);
 
             return newGame;
+        }
+
+        // For what must be linked at once: AddGame leaves the Contents to a command that runs later, then scans the
+        // folders. Here they exist on return, and neither a refresh nor a scan follows.
+        public Game AddGameWithContents(Game gameInfo, List<Content> contents)
+        {
+            gameInfo.Added = DateTime.UtcNow;
+            gameInfo.LastInfoSync = gameInfo.Added;
+
+            _logger.Info("Adding Game {0}", gameInfo);
+
+            var game = _gameRepository.Insert(gameInfo);
+
+            _refreshContentService.RefreshContentInfo(game, contents);
+            _eventAggregator.PublishEvent(new GameAddedEvent(game, true));
+            _eventAggregator.PublishEvent(new GameUpdatedEvent(game));
+
+            return game;
         }
 
         public List<Game> AddGames(List<Game> newGames, bool ignoreErrors = false)

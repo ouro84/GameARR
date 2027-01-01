@@ -19,6 +19,12 @@ namespace NzbDrone.Core.Tv
 
         public void Handle(GameAddedEvent message)
         {
+            // Two refreshes at once would create its Contents twice
+            if (message.IsRefreshed)
+            {
+                return;
+            }
+
             _commandQueueManager.Push(new RefreshGameCommand(new List<int> { message.Game.Id }, true));
         }
 

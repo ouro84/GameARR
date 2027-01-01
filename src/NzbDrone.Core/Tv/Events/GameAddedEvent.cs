@@ -6,9 +6,13 @@ namespace NzbDrone.Core.Tv.Events
     {
         public Game Game { get; private set; }
 
-        public GameAddedEvent(Game game)
+        // Its Contents are already in the database
+        public bool IsRefreshed { get; private set; }
+
+        public GameAddedEvent(Game game, bool isRefreshed = false)
         {
             Game = game;
+            IsRefreshed = isRefreshed;
         }
     }
 }
