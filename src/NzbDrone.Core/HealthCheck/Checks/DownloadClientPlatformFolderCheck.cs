@@ -65,7 +65,7 @@ namespace NzbDrone.Core.HealthCheck.Checks
                                 { "platformName", platformFolder.PlatformName },
                                 { "platformFolderPath", platformFolder.Path }
                             }),
-                            "#downloads-in-platform-folder");
+                            "#downloads-in-root-folder");
                     }
 
                     foreach (var downloadFolder in status.OutputRootFolders)
@@ -85,7 +85,7 @@ namespace NzbDrone.Core.HealthCheck.Checks
                                     { "platformName", heldFolder.PlatformName },
                                     { "platformFolderPath", heldFolder.Path }
                                 }),
-                                "#downloads-in-platform-folder");
+                                "#downloads-in-root-folder");
                         }
                     }
                 }
