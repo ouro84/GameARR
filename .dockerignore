@@ -1,0 +1,25 @@
+# Nothing enters the build context unless it is listed here. So .env, .git,
+# node_modules, _output and _tests stay out, and so does any new file.
+# scripts/check-docker.sh fails when the context holds anything else.
+*
+!.editorconfig
+!.yarnrc
+!COPYRIGHT.md
+!LICENSE.md
+!Logo
+!docker
+!frontend
+!global.json
+!index.html
+!package.json
+!src
+!tsconfig.json
+!vite.config.ts
+!yarn.lock
+
+**/.env*
+**/bin
+**/obj
+**/node_modules
+src/*Test*
+docker/tests

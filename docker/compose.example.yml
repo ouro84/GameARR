@@ -1,0 +1,50 @@
+# Copy this file to an empty folder as compose.yml, and write a file named .env
+# next to it with your two IGDB keys:
+#
+#   IGDB_CLIENT_ID=...
+#   IGDB_CLIENT_SECRET=...
+#
+# Then run "docker compose up -d" and open http://<your server>:6464.
+
+services:
+  gamearr:
+    # No image is published yet: the first start builds it from the sources,
+    # which takes several minutes. To update, run "docker compose build --pull",
+    # then "docker compose up -d".
+    build:
+      context: https://github.com/ouro84/GameARR.git#main
+      dockerfile: docker/Dockerfile
+    image: gamearr
+    container_name: gamearr
+    restart: unless-stopped
+    # Time left to GameARR to close its database
+    stop_grace_period: 30s
+    ports:
+      - 6464:6464
+    environment:
+      # Owner of the files GameARR writes: the same user and group as your
+      # download client. The command "id <user>" gives both numbers.
+      PUID: 1000
+      PGID: 1000
+      # 002 lets the group write too, 022 only lets it read
+      UMASK: "002"
+      TZ: Etc/UTC
+      # Read from .env. To enter the keys in Settings > Metadata Source instead,
+      # remove these two lines.
+      IGDB_CLIENT_ID: ${IGDB_CLIENT_ID:?write it in the file .env}
+      IGDB_CLIENT_SECRET: ${IGDB_CLIENT_SECRET:?write it in the file .env}
+    volumes:
+      # Settings, database, logs and backups. GameARR takes ownership of it.
+      - ./config:/config
+      # Downloads and library together, in one volume. GameARR can then import a
+      # download as a hard link: at once, and without using the space twice.
+      # Two volumes, even on the same disk, force a full copy.
+      #
+      # Mount the same folder on /data in your download client, so that both
+      # give the same path to a download. For example:
+      #   /data/downloads     where the download client writes
+      #   /data/library/ps2   folder of a platform, chosen in Settings > Profiles
+      #
+      # The user above must be able to write there: GameARR never changes the
+      # owner of your games.
+      - /path/to/data:/data
