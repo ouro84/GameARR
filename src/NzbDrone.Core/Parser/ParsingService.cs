@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text.RegularExpressions;
 using NLog;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.IndexerSearch.Definitions;
@@ -24,8 +23,6 @@ namespace NzbDrone.Core.Parser
 
     public class ParsingService : IParsingService
     {
-        private static readonly Regex YearRegex = new(@"^(?<title>.*\S)[\s(\[]+(?<year>(?:19|20)\d{2})[)\]]?$", RegexOptions.Compiled);
-
         private readonly IContentService _contentService;
         private readonly IGameService _gameService;
         private readonly IPlatformService _platformService;
@@ -106,15 +103,14 @@ namespace NzbDrone.Core.Parser
                 return null;
             }
 
-            var match = YearRegex.Match(parsedContentInfo.GameTitle);
+            var (title, year) = GameTitleYear.Split(parsedContentInfo.GameTitle);
 
-            if (!match.Success)
+            if (year == null)
             {
                 return null;
             }
 
-            var year = int.Parse(match.Groups["year"].Value);
-            var games = _gameService.FindAllByTitle(match.Groups["title"].Value)
+            var games = _gameService.FindAllByTitle(title)
                 .Where(g => g.Year == year && g.Ports.Any(p => p.PlatformId == folder.PlatformId))
                 .ToList();
 
@@ -253,21 +249,14 @@ namespace NzbDrone.Core.Parser
                 return games;
             }
 
-            var match = YearRegex.Match(title);
+            var (titleOnly, year) = GameTitleYear.Split(title);
 
-            if (!match.Success)
+            if (year == null)
             {
-                match = YearRegex.Match(GameVariant.Remove(title));
+                (titleOnly, year) = GameTitleYear.Split(GameVariant.Remove(title));
             }
 
-            if (!match.Success)
-            {
-                return games;
-            }
-
-            var year = int.Parse(match.Groups["year"].Value);
-
-            return findAll(match.Groups["title"].Value).Where(g => g.Year == year).ToList();
+            return year == null ? games : findAll(titleOnly).Where(g => g.Year == year).ToList();
         }
 
         private List<Game> FindAllByTitleOrVariant(string title)

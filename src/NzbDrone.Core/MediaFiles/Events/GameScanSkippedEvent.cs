@@ -19,6 +19,7 @@ namespace NzbDrone.Core.MediaFiles.Events
     {
         PlatformFolderUnusable,
         NeverRescanAfterRefresh,
-        RescanAfterManualRefreshOnly
+        RescanAfterManualRefreshOnly,
+        LibraryImport
     }
 }

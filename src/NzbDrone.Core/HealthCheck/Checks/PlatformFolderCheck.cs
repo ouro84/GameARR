@@ -1,9 +1,11 @@
 using System.Collections.Generic;
 using System.Linq;
+using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Configuration.Events;
 using NzbDrone.Core.Localization;
 using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Platforms;
+using NzbDrone.Core.Tv;
 using NzbDrone.Core.Tv.Events;
 
 namespace NzbDrone.Core.HealthCheck.Checks
@@ -11,6 +13,10 @@ namespace NzbDrone.Core.HealthCheck.Checks
     [CheckOn(typeof(PreferenceProfilesUpdatedEvent))]
     [CheckOn(typeof(ConfigSavedEvent))]
     [CheckOn(typeof(GameDeletedEvent))]
+    [CheckOn(typeof(GameEditedEvent))]
+    [CheckOn(typeof(GameBulkEditedEvent))]
+    [CheckOn(typeof(GameContentsMonitoredChangedEvent))]
+    [CheckOn(typeof(GameRefreshCompleteEvent))]
     [CheckOn(typeof(ContentImportedEvent), CheckOnCondition.FailedOnly)]
     [CheckOn(typeof(ContentImportFailedEvent), CheckOnCondition.SuccessfulOnly)]
     public class PlatformFolderCheck : HealthCheckBase
@@ -18,16 +24,19 @@ namespace NzbDrone.Core.HealthCheck.Checks
         private readonly IPlatformService _platformService;
         private readonly IPlatformFolderService _platformFolderService;
         private readonly IPlatformPathService _platformPathService;
+        private readonly IContentService _contentService;
 
         public PlatformFolderCheck(IPlatformService platformService,
                                    IPlatformFolderService platformFolderService,
                                    IPlatformPathService platformPathService,
+                                   IContentService contentService,
                                    ILocalizationService localizationService)
             : base(localizationService)
         {
             _platformService = platformService;
             _platformFolderService = platformFolderService;
             _platformPathService = platformPathService;
+            _contentService = contentService;
         }
 
         public override HealthCheck Check()
@@ -68,7 +77,31 @@ namespace NzbDrone.Core.HealthCheck.Checks
                 return GetFoldersCheck(HealthCheckReason.PlatformFolderUnplugged, "PlatformFolderUnpluggedHealthCheckMessage", unpluggedFolders, "#unplugged-platform-folder");
             }
 
-            return new HealthCheck(GetType());
+            return CheckMonitoredPlatforms();
+        }
+
+        // Nothing is imported for these platforms, and only the log of each import would say why
+        private HealthCheck CheckMonitoredPlatforms()
+        {
+            var platformNames = _contentService.GetMonitoredPlatformIds()
+                .Where(id => _platformPathService.GetState(id) == PlatformFolderState.NotSet)
+                .Select(id => _platformService.GetById(id).Name)
+                .Order()
+                .ToList();
+
+            if (platformNames.Empty())
+            {
+                return new HealthCheck(GetType());
+            }
+
+            return new HealthCheck(GetType(),
+                HealthCheckResult.Warning,
+                HealthCheckReason.PlatformFolderNotSet,
+                _localizationService.GetLocalizedString("PlatformFolderNotSetHealthCheckMessage", new Dictionary<string, object>
+                {
+                    { "platforms", string.Join(", ", platformNames) }
+                }),
+                "#platform-folder-not-set");
         }
 
         private HealthCheck GetFoldersCheck(HealthCheckReason reason, string message, List<PlatformFolder> folders, string wikiFragment)

@@ -24,6 +24,7 @@ namespace NzbDrone.Core.Tv
         void SetMonitoredByPort(int gameId, int platformId, bool monitored);
         void SetMonitored(IEnumerable<int> ids, bool monitored);
         List<int> SetMonitored(int gameId, MonitorTypes monitor);
+        List<int> GetMonitoredPlatformIds();
         void SetFileId(Content content, int fileId);
         void ClearFileId(Content content, bool unmonitor);
     }
@@ -193,6 +194,15 @@ namespace NzbDrone.Core.Tv
             }
 
             return GetPlatformIdsWithMonitoredContents(conn, gameId);
+        }
+
+        // Both the Game and the Content must be monitored for anything to be searched
+        public List<int> GetMonitoredPlatformIds()
+        {
+            using var conn = _database.OpenConnection();
+
+            return conn.Query<int>("SELECT DISTINCT \"Contents\".\"PlatformId\" FROM \"Contents\" JOIN \"Games\" ON \"Games\".\"Id\" = \"Contents\".\"GameId\" WHERE \"Contents\".\"Monitored\" = @monitored AND \"Games\".\"Monitored\" = @monitored",
+                new { monitored = true }).ToList();
         }
 
         public void SetFileId(Content content, int fileId)

@@ -15,7 +15,12 @@ using NzbDrone.Core.Tv.Events;
 
 namespace NzbDrone.Core.Tv
 {
-    public class RefreshGameService : IExecute<RefreshGameCommand>
+    public interface IRefreshGameService
+    {
+        Game RefreshGameInfo(int gameId);
+    }
+
+    public class RefreshGameService : IRefreshGameService, IExecute<RefreshGameCommand>
     {
         private readonly IProvideGameInfo _gameInfo;
         private readonly IGameService _gameService;
@@ -48,7 +53,8 @@ namespace NzbDrone.Core.Tv
             _logger = logger;
         }
 
-        private Game RefreshGameInfo(int gameId)
+        // Without the scan that the command does next
+        public Game RefreshGameInfo(int gameId)
         {
             // Get the game before updating, that way any changes made to the game after the refresh started,
             // but before this game was refreshed won't be lost.

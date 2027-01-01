@@ -1468,6 +1468,7 @@
   "PlatformFolderEsDeHelpText": "ES-DE names it '{folder}'",
   "PlatformFolderHelpText": "Folder shared by all the games of this platform: each game is a file or a folder directly in it. Without a folder, nothing is imported for this platform. {appName} moves nothing when you change it: move the games first.",
   "PlatformFolderMissingHealthCheckMessage": "Missing platform folders: {platformFolders}",
+  "PlatformFolderNotSetHealthCheckMessage": "No folder is set for platforms that have monitored games, which cannot be imported: {platforms}. Choose their folders in Settings, Profiles.",
   "PlatformFolderUnpluggedHealthCheckMessage": "Platform folders that are empty although they should hold games, their disk may not be plugged in: {platformFolders}",
   "Port": "Port",
   "PortActions": "{port} actions",

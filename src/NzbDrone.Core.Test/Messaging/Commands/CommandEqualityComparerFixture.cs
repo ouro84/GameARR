@@ -10,6 +10,7 @@ using NzbDrone.Core.Indexers;
 using NzbDrone.Core.IndexerSearch;
 using NzbDrone.Core.MediaFiles.Commands;
 using NzbDrone.Core.MediaFiles.ContentImport.Manual;
+using NzbDrone.Core.MediaFiles.LibraryImport;
 using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Test.Common;
 
@@ -30,6 +31,17 @@ namespace NzbDrone.Core.Test.Messaging.Commands
             var command2 = new DownloadedContentsScanCommand();
 
             CommandEqualityComparer.Instance.Equals(command1, command2).Should().BeTrue();
+        }
+
+        // Sent again while the first one runs
+        [TestCase(7, true)]
+        [TestCase(8, false)]
+        public void should_compare_the_elements_of_a_library_import_without_their_results(int igdbId, bool expected)
+        {
+            var command1 = new LibraryImportCommand { Elements = [new LibraryImportElement { PlatformId = 1, Name = "a.iso", IgdbId = 7, Result = LibraryImportResult.Failed, Reason = "No" }] };
+            var command2 = new LibraryImportCommand { Elements = [new LibraryImportElement { PlatformId = 1, Name = "a.iso", IgdbId = igdbId }] };
+
+            CommandEqualityComparer.Instance.Equals(command1, command2).Should().Be(expected);
         }
 
         [Test]
