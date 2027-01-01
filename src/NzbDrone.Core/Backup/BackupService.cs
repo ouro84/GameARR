@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Data.SQLite;
 using System.IO;
 using System.Linq;
 using System.Net;
@@ -41,7 +42,10 @@ namespace NzbDrone.Core.Backup
 
         private string _backupTempFolder;
 
-        public static readonly Regex BackupFileRegex = new Regex(@"(nzbdrone|sonarr)_backup_(v[0-9.]+_)?[._0-9]+\.zip", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+        private string DatabaseFileName => Path.GetFileName(_appFolderInfo.GetDatabase());
+
+        // The folder of the backups can be shared with Sonarr: its files must not match, the old ones are deleted
+        public static readonly Regex BackupFileRegex = new Regex(@"(^|[\\/])gamearr_backup_(v[0-9.]+_)?[._0-9]+\.zip$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
         private static readonly byte[] SqliteHeader = Encoding.ASCII.GetBytes("SQLite format 3\0");
 
         public BackupService(IMainDatabase maindDb,
@@ -62,7 +66,7 @@ namespace NzbDrone.Core.Backup
             _configService = configService;
             _logger = logger;
 
-            _backupTempFolder = Path.Combine(_appFolderInfo.TempFolder, "sonarr_backup");
+            _backupTempFolder = Path.Combine(_appFolderInfo.TempFolder, "gamearr_backup");
         }
 
         public void Backup(BackupType backupType)
@@ -80,7 +84,7 @@ namespace NzbDrone.Core.Backup
             }
 
             var dateNow = DateTime.Now;
-            var backupFilename = $"sonarr_backup_v{BuildInfo.Version}_{dateNow:yyyy.MM.dd_HH.mm.ss}.zip";
+            var backupFilename = $"gamearr_backup_v{BuildInfo.Version}_{dateNow:yyyy.MM.dd_HH.mm.ss}.zip";
             var backupPath = Path.Combine(backupFolder, backupFilename);
 
             Cleanup();
@@ -97,7 +101,7 @@ namespace NzbDrone.Core.Backup
             _logger.ProgressDebug("Creating backup zip");
 
             // Delete journal file created during database backup
-            _diskProvider.DeleteFile(Path.Combine(_backupTempFolder, "sonarr.db-journal"));
+            _diskProvider.DeleteFile(Path.Combine(_backupTempFolder, "gamearr.db-journal"));
 
             _archiveService.CreateZip(backupPath, _diskProvider.GetFiles(_backupTempFolder, false));
 
@@ -133,7 +137,7 @@ namespace NzbDrone.Core.Backup
         {
             if (backupFileName.EndsWith(".zip"))
             {
-                var temporaryPath = Path.Combine(_appFolderInfo.TempFolder, "sonarr_backup_restore");
+                var temporaryPath = Path.Combine(_appFolderInfo.TempFolder, "gamearr_backup_restore");
 
                 DeleteRestoreFolder(temporaryPath);
 
@@ -145,9 +149,9 @@ namespace NzbDrone.Core.Backup
                     var configFiles = files.Where(IsConfigFile).ToList();
                     var databaseFiles = files.Where(IsDatabaseFile).ToList();
 
-                    if (configFiles.Count == 0 && databaseFiles.Count == 0)
+                    if (databaseFiles.Count == 0)
                     {
-                        throw new RestoreBackupFailedException(HttpStatusCode.NotFound, "Unable to restore database file from backup");
+                        throw new RestoreBackupFailedException(HttpStatusCode.BadRequest, $"This is not a GameARR backup: it has no {DatabaseFileName}. Nothing was restored");
                     }
 
                     configFiles.ForEach(ValidateConfigFile);
@@ -241,12 +245,9 @@ namespace NzbDrone.Core.Backup
             return Path.GetFileName(file).Equals("Config.xml", StringComparison.InvariantCultureIgnoreCase);
         }
 
-        private static bool IsDatabaseFile(string file)
+        private bool IsDatabaseFile(string file)
         {
-            var fileName = Path.GetFileName(file);
-
-            return fileName.Equals("nzbdrone.db", StringComparison.InvariantCultureIgnoreCase) ||
-                   fileName.Equals("sonarr.db", StringComparison.InvariantCultureIgnoreCase);
+            return Path.GetFileName(file).Equals(DatabaseFileName, StringComparison.InvariantCultureIgnoreCase);
         }
 
         private void ValidateDatabase(string file)
@@ -254,6 +255,11 @@ namespace NzbDrone.Core.Backup
             if (!IsSqliteDatabase(file))
             {
                 throw new RestoreBackupFailedException(HttpStatusCode.BadRequest, "Backup database is not a valid SQLite database");
+            }
+
+            if (!HoldsGames(file))
+            {
+                throw new RestoreBackupFailedException(HttpStatusCode.BadRequest, "This is not a GameARR backup: its database has no games table. Nothing was restored");
             }
         }
 
@@ -287,6 +293,33 @@ namespace NzbDrone.Core.Backup
             using (var stream = _diskProvider.OpenReadStream(file))
             {
                 return stream.Read(header, 0, header.Length) == header.Length && header.SequenceEqual(SqliteHeader);
+            }
+        }
+
+        // The name says nothing about a database sent alone. The file is a temporary copy: it is opened for writing so that
+        // SQLite removes its own -shm and -wal files when it closes it.
+        private static bool HoldsGames(string file)
+        {
+            var connectionString = new SQLiteConnectionStringBuilder
+            {
+                DataSource = file,
+                FailIfMissing = true,
+                Pooling = false
+            };
+
+            try
+            {
+                using var connection = new SQLiteConnection(connectionString.ConnectionString);
+                connection.Open();
+
+                using var command = connection.CreateCommand();
+                command.CommandText = "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'Games'";
+
+                return Convert.ToInt32(command.ExecuteScalar()) == 1;
+            }
+            catch (SQLiteException ex)
+            {
+                throw new RestoreBackupFailedException(HttpStatusCode.BadRequest, "Backup database cannot be read: {0}", ex.Message);
             }
         }
 

@@ -25,9 +25,9 @@ namespace Sonarr.Http.Test.Frontend.Mappers
                 .Setup(c => c.GetBackupFolder())
                 .Returns(_backupFolder);
 
-            var expected = Path.Combine(_backupFolder, "manual", "nzbdrone_backup_2024.zip");
+            var expected = Path.Combine(_backupFolder, "manual", "gamearr_backup_2024.zip");
 
-            Subject.Map("/backup/manual/nzbdrone_backup_2024.zip").Should().Be(expected);
+            Subject.Map("/backup/manual/gamearr_backup_2024.zip").Should().Be(expected);
         }
 
         [Test]
@@ -37,9 +37,24 @@ namespace Sonarr.Http.Test.Frontend.Mappers
                 .Setup(c => c.GetBackupFolder())
                 .Returns(_backupFolder + Path.DirectorySeparatorChar);
 
-            var expected = Path.Combine(_backupFolder, "manual", "nzbdrone_backup_2024.zip");
+            var expected = Path.Combine(_backupFolder, "manual", "gamearr_backup_2024.zip");
 
-            Subject.Map("/backup/manual/nzbdrone_backup_2024.zip").Should().Be(expected);
+            Subject.Map("/backup/manual/gamearr_backup_2024.zip").Should().Be(expected);
+        }
+
+        [TestCase("sonarr_backup_v4.0.0.1_2024.01.02_03.04.05.zip")]
+        [TestCase("nzbdrone_backup_2024.zip")]
+        [TestCase("not_gamearr_backup_2024.zip")]
+        [TestCase("gamearr_backup_2024.zip.txt")]
+        public void should_not_handle_the_file_of_another_application(string name)
+        {
+            Subject.CanHandle($"/backup/manual/{name}").Should().BeFalse();
+        }
+
+        [Test]
+        public void should_handle_its_own_backup()
+        {
+            Subject.CanHandle("/backup/manual/gamearr_backup_v1.0.0.1_2024.01.02_03.04.05.zip").Should().BeTrue();
         }
 
         [Test]
@@ -49,7 +64,7 @@ namespace Sonarr.Http.Test.Frontend.Mappers
                 .Setup(c => c.GetBackupFolder())
                 .Returns(_backupFolder);
 
-            Subject.Map("/backup/../nzbdrone.db").Should().BeNull();
+            Subject.Map("/backup/../gamearr.db").Should().BeNull();
         }
     }
 }
