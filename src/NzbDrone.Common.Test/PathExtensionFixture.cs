@@ -21,7 +21,7 @@ namespace NzbDrone.Common.Test
         {
             var fakeEnvironment = new Mock<IAppFolderInfo>();
 
-            fakeEnvironment.SetupGet(c => c.AppDataFolder).Returns(@"C:\Sonarr\".AsOsAgnostic());
+            fakeEnvironment.SetupGet(c => c.AppDataFolder).Returns(@"C:\GameARR\".AsOsAgnostic());
 
             fakeEnvironment.SetupGet(c => c.TempFolder).Returns(@"C:\Temp\".AsOsAgnostic());
 
@@ -294,13 +294,21 @@ namespace NzbDrone.Common.Test
         [Test]
         public void AppDataDirectory_path_test()
         {
-            GetIAppDirectoryInfo().GetAppDataPath().Should().BeEquivalentTo(@"C:\Sonarr\".AsOsAgnostic());
+            GetIAppDirectoryInfo().GetAppDataPath().Should().BeEquivalentTo(@"C:\GameARR\".AsOsAgnostic());
         }
 
         [Test]
         public void Config_path_test()
         {
-            GetIAppDirectoryInfo().GetConfigPath().Should().BeEquivalentTo(@"C:\Sonarr\Config.xml".AsOsAgnostic());
+            GetIAppDirectoryInfo().GetConfigPath().Should().BeEquivalentTo(@"C:\GameARR\Config.xml".AsOsAgnostic());
+        }
+
+        // Another name than the one of Sonarr, even when both applications get the same folder
+        [Test]
+        public void Database_path_test()
+        {
+            GetIAppDirectoryInfo().GetDatabase().Should().Be(@"C:\GameARR\gamearr.db".AsOsAgnostic());
+            GetIAppDirectoryInfo().GetDatabaseRestore().Should().Be(@"C:\GameARR\gamearr.restore".AsOsAgnostic());
         }
 
         [Test]

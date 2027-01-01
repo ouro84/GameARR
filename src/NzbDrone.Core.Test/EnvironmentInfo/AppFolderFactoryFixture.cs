@@ -68,6 +68,7 @@ namespace NzbDrone.Core.Test.EnvironmentInfo
             GivenFile("GameARR", "nzbdrone.db-wal");
             GivenFile("GameARR", "sonarr.db");
             GivenFile("GameARR", "sonarr.pid");
+            GivenFile("GameARR", "sonarr_write_test.txt");
 
             var before = FolderSnapshot.Take(_dataFolder);
 
