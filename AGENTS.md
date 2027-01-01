@@ -10,6 +10,14 @@ Le glossaire fait loi : lis `GLOSSARY.md` avant de nommer quoi que ce
 soit (classe, issue, test, libellé d'UI) et emploie ses termes tels quels.
 Pour un concept absent du glossaire, propose un terme à l'utilisateur.
 
+## Nom de l'application
+
+GameARR s'écrit à un seul endroit de chaque côté : `BuildInfo.AppName`
+pour le serveur, `APP_NAME` (`frontend/src/Utilities/appName.ts`) pour
+l'interface. Dans les textes traduits, écris `{appName}`.
+`ContractNameFixture` échoue si un texte de `en.json` ou `fr.json` nomme
+Sonarr hors des crédits et des liens.
+
 ## Code hérité de Sonarr
 
 GameARR ne lit ni ne touche rien qui appartient à Sonarr, qui peut tourner sur

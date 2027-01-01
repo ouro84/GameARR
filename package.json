@@ -1,7 +1,7 @@
 {
-  "name": "sonarr",
+  "name": "gamearr",
   "version": "4.0.0",
-  "description": "Sonarr is a PVR for Usenet and BitTorrent users",
+  "description": "GameARR manages a video game library with Usenet and BitTorrent",
   "type": "module",
   "scripts": {
     "build": "vite build",
