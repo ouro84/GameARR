@@ -1,5 +1,5 @@
 #!/bin/bash
-### Description: Sonarr .NET Debian install
+### Description: GameARR .NET Debian install
 ### Originally written for Radarr by: DoctorArr - doctorarr@the-rowlands.co.uk on 2021-10-01 v1.0
 ### Updates for servarr suite made by Bakerboy448, DoctorArr, brightghost, aeramor and VP-EN
 ### Version v1.0.0 2023-12-29 - StevieTV - adapted from servarr script for Sonarr installs
@@ -23,7 +23,7 @@ scriptdate="2025-04-05"
 
 set -euo pipefail
 
-echo "Running Sonarr Install Script - Version [$scriptversion] as of [$scriptdate]"
+echo "Running GameARR Install Script - Version [$scriptversion] as of [$scriptdate]"
 
 # Am I root?, need root!
 
@@ -32,18 +32,27 @@ if [ "$EUID" -ne 0 ]; then
     exit
 fi
 
-app="sonarr"
-app_port="8989"
+app="gamearr"
+app_name="GameARR"
+app_port="6464"
 app_prereq="curl sqlite3 wget"
 app_umask="0002"
-branch="main"
+
+# Address of the GameARR packages, without the architecture. There is none yet: the script stops
+# here, before it changes anything. Never put the one of Sonarr, this would install Sonarr.
+dlbase=""
+
+if [ -z "$dlbase" ]; then
+    echo "No GameARR package is published yet, nothing to install." >&2
+    exit 1
+fi
 
 # Constants
 ### Update these variables as required for your specific instance
 installdir="/opt"              # {Update me if needed} Install Location
-bindir="${installdir}/${app^}" # Full Path to Install Location
+bindir="${installdir}/${app_name}" # Full Path to Install Location
 datadir="/var/lib/$app/"       # {Update me if needed} AppData directory to use
-app_bin=${app^}                # Binary Name of the app
+app_bin=${app_name}                # Binary Name of the app
 
 # This script should not be ran from installdir, otherwise later in the script the extracted files will be removed before they can be moved to installdir.
 if [ "$installdir" == "$(dirname -- "$( readlink -f -- "$0"; )")" ] || [ "$bindir" == "$(dirname -- "$( readlink -f -- "$0"; )")" ]; then
@@ -132,7 +141,7 @@ fi
 if [ -n "$arg_user" ]; then
     app_uid="$arg_user"
 else
-    read -r -p "What user should ${app^} run as? (Default: $app): " app_uid < /dev/tty
+    read -r -p "What user should ${app_name} run as? (Default: $app): " app_uid < /dev/tty
 fi
 app_uid=$(echo "$app_uid" | tr -d ' ')
 app_uid=${app_uid:-$app}
@@ -141,13 +150,13 @@ app_uid=${app_uid:-$app}
 if [ -n "$arg_group" ]; then
     app_guid="$arg_group"
 else
-    read -r -p "What group should ${app^} run as? (Default: media): " app_guid < /dev/tty
+    read -r -p "What group should ${app_name} run as? (Default: media): " app_guid < /dev/tty
 fi
 app_guid=$(echo "$app_guid" | tr -d ' ')
 app_guid=${app_guid:-media}
 
-echo "This will install [${app^}] to [$bindir] and use [$datadir] for the AppData Directory"
-echo "${app^} will run as the user [$app_uid] and group [$app_guid]. By continuing, you've confirmed that the selected user and group will have READ and WRITE access to your Media Library and Download Client Completed Download directories"
+echo "This will install [${app_name}] to [$bindir] and use [$datadir] for the AppData Directory"
+echo "${app_name} will run as the user [$app_uid] and group [$app_guid]. By continuing, you've confirmed that the selected user and group will have READ and WRITE access to your Media Library and Download Client Completed Download directories"
 if ! $arg_unattended; then
     read -n 1 -r -s -p $'Press enter to continue or ctrl+c to exit...\n' < /dev/tty
 fi
@@ -191,7 +200,6 @@ apt update && apt install -y $app_prereq
 echo ""
 ARCH=$(dpkg --print-architecture)
 # get arch
-dlbase="https://services.sonarr.tv/v1/download/$branch/latest?version=4&os=linux"
 case "$ARCH" in
 "amd64") DLURL="${dlbase}&arch=x64" ;;
 "armhf") DLURL="${dlbase}&arch=arm" ;;
@@ -204,11 +212,11 @@ esac
 echo ""
 echo "Removing previous tarballs"
 # -f to Force so we fail if it doesn't exist
-rm -f "${app^}".*.tar.gz
+rm -f "${app_name}".*.tar.gz
 echo ""
 echo "Downloading..."
 wget --content-disposition "$DLURL"
-tar -xvzf "${app^}".*.tar.gz
+tar -xvzf "${app_name}".*.tar.gz
 echo ""
 echo "Installation files downloaded and extracted"
 
@@ -216,10 +224,10 @@ echo "Installation files downloaded and extracted"
 echo "Removing existing installation"
 rm -rf "$bindir"
 echo "Installing..."
-mv "${app^}" $installdir
+mv "${app_name}" $installdir
 chown "$app_uid":"$app_guid" -R "$bindir"
 chmod 775 "$bindir"
-rm -rf "${app^}.*.tar.gz"
+rm -rf "${app_name}.*.tar.gz"
 echo "App Installed"
 # Configure Autostart
 
@@ -231,7 +239,7 @@ rm -rf /etc/systemd/system/"$app".service
 echo "Creating service file"
 cat <<EOF | tee /etc/systemd/system/"$app".service >/dev/null
 [Unit]
-Description=${app^} Daemon
+Description=${app_name} Daemon
 After=syslog.target network.target
 [Service]
 User=$app_uid
@@ -259,9 +267,9 @@ echo "Install complete"
 sleep 10
 STATUS="$(systemctl is-active "$app")"
 if [ "${STATUS}" = "active" ]; then
-    echo "Browse to http://$ip_local:$app_port for the ${app^} GUI"
+    echo "Browse to http://$ip_local:$app_port for the ${app_name} GUI"
 else
-    echo "${app^} failed to start"
+    echo "${app_name} failed to start"
 fi
 
 # Exit

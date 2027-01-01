@@ -1,0 +1,20 @@
+# This file is owned by the gamearr package, DO NOT MODIFY MANUALLY
+# Instead use 'dpkg-reconfigure -plow gamearr' to modify User/Group/UMask/-data
+# Or use systemd built-in override functionality using 'systemctl edit gamearr'
+[Unit]
+Description=GameARR Daemon
+After=network.target
+
+[Service]
+User=gamearr
+Group=gamearr
+UMask=002
+
+Type=simple
+ExecStart=/opt/GameARR/GameARR -nobrowser -data=/var/lib/gamearr
+TimeoutStopSec=20
+KillMode=process
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
