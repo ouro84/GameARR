@@ -3,6 +3,7 @@ using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.Datastore.Converters;
 using NzbDrone.Core.MediaFiles.ContentImport.Manual;
+using NzbDrone.Core.MediaFiles.LibraryImport;
 using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv.Commands;
@@ -62,6 +63,15 @@ namespace NzbDrone.Core.Test.Datastore.Converters
             file.GameId.Should().Be(3);
             file.ContentIds.Should().Equal(5, 6);
             file.ContentFileId.Should().Be(7);
+        }
+
+        [Test]
+        public void should_read_the_elements_of_a_library_import()
+        {
+            var data = "{\"name\": \"LibraryImport\", \"elements\": [{\"platformId\": 3, \"name\": \"Hades (2020).iso\", \"igdbId\": 7}]}";
+
+            Subject.Parse(data).Should().BeOfType<LibraryImportCommand>()
+                   .Which.Elements.Should().Equal(new LibraryImportElement { PlatformId = 3, Name = "Hades (2020).iso", IgdbId = 7 });
         }
 
         [Test]
