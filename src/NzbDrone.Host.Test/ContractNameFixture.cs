@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
@@ -142,6 +143,21 @@ namespace NzbDrone.App.Test
         public void should_not_name_sonarr_on_a_page(string file)
         {
             Read(file).Should().NotContainEquivalentOf("sonarr");
+        }
+
+        [TestCase("src/NzbDrone.Core/Localization/Core/en.json")]
+        [TestCase("src/NzbDrone.Core/Localization/Core/fr.json")]
+        public void should_not_name_sonarr_in_a_text_outside_the_credits_and_links(string file)
+        {
+            // The channel of Sonarr, until GameARR has its own links
+            var creditsAndLinks = new[] { "IRCLinkText" };
+
+            var texts = JsonSerializer.Deserialize<Dictionary<string, string>>(Read(file));
+
+            texts.Where(t => t.Value.Contains("sonarr", StringComparison.OrdinalIgnoreCase))
+                .Select(t => t.Key)
+                .Should()
+                .BeSubsetOf(creditsAndLinks);
         }
 
         private AuthOptions GetAuthOptions()
