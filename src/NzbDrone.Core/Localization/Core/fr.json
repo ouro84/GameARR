@@ -1717,7 +1717,7 @@
   "Saturday": "Samedi",
   "Save": "Sauvegarder",
   "SaveChanges": "Sauvegarder les modifications",
-  "Scheduled": "Tâches planifiées",
+  "Scheduled": "Planifié",
   "ScheduledTaskNow": "maintenant",
   "ScheduledTaskQueued": "en file d'attente",
   "ScheduledTasksLoadError": "Impossible de charger les tâches planifiées : {message}",
