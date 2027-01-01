@@ -4,6 +4,7 @@ using System.Linq;
 using System.Net;
 using FluentValidation.Results;
 using NLog;
+using NzbDrone.Common.EnvironmentInfo;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Http;
 using NzbDrone.Core.Localization;
@@ -72,9 +73,9 @@ namespace NzbDrone.Core.Notifications.Ntfy
         {
             try
             {
-                const string title = "Sonarr - Test Notification";
+                var title = $"{BuildInfo.AppName} - Test Notification";
 
-                const string body = "This is a test message from Sonarr";
+                var body = $"This is a test message from {BuildInfo.AppName}";
 
                 SendNotification(title, body, settings);
             }

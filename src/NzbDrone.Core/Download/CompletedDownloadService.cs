@@ -88,7 +88,7 @@ namespace NzbDrone.Core.Download
 
             if (historyItem == null && trackedDownload.DownloadItem.Category.IsNullOrWhiteSpace())
             {
-                trackedDownload.Warn("Download wasn't grabbed by Sonarr and not in a category, Skipping.");
+                trackedDownload.Warn($"Download wasn't grabbed by {BuildInfo.AppName} and not in a category, Skipping.");
                 return;
             }
 
@@ -242,7 +242,7 @@ namespace NzbDrone.Core.Download
             // content files and still mark the download complete when all files are imported.
 
             // EDGE CASE: This process relies on ContentIds being consistent between executions, if a game is updated
-            // and a content is removed, but later comes back with a different ID then Sonarr will treat it as incomplete.
+            // and a content is removed, but later comes back with a different ID then GameARR will treat it as incomplete.
             // Since imports should be relatively fast and these types of data changes are infrequent this should be quite
             // safe, but commenting for future benefit.
 

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using FluentValidation.Results;
 using NLog;
+using NzbDrone.Common.EnvironmentInfo;
 using NzbDrone.Common.Http;
 using NzbDrone.Core.Localization;
 
@@ -46,7 +47,7 @@ namespace NzbDrone.Core.Notifications.Simplepush
             try
             {
                 const string title = "Test Notification";
-                const string body = "This is a test message from Sonarr";
+                var body = $"This is a test message from {BuildInfo.AppName}";
 
                 SendNotification(title, body, settings);
             }

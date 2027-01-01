@@ -70,7 +70,7 @@ namespace NzbDrone.Core.MediaCover
         {
             if (gameId == 0)
             {
-                // Game isn't in Sonarr yet, map via a proxy to circumvent referrer issues
+                // Game isn't in GameARR yet, map via a proxy to circumvent referrer issues
                 foreach (var mediaCover in covers)
                 {
                     mediaCover.Url = _mediaCoverProxy.RegisterUrl(mediaCover.RemoteUrl);

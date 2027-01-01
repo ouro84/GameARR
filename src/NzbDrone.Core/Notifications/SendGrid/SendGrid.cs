@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using FluentValidation.Results;
 using NLog;
+using NzbDrone.Common.EnvironmentInfo;
 using NzbDrone.Core.Localization;
 
 namespace NzbDrone.Core.Notifications.SendGrid
@@ -74,7 +75,7 @@ namespace NzbDrone.Core.Notifications.SendGrid
             try
             {
                 const string title = "Test Notification";
-                const string body = "This is a test message from Sonarr";
+                var body = $"This is a test message from {BuildInfo.AppName}";
 
                 _proxy.SendNotification(title, body, Settings);
             }

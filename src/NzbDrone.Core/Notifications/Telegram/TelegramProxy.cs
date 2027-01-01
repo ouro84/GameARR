@@ -5,6 +5,7 @@ using System.Text;
 using System.Web;
 using FluentValidation.Results;
 using NLog;
+using NzbDrone.Common.EnvironmentInfo;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Http;
 using NzbDrone.Common.Serializer;
@@ -73,9 +74,9 @@ namespace NzbDrone.Core.Notifications.Telegram
         {
             try
             {
-                const string brandedTitle = "Sonarr - Test Notification";
+                var brandedTitle = $"{BuildInfo.AppName} - Test Notification";
                 const string title = "Test Notification";
-                const string body = "This is a test message from Sonarr";
+                var body = $"This is a test message from {BuildInfo.AppName}";
 
                 var testMessageTitle = settings.IncludeAppNameInTitle ? brandedTitle : title;
                 testMessageTitle = settings.IncludeInstanceNameInTitle ? $"{testMessageTitle} - {_configFileProvider.InstanceName}" : testMessageTitle;
