@@ -384,6 +384,12 @@ non vérifié s'écrit « À CONFIRMER ».
   file, cinq minutes au moins après la fin. Laisse ces champs hors de
   l'égalité, sinon la même commande envoyée deux fois s'exécute deux fois
   (relevé dans le code le 2027-01-01 sur #7).
+- À l'écran d'import, rien n'est coché sans l'utilisateur, même quand un Jeu
+  est proposé. La file des recherches IGDB (`useProcessLookupQueue`) tourne
+  pour toute la liste, une recherche à la fois : une carte d'une liste
+  virtuelle (`react-window`) n'existe que près de la partie visible, un
+  travail placé dedans s'arrête donc aux premières cartes (relevé dans le
+  code le 2027-01-01 sur #7).
 - `GetFolderSize` lit chaque fichier : 24 s à froid, 12 s à chaud pour
   30 729 fichiers sur le SSD du poste (mesuré le 2027-01-01). Une liste ne
   donne la taille d'un dossier que sur demande.
