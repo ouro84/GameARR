@@ -164,6 +164,12 @@ namespace NzbDrone.App.Test
         }
 
         [Test]
+        public void should_have_the_same_translation_keys_in_both_languages()
+        {
+            Translations("fr").Keys.Should().BeEquivalentTo(Translations("en").Keys);
+        }
+
+        [Test]
         public void should_have_the_same_variables_in_both_languages()
         {
             var english = Translations("en");
