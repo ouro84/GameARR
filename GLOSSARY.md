@@ -30,12 +30,46 @@ _Avoid_: Fichier, item, épisode
 Le jour où un Contenu devient disponible sur sa Plateforme. Un Contenu est « sorti » une fois cette date passée, « non sorti » avant (`released` et `unreleased` dans le code). « Sortie » seul ne désigne jamais un Portage, et la Date de sortie n'est pas la date d'une release d'indexeur.
 _Avoid_: Date de diffusion, air date, date de parution
 
+**État d'un Jeu**:
+Où en est la sortie d'un Jeu : « sorti », « à venir », « annulé » ou « supprimé » (sa fiche n'existe plus dans IGDB).
+_Avoid_: Statut, phase
+
+**Éditeur**:
+La société qui publie un Jeu.
+_Avoid_: Studio, développeur, chaîne
+
+**Autre titre**:
+Un nom d'un Jeu différent de son titre principal (`AlternativeTitle` dans le code).
+_Avoid_: Alias, synonyme
+
 **Recomp**:
 Une version PC native d'un Jeu console, obtenue par recompilation et qui exige le Contenu d'origine pour fonctionner.
 _Avoid_: Port PC, décompilation
+
+### Bibliothèque
+
+**Élément du disque**:
+Le fichier ou le dossier qui forme un Jeu dans le dossier de sa Plateforme (`DiskElement` dans le code).
+_Avoid_: Fichier, ROM, média
+
+**Délier**:
+Retirer le lien entre un Élément du disque et son Jeu, sans toucher au disque.
+_Avoid_: Supprimer, détacher
 
 ### Préférences
 
 **Profil de préférences**:
 L'ensemble ordonné des critères (région, langue, format, dump vérifié) qui décide quelle release accepter pour une Plateforme et quand la remplacer par une meilleure.
 _Avoid_: Profil de qualité, qualité
+
+**Région**:
+La zone ou le pays de vente d'une release (Europe, USA, Japon, France…).
+_Avoid_: Zone, pays, langue
+
+**Format**:
+La forme du fichier d'un Jeu sur sa Plateforme (ISO, CHD, NSP…).
+_Avoid_: Extension, qualité, type
+
+**Lot de jeux**:
+Une release qui contient plusieurs Jeux.
+_Avoid_: Pack, compilation, collection
