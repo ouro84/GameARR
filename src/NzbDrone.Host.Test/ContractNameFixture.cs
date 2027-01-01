@@ -163,6 +163,37 @@ namespace NzbDrone.App.Test
                 .BeSubsetOf(creditsAndLinks);
         }
 
+        [Test]
+        public void should_have_the_same_variables_in_both_languages()
+        {
+            var english = Translations("en");
+            var french = Translations("fr");
+
+            var different = english.Keys
+                .Intersect(french.Keys)
+                .Where(key => !Variables(english[key]).SetEquals(Variables(french[key])));
+
+            string.Join(", ", different).Should().BeEmpty();
+        }
+
+        // A caller writes the key between quotes: a key that is built from pieces needs an entry here, with its reason
+        [Test]
+        public void should_call_every_translation_key()
+        {
+            var calledWithoutItsName = Array.Empty<string>();
+
+            var literals = SourceFiles()
+                .SelectMany(file => Regex.Matches(File.ReadAllText(file), @"([""'`])(?<key>\w+)\1"))
+                .Select(m => m.Groups["key"].Value)
+                .ToHashSet();
+
+            var uncalled = Translations("en").Keys
+                .Where(key => !literals.Contains(key))
+                .Except(calledWithoutItsName);
+
+            string.Join(", ", uncalled).Should().BeEmpty();
+        }
+
         private AuthOptions GetAuthOptions()
         {
             var context = new StartupContext($"/{StartupContext.APPDATA}={TempFolder}");
@@ -181,6 +212,26 @@ namespace NzbDrone.App.Test
 
             return Directory.EnumerateFiles(PathOf("frontend/src"), "*", SearchOption.AllDirectories)
                 .Where(file => extensions.Contains(Path.GetExtension(file)));
+        }
+
+        private static IEnumerable<string> SourceFiles()
+        {
+            var extensions = new[] { ".cs", ".js", ".ts", ".tsx" };
+
+            return Directory.EnumerateFiles(PathOf("src"), "*", SearchOption.AllDirectories)
+                .Where(file => !Path.GetRelativePath(PathOf("src"), file).Split(Path.DirectorySeparatorChar)[0].Contains(".Test"))
+                .Concat(FrontendFiles().Where(file => !file.Contains(".test.")))
+                .Where(file => extensions.Contains(Path.GetExtension(file)));
+        }
+
+        private static Dictionary<string, string> Translations(string language)
+        {
+            return JsonSerializer.Deserialize<Dictionary<string, string>>(Read($"src/NzbDrone.Core/Localization/Core/{language}.json"));
+        }
+
+        private static HashSet<string> Variables(string text)
+        {
+            return Regex.Matches(text, @"\{[a-z0-9]+\}", RegexOptions.IgnoreCase).Select(m => m.Value).ToHashSet();
         }
 
         private static string Read(string file)
