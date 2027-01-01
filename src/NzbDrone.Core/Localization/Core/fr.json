@@ -720,7 +720,6 @@
   "FindGame": "Rechercher un jeu",
     "FirstDayOfWeek": "Premier jour de la semaine",
     "Folder": "Dossier",
-    "Folders": "Dossiers",
     "Forecast": "Prévision",
     "FormatDateTime": "{formattedDate} {formattedTime}",
     "FormatDateTimeRelative": "{relativeDay}, {formattedDate} {formattedTime}",
