@@ -33,6 +33,7 @@ namespace NzbDrone.Core.Tv
         void DeleteMany(List<Content> contents);
         void SetContentMonitoredByPort(int gameId, int platformId, bool monitored);
         List<int> SetContentMonitoredByGame(int gameId, MonitorTypes monitor);
+        List<int> GetMonitoredPlatformIds();
     }
 
     public class ContentService : IContentService,
@@ -135,6 +136,11 @@ namespace NzbDrone.Core.Tv
         public List<int> SetContentMonitoredByGame(int gameId, MonitorTypes monitor)
         {
             return _contentRepository.SetMonitored(gameId, monitor);
+        }
+
+        public List<int> GetMonitoredPlatformIds()
+        {
+            return _contentRepository.GetMonitoredPlatformIds();
         }
 
         public void UpdateLastSearchTime(List<Content> contents)

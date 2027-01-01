@@ -1439,6 +1439,7 @@
     "PlatformFolderEsDeHelpText": "ES-DE le nomme « {folder} »",
     "PlatformFolderHelpText": "Dossier partagé par tous les jeux de cette plateforme : chaque jeu est un fichier ou un dossier placé directement dedans. Sans dossier, rien n'est importé pour cette plateforme. {appName} ne déplace rien quand vous le changez : déplacez d'abord les jeux.",
     "PlatformFolderMissingHealthCheckMessage": "Dossiers de plateforme manquants : {platformFolders}",
+    "PlatformFolderNotSetHealthCheckMessage": "Aucun dossier n'est choisi pour des plateformes qui ont des jeux surveillés, qui ne peuvent donc pas être importés : {platforms}. Choisissez leurs dossiers dans Paramètres, Profils.",
     "PlatformFolderUnpluggedHealthCheckMessage": "Dossiers de plateforme vides alors qu'ils devraient contenir des jeux, leur disque est peut-être débranché : {platformFolders}",
     "Port": "Port",
   "PortActions": "Actions pour {port}",

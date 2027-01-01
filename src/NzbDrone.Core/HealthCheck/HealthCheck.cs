@@ -93,6 +93,7 @@ namespace NzbDrone.Core.HealthCheck
         PasswordResetTokenConfigured,
         PlatformFolderConflict,
         PlatformFolderMissing,
+        PlatformFolderNotSet,
         PlatformFolderUnplugged,
         ProxyFailed,
         ProxyResolveIp,
