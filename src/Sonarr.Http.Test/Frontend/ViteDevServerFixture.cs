@@ -10,7 +10,8 @@ namespace Sonarr.Http.Test.Frontend
     [TestFixture]
     public class ViteDevServerFixture : TestBase
     {
-        private const string EnvironmentVariable = "SONARR_VITE_DEV_SERVER";
+        private const string EnvironmentVariable = "GAMEARR_VITE_DEV_SERVER";
+        private const string SonarrEnvironmentVariable = "SONARR_VITE_DEV_SERVER";
 
         private string _previousAddress;
 
@@ -67,6 +68,31 @@ namespace Sonarr.Http.Test.Frontend
         public void should_default_to_local_dev_server_without_an_address()
         {
             new DebugViteDevServer(null).IsEnabled.Should().BeTrue();
+        }
+
+        [Test]
+        public void should_read_the_address_of_gamearr()
+        {
+            Environment.SetEnvironmentVariable(EnvironmentVariable, " ");
+
+            new DebugViteDevServer(null).IsEnabled.Should().BeFalse();
+        }
+
+        [Test]
+        public void should_ignore_the_address_meant_for_sonarr()
+        {
+            var previousAddress = Environment.GetEnvironmentVariable(SonarrEnvironmentVariable);
+
+            try
+            {
+                Environment.SetEnvironmentVariable(SonarrEnvironmentVariable, " ");
+
+                new DebugViteDevServer(null).IsEnabled.Should().BeTrue();
+            }
+            finally
+            {
+                Environment.SetEnvironmentVariable(SonarrEnvironmentVariable, previousAddress);
+            }
         }
 
         [Test]

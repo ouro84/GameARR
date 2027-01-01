@@ -44,6 +44,20 @@ namespace NzbDrone.App.Test
             }
         }
 
+        [TestCase("scripts/docs.sh", "src/NzbDrone.Console/SwaggerHostFactory.cs", "OPENAPI_DATA_FOLDER")]
+        [TestCase("scripts/test.sh", "src/NzbDrone.Test.Common/LoggingTest.cs", "TESTS_LOG_OUTPUT")]
+        [TestCase("src/Sonarr.Http/Middleware/ViteDevMiddleware.cs", "src/Sonarr.Http/Frontend/ViteDevServer.cs", "VITE_DEV_SERVER")]
+        [TestCase("distribution/windows/setup/build.bat", "distribution/windows/setup/gamearr.iss", "VERSION")]
+        [TestCase("distribution/windows/setup/build.bat", "distribution/windows/setup/gamearr.iss", "MAJOR_VERSION")]
+        public void should_name_a_variable_the_same_way_on_both_sides(string writer, string reader, string suffix)
+        {
+            var name = new Regex($@"\b[A-Z]+_{suffix}\b");
+            var written = name.Matches(Read(writer)).Select(m => m.Value).Distinct().ToList();
+
+            written.Should().Equal($"GAMEARR_{suffix}");
+            name.Matches(Read(reader)).Select(m => m.Value).Distinct().Should().Equal(written);
+        }
+
         private AuthOptions GetAuthOptions()
         {
             var context = new StartupContext($"/{StartupContext.APPDATA}={TempFolder}");

@@ -589,7 +589,7 @@ produisent un autre encodage.
 - `scripts/docs.sh` ne démarre pas l'application : le CLI Swashbuckle
   construit l'hôte par `SwaggerHostFactory` (`src/NzbDrone.Console`),
   dans un dossier de données jetable passé par
-  `SONARR_OPENAPI_DATA_FOLDER` et supprimé en fin de script. Sans
+  `GAMEARR_OPENAPI_DATA_FOLDER` et supprimé en fin de script. Sans
   cette classe, le CLI lançait l'app entière (migrations, navigateur)
   dans `C:\ProgramData\Sonarr` (mesuré le 2026-12-15).
 - Pour lancer l'app depuis Git Bash avec `/data=` : préfixe

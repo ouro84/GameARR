@@ -12,7 +12,7 @@ namespace NzbDrone.Console
     // nothing to the real data folder.
     public static class SwaggerHostFactory
     {
-        public const string DATA_FOLDER_VARIABLE = "SONARR_OPENAPI_DATA_FOLDER";
+        public const string DATA_FOLDER_VARIABLE = "GAMEARR_OPENAPI_DATA_FOLDER";
 
         public static IHost CreateHost()
         {
