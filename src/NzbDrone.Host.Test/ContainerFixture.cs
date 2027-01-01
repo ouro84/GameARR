@@ -34,7 +34,7 @@ namespace NzbDrone.App.Test
         [SetUp]
         public void SetUp()
         {
-            var args = new StartupContext("first", "second");
+            var args = new StartupContext($"/{StartupContext.APPDATA}={TempFolder}");
 
             var container = new Container(rules => rules.WithNzbDroneRules())
                 .AutoAddServices(Bootstrap.ASSEMBLIES)
