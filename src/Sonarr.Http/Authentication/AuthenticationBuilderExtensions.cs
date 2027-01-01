@@ -24,6 +24,10 @@ namespace Sonarr.Http.Authentication
     {
         private const string AuthorizedProperty = "sonarr.authorized";
 
+        // A browser sends a cookie to each port of a host: with the same name, signing in to GameARR would sign out of a
+        // Sonarr of the same host. The name of the instance alone does not tell them apart.
+        private const string CookiePrefix = "GameARR";
+
         private static readonly Logger Logger = LogManager.GetLogger(nameof(AuthenticationBuilderExtensions));
 
         private static readonly Regex CookieNameRegex =
@@ -76,7 +80,7 @@ namespace Sonarr.Http.Authentication
                 {
                     var instanceName = GetCleanInstanceName(configFileProvider.InstanceName);
 
-                    options.Cookie.Name = $"{instanceName}OIDC";
+                    options.Cookie.Name = $"{CookiePrefix}-{instanceName}-OIDC";
                     options.AccessDeniedPath = "/login?loginFailed=true";
                     options.LoginPath = "/login";
                     options.ReturnUrlParameter = "returnUrl";
@@ -219,7 +223,7 @@ namespace Sonarr.Http.Authentication
                 {
                     var instanceName = GetCleanInstanceName(configFileProvider.InstanceName);
 
-                    options.Cookie.Name = $"{instanceName}Auth";
+                    options.Cookie.Name = $"{CookiePrefix}-{instanceName}-Auth";
                     options.AccessDeniedPath = "/login?loginFailed=true";
                     options.LoginPath = "/login";
                     options.ExpireTimeSpan = TimeSpan.FromDays(7);

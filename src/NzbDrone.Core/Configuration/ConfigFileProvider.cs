@@ -67,6 +67,10 @@ namespace NzbDrone.Core.Configuration
     {
         public const string CONFIG_ELEMENT_NAME = "Config";
 
+        // Other ports than those of Sonarr (8989 and 9898), to run next to it
+        public const int DEFAULT_PORT = 6464;
+        public const int DEFAULT_SSL_PORT = 6465;
+
         private readonly IEventAggregator _eventAggregator;
         private readonly IDiskProvider _diskProvider;
         private readonly ICached<string> _cache;
@@ -167,9 +171,9 @@ namespace NzbDrone.Core.Configuration
             }
         }
 
-        public int Port => _serverOptions.Port ?? GetValueInt("Port", 8989);
+        public int Port => _serverOptions.Port ?? GetValueInt("Port", DEFAULT_PORT);
 
-        public int SslPort => _serverOptions.SslPort ?? GetValueInt("SslPort", 9898);
+        public int SslPort => _serverOptions.SslPort ?? GetValueInt("SslPort", DEFAULT_SSL_PORT);
 
         public bool EnableSsl => _serverOptions.EnableSsl ?? GetValueBoolean("EnableSsl", false);
 

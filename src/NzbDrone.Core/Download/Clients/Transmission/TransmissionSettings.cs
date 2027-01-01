@@ -29,7 +29,7 @@ namespace NzbDrone.Core.Download.Clients.Transmission
             Host = "localhost";
             Port = 9091;
             UrlBase = "/transmission/";
-            Category = "tv-sonarr";
+            Category = "gamearr";
         }
 
         // TODO: Remove this in v5

@@ -25,7 +25,7 @@ namespace NzbDrone.Core.Download.Clients.RTorrent
             Host = "localhost";
             Port = 8080;
             UrlBase = "RPC2";
-            Category = "tv-sonarr";
+            Category = "gamearr";
             OlderPriority = (int)RTorrentPriority.Normal;
             RecentPriority = (int)RTorrentPriority.Normal;
         }

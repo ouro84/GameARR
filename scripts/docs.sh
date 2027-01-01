@@ -46,9 +46,9 @@ slnFile=src/Sonarr.sln
 platform=Posix
 
 if [ "$PLATFORM" = "Windows" ]; then
-  application=Sonarr.Console.dll
+  application=GameARR.Console.dll
 else
-  application=Sonarr.dll
+  application=GameARR.dll
 fi
 
 if [ "$BUILD" = true ]; then
@@ -75,7 +75,7 @@ trap 'rm -rf "$dataFolder"' EXIT
 trap 'exit 130' INT TERM
 
 if command -v cygpath >/dev/null; then
-  # Git Bash: Sonarr only accepts Windows paths with backslashes.
+  # Git Bash: GameARR only accepts Windows paths with backslashes.
   SONARR_OPENAPI_DATA_FOLDER=$(cygpath -w "$dataFolder")
 else
   SONARR_OPENAPI_DATA_FOLDER=$dataFolder

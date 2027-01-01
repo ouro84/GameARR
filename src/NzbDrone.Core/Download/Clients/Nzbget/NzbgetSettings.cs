@@ -28,7 +28,7 @@ namespace NzbDrone.Core.Download.Clients.Nzbget
         {
             Host = "localhost";
             Port = 6789;
-            Category = "tv";
+            Category = "gamearr";
             RecentPriority = (int)NzbgetPriority.Normal;
             OlderPriority = (int)NzbgetPriority.Normal;
         }

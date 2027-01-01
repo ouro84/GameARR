@@ -30,7 +30,7 @@ namespace NzbDrone.Core.Download.Clients.NzbVortex
         {
             Host = "localhost";
             Port = 4321;
-            Category = "TV Shows";
+            Category = "gamearr";
             RecentPriority = (int)NzbVortexPriority.Normal;
             OlderPriority = (int)NzbVortexPriority.Normal;
         }

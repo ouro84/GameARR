@@ -12,8 +12,8 @@ namespace NzbDrone.Common.Extensions
     public static class PathExtensions
     {
         private const string APP_CONFIG_FILE = "config.xml";
-        private const string DB = "sonarr.db";
-        private const string DB_RESTORE = "sonarr.restore";
+        private const string DB = "gamearr.db";
+        private const string DB_RESTORE = "gamearr.restore";
         private const string LOG_DB = "logs.db";
         private const string NLOG_CONFIG_FILE = "nlog.config";
 

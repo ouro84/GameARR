@@ -25,7 +25,7 @@ namespace NzbDrone.Core.Download.Clients.Deluge
             Host = "localhost";
             Port = 8112;
             Password = "deluge";
-            Category = "tv-sonarr";
+            Category = "gamearr";
         }
 
         [FieldDefinition(0, Label = "Host", Type = FieldType.Textbox)]

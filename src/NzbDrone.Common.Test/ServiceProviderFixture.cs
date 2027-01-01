@@ -82,15 +82,6 @@ namespace NzbDrone.Common.Test
         [Test]
         [Explicit]
         [ManualTest]
-        public void UnInstallService()
-        {
-            Subject.Uninstall(ServiceProvider.SERVICE_NAME);
-            Subject.ServiceExist(ServiceProvider.SERVICE_NAME).Should().BeFalse();
-        }
-
-        [Test]
-        [Explicit]
-        [ManualTest]
         public void Should_be_able_to_start_and_stop_service()
         {
             Subject.GetService(ALWAYS_INSTALLED_SERVICE).Status

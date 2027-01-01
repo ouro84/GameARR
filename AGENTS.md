@@ -12,6 +12,14 @@ Pour un concept absent du glossaire, propose un terme à l'utilisateur.
 
 ## Code hérité de Sonarr
 
+GameARR ne lit ni ne touche rien qui appartient à Sonarr, qui peut tourner sur
+la même machine : dossier de données, base, sauvegardes, programme, service
+Windows, ports (6464 et 6465 ici), catégorie des clients de téléchargement
+(`gamearr`), cookies. Un nouveau nom visible hors de l'application (fichier,
+processus, clé partagée) s'écrit en clair avec `GameARR` ou `gamearr`, sans
+passer par `BuildInfo.AppName`, et une sauvegarde de Sonarr est refusée (décidé
+le 2027-01-01 sur #142).
+
 Le code parle encore `Series`/`Season`/`Episode`. Quand tu modifies un
 module, renomme ses identifiants selon la table de
 `docs/adr/0001-fork-de-sonarr.md`. Le compteur `scripts/legacy-terms.sh`
@@ -586,7 +594,7 @@ produisent un autre encodage.
   dans `C:\ProgramData\Sonarr` (mesuré le 2026-12-15).
 - Pour lancer l'app depuis Git Bash avec `/data=` : préfixe
   `MSYS_NO_PATHCONV=1`, sinon Git Bash réécrit l'argument et l'app
-  retombe sur `C:\ProgramData\Sonarr` ; passe un chemin de
+  retombe sur `C:\ProgramData\GameARR` ; passe un chemin de
   `cygpath -w`, car l'app refuse `C:/…` au démarrage (mesuré le
   2026-12-15).
 - `scripts/docs.sh` sans `--no-build` laisse un build Debug dans

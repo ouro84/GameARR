@@ -48,7 +48,7 @@
   "AllGamesAreHiddenByTheAppliedFilter": "Tous les résultats sont masqués par le filtre appliqué",
     "AllResultsAreHiddenByTheAppliedFilter": "Tous les résultats sont masqués par le filtre appliqué",
     "AllowedHosts": "Hôtes autorisés",
-    "AllowedHostsHelpText": "Liste de noms d’hôte et d’adresses IP, séparés par des virgules, sous lesquels {appName} doit être accessible, y compris le nom d’hôte du système ou le nom du conteneur Docker. Laisser vide pour autoriser tous les hôtes. Par exemple : sonarr, sonarr.example.com, 192.168.0.100.",
+    "AllowedHostsHelpText": "Liste de noms d’hôte et d’adresses IP, séparés par des virgules, sous lesquels {appName} doit être accessible, y compris le nom d’hôte du système ou le nom du conteneur Docker. Laisser vide pour autoriser tous les hôtes. Par exemple : gamearr, gamearr.example.com, 192.168.0.100.",
     "AllowedHostsNotConfiguredHealthCheckMessage": "Les hôtes autorisés ne sont pas configurés. {appName} acceptera les requêtes provenant de n’importe quel nom d’hôte ou adresse IP. Définir les hôtes autorisés dans les paramètres généraux pour restreindre les noms d’hôte pouvant être utilisés pour accéder à {appName}.",
     "AlreadyHasFile": "A déjà un fichier",
     "AlreadyInYourLibrary": "Déjà dans la bibliothèque",

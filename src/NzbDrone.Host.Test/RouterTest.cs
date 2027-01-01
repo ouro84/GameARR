@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using FluentAssertions;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Common;
@@ -46,6 +48,30 @@ namespace NzbDrone.App.Test
             Subject.Route(ApplicationModes.UninstallService);
 
             serviceProviderMock.Verify(c => c.Uninstall(ServiceProvider.SERVICE_NAME), Times.Once());
+        }
+
+        // Both names are written here: the constant would hide that the service is the one of Sonarr
+        [Test]
+        public void should_only_act_on_its_own_service()
+        {
+            var services = new List<string>();
+            var serviceMock = Mocker.GetMock<IServiceProvider>();
+
+            Mocker.GetMock<IRuntimeInfo>().SetupGet(c => c.IsUserInteractive).Returns(true);
+
+            // Sonarr is installed, GameARR is not
+            serviceMock.Setup(c => c.ServiceExist(It.IsAny<string>())).Returns<string>(name => name == "Sonarr");
+            serviceMock.Setup(c => c.Install(It.IsAny<string>())).Callback<string>(services.Add);
+            serviceMock.Setup(c => c.SetPermissions(It.IsAny<string>())).Callback<string>(services.Add);
+
+            Subject.Route(ApplicationModes.UninstallService);
+
+            serviceMock.Verify(c => c.Uninstall(It.IsAny<string>()), Times.Never());
+
+            Subject.Route(ApplicationModes.InstallService);
+
+            services.Should().Equal("GameARR", "GameARR");
+            Mocker.GetMock<IProcessProvider>().Verify(c => c.SpawnNewProcess("sc.exe", "start GameARR", null, true), Times.Once());
         }
 
         [Test]

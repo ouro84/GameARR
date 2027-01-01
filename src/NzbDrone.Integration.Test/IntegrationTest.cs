@@ -2,6 +2,7 @@ using System.Threading;
 using FluentAssertions;
 using NLog;
 using NUnit.Framework;
+using NzbDrone.Core.Configuration;
 using NzbDrone.Integration.Test.Fakes;
 using NzbDrone.Test.Common;
 using RestSharp;
@@ -10,7 +11,7 @@ namespace NzbDrone.Integration.Test
 {
     public abstract class IntegrationTest : IntegrationTestBase
     {
-        protected static int StaticPort = 8989;
+        protected static int StaticPort = ConfigFileProvider.DEFAULT_PORT;
 
         protected NzbDroneRunner _runner;
 

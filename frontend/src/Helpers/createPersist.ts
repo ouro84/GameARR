@@ -9,7 +9,9 @@ export const createPersist = <T>(
   const instanceName =
     window.Sonarr.instanceName.toLowerCase().replace(/ /g, '_') ?? 'sonarr';
 
-  const finalName = `${instanceName}_${name}`;
+  // The prefix keeps the keys apart from those of a Sonarr behind the same
+  // reverse proxy, which shares the local storage.
+  const finalName = `gamearr_${instanceName}_${name}`;
 
   return create(
     persist<T>(state, {

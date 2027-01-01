@@ -8,7 +8,7 @@ mkdir /data/temp
 
 cp -rf /data/build/debian.sh /data/temp
 cp -rf /data/build/debian /data/temp
-cp -rf /data/sonarr_bin /data/temp/sonarr_bin
+cp -rf /data/gamearr_bin /data/temp/gamearr_bin
 
 cd /data/temp
 
