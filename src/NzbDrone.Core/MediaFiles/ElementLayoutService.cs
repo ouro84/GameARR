@@ -17,8 +17,8 @@ namespace NzbDrone.Core.MediaFiles
     }
 
     // Says how ES-DE shows a folder as one game: "X.m3u" that holds "X.m3u", or "X.ps3" (user guide of ES-DE,
-    // "Directories interpreted as files", read on 2026-12-31). It only reads. In doubt the folder keeps a simple name,
-    // and nothing in it changes.
+    // "Directories interpreted as files", read on 2026-12-31), and keeps the suffix of a Mac application. It only reads.
+    // In doubt the folder keeps a simple name, and nothing in it changes.
     public class ElementLayoutService : IElementLayoutService
     {
         private static readonly ElementLayout SimpleFolder = new(string.Empty);
@@ -56,6 +56,13 @@ namespace NzbDrone.Core.MediaFiles
 
             var platformKey = _platformService.GetFolders().FirstOrDefault(folder => folder.PlatformId == file.PlatformId)?.PlatformKey;
             var platform = platformKey == null ? null : PlatformCatalog.GetByKey(platformKey);
+
+            if (platform?.Key == PlatformCatalog.MacKey)
+            {
+                return Path.GetExtension(path).EqualsIgnoreCase(ElementName.MacApplicationSuffix)
+                    ? new ElementLayout(ElementName.MacApplicationSuffix)
+                    : SimpleFolder;
+            }
 
             try
             {
