@@ -28,7 +28,7 @@ namespace NzbDrone.Test.Common
         public string ApiKey { get; private set; }
         public int Port { get; private set; }
 
-        public NzbDroneRunner(Logger logger, int port = 8989)
+        public NzbDroneRunner(Logger logger, int port = ConfigFileProvider.DEFAULT_PORT)
         {
             _processProvider = new ProcessProvider(logger);
             _restClient = new RestClient($"http://localhost:{port}/api/v5");

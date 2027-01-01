@@ -39,7 +39,7 @@ namespace NzbDrone.Core.Download.Clients.Sabnzbd
         {
             Host = "localhost";
             Port = 8080;
-            Category = "tv";
+            Category = "gamearr";
             RecentPriority = (int)SabnzbdPriority.Default;
             OlderPriority = (int)SabnzbdPriority.Default;
         }

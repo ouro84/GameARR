@@ -5,7 +5,6 @@ using System.Threading;
 using FluentValidation.Results;
 using NLog;
 using NzbDrone.Common.Disk;
-using NzbDrone.Common.EnvironmentInfo;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Http;
 using NzbDrone.Core.Blocklisting;
@@ -23,10 +22,11 @@ namespace NzbDrone.Core.Download.Clients.RTorrent
 {
     public class RTorrent : TorrentClientBase<RTorrentSettings>
     {
+        private const string ImportedView = "gamearr_imported";
+
         private readonly IRTorrentProxy _proxy;
         private readonly IRTorrentDirectoryValidator _rTorrentDirectoryValidator;
         private readonly IDownloadSeedConfigProvider _downloadSeedConfigProvider;
-        private readonly string _imported_view = string.Concat(BuildInfo.AppName.ToLower(), "_imported");
 
         public RTorrent(IRTorrentProxy proxy,
                         ITorrentFileInfoReader torrentFileInfoReader,
@@ -68,13 +68,13 @@ namespace NzbDrone.Core.Download.Clients.RTorrent
             // Set post-import view
             try
             {
-                _proxy.PushTorrentUniqueView(downloadClientItem.DownloadId.ToLower(), _imported_view, Settings);
+                _proxy.PushTorrentUniqueView(downloadClientItem.DownloadId.ToLower(), ImportedView, Settings);
             }
             catch (Exception ex)
             {
                 _logger.Warn(ex,
                     "Failed to set torrent post-import view \"{0}\" for {1} in rTorrent.",
-                    _imported_view,
+                    ImportedView,
                     downloadClientItem.Title);
             }
         }
@@ -119,7 +119,7 @@ namespace NzbDrone.Core.Download.Clients.RTorrent
 
         public override string Name => "rTorrent";
 
-        public override ProviderMessage Message => new ProviderMessage(_localizationService.GetLocalizedString("DownloadClientRTorrentProviderMessage", new Dictionary<string, object> { { "importedView", _imported_view } }), ProviderMessageType.Info);
+        public override ProviderMessage Message => new ProviderMessage(_localizationService.GetLocalizedString("DownloadClientRTorrentProviderMessage", new Dictionary<string, object> { { "importedView", ImportedView } }), ProviderMessageType.Info);
 
         public override IEnumerable<DownloadClientItem> GetItems()
         {

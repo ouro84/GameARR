@@ -24,7 +24,7 @@ namespace NzbDrone.Core.Download.Clients.UTorrent
         {
             Host = "localhost";
             Port = 8080;
-            Category = "tv-sonarr";
+            Category = "gamearr";
         }
 
         [FieldDefinition(0, Label = "Host", Type = FieldType.Textbox)]

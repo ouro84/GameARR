@@ -109,13 +109,10 @@ namespace NzbDrone.Common.Test
         }
 
         [Test]
-        public void GetPort_Success()
+        public void should_not_share_the_default_ports_of_sonarr()
         {
-            const int value = 8989;
-
-            var result = Subject.Port;
-
-            result.Should().Be(value);
+            Subject.Port.Should().Be(6464);
+            Subject.SslPort.Should().Be(6465);
         }
 
         [Test]
