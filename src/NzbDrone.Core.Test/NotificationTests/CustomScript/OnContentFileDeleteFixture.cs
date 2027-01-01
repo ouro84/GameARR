@@ -57,14 +57,14 @@ namespace NzbDrone.Core.Test.NotificationTests.CustomScript
                 .Verify(v => v.StartAndCapture(It.IsAny<string>(),
                     It.IsAny<string>(),
                     It.Is<StringDictionary>(d =>
-                        d["Sonarr_EventType"] == "ContentFileDelete" &&
-                        d["Sonarr_Game_Id"] == game.Id.ToString() &&
-                        d["Sonarr_ContentFile_Id"] == "7" &&
-                        d["Sonarr_ContentFile_Path"] == @"C:\Games\ps2\file.mkv".AsOsAgnostic() &&
-                        d["Sonarr_ContentFile_ContentIds"] == "5" &&
-                        d["Sonarr_ContentFile_PlatformId"] == "2" &&
-                        d["Sonarr_ContentFile_ContentNumbers"] == "3" &&
-                        d["Sonarr_ContentFile_Criteria"] == "Europe, ISO")),
+                        d["GameARR_EventType"] == "ContentFileDelete" &&
+                        d["GameARR_Game_Id"] == game.Id.ToString() &&
+                        d["GameARR_ContentFile_Id"] == "7" &&
+                        d["GameARR_ContentFile_Path"] == @"C:\Games\ps2\file.mkv".AsOsAgnostic() &&
+                        d["GameARR_ContentFile_ContentIds"] == "5" &&
+                        d["GameARR_ContentFile_PlatformId"] == "2" &&
+                        d["GameARR_ContentFile_ContentNumbers"] == "3" &&
+                        d["GameARR_ContentFile_Criteria"] == "Europe, ISO")),
                     Times.Once());
         }
     }

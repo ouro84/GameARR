@@ -66,23 +66,23 @@ namespace NzbDrone.Core.Notifications.CustomScript
             AddInstanceVariables(environmentVariables, "Grab");
             AddGameVariables(environmentVariables, game);
 
-            environmentVariables.Add("Sonarr_Release_ContentCount", remoteContent.Contents.Count.ToString());
-            environmentVariables.Add("Sonarr_Release_PlatformId", remoteContent.Contents.First().PlatformId.ToString());
-            environmentVariables.Add("Sonarr_Release_ContentNumbers", string.Join(",", remoteContent.Contents.Select(e => e.ContentNumber)));
-            environmentVariables.Add("Sonarr_Release_ContentReleaseDates", string.Join(",", remoteContent.Contents.Select(e => e.ReleaseDate)));
-            environmentVariables.Add("Sonarr_Release_ContentTitles", string.Join("|", remoteContent.Contents.Select(e => e.Title)));
-            environmentVariables.Add("Sonarr_Release_ContentOverviews", string.Join("|", remoteContent.Contents.Select(e => e.Overview)));
-            environmentVariables.Add("Sonarr_Release_Title", remoteContent.Release.Title);
-            environmentVariables.Add("Sonarr_Release_Indexer", remoteContent.Release.Indexer ?? string.Empty);
-            environmentVariables.Add("Sonarr_Release_Size", remoteContent.Release.Size.ToString());
-            environmentVariables.Add("Sonarr_Release_Criteria", remoteContent.ParsedContentInfo.Criteria.GetSummary());
-            environmentVariables.Add("Sonarr_Release_ReleaseGroup", releaseGroup ?? string.Empty);
-            environmentVariables.Add("Sonarr_Release_IndexerFlags", remoteContent.Release.IndexerFlags.ToString());
-            environmentVariables.Add("Sonarr_Download_Client", message.DownloadClientName ?? string.Empty);
-            environmentVariables.Add("Sonarr_Download_Client_Type", message.DownloadClientType ?? string.Empty);
-            environmentVariables.Add("Sonarr_Download_Id", message.DownloadId ?? string.Empty);
-            environmentVariables.Add("Sonarr_Release_CustomFormat", string.Join("|", remoteContent.CustomFormats));
-            environmentVariables.Add("Sonarr_Release_CustomFormatScore", remoteContent.CustomFormatScore.ToString());
+            environmentVariables.Add("GameARR_Release_ContentCount", remoteContent.Contents.Count.ToString());
+            environmentVariables.Add("GameARR_Release_PlatformId", remoteContent.Contents.First().PlatformId.ToString());
+            environmentVariables.Add("GameARR_Release_ContentNumbers", string.Join(",", remoteContent.Contents.Select(e => e.ContentNumber)));
+            environmentVariables.Add("GameARR_Release_ContentReleaseDates", string.Join(",", remoteContent.Contents.Select(e => e.ReleaseDate)));
+            environmentVariables.Add("GameARR_Release_ContentTitles", string.Join("|", remoteContent.Contents.Select(e => e.Title)));
+            environmentVariables.Add("GameARR_Release_ContentOverviews", string.Join("|", remoteContent.Contents.Select(e => e.Overview)));
+            environmentVariables.Add("GameARR_Release_Title", remoteContent.Release.Title);
+            environmentVariables.Add("GameARR_Release_Indexer", remoteContent.Release.Indexer ?? string.Empty);
+            environmentVariables.Add("GameARR_Release_Size", remoteContent.Release.Size.ToString());
+            environmentVariables.Add("GameARR_Release_Criteria", remoteContent.ParsedContentInfo.Criteria.GetSummary());
+            environmentVariables.Add("GameARR_Release_ReleaseGroup", releaseGroup ?? string.Empty);
+            environmentVariables.Add("GameARR_Release_IndexerFlags", remoteContent.Release.IndexerFlags.ToString());
+            environmentVariables.Add("GameARR_Download_Client", message.DownloadClientName ?? string.Empty);
+            environmentVariables.Add("GameARR_Download_Client_Type", message.DownloadClientType ?? string.Empty);
+            environmentVariables.Add("GameARR_Download_Id", message.DownloadId ?? string.Empty);
+            environmentVariables.Add("GameARR_Release_CustomFormat", string.Join("|", remoteContent.CustomFormats));
+            environmentVariables.Add("GameARR_Release_CustomFormatScore", remoteContent.CustomFormatScore.ToString());
 
             ExecuteScript(environmentVariables);
         }
@@ -97,38 +97,38 @@ namespace NzbDrone.Core.Notifications.CustomScript
             AddInstanceVariables(environmentVariables, "Download");
             AddGameVariables(environmentVariables, game);
 
-            environmentVariables.Add("Sonarr_IsUpgrade", message.OldFiles.Any().ToString());
-            environmentVariables.Add("Sonarr_ContentFile_Id", contentFile.Id.ToString());
-            environmentVariables.Add("Sonarr_ContentFile_ContentCount", contentFile.Contents.Value.Count.ToString());
-            environmentVariables.Add("Sonarr_ContentFile_RelativePath", contentFile.RelativePath);
-            environmentVariables.Add("Sonarr_ContentFile_Path", _platformPathService.GetPath(contentFile));
-            environmentVariables.Add("Sonarr_ContentFile_ContentIds", string.Join(",", contentFile.Contents.Value.Select(e => e.Id)));
-            environmentVariables.Add("Sonarr_ContentFile_PlatformId", contentFile.PlatformId.ToString());
-            environmentVariables.Add("Sonarr_ContentFile_ContentNumbers", string.Join(",", contentFile.Contents.Value.Select(e => e.ContentNumber)));
-            environmentVariables.Add("Sonarr_ContentFile_ContentReleaseDates", string.Join(",", contentFile.Contents.Value.Select(e => e.ReleaseDate)));
-            environmentVariables.Add("Sonarr_ContentFile_ContentTitles", string.Join("|", contentFile.Contents.Value.Select(e => e.Title)));
-            environmentVariables.Add("Sonarr_ContentFile_ContentOverviews", string.Join("|", contentFile.Contents.Value.Select(e => e.Overview)));
-            environmentVariables.Add("Sonarr_ContentFile_Criteria", contentFile.Criteria?.GetSummary() ?? string.Empty);
-            environmentVariables.Add("Sonarr_ContentFile_ReleaseGroup", contentFile.ReleaseGroup ?? string.Empty);
-            environmentVariables.Add("Sonarr_ContentFile_SceneName", contentFile.SceneName ?? string.Empty);
-            environmentVariables.Add("Sonarr_ContentFile_Languages", string.Join("|", contentFile.Languages));
-            environmentVariables.Add("Sonarr_ContentFile_SourcePath", sourcePath);
-            environmentVariables.Add("Sonarr_ContentFile_SourceFolder", Path.GetDirectoryName(sourcePath));
-            environmentVariables.Add("Sonarr_Download_Client", message.DownloadClientInfo?.Name ?? string.Empty);
-            environmentVariables.Add("Sonarr_Download_Client_Type", message.DownloadClientInfo?.Type ?? string.Empty);
-            environmentVariables.Add("Sonarr_Download_Id", message.DownloadId ?? string.Empty);
-            environmentVariables.Add("Sonarr_ContentFile_CustomFormat", string.Join("|", message.ContentInfo.CustomFormats));
-            environmentVariables.Add("Sonarr_ContentFile_CustomFormatScore", message.ContentInfo.CustomFormatScore.ToString());
-            environmentVariables.Add("Sonarr_Release_Indexer", message.Release?.Indexer);
-            environmentVariables.Add("Sonarr_Release_Size", message.Release?.Size.ToString());
-            environmentVariables.Add("Sonarr_Release_Title", message.Release?.Title);
+            environmentVariables.Add("GameARR_IsUpgrade", message.OldFiles.Any().ToString());
+            environmentVariables.Add("GameARR_ContentFile_Id", contentFile.Id.ToString());
+            environmentVariables.Add("GameARR_ContentFile_ContentCount", contentFile.Contents.Value.Count.ToString());
+            environmentVariables.Add("GameARR_ContentFile_RelativePath", contentFile.RelativePath);
+            environmentVariables.Add("GameARR_ContentFile_Path", _platformPathService.GetPath(contentFile));
+            environmentVariables.Add("GameARR_ContentFile_ContentIds", string.Join(",", contentFile.Contents.Value.Select(e => e.Id)));
+            environmentVariables.Add("GameARR_ContentFile_PlatformId", contentFile.PlatformId.ToString());
+            environmentVariables.Add("GameARR_ContentFile_ContentNumbers", string.Join(",", contentFile.Contents.Value.Select(e => e.ContentNumber)));
+            environmentVariables.Add("GameARR_ContentFile_ContentReleaseDates", string.Join(",", contentFile.Contents.Value.Select(e => e.ReleaseDate)));
+            environmentVariables.Add("GameARR_ContentFile_ContentTitles", string.Join("|", contentFile.Contents.Value.Select(e => e.Title)));
+            environmentVariables.Add("GameARR_ContentFile_ContentOverviews", string.Join("|", contentFile.Contents.Value.Select(e => e.Overview)));
+            environmentVariables.Add("GameARR_ContentFile_Criteria", contentFile.Criteria?.GetSummary() ?? string.Empty);
+            environmentVariables.Add("GameARR_ContentFile_ReleaseGroup", contentFile.ReleaseGroup ?? string.Empty);
+            environmentVariables.Add("GameARR_ContentFile_SceneName", contentFile.SceneName ?? string.Empty);
+            environmentVariables.Add("GameARR_ContentFile_Languages", string.Join("|", contentFile.Languages));
+            environmentVariables.Add("GameARR_ContentFile_SourcePath", sourcePath);
+            environmentVariables.Add("GameARR_ContentFile_SourceFolder", Path.GetDirectoryName(sourcePath));
+            environmentVariables.Add("GameARR_Download_Client", message.DownloadClientInfo?.Name ?? string.Empty);
+            environmentVariables.Add("GameARR_Download_Client_Type", message.DownloadClientInfo?.Type ?? string.Empty);
+            environmentVariables.Add("GameARR_Download_Id", message.DownloadId ?? string.Empty);
+            environmentVariables.Add("GameARR_ContentFile_CustomFormat", string.Join("|", message.ContentInfo.CustomFormats));
+            environmentVariables.Add("GameARR_ContentFile_CustomFormatScore", message.ContentInfo.CustomFormatScore.ToString());
+            environmentVariables.Add("GameARR_Release_Indexer", message.Release?.Indexer);
+            environmentVariables.Add("GameARR_Release_Size", message.Release?.Size.ToString());
+            environmentVariables.Add("GameARR_Release_Title", message.Release?.Title);
 
             if (message.OldFiles.Any())
             {
-                environmentVariables.Add("Sonarr_DeletedRelativePaths", string.Join("|", message.OldFiles.Select(e => e.ContentFile.RelativePath)));
-                environmentVariables.Add("Sonarr_DeletedPaths", string.Join("|", message.OldFiles.Select(e => _platformPathService.GetPath(e.ContentFile))));
-                environmentVariables.Add("Sonarr_DeletedDateAdded", string.Join("|", message.OldFiles.Select(e => e.ContentFile.DateAdded)));
-                environmentVariables.Add("Sonarr_DeletedRecycleBinPaths", string.Join("|", message.OldFiles.Select(e => e.RecycleBinPath ?? string.Empty)));
+                environmentVariables.Add("GameARR_DeletedRelativePaths", string.Join("|", message.OldFiles.Select(e => e.ContentFile.RelativePath)));
+                environmentVariables.Add("GameARR_DeletedPaths", string.Join("|", message.OldFiles.Select(e => _platformPathService.GetPath(e.ContentFile))));
+                environmentVariables.Add("GameARR_DeletedDateAdded", string.Join("|", message.OldFiles.Select(e => e.ContentFile.DateAdded)));
+                environmentVariables.Add("GameARR_DeletedRecycleBinPaths", string.Join("|", message.OldFiles.Select(e => e.RecycleBinPath ?? string.Empty)));
             }
 
             ExecuteScript(environmentVariables);
@@ -145,32 +145,32 @@ namespace NzbDrone.Core.Notifications.CustomScript
             AddInstanceVariables(environmentVariables, "Download");
             AddGameVariables(environmentVariables, game);
 
-            environmentVariables.Add("Sonarr_ContentFile_Ids", string.Join("|", contentFiles.Select(f => f.Id)));
-            environmentVariables.Add("Sonarr_ContentFile_Count", message.ContentFiles.Count.ToString());
-            environmentVariables.Add("Sonarr_ContentFile_RelativePaths", string.Join("|", contentFiles.Select(f => f.RelativePath)));
-            environmentVariables.Add("Sonarr_ContentFile_Paths", string.Join("|", contentFiles.Select(f => _platformPathService.GetPath(f))));
-            environmentVariables.Add("Sonarr_ContentFile_ContentIds", string.Join(",", contents.Select(e => e.Id)));
-            environmentVariables.Add("Sonarr_ContentFile_PlatformId", contents.First().PlatformId.ToString());
-            environmentVariables.Add("Sonarr_ContentFile_ContentNumbers", string.Join(",", contents.Select(e => e.ContentNumber)));
-            environmentVariables.Add("Sonarr_ContentFile_ContentReleaseDates", string.Join(",", contents.Select(e => e.ReleaseDate)));
-            environmentVariables.Add("Sonarr_ContentFile_ContentTitles", string.Join("|", contents.Select(e => e.Title)));
-            environmentVariables.Add("Sonarr_ContentFile_ContentOverviews", string.Join("|", contents.Select(e => e.Overview)));
-            environmentVariables.Add("Sonarr_ContentFile_Criteria", string.Join("|", contentFiles.Select(f => f.Criteria?.GetSummary())));
-            environmentVariables.Add("Sonarr_ContentFile_ReleaseGroups", string.Join("|", contentFiles.Select(f => f.ReleaseGroup)));
-            environmentVariables.Add("Sonarr_ContentFile_SceneNames", string.Join("|", contentFiles.Select(f => f.SceneName)));
-            environmentVariables.Add("Sonarr_Download_Client", message.DownloadClientInfo?.Name ?? string.Empty);
-            environmentVariables.Add("Sonarr_Download_Client_Type", message.DownloadClientInfo?.Type ?? string.Empty);
-            environmentVariables.Add("Sonarr_Download_Id", message.DownloadId ?? string.Empty);
-            environmentVariables.Add("Sonarr_Release_Group", message.ReleaseGroup ?? string.Empty);
-            environmentVariables.Add("Sonarr_Release_Criteria", message.Criteria?.GetSummary() ?? string.Empty);
-            environmentVariables.Add("Sonarr_Release_Indexer", message.Release?.Indexer ?? string.Empty);
-            environmentVariables.Add("Sonarr_Release_Size", message.Release?.Size.ToString() ?? string.Empty);
-            environmentVariables.Add("Sonarr_Release_Title", message.Release?.Title ?? string.Empty);
+            environmentVariables.Add("GameARR_ContentFile_Ids", string.Join("|", contentFiles.Select(f => f.Id)));
+            environmentVariables.Add("GameARR_ContentFile_Count", message.ContentFiles.Count.ToString());
+            environmentVariables.Add("GameARR_ContentFile_RelativePaths", string.Join("|", contentFiles.Select(f => f.RelativePath)));
+            environmentVariables.Add("GameARR_ContentFile_Paths", string.Join("|", contentFiles.Select(f => _platformPathService.GetPath(f))));
+            environmentVariables.Add("GameARR_ContentFile_ContentIds", string.Join(",", contents.Select(e => e.Id)));
+            environmentVariables.Add("GameARR_ContentFile_PlatformId", contents.First().PlatformId.ToString());
+            environmentVariables.Add("GameARR_ContentFile_ContentNumbers", string.Join(",", contents.Select(e => e.ContentNumber)));
+            environmentVariables.Add("GameARR_ContentFile_ContentReleaseDates", string.Join(",", contents.Select(e => e.ReleaseDate)));
+            environmentVariables.Add("GameARR_ContentFile_ContentTitles", string.Join("|", contents.Select(e => e.Title)));
+            environmentVariables.Add("GameARR_ContentFile_ContentOverviews", string.Join("|", contents.Select(e => e.Overview)));
+            environmentVariables.Add("GameARR_ContentFile_Criteria", string.Join("|", contentFiles.Select(f => f.Criteria?.GetSummary())));
+            environmentVariables.Add("GameARR_ContentFile_ReleaseGroups", string.Join("|", contentFiles.Select(f => f.ReleaseGroup)));
+            environmentVariables.Add("GameARR_ContentFile_SceneNames", string.Join("|", contentFiles.Select(f => f.SceneName)));
+            environmentVariables.Add("GameARR_Download_Client", message.DownloadClientInfo?.Name ?? string.Empty);
+            environmentVariables.Add("GameARR_Download_Client_Type", message.DownloadClientInfo?.Type ?? string.Empty);
+            environmentVariables.Add("GameARR_Download_Id", message.DownloadId ?? string.Empty);
+            environmentVariables.Add("GameARR_Release_Group", message.ReleaseGroup ?? string.Empty);
+            environmentVariables.Add("GameARR_Release_Criteria", message.Criteria?.GetSummary() ?? string.Empty);
+            environmentVariables.Add("GameARR_Release_Indexer", message.Release?.Indexer ?? string.Empty);
+            environmentVariables.Add("GameARR_Release_Size", message.Release?.Size.ToString() ?? string.Empty);
+            environmentVariables.Add("GameARR_Release_Title", message.Release?.Title ?? string.Empty);
 
-            environmentVariables.Add("Sonarr_SourcePath", sourcePath);
-            environmentVariables.Add("Sonarr_SourceFolder", Path.GetDirectoryName(sourcePath));
-            environmentVariables.Add("Sonarr_DestinationPath", message.DestinationPath);
-            environmentVariables.Add("Sonarr_DestinationFolder", Path.GetDirectoryName(message.DestinationPath));
+            environmentVariables.Add("GameARR_SourcePath", sourcePath);
+            environmentVariables.Add("GameARR_SourceFolder", Path.GetDirectoryName(sourcePath));
+            environmentVariables.Add("GameARR_DestinationPath", message.DestinationPath);
+            environmentVariables.Add("GameARR_DestinationFolder", Path.GetDirectoryName(message.DestinationPath));
 
             ExecuteScript(environmentVariables);
         }
@@ -182,11 +182,11 @@ namespace NzbDrone.Core.Notifications.CustomScript
             AddInstanceVariables(environmentVariables, "Rename");
             AddGameVariables(environmentVariables, game);
 
-            environmentVariables.Add("Sonarr_ContentFile_Ids", string.Join(",", renamedFiles.Select(e => e.ContentFile.Id)));
-            environmentVariables.Add("Sonarr_ContentFile_RelativePaths", string.Join("|", renamedFiles.Select(e => e.ContentFile.RelativePath)));
-            environmentVariables.Add("Sonarr_ContentFile_Paths", string.Join("|", renamedFiles.Select(e => _platformPathService.GetPath(e.ContentFile))));
-            environmentVariables.Add("Sonarr_ContentFile_PreviousRelativePaths", string.Join("|", renamedFiles.Select(e => e.PreviousRelativePath)));
-            environmentVariables.Add("Sonarr_ContentFile_PreviousPaths", string.Join("|", renamedFiles.Select(e => e.PreviousPath)));
+            environmentVariables.Add("GameARR_ContentFile_Ids", string.Join(",", renamedFiles.Select(e => e.ContentFile.Id)));
+            environmentVariables.Add("GameARR_ContentFile_RelativePaths", string.Join("|", renamedFiles.Select(e => e.ContentFile.RelativePath)));
+            environmentVariables.Add("GameARR_ContentFile_Paths", string.Join("|", renamedFiles.Select(e => _platformPathService.GetPath(e.ContentFile))));
+            environmentVariables.Add("GameARR_ContentFile_PreviousRelativePaths", string.Join("|", renamedFiles.Select(e => e.PreviousRelativePath)));
+            environmentVariables.Add("GameARR_ContentFile_PreviousPaths", string.Join("|", renamedFiles.Select(e => e.PreviousPath)));
 
             ExecuteScript(environmentVariables);
         }
@@ -201,20 +201,20 @@ namespace NzbDrone.Core.Notifications.CustomScript
             AddInstanceVariables(environmentVariables, "ContentFileDelete");
             AddGameVariables(environmentVariables, game);
 
-            environmentVariables.Add("Sonarr_ContentFile_Id", contentFile.Id.ToString());
-            environmentVariables.Add("Sonarr_ContentFile_ContentCount", contentFile.Contents.Value.Count.ToString());
-            environmentVariables.Add("Sonarr_ContentFile_RelativePath", contentFile.RelativePath);
-            environmentVariables.Add("Sonarr_ContentFile_Path", _platformPathService.GetPath(contentFile));
-            environmentVariables.Add("Sonarr_ContentFile_ContentIds", string.Join(",", contentFile.Contents.Value.Select(e => e.Id)));
-            environmentVariables.Add("Sonarr_ContentFile_PlatformId", contentFile.PlatformId.ToString());
-            environmentVariables.Add("Sonarr_ContentFile_ContentNumbers", string.Join(",", contentFile.Contents.Value.Select(e => e.ContentNumber)));
-            environmentVariables.Add("Sonarr_ContentFile_ContentReleaseDates", string.Join(",", contentFile.Contents.Value.Select(e => e.ReleaseDate)));
-            environmentVariables.Add("Sonarr_ContentFile_ContentTitles", string.Join("|", contentFile.Contents.Value.Select(e => e.Title)));
-            environmentVariables.Add("Sonarr_ContentFile_ContentOverviews", string.Join("|", contentFile.Contents.Value.Select(e => e.Overview)));
-            environmentVariables.Add("Sonarr_ContentFile_Criteria", contentFile.Criteria?.GetSummary() ?? string.Empty);
-            environmentVariables.Add("Sonarr_ContentFile_ReleaseGroup", contentFile.ReleaseGroup ?? string.Empty);
-            environmentVariables.Add("Sonarr_ContentFile_SceneName", contentFile.SceneName ?? string.Empty);
-            environmentVariables.Add("Sonarr_ContentFile_DeleteReason", deleteMessage.Reason.ToString());
+            environmentVariables.Add("GameARR_ContentFile_Id", contentFile.Id.ToString());
+            environmentVariables.Add("GameARR_ContentFile_ContentCount", contentFile.Contents.Value.Count.ToString());
+            environmentVariables.Add("GameARR_ContentFile_RelativePath", contentFile.RelativePath);
+            environmentVariables.Add("GameARR_ContentFile_Path", _platformPathService.GetPath(contentFile));
+            environmentVariables.Add("GameARR_ContentFile_ContentIds", string.Join(",", contentFile.Contents.Value.Select(e => e.Id)));
+            environmentVariables.Add("GameARR_ContentFile_PlatformId", contentFile.PlatformId.ToString());
+            environmentVariables.Add("GameARR_ContentFile_ContentNumbers", string.Join(",", contentFile.Contents.Value.Select(e => e.ContentNumber)));
+            environmentVariables.Add("GameARR_ContentFile_ContentReleaseDates", string.Join(",", contentFile.Contents.Value.Select(e => e.ReleaseDate)));
+            environmentVariables.Add("GameARR_ContentFile_ContentTitles", string.Join("|", contentFile.Contents.Value.Select(e => e.Title)));
+            environmentVariables.Add("GameARR_ContentFile_ContentOverviews", string.Join("|", contentFile.Contents.Value.Select(e => e.Overview)));
+            environmentVariables.Add("GameARR_ContentFile_Criteria", contentFile.Criteria?.GetSummary() ?? string.Empty);
+            environmentVariables.Add("GameARR_ContentFile_ReleaseGroup", contentFile.ReleaseGroup ?? string.Empty);
+            environmentVariables.Add("GameARR_ContentFile_SceneName", contentFile.SceneName ?? string.Empty);
+            environmentVariables.Add("GameARR_ContentFile_DeleteReason", deleteMessage.Reason.ToString());
 
             ExecuteScript(environmentVariables);
         }
@@ -240,8 +240,8 @@ namespace NzbDrone.Core.Notifications.CustomScript
 
             if (deleteMessage.ContentFiles.Any())
             {
-                environmentVariables.Add("Sonarr_DeletedRelativePaths", string.Join("|", deleteMessage.ContentFiles.Select(e => e.RelativePath)));
-                environmentVariables.Add("Sonarr_DeletedPaths", string.Join("|", deleteMessage.ContentFiles.Select(e => _platformPathService.GetPath(e))));
+                environmentVariables.Add("GameARR_DeletedRelativePaths", string.Join("|", deleteMessage.ContentFiles.Select(e => e.RelativePath)));
+                environmentVariables.Add("GameARR_DeletedPaths", string.Join("|", deleteMessage.ContentFiles.Select(e => _platformPathService.GetPath(e))));
             }
 
             ExecuteScript(environmentVariables);
@@ -253,10 +253,10 @@ namespace NzbDrone.Core.Notifications.CustomScript
 
             AddInstanceVariables(environmentVariables, "HealthIssue");
 
-            environmentVariables.Add("Sonarr_Health_Issue_Level", Enum.GetName(typeof(HealthCheckResult), healthCheck.Type));
-            environmentVariables.Add("Sonarr_Health_Issue_Message", healthCheck.Message);
-            environmentVariables.Add("Sonarr_Health_Issue_Type", healthCheck.Source.Name);
-            environmentVariables.Add("Sonarr_Health_Issue_Wiki", healthCheck.WikiUrl.ToString() ?? string.Empty);
+            environmentVariables.Add("GameARR_Health_Issue_Level", Enum.GetName(typeof(HealthCheckResult), healthCheck.Type));
+            environmentVariables.Add("GameARR_Health_Issue_Message", healthCheck.Message);
+            environmentVariables.Add("GameARR_Health_Issue_Type", healthCheck.Source.Name);
+            environmentVariables.Add("GameARR_Health_Issue_Wiki", healthCheck.WikiUrl.ToString() ?? string.Empty);
 
             ExecuteScript(environmentVariables);
         }
@@ -267,10 +267,10 @@ namespace NzbDrone.Core.Notifications.CustomScript
 
             AddInstanceVariables(environmentVariables, "HealthRestored");
 
-            environmentVariables.Add("Sonarr_Health_Restored_Level", Enum.GetName(typeof(HealthCheckResult), previousCheck.Type));
-            environmentVariables.Add("Sonarr_Health_Restored_Message", previousCheck.Message);
-            environmentVariables.Add("Sonarr_Health_Restored_Type", previousCheck.Source.Name);
-            environmentVariables.Add("Sonarr_Health_Restored_Wiki", previousCheck.WikiUrl.ToString() ?? string.Empty);
+            environmentVariables.Add("GameARR_Health_Restored_Level", Enum.GetName(typeof(HealthCheckResult), previousCheck.Type));
+            environmentVariables.Add("GameARR_Health_Restored_Message", previousCheck.Message);
+            environmentVariables.Add("GameARR_Health_Restored_Type", previousCheck.Source.Name);
+            environmentVariables.Add("GameARR_Health_Restored_Wiki", previousCheck.WikiUrl.ToString() ?? string.Empty);
 
             ExecuteScript(environmentVariables);
         }
@@ -284,11 +284,11 @@ namespace NzbDrone.Core.Notifications.CustomScript
 
             AddGameVariables(environmentVariables, game);
 
-            environmentVariables.Add("Sonarr_Download_Client", message.DownloadClientInfo?.Name ?? string.Empty);
-            environmentVariables.Add("Sonarr_Download_Client_Type", message.DownloadClientInfo?.Type ?? string.Empty);
-            environmentVariables.Add("Sonarr_Download_Id", message.DownloadId ?? string.Empty);
-            environmentVariables.Add("Sonarr_Download_Size", message.TrackedDownload.DownloadItem?.TotalSize.ToString() ?? string.Empty);
-            environmentVariables.Add("Sonarr_Download_Title", message.TrackedDownload.DownloadItem?.Title ?? string.Empty);
+            environmentVariables.Add("GameARR_Download_Client", message.DownloadClientInfo?.Name ?? string.Empty);
+            environmentVariables.Add("GameARR_Download_Client_Type", message.DownloadClientInfo?.Type ?? string.Empty);
+            environmentVariables.Add("GameARR_Download_Id", message.DownloadId ?? string.Empty);
+            environmentVariables.Add("GameARR_Download_Size", message.TrackedDownload.DownloadItem?.TotalSize.ToString() ?? string.Empty);
+            environmentVariables.Add("GameARR_Download_Title", message.TrackedDownload.DownloadItem?.Title ?? string.Empty);
 
             ExecuteScript(environmentVariables);
         }
@@ -307,9 +307,9 @@ namespace NzbDrone.Core.Notifications.CustomScript
                 try
                 {
                     var environmentVariables = new StringDictionary();
-                    environmentVariables.Add("Sonarr_EventType", "Test");
-                    environmentVariables.Add("Sonarr_InstanceName", _configFileProvider.InstanceName);
-                    environmentVariables.Add("Sonarr_ApplicationUrl", _configService.ApplicationUrl);
+                    environmentVariables.Add("GameARR_EventType", "Test");
+                    environmentVariables.Add("GameARR_InstanceName", _configFileProvider.InstanceName);
+                    environmentVariables.Add("GameARR_ApplicationUrl", _configService.ApplicationUrl);
 
                     var processOutput = ExecuteScript(environmentVariables);
 
@@ -356,9 +356,9 @@ namespace NzbDrone.Core.Notifications.CustomScript
 
         private void AddInstanceVariables(StringDictionary environmentVariables, string eventType)
         {
-            environmentVariables.Add("Sonarr_EventType", eventType);
-            environmentVariables.Add("Sonarr_InstanceName", _configFileProvider.InstanceName);
-            environmentVariables.Add("Sonarr_ApplicationUrl", _configService.ApplicationUrl);
+            environmentVariables.Add("GameARR_EventType", eventType);
+            environmentVariables.Add("GameARR_InstanceName", _configFileProvider.InstanceName);
+            environmentVariables.Add("GameARR_ApplicationUrl", _configService.ApplicationUrl);
         }
 
         private void AddGameVariables(StringDictionary environmentVariables, Game game)
@@ -368,13 +368,13 @@ namespace NzbDrone.Core.Notifications.CustomScript
                 return;
             }
 
-            environmentVariables.Add("Sonarr_Game_Id", game.Id.ToString());
-            environmentVariables.Add("Sonarr_Game_Title", game.Title);
-            environmentVariables.Add("Sonarr_Game_TitleSlug", game.TitleSlug);
-            environmentVariables.Add("Sonarr_Game_IgdbId", game.IgdbId.ToString());
-            environmentVariables.Add("Sonarr_Game_Year", game.Year.ToString());
-            environmentVariables.Add("Sonarr_Game_Genres", string.Join("|", game.Genres));
-            environmentVariables.Add("Sonarr_Game_Tags", string.Join("|", GetTagLabels(game)));
+            environmentVariables.Add("GameARR_Game_Id", game.Id.ToString());
+            environmentVariables.Add("GameARR_Game_Title", game.Title);
+            environmentVariables.Add("GameARR_Game_TitleSlug", game.TitleSlug);
+            environmentVariables.Add("GameARR_Game_IgdbId", game.IgdbId.ToString());
+            environmentVariables.Add("GameARR_Game_Year", game.Year.ToString());
+            environmentVariables.Add("GameARR_Game_Genres", string.Join("|", game.Genres));
+            environmentVariables.Add("GameARR_Game_Tags", string.Join("|", GetTagLabels(game)));
         }
     }
 }

@@ -58,6 +58,19 @@ namespace NzbDrone.App.Test
             name.Matches(Read(reader)).Select(m => m.Value).Distinct().Should().Equal(written);
         }
 
+        // A script of the user reads these variables: nothing compiles against their names
+        [TestCase("src/NzbDrone.Core/Notifications/CustomScript/CustomScript.cs")]
+        [TestCase("src/NzbDrone.Core/MediaFiles/ScriptImportDecider.cs")]
+        public void should_prefix_every_variable_of_a_script_with_the_name_of_gamearr(string file)
+        {
+            var names = Regex.Matches(Read(file), @"environmentVariables\.Add\(""(?<name>[^""]+)""")
+                .Select(m => m.Groups["name"].Value)
+                .ToList();
+
+            names.Should().NotBeEmpty();
+            names.Should().OnlyContain(name => name.StartsWith("GameARR_"));
+        }
+
         private AuthOptions GetAuthOptions()
         {
             var context = new StartupContext($"/{StartupContext.APPDATA}={TempFolder}");

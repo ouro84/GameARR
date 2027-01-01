@@ -95,31 +95,31 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             var variables = ImportScriptVariables();
 
-            variables["Sonarr_SourcePath"].Should().Be(_sourcePath);
-            variables["Sonarr_DestinationPath"].Should().Be(_destinationPath);
-            variables["Sonarr_TransferMode"].Should().Be("Move");
-            variables["Sonarr_Game_Id"].Should().Be(_game.Id.ToString());
-            variables["Sonarr_Game_Title"].Should().Be(_game.Title);
-            variables["Sonarr_Game_IgdbId"].Should().Be(_game.IgdbId.ToString());
-            variables["Sonarr_Game_Genres"].Should().Be("Action|Puzzle");
-            variables["Sonarr_ContentFile_ContentCount"].Should().Be("2");
-            variables["Sonarr_ContentFile_ContentIds"].Should().Be("5,6");
-            variables["Sonarr_ContentFile_PlatformId"].Should().Be("2");
-            variables["Sonarr_ContentFile_ContentNumbers"].Should().Be("3,4");
-            variables["Sonarr_ContentFile_ContentTitles"].Should().Be("First Content|Second Content");
-            variables["Sonarr_ContentFile_ContentOverviews"].Should().Be("First Overview|Second Overview");
-            variables["Sonarr_ContentFile_Criteria"].Should().Be("Europe, ISO");
-            variables["Sonarr_ContentFile_ReleaseGroup"].Should().Be("Group");
-            variables["Sonarr_ContentFile_SceneName"].Should().Be("Scene.Name");
-            variables["Sonarr_ContentFile_Languages"].Should().Be("French|English");
-            variables["Sonarr_ContentFile_CustomFormatScore"].Should().Be("10");
+            variables["GameARR_SourcePath"].Should().Be(_sourcePath);
+            variables["GameARR_DestinationPath"].Should().Be(_destinationPath);
+            variables["GameARR_TransferMode"].Should().Be("Move");
+            variables["GameARR_Game_Id"].Should().Be(_game.Id.ToString());
+            variables["GameARR_Game_Title"].Should().Be(_game.Title);
+            variables["GameARR_Game_IgdbId"].Should().Be(_game.IgdbId.ToString());
+            variables["GameARR_Game_Genres"].Should().Be("Action|Puzzle");
+            variables["GameARR_ContentFile_ContentCount"].Should().Be("2");
+            variables["GameARR_ContentFile_ContentIds"].Should().Be("5,6");
+            variables["GameARR_ContentFile_PlatformId"].Should().Be("2");
+            variables["GameARR_ContentFile_ContentNumbers"].Should().Be("3,4");
+            variables["GameARR_ContentFile_ContentTitles"].Should().Be("First Content|Second Content");
+            variables["GameARR_ContentFile_ContentOverviews"].Should().Be("First Overview|Second Overview");
+            variables["GameARR_ContentFile_Criteria"].Should().Be("Europe, ISO");
+            variables["GameARR_ContentFile_ReleaseGroup"].Should().Be("Group");
+            variables["GameARR_ContentFile_SceneName"].Should().Be("Scene.Name");
+            variables["GameARR_ContentFile_Languages"].Should().Be("French|English");
+            variables["GameARR_ContentFile_CustomFormatScore"].Should().Be("10");
         }
 
         [Test]
         public void should_use_the_same_variable_names_as_the_custom_script()
         {
             var importNames = ImportScriptVariables().Keys.Cast<string>()
-                .Where(n => n.StartsWith("sonarr_game_") || n.StartsWith("sonarr_contentfile_"))
+                .Where(n => n.StartsWith("gamearr_game_") || n.StartsWith("gamearr_contentfile_"))
                 .ToList();
 
             var customScript = Mocker.Resolve<CustomScript>();

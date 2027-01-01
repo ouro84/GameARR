@@ -39,9 +39,9 @@ namespace NzbDrone.Core.Test.NotificationTests.CustomScript
         {
             Subject.OnGameDelete(new GameDeleteMessage(_game, [new() { PlatformId = 1, RelativePath = "Hades", IsFolder = true }, new() { PlatformId = 1, RelativePath = "Hades.iso" }], true));
 
-            _variables["Sonarr_EventType"].Should().Be("GameDelete");
-            _variables["Sonarr_DeletedRelativePaths"].Should().Be("Hades|Hades.iso");
-            _variables["Sonarr_DeletedPaths"].Should().Be(@"C:\Games\pc\Hades".AsOsAgnostic() + "|" + @"C:\Games\pc\Hades.iso".AsOsAgnostic());
+            _variables["GameARR_EventType"].Should().Be("GameDelete");
+            _variables["GameARR_DeletedRelativePaths"].Should().Be("Hades|Hades.iso");
+            _variables["GameARR_DeletedPaths"].Should().Be(@"C:\Games\pc\Hades".AsOsAgnostic() + "|" + @"C:\Games\pc\Hades.iso".AsOsAgnostic());
         }
 
         [Test]
@@ -49,8 +49,8 @@ namespace NzbDrone.Core.Test.NotificationTests.CustomScript
         {
             Subject.OnGameDelete(new GameDeleteMessage(_game, [], false));
 
-            _variables.ContainsKey("Sonarr_DeletedPaths").Should().BeFalse();
-            _variables.ContainsKey("Sonarr_DeletedRelativePaths").Should().BeFalse();
+            _variables.ContainsKey("GameARR_DeletedPaths").Should().BeFalse();
+            _variables.ContainsKey("GameARR_DeletedRelativePaths").Should().BeFalse();
         }
     }
 }
