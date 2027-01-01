@@ -67,9 +67,11 @@ namespace NzbDrone.Core.Configuration
     {
         public const string CONFIG_ELEMENT_NAME = "Config";
 
-        // Other ports than those of Sonarr (8989 and 9898), to run next to it
+        // The Servarr habit: a number written twice (Sonarr 8989, Radarr 7878, Lidarr 8686,
+        // Prowlarr 9696), and the same digits swapped for SSL (Sonarr 9898, Lidarr 6868).
+        // No Servarr application uses these two.
         public const int DEFAULT_PORT = 6464;
-        public const int DEFAULT_SSL_PORT = 6465;
+        public const int DEFAULT_SSL_PORT = 4646;
 
         private readonly IEventAggregator _eventAggregator;
         private readonly IDiskProvider _diskProvider;

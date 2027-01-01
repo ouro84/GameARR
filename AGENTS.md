@@ -22,7 +22,7 @@ Sonarr hors des crédits et des liens.
 
 GameARR ne lit ni ne touche rien qui appartient à Sonarr, qui peut tourner sur
 la même machine : dossier de données, base, sauvegardes, programme, service
-Windows, ports (6464 et 6465 ici), catégorie des clients de téléchargement
+Windows, ports (6464 et 4646 ici), catégorie des clients de téléchargement
 (`gamearr`), cookies. Un nouveau nom visible hors de l'application (fichier,
 processus, clé partagée) s'écrit en clair avec `GameARR` ou `gamearr`, sans
 passer par `BuildInfo.AppName`, et une sauvegarde de Sonarr est refusée (décidé

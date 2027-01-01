@@ -112,7 +112,7 @@ namespace NzbDrone.Common.Test
         public void should_not_share_the_default_ports_of_sonarr()
         {
             Subject.Port.Should().Be(6464);
-            Subject.SslPort.Should().Be(6465);
+            Subject.SslPort.Should().Be(4646);
         }
 
         [Test]
