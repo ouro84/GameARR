@@ -125,7 +125,7 @@ export const useReorderDelayProfile = () => {
         method: 'PUT',
         headers: {
           'X-Api-Key': window.Sonarr.apiKey,
-          'X-Sonarr-Client': 'Sonarr',
+          'X-GameARR-Client': 'GameARR',
         },
       });
     },

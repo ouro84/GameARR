@@ -43,7 +43,7 @@ function useApiMutation<T, TData, TVariables = TData>(
       headers: {
         ...options.headers,
         'X-Api-Key': window.Sonarr.apiKey,
-        'X-Sonarr-Client': 'Sonarr',
+        'X-GameARR-Client': 'GameARR',
       },
     };
   }, [options]);

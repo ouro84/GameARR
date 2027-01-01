@@ -84,7 +84,7 @@ export default function useProviderOptions({
           headers: {
             'Content-Type': 'application/json',
             'X-Api-Key': window.Sonarr.apiKey,
-            'X-Sonarr-Client': 'Sonarr',
+            'X-GameARR-Client': 'GameARR',
           },
           signal,
         });

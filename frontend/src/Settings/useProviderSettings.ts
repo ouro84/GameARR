@@ -116,7 +116,7 @@ export const useSaveProviderSettings = <T extends ModelBase>(
         method: id ? 'PUT' : 'POST',
         headers: {
           'X-Api-Key': window.Sonarr.apiKey,
-          'X-Sonarr-Client': 'Sonarr',
+          'X-GameARR-Client': 'GameARR',
         },
         body: data,
       });
@@ -162,7 +162,7 @@ export const useTestProvider = <T extends ModelBase>(path: string) => {
         method: 'POST',
         headers: {
           'X-Api-Key': window.Sonarr.apiKey,
-          'X-Sonarr-Client': 'Sonarr',
+          'X-GameARR-Client': 'GameARR',
         },
         body: data,
       });

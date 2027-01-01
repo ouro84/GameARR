@@ -1,8 +1,10 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using FluentAssertions;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using NUnit.Framework;
@@ -10,6 +12,7 @@ using NzbDrone.Common.EnvironmentInfo;
 using NzbDrone.Common.Options;
 using NzbDrone.Host;
 using NzbDrone.Test.Common;
+using Sonarr.Http.Extensions;
 
 namespace NzbDrone.App.Test
 {
@@ -71,6 +74,25 @@ namespace NzbDrone.App.Test
             names.Should().OnlyContain(name => name.StartsWith("GameARR_"));
         }
 
+        [Test]
+        public void should_read_the_source_that_the_interface_sends()
+        {
+            var headers = FrontendFiles()
+                .SelectMany(file => Regex.Matches(File.ReadAllText(file), @"'(?<name>X-\w+-Client)':\s*'(?<source>\w+)'"))
+                .Select(m => (Name: m.Groups["name"].Value, Source: m.Groups["source"].Value))
+                .ToList();
+
+            headers.Should().NotBeEmpty();
+
+            foreach (var (name, source) in headers)
+            {
+                var request = new DefaultHttpContext().Request;
+                request.Headers[name] = source;
+
+                request.GetSource().Should().Be("GameARR", "the interface sends {0}: {1}", name, source);
+            }
+        }
+
         private AuthOptions GetAuthOptions()
         {
             var context = new StartupContext($"/{StartupContext.APPDATA}={TempFolder}");
@@ -83,7 +105,20 @@ namespace NzbDrone.App.Test
             return provider.GetRequiredService<IOptions<AuthOptions>>().Value;
         }
 
+        private static IEnumerable<string> FrontendFiles()
+        {
+            var extensions = new[] { ".js", ".ts", ".tsx" };
+
+            return Directory.EnumerateFiles(PathOf("frontend/src"), "*", SearchOption.AllDirectories)
+                .Where(file => extensions.Contains(Path.GetExtension(file)));
+        }
+
         private static string Read(string file)
+        {
+            return File.ReadAllText(PathOf(file));
+        }
+
+        private static string PathOf(string file)
         {
             var folder = new DirectoryInfo(TestContext.CurrentContext.TestDirectory);
 
@@ -92,7 +127,7 @@ namespace NzbDrone.App.Test
                 folder = folder.Parent ?? throw new InvalidOperationException("The tests do not run from the repository");
             }
 
-            return File.ReadAllText(Path.Combine(folder.FullName, file));
+            return Path.Combine(folder.FullName, file);
         }
     }
 }
