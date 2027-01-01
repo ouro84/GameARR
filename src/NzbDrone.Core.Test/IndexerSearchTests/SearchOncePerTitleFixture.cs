@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Moq;
 using NUnit.Framework;
+using NzbDrone.Core.Datastore;
 using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.Indexers;
@@ -73,6 +74,14 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                   .Setup(s => s.GetContentByGame(1))
                   .Returns(() => _contents);
 
+            Mocker.GetMock<IContentService>()
+                  .Setup(s => s.ContentsWithoutFiles(It.IsAny<PagingSpec<Content>>(), It.IsAny<HashSet<int>>()))
+                  .Returns<PagingSpec<Content>, HashSet<int>>((pagingSpec, _) =>
+                  {
+                      pagingSpec.Records = _contents;
+                      return pagingSpec;
+                  });
+
             Mocker.GetMock<IQueueService>().Setup(s => s.GetQueue()).Returns(new List<Queue.Queue>());
 
             Mocker.GetMock<IProcessDownloadDecisions>()
@@ -108,8 +117,6 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         [Test]
         public void missing_content_search_should_search_indexer_once_per_game()
         {
-            _contents.ForEach(c => c.ReleaseDate = new System.DateTime(2000, 1, 1));
-
             Mocker.Resolve<ContentSearchService>().Execute(new MissingContentSearchCommand { GameId = 1, Monitored = true });
 
             VerifySearchCount(1);

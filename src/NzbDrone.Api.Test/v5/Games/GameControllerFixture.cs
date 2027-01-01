@@ -37,10 +37,11 @@ namespace NzbDrone.Api.Test.v5.Games
                   .Returns(new GameStatistics());
         }
 
-        // The base game of a monitored port can be unmonitored on its own: monitoring the port again must reach it
+        // A DLC can be monitored while its port is not: unmonitoring the port again must reach it
         [TestCase(19, true)]
         [TestCase(19, false)]
         [TestCase(48, true)]
+        [TestCase(48, false)]
         public void should_apply_the_monitoring_of_a_port_to_its_contents(int platformId, bool monitored)
         {
             var result = Subject.UpdatePortMonitored(1, new PortResource { PlatformId = platformId, Monitored = monitored });

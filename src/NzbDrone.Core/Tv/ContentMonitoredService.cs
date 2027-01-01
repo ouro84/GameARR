@@ -43,6 +43,7 @@ namespace NzbDrone.Core.Tv
             // - Set to monitor all contents
             // - Set to monitor future contents and the game is released or upcoming
             // Otherwise monitor a port if it has any monitored contents
+            // This only decides for a port without a base game yet, UpdateGame makes the others follow theirs
             var monitorEveryPort = monitoringOptions.Monitor == MonitorTypes.All ||
                                    (monitoringOptions.Monitor == MonitorTypes.Future && game.Status is GameStatusType.Released or GameStatusType.Upcoming);
 

@@ -202,15 +202,19 @@ non vérifié s'écrit « À CONFIRMER ».
   pas les DLC, le fournisseur les rend donc avec le numéro 0 ; un DLC se
   retrouve par (`PlatformId`, `IgdbId`), jamais par ce 0 (décidé le
   2026-12-30 sur #3).
-- `Port.Monitored` ne dit pas si un Portage est cherché : le flux RSS, la
-  recherche des manquants et `PortSearchCommand` lisent `Game.Monitored`
-  et `Content.Monitored`. Les deux divergent quand un Contenu est surveillé
-  ou non à part, et `GameService.UpdateGame` applique l'état d'un Portage à
-  ses Contenus seulement si cet état change. `PUT /game/{id}/port`
-  l'applique donc toujours. À l'écran, un Portage est surveillé quand son
-  jeu de base l'est ; `GameSearchService` cherche les Plateformes qui ont un
-  Contenu surveillé. L'index des Jeux (filtres, fenêtre des Portages) lit
-  encore `Port.Monitored` (relevé dans le code le 2027-01-01 sur #19).
+- Un Portage est surveillé si et seulement si son jeu de base l'est.
+  `Content.Monitored` du jeu de base fait foi (le flux RSS et les recherches
+  lisent ce champ et `Game.Monitored`) ; `GameService` recopie sa valeur dans
+  `Port.Monitored` à chaque écriture d'un Jeu et sur
+  `GameContentsMonitoredChangedEvent` et `ContentInfoRefreshedEvent`. Un code
+  qui change `Content.Monitored` sans passer par `GameService` publie donc le
+  premier événement. Changer le jeu de base seul ne touche pas les DLC ;
+  changer le Portage (`UpdateGame`, `PUT /game/{id}/port`) s'applique à ses
+  Contenus. Un Portage sans jeu de base garde son propre état, que le jeu de
+  base reprend à son ajout. `UpdateGame` prend un `Port.Monitored` différent
+  de la base pour un choix de l'utilisateur : avec un Jeu lu plus tôt, passe
+  `updateContentsToMatchPort: false`, comme le rafraîchissement, sinon un
+  changement fait entre-temps est annulé (décidé le 2027-01-01 sur #19).
 - Un `.Returns<T1, T2, …>(…)` de Moq qui liste les types des paramètres
   compile encore quand la méthode simulée perd un paramètre, et échoue à
   l'exécution (« Invalid callback. Setup on method with 5 parameter(s) »).

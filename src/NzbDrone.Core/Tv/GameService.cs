@@ -4,6 +4,7 @@ using NLog;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.AutoTagging;
 using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.Messaging;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Tv.Events;
@@ -34,7 +35,9 @@ namespace NzbDrone.Core.Tv
         void UpdateTags(List<Game> games);
     }
 
-    public class GameService : IGameService
+    public class GameService : IGameService,
+                               IHandle<GameContentsMonitoredChangedEvent>,
+                               IHandle<ContentInfoRefreshedEvent>
     {
         private readonly IGameRepository _gameRepository;
         private readonly IEventAggregator _eventAggregator;
@@ -42,6 +45,9 @@ namespace NzbDrone.Core.Tv
         private readonly IMediaFileService _mediaFileService;
         private readonly IAutoTaggingService _autoTaggingService;
         private readonly Logger _logger;
+
+        // Held from the reading of the base games to the writing of their ports, or a change in between would be lost
+        private readonly object _portsLock = new();
 
         public GameService(IGameRepository gameRepository,
                              IEventAggregator eventAggregator,
@@ -171,6 +177,7 @@ namespace NzbDrone.Core.Tv
         }
 
         // updateContentsToMatchPort is an override for ContentMonitoredService to use so a change via Port pass doesn't get nuked by the ports loop.
+        // A refresh uses it too: its ports were read before IGDB answered, they are not a choice of the user.
         // TODO: Remove when ports are split from game (or we come up with a better way to address this)
         public Game UpdateGame(Game game, bool updateContentsToMatchPort = true, bool publishUpdatedEvent = true)
         {
@@ -196,7 +203,14 @@ namespace NzbDrone.Core.Tv
             game.AddOptions = storedGame.AddOptions;
             UpdateAutoTaggingTags(game);
 
-            var updatedGame = _gameRepository.Update(game);
+            Game updatedGame;
+
+            lock (_portsLock)
+            {
+                FollowBaseGames([game]);
+                updatedGame = _gameRepository.Update(game);
+            }
+
             if (publishUpdatedEvent)
             {
                 _eventAggregator.PublishEvent(new GameEditedEvent(updatedGame, contentMonitoredChanged));
@@ -215,7 +229,12 @@ namespace NzbDrone.Core.Tv
                 UpdateAutoTaggingTags(game);
             }
 
-            _gameRepository.UpdateMany(games);
+            lock (_portsLock)
+            {
+                FollowBaseGames(games);
+                _gameRepository.UpdateMany(games);
+            }
+
             _logger.Debug("{0} games updated", games.Count);
             _eventAggregator.PublishEvent(new GameBulkEditedEvent(games));
 
@@ -274,6 +293,53 @@ namespace NzbDrone.Core.Tv
 
             _gameRepository.SetFields(games, s => s.Tags);
             _eventAggregator.PublishEvent(new GameBulkEditedEvent(games));
+        }
+
+        // First: the controller that sends the game to the interface reads its ports on the same event
+        [EventHandleOrder(EventHandleOrder.First)]
+        public void Handle(GameContentsMonitoredChangedEvent message)
+        {
+            UpdatePortsToMatchBaseGames(message.GameIds);
+        }
+
+        [EventHandleOrder(EventHandleOrder.First)]
+        public void Handle(ContentInfoRefreshedEvent message)
+        {
+            UpdatePortsToMatchBaseGames([message.Game.Id]);
+        }
+
+        // Does not go through UpdateGame, which would apply the ports to all their contents, DLC included
+        private void UpdatePortsToMatchBaseGames(List<int> gameIds)
+        {
+            lock (_portsLock)
+            {
+                var games = _gameRepository.FindByIds(gameIds);
+
+                FollowBaseGames(games);
+                _gameRepository.SetFields(games, s => s.Ports);
+            }
+        }
+
+        // A port is monitored if and only if its base game is. Without a base game yet, it keeps its own flag,
+        // which the base game takes when a refresh adds it.
+        private void FollowBaseGames(List<Game> games)
+        {
+            var baseGames = _contentService.GetContentsByGames(games.Select(g => g.Id).ToList())
+                                           .Where(c => c.ContentNumber == Content.BaseGameNumber)
+                                           .ToLookup(c => c.GameId);
+
+            foreach (var game in games)
+            {
+                foreach (var baseGame in baseGames[game.Id])
+                {
+                    var port = game.Ports.FirstOrDefault(p => p.PlatformId == baseGame.PlatformId);
+
+                    if (port != null)
+                    {
+                        port.Monitored = baseGame.Monitored;
+                    }
+                }
+            }
         }
     }
 }
