@@ -374,6 +374,22 @@ non vérifié s'écrit « À CONFIRMER ».
   fils, et une commande exclusive arrête la file), et le scan qui la suit
   lierait lui-même des éléments. Le Jeu ajouté n'est surveillé qu'une fois son
   élément lié, sinon il serait téléchargé (décidé le 2027-01-01 sur #7).
+- Délier un fichier de son Jeu (`UserUnlinkedElementService`,
+  `POST /contentfile/unlink`) ne change que la base. L'élément entre dans la
+  table `UserUnlinkedElements`, par (`PlatformId`, nom) : l'analyse du disque
+  ne le relie jamais, car son nom désigne le même Jeu. Seul un lien choisi par
+  l'utilisateur l'en retire (`ContentFileAddedEvent`), ou son absence d'un
+  dossier utilisable et non vide. `ILibraryElementService.FindUnlinked` rend
+  tous les éléments sans lien, ceux-là compris : un code qui lie sans demander
+  à l'utilisateur vérifie aussi `IsUnlinked` (décidé le 2027-01-01 sur #7).
+- `PlatformFolderState` vaut `Usable` pour un dossier vide quand aucun
+  `ContentFile` ne désigne sa Plateforme : un disque débranché n'est alors pas
+  reconnu. Avant d'oublier quelque chose d'après une absence, vérifie aussi que
+  le dossier n'est pas vide (relevé dans le code le 2027-01-01 sur #7).
+- `DeleteMediaFileReason.Unlinked` passe par `ContentFileDeletedEvent` sans
+  que rien soit supprimé. Un nouvel abonné qui touche au disque ou qui
+  annonce une suppression l'écarte, comme `NotificationService` (décidé le
+  2027-01-01 sur #7).
 - La table `Contents` n'a pas d'index unique sur (`GameId`, `PlatformId`,
   `ContentNumber`) : deux rafraîchissements du même Jeu en même temps créent
   ses Contenus en double, sans erreur (relevé dans le code le 2027-01-01
