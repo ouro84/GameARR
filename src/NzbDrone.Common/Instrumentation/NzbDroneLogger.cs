@@ -56,6 +56,13 @@ namespace NzbDrone.Common.Instrumentation
             LogManager.ReconfigExistingLoggers();
         }
 
+        public static ConsoleLogFormat GetConsoleLogFormat()
+        {
+            return Enum.TryParse<ConsoleLogFormat>(Environment.GetEnvironmentVariable("GAMEARR__LOG__CONSOLEFORMAT"), out var format)
+                ? format
+                : ConsoleLogFormat.Standard;
+        }
+
         private static void RegisterDebugger()
         {
             using var target = new DebuggerTarget();
@@ -75,11 +82,7 @@ namespace NzbDrone.Common.Instrumentation
 
             coloredConsoleTarget.Name = "consoleLogger";
 
-            var logFormat = Enum.TryParse<ConsoleLogFormat>(Environment.GetEnvironmentVariable("SONARR__LOG__CONSOLEFORMAT"), out var formatEnumValue)
-                ? formatEnumValue
-                : ConsoleLogFormat.Standard;
-
-            ConfigureConsoleLayout(coloredConsoleTarget, logFormat);
+            ConfigureConsoleLayout(coloredConsoleTarget, GetConsoleLogFormat());
 
             var loggingRule = new LoggingRule("*", level, coloredConsoleTarget);
 

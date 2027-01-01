@@ -1421,7 +1421,7 @@
     "ParseModalUnableToParse": "Impossible d'analyser le titre fourni, veuillez réessayer.",
     "Password": "Mot de passe",
     "PasswordConfirmation": "Confirmation du mot de passe",
-    "PasswordResetTokenConfiguredHealthCheckMessage": "Un jeton de réinitialisation du mot de passe a été configuré. Supprimez la variable d'environnement SONARR__AUTH__RESETTOKEN dès que vous n'en avez plus besoin",
+    "PasswordResetTokenConfiguredHealthCheckMessage": "Un jeton de réinitialisation du mot de passe a été configuré. Supprimez la variable d'environnement GAMEARR__AUTH__RESETTOKEN dès que vous n'en avez plus besoin",
     "PasswordResetTokenTooShortHealthCheckMessage": "Le jeton de réinitialisation du mot de passe configuré comporte moins de {length} caractères et est donc ignoré",
     "Path": "Chemin",
     "Paused": "En pause",
