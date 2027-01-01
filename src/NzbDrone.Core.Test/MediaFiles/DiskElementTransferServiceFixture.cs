@@ -196,6 +196,22 @@ namespace NzbDrone.Core.Test.MediaFiles
             ExceptionVerification.IgnoreWarns();
         }
 
+        // The previous game leaves its place once the new one only has to take it
+        [Test]
+        public void should_not_touch_the_previous_game_when_the_playlist_is_refused([Values(TransferMode.Move, TransferMode.Copy, TransferMode.HardLink)] TransferMode mode)
+        {
+            var replacement = new Mock<IElementReplacement>();
+
+            replacement.SetupGet(s => s.Paths).Returns([_destination]);
+            File.WriteAllText(Path.Combine(_source, "Hades.m3u"), "release");
+
+            Assert.Throws<DestinationAlreadyExistsException>(() => Subject.Transfer(_source, Path.Combine(_library, "Hades.m3u"), mode, replacement.Object, new ElementLayout(".m3u", null, "new")));
+
+            replacement.Verify(v => v.Remove(), Times.Never());
+            VerifyComplete(_source);
+            ExceptionVerification.IgnoreWarns();
+        }
+
         [Test]
         public void should_start_again_after_an_import_that_was_cut_short()
         {
