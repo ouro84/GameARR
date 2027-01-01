@@ -206,11 +206,7 @@ namespace NzbDrone.Core.DecisionEngine
                 yield return new DownloadRejection(DownloadRejectionReason.NoBaseGame, "Update, DLC or fix without the base game");
             }
 
-            if (parsedContentInfo.IsMacOrLinux)
-            {
-                yield return new DownloadRejection(DownloadRejectionReason.MacOrLinux, "macOS or Linux version");
-            }
-            else if (parsedContentInfo.PlatformKey == null)
+            if (parsedContentInfo.PlatformKey == null)
             {
                 yield return new DownloadRejection(DownloadRejectionReason.UnknownPlatform, "Unknown platform");
             }

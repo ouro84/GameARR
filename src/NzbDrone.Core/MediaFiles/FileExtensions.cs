@@ -44,7 +44,8 @@ namespace NzbDrone.Core.MediaFiles
             ".zipx"
         };
 
-        // A PC game is made of programs, a console game never holds one
+        // A computer game is made of programs, a console game never holds one. A Mac or a Linux game may hold a .exe: it was
+        // made with Mono, or Wine runs it. A script is never imported without the user, even on Linux.
         public static HashSet<string> GetExecutableExtensions(Platform platform)
         {
             var extensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
@@ -54,7 +55,7 @@ namespace NzbDrone.Core.MediaFiles
                 ".sh"
             };
 
-            if (platform?.Key != PlatformCatalog.PcKey)
+            if (PlatformCatalog.All.SingleOrDefault(p => p.Key == platform?.Key)?.AcceptsAnyFormat != true)
             {
                 extensions.Add(".exe");
             }

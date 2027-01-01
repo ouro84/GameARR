@@ -13,6 +13,8 @@ namespace NzbDrone.Core.Test.PlatformTests
         {
             PlatformCatalog.All.Where(p => p.IsSupported).Select(p => p.Name).Should().BeEquivalentTo(
                 "PC",
+                "Mac",
+                "Linux",
                 "NES",
                 "SNES",
                 "N64",
@@ -42,10 +44,24 @@ namespace NzbDrone.Core.Test.PlatformTests
         [Test]
         public void should_give_each_supported_platform_its_own_es_de_folder()
         {
-            var folders = PlatformCatalog.All.Where(p => p.IsSupported).Select(p => p.EsDeFolder).ToList();
+            var folders = PlatformCatalog.All.Where(p => p.IsSupported && p.Key is not ("mac" or "linux")).Select(p => p.EsDeFolder).ToList();
 
             folders.Should().NotContainNulls();
             folders.Should().OnlyHaveUniqueItems();
+        }
+
+        // ES-DE has no system for them: "macintosh" is the one of the old Macintosh (read on 2027-01-01)
+        [TestCase("mac")]
+        [TestCase("linux")]
+        public void should_give_no_es_de_folder_to_mac_and_linux(string key)
+        {
+            PlatformCatalog.GetByKey(key).EsDeFolder.Should().BeNull();
+        }
+
+        [Test]
+        public void should_only_accept_any_format_for_a_computer()
+        {
+            PlatformCatalog.All.Where(p => p.AcceptsAnyFormat).Select(p => p.Key).Should().Equal("pc", "mac", "linux");
         }
 
         // The systems whose extensions hold .m3u in es_systems.xml, on Windows and on Linux (read on 2026-12-31)
@@ -71,6 +87,8 @@ namespace NzbDrone.Core.Test.PlatformTests
 
         // Identifiers measured on IGDB on 2026-12-30
         [TestCase("pc", 6)]
+        [TestCase("mac", 14)] // measured on 2027-01-01, as 3, 137 and 159
+        [TestCase("linux", 3)]
         [TestCase("nes", 18, 99)]
         [TestCase("snes", 19, 58)]
         [TestCase("n64", 4)]
@@ -81,8 +99,8 @@ namespace NzbDrone.Core.Test.PlatformTests
         [TestCase("gb", 33)]
         [TestCase("gbc", 22)]
         [TestCase("gba", 24)]
-        [TestCase("ds", 20)]
-        [TestCase("3ds", 37)]
+        [TestCase("ds", 20, 159)]
+        [TestCase("3ds", 37, 137)]
         [TestCase("ps1", 7)]
         [TestCase("ps2", 8)]
         [TestCase("ps3", 9)]

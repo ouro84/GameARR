@@ -59,6 +59,8 @@ namespace NzbDrone.Core.Test.MediaFiles
         [TestCase("snes", "smw.zip", "smw.zip")]
         [TestCase("pc", "setup.exe", "setup.exe", "game.nfo")]
         [TestCase("pc", "game.iso", "game.iso", "game.nfo")]
+        [TestCase("mac", "game.dmg", "game.dmg", "game.nfo")]
+        [TestCase("linux", "game.AppImage", "game.AppImage", "game.nfo")]
         [TestCase(null, "smw.sfc", "smw.sfc", "smw.nfo")]
         public void should_find_the_only_file_of_a_game(string platformKey, string expected, params string[] files)
         {
@@ -79,6 +81,10 @@ namespace NzbDrone.Core.Test.MediaFiles
         [TestCase("pc", "setup.exe", "setup-1.bin")]
         [TestCase("pc", "bin/game.exe", "data/readme.txt")]
         [TestCase("pc", "game.exe", "data.zip")]
+        [TestCase("mac", "Game.app/Contents/Info.plist", "Game.app/Contents/MacOS/Game")]
+        [TestCase("mac", "Game.app/Contents/Info.plist", "Game.app/Contents/Resources/Game.exe")]
+        [TestCase("linux", "game.x86_64", "game_Data/data.pak")]
+        [TestCase("linux", "game", "game.exe")]
         [TestCase(null, "game.exe", "data.pak")]
         public void should_find_the_whole_folder_of_a_game(string platformKey, params string[] files)
         {
@@ -100,6 +106,9 @@ namespace NzbDrone.Core.Test.MediaFiles
         [TestCase("snes", ImportRejectionReason.NoGameFile, "game.iso")]
         [TestCase("pc", ImportRejectionReason.NoGameFile, "game.nfo", "cover.jpg")]
         [TestCase("pc", ImportRejectionReason.NoGameFile, "Sample/sample.exe")]
+        [TestCase("mac", ImportRejectionReason.NoGameFile, "setup.exe", "game.nfo")]
+        [TestCase("linux", ImportRejectionReason.NoGameFile, "setup.exe", "game.nfo")]
+        [TestCase("linux", ImportRejectionReason.ArchiveFile, "game.tar.gz")]
         [TestCase(null, ImportRejectionReason.NoGameFile, "game.nfo")]
         public void should_refuse_a_folder_without_a_game(string platformKey, ImportRejectionReason reason, params string[] files)
         {
@@ -148,6 +157,15 @@ namespace NzbDrone.Core.Test.MediaFiles
         [TestCase("ps1", "ff7.cue", ImportRejectionReason.UnsupportedExtension)]
         [TestCase("pc", "setup.exe", null)]
         [TestCase("pc", "readme.txt", ImportRejectionReason.UnsupportedExtension)]
+        [TestCase("mac", "game.dmg", null)]
+        [TestCase("mac", "game.pkg", null)]
+        [TestCase("mac", "setup.exe", ImportRejectionReason.UnsupportedExtension)]
+        [TestCase("linux", "game.AppImage", null)]
+        [TestCase("linux", "setup.exe", ImportRejectionReason.UnsupportedExtension)]
+        [TestCase(null, "setup.exe", null)]
+        [TestCase(null, "game.dmg", null)]
+        [TestCase(null, "game.AppImage", null)]
+        [TestCase(null, "install.sh", ImportRejectionReason.UnsupportedExtension)]
         [TestCase(null, "smw.sfc", null)]
         [TestCase(null, "movie.mkv", ImportRejectionReason.UnsupportedExtension)]
         [TestCase("ps2", "._sh2.iso", ImportRejectionReason.InvalidFilePath)]

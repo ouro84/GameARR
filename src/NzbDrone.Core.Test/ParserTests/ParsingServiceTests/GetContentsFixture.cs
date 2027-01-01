@@ -16,6 +16,8 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
         private const int Pc = 4000;
         private const int SwitchId = 8;
         private const int PcId = 1;
+        private const int MacId = 2;
+        private const int LinuxId = 3;
 
         private Game _game;
         private Content _switchContent;
@@ -37,6 +39,8 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
 
             GivenPlatform(SwitchId, "switch");
             GivenPlatform(PcId, "pc");
+            GivenPlatform(MacId, "mac");
+            GivenPlatform(LinuxId, "linux");
             GivenPlatform(9, "ps2");
 
             Mocker.GetMock<IContentService>()
@@ -81,12 +85,27 @@ namespace NzbDrone.Core.Test.ParserTests.ParsingServiceTests
             result.Platform.Key.Should().Be("pc");
         }
 
+        [TestCase("The Game v1.5.12620 [macOS Multi] [GOG]", MacId)]
+        [TestCase("The.Game.Linux-GROUP", LinuxId)]
+        public void should_attach_a_mac_or_linux_release_to_its_own_port(string releaseTitle, int platformId)
+        {
+            var content = new Content { Id = 300, GameId = _game.Id, PlatformId = platformId, ContentNumber = Content.BaseGameNumber };
+
+            _game.Ports.Add(new Port { PlatformId = platformId });
+            Mocker.GetMock<IContentService>()
+                  .Setup(s => s.FindContent(_game.Id, platformId, Content.BaseGameNumber))
+                  .Returns(content);
+
+            Subject.Map(GameReleaseParser.Parse(releaseTitle, [Pc])).Contents.Should().Equal(content);
+        }
+
         [TestCase("[SWITCH] The.Game.Update.v1.26.10-SUXXORS [EU-US-JP - MULTi] NSP", TestName = "Update alone")]
         [TestCase("[Switch] The_Game_DLC_Unlocker_NSW-VENOM [EU - MULTi] NSP", TestName = "DLC alone")]
         [TestCase("The.Game.CRACKFIX-GROUP", TestName = "Fix alone")]
         [TestCase("[Switch] The.Game [PACK]", TestName = "Several games")]
         [TestCase("The.Game-GROUP [RECOMPILED]", TestName = "Recomp")]
         [TestCase("The Game v1.5.12620 [macOS Multi] [GOG]", TestName = "macOS")]
+        [TestCase("The.Game.Linux-GROUP", TestName = "Linux")]
         [TestCase("[Unknown] The.Game [EU] ISO", TestName = "Unknown platform")]
         [TestCase("[PS2] The.Game [EU] ISO", TestName = "Port not in the library")]
         public void should_not_attach_the_release_to_a_content(string releaseTitle)

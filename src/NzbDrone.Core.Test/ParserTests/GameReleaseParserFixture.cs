@@ -12,6 +12,8 @@ namespace NzbDrone.Core.Test.ParserTests
     {
         private const int Console = 1000;
         private const int Pc = 4000;
+        private const int Mac = 4030;
+        private const int PcGames = 4050;
 
         [TestCase("[SWITCH] Hollow.Knight (v1.4.3.2) [EUR - MULTI] XCI", "Hollow Knight")]
         [TestCase("[SWITCH] Agatha Christie Le Crime de l'Orient Express (update v1.3.12) [US-MULTI] NSP", "Agatha Christie Le Crime de l'Orient Express")]
@@ -240,6 +242,9 @@ namespace NzbDrone.Core.Test.ParserTests
         [TestCase("Mina The Hollower (v1.04.1478w) - ElEnemigos [WIN x64 MULTI PORTABLE] [PREACTIVATED]", "ElEnemigos")]
         [TestCase("The.Legend.of.Zelda.Links.Awakening.(v1.1.0.Port.v0.6.0)-ElAmigos.[RECOMPILED]", "ElAmigos")]
         [TestCase("[Switch] GT_Racing_Pro_NSW-SUXXORS [EU-MULTi] NSP", "SUXXORS")]
+        [TestCase("Alien.Isolation.Linux-v1.0.8-ACTiVATED", "ACTiVATED")]
+        [TestCase("Subnautica 2 (v.0.10.1) [LinuxRuleZ] [Linux MULTI PORTABLE] [PREACTIVED]", "LinuxRuleZ")]
+        [TestCase("Hex Of Steel (v.8.4.5 Patch 1) [LinuxRuleZ!] [Linux MULTI PORTABLE] [PREACTIVATED]", "LinuxRuleZ")]
         [TestCase("[SWITCH] Super.Smash.Bros.Ultimate.InclDlcs [EUR - MULTi] NSP -NUFAN", "NUFAN")]
         [TestCase("[SWITCH] Paper.Mario.La.Porte.Millenaire [EUR - MULTi] NSP -NOTAG", null)]
         [TestCase("[Switch]Darksiders.Warmastered.Edition.V1.0.0[EUR-FR]-XCi", null)]
@@ -306,29 +311,91 @@ namespace NzbDrone.Core.Test.ParserTests
             GameReleaseParser.Parse("Duckload-TENOKE", [4050]).PlatformKey.Should().Be("pc");
         }
 
+        // The Mac and Linux titles were returned by a real indexer on 2027-01-01, under the category 4000 for the
+        // games and 4010 for the software. Whatever the category, the name decides.
         [TestCase("Hollow Knight v1.5.12620 [macOS Multi] [GOG]", "Hollow Knight")]
         [TestCase("Hollow Knight: Silksong (v1.0.30000) [macOS Multi] [DRM free]", "Hollow Knight: Silksong")]
+        [TestCase("Baldur's Gate: Enhanced Edition (v2.6.6.0-p) [MACOS MULTI][GOG]", "Baldur's Gate: Enhanced Edition")]
+        [TestCase("9 Kings v1.0-mac-rc14 [macOS Multi] [GOG]", "9 Kings")]
+        [TestCase("Necesse v1.4.0 [macOS Intel Multi] [Preactivated]", "Necesse")]
+        [TestCase("Machine Mind v1.1.7 [macOS Multi] [DRM Free]", "Machine Mind")]
+        [TestCase("Microsoft.Office.2021.LTSC.v16.70[MACOSx64 MULTI CRACK]", "Microsoft Office 2021 LTSC")]
+        [TestCase("LooPlayer.v0.9.4-NoTag [MACOSarm64 Multi Preactivated]", "LooPlayer")]
+        [TestCase("IDA.Pro.V9.2.2025-NekjR [MacOS.ARM64.EN.Crack]", "IDA Pro")]
+        [TestCase("First.Game.MacOS-GROUP", "First Game", Description = "Not measured")]
+        [TestCase("First.Game.MacOSX-GROUP", "First Game", Description = "Not measured")]
+        [TestCase("First.Game.v1.2.OSX-GROUP", "First Game", Description = "Not measured")]
+        [TestCase("[MAC] First Game", "First Game", Description = "Not measured")]
+        public void should_read_a_mac_version(string releaseTitle, string gameTitle)
+        {
+            VerifyPlatformOfTheName(releaseTitle, gameTitle, "mac");
+        }
+
         [TestCase("Final Fantasy VII Remake Intergrade (v.1.005) [LinuxRuleZ] [Linux MULTI PORTABLE] [PREACTIVATED]", "Final Fantasy VII Remake Intergrade")]
         [TestCase("FINAL.FANTASY.VII.REBIRTH (v1.004).11.DLC [LinuxRuleZ] (Linux Multi Précracké)", "FINAL FANTASY VII REBIRTH")]
-        [TestCase("First.Game.MacOS-GROUP", "First Game", Description = "Not measured")]
-        [TestCase("Second.Game.Linux-GROUP", "Second Game", Description = "Not measured")]
-        public void should_not_read_a_mac_or_linux_version_as_pc(string releaseTitle, string gameTitle)
+        [TestCase("Age.Of.Empires.II.Definitive.Edition-[LinuxRuleZ] [Linux MULTI PORTABLE] [PREACTIVATED]", "Age Of Empires II Definitive Edition")]
+        [TestCase("Hex Of Steel (v.8.4.5 Patch 1) [LinuxRuleZ!] [Linux MULTI PORTABLE] [PREACTIVATED]", "Hex Of Steel")]
+        [TestCase("Darkest Dungeon (v26186c) [LINUX MULTI][GOG]", "Darkest Dungeon")]
+        [TestCase("Dwarf Fortress - v53.11 [Linux - EN - PORTABLE]", "Dwarf Fortress")]
+        [TestCase("Inscryption v1.10 (Linux Multi DRM Free) -$t3rling", "Inscryption")]
+        [TestCase("Alien.Isolation.Linux-v1.0.8-ACTiVATED", "Alien Isolation")]
+        [TestCase("Sid.Meiers.Civilization.VII.Linux-Razor1911", "Sid Meiers Civilization VII")]
+        [TestCase("Roon.V2.70.1671 [LINUXx64 MULTI PATCH]", "Roon")]
+        [TestCase("[LINUX] Second Game", "Second Game", Description = "Not measured")]
+        public void should_read_a_linux_version(string releaseTitle, string gameTitle)
+        {
+            VerifyPlatformOfTheName(releaseTitle, gameTitle, "linux");
+        }
+
+        private static void VerifyPlatformOfTheName(string releaseTitle, string gameTitle, string platformKey)
+        {
+            foreach (var categories in new int[][] { null, [Pc], [Mac], [PcGames], [Pc, Mac] })
+            {
+                var result = GameReleaseParser.Parse(releaseTitle, categories);
+
+                result.GameTitle.Should().Be(gameTitle);
+                result.PlatformKey.Should().Be(platformKey);
+            }
+        }
+
+        // No item of the sample has this category. An indexer may give it with its parent.
+        [TestCase(Mac)]
+        [TestCase(Pc, Mac)]
+        [TestCase(Mac, PcGames)]
+        public void should_parse_mac_from_its_category(params int[] categories)
+        {
+            GameReleaseParser.Parse("Duckload-TENOKE", categories).PlatformKey.Should().Be("mac");
+        }
+
+        [TestCase("RoadOut (v1.2.15.0) [WIN X64 MULTI] [GOG]")]
+        [TestCase("Machinarium Collectors Edition v5835-a [WIN MULTI] [GOG]")]
+        [TestCase("Orange.Tree.Samples.Flute.Flight.V1.0.0.(KONTAKT)-Ohsie [[WINx64][MACx64] EN UNLOCKED]")]
+        [TestCase("Ultimate.Bundle.Blender.v25.12.2026.(Blender)-NOTAG [[WIN][MACOS][LINUX] EN PREACTIVATED]")]
+        [TestCase("Sonuscore.Dark.Machina.And.Motion.Textures.Expansion.The.Pulse.v1.1.0.KONTAKT[Win-Mac X64 ENG Unlocked]")]
+        [TestCase("Figaro.v1.4.2.Win.And.MacOSX.And.Linux-superhivemarket")]
+        public void should_read_a_version_that_names_windows_as_pc(string releaseTitle)
+        {
+            GameReleaseParser.Parse(releaseTitle).PlatformKey.Should().Be("pc");
+            GameReleaseParser.Parse(releaseTitle, [Pc]).PlatformKey.Should().Be("pc");
+            GameReleaseParser.Parse(releaseTitle, [Mac]).PlatformKey.Should().Be("pc");
+        }
+
+        // Not measured
+        [Test]
+        public void should_not_choose_between_mac_and_linux()
+        {
+            GameReleaseParser.Parse("Third Game v1.0 [macOS][Linux]").PlatformKey.Should().BeNull();
+            GameReleaseParser.Parse("Third Game v1.0 [macOS][Linux]", [Pc]).PlatformKey.Should().BeNull();
+        }
+
+        [TestCase("Machick.2.v1.1.8-TENOKE", "Machick 2")]
+        [TestCase("Divi.Machine.6.5.4-NOTAG", "Divi Machine 6.5.4")]
+        [TestCase("Mac And Linux v1.0-GROUP", "Mac And Linux", Description = "Not measured")]
+        public void should_not_take_the_title_of_a_game_for_its_system(string releaseTitle, string gameTitle)
         {
             var result = GameReleaseParser.Parse(releaseTitle, [Pc]);
 
             result.GameTitle.Should().Be(gameTitle);
-            result.IsMacOrLinux.Should().BeTrue();
-            result.PlatformKey.Should().BeNull();
-        }
-
-        [TestCase("Orange.Tree.Samples.Flute.Flight.V1.0.0.(KONTAKT)-Ohsie [[WINx64][MACx64] EN UNLOCKED]")]
-        [TestCase("RoadOut (v1.2.15.0) [WIN X64 MULTI] [GOG]")]
-        [TestCase("Duckload-TENOKE")]
-        public void should_read_a_version_that_runs_on_windows_as_pc(string releaseTitle)
-        {
-            var result = GameReleaseParser.Parse(releaseTitle, [Pc]);
-
-            result.IsMacOrLinux.Should().BeFalse();
             result.PlatformKey.Should().Be("pc");
         }
 

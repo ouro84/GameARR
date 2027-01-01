@@ -18,7 +18,6 @@ namespace NzbDrone.Core.Parser.Model
         public List<ContentType> Contents { get; set; } = [];
         public bool HasMultipleGames { get; set; }
         public bool IsRecomp { get; set; }
-        public bool IsMacOrLinux { get; set; }
 
         public override string ToString()
         {

@@ -282,6 +282,32 @@ namespace NzbDrone.Core.Test.MetadataSource.Igdb
             BaseGame(contents, "ds").ReleaseDate.Should().Be(new DateTime(2008, 11, 20, 0, 0, 0, DateTimeKind.Utc));
         }
 
+        // IGDB has two platforms for the revisions of one console: 3DS and New Nintendo 3DS, DS and DSi
+        [TestCase("3ds", 37, 137)]
+        [TestCase("ds", 20, 159)]
+        public void should_give_one_port_and_one_date_to_the_revisions_of_a_console(string platformKey, int consoleId, int revisionId)
+        {
+            foreach (var platformIds in new int[][] { [consoleId, revisionId], [revisionId, consoleId], [revisionId] })
+            {
+                GivenCopy(Zelda, 900001, e =>
+                {
+                    e["platforms"] = Platforms(platformIds);
+                    e["release_dates"] = new JArray(platformIds.Select(id => new JObject
+                    {
+                        ["platform"] = id,
+                        ["date"] = new DateTimeOffset(id == revisionId ? 2014 : 2012, 5, 6, 0, 0, 0, TimeSpan.Zero).ToUnixTimeSeconds(),
+                        ["date_format"] = new JObject { ["format"] = "YYYYMMDD" }
+                    }));
+                });
+
+                var (game, contents) = Subject.GetGameInfo(900001);
+
+                game.Ports.Select(p => p.PlatformId).Should().Equal(PlatformId(platformKey));
+                contents.Should().ContainSingle();
+                BaseGame(contents, platformKey).ReleaseDate.Should().Be(new DateTime(platformIds.Min() == revisionId ? 2014 : 2012, 5, 6, 0, 0, 0, DateTimeKind.Utc));
+            }
+        }
+
         [Test]
         public void should_link_the_base_game_to_the_entry_that_brings_the_platform()
         {

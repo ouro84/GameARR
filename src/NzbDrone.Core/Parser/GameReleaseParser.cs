@@ -13,6 +13,9 @@ namespace NzbDrone.Core.Parser;
 // the Game, then the details, which start at the first marker found by DetailsRegex.
 public static class GameReleaseParser
 {
+    // Newznab: PC/Mac. An indexer may give its parent too, so it is read first. No category names Linux.
+    private const int MacCategory = 4030;
+
     // Newznab: PC, then PC/Games, which no title of the sample uses
     private static readonly int[] PcCategories = [4000, 4050];
 
@@ -27,7 +30,7 @@ public static class GameReleaseParser
             |(?<![a-z0-9])(?<notbase>update[\s._]+v?\d|dlcs?(?=[\s._]*(?:$|[\[(-]|v\d|unlocker))|crackfix(?=[\s._]*-))
             |(?<![a-z0-9])repack(?=[\s._]*-)
             |(?<![a-z0-9])nsw2?(?=-|[\s._]for[\s._]pc)
-            |(?<![a-z0-9])(?:mac[\s._]?os|linux)(?=-)",
+            |(?<![a-z0-9])(?:mac[\s._]?osx?|osx|linux)(?=-)",
         RegexOptions.IgnoreCase | RegexOptions.IgnorePatternWhitespace | RegexOptions.Compiled);
 
     // Game_Title_eShop_NSW-GROUP
@@ -46,7 +49,11 @@ public static class GameReleaseParser
     private static readonly Regex UpdateRegex = new(@"(?<![a-z])update(?![a-z])", RegexOptions.IgnoreCase | RegexOptions.Compiled);
     private static readonly Regex DlcRegex = new(@"dlcs?(?![a-z])", RegexOptions.IgnoreCase | RegexOptions.Compiled);
     private static readonly Regex OnlyRegex = new(@"(?<![a-z])(?:update|dlcs?)[\s._]+only(?![a-z])", RegexOptions.IgnoreCase | RegexOptions.Compiled);
-    private static readonly Regex MacOrLinuxRegex = new(@"(?<![a-z0-9])(?:mac[\s._]?os|macx64|linux(?:rulez)?)(?![a-z0-9])", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+    // [macOS Multi], [MACOSx64 EN], [Linux MULTI PORTABLE], [LinuxRuleZ], Win.And.MacOSX.And.Linux
+    private static readonly Regex MacRegex = new(@"(?<![a-z0-9])(?:mac(?:[\s._]?os)?x?(?:x?64|arm(?:64)?)?|osx)(?![a-z0-9])", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+    private static readonly Regex LinuxRegex = new(@"(?<![a-z0-9])linux(?:rulez|x?64)?(?![a-z0-9])", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+    private static readonly Regex WindowsRegex = new(@"(?<![a-z0-9])win(?:dows)?(?:x?64)?(?![a-z0-9])", RegexOptions.IgnoreCase | RegexOptions.Compiled);
     private static readonly Regex RecompRegex = new(@"\[recomp(?:iled)?\]|(?<![a-z0-9])nsw2?[\s._]for[\s._]pc(?![a-z0-9])", RegexOptions.IgnoreCase | RegexOptions.Compiled);
     private static readonly Regex MultipleGamesRegex = new(@"\[pack\]|full[\s._-]?set(?![a-z])", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
@@ -55,7 +62,7 @@ public static class GameReleaseParser
 
     private static readonly Regex TitleGroupRegex = new(@"^\S+-(?<group>(?=\w*[a-z])\w+)[\s.]*$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
     private static readonly Regex DetailsGroupRegex = new(@"-\s*(?<group>(?=\w*[a-z])\w+)[\s.]*(?=[\[(]|$)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
-    private static readonly Regex BlockGroupRegex = new(@"\[(?:(?<group>LinuxRuleZ)|(?<group>\w+)\s+Repack)\]", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+    private static readonly Regex BlockGroupRegex = new(@"\[(?:(?<group>LinuxRuleZ)!?|(?<group>\w+)\s+Repack)\]", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
     // Sony product codes (CUSA01244) and the tag that says there is no group
     private static readonly Regex NotAGroupRegex = new(@"^(?:[A-Z]{4}\d{5}|NOTAG)$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
@@ -170,15 +177,7 @@ public static class GameReleaseParser
             return null;
         }
 
-        var platform = ParsePlatform(label, details);
-        var isMacOrLinux = label == null && platform == null && MacOrLinuxRegex.IsMatch(details);
-
-        // The category never overrides a leading label, even one the catalog does not know
-        if (platform == null && label == null && !isMacOrLinux && categories?.Intersect(PcCategories).Any() == true)
-        {
-            platform = PlatformCatalog.GetByKey(PlatformCatalog.PcKey);
-        }
-
+        var platform = ParsePlatform(label, details, categories?.ToList() ?? []);
         var version = VersionRegex.Match(details);
 
         return new ParsedContentInfo
@@ -191,8 +190,7 @@ public static class GameReleaseParser
             ReleaseGroup = ParseGroup(titleGroup, details),
             Contents = ParseContents(details, (marker.Groups["notbase"].Success && marker.Index == detailsStart) || OnlyRegex.IsMatch(details)),
             HasMultipleGames = MultipleGamesRegex.IsMatch(releaseTitle),
-            IsRecomp = RecompRegex.IsMatch(details),
-            IsMacOrLinux = isMacOrLinux
+            IsRecomp = RecompRegex.IsMatch(details)
         };
     }
 
@@ -227,7 +225,7 @@ public static class GameReleaseParser
         return WhitespaceRegex.Replace(SeparatorRegex.Replace(title, " "), " ").Trim(' ', '.', ',', '-');
     }
 
-    private static PlatformDefinition ParsePlatform(string label, string details)
+    private static PlatformDefinition ParsePlatform(string label, string details, List<int> categories)
     {
         if (label != null && PlatformCatalog.FindByLabel(label) is { } labelled)
         {
@@ -247,7 +245,42 @@ public static class GameReleaseParser
 
         var sceneLabel = SceneLabelRegex.Match(details);
 
-        return sceneLabel.Success ? PlatformCatalog.FindByLabel(sceneLabel.Groups["label"].Value) : null;
+        if (sceneLabel.Success)
+        {
+            return PlatformCatalog.FindByLabel(sceneLabel.Groups["label"].Value);
+        }
+
+        var isMac = MacRegex.IsMatch(details);
+        var isLinux = LinuxRegex.IsMatch(details);
+
+        if (isMac || isLinux)
+        {
+            return FindComputer(isMac, isLinux, WindowsRegex.IsMatch(details));
+        }
+
+        // The category never overrides a leading label, even one the catalog does not know
+        return label == null ? FindByCategory(categories) : null;
+    }
+
+    // One release has one Platform: PC when it names Windows too, none when it names both Mac and Linux
+    private static PlatformDefinition FindComputer(bool isMac, bool isLinux, bool isWindows)
+    {
+        if (isWindows)
+        {
+            return PlatformCatalog.GetByKey(PlatformCatalog.PcKey);
+        }
+
+        return isMac && isLinux ? null : PlatformCatalog.GetByKey(isMac ? PlatformCatalog.MacKey : PlatformCatalog.LinuxKey);
+    }
+
+    private static PlatformDefinition FindByCategory(List<int> categories)
+    {
+        if (categories.Contains(MacCategory))
+        {
+            return PlatformCatalog.GetByKey(PlatformCatalog.MacKey);
+        }
+
+        return categories.Intersect(PcCategories).Any() ? PlatformCatalog.GetByKey(PlatformCatalog.PcKey) : null;
     }
 
     private static List<string> ParseFormats(PlatformDefinition platform, string details)

@@ -11,11 +11,18 @@ namespace NzbDrone.Core.Platforms;
 public static class PlatformCatalog
 {
     public const string PcKey = "pc";
+    public const string MacKey = "mac";
+    public const string LinuxKey = "linux";
     public const string Ps3Key = "ps3";
 
     public static readonly IReadOnlyList<PlatformDefinition> All =
     [
         new(PcKey, "PC", "windows", ["WIN", "WINX64", "PC", "WINDOWS"], [], [6]), // "PC" and "WINDOWS" not measured
+
+        // Measured inside the names on 2027-01-01 (GameReleaseParser reads them there), never as a leading label.
+        // ES-DE has no system for them: "macintosh" is the one of the old Macintosh.
+        new(MacKey, "Mac", null, ["MACOS", "MACOSX", "OSX", "MAC"], [], [14]),
+        new(LinuxKey, "Linux", null, ["LINUX"], [], [3]),
 
         // Not measured
         new("nes", "NES", "nes", ["NES", "FAMICOM"], ["NES", "ZIP", "7Z"], [18, 99]),
@@ -41,11 +48,11 @@ public static class PlatformCatalog
         // Not measured
         new("gba", "Game Boy Advance", "gba", ["GBA", "GAMEBOYADVANCE"], ["GBA", "ZIP", "7Z"], [24]),
 
-        // "DS" and "NINTENDODS" not measured
-        new("ds", "DS", "nds", ["NDS", "DS", "NINTENDODS"], ["NDS"], [20]),
+        // "DS" and "NINTENDODS" not measured. 159 is the DSi, a revision of the DS.
+        new("ds", "DS", "nds", ["NDS", "DS", "NINTENDODS"], ["NDS"], [20, 159]),
 
-        // "N3DS" and "NINTENDO3DS" not measured
-        new("3ds", "3DS", "n3ds", ["3DS", "N3DS", "NINTENDO3DS"], ["3DS", "CIA", "CCI"], [37], ["CIA"]),
+        // "N3DS" and "NINTENDO3DS" not measured. 137 is the New Nintendo 3DS, a revision of the 3DS.
+        new("3ds", "3DS", "n3ds", ["3DS", "N3DS", "NINTENDO3DS"], ["3DS", "CIA", "CCI"], [37, 137], ["CIA"]),
 
         // "PSX" and "PSONE" not measured
         new("ps1", "PS1", "psx", ["PS1", "PSX", "PSONE"], ["BIN/CUE", "CHD", "PBP"], [7], ReadsPlaylists: true),

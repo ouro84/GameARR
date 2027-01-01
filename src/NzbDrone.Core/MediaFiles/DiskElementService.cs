@@ -33,6 +33,8 @@ namespace NzbDrone.Core.MediaFiles
     {
         public const string Ps3GameFolder = "PS3_GAME";
 
+        private const string WindowsProgramExtension = ".exe";
+
         // These formats are made of several files: the image is useless without the files next to it
         private static readonly string[] FormatsWithOtherFiles = ["XEX", "RPX", "PKG"];
 
@@ -42,6 +44,9 @@ namespace NzbDrone.Core.MediaFiles
             { "JB", [Ps3GameFolder] },
             { "GOD", ["00005000", "00007000"] }
         };
+
+        // What shows a computer game without its platform. Never a script: it is not imported without the user.
+        private static readonly string[] ProgramExtensions = [WindowsProgramExtension, ".dmg", ".appimage"];
 
         private static readonly HashSet<string> AccessoryExtensions = new(StringComparer.OrdinalIgnoreCase)
         {
@@ -107,7 +112,7 @@ namespace NzbDrone.Core.MediaFiles
                 return Refuse(path, true, ImportRejectionReason.InvalidFilePath, "An interrupted import left a game in this folder");
             }
 
-            return platform == null || platform.Key == PlatformCatalog.PcKey
+            return platform == null || platform.AcceptsAnyFormat
                 ? FindInFreeFolder(path, platform)
                 : FindInConsoleFolder(path, platform);
         }
@@ -247,10 +252,10 @@ namespace NzbDrone.Core.MediaFiles
                 return Refuse(path, false, ImportRejectionReason.ArchiveFile, "Found archive file, might need to be extracted");
             }
 
-            var isGame = platform?.Key switch
+            var isGame = platform switch
             {
-                null => !GameFileExtensions.IsIndex(path) && (GameFileExtensions.All.Contains(extension) || extension.EqualsIgnoreCase(".exe")),
-                PlatformCatalog.PcKey => !GameFileExtensions.IsIndex(path) && extension.IsNotNullOrWhiteSpace() && !AccessoryExtensions.Contains(extension),
+                null => !GameFileExtensions.IsIndex(path) && (GameFileExtensions.All.Contains(extension) || ProgramExtensions.Contains(extension, StringComparer.OrdinalIgnoreCase)),
+                { AcceptsAnyFormat: true } => CanBeAlone(path, platform) && extension.IsNotNullOrWhiteSpace() && !AccessoryExtensions.Contains(extension),
                 _ => GameFileExtensions.IsImage(path, platform)
             };
 
@@ -303,7 +308,7 @@ namespace NzbDrone.Core.MediaFiles
             return RefuseFolder(folder, files.Any(file => IsArchive(file, platform)));
         }
 
-        // Nothing tells the files of a PC game from the others, except at the top of the release
+        // Nothing tells the files of a computer game from the others, except at the top of the release
         private DiskElement FindInFreeFolder(string folder, PlatformDefinition platform)
         {
             var files = GetFiles(folder).Where(file => !IsAccessory(folder, file, false)).ToList();
@@ -318,9 +323,18 @@ namespace NzbDrone.Core.MediaFiles
                 return new DiskElement(folder, true);
             }
 
-            return GameFileExtensions.IsIndex(files.Single())
-                ? RefuseFolder(folder, false)
-                : Accept(files.Single(), false, files.Single(), platform);
+            return CanBeAlone(files.Single(), platform)
+                ? Accept(files.Single(), false, files.Single(), platform)
+                : RefuseFolder(folder, false);
+        }
+
+        // A Windows program may be a part of a Mac or a Linux game, never the whole game
+        private static bool CanBeAlone(string path, PlatformDefinition platform)
+        {
+            var isForAnotherSystem = platform?.Key is PlatformCatalog.MacKey or PlatformCatalog.LinuxKey &&
+                                     Path.GetExtension(path).EqualsIgnoreCase(WindowsProgramExtension);
+
+            return !GameFileExtensions.IsIndex(path) && !isForAnotherSystem;
         }
 
         private List<string> GetFiles(string folder)

@@ -8,7 +8,6 @@ public enum DownloadRejectionReason
     NotAGame,
     MultipleGames,
     NoBaseGame,
-    MacOrLinux,
     Recomp,
     UnknownPlatform,
     UnsupportedPlatform,
