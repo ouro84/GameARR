@@ -74,6 +74,11 @@
 .platform {
   font-weight: 600;
   font-size: 15px;
+
+  /* The name opens the details of the base game and keeps its look */
+  & button {
+    font-weight: inherit;
+  }
 }
 
 .dlcButton {

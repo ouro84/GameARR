@@ -9,10 +9,12 @@ interface ContentTitleLinkProps {
   gameId: number;
   contentEntity: ContentEntity;
   contentTitle: string;
+  // Shown instead of the title when the context names the content otherwise
+  linkText?: string;
 }
 
 function ContentTitleLink(props: ContentTitleLinkProps) {
-  const { contentTitle, ...otherProps } = props;
+  const { contentTitle, linkText = contentTitle, ...otherProps } = props;
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
   const handleLinkPress = useCallback(() => {
     setIsDetailsModalOpen(true);
@@ -24,7 +26,7 @@ function ContentTitleLink(props: ContentTitleLinkProps) {
   return (
     <div className={styles.container}>
       <Link className={styles.link} onPress={handleLinkPress}>
-        {contentTitle}
+        {linkText}
       </Link>
 
       <ContentDetailsModal

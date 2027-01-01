@@ -4,6 +4,7 @@ import { useCommandExecuting, useExecuteCommand } from 'Commands/useCommands';
 import Icon from 'Components/Icon';
 import Link from 'Components/Link/Link';
 import MonitorToggleButton from 'Components/MonitorToggleButton';
+import ContentTitleLink from 'Content/ContentTitleLink';
 import GameHistoryModal from 'Game/History/GameHistoryModal';
 import PortInteractiveSearchModal from 'Game/Search/PortInteractiveSearchModal';
 import { useGame, useTogglePortMonitored } from 'Game/useGames';
@@ -79,7 +80,15 @@ function GamePortRow({ port }: GamePortRowProps) {
         item={port}
         name={
           <>
-            <div className={styles.platform}>{platform}</div>
+            <div className={styles.platform}>
+              <ContentTitleLink
+                contentId={content.id}
+                gameId={gameId}
+                contentTitle={content.title}
+                contentEntity="contents"
+                linkText={platform}
+              />
+            </div>
 
             {dlcs.length ? (
               <Link
