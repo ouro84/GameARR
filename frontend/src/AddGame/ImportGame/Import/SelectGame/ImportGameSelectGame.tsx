@@ -23,20 +23,12 @@ import Icon from 'Components/Icon';
 import Button from 'Components/Link/Button';
 import Link from 'Components/Link/Link';
 import LoadingIndicator from 'Components/Loading/LoadingIndicator';
-import useExistingGame from 'Game/useExistingGame';
 import useDebounce from 'Helpers/Hooks/useDebounce';
 import { icons, kinds } from 'Helpers/Props';
 import { InputChanged } from 'typings/inputs';
 import getErrorMessage from 'Utilities/Object/getErrorMessage';
 import translate from 'Utilities/String/translate';
-import {
-  addToLookupQueue,
-  removeFromLookupQueue,
-  updateImportGameItem,
-  useImportGameItem,
-  useIsCurrentItemQueued,
-  useIsCurrentLookupQueueItem,
-} from '../importGameStore';
+import { ImportGameItem, updateImportGameItem } from '../importGameStore';
 import ImportGameSearchResult from './ImportGameSearchResult';
 import styles from './ImportGameSelectGame.module.css';
 
@@ -48,38 +40,34 @@ function handleResultsMouseDown(event: MouseEvent<HTMLDivElement>) {
 }
 
 interface ImportGameSelectGameProps {
-  id: string;
-  onEditingChange: (isEditing: boolean) => void;
+  item: ImportGameItem;
 }
 
-function ImportGameSelectGame({
-  id,
-  onEditingChange,
-}: ImportGameSelectGameProps) {
-  const importGameItem = useImportGameItem(id);
-  const { selectedGame, name } = importGameItem ?? {};
-  const existingGame = useExistingGame(selectedGame?.igdbId);
+function ImportGameSelectGame({ item }: ImportGameSelectGameProps) {
+  const { id, element, selectedGame, isEditing } = item;
+  const elementTitle = element.title;
 
-  const [term, setTerm] = useState(name);
+  const [term, setTerm] = useState(elementTitle);
   const [editText, setEditText] = useState('');
-  const [isEditing, setIsEditing] = useState(false);
   const [highlightedIndex, setHighlightedIndex] = useState(0);
 
   const inputRef = useRef<HTMLInputElement>(null);
   const resultsId = useId();
 
   const query = useDebounce(term, term ? 300 : 0);
-  const isCurrentLookupQueueItem = useIsCurrentLookupQueueItem(id);
-  const isQueued = useIsCurrentItemQueued(id);
 
   const { isFetching, isFetched, error, data } = useLookupGames(
     query,
-    isCurrentLookupQueueItem
+    isEditing
   );
 
-  const errorMessage = getErrorMessage(error);
-  const isLookingUpGames = isFetching || isQueued;
   const isOpen = isEditing && data.length > 0;
+
+  // The next search starts from the title of the element again
+  const stopEditing = useCallback(() => {
+    updateImportGameItem({ id, isEditing: false });
+    setTerm(elementTitle);
+  }, [id, elementTitle]);
 
   const { refs, context, floatingStyles } = useFloating({
     middleware: [
@@ -102,7 +90,7 @@ function ImportGameSelectGame({
     whileElementsMounted: autoUpdate,
     onOpenChange: (open) => {
       if (!open) {
-        setIsEditing(false);
+        stopEditing();
       }
     },
   });
@@ -111,51 +99,32 @@ function ImportGameSelectGame({
   const { getReferenceProps, getFloatingProps } = useInteractions([dismiss]);
 
   const handleFocus = useCallback(() => {
-    setEditText(selectedGame?.title ?? name ?? '');
-    setIsEditing(true);
-
-    if (!selectedGame) {
-      setTerm(name ?? '');
-      addToLookupQueue(id);
-    }
-  }, [id, name, selectedGame]);
+    setEditText(selectedGame?.title ?? elementTitle);
+  }, [elementTitle, selectedGame]);
 
   const handleFindGamePress = useCallback(() => {
-    setIsEditing(true);
+    updateImportGameItem({ id, isEditing: true });
+  }, [id]);
+
+  const handleInputChange = useCallback(({ value }: InputChanged<string>) => {
+    setEditText(value);
+    setTerm(value);
+    setHighlightedIndex(0);
   }, []);
-
-  const handleBlur = useCallback(() => {
-    setIsEditing(false);
-  }, []);
-
-  const handleInputChange = useCallback(
-    ({ value }: InputChanged<string>) => {
-      setEditText(value);
-      setTerm(value);
-      setHighlightedIndex(0);
-
-      if (value) {
-        addToLookupQueue(id);
-      } else {
-        removeFromLookupQueue(id);
-      }
-    },
-    [id]
-  );
 
   const handleGameSelect = useCallback(
     (igdbId: number) => {
-      const nextGame = data.find((item) => item.igdbId === igdbId);
+      const nextGame = data.find((game) => game.igdbId === igdbId);
 
       if (!nextGame) {
         return;
       }
 
-      updateImportGameItem({ id, selectedGame: nextGame });
-      setIsEditing(false);
+      updateImportGameItem({ id, selectedGame: nextGame, hasSearched: true });
+      stopEditing();
       inputRef.current?.blur();
     },
-    [id, data]
+    [id, data, stopEditing]
   );
 
   const handleKeyDown = useCallback(
@@ -167,47 +136,26 @@ function ImportGameSelectGame({
         event.preventDefault();
         setHighlightedIndex((index) => Math.max(index - 1, 0));
       } else if (event.key === 'Enter') {
-        const item = data[highlightedIndex];
+        const game = data[highlightedIndex];
 
-        if (item) {
+        if (game) {
           event.preventDefault();
-          handleGameSelect(item.igdbId);
+          handleGameSelect(game.igdbId);
         }
       } else if (event.key === 'Escape') {
-        setIsEditing(false);
+        stopEditing();
         inputRef.current?.blur();
       }
     },
-    [data, highlightedIndex, handleGameSelect]
+    [data, highlightedIndex, handleGameSelect, stopEditing]
   );
 
+  // The card is no longer displayed
   useEffect(() => {
-    if (!isFetched) {
-      return;
-    }
-
-    const canAutoMatch = !isEditing && !selectedGame && query === name;
-
-    updateImportGameItem({
-      id,
-      hasSearched: true,
-      selectedGame: canAutoMatch ? data[0] : selectedGame,
-    });
-
-    removeFromLookupQueue(id);
-  }, [id, isFetched, data, selectedGame, isEditing, query, name]);
-
-  useEffect(() => {
-    onEditingChange(isEditing);
-
     return () => {
-      onEditingChange(false);
+      updateImportGameItem({ id, isEditing: false });
     };
-  }, [isEditing, onEditingChange]);
-
-  useEffect(() => {
-    setTerm(name);
-  }, [name]);
+  }, [id]);
 
   useEffect(() => {
     setHighlightedIndex(0);
@@ -223,18 +171,10 @@ function ImportGameSelectGame({
   const activeRowId =
     isOpen && data.length > 0 ? `${resultsId}_${highlightedIndex}` : undefined;
 
-  const hasWarning =
-    !!error ||
-    (isFetched && !selectedGame) ||
-    (!!selectedGame && !!existingGame);
-
-  let warningTitle = translate('Existing');
-
-  if (error) {
-    warningTitle = errorMessage;
-  } else if (isFetched && !selectedGame) {
-    warningTitle = translate('NoMatchFound');
-  }
+  const hasWarning = !!error || (isFetched && !data.length);
+  const warningTitle = error
+    ? getErrorMessage(error) || error.message
+    : translate('NoMatchFound');
 
   let gameControl: React.ReactNode = null;
 
@@ -261,15 +201,15 @@ function ImportGameSelectGame({
           placeholder={translate('SearchForGames')}
           onChange={handleInputChange}
           onFocus={handleFocus}
-          onBlur={handleBlur}
+          onBlur={stopEditing}
         />
 
         <div className={styles.status}>
-          {isLookingUpGames ? (
+          {isFetching ? (
             <LoadingIndicator className={styles.loadingIndicator} size={20} />
           ) : null}
 
-          {!isLookingUpGames && hasWarning ? (
+          {!isFetching && hasWarning ? (
             <Icon
               name={icons.WARNING}
               kind={kinds.WARNING}
@@ -324,16 +264,16 @@ function ImportGameSelectGame({
               id={resultsId}
               onMouseDown={handleResultsMouseDown}
             >
-              {data.map((item, index) => {
+              {data.map((game, index) => {
                 return (
                   <ImportGameSearchResult
-                    key={item.igdbId}
+                    key={game.igdbId}
                     id={`${resultsId}_${index}`}
-                    igdbId={item.igdbId}
-                    title={item.title}
-                    titleSlug={item.titleSlug}
-                    year={item.year}
-                    publisher={item.publisher}
+                    igdbId={game.igdbId}
+                    title={game.title}
+                    titleSlug={game.titleSlug}
+                    year={game.year}
+                    publisher={game.publisher}
                     isHighlighted={index === highlightedIndex}
                     onPress={handleGameSelect}
                   />

@@ -7,7 +7,10 @@
 }
 
 .footerContent {
+  flex: 1 1 auto;
   padding: 14px 24px;
+  min-width: 0;
+  border-top: 1px solid var(--hairline);
   background-color: var(--paperWarm);
 }
 
@@ -18,16 +21,6 @@
 
   max-width: 1440px;
   gap: 28px;
-}
-
-.label {
-  margin-bottom: 4px;
-  color: var(--inkMuted);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  font-weight: 500;
-  font-size: 0.6875rem;
-  line-height: 1;
 }
 
 .buttonGroup {
@@ -59,8 +52,13 @@
   gap: 8px;
 }
 
-.importError {
-  flex-shrink: 0;
+.error {
+  composes: alert from 'Components/Alert.module.css';
+
+  margin-inline: auto;
+
+  margin-bottom: 12px;
+  max-width: 1440px;
 }
 
 .selectionGroup {
@@ -90,7 +88,8 @@
   display: flex;
   align-items: center;
   flex: 1;
-  gap: 20px;
+  flex-wrap: wrap;
+  gap: 4px 20px;
 }
 
 .compactToggle {
@@ -110,6 +109,7 @@
 
 .readyDot,
 .attentionDot,
+.failedDot,
 .existingDot {
   width: 5px;
   height: 5px;
@@ -122,6 +122,10 @@
 
 .attentionDot {
   background-color: var(--warningColor);
+}
+
+.failedDot {
+  background-color: var(--dangerColor);
 }
 
 .existingDot {
@@ -153,7 +157,7 @@
 
   .importButtonContainer {
     justify-content: flex-end;
-    width: 100%;
+    flex: 1 1 auto;
   }
 
   .queueStatus {
@@ -163,6 +167,11 @@
 }
 
 @media (--breakpointExtraSmall) {
+  .buttonGroup {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
   .importButtonContainer {
     align-items: stretch;
     flex-direction: column-reverse;

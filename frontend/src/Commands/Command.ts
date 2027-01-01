@@ -11,7 +11,11 @@ export type CommandStatus =
   | 'cancelled'
   | 'orphaned';
 
-export type CommandResult = 'unknown' | 'successful' | 'unsuccessful';
+export type CommandResult =
+  | 'unknown'
+  | 'successful'
+  | 'unsuccessful'
+  | 'indeterminate';
 export type CommandPriority = 'low' | 'normal' | 'high';
 
 // Base command body with common properties
@@ -70,6 +74,19 @@ export interface ManualImportCommandBody extends BaseCommandBody {
   importMode: Exclude<ImportMode, 'chooseImportMode'>;
 }
 
+// The Game chosen for an element of the folder of a platform, then what became of it
+export interface LibraryImportCommandElement {
+  platformId: number;
+  name: string;
+  igdbId: number;
+  result: 'pending' | 'imported' | 'failed';
+  reason?: string | null;
+}
+
+export interface LibraryImportCommandBody extends BaseCommandBody {
+  elements: LibraryImportCommandElement[];
+}
+
 export type CommandBody =
   | GameCommandBody
   | MultipleGameCommandBody
@@ -79,6 +96,7 @@ export type CommandBody =
   | RenameFilesCommandBody
   | DownloadsScanCommandBody
   | ManualImportCommandBody
+  | LibraryImportCommandBody
   | BaseCommandBody;
 
 // Simplified interface for creating new commands
@@ -90,6 +108,7 @@ export interface NewCommandBody {
   platformId?: number;
   contentIds?: number[];
   files?: number[] | InteractiveImportCommandOptions[];
+  elements?: Omit<LibraryImportCommandElement, 'result' | 'reason'>[];
   [key: string]: string | number | boolean | number[] | object | undefined;
 }
 
@@ -102,6 +121,7 @@ export interface CommandBodyMap {
   CutoffUnmetContentSearch: WantedContentSearchCommandBody;
   RenameFiles: RenameFilesCommandBody;
   RenameGames: MultipleGameCommandBody;
+  LibraryImport: LibraryImportCommandBody;
   ManualImport: ManualImportCommandBody;
   DownloadedContentsScan: DownloadsScanCommandBody;
   RssSync: BaseCommandBody;

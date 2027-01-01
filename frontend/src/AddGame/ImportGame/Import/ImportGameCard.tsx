@@ -1,72 +1,99 @@
 import classNames from 'classnames';
-import React, { useCallback, useState } from 'react';
+import React, { useCallback } from 'react';
 import { useSelect } from 'App/Select/SelectContext';
 import CheckInput from 'Components/Form/CheckInput';
-import MonitorContentsSelectInput from 'Components/Form/Select/MonitorContentsSelectInput';
-import Label from 'Components/Label';
+import Label, { LabelProps } from 'Components/Label';
 import GamePoster from 'Game/GamePoster';
 import { kinds } from 'Helpers/Props';
-import { CheckInputChanged, InputChanged } from 'typings/inputs';
+import { CheckInputChanged } from 'typings/inputs';
+import formatBytes from 'Utilities/Number/formatBytes';
 import translate from 'Utilities/String/translate';
 import { ImportGameEligibility } from './importGameEligibility';
-import {
-  ImportGameItem,
-  UnamppedFolderItem,
-  updateImportGameItem,
-  useImportGameItem,
-} from './importGameStore';
+import { ImportGameItem } from './importGameStore';
 import ImportGameSelectGame from './SelectGame/ImportGameSelectGame';
 import styles from './ImportGameCard.module.css';
 
-function getMatchStatusLabel(eligibility: ImportGameEligibility) {
-  switch (eligibility) {
-    case 'existing':
-      return translate('AlreadyInLibrary');
-    case 'duplicate':
-      return translate('DuplicateMatch');
-    case 'unmatched':
-      return translate('Pending');
-    case 'ready':
-    default:
-      return null;
+interface Status {
+  kind: LabelProps['kind'];
+  label: string;
+}
+
+function getStatus(
+  eligibility: ImportGameEligibility,
+  hasFailed: boolean,
+  hasSearched: boolean,
+  isSelected: boolean
+): Status | null {
+  if (eligibility === 'imported') {
+    return { kind: kinds.SUCCESS, label: translate('Imported') };
   }
+
+  if (eligibility === 'importing') {
+    return { kind: kinds.INFO, label: translate('Importing') };
+  }
+
+  if (eligibility === 'existing') {
+    return { kind: kinds.WARNING, label: translate('AlreadyHasFile') };
+  }
+
+  if (hasFailed) {
+    return { kind: kinds.DANGER, label: translate('Failed') };
+  }
+
+  if (eligibility === 'unmatched') {
+    return {
+      kind: kinds.WARNING,
+      label: translate(hasSearched ? 'NoMatchFound' : 'Pending'),
+    };
+  }
+
+  if (eligibility === 'duplicate' && !isSelected) {
+    return { kind: kinds.WARNING, label: translate('DuplicateMatch') };
+  }
+
+  return null;
 }
 
 interface ImportGameCardProps {
-  unmappedFolder: UnamppedFolderItem;
+  item: ImportGameItem;
   duplicateIds: string[];
   eligibility: ImportGameEligibility;
+  failureReason?: string;
   isCompact: boolean;
   isStacked: boolean;
 }
 
 function ImportGameCard({
-  unmappedFolder,
+  item,
   duplicateIds,
   eligibility,
+  failureReason,
   isCompact,
   isStacked,
 }: ImportGameCardProps) {
-  const id = unmappedFolder.id;
-
-  const item = useImportGameItem(unmappedFolder.id);
-
-  const { relativePath, monitor, selectedGame } = item ?? {};
+  const { id, element, selectedGame, hasSearched, isEditing } = item;
+  const { name, isFolder, size } = element;
 
   const { setItemStates, toggleSelected, useIsSelected } =
     useSelect<ImportGameItem>();
   const isSelected = useIsSelected(id);
-  const isBlocked = eligibility === 'unmatched' || eligibility === 'existing';
-  const needsAttention =
-    isBlocked || (eligibility === 'duplicate' && !isSelected);
-  const matchStatusLabel = getMatchStatusLabel(eligibility);
 
-  const handleInputChange = useCallback(
-    ({ name, value }: InputChanged) => {
-      updateImportGameItem({ id, [name]: value });
-    },
-    [id]
+  const isSelectable = eligibility === 'ready' || eligibility === 'duplicate';
+  const canChangeGame =
+    eligibility !== 'importing' && eligibility !== 'imported';
+
+  const status = getStatus(
+    eligibility,
+    !!failureReason,
+    hasSearched,
+    isSelected
   );
+
+  const details = [
+    translate(isFolder ? 'Folder' : 'File'),
+    size == null ? null : formatBytes(size),
+    selectedGame?.publisher,
+  ].filter(Boolean);
 
   const handleSelectedChange = useCallback(
     ({ value, shiftKey }: CheckInputChanged) => {
@@ -92,26 +119,24 @@ function ImportGameCard({
     [id, duplicateIds, eligibility, setItemStates, toggleSelected]
   );
 
-  const [isSearching, setIsSearching] = useState(false);
-
   return (
     <div
       className={classNames(
         styles.rowLayout,
         isCompact && styles.compact,
         isStacked && styles.stacked,
-        needsAttention && styles.needsAttention,
+        failureReason && styles.failed,
         selectedGame && styles.matched,
-        isSearching && styles.searching
+        isEditing && styles.searching
       )}
     >
       <CheckInput
         className={styles.selectInput}
         containerClassName={styles.selectContainer}
         name={id}
-        ariaLabel={translate('SelectRow')}
+        ariaLabel={`${translate('SelectRow')}: ${name}`}
         value={isSelected}
-        isDisabled={isBlocked}
+        isDisabled={!isSelectable}
         onChange={handleSelectedChange}
       />
 
@@ -128,73 +153,50 @@ function ImportGameCard({
         )}
       </div>
 
-      <div
-        className={classNames(
-          styles.gameInfo,
-          needsAttention && styles.attentionInfo
-        )}
-      >
+      <div className={styles.gameInfo}>
         <div className={styles.identity}>
-          {selectedGame ? (
-            <>
-              <div className={styles.titleRow}>
-                <ImportGameSelectGame
-                  id={id}
-                  onEditingChange={setIsSearching}
-                />
-              </div>
-
-              <div className={styles.source}>
-                <span className={styles.folder}>{relativePath}</span>
-                {selectedGame.publisher ? ` · ${selectedGame.publisher}` : null}
-              </div>
-            </>
+          {selectedGame && canChangeGame ? (
+            <div className={styles.titleRow}>
+              <ImportGameSelectGame item={item} />
+            </div>
           ) : (
-            <>
-              <div className={styles.folderName}>{relativePath}</div>
-              <div className={styles.source}>
-                <span className={styles.folder}>{unmappedFolder.path}</span>
-              </div>
-            </>
+            <div className={styles.title}>{selectedGame?.title ?? name}</div>
           )}
+
+          <div className={styles.source} title={name}>
+            {selectedGame ? (
+              <>
+                <span className={styles.element}>{name}</span>
+                {' · '}
+              </>
+            ) : null}
+            {details.join(' · ')}
+          </div>
         </div>
 
-        {needsAttention && matchStatusLabel ? (
-          <>
-            <Label
-              className={classNames(
-                styles.matchStatus,
-                !selectedGame && styles.matchStatusStackedHidden
-              )}
-              kind={kinds.WARNING}
-            >
-              {matchStatusLabel}
-            </Label>
-
-            {selectedGame ? null : (
-              <div className={styles.matchAction}>
-                <ImportGameSelectGame
-                  id={id}
-                  onEditingChange={setIsSearching}
-                />
-              </div>
+        {status ? (
+          <Label
+            className={classNames(
+              styles.matchStatus,
+              eligibility === 'unmatched' && styles.matchStatusStackedHidden
             )}
-          </>
-        ) : (
-          <div className={styles.settingsRow}>
-            <div className={styles.setting}>
-              <div className={styles.settingLabel}>{translate('Monitor')}</div>
+            kind={status.kind}
+          >
+            {status.label}
+          </Label>
+        ) : null}
 
-              <MonitorContentsSelectInput
-                name="monitor"
-                value={monitor}
-                modalTitle={translate('Monitor')}
-                isDisabled={!selectedGame}
-                onChange={handleInputChange}
-              />
-            </div>
+        {!selectedGame && canChangeGame ? (
+          <div className={styles.matchAction}>
+            <ImportGameSelectGame item={item} />
           </div>
-        )}
+        ) : null}
+
+        {failureReason ? (
+          <div className={styles.failureReason} title={failureReason}>
+            {failureReason}
+          </div>
+        ) : null}
       </div>
     </div>
   );

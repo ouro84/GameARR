@@ -28,7 +28,7 @@ function ImportGameTitle({
       {publisher ? <Label dot={false}>{publisher}</Label> : null}
 
       {isExistingGame ? (
-        <Label kind={kinds.WARNING}>{translate('Existing')}</Label>
+        <Label kind={kinds.INFO}>{translate('Existing')}</Label>
       ) : null}
     </div>
   );

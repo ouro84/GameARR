@@ -10,34 +10,32 @@ import React, {
 import { ListChildComponentProps, VariableSizeList } from 'react-window';
 import { useAppDimensions } from 'App/appStore';
 import { useSelect } from 'App/Select/SelectContext';
-import useGames from 'Game/useGames';
 import useMeasure from 'Helpers/Hooks/useMeasure';
 import ImportGameCard from './ImportGameCard';
 import {
-  getImportGameEligibility,
+  getFailureReason,
   getImportGameSelection,
   ImportGameEligibility,
+  ImportGameEligibilityResult,
 } from './importGameEligibility';
 import {
   ImportGameItem,
-  UnamppedFolderItem,
-  useEnsureImportGameItems,
-  useImportGameItems,
+  ImportGameResult,
   useImportGameViewOption,
 } from './importGameStore';
 import styles from './ImportGameList.module.css';
 
 const ITEM_HEIGHT = 112;
 const ITEM_HEIGHT_COMPACT = 64;
-const ITEM_HEIGHT_STACKED = 261;
-const ITEM_HEIGHT_STACKED_UNMATCHED = 80;
+const ITEM_HEIGHT_STACKED = 80;
+const ITEM_HEIGHT_STACKED_FAILED = 176;
 const STACKED_WIDTH = 960;
 
 interface Row {
   duplicateIds: string[];
   eligibility: ImportGameEligibility;
-  isReady: boolean;
-  item: UnamppedFolderItem;
+  failureReason?: string;
+  item: ImportGameItem;
 }
 
 interface ItemData {
@@ -47,7 +45,9 @@ interface ItemData {
 }
 
 interface ImportGameListProps {
-  items: UnamppedFolderItem[];
+  items: ImportGameItem[];
+  eligibility: ImportGameEligibilityResult;
+  results: Record<string, ImportGameResult>;
   scrollerRef: RefObject<HTMLElement>;
 }
 
@@ -66,9 +66,10 @@ function Item({ index, style, data }: ListChildComponentProps<ItemData>) {
   return (
     <div style={style} className={styles.item}>
       <ImportGameCard
-        unmappedFolder={row.item}
+        item={row.item}
         duplicateIds={row.duplicateIds}
         eligibility={row.eligibility}
+        failureReason={row.failureReason}
         isCompact={isCompact}
         isStacked={isStacked}
       />
@@ -76,7 +77,12 @@ function Item({ index, style, data }: ListChildComponentProps<ItemData>) {
   );
 }
 
-function ImportGameList({ items, scrollerRef }: ImportGameListProps) {
+function ImportGameList({
+  items,
+  eligibility,
+  results,
+  scrollerRef,
+}: ImportGameListProps) {
   const {
     width: windowWidth,
     height: windowHeight,
@@ -86,38 +92,16 @@ function ImportGameList({ items, scrollerRef }: ImportGameListProps) {
     useSelect<ImportGameItem>();
   const selectedIds = useSelectedIds();
   const compactRows = useImportGameViewOption('compactRows');
-  const importGameItems = useImportGameItems();
-  const { data: existingGames = [] } = useGames();
 
   const listRef = useRef<VariableSizeList<ItemData>>(null);
-  const readyIdsRef = useRef(new Set<string>());
   const [measureRef, bounds] = useMeasure();
   const [size, setSize] = useState({ width: 0, height: 0 });
 
   const hasSelectItems = useHasItems();
 
-  useEnsureImportGameItems(items);
-
-  const existingIgdbIds = useMemo(() => {
-    return new Set(existingGames.map((game) => game.igdbId));
-  }, [existingGames]);
-
-  const importGameItemById = useMemo(() => {
-    return new Map(importGameItems.map((item) => [item.id, item]));
-  }, [importGameItems]);
-
-  const eligibility = useMemo(
-    () => getImportGameEligibility(importGameItems, existingIgdbIds),
-    [importGameItems, existingIgdbIds]
-  );
-
-  const selectedIdSet = useMemo(() => new Set(selectedIds), [selectedIds]);
-
   const rows = useMemo(() => {
     return items.map((item) => {
-      const importGameItem = importGameItemById.get(item.id);
-      const igdbId = importGameItem?.selectedGame?.igdbId;
-      const status = eligibility.eligibilityById.get(item.id) ?? 'unmatched';
+      const igdbId = item.selectedGame?.igdbId;
 
       return {
         item,
@@ -125,49 +109,32 @@ function ImportGameList({ items, scrollerRef }: ImportGameListProps) {
           igdbId == null
             ? []
             : eligibility.duplicateIdsByIgdbId.get(igdbId) ?? [],
-        eligibility: status,
-        isReady:
-          status === 'ready' ||
-          (status === 'duplicate' && selectedIdSet.has(item.id)),
+        eligibility: eligibility.eligibilityById.get(item.id) ?? 'unmatched',
+        failureReason: getFailureReason(item, results[item.id]),
       };
     });
-  }, [items, importGameItemById, eligibility, selectedIdSet]);
+  }, [items, eligibility, results]);
 
+  // Only the user selects an element: a proposed Game is never imported on its own
   useEffect(() => {
-    const nextReadyIds = new Set<string>();
     const { duplicateIdsToDeselect } = getImportGameSelection(
       eligibility,
       selectedIds
     );
 
-    const updates = rows.map(({ item, eligibility }) => {
-      if (eligibility === 'ready') {
-        nextReadyIds.add(item.id);
+    setItemStates(
+      rows.map(({ item: { id }, eligibility }) => {
+        const isSelectable =
+          eligibility === 'ready' || eligibility === 'duplicate';
 
         return {
-          id: item.id,
-          isDisabled: false,
-          isSelected: readyIdsRef.current.has(item.id) ? undefined : true,
+          id,
+          isDisabled: !isSelectable,
+          isSelected:
+            isSelectable && !duplicateIdsToDeselect.has(id) ? undefined : false,
         };
-      }
-
-      if (eligibility === 'duplicate') {
-        return {
-          id: item.id,
-          isDisabled: false,
-          isSelected: duplicateIdsToDeselect.has(item.id) ? false : undefined,
-        };
-      }
-
-      return {
-        id: item.id,
-        isDisabled: true,
-        isSelected: false,
-      };
-    });
-
-    setItemStates(updates);
-    readyIdsRef.current = nextReadyIds;
+      })
+    );
   }, [rows, eligibility, selectedIds, setItemStates]);
 
   const isStacked = size.width > 0 && size.width < STACKED_WIDTH;
@@ -180,9 +147,9 @@ function ImportGameList({ items, scrollerRef }: ImportGameListProps) {
       }
 
       if (isStacked) {
-        return rows[index]?.isReady
-          ? ITEM_HEIGHT_STACKED
-          : ITEM_HEIGHT_STACKED_UNMATCHED;
+        return rows[index]?.failureReason
+          ? ITEM_HEIGHT_STACKED_FAILED
+          : ITEM_HEIGHT_STACKED;
       }
 
       return ITEM_HEIGHT;

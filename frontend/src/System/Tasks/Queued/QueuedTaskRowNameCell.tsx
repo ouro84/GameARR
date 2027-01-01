@@ -40,6 +40,13 @@ export default function QueuedTaskRowNameCell(
     gameIds.push(body.gameId);
   }
 
+  const platformIds =
+    'elements' in body ? body.elements.map(({ platformId }) => platformId) : [];
+
+  if ('platformId' in body && body.platformId != null) {
+    platformIds.push(body.platformId);
+  }
+
   const games = useMultipleGames(gameIds);
   const sortedGames = games.sort(sortByProp('sortTitle'));
 
@@ -50,10 +57,10 @@ export default function QueuedTaskRowNameCell(
         {sortedGames.length ? (
           <span> - {formatTitles(sortedGames.map((s) => s.title))}</span>
         ) : null}
-        {'platformId' in body && body.platformId != null ? (
+        {platformIds.length ? (
           <span>
             {' - '}
-            {getPlatformName(body.platformId)}
+            {[...new Set(platformIds)].map(getPlatformName).join(', ')}
           </span>
         ) : null}
       </span>

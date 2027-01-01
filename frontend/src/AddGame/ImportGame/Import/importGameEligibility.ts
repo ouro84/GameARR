@@ -1,12 +1,26 @@
-import type { ImportGameItem } from './importGameStore';
+import Game from 'Game/Game';
+import type { ImportGameItem, ImportGameResult } from './importGameStore';
 
-type ImportGameEligibilityItem = Pick<ImportGameItem, 'id' | 'selectedGame'>;
+type ImportGameEligibilityItem = Pick<
+  ImportGameItem,
+  'id' | 'element' | 'selectedGame'
+>;
 
 export type ImportGameEligibility =
   | 'ready'
   | 'unmatched'
   | 'existing'
-  | 'duplicate';
+  | 'duplicate'
+  | 'importing'
+  | 'imported';
+
+interface ImportGameEligibilityOptions {
+  items: ImportGameEligibilityItem[];
+  platformId: number;
+  games: readonly Game[];
+  importingIds: Set<string>;
+  results: Record<string, ImportGameResult>;
+}
 
 export interface ImportGameEligibilityResult {
   eligibilityById: Map<string, ImportGameEligibility>;
@@ -52,51 +66,92 @@ export function getImportGameSelection(
   return { importableIds, duplicateIdsToDeselect };
 }
 
-export function getImportGameEligibility(
-  items: ImportGameEligibilityItem[],
-  existingIgdbIds: Set<number>
-): ImportGameEligibilityResult {
-  const idsByIgdbId = items.reduce<Map<number, string[]>>((ids, item) => {
-    const igdbId = item.selectedGame?.igdbId;
+// The reason belongs to the Game that was refused: it goes away when the user chooses another one
+export function getFailureReason(
+  { selectedGame }: Pick<ImportGameItem, 'selectedGame'>,
+  result: ImportGameResult | undefined
+) {
+  if (
+    !result ||
+    result.isImported ||
+    (selectedGame && selectedGame.igdbId !== result.igdbId)
+  ) {
+    return undefined;
+  }
 
-    if (igdbId != null) {
-      const existingIds = ids.get(igdbId);
+  return result.reason;
+}
 
-      if (existingIds) {
-        existingIds.push(item.id);
-      } else {
-        ids.set(igdbId, [item.id]);
-      }
+// The list of elements says it for the Game that it proposes. For any other one, the count includes the DLC.
+function hasFileOnPlatform(
+  game: Game | undefined,
+  { element }: ImportGameEligibilityItem,
+  platformId: number
+) {
+  if (!game) {
+    return false;
+  }
+
+  if (game.id === element.gameId) {
+    return element.hasFile;
+  }
+
+  const port = game.ports.find((p) => p.platformId === platformId);
+
+  return (port?.statistics?.contentFileCount ?? 0) > 0;
+}
+
+export function getImportGameEligibility({
+  items,
+  platformId,
+  games,
+  importingIds,
+  results,
+}: ImportGameEligibilityOptions): ImportGameEligibilityResult {
+  const gamesByIgdbId = new Map(games.map((game) => [game.igdbId, game]));
+  const importedIgdbIds = new Set<number>();
+  const eligibilityById = new Map<string, ImportGameEligibility>();
+  const idsByIgdbId = new Map<number, string[]>();
+
+  Object.values(results).forEach(({ igdbId, isImported }) => {
+    if (isImported) {
+      importedIgdbIds.add(igdbId);
     }
+  });
 
-    return ids;
-  }, new Map());
+  items.forEach((item) => {
+    const { id, selectedGame } = item;
 
-  const eligibilityById = items.reduce<Map<string, ImportGameEligibility>>(
-    (eligibility, item) => {
-      const igdbId = item.selectedGame?.igdbId;
-      let status: ImportGameEligibility = 'unmatched';
-
-      if (igdbId != null && existingIgdbIds.has(igdbId)) {
-        status = 'existing';
-      } else if (igdbId != null && (idsByIgdbId.get(igdbId)?.length ?? 0) > 1) {
-        status = 'duplicate';
-      } else if (igdbId != null) {
-        status = 'ready';
-      }
-
-      eligibility.set(item.id, status);
-
-      return eligibility;
-    },
-    new Map()
-  );
+    if (results[id]?.isImported) {
+      eligibilityById.set(id, 'imported');
+    } else if (importingIds.has(id)) {
+      eligibilityById.set(id, 'importing');
+    } else if (!selectedGame) {
+      eligibilityById.set(id, 'unmatched');
+    } else if (
+      importedIgdbIds.has(selectedGame.igdbId) ||
+      hasFileOnPlatform(
+        gamesByIgdbId.get(selectedGame.igdbId),
+        item,
+        platformId
+      )
+    ) {
+      eligibilityById.set(id, 'existing');
+    } else {
+      eligibilityById.set(id, 'ready');
+      idsByIgdbId.set(selectedGame.igdbId, [
+        ...(idsByIgdbId.get(selectedGame.igdbId) ?? []),
+        id,
+      ]);
+    }
+  });
 
   const duplicateIdsByIgdbId = new Map<number, string[]>();
 
   idsByIgdbId.forEach((ids, igdbId) => {
-    if (ids.length > 1 && !existingIgdbIds.has(igdbId)) {
+    if (ids.length > 1) {
       duplicateIdsByIgdbId.set(igdbId, ids);
+      ids.forEach((id) => eligibilityById.set(id, 'duplicate'));
     }
   });
 

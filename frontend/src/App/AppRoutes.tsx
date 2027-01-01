@@ -5,7 +5,7 @@ import History from 'Activity/History/History';
 import Queue from 'Activity/Queue/Queue';
 import AddNewGame from 'AddGame/AddNewGame/AddNewGame';
 import ImportGame from 'AddGame/ImportGame/Import/ImportGame';
-import ImportGameSelectFolder from 'AddGame/ImportGame/SelectFolder/ImportGameSelectFolder';
+import ImportGameSelectPlatform from 'AddGame/ImportGame/SelectPlatform/ImportGameSelectPlatform';
 import CalendarPage from 'Calendar/CalendarPage';
 import NotFound from 'Components/NotFound';
 import GameDetailsPage from 'Game/Details/GameDetailsPage';
@@ -49,9 +49,9 @@ export function appRouteElements() {
 
       <Route path="/add/new" element={<AddNewGame />} />
 
-      <Route path="/add/import" element={<ImportGameSelectFolder />} />
+      <Route path="/add/import" element={<ImportGameSelectPlatform />} />
 
-      <Route path="/add/import/:rootFolderId" element={<ImportGame />} />
+      <Route path="/add/import/:platformId" element={<ImportGame />} />
 
       <Route path="/game/:titleSlug/:gameId" element={<GameDetailsPage />} />
 

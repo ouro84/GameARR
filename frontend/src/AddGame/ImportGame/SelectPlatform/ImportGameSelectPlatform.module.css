@@ -70,17 +70,26 @@
   }
 }
 
-.chooseFolderButtonContainer {
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.withoutFolder {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
   margin-top: 20px;
+  gap: 10px 16px;
 }
 
-.importButtonIcon {
+.withoutFolderText {
+  margin: 0;
+  color: var(--inkMuted);
+  font-size: 13px;
+}
+
+.buttonIcon {
   margin-right: 8px;
-}
-
-.addErrorAlert {
-  composes: alert from 'Components/Alert.module.css';
-
-  margin-top: 12px;
-  margin-bottom: 12px;
 }
