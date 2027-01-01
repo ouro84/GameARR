@@ -341,6 +341,14 @@ namespace NzbDrone.Core.Notifications
 
         public void Handle(ContentFileDeletedEvent message)
         {
+            // Nothing was deleted: a script or a media server would take the element for lost
+            if (message.Reason == MediaFiles.DeleteMediaFileReason.Unlinked)
+            {
+                _logger.Trace("Skipping notification for a file that was only unlinked");
+
+                return;
+            }
+
             if (message.ContentFile.Contents.Value.Empty())
             {
                 _logger.Trace("Skipping notification for deleted file without a content (content metadata was removed)");

@@ -7,6 +7,7 @@ using NzbDrone.Common.Disk;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.Download.TrackedDownloads;
 using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Notifications;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
@@ -115,6 +116,19 @@ namespace NzbDrone.Core.Test.NotificationTests
         {
             GivenImportCompleteMessage(GivenRemoteContent(1, 3))
                 .Should().Be("Game Title - Ports 1, 3 [Europe]");
+        }
+
+        [TestCase(DeleteMediaFileReason.Manual, 1)]
+        [TestCase(DeleteMediaFileReason.Unlinked, 0)]
+        public void should_only_announce_a_file_that_was_deleted(DeleteMediaFileReason reason, int count)
+        {
+            var file = new ContentFile { Id = 1, GameId = 1, RelativePath = "game.iso", Game = _game, Contents = GivenRemoteContent(1).Contents };
+
+            Mocker.GetMock<INotificationFactory>().Setup(s => s.OnContentFileDeleteEnabled(It.IsAny<bool>())).Returns([_notification.Object]);
+
+            Subject.Handle(new ContentFileDeletedEvent(file, reason));
+
+            _notification.Verify(n => n.OnContentFileDelete(It.IsAny<ContentFileDeleteMessage>()), Times.Exactly(count));
         }
 
         private List<GameDeleteMessage> GivenGameDeleteNotification()
