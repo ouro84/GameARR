@@ -13,8 +13,6 @@ namespace NzbDrone.Core.Notifications.Gotify
 {
     public class Gotify : NotificationBase<GotifySettings>
     {
-        private const string SonarrImageUrl = "https://raw.githubusercontent.com/Sonarr/Sonarr/develop/Logo/128.png";
-
         private readonly IGotifyProxy _proxy;
         private readonly ILocalizationService _localizationService;
         private readonly Logger _logger;
@@ -93,8 +91,8 @@ namespace NzbDrone.Core.Notifications.Gotify
 
                 if (Settings.IncludeGamePoster)
                 {
-                    sb.AppendLine($"\r![]({SonarrImageUrl})");
-                    payload.SetImage(SonarrImageUrl);
+                    sb.AppendLine($"\r![]({NotificationLogo.Small})");
+                    payload.SetImage(NotificationLogo.Small);
                 }
 
                 payload.Message = sb.ToString();

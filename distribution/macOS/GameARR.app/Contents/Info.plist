@@ -13,7 +13,7 @@
 	<key>CFBundleExecutable</key>
 	<string>GameARR</string>
 	<key>CFBundleIconFile</key>
-	<string>sonarr.icns</string>
+	<string>gamearr.icns</string>
 	<key>CFBundleIdentifier</key>
 	<string>com.osx.gamearr</string>
 	<key>CFBundleInfoDictionaryVersion</key>

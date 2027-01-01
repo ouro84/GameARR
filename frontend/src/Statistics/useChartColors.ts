@@ -17,8 +17,8 @@ const useChartColors = (): ChartColors => {
   const textColor = useThemeColor('textColor');
   const darkGray = useThemeColor('darkGray');
   const gray = useThemeColor('gray');
-  const themeBlue = useThemeColor('themeBlue');
-  const themeAlternateBlue = useThemeColor('themeAlternateBlue');
+  const themeAccent = useThemeColor('themeAccent');
+  const themeAlternateAccent = useThemeColor('themeAlternateAccent');
   const successColor = useThemeColor('successColor');
   const dangerColor = useThemeColor('dangerColor');
   const warningColor = useThemeColor('warningColor');
@@ -30,15 +30,15 @@ const useChartColors = (): ChartColors => {
     return {
       text: textColor,
       grid: `${darkGray}40`,
-      bar: themeBlue,
+      bar: themeAccent,
       palette: [
-        themeBlue,
+        themeAccent,
         successColor,
         warningColor,
         dangerColor,
         purple,
         pink,
-        themeAlternateBlue,
+        themeAlternateAccent,
         gray,
       ],
       successColor,
@@ -51,8 +51,8 @@ const useChartColors = (): ChartColors => {
     textColor,
     darkGray,
     gray,
-    themeBlue,
-    themeAlternateBlue,
+    themeAccent,
+    themeAlternateAccent,
     successColor,
     dangerColor,
     warningColor,
