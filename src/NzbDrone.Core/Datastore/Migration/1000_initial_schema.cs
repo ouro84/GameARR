@@ -358,6 +358,16 @@ namespace NzbDrone.Core.Datastore.Migration
             Create.TableForModel("Tags")
                 .WithColumn("Label").AsString().NotNullable().Unique();
 
+            // Taken from a Game by the user: no scan links them again
+            Create.TableForModel("UserUnlinkedElements")
+                .WithColumn("PlatformId").AsInt32().NotNullable()
+                .WithColumn("Name").AsString().NotNullable();
+
+            Create.Index("IX_UserUnlinkedElements_PlatformId_Name").OnTable("UserUnlinkedElements")
+                .OnColumn("PlatformId").Ascending()
+                .OnColumn("Name").Ascending()
+                .WithOptions().Unique();
+
             Create.TableForModel("Users")
                 .WithColumn("Identifier").AsString().NotNullable().Unique()
                 .WithColumn("Username").AsString().NotNullable().Unique()

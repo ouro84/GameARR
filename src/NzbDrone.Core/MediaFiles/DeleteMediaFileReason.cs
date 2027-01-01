@@ -6,6 +6,9 @@ namespace NzbDrone.Core.MediaFiles
         Manual,
         Upgrade,
         NoLinkedContents,
-        ManualOverride
+        ManualOverride,
+
+        // By the user: the element stays on disk
+        Unlinked
     }
 }
