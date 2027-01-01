@@ -104,8 +104,8 @@ export const useCopyPreferenceProfile = () => {
       path: getQueryPath(`${PATH}/${platform.id}`),
       method: 'PUT',
       headers: {
-        'X-Api-Key': window.Sonarr.apiKey,
-        'X-Sonarr-Client': 'Sonarr',
+        'X-Api-Key': window.GameARR.apiKey,
+        'X-GameARR-Client': 'GameARR',
       },
       body: platform,
     });

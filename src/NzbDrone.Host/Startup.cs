@@ -111,8 +111,8 @@ namespace NzbDrone.Host
                 c.SwaggerDoc("v5", new OpenApiInfo
                 {
                     Version = "5.0.0",
-                    Title = "Sonarr",
-                    Description = "Sonarr API docs - The v5 API docs apply to Sonarr v5 only.",
+                    Title = BuildInfo.AppName,
+                    Description = $"{BuildInfo.AppName} API docs, for version 5 of the API.",
                     License = new OpenApiLicense
                     {
                         Name = "GPL-3.0",

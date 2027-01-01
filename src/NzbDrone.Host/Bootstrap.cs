@@ -31,6 +31,9 @@ namespace NzbDrone.Host
 {
     public static class Bootstrap
     {
+        // Also the prefix of the environment variables, GAMEARR__SECTION__KEY
+        public const string CONFIGURATION_SECTION = "GameARR";
+
         private static readonly Logger Logger = NzbDroneLogger.GetLogger(typeof(Bootstrap));
 
         public static readonly List<string> ASSEMBLIES = new()
@@ -46,7 +49,7 @@ namespace NzbDrone.Host
         {
             try
             {
-                Logger.Info("Starting Sonarr - {0} - Version {1}",
+                Logger.Info($"Starting {BuildInfo.AppName} - {{0}} - Version {{1}}",
                             Environment.ProcessPath,
                             Assembly.GetExecutingAssembly().GetName().Version);
 
@@ -64,7 +67,7 @@ namespace NzbDrone.Host
 
                 RunHostUntilShutdown(args, startupContext, appMode, trayCallback);
 
-                Logger.Info("Sonarr has shut down completely");
+                Logger.Info($"{BuildInfo.AppName} has shut down completely");
             }
             catch (InvalidConfigFileException ex)
             {
@@ -103,11 +106,7 @@ namespace NzbDrone.Host
                 })
                 .ConfigureServices(services =>
                 {
-                    services.Configure<AppOptions>(config.GetSection("Sonarr:App"));
-                    services.Configure<AuthOptions>(config.GetSection("Sonarr:Auth"));
-                    services.Configure<ServerOptions>(config.GetSection("Sonarr:Server"));
-                    services.Configure<LogOptions>(config.GetSection("Sonarr:Log"));
-                    services.Configure<IgdbOptions>(config);
+                    ConfigureOptions(services, config);
                 })
                 .Build();
         }
@@ -134,18 +133,27 @@ namespace NzbDrone.Host
             while (shouldRestart);
         }
 
+        public static void ConfigureOptions(IServiceCollection services, IConfiguration config)
+        {
+            services.Configure<AppOptions>(config.GetSection($"{CONFIGURATION_SECTION}:App"));
+            services.Configure<AuthOptions>(config.GetSection($"{CONFIGURATION_SECTION}:Auth"));
+            services.Configure<ServerOptions>(config.GetSection($"{CONFIGURATION_SECTION}:Server"));
+            services.Configure<LogOptions>(config.GetSection($"{CONFIGURATION_SECTION}:Log"));
+            services.Configure<IgdbOptions>(config);
+        }
+
         public static IHostBuilder CreateConsoleHostBuilder(string[] args, StartupContext context)
         {
             var config = GetConfiguration(context);
 
-            var bindAddress = config.GetValue<string>($"Sonarr:Server:{nameof(ServerOptions.BindAddress)}") ?? config.GetValue(nameof(ConfigFileProvider.BindAddress), "*");
-            var port = config.GetValue<int?>($"Sonarr:Server:{nameof(ServerOptions.Port)}") ?? config.GetValue(nameof(ConfigFileProvider.Port), ConfigFileProvider.DEFAULT_PORT);
-            var sslPort = config.GetValue<int?>($"Sonarr:Server:{nameof(ServerOptions.SslPort)}") ?? config.GetValue(nameof(ConfigFileProvider.SslPort), ConfigFileProvider.DEFAULT_SSL_PORT);
-            var enableSsl = config.GetValue<bool?>($"Sonarr:Server:{nameof(ServerOptions.EnableSsl)}") ?? config.GetValue(nameof(ConfigFileProvider.EnableSsl), false);
-            var sslCertPath = config.GetValue<string>($"Sonarr:Server:{nameof(ServerOptions.SslCertPath)}") ?? config.GetValue<string>(nameof(ConfigFileProvider.SslCertPath));
-            var sslKeyPath = config.GetValue<string>($"Sonarr:Server:{nameof(ServerOptions.SslKeyPath)}") ?? config.GetValue<string>(nameof(ConfigFileProvider.SslKeyPath));
-            var sslCertPassword = config.GetValue<string>($"Sonarr:Server:{nameof(ServerOptions.SslCertPassword)}") ?? config.GetValue<string>(nameof(ConfigFileProvider.SslCertPassword));
-            var logDbEnabled = config.GetValue<bool?>($"Sonarr:Log:{nameof(LogOptions.DbEnabled)}") ?? config.GetValue(nameof(ConfigFileProvider.LogDbEnabled), true);
+            var bindAddress = config.GetValue<string>($"{CONFIGURATION_SECTION}:Server:{nameof(ServerOptions.BindAddress)}") ?? config.GetValue(nameof(ConfigFileProvider.BindAddress), "*");
+            var port = config.GetValue<int?>($"{CONFIGURATION_SECTION}:Server:{nameof(ServerOptions.Port)}") ?? config.GetValue(nameof(ConfigFileProvider.Port), ConfigFileProvider.DEFAULT_PORT);
+            var sslPort = config.GetValue<int?>($"{CONFIGURATION_SECTION}:Server:{nameof(ServerOptions.SslPort)}") ?? config.GetValue(nameof(ConfigFileProvider.SslPort), ConfigFileProvider.DEFAULT_SSL_PORT);
+            var enableSsl = config.GetValue<bool?>($"{CONFIGURATION_SECTION}:Server:{nameof(ServerOptions.EnableSsl)}") ?? config.GetValue(nameof(ConfigFileProvider.EnableSsl), false);
+            var sslCertPath = config.GetValue<string>($"{CONFIGURATION_SECTION}:Server:{nameof(ServerOptions.SslCertPath)}") ?? config.GetValue<string>(nameof(ConfigFileProvider.SslCertPath));
+            var sslKeyPath = config.GetValue<string>($"{CONFIGURATION_SECTION}:Server:{nameof(ServerOptions.SslKeyPath)}") ?? config.GetValue<string>(nameof(ConfigFileProvider.SslKeyPath));
+            var sslCertPassword = config.GetValue<string>($"{CONFIGURATION_SECTION}:Server:{nameof(ServerOptions.SslCertPassword)}") ?? config.GetValue<string>(nameof(ConfigFileProvider.SslCertPassword));
+            var logDbEnabled = config.GetValue<bool?>($"{CONFIGURATION_SECTION}:Log:{nameof(LogOptions.DbEnabled)}") ?? config.GetValue(nameof(ConfigFileProvider.LogDbEnabled), true);
 
             var urls = new List<string> { BuildUrl("http", bindAddress, port) };
 
@@ -179,11 +187,7 @@ namespace NzbDrone.Host
                 })
                 .ConfigureServices(services =>
                 {
-                    services.Configure<AppOptions>(config.GetSection("Sonarr:App"));
-                    services.Configure<AuthOptions>(config.GetSection("Sonarr:Auth"));
-                    services.Configure<ServerOptions>(config.GetSection("Sonarr:Server"));
-                    services.Configure<LogOptions>(config.GetSection("Sonarr:Log"));
-                    services.Configure<IgdbOptions>(config);
+                    ConfigureOptions(services, config);
                 })
                 .ConfigureWebHost(builder =>
                 {
@@ -255,7 +259,7 @@ namespace NzbDrone.Host
             return ApplicationModes.Interactive;
         }
 
-        private static IConfiguration GetConfiguration(StartupContext context)
+        public static IConfiguration GetConfiguration(StartupContext context)
         {
             var appFolder = new AppFolderInfo(context);
             var configPath = appFolder.GetConfigPath();
@@ -272,7 +276,7 @@ namespace NzbDrone.Host
             {
                 Logger.Error(ex, ex.Message);
 
-                throw new InvalidConfigFileException($"{configPath} is corrupt or invalid. Please delete the config file and Sonarr will recreate it.", ex);
+                throw new InvalidConfigFileException($"{configPath} is corrupt or invalid. Please delete the config file and {BuildInfo.AppName} will recreate it.", ex);
             }
         }
 

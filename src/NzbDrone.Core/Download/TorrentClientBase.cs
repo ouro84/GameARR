@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using MonoTorrent;
 using NLog;
 using NzbDrone.Common.Disk;
+using NzbDrone.Common.EnvironmentInfo;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Http;
 using NzbDrone.Core.Blocklisting;
@@ -215,7 +216,7 @@ namespace NzbDrone.Core.Download
             if (actualHash.IsNotNullOrWhiteSpace() && hash != actualHash)
             {
                 _logger.Debug(
-                    "{0} did not return the expected InfoHash for '{1}', Sonarr could potentially lose track of the download in progress.",
+                    $"{{0}} did not return the expected InfoHash for '{{1}}', {BuildInfo.AppName} could potentially lose track of the download in progress.",
                     Definition.Implementation,
                     remoteContent.Release.DownloadUrl);
             }
@@ -247,7 +248,7 @@ namespace NzbDrone.Core.Download
             if (actualHash.IsNotNullOrWhiteSpace() && hash != actualHash)
             {
                 _logger.Debug(
-                    "{0} did not return the expected InfoHash for '{1}', Sonarr could potentially lose track of the download in progress.",
+                    $"{{0}} did not return the expected InfoHash for '{{1}}', {BuildInfo.AppName} could potentially lose track of the download in progress.",
                     Definition.Implementation,
                     remoteContent.Release.DownloadUrl);
             }

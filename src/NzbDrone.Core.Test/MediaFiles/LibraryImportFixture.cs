@@ -356,7 +356,7 @@ namespace NzbDrone.Core.Test.MediaFiles
                           return new ProcessOutput { Lines = [new ProcessOutputLine(ProcessOutputLevel.Standard, "[MoveStatus] DeferMove")] };
                       }
 
-                      File.Move(variables["Sonarr_SourcePath"], variables["Sonarr_DestinationPath"]);
+                      File.Move(variables["GameARR_SourcePath"], variables["GameARR_DestinationPath"]);
 
                       return new ProcessOutput();
                   });

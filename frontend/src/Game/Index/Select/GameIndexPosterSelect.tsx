@@ -23,7 +23,7 @@ function GameIndexPosterSelect({
     (event: SyntheticEvent<HTMLElement, PointerEvent>) => {
       if (event.nativeEvent.ctrlKey || event.nativeEvent.metaKey) {
         window.open(
-          `${window.Sonarr.urlBase}${getGamePath({
+          `${window.GameARR.urlBase}${getGamePath({
             id: gameId,
             titleSlug,
           })}`,

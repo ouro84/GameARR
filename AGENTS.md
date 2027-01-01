@@ -10,6 +10,14 @@ Le glossaire fait loi : lis `GLOSSARY.md` avant de nommer quoi que ce
 soit (classe, issue, test, libellé d'UI) et emploie ses termes tels quels.
 Pour un concept absent du glossaire, propose un terme à l'utilisateur.
 
+## Nom de l'application
+
+GameARR s'écrit à un seul endroit de chaque côté : `BuildInfo.AppName`
+pour le serveur, `APP_NAME` (`frontend/src/Utilities/appName.ts`) pour
+l'interface. Dans les textes traduits, écris `{appName}`.
+`ContractNameFixture` échoue si un texte de `en.json` ou `fr.json` nomme
+Sonarr hors des crédits et des liens.
+
 ## Code hérité de Sonarr
 
 GameARR ne lit ni ne touche rien qui appartient à Sonarr, qui peut tourner sur
@@ -70,7 +78,7 @@ Une clé construite dynamiquement (préfixe de fournisseur) se vérifie à
 la main.
 
 Le préfixe d'API du frontend vient aussi du backend :
-`window.Sonarr.apiRoot`, servi par
+`window.GameARR.apiRoot`, servi par
 `src/Sonarr.Http/Frontend/InitializeJsonController.cs`. Un grep sur
 `frontend/` ne le trouve pas.
 
@@ -241,6 +249,14 @@ non vérifié s'écrit « À CONFIRMER ».
   `PropertyName` d'une `ValidationFailure` écrite dans `Core` suit le
   nom du champ de la ressource, sinon l'erreur ne s'affiche sous aucun
   champ (mesuré le 2026-12-22 sur #16).
+- Les noms partagés avec ce qui n'est pas compilé ensemble (variables
+  d'environnement et de script, en-tête `X-GameARR-Client`,
+  `window.GameARR`, adresse du calendrier) n'ont aucun repli sur les
+  anciens noms ; `ContractNameFixture` (`Host.Test`) échoue quand un seul
+  côté est renommé. Une `StringDictionary` met ses clés en minuscules :
+  un script reçoit `gamearr_eventtype`, que Windows lit sans égard à la
+  casse, et un test qui filtre les noms les cherche en minuscules (mesuré
+  le 2027-01-01 sur #135).
 - Le nom d'un fichier `*.module.css` sort du frontend : Vite en tire le
   nom de la classe (`[name]_[local]_[hash]`), que `MainPagesTest.cs`
   (`Automation.Test`) cherche par `div[class*='GameIndex']`. Une classe
@@ -589,7 +605,7 @@ produisent un autre encodage.
 - `scripts/docs.sh` ne démarre pas l'application : le CLI Swashbuckle
   construit l'hôte par `SwaggerHostFactory` (`src/NzbDrone.Console`),
   dans un dossier de données jetable passé par
-  `SONARR_OPENAPI_DATA_FOLDER` et supprimé en fin de script. Sans
+  `GAMEARR_OPENAPI_DATA_FOLDER` et supprimé en fin de script. Sans
   cette classe, le CLI lançait l'app entière (migrations, navigateur)
   dans `C:\ProgramData\Sonarr` (mesuré le 2026-12-15).
 - Pour lancer l'app depuis Git Bash avec `/data=` : préfixe

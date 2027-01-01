@@ -1,3 +1,5 @@
+import { APP_NAME } from 'Utilities/appName';
+
 let translations: Record<string, string> = {};
 
 export function setTranslations(translationData: Record<string, string>) {
@@ -12,7 +14,7 @@ export function translate(
   key: string,
   tokens: Record<string, string | number | boolean> = {}
 ) {
-  const { isProduction = true } = window.Sonarr;
+  const { isProduction = true } = window.GameARR;
 
   if (!isProduction && !(key in translations)) {
     console.warn(`Missing translation for key: ${key}`);
@@ -20,7 +22,7 @@ export function translate(
 
   const translation = translations[key] || key;
 
-  tokens.appName = 'Sonarr';
+  tokens.appName = APP_NAME;
 
   return translation.replace(/\{([a-z0-9]+?)\}/gi, (match, tokenMatch) =>
     String(tokens[tokenMatch] ?? match)

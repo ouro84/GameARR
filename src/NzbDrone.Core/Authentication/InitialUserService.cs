@@ -16,8 +16,8 @@ namespace NzbDrone.Core.Authentication
 {
     public class InitialUserService : IHandle<ApplicationStartedEvent>
     {
-        private const string DefaultUsername = "sonarr";
         private const int GeneratedPasswordLength = 20;
+        private static readonly string DefaultUsername = BuildInfo.AppName.ToLowerInvariant();
 
         private readonly IUserService _userService;
         private readonly IConfigFileProvider _configFileProvider;

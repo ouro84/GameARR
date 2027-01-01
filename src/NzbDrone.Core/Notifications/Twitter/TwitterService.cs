@@ -4,6 +4,7 @@ using System.IO;
 using System.Net;
 using FluentValidation.Results;
 using NLog;
+using NzbDrone.Common.EnvironmentInfo;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Localization;
 
@@ -93,7 +94,7 @@ namespace NzbDrone.Core.Notifications.Twitter
         {
             try
             {
-                var body = "Sonarr: Test Message @ " + DateTime.Now;
+                var body = $"{BuildInfo.AppName}: Test Message @ " + DateTime.Now;
 
                 SendNotification(body, settings);
             }

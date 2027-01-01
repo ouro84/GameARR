@@ -29,7 +29,7 @@ function ErrorPage(props: ErrorPageProps) {
     platformsError,
   } = props;
 
-  let errorMessage = translate('FailedToLoadSonarr');
+  let errorMessage = translate('FailedToLoadApp');
 
   if (!isLocalStorageSupported) {
     errorMessage = translate('LocalStorageIsNotSupported');

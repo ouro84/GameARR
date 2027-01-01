@@ -76,11 +76,11 @@ trap 'exit 130' INT TERM
 
 if command -v cygpath >/dev/null; then
   # Git Bash: GameARR only accepts Windows paths with backslashes.
-  SONARR_OPENAPI_DATA_FOLDER=$(cygpath -w "$dataFolder")
+  GAMEARR_OPENAPI_DATA_FOLDER=$(cygpath -w "$dataFolder")
 else
-  SONARR_OPENAPI_DATA_FOLDER=$dataFolder
+  GAMEARR_OPENAPI_DATA_FOLDER=$dataFolder
 fi
-export SONARR_OPENAPI_DATA_FOLDER
+export GAMEARR_OPENAPI_DATA_FOLDER
 
 generateDocs() {
   local version=$1

@@ -5,6 +5,7 @@ using System.Net;
 using System.Net.Http;
 using FluentValidation.Results;
 using NLog;
+using NzbDrone.Common.EnvironmentInfo;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Http;
 using NzbDrone.Common.Serializer;
@@ -127,8 +128,8 @@ namespace NzbDrone.Core.Notifications.PushBullet
         {
             try
             {
-                const string title = "Sonarr - Test Notification";
-                const string body = "This is a test message from Sonarr";
+                var title = $"{BuildInfo.AppName} - Test Notification";
+                var body = $"This is a test message from {BuildInfo.AppName}";
 
                 SendNotification(title, body, settings);
             }

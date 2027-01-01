@@ -1,10 +1,11 @@
 import React from 'react';
+import { APP_NAME } from 'Utilities/appName';
 import styles from './LoadingMessage.module.css';
 
 const messages = [
   'Downloading more RAM',
   'Now in Technicolor',
-  'Previously on Sonarr...',
+  `Previously on ${APP_NAME}...`,
   'Bleep Bloop.',
   'Locating the required gigapixels to render...',
   'Spinning up the hamster wheel...',

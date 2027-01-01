@@ -7,8 +7,8 @@
 #define ForumsURL "https://forums.sonarr.tv/"
 #define AppExeName "GameARR.exe"
 #define BuildNumber "4.0"
-#define BuildNumber GetEnv('SONARR_VERSION')
-#define MajorVersion GetEnv('SONARR_MAJOR_VERSION')
+#define BuildNumber GetEnv('GAMEARR_VERSION')
+#define MajorVersion GetEnv('GAMEARR_MAJOR_VERSION')
 #define BranchName GetEnv('BRANCH')
 #define Framework GetEnv('FRAMEWORK')
 #define Runtime GetEnv('RUNTIME')

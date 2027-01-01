@@ -643,7 +643,7 @@ namespace NzbDrone.Core.Test.MediaFiles
                   .Setup(s => s.StartAndCapture(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<StringDictionary>()))
                   .Returns<string, string, StringDictionary>((_, _, variables) =>
                   {
-                      Directory.Move(variables["Sonarr_SourcePath"], variables["Sonarr_DestinationPath"]);
+                      Directory.Move(variables["GameARR_SourcePath"], variables["GameARR_DestinationPath"]);
 
                       return new ProcessOutput { Lines = [new ProcessOutputLine(ProcessOutputLevel.Standard, "[MoveStatus] RenameRequested")] };
                   });

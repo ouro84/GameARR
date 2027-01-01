@@ -75,6 +75,14 @@ namespace NzbDrone.Core.Test.BackupTests
             return path;
         }
 
+        // SQLite adds and removes the -shm and -wal files of the open database at any time
+        private string[] GetAppDataFiles()
+        {
+            return Directory.GetFiles(_folders.AppDataFolder)
+                            .Where(f => !f.EndsWith("-shm") && !f.EndsWith("-wal"))
+                            .ToArray();
+        }
+
         private string GivenSonarrBackup(string databaseName)
         {
             var folder = Path.Combine(TempFolder, "sonarr files");
@@ -150,26 +158,26 @@ namespace NzbDrone.Core.Test.BackupTests
 
             var tempBefore = FolderSnapshot.Take(_sharedTempFolder);
             var configBefore = File.ReadAllText(_folders.GetConfigPath());
-            var filesBefore = Directory.GetFiles(_folders.AppDataFolder);
+            var filesBefore = GetAppDataFiles();
 
             Assert.Throws<RestoreBackupFailedException>(() => _subject.Restore(backup))!
                   .Message.Should().Contain("not a GameARR backup");
 
             FolderSnapshot.Take(_sharedTempFolder).Should().Equal(tempBefore);
             File.ReadAllText(_folders.GetConfigPath()).Should().Be(configBefore);
-            Directory.GetFiles(_folders.AppDataFolder).Should().Equal(filesBefore);
+            GetAppDataFiles().Should().Equal(filesBefore);
         }
 
         [Test]
         public void should_refuse_a_database_of_sonarr_sent_alone()
         {
             var database = GivenSonarrDatabase(_sharedTempFolder, "gamearr_backup_restore.db");
-            var filesBefore = Directory.GetFiles(_folders.AppDataFolder);
+            var filesBefore = GetAppDataFiles();
 
             Assert.Throws<RestoreBackupFailedException>(() => _subject.Restore(database))!
                   .Message.Should().Contain("not a GameARR backup");
 
-            Directory.GetFiles(_folders.AppDataFolder).Should().Equal(filesBefore);
+            GetAppDataFiles().Should().Equal(filesBefore);
             Directory.GetFiles(_sharedTempFolder).Should().Equal(database);
         }
     }

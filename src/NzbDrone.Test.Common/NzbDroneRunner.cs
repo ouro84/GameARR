@@ -146,7 +146,7 @@ namespace NzbDrone.Test.Common
 
             if (!_enableAuth)
             {
-                envVars.Add("Sonarr__Auth__Method", "None");
+                envVars.Add("GameARR__Auth__Method", "None");
             }
 
             TestContext.Progress.WriteLine("Starting instance from {0} on port {1}", outputSonarrConsoleExe, Port);

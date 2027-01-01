@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using FluentValidation.Results;
+using NzbDrone.Common.EnvironmentInfo;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.ThingiProvider;
 using NzbDrone.Core.Tv;
@@ -20,15 +21,15 @@ namespace NzbDrone.Core.Notifications
         protected const string HEALTH_RESTORED_TITLE = "Health Check Restored";
         protected const string MANUAL_INTERACTION_REQUIRED_TITLE = "Manual Interaction";
 
-        protected const string CONTENT_GRABBED_TITLE_BRANDED = "Sonarr - " + CONTENT_GRABBED_TITLE;
-        protected const string CONTENT_DOWNLOADED_TITLE_BRANDED = "Sonarr - " + CONTENT_DOWNLOADED_TITLE;
-        protected const string IMPORT_COMPLETE_TITLE_BRANDED = "Sonarr - " + IMPORT_COMPLETE_TITLE;
-        protected const string CONTENT_DELETED_TITLE_BRANDED = "Sonarr - " + CONTENT_DELETED_TITLE;
-        protected const string GAME_ADDED_TITLE_BRANDED = "Sonarr - " + GAME_ADDED_TITLE;
-        protected const string GAME_DELETED_TITLE_BRANDED = "Sonarr - " + GAME_DELETED_TITLE;
-        protected const string HEALTH_ISSUE_TITLE_BRANDED = "Sonarr - " + HEALTH_ISSUE_TITLE;
-        protected const string HEALTH_RESTORED_TITLE_BRANDED = "Sonarr - " + HEALTH_RESTORED_TITLE;
-        protected const string MANUAL_INTERACTION_REQUIRED_TITLE_BRANDED = "Sonarr - " + MANUAL_INTERACTION_REQUIRED_TITLE;
+        protected static readonly string CONTENT_GRABBED_TITLE_BRANDED = $"{BuildInfo.AppName} - {CONTENT_GRABBED_TITLE}";
+        protected static readonly string CONTENT_DOWNLOADED_TITLE_BRANDED = $"{BuildInfo.AppName} - {CONTENT_DOWNLOADED_TITLE}";
+        protected static readonly string IMPORT_COMPLETE_TITLE_BRANDED = $"{BuildInfo.AppName} - {IMPORT_COMPLETE_TITLE}";
+        protected static readonly string CONTENT_DELETED_TITLE_BRANDED = $"{BuildInfo.AppName} - {CONTENT_DELETED_TITLE}";
+        protected static readonly string GAME_ADDED_TITLE_BRANDED = $"{BuildInfo.AppName} - {GAME_ADDED_TITLE}";
+        protected static readonly string GAME_DELETED_TITLE_BRANDED = $"{BuildInfo.AppName} - {GAME_DELETED_TITLE}";
+        protected static readonly string HEALTH_ISSUE_TITLE_BRANDED = $"{BuildInfo.AppName} - {HEALTH_ISSUE_TITLE}";
+        protected static readonly string HEALTH_RESTORED_TITLE_BRANDED = $"{BuildInfo.AppName} - {HEALTH_RESTORED_TITLE}";
+        protected static readonly string MANUAL_INTERACTION_REQUIRED_TITLE_BRANDED = $"{BuildInfo.AppName} - {MANUAL_INTERACTION_REQUIRED_TITLE}";
 
         public abstract string Name { get; }
 

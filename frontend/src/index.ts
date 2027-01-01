@@ -3,11 +3,11 @@ import 'Styles/globals.css';
 import './index.css';
 
 const initializeUrl = `${
-  window.Sonarr.urlBase
+  window.GameARR.urlBase
 }/initialize.json?t=${Date.now()}`;
 const response = await fetch(initializeUrl);
 
-window.Sonarr = await response.json();
+window.GameARR = await response.json();
 
 const error = console.error;
 

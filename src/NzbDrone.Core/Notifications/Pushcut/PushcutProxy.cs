@@ -3,6 +3,7 @@ using System.Net;
 using System.Net.Http;
 using FluentValidation.Results;
 using NLog;
+using NzbDrone.Common.EnvironmentInfo;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Http;
 using NzbDrone.Common.Serializer;
@@ -79,7 +80,7 @@ namespace NzbDrone.Core.Notifications.Pushcut
         {
             try
             {
-                const string title = "Sonarr Test Title";
+                var title = $"{BuildInfo.AppName} Test Title";
                 const string message = "Success! You have properly configured your Pushcut notification settings.";
                 SendNotification(title, message, null, [], settings);
             }

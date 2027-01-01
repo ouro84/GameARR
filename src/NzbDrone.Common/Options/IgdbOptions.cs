@@ -2,7 +2,7 @@ using Microsoft.Extensions.Configuration;
 
 namespace NzbDrone.Common.Options;
 
-// Read from flat environment variables, the ones .env.example lists, not from a "Sonarr:" section.
+// Read from flat environment variables, the ones .env.example lists, not from a "GameARR:" section.
 public class IgdbOptions
 {
     [ConfigurationKeyName("IGDB_CLIENT_ID")]

@@ -4,6 +4,7 @@ import IconButton from 'Components/Link/IconButton';
 import Link from 'Components/Link/Link';
 import useKeyboardShortcuts from 'Helpers/Hooks/useKeyboardShortcuts';
 import { icons } from 'Helpers/Props';
+import { APP_NAME } from 'Utilities/appName';
 import translate from 'Utilities/String/translate';
 import GameSearchInput from './GameSearchInput';
 import KeyboardShortcutsModal from './KeyboardShortcutsModal';
@@ -50,10 +51,10 @@ function PageHeader() {
         >
           <img
             className={styles.logo}
-            src={`${window.Sonarr.urlBase}/Content/Images/logo.svg`}
+            src={`${window.GameARR.urlBase}/Content/Images/logo.svg`}
             alt=""
           />
-          <span className={styles.brandName}>Sonarr</span>
+          <span className={styles.brandName}>{APP_NAME}</span>
         </Link>
       </div>
 

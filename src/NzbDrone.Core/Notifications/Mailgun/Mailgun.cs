@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using FluentValidation.Results;
 using NLog;
+using NzbDrone.Common.EnvironmentInfo;
 using NzbDrone.Core.Localization;
 
 namespace NzbDrone.Core.Notifications.Mailgun
@@ -80,7 +81,7 @@ namespace NzbDrone.Core.Notifications.Mailgun
             try
             {
                 const string title = "Test Notification";
-                const string body = "This is a test message from Sonarr, though Mailgun.";
+                var body = $"This is a test message from {BuildInfo.AppName}, though Mailgun.";
 
                 _proxy.SendNotification(title, body, Settings);
                 _logger.Info("Successfully sent email though Mailgun.");
