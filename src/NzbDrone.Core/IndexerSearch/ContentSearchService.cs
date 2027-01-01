@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using NLog;
-using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Instrumentation.Extensions;
 using NzbDrone.Core.Datastore;
 using NzbDrone.Core.DecisionEngine;
@@ -108,11 +107,6 @@ namespace NzbDrone.Core.IndexerSearch
             _logger.ProgressInfo("Completed search for {0} contents. {1} reports downloaded.", contents.Count, downloadedCount);
         }
 
-        private bool IsMonitored(bool contentMonitored, bool gameMonitored)
-        {
-            return contentMonitored && gameMonitored;
-        }
-
         public void Execute(ContentSearchCommand message)
         {
             var searched = new SearchedReleases();
@@ -129,44 +123,36 @@ namespace NzbDrone.Core.IndexerSearch
         public void Execute(MissingContentSearchCommand message)
         {
             var monitored = message.Monitored;
-            List<Content> contents;
+
+            var pagingSpec = new PagingSpec<Content>
+                             {
+                                 Page = 1,
+                                 PageSize = 1000000,
+                                 SortDirection = SortDirection.Ascending,
+                                 SortKey = "Id"
+                             };
 
             if (message.GameId.HasValue)
             {
-                contents = _contentService.GetContentByGame(message.GameId.Value)
-                                          .Where(e => e.Monitored == monitored &&
-                                                 !e.HasFile &&
-                                                 e.ReleaseDate.HasValue &&
-                                                 e.ReleaseDate.Value.Before(DateTime.UtcNow))
-                                          .ToList();
+                var gameId = message.GameId.Value;
+                pagingSpec.FilterExpressions.Add(v => v.GameId == gameId);
+            }
+
+            if (monitored)
+            {
+                pagingSpec.FilterExpressions.Add(v => v.Monitored == true && v.Game.Monitored == true);
             }
             else
             {
-                var pagingSpec = new PagingSpec<Content>
-                                 {
-                                     Page = 1,
-                                     PageSize = 1000000,
-                                     SortDirection = SortDirection.Ascending,
-                                     SortKey = "Id"
-                                 };
-
-                if (monitored)
-                {
-                    pagingSpec.FilterExpressions.Add(v => v.Monitored == true && v.Game.Monitored == true);
-                }
-                else
-                {
-                    pagingSpec.FilterExpressions.Add(v => v.Monitored == false || v.Game.Monitored == false);
-                }
-
-                if (message.GameIds?.Any() == true)
-                {
-                    pagingSpec.FilterExpressions.Add(e => message.GameIds.Contains(e.GameId));
-                }
-
-                contents = _contentService.ContentsWithoutFiles(pagingSpec, message.GameTags).Records.ToList();
+                pagingSpec.FilterExpressions.Add(v => v.Monitored == false || v.Game.Monitored == false);
             }
 
+            if (message.GameIds?.Any() == true)
+            {
+                pagingSpec.FilterExpressions.Add(e => message.GameIds.Contains(e.GameId));
+            }
+
+            var contents = _contentService.ContentsWithoutFiles(pagingSpec, message.GameTags).Records.ToList();
             var queue = GetQueuedContentIds();
             var missing = contents.Where(e => !queue.Contains(e.Id)).ToList();
 
