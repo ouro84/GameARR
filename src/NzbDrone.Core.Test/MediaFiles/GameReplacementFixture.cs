@@ -119,7 +119,7 @@ namespace NzbDrone.Core.Test.MediaFiles
             Mocker.GetMock<IConfigService>().Setup(s => s.RecycleBin).Returns(bin == Bin.None ? "" : _bin);
             Mocker.GetMock<IConfigService>().Setup(s => s.CopyUsingHardlinks).Returns(import == Import.HardLink);
             Mocker.GetMock<IMediaFileService>().Setup(s => s.GetFilesByPlatform(1)).Returns(() => _isDeletedFromDatabase ? [_otherFile] : [_oldFile, _otherFile]);
-            Mocker.GetMock<IRootFolderService>().Setup(s => s.All()).Returns([new RootFolder { Path = Path.GetDirectoryName(_library) }]);
+            Mocker.GetMock<IRootFolderService>().Setup(s => s.All()).Returns([]);
             Mocker.GetMock<IBuildFileNames>()
                   .Setup(s => s.BuildFilePath(It.IsAny<Content>(), It.IsAny<Game>(), It.IsAny<ContentFile>(), It.IsAny<string>(), null, It.IsAny<List<CustomFormat>>()))
                   .Returns(_destination);

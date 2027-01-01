@@ -477,6 +477,7 @@
     "DownloadClientFreeboxSettingsHostHelpText": "Nom d'hôte ou adresse IP de la Freebox, par défaut '{url}' (ne fonctionnera que si elle est sur le même réseau)",
     "DownloadClientFreeboxSettingsPortHelpText": "Port utilisé pour accéder à l'interface de la Freebox, la valeur par défaut est '{port}'",
     "DownloadClientGameTagHelpText": "Utiliser ce client de téléchargement uniquement pour les jeux ayant au moins une étiquette correspondante. Laisser vide pour l'utiliser avec tous les jeux.",
+    "DownloadClientHoldsPlatformFolderHealthCheckMessage": "Le client de téléchargement {downloadClientName} place les téléchargements dans {downloadFolderPath}, qui contient le dossier de {platformName}, {platformFolderPath}. Un téléchargement pourrait se retrouver parmi les jeux : choisissez un autre dossier pour les téléchargements.",
     "DownloadClientItemErrorMessage": "{clientName} a rapporté une erreur : {message}",
     "DownloadClientNzbVortexMultipleFilesMessage": "Le téléchargement contient plusieurs fichiers et ne se trouve pas dans un dossier de travail : {outputPath}",
     "DownloadClientNzbgetSettingsAddPausedHelpText": "Cette option nécessite au moins la version 16.0 de NzbGet",

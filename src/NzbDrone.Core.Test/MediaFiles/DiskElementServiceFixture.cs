@@ -32,7 +32,7 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             Directory.CreateDirectory(_platformFolder);
             GivenPlatformFolders(_platformFolder);
-            Mocker.GetMock<IRootFolderService>().Setup(s => s.All()).Returns([new RootFolder { Path = _libraryFolder }]);
+            Mocker.GetMock<IRootFolderService>().Setup(s => s.All()).Returns([]);
             Mocker.GetMock<IMediaFileService>()
                   .Setup(s => s.GetFilesByPlatform(It.IsAny<int>()))
                   .Returns<int>(id => _files.Where(f => f.PlatformId == id).ToList());
@@ -165,7 +165,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
-        public void should_refuse_a_game_folder_a_root_folder_and_their_parents()
+        public void should_refuse_a_platform_folder_and_its_parents()
         {
             _folder = _platformFolder;
             GivenFiles("game.exe", "data.bin");
@@ -173,27 +173,6 @@ namespace NzbDrone.Core.Test.MediaFiles
             foreach (var path in new[] { _platformFolder, _platformFolder + Path.DirectorySeparatorChar, _libraryFolder, TempFolder })
             {
                 foreach (var platformKey in new[] { "pc", "ps2", null })
-                {
-                    var element = Subject.Find(path, platformKey);
-
-                    element.Rejection.Should().NotBeNull();
-                    element.Rejection.Reason.Should().Be(ImportRejectionReason.GameFolder);
-                }
-            }
-        }
-
-        [Test]
-        public void should_refuse_a_platform_folder_and_its_parents()
-        {
-            var platformFolder = Path.Combine(TempFolder, "games", "snes");
-
-            GivenPlatformFolders(platformFolder);
-            _folder = platformFolder;
-            GivenFiles("game.exe", "data.bin");
-
-            foreach (var path in new[] { platformFolder, platformFolder + Path.DirectorySeparatorChar, Path.Combine(TempFolder, "games") })
-            {
-                foreach (var platformKey in new[] { "pc", "snes", null })
                 {
                     var element = Subject.Find(path, platformKey);
 

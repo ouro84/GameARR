@@ -41,7 +41,7 @@ public class MediaManagementSettingsControllerFixture : TestBase
     [SetUp]
     public void Setup()
     {
-        Mocker.GetMock<IRootFolderService>().Setup(s => s.All()).Returns([new RootFolder { Path = @"D:\Jeux".AsOsAgnostic() }]);
+        Mocker.GetMock<IRootFolderService>().Setup(s => s.All()).Returns([]);
         Mocker.GetMock<IAppFolderInfo>().SetupGet(s => s.StartUpFolder).Returns(@"C:\GameARR".AsOsAgnostic());
         Mocker.GetMock<IDiskProvider>().Setup(s => s.FolderExists(It.IsAny<string>())).Returns(true);
         Mocker.GetMock<IDiskProvider>().Setup(s => s.FolderWritable(It.IsAny<string>())).Returns(true);
@@ -74,11 +74,10 @@ public class MediaManagementSettingsControllerFixture : TestBase
         GetRecycleBinErrors(path).Should().Equal($"Path '{path.AsOsAgnostic()}' is {relationship} the folder of SNES: '{@"E:\Jeux\snes".AsOsAgnostic()}'");
     }
 
-    // The settings already allow it inside a root folder
     [TestCase("")]
     [TestCase(@"E:\Corbeille")]
     [TestCase(@"E:\Jeux\snes2")]
-    [TestCase(@"D:\Jeux\Corbeille")]
+    [TestCase(@"E:\Jeux\Corbeille")]
     public void should_accept_another_recycling_bin(string path)
     {
         GetRecycleBinErrors(path).Should().BeEmpty();

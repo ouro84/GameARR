@@ -59,46 +59,10 @@ namespace NzbDrone.Core.Test.HealthCheck.Checks
                   .Returns(true);
 
             Mocker.GetMock<ILocalizationService>()
-                .Setup(s => s.GetLocalizedString(It.IsAny<string>()))
-                .Returns("Some Warning Message");
-        }
+                .Setup(s => s.GetLocalizedString(It.IsAny<string>(), It.IsAny<Dictionary<string, object>>()))
+                .Returns<string, Dictionary<string, object>>((key, tokens) => $"{key} {string.Join(" ", tokens.Values)}");
 
-        private void GivenRootFolder(string folder)
-        {
-            Mocker.GetMock<IRootFolderService>()
-                  .Setup(s => s.All())
-                  .Returns(new List<RootFolder> { new RootFolder { Path = folder.AsOsAgnostic() } });
-        }
-
-        [Test]
-        public void should_return_downloads_in_root_folder_if_downloading_to_root_folder()
-        {
-            GivenRootFolder(_downloadRootPath);
-
-            Subject.Check().ShouldBeWarning();
-        }
-
-        [Test]
-        public void should_return_warning_if_downloading_inside_root_folder()
-        {
-            var rootFolderPath = "c:\\Test".AsOsAgnostic();
-            var downloadRootPath = "c:\\Test\\Downloads".AsOsAgnostic();
-
-            GivenRootFolder(rootFolderPath);
-
-            _clientStatus.OutputRootFolders = new List<OsPath> { new(downloadRootPath) };
-
-            Subject.Check().ShouldBeWarning();
-        }
-
-        [Test]
-        public void should_return_ok_if_not_downloading_to_root_folder()
-        {
-            var rootFolderPath = "c:\\Test2".AsOsAgnostic();
-
-            GivenRootFolder(rootFolderPath);
-
-            Subject.Check().ShouldBeOk();
+            Mocker.GetMock<IRootFolderService>().Setup(s => s.All()).Returns([]);
         }
 
         [TestCase("c:\\Test")]
@@ -111,10 +75,35 @@ namespace NzbDrone.Core.Test.HealthCheck.Checks
 
             check.ShouldBeWarning();
             check.Reason.Should().Be(HealthCheckReason.DownloadClientPlatformFolder);
+            check.Message.Should().Be($"DownloadClientPlatformFolderHealthCheckMessage Test Platform 1 {platformFolder.AsOsAgnostic()}");
+        }
+
+        // A download named "snes" would be written in the folder of the Platform
+        [TestCase("c:\\Test\\snes")]
+        [TestCase("c:\\Test\\Jeux\\snes")]
+        public void should_return_warning_if_downloading_to_a_folder_that_holds_a_platform_folder(string platformFolder)
+        {
+            GivenPlatformFolders(platformFolder.AsOsAgnostic());
+
+            var check = Subject.Check();
+
+            check.ShouldBeWarning();
+            check.Reason.Should().Be(HealthCheckReason.DownloadClientPlatformFolder);
+            check.Message.Should().Be($"DownloadClientHoldsPlatformFolderHealthCheckMessage Test {_downloadRootPath} Platform 1 {platformFolder.AsOsAgnostic()}");
+        }
+
+        [Test]
+        public void should_check_every_folder_of_a_client()
+        {
+            _clientStatus.OutputRootFolders = [new OsPath(_downloadRootPath), new OsPath("d:\\Jeux\\snes\\Downloads".AsOsAgnostic())];
+            GivenPlatformFolders("e:\\Jeux\\nes".AsOsAgnostic(), "d:\\Jeux\\snes".AsOsAgnostic());
+
+            Subject.Check().ShouldBeWarning("Platform 2");
         }
 
         [TestCase("c:\\Tes")]
         [TestCase("c:\\Test2")]
+        [TestCase("d:\\Test")]
         public void should_return_ok_if_not_downloading_to_a_platform_folder(string platformFolder)
         {
             GivenPlatformFolders(platformFolder.AsOsAgnostic());

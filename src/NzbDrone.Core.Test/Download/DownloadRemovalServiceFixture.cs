@@ -24,7 +24,7 @@ namespace NzbDrone.Core.Test.Download
 
             Mocker.GetMock<IRootFolderService>()
                   .Setup(s => s.All())
-                  .Returns([new RootFolder { Path = @"C:\Games".AsOsAgnostic() }]);
+                  .Returns([]);
 
             GivenPlatformFolders(@"C:\Games\pc".AsOsAgnostic(), @"D:\Elsewhere\ps2".AsOsAgnostic());
         }

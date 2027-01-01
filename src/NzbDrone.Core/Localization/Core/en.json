@@ -494,6 +494,7 @@
   "DownloadClientFreeboxSettingsHostHelpText": "Hostname or host IP address of the Freebox, defaults to '{url}' (will only work if on same network)",
   "DownloadClientFreeboxSettingsPortHelpText": "Port used to access Freebox interface, defaults to '{port}'",
   "DownloadClientGameTagHelpText": "Only use this download client for games with at least one matching tag. Leave blank to use with all games.",
+  "DownloadClientHoldsPlatformFolderHealthCheckMessage": "Download client {downloadClientName} places downloads in {downloadFolderPath}, which holds the folder of {platformName}, {platformFolderPath}. A download could end up among the games: choose another folder for the downloads.",
   "DownloadClientItemErrorMessage": "{clientName} is reporting an error: {message}",
   "DownloadClientNzbVortexMultipleFilesMessage": "Download contains multiple files and is not in a job folder: {outputPath}",
   "DownloadClientNzbgetSettingsAddPausedHelpText": "This option requires at least NzbGet version 16.0",

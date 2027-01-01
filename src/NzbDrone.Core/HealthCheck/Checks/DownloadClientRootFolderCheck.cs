@@ -27,11 +27,13 @@ namespace NzbDrone.Core.HealthCheck.Checks
         private readonly IProvideDownloadClient _downloadClientProvider;
         private readonly IRootFolderService _rootFolderService;
         private readonly IPlatformService _platformService;
+        private readonly IPlatformFolderService _platformFolderService;
         private readonly Logger _logger;
 
         public DownloadClientRootFolderCheck(IProvideDownloadClient downloadClientProvider,
                                              IRootFolderService rootFolderService,
                                              IPlatformService platformService,
+                                             IPlatformFolderService platformFolderService,
                                              Logger logger,
                                              ILocalizationService localizationService)
             : base(localizationService)
@@ -39,6 +41,7 @@ namespace NzbDrone.Core.HealthCheck.Checks
             _downloadClientProvider = downloadClientProvider;
             _rootFolderService = rootFolderService;
             _platformService = platformService;
+            _platformFolderService = platformFolderService;
             _logger = logger;
         }
 
@@ -70,6 +73,27 @@ namespace NzbDrone.Core.HealthCheck.Checks
                                 { "platformFolderPath", platformFolder.Path }
                             }),
                             "#downloads-in-root-folder");
+                    }
+
+                    foreach (var downloadFolder in status.OutputRootFolders)
+                    {
+                        var heldFolder = _platformFolderService.FindHeldBy(downloadFolder.FullPath);
+
+                        // A download with the name of the folder of the Platform would be written among its games
+                        if (heldFolder != null)
+                        {
+                            return new HealthCheck(GetType(),
+                                HealthCheckResult.Warning,
+                                HealthCheckReason.DownloadClientPlatformFolder,
+                                _localizationService.GetLocalizedString("DownloadClientHoldsPlatformFolderHealthCheckMessage", new Dictionary<string, object>
+                                {
+                                    { "downloadClientName", client.Definition.Name },
+                                    { "downloadFolderPath", downloadFolder.FullPath },
+                                    { "platformName", heldFolder.PlatformName },
+                                    { "platformFolderPath", heldFolder.Path }
+                                }),
+                                "#downloads-in-root-folder");
+                        }
                     }
 
                     var folders = rootFolders.Where(r => status.OutputRootFolders.Any(folder => r.Path.PathEquals(folder.FullPath) || r.Path.IsParentPath(folder.FullPath)));
