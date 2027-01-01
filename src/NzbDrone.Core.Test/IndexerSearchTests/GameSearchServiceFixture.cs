@@ -27,7 +27,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                       {
                           Id = 1,
                           Title = "Title",
-                          Ports = new List<Port>()
+                          Monitored = true
                       };
 
             _platform = PreferenceProfileTestHelpers.GetPlatform();
@@ -47,58 +47,107 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                   .ReturnsAsync(new ProcessedDecisions(new List<DownloadDecision>(), new List<DownloadDecision>(), new List<DownloadDecision>()));
         }
 
-        [Test]
-        public void should_only_include_monitored_ports()
+        private void GivenContents(params Content[] contents)
         {
-            _game.Ports = new List<Port>
-                              {
-                                  new Port { PlatformId = 0, Monitored = false },
-                                  new Port { PlatformId = 1, Monitored = true }
-                              };
+            Mocker.GetMock<IContentService>()
+                  .Setup(s => s.GetContentByGame(_game.Id))
+                  .Returns(contents.ToList());
+        }
 
+        private void VerifySearched(int platformId, bool missingOnly, Times times)
+        {
+            Mocker.GetMock<ISearchForReleases>()
+                  .Verify(v => v.PortSearch(_game.Id, platformId, missingOnly, true, true, false, It.IsAny<SearchedReleases>()), times);
+        }
+
+        private void Search()
+        {
             Subject.Execute(new GameSearchCommand { GameId = _game.Id, Trigger = CommandTrigger.Manual });
+        }
+
+        private void VerifyNothingSearched()
+        {
+            Mocker.GetMock<ISearchForReleases>()
+                  .Verify(v => v.PortSearch(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<SearchedReleases>()), Times.Never());
 
             Mocker.GetMock<ISearchForReleases>()
-                .Verify(v => v.PortSearch(_game.Id, It.IsAny<int>(), false, true, true, false, It.IsAny<SearchedReleases>()), Times.Exactly(_game.Ports.Count(s => s.Monitored)));
+                  .Verify(v => v.ContentSearch(It.IsAny<Content>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<SearchedReleases>()), Times.Never());
+        }
+
+        [Test]
+        public void should_search_each_platform_with_a_monitored_content_once()
+        {
+            GivenContents(
+                new Content { PlatformId = 1, Monitored = true },
+                new Content { PlatformId = 1, Monitored = true },
+                new Content { PlatformId = 2, Monitored = false });
+
+            Search();
+
+            VerifySearched(1, false, Times.Once());
+            VerifySearched(2, false, Times.Never());
+        }
+
+        // A content can be monitored on its own: the flag of its port plays no part
+        [Test]
+        public void should_search_a_monitored_content_of_an_unmonitored_port()
+        {
+            _game.Ports = new List<Port>
+            {
+                new Port { PlatformId = 1, Monitored = false },
+                new Port { PlatformId = 2, Monitored = true }
+            };
+
+            GivenContents(
+                new Content { PlatformId = 1, Monitored = true },
+                new Content { PlatformId = 2, Monitored = false });
+
+            Search();
+
+            VerifySearched(1, false, Times.Once());
+            VerifySearched(2, false, Times.Never());
+        }
+
+        [Test]
+        public void should_not_search_an_unmonitored_game()
+        {
+            _game.Monitored = false;
+            GivenContents(new Content { PlatformId = 1, Monitored = true });
+
+            Search();
+
+            VerifyNothingSearched();
         }
 
         [Test]
         public void should_only_search_missing_if_profile_does_not_allow_upgrades()
         {
-            _game.Ports = new List<Port>
-            {
-                new Port { PlatformId = 0, Monitored = false },
-                new Port { PlatformId = 1, Monitored = true }
-            };
-
             _platform.PreferenceProfile.UpgradeAllowed = false;
+            GivenContents(new Content { PlatformId = 1, Monitored = true });
 
-            Subject.Execute(new GameSearchCommand { GameId = _game.Id, Trigger = CommandTrigger.Manual });
+            Search();
 
-            Mocker.GetMock<ISearchForReleases>()
-                .Verify(v => v.PortSearch(_game.Id, It.IsAny<int>(), true, true, true, false, It.IsAny<SearchedReleases>()), Times.Exactly(_game.Ports.Count(s => s.Monitored)));
+            VerifySearched(1, true, Times.Once());
         }
 
         [Test]
-        public void should_start_with_lower_ports_first()
+        public void should_start_with_lower_platforms_first()
         {
-            var portOrder = new List<int>();
+            var platformOrder = new List<int>();
 
-            _game.Ports = new List<Port>
-                              {
-                                  new Port { PlatformId = 3, Monitored = true },
-                                  new Port { PlatformId = 1, Monitored = true },
-                                  new Port { PlatformId = 2, Monitored = true }
-                              };
+            GivenContents(
+                new Content { PlatformId = 3, Monitored = true },
+                new Content { PlatformId = 1, Monitored = true },
+                new Content { PlatformId = 2, Monitored = true });
 
             Mocker.GetMock<ISearchForReleases>()
                   .Setup(s => s.PortSearch(_game.Id, It.IsAny<int>(), false, true, true, false, It.IsAny<SearchedReleases>()))
                   .ReturnsAsync(new List<DownloadDecision>())
-                  .Callback<int, int, bool, bool, bool, bool, SearchedReleases>((gameId, platformId, missingOnly, monitoredOnly, userInvokedSearch, interactiveSearch, searched) => portOrder.Add(platformId));
+                  .Callback<int, int, bool, bool, bool, bool, SearchedReleases>((gameId, platformId, missingOnly, monitoredOnly, userInvokedSearch, interactiveSearch, searched) => platformOrder.Add(platformId));
 
-            Subject.Execute(new GameSearchCommand { GameId = _game.Id, Trigger = CommandTrigger.Manual });
+            Search();
 
-            portOrder.First().Should().Be(_game.Ports.OrderBy(s => s.PlatformId).First().PlatformId);
+            platformOrder.Should().Equal(1, 2, 3);
         }
     }
 }

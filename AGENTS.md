@@ -208,7 +208,9 @@ non vérifié s'écrit « À CONFIRMER ».
   ou non à part, et `GameService.UpdateGame` applique l'état d'un Portage à
   ses Contenus seulement si cet état change. `PUT /game/{id}/port`
   l'applique donc toujours. À l'écran, un Portage est surveillé quand son
-  jeu de base l'est (relevé dans le code le 2026-12-31 sur #19).
+  jeu de base l'est ; `GameSearchService` cherche les Plateformes qui ont un
+  Contenu surveillé. L'index des Jeux (filtres, fenêtre des Portages) lit
+  encore `Port.Monitored` (relevé dans le code le 2027-01-01 sur #19).
 - Un `.Returns<T1, T2, …>(…)` de Moq qui liste les types des paramètres
   compile encore quand la méthode simulée perd un paramètre, et échoue à
   l'exécution (« Invalid callback. Setup on method with 5 parameter(s) »).
