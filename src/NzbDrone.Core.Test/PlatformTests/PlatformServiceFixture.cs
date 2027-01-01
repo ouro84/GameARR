@@ -230,6 +230,12 @@ namespace NzbDrone.Core.Test.PlatformTests
         [TestCase(19, "snes")]
         [TestCase(58, "snes")]
         [TestCase(6, "pc")]
+        [TestCase(14, "mac")]
+        [TestCase(3, "linux")]
+        [TestCase(37, "3ds")]
+        [TestCase(137, "3ds")]
+        [TestCase(20, "ds")]
+        [TestCase(159, "ds")]
         public void should_find_platform_by_igdb_id(int igdbId, string expected)
         {
             Start();
@@ -245,13 +251,13 @@ namespace NzbDrone.Core.Test.PlatformTests
             Subject.FindByKey("android").Should().BeNull();
         }
 
-        // Mac
+        // Android
         [Test]
         public void should_not_find_unknown_igdb_id()
         {
             Start();
 
-            Subject.FindByIgdbId(14).Should().BeNull();
+            Subject.FindByIgdbId(34).Should().BeNull();
         }
     }
 }

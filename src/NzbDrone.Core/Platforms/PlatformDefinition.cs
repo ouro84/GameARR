@@ -19,6 +19,9 @@ public record PlatformDefinition(
     bool IsSupported = true,
     bool ReadsPlaylists = false)
 {
+    // PC, Mac and Linux: nothing tells the files of a game from the others
+    public bool AcceptsAnyFormat => Formats.Count == 0;
+
     public bool IsUnreadableByEsDe(string format)
     {
         return UnreadableFormats?.Contains(format) == true;

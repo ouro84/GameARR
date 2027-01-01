@@ -10,7 +10,7 @@ Metadata comes from IGDB.
 
 ## Scope of v1
 
-- PC and emulated platforms. Other platforms (PS5, Xbox Series) appear in the
+- PC, Mac, Linux and emulated platforms. Other platforms (PS5, Xbox Series) appear in the
   catalogue but cannot be downloaded in v1.
 - Torrent and Usenet download clients, indexers through Prowlarr.
 - English and French user interface.

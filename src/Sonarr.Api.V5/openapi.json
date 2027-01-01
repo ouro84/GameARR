@@ -8449,7 +8449,6 @@
           "notAGame",
           "multipleGames",
           "noBaseGame",
-          "macOrLinux",
           "recomp",
           "unknownPlatform",
           "unsupportedPlatform",
@@ -10389,9 +10388,6 @@
             "type": "boolean"
           },
           "isRecomp": {
-            "type": "boolean"
-          },
-          "isMacOrLinux": {
             "type": "boolean"
           }
         },

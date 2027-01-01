@@ -336,6 +336,19 @@ non vérifié s'écrit « À CONFIRMER ».
   historique, client de téléchargement) n'a plus cette catégorie : prends
   la Plateforme ou les Contenus de la release récupérée, sans la deviner
   (relevé le 2026-12-30 sur #4).
+- Une release Mac ou Linux se reconnaît à son nom : l'indexeur mesuré range
+  ces jeux en 4000, comme ceux pour Windows (`[macOS Multi]`,
+  `[Linux MULTI PORTABLE]`, `Titre.Linux-GROUPE`). La catégorie 4030 sans
+  label donne Mac ; aucune ne désigne Linux. Un nom qui cite Windows avec un
+  autre système donne PC, un nom qui cite Mac et Linux sans Windows ne donne
+  aucune Plateforme (mesuré le 2027-01-01 sur 525 titres, #148).
+- Mac et Linux n'ont aucun format, comme PC (`AcceptsAnyFormat`). Un `.exe` y
+  est accepté parmi d'autres fichiers, jamais seul. Le dossier d'une
+  application Mac garde son suffixe `.app`, sans lequel macOS ne l'ouvre plus
+  (décidé le 2027-01-01 sur #148).
+- `EsDeFolder` vaut `null` pour Mac et Linux : aucun système d'ES-DE ne leur
+  correspond, `macintosh` désigne les anciens Macintosh (lu le 2027-01-01 dans
+  `es_systems.xml` pour Windows, Linux et macOS).
 - `DiskElementService` est le seul endroit qui décide si un chemin est un
   jeu, et s'il s'agit d'un fichier ou d'un dossier (ADR 0007). Les
   extensions viennent des formats de `PlatformCatalog`, par

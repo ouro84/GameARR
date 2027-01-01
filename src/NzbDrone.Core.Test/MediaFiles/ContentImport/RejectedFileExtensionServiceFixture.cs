@@ -49,11 +49,16 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport
             rejection.Message.Should().Contain(".bat");
         }
 
-        [TestCase("setup.exe")]
-        [TestCase("Supraland-PLAZA/SETUP.EXE")]
-        public void should_not_return_rejection_for_the_program_of_a_pc_game(string file)
+        // A Mac or a Linux game may hold Windows programs: a game made with Mono, or run by Wine
+        [TestCase("pc", "setup.exe")]
+        [TestCase("pc", "Supraland-PLAZA/SETUP.EXE")]
+        [TestCase("mac", "Game.app/Contents/Resources/Game.exe")]
+        [TestCase("mac", "Game.dmg")]
+        [TestCase("linux", "game/Game.exe")]
+        [TestCase("linux", "Game.AppImage")]
+        public void should_not_return_rejection_for_the_program_of_a_computer_game(string platformKey, string file)
         {
-            Subject.GetRejection([file], new Platform { Key = "pc" }).Should().BeNull();
+            Subject.GetRejection([file], new Platform { Key = platformKey }).Should().BeNull();
         }
 
         [TestCase("ps2")]
@@ -69,14 +74,14 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport
             Subject.GetRejection(["setup.exe"]).Reason.Should().Be(ImportRejectionReason.ExecutableFile);
         }
 
-        [TestCase("install.bat", ImportRejectionReason.ExecutableFile)]
-        [TestCase("install.cmd", ImportRejectionReason.ExecutableFile)]
-        [TestCase("install.sh", ImportRejectionReason.ExecutableFile)]
-        [TestCase("setup.lnk", ImportRejectionReason.DangerousFile)]
-        [TestCase("setup.scr", ImportRejectionReason.DangerousFile)]
-        public void should_return_rejection_for_the_other_extensions_in_a_pc_game(string file, ImportRejectionReason reason)
+        [Test]
+        public void should_return_rejection_for_the_other_extensions_in_a_computer_game([Values("pc", "mac", "linux")] string platformKey,
+                                                                                        [Values("install.bat", "install.cmd", "install.sh", "setup.lnk", "setup.scr")] string file)
         {
-            Subject.GetRejection(["setup.exe", file], new Platform { Key = "pc" }).Reason.Should().Be(reason);
+            var reason = file.StartsWith("setup") ? ImportRejectionReason.DangerousFile : ImportRejectionReason.ExecutableFile;
+
+            Subject.GetRejection([file], new Platform { Key = platformKey }).Reason.Should().Be(reason);
+            Subject.GetRejection(["game.bin", file], new Platform { Key = platformKey }).Reason.Should().Be(reason);
         }
 
         [Test]

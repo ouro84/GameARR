@@ -56,7 +56,6 @@ namespace NzbDrone.Core.Test.Download.Pending
                     Contents = [ContentType.BaseGame, ContentType.Update],
                     HasMultipleGames = true,
                     IsRecomp = true,
-                    IsMacOrLinux = true,
                 })
                 .With(r => r.Release = new ReleaseInfo())
                 .With(r => r.AdditionalInfo = new PendingReleaseAdditionalInfo

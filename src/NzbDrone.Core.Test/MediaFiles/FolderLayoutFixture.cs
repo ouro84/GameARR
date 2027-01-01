@@ -338,6 +338,25 @@ namespace NzbDrone.Core.Test.MediaFiles
             VerifySource(import, files);
         }
 
+        // Without its suffix, macOS no longer takes the folder for an application
+        [Test]
+        public void should_keep_the_suffix_of_a_mac_application([Values] Import import)
+        {
+            _download = Path.Combine(Downloads, "FF7.app");
+
+            var game = GivenGameOn("mac", out var platformId);
+
+            WriteGame(_download, "Contents/Info.plist", "Contents/MacOS/FF7");
+
+            var files = Read(_download);
+
+            ImportGame(game, platformId, import).Result.Should().Be(ImportResultType.Imported);
+
+            VerifyElements("mac", Name + ".app");
+            Read(GetPath($"mac/{Name}.app")).Should().BeEquivalentTo(files);
+            VerifySource(import, files);
+        }
+
         [Test]
         public void should_replace_a_game_by_one_with_another_layout([Values] bool hadSeveralDiscs, [Values] bool hasSeveralDiscs)
         {
@@ -493,6 +512,20 @@ namespace NzbDrone.Core.Test.MediaFiles
             Read(Library).Should().BeEquivalentTo(files);
             GetLinkedName(game, platformId).Should().Be("FF7.m3u");
             ExceptionVerification.IgnoreWarns();
+        }
+
+        [TestCase("mac", "FF7.app", Name + ".app")]
+        [TestCase("mac", "FF7", Name)]
+        [TestCase("linux", "FF7.app", Name)]
+        public void should_only_keep_the_suffix_of_a_renamed_application_on_mac(string platformKey, string folder, string expected)
+        {
+            var game = GivenGameOn(platformKey, out var platformId);
+
+            GivenFiles($"{platformKey}/{folder}/Contents/Info.plist", $"{platformKey}/{folder}/Contents/MacOS/FF7");
+            Rename(GivenLinked(game, $"{platformKey}/{folder}", true));
+
+            VerifyElements(platformKey, expected);
+            GetLinkedName(game, platformId).Should().Be(expected);
         }
 
         [Test]

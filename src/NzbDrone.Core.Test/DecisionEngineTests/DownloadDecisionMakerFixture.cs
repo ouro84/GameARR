@@ -282,7 +282,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         [TestCase("[PSX].[PACK].Resident.Evil.[NTSC.PAL].[ISO]", 1000, DownloadRejectionReason.MultipleGames)]
         [TestCase("[SWITCH] Snowrunner.Update.v1.26.10-SUXXORS [EU-US-JP - MULTi] NSP", 1000, DownloadRejectionReason.NoBaseGame)]
         [TestCase("[Switch] MONSTER_HUNTER_RISE_DLC_Unlocker_NSW-VENOM [EU - MULTi] NSP", 1000, DownloadRejectionReason.NoBaseGame)]
-        [TestCase("Hollow Knight v1.5.12620 [macOS Multi] [GOG]", 4000, DownloadRejectionReason.MacOrLinux)]
+        [TestCase("Third Game v1.0 [macOS][Linux]", 4000, DownloadRejectionReason.UnknownPlatform, Description = "Not measured")]
         [TestCase("[Dreamcast 2] Resident Evil [EU] ISO", 4000, DownloadRejectionReason.UnknownPlatform)]
         [TestCase("Supraland-PLAZA", 1000, DownloadRejectionReason.UnknownPlatform)]
         [TestCase("The.Legend.of.Zelda.Breath.of.the.Wild-ElAmigos [RECOMPILED]", 4000, DownloadRejectionReason.Recomp)]

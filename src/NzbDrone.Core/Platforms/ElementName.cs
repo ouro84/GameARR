@@ -14,7 +14,10 @@ public static class ElementName
     public const string PlaylistSuffix = ".m3u";
     public const string Ps3Suffix = ".ps3";
 
-    private static readonly string[] FolderSuffixes = [PlaylistSuffix, Ps3Suffix];
+    // macOS only takes a folder for an application with this ending
+    public const string MacApplicationSuffix = ".app";
+
+    private static readonly string[] FolderSuffixes = [PlaylistSuffix, Ps3Suffix, MacApplicationSuffix];
 
     // Path.Combine would accept an empty or absolute path, and give a folder that holds other games.
     // Windows drops the dots and the spaces at the end of a name: "..." and ". " name the folder itself.
