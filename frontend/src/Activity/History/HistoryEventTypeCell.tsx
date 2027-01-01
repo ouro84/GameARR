@@ -21,10 +21,17 @@ function getIconName(eventType: HistoryEventType, data: HistoryData) {
       return icons.DOWNLOADED;
     case 'downloadFailed':
       return icons.DOWNLOADING;
+
     case 'contentFileDeleted':
-      return (data as ContentFileDeletedHistory).reason === 'MissingFromDisk'
-        ? icons.FILE_MISSING
-        : icons.DELETE;
+      switch ((data as ContentFileDeletedHistory).reason) {
+        case 'MissingFromDisk':
+          return icons.FILE_MISSING;
+        case 'Unlinked':
+          return icons.UNLINK;
+        default:
+          return icons.DELETE;
+      }
+
     case 'contentFileRenamed':
       return icons.ORGANIZE;
     case 'downloadIgnored':
@@ -56,10 +63,17 @@ function getTooltip(eventType: HistoryEventType, data: HistoryData) {
       return translate('ContentImportedTooltip');
     case 'downloadFailed':
       return translate('DownloadFailedContentTooltip');
+
     case 'contentFileDeleted':
-      return (data as ContentFileDeletedHistory).reason === 'MissingFromDisk'
-        ? translate('ContentFileMissingTooltip')
-        : translate('ContentFileDeletedTooltip');
+      switch ((data as ContentFileDeletedHistory).reason) {
+        case 'MissingFromDisk':
+          return translate('ContentFileMissingTooltip');
+        case 'Unlinked':
+          return translate('ContentFileUnlinkedTooltip');
+        default:
+          return translate('ContentFileDeletedTooltip');
+      }
+
     case 'contentFileRenamed':
       return translate('ContentFileRenamedTooltip');
     case 'downloadIgnored':

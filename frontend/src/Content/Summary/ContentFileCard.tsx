@@ -22,7 +22,11 @@ import styles from './ContentFileCard.module.css';
 interface ContentFileCardProps {
   contentFile: ContentFile;
   deleteError: ApiError | null;
+  isUnlinking: boolean;
+  unlinkError: ApiError | null;
   onDeleteContentFile(): void;
+  onUnlinkContentFile(onSuccess: () => void): void;
+  onUnlinkModalClose(): void;
 }
 
 function getSeparatorIndex(path: string) {
@@ -64,7 +68,11 @@ function FileChip({ label, className, title, children }: FileChipProps) {
 function ContentFileCard({
   contentFile,
   deleteError,
+  isUnlinking,
+  unlinkError,
   onDeleteContentFile,
+  onUnlinkContentFile,
+  onUnlinkModalClose,
 }: ContentFileCardProps) {
   const {
     path,
@@ -88,6 +96,24 @@ function ContentFileCard({
     onDeleteContentFile();
     setRemoveContentFileModalClosed();
   }, [onDeleteContentFile, setRemoveContentFileModalClosed]);
+
+  const [
+    isUnlinkContentFileModalOpen,
+    setUnlinkContentFileModalOpen,
+    setUnlinkContentFileModalClosed,
+  ] = useModalOpenState(false);
+
+  // The modal stays open until the server answers, so that a refusal is read
+  const handleUnlinkContentFileConfirm = useCallback(() => {
+    onUnlinkContentFile(setUnlinkContentFileModalClosed);
+  }, [onUnlinkContentFile, setUnlinkContentFileModalClosed]);
+
+  const handleUnlinkContentFileCancel = useCallback(() => {
+    if (!isUnlinking) {
+      onUnlinkModalClose();
+      setUnlinkContentFileModalClosed();
+    }
+  }, [isUnlinking, onUnlinkModalClose, setUnlinkContentFileModalClosed]);
 
   const folder = getFolder(path);
 
@@ -121,7 +147,19 @@ function ContentFileCard({
 
         <div className={styles.actions}>
           <Button
-            className={styles.deleteButton}
+            className={styles.iconButton}
+            kind={kinds.DEFAULT}
+            size={sizes.SMALL}
+            outline={true}
+            title={translate('UnlinkContentFileFromGame')}
+            aria-label={translate('UnlinkContentFileFromGame')}
+            onPress={setUnlinkContentFileModalOpen}
+          >
+            <Icon name={icons.UNLINK} size={13} />
+          </Button>
+
+          <Button
+            className={styles.iconButton}
             kind={kinds.DANGER}
             size={sizes.SMALL}
             outline={true}
@@ -208,6 +246,30 @@ function ContentFileCard({
         confirmLabel={translate('Delete')}
         onConfirm={handleRemoveContentFilePress}
         onCancel={setRemoveContentFileModalClosed}
+      />
+
+      <ConfirmModal
+        isOpen={isUnlinkContentFileModalOpen}
+        kind={kinds.PRIMARY}
+        title={translate('UnlinkContentFile')}
+        message={
+          <>
+            {translate('UnlinkContentFileMessage', { path })}
+
+            {unlinkError ? (
+              <Alert kind={kinds.DANGER}>
+                {getErrorMessage(
+                  unlinkError,
+                  translate('UnlinkContentFileError')
+                )}
+              </Alert>
+            ) : null}
+          </>
+        }
+        confirmLabel={translate('Unlink')}
+        isSpinning={isUnlinking}
+        onConfirm={handleUnlinkContentFileConfirm}
+        onCancel={handleUnlinkContentFileCancel}
       />
     </div>
   );

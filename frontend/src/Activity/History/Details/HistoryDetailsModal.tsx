@@ -7,13 +7,17 @@ import ModalContent from 'Components/Modal/ModalContent';
 import ModalFooter from 'Components/Modal/ModalFooter';
 import ModalHeader from 'Components/Modal/ModalHeader';
 import { kinds } from 'Helpers/Props';
-import { HistoryData, HistoryEventType } from 'typings/History';
+import {
+  ContentFileDeletedHistory,
+  HistoryData,
+  HistoryEventType,
+} from 'typings/History';
 import translate from 'Utilities/String/translate';
 import { useMarkAsFailed } from '../useHistory';
 import HistoryDetails from './HistoryDetails';
 import styles from './HistoryDetailsModal.module.css';
 
-function getHeaderTitle(eventType: HistoryEventType) {
+function getHeaderTitle(eventType: HistoryEventType, data: HistoryData) {
   switch (eventType) {
     case 'grabbed':
       return translate('Grabbed');
@@ -22,7 +26,9 @@ function getHeaderTitle(eventType: HistoryEventType) {
     case 'downloadFolderImported':
       return translate('ContentImported');
     case 'contentFileDeleted':
-      return translate('ContentFileDeleted');
+      return (data as ContentFileDeletedHistory).reason === 'Unlinked'
+        ? translate('ContentFileUnlinked')
+        : translate('ContentFileDeleted');
     case 'contentFileRenamed':
       return translate('ContentFileRenamed');
     case 'downloadIgnored':
@@ -64,7 +70,7 @@ function HistoryDetailsModal(props: HistoryDetailsModalProps) {
   return (
     <Modal isOpen={isOpen} onModalClose={onModalClose}>
       <ModalContent onModalClose={onModalClose}>
-        <ModalHeader>{getHeaderTitle(eventType)}</ModalHeader>
+        <ModalHeader>{getHeaderTitle(eventType, data)}</ModalHeader>
 
         <ModalBody>
           <HistoryDetails

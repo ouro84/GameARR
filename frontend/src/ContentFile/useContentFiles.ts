@@ -89,6 +89,42 @@ export const useDeleteContentFiles = () => {
   };
 };
 
+export const useUnlinkContentFiles = (contentEntity: ContentEntity) => {
+  const queryClient = useQueryClient();
+
+  const { mutate, error, isPending, reset } = useApiMutation<
+    unknown,
+    ContentFileIds
+  >({
+    path: '/contentFile/unlink',
+    method: 'POST',
+    mutationOptions: {
+      // Some files may be unlinked even when others were refused
+      onSettled: () => {
+        queryClient.invalidateQueries({ queryKey: ['/contentFile'] });
+        queryClient.invalidateQueries({ queryKey: ['/manualimport'] });
+        queryClient.invalidateQueries({ queryKey: ['/content'] });
+        queryClient.invalidateQueries({ queryKey: ['/game'] });
+        queryClient.invalidateQueries({ queryKey: ['/libraryimport'] });
+
+        const contentQueryKey = getQueryKey(contentEntity);
+
+        // Without a key every query in the cache would be invalidated
+        if (contentQueryKey) {
+          queryClient.invalidateQueries({ queryKey: contentQueryKey });
+        }
+      },
+    },
+  });
+
+  return {
+    unlinkContentFiles: mutate,
+    isUnlinking: isPending,
+    unlinkError: error,
+    resetUnlinkError: reset,
+  };
+};
+
 export const useUpdateContentFiles = () => {
   const queryClient = useQueryClient();
 

@@ -87,7 +87,7 @@
   height: 28px;
 }
 
-.deleteButton {
+.iconButton {
   composes: actionButton;
 
   padding: 0;
@@ -175,15 +175,12 @@
   }
 
   .actions {
+    justify-content: flex-end;
     order: 1;
 
     margin-top: 14px;
     padding-top: 14px;
     border-top: 1px solid var(--borderColor);
-  }
-
-  .deleteButton {
-    margin-left: auto;
   }
 
   .formats {
