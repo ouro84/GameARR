@@ -241,6 +241,14 @@ non vérifié s'écrit « À CONFIRMER ».
   `PropertyName` d'une `ValidationFailure` écrite dans `Core` suit le
   nom du champ de la ressource, sinon l'erreur ne s'affiche sous aucun
   champ (mesuré le 2026-12-22 sur #16).
+- Les noms partagés avec ce qui n'est pas compilé ensemble (variables
+  d'environnement et de script, en-tête `X-GameARR-Client`,
+  `window.GameARR`, adresse du calendrier) n'ont aucun repli sur les
+  anciens noms ; `ContractNameFixture` (`Host.Test`) échoue quand un seul
+  côté est renommé. Une `StringDictionary` met ses clés en minuscules :
+  un script reçoit `gamearr_eventtype`, que Windows lit sans égard à la
+  casse, et un test qui filtre les noms les cherche en minuscules (mesuré
+  le 2027-01-01 sur #135).
 - Le nom d'un fichier `*.module.css` sort du frontend : Vite en tire le
   nom de la classe (`[name]_[local]_[hash]`), que `MainPagesTest.cs`
   (`Automation.Test`) cherche par `div[class*='GameIndex']`. Une classe
