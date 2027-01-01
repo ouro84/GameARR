@@ -1,8 +1,8 @@
 {
   "openapi": "3.0.4",
   "info": {
-    "title": "Sonarr",
-    "description": "Sonarr API docs - The v5 API docs apply to Sonarr v5 only.",
+    "title": "GameARR",
+    "description": "GameARR API docs, for version 5 of the API.",
     "license": {
       "name": "GPL-3.0",
       "url": "https://github.com/Sonarr/Sonarr/blob/develop/LICENSE"
