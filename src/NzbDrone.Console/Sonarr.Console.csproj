@@ -4,7 +4,7 @@
     <AssemblyName>GameARR.Console</AssemblyName>
     <TargetFrameworks>net10.0</TargetFrameworks>
 
-    <ApplicationIcon>..\NzbDrone.Host\Sonarr.ico</ApplicationIcon>
+    <ApplicationIcon>..\NzbDrone.Host\GameARR.ico</ApplicationIcon>
   </PropertyGroup>
   <PropertyGroup Condition="!$(RuntimeIdentifier.StartsWith('win'))">
     <AssemblyName>GameARR</AssemblyName>

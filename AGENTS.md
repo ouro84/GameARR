@@ -18,6 +18,13 @@ l'interface. Dans les textes traduits, écris `{appName}`.
 `ContractNameFixture` échoue si un texte de `en.json` ou `fr.json` nomme
 Sonarr hors des crédits et des liens.
 
+Le logo a une seule source, `Logo/GameARR.svg` : `scripts/render-logo.py`
+en tire toutes les icônes. La couleur de GameARR est le violet `#8b5cf6`
+(teinte 293 dans `themes.css`, `--accent`) ; le bleu y reste la couleur des
+informations, `--infoColor`. Les notifications envoient l'adresse publique du
+logo (`NotificationLogo`), lue sur la branche `main` (décidé le 2027-01-01
+sur #135).
+
 ## Code hérité de Sonarr
 
 GameARR ne lit ni ne touche rien qui appartient à Sonarr, qui peut tourner sur
