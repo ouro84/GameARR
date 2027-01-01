@@ -21,7 +21,6 @@ namespace NzbDrone.Common.Processes
         void OpenDefaultBrowser(string url);
         void WaitForExit(Process process);
         void SetPriority(int processId, ProcessPriorityClass priority);
-        void KillAll(string processName);
         void Kill(int processId);
         bool Exists(int processId);
         bool Exists(string processName);
@@ -35,8 +34,8 @@ namespace NzbDrone.Common.Processes
     {
         private readonly Logger _logger;
 
-        public const string SONARR_PROCESS_NAME = "Sonarr";
-        public const string SONARR_CONSOLE_PROCESS_NAME = "Sonarr.Console";
+        public const string GAMEARR_PROCESS_NAME = "GameARR";
+        public const string GAMEARR_CONSOLE_PROCESS_NAME = "GameARR.Console";
 
         public ProcessProvider(Logger logger)
         {
@@ -274,25 +273,6 @@ namespace NzbDrone.Common.Processes
             _logger.Info("[{0}]: Waiting for exit", process.Id);
             process.WaitForExit();
             _logger.Info("[{0}]: Process terminated successfully", process.Id);
-        }
-
-        public void KillAll(string processName)
-        {
-            var processes = GetProcessesByName(processName);
-
-            _logger.Debug("Found {0} processes to kill", processes.Count);
-
-            foreach (var processInfo in processes)
-            {
-                if (processInfo.Id == GetCurrentProcessId())
-                {
-                    _logger.Debug("Tried killing own process, skipping: {0} [{1}]", processInfo.Id, processInfo.ProcessName);
-                    continue;
-                }
-
-                _logger.Debug("Killing process: {0} [{1}]", processInfo.Id, processInfo.ProcessName);
-                Kill(processInfo.Id);
-            }
         }
 
         private ProcessInfo ConvertToProcessInfo(Process process)

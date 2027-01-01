@@ -135,17 +135,17 @@ namespace NzbDrone.Common.Test
         [Test]
         [Platform(Exclude = "MacOsX")]
         [Retry(3)]
-        public void kill_all_should_kill_all_process_with_name()
+        public void kill_should_only_stop_the_given_process()
         {
             var dummy1 = StartDummyProcess();
             var dummy2 = StartDummyProcess();
 
             Thread.Sleep(500);
 
-            Subject.KillAll(DummyApp.DUMMY_PROCCESS_NAME);
+            Subject.Kill(dummy1.Id);
 
             dummy1.HasExited.Should().BeTrue();
-            dummy2.HasExited.Should().BeTrue();
+            dummy2.HasExited.Should().BeFalse();
         }
 
         private Process StartDummyProcess()

@@ -80,6 +80,7 @@ namespace NzbDrone.Test.Common
             }
         }
 
+        // Only the process started here: another one with the same name can be the application of the user
         public void Kill()
         {
             try
@@ -105,27 +106,7 @@ namespace NzbDrone.Test.Common
             TestBase.DeleteTempFolder(AppData);
         }
 
-        public void KillAll()
-        {
-            try
-            {
-                if (_nzbDroneProcess != null)
-                {
-                    _processProvider.Kill(_nzbDroneProcess.Id);
-                }
-
-                _processProvider.KillAll(ProcessProvider.SONARR_CONSOLE_PROCESS_NAME);
-                _processProvider.KillAll(ProcessProvider.SONARR_PROCESS_NAME);
-            }
-            catch (InvalidOperationException)
-            {
-                // May happen if the process closes while being closed
-            }
-
-            TestBase.DeleteTempFolder(AppData);
-        }
-
-        private static string ConsoleExe => OsInfo.IsWindows ? "Sonarr.Console.exe" : "Sonarr";
+        private static string ConsoleExe => OsInfo.IsWindows ? "GameARR.Console.exe" : "GameARR";
 
         // A package of the tests has the application in bin. After a build, it is in _output, at
         // the place the tests have in _tests: net10.0, or net10.0/<runtime>/publish.
