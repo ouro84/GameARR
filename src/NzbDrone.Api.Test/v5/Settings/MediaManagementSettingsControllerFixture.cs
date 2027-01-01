@@ -8,7 +8,6 @@ using NzbDrone.Common.Disk;
 using NzbDrone.Common.EnvironmentInfo;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Platforms;
-using NzbDrone.Core.RootFolders;
 using NzbDrone.Core.Validation;
 using NzbDrone.Core.Validation.Paths;
 using NzbDrone.Test.Common;
@@ -28,10 +27,8 @@ public class MediaManagementSettingsControllerFixture : TestBase
             FolderWritableValidator folderWritableValidator,
             StartupFolderValidator startupFolderValidator,
             SystemFolderValidator systemFolderValidator,
-            RootFolderAncestorValidator rootFolderAncestorValidator,
-            RootFolderValidator rootFolderValidator,
             PlatformFolderOverlapValidator platformFolderOverlapValidator)
-            : base(configFileProvider, configService, pathExistsValidator, folderChmodValidator, folderWritableValidator, startupFolderValidator, systemFolderValidator, rootFolderAncestorValidator, rootFolderValidator, platformFolderOverlapValidator)
+            : base(configFileProvider, configService, pathExistsValidator, folderChmodValidator, folderWritableValidator, startupFolderValidator, systemFolderValidator, platformFolderOverlapValidator)
         {
         }
 
@@ -41,7 +38,6 @@ public class MediaManagementSettingsControllerFixture : TestBase
     [SetUp]
     public void Setup()
     {
-        Mocker.GetMock<IRootFolderService>().Setup(s => s.All()).Returns([new RootFolder { Path = @"D:\Jeux".AsOsAgnostic() }]);
         Mocker.GetMock<IAppFolderInfo>().SetupGet(s => s.StartUpFolder).Returns(@"C:\GameARR".AsOsAgnostic());
         Mocker.GetMock<IDiskProvider>().Setup(s => s.FolderExists(It.IsAny<string>())).Returns(true);
         Mocker.GetMock<IDiskProvider>().Setup(s => s.FolderWritable(It.IsAny<string>())).Returns(true);
@@ -74,11 +70,10 @@ public class MediaManagementSettingsControllerFixture : TestBase
         GetRecycleBinErrors(path).Should().Equal($"Path '{path.AsOsAgnostic()}' is {relationship} the folder of SNES: '{@"E:\Jeux\snes".AsOsAgnostic()}'");
     }
 
-    // The settings already allow it inside a root folder
     [TestCase("")]
     [TestCase(@"E:\Corbeille")]
     [TestCase(@"E:\Jeux\snes2")]
-    [TestCase(@"D:\Jeux\Corbeille")]
+    [TestCase(@"E:\Jeux\Corbeille")]
     public void should_accept_another_recycling_bin(string path)
     {
         GetRecycleBinErrors(path).Should().BeEmpty();

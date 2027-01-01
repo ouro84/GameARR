@@ -423,12 +423,18 @@ non vérifié s'écrit « À CONFIRMER ».
   (`AbandonedElementService`, décidé le 2026-12-31 sur #88).
 - `DownloadRemovalService` est le seul endroit qui demande à un client de
   téléchargement de supprimer un téléchargement avec ses données : il
-  refuse un chemin qui est dans un Jeu, ou qui contient un Jeu ou un
-  dossier racine, ou qui est égal au dossier d'une Plateforme, dedans ou
+  refuse un chemin qui est égal au dossier d'une Plateforme, dedans ou
   autour. `IsInLibrary` donne la même réponse avant tout effacement d'un
   dossier de téléchargement. La plupart des clients suppriment eux-mêmes les données,
   un contrôle dans `DownloadClientBase.DeleteItemData` ne suffirait pas
   (relevé le 2026-12-31 sur #88).
+- GameARR n'a pas de dossier racine commun : seuls les dossiers des
+  Plateformes délimitent la bibliothèque. Un réglage qui reçoit ou vide des
+  fichiers (corbeille, dossier de rTorrent) passe par
+  `PlatformFolderOverlapValidator`, et `DownloadClientPlatformFolderCheck`
+  signale un client qui télécharge dans le dossier d'une Plateforme ou autour.
+  `OutputRootFolders` est une autre notion : les dossiers où un client de
+  téléchargement écrit (décidé le 2027-01-01 sur #7).
 - `PlatformPathService` est le seul endroit qui calcule le chemin complet
   de l'élément d'un Contenu : n'écris pas
   `Path.Combine(platform.Path, file.RelativePath)`. Il lève une exception

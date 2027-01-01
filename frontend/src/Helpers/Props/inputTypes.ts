@@ -13,7 +13,6 @@ export const PATH = 'path';
 export const INDEXER_SELECT = 'indexerSelect';
 export const INDEXER_FLAGS_SELECT = 'indexerFlagsSelect';
 export const DOWNLOAD_CLIENT_SELECT = 'downloadClientSelect';
-export const ROOT_FOLDER_SELECT = 'rootFolderSelect';
 export const SELECT = 'select';
 export const GAME_TAG = 'gameTag';
 export const DYNAMIC_SELECT = 'dynamicSelect';
@@ -39,7 +38,6 @@ export const all = [
   PATH,
   INDEXER_SELECT,
   DOWNLOAD_CLIENT_SELECT,
-  ROOT_FOLDER_SELECT,
   SELECT,
   GAME_TAG,
   DYNAMIC_SELECT,
@@ -69,7 +67,6 @@ export type InputType =
   | 'indexerSelect'
   | 'indexerFlagsSelect'
   | 'downloadClientSelect'
-  | 'rootFolderSelect'
   | 'select'
   | 'gameTag'
   | 'dynamicSelect'

@@ -3111,40 +3111,6 @@
         }
       }
     },
-    "/api/v5/game/import": {
-      "post": {
-        "tags": [
-          "GameImport"
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/components/schemas/GameResource"
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/GameResource"
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/v5/game/lookup": {
       "get": {
         "tags": [
@@ -6665,111 +6631,6 @@
         }
       }
     },
-    "/api/v5/rootfolder": {
-      "post": {
-        "tags": [
-          "RootFolder"
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RootFolderResource"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Created",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RootFolderResource"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found"
-          }
-        }
-      },
-      "get": {
-        "tags": [
-          "RootFolder"
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/RootFolderResource"
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v5/rootfolder/{id}": {
-      "delete": {
-        "tags": [
-          "RootFolder"
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "No Content"
-          }
-        }
-      },
-      "get": {
-        "tags": [
-          "RootFolder"
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RootFolderResource"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found"
-          }
-        }
-      }
-    },
     "/loggedout": {
       "get": {
         "tags": [
@@ -9180,7 +9041,6 @@
           "downloadClientCheckUnableToCommunicate",
           "downloadClientPlatformFolder",
           "downloadClientRemovesCompletedDownloads",
-          "downloadClientRootFolder",
           "downloadClientSorting",
           "downloadClientStatusAllClients",
           "downloadClientStatusSingleClient",
@@ -11706,43 +11566,6 @@
         ],
         "type": "string"
       },
-      "RootFolderResource": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "path": {
-            "type": "string",
-            "nullable": true
-          },
-          "accessible": {
-            "type": "boolean"
-          },
-          "isEmpty": {
-            "type": "boolean"
-          },
-          "freeSpace": {
-            "type": "integer",
-            "format": "int64",
-            "nullable": true
-          },
-          "totalSpace": {
-            "type": "integer",
-            "format": "int64",
-            "nullable": true
-          },
-          "unmappedFolders": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/UnmappedFolder"
-            },
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
       "RuntimeMode": {
         "enum": [
           "console",
@@ -12303,24 +12126,6 @@
         },
         "additionalProperties": false
       },
-      "UnmappedFolder": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "nullable": true
-          },
-          "path": {
-            "type": "string",
-            "nullable": true
-          },
-          "relativePath": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
       "ValidationFailure": {
         "type": "object",
         "properties": {
@@ -12447,9 +12252,6 @@
       "name": "GameEditor"
     },
     {
-      "name": "GameImport"
-    },
-    {
       "name": "GameLookup"
     },
     {
@@ -12550,9 +12352,6 @@
     },
     {
       "name": "RenameContent"
-    },
-    {
-      "name": "RootFolder"
     },
     {
       "name": "Statistics"

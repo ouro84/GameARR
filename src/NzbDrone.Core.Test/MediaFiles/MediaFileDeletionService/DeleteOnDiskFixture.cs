@@ -231,7 +231,7 @@ namespace NzbDrone.Core.Test.MediaFiles.MediaFileDeletionService
         }
 
         [Test]
-        public void should_only_delete_the_element_when_the_folder_of_the_platform_is_a_root_folder()
+        public void should_only_delete_the_element_when_the_folder_of_the_platform_holds_another_one()
         {
             var folder = Mocker.Resolve<IPlatformService>().GetById(Ps2Id);
 

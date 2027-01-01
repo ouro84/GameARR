@@ -30,7 +30,6 @@ using NzbDrone.Core.Profiles.Delay;
 using NzbDrone.Core.Profiles.Preferences;
 using NzbDrone.Core.Profiles.Releases;
 using NzbDrone.Core.RemotePathMappings;
-using NzbDrone.Core.RootFolders;
 using NzbDrone.Core.Tags;
 using NzbDrone.Core.ThingiProvider;
 using NzbDrone.Core.Tv;
@@ -52,12 +51,6 @@ namespace NzbDrone.Core.Datastore
             RegisterMappers();
 
             Mapper.Entity<Config>("Config").RegisterModel();
-
-            Mapper.Entity<RootFolder>("RootFolders").RegisterModel()
-                  .Ignore(r => r.Accessible)
-                  .Ignore(r => r.IsEmpty)
-                  .Ignore(r => r.FreeSpace)
-                  .Ignore(r => r.TotalSpace);
 
             Mapper.Entity<ScheduledTask>("ScheduledTasks").RegisterModel()
                   .Ignore(i => i.Priority);

@@ -7,7 +7,6 @@ using NUnit.Framework;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.ContentImport;
-using NzbDrone.Core.RootFolders;
 using NzbDrone.Core.Test.Framework;
 
 namespace NzbDrone.Core.Test.MediaFiles
@@ -32,7 +31,6 @@ namespace NzbDrone.Core.Test.MediaFiles
 
             Directory.CreateDirectory(_platformFolder);
             GivenPlatformFolders(_platformFolder);
-            Mocker.GetMock<IRootFolderService>().Setup(s => s.All()).Returns([new RootFolder { Path = _libraryFolder }]);
             Mocker.GetMock<IMediaFileService>()
                   .Setup(s => s.GetFilesByPlatform(It.IsAny<int>()))
                   .Returns<int>(id => _files.Where(f => f.PlatformId == id).ToList());
@@ -165,7 +163,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
-        public void should_refuse_a_game_folder_a_root_folder_and_their_parents()
+        public void should_refuse_a_platform_folder_and_its_parents()
         {
             _folder = _platformFolder;
             GivenFiles("game.exe", "data.bin");
@@ -173,27 +171,6 @@ namespace NzbDrone.Core.Test.MediaFiles
             foreach (var path in new[] { _platformFolder, _platformFolder + Path.DirectorySeparatorChar, _libraryFolder, TempFolder })
             {
                 foreach (var platformKey in new[] { "pc", "ps2", null })
-                {
-                    var element = Subject.Find(path, platformKey);
-
-                    element.Rejection.Should().NotBeNull();
-                    element.Rejection.Reason.Should().Be(ImportRejectionReason.GameFolder);
-                }
-            }
-        }
-
-        [Test]
-        public void should_refuse_a_platform_folder_and_its_parents()
-        {
-            var platformFolder = Path.Combine(TempFolder, "games", "snes");
-
-            GivenPlatformFolders(platformFolder);
-            _folder = platformFolder;
-            GivenFiles("game.exe", "data.bin");
-
-            foreach (var path in new[] { platformFolder, platformFolder + Path.DirectorySeparatorChar, Path.Combine(TempFolder, "games") })
-            {
-                foreach (var platformKey in new[] { "pc", "snes", null })
                 {
                     var element = Subject.Find(path, platformKey);
 
@@ -228,15 +205,6 @@ namespace NzbDrone.Core.Test.MediaFiles
             VerifyRefused(GivenLinked(1, "Game"), "platform");
             VerifyRefused(GivenLinked(1, "nes"), "platform");
             VerifyAccepted(GivenLinked(1, "nes2"));
-        }
-
-        [Test]
-        public void should_never_allow_the_removal_of_an_element_that_holds_a_root_folder()
-        {
-            Mocker.GetMock<IRootFolderService>().Setup(s => s.All()).Returns([new RootFolder { Path = Path.Combine(_platformFolder, "Game", "root") }]);
-
-            VerifyRefused(GivenLinked(1, "Game"), "root folder");
-            VerifyAccepted(GivenLinked(1, "Game2"));
         }
 
         [Test]

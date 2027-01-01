@@ -22,7 +22,6 @@ using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Platforms;
-using NzbDrone.Core.RootFolders;
 using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.Test.Framework
@@ -72,7 +71,6 @@ namespace NzbDrone.Core.Test.Framework
             Mocker.GetMock<ICustomFormatCalculationService>()
                   .Setup(s => s.ParseCustomFormat(It.IsAny<ContentFile>(), It.IsAny<Game>()))
                   .Returns([]);
-            Mocker.GetMock<IRootFolderService>().Setup(s => s.All()).Returns([new RootFolder { Path = Library }]);
 
             Mocker.SetConstant<ICacheManager>(Mocker.Resolve<CacheManager>());
             Mocker.SetConstant<IPlatformRepository>(Mocker.Resolve<PlatformRepository>());

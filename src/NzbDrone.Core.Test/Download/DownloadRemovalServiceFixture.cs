@@ -4,7 +4,6 @@ using NUnit.Framework;
 using NzbDrone.Common.Disk;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.Download.TrackedDownloads;
-using NzbDrone.Core.RootFolders;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
 using NzbDrone.Test.Common;
@@ -21,10 +20,6 @@ namespace NzbDrone.Core.Test.Download
         {
             _downloadClient = new Mock<IDownloadClient>();
             _downloadClient.SetupGet(s => s.Definition).Returns(new DownloadClientDefinition { Name = "Client", RemoveCompletedDownloads = true });
-
-            Mocker.GetMock<IRootFolderService>()
-                  .Setup(s => s.All())
-                  .Returns([new RootFolder { Path = @"C:\Games".AsOsAgnostic() }]);
 
             GivenPlatformFolders(@"C:\Games\pc".AsOsAgnostic(), @"D:\Elsewhere\ps2".AsOsAgnostic());
         }

@@ -13,13 +13,13 @@ namespace NzbDrone.Core.Download.Clients.rTorrent
 
     public class RTorrentDirectoryValidator : AbstractValidator<RTorrentSettings>, IRTorrentDirectoryValidator
     {
-        public RTorrentDirectoryValidator(RootFolderValidator rootFolderValidator,
+        public RTorrentDirectoryValidator(PlatformFolderOverlapValidator platformFolderOverlapValidator,
                                           PathExistsValidator pathExistsValidator,
                                           MappedNetworkDriveValidator mappedNetworkDriveValidator)
         {
             RuleFor(c => c.Directory).Cascade(CascadeMode.Stop)
                 .IsValidPath()
-                                       .SetValidator(rootFolderValidator)
+                                       .SetValidator(platformFolderOverlapValidator)
                                        .SetValidator(mappedNetworkDriveValidator)
                                        .SetValidator(pathExistsValidator)
                                        .When(c => c.Directory.IsNotNullOrWhiteSpace())

@@ -30,8 +30,7 @@ export type ProviderActionType =
   | 'servers'
   | 'newznabCategories'
   | 'getProfiles'
-  | 'getTags'
-  | 'getRootFolders';
+  | 'getTags';
 
 export interface ProviderOptionSelectInputProps
   extends Omit<

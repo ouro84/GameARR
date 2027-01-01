@@ -12,7 +12,6 @@ using NzbDrone.Core.MediaFiles.ContentImport;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Platforms;
-using NzbDrone.Core.RootFolders;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
 using NzbDrone.Test.Common;
@@ -42,10 +41,6 @@ namespace NzbDrone.Core.Test.MediaFiles
             _importedPaths = [];
 
             Directory.CreateDirectory(_dropFolder);
-
-            Mocker.GetMock<IRootFolderService>()
-                  .Setup(s => s.All())
-                  .Returns([new RootFolder { Path = Path.Combine(TempFolder, "library") }]);
 
             Mocker.GetMock<IPlatformService>()
                   .Setup(s => s.FindByKey(It.IsAny<string>()))
@@ -207,7 +202,7 @@ namespace NzbDrone.Core.Test.MediaFiles
         }
 
         [Test]
-        public void should_never_import_a_folder_that_holds_a_platform_folder_or_a_root_folder()
+        public void should_never_import_a_folder_that_holds_a_platform_folder()
         {
             Directory.CreateDirectory(_library);
             File.WriteAllText(Path.Combine(_library, "game.iso"), "game");

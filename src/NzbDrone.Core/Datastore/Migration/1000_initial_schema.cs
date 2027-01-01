@@ -318,9 +318,6 @@ namespace NzbDrone.Core.Datastore.Migration
                 .WithColumn("RemotePath").AsString().NotNullable()
                 .WithColumn("LocalPath").AsString().NotNullable();
 
-            Create.TableForModel("RootFolders")
-                .WithColumn("Path").AsString().NotNullable().Unique();
-
             Create.TableForModel("ScheduledTasks")
                 .WithColumn("TypeName").AsString().NotNullable().Unique()
                 .WithColumn("Interval").AsInt32().NotNullable()

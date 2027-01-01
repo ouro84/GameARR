@@ -9,7 +9,6 @@ using NzbDrone.Core.Configuration;
 using NzbDrone.Core.MediaFiles.ContentImport;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Platforms;
-using NzbDrone.Core.RootFolders;
 using NzbDrone.Core.Tv.Events;
 
 namespace NzbDrone.Core.MediaFiles
@@ -67,7 +66,6 @@ namespace NzbDrone.Core.MediaFiles
         private static readonly Regex ArchivePartRegex = new(@"^\.(?:[rsz]\d{2}|\d{3})$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
         private readonly IDiskProvider _diskProvider;
-        private readonly IRootFolderService _rootFolderService;
         private readonly IPlatformService _platformService;
         private readonly IPlatformFolderService _platformFolderService;
         private readonly IPlatformPathService _platformPathService;
@@ -75,7 +73,6 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IConfigService _configService;
 
         public DiskElementService(IDiskProvider diskProvider,
-                                  IRootFolderService rootFolderService,
                                   IPlatformService platformService,
                                   IPlatformFolderService platformFolderService,
                                   IPlatformPathService platformPathService,
@@ -83,7 +80,6 @@ namespace NzbDrone.Core.MediaFiles
                                   IConfigService configService)
         {
             _diskProvider = diskProvider;
-            _rootFolderService = rootFolderService;
             _platformService = platformService;
             _platformFolderService = platformFolderService;
             _platformPathService = platformPathService;
@@ -102,7 +98,7 @@ namespace NzbDrone.Core.MediaFiles
 
             if (HoldsLibrary(path))
             {
-                return Refuse(path, true, ImportRejectionReason.GameFolder, "Import path holds a root folder or a platform folder");
+                return Refuse(path, true, ImportRejectionReason.GameFolder, "Import path holds the folder of a platform");
             }
 
             // Taken as a whole, this folder would carry away what may be the only copy of another game
@@ -207,7 +203,7 @@ namespace NzbDrone.Core.MediaFiles
 
             if (HoldsLibrary(path))
             {
-                return "it holds a root folder or the folder of a platform";
+                return "it holds the folder of a platform";
             }
 
             var otherPath = GetOtherPaths(file, path, deletion).FirstOrDefault(other => Holds(path, other) || Holds(other, path));
@@ -338,8 +334,7 @@ namespace NzbDrone.Core.MediaFiles
         // Inside the folder of a Platform is not refused here: its own elements are read and removed too
         private bool HoldsLibrary(string folder)
         {
-            return _rootFolderService.All().Any(rootFolder => folder.PathEquals(rootFolder.Path) || folder.IsParentPath(rootFolder.Path)) ||
-                   _platformFolderService.FindHeldBy(folder) != null;
+            return _platformFolderService.FindHeldBy(folder) != null;
         }
 
         private static bool IsAccessory(string folder, string file, bool atAnyDepth)

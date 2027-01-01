@@ -99,7 +99,6 @@ namespace NzbDrone.Core.Annotations
         OAuth,
         Device,
         TagSelect,
-        RootFolder,
         GameTag,
         KeyValueList,
     }

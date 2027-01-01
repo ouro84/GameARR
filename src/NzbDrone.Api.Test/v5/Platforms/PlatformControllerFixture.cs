@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using FluentAssertions;
 using FluentValidation.Results;
@@ -7,6 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Common.Disk;
+using NzbDrone.Common.EnvironmentInfo;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Serializer;
 using NzbDrone.Core.Configuration;
@@ -318,6 +320,47 @@ public class PlatformControllerFixture : TestBase
     public void should_reject_a_path_that_overlaps_the_recycling_bin(string path)
     {
         AssertInvalidPath(path.AsOsAgnostic(), "the recycling bin");
+    }
+
+    [Test]
+    public void should_reject_a_path_that_holds_the_recycling_bin()
+    {
+        Mocker.GetMock<IConfigService>().SetupGet(s => s.RecycleBin).Returns(@"D:\Jeux\ps2\Corbeille".AsOsAgnostic());
+
+        AssertInvalidPath(@"D:\Jeux\ps2".AsOsAgnostic(), "a parent of the recycling bin");
+    }
+
+    [TestCase(@"D:\GameARR\bin", "the folder of the application")]
+    [TestCase(@"D:\GameARR\bin\ps2", "the folder of the application")]
+    [TestCase(@"D:\GameARR\data\ps2", "the data folder of the application")]
+    public void should_reject_a_path_that_overlaps_a_folder_of_the_application(string path, string name)
+    {
+        Mocker.GetMock<IAppFolderInfo>().SetupGet(s => s.StartUpFolder).Returns(@"D:\GameARR\bin".AsOsAgnostic());
+        Mocker.GetMock<IAppFolderInfo>().SetupGet(s => s.AppDataFolder).Returns(@"D:\GameARR\data".AsOsAgnostic());
+
+        AssertInvalidPath(path.AsOsAgnostic(), name);
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public void should_reject_a_path_that_is_in_a_system_folder(bool isInside)
+    {
+        var systemFolder = SystemFolders.GetSystemFolders()[0];
+
+        AssertInvalidPath(isInside ? Path.Combine(systemFolder, "ps2") : systemFolder, "a system folder");
+    }
+
+    [Test]
+    public void should_reject_a_mapped_network_drive_for_a_windows_service()
+    {
+        WindowsOnly();
+
+        var mount = new Mock<IMount>();
+        mount.SetupGet(s => s.DriveType).Returns(DriveType.Network);
+        Mocker.GetMock<IRuntimeInfo>().SetupGet(s => s.IsWindowsService).Returns(true);
+        Mocker.GetMock<IDiskProvider>().Setup(s => s.GetMount(@"Z:\ps2")).Returns(mount.Object);
+
+        AssertInvalidPath(@"Z:\ps2", "Mapped Network Drive");
     }
 
     [Test]

@@ -9,7 +9,6 @@ using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Messaging.Events;
-using NzbDrone.Core.RootFolders;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
 using NzbDrone.Core.Tv.Events;
@@ -50,7 +49,6 @@ namespace NzbDrone.Core.Test.TvTests.GameServiceTests
             Mocker.SetConstant<IMediaFileService>(Mocker.Resolve<MediaFileService>());
             Mocker.SetConstant<IGameService>(Mocker.Resolve<GameService>());
 
-            Mocker.GetMock<IRootFolderService>().Setup(s => s.All()).Returns([]);
             Mocker.GetMock<IEventAggregator>()
                   .Setup(s => s.PublishEvent(It.IsAny<GameDeletedEvent>()))
                   .Callback<GameDeletedEvent>(e => _event = e);

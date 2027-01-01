@@ -15,7 +15,6 @@ using NzbDrone.Core.MediaFiles.ContentImport.Manual;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Platforms;
-using NzbDrone.Core.RootFolders;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
 using NzbDrone.Test.Common;
@@ -43,7 +42,6 @@ namespace NzbDrone.Core.Test.MediaFiles.ContentImport.Manual
 
             Mocker.GetMock<IGameService>().Setup(s => s.GetGame(1)).Returns(_game);
             Mocker.GetMock<IGameService>().Setup(s => s.FindAllByTitle(It.IsAny<string>())).Returns([]);
-            Mocker.GetMock<IRootFolderService>().Setup(s => s.All()).Returns([new RootFolder { Path = Path.Combine(TempFolder, "library") }]);
             Mocker.GetMock<IParsingService>().Setup(s => s.GetGameMatch(It.IsAny<string>())).Returns(new FindGameResult(null, GameMatchType.Unknown));
 
             Mocker.GetMock<IMakeImportDecision>()

@@ -7,12 +7,12 @@ import FormInputHelpText from 'Components/Form/FormInputHelpText';
 import FormLabel from 'Components/Form/FormLabel';
 import FormRow from 'Components/Form/FormRow';
 import { EnhancedSelectInputValue } from 'Components/Form/Select/EnhancedSelectInput';
+import Button from 'Components/Link/Button';
 import LoadingIndicator from 'Components/Loading/LoadingIndicator';
 import PageContentBody from 'Components/Page/PageContentBody';
 import PageHeading from 'Components/Page/PageHeading';
 import SectionHeading from 'Components/SectionHeading';
 import { inputTypes, kinds, sizes } from 'Helpers/Props';
-import RootFolders from 'RootFolder/RootFolders';
 import { useShowAdvancedSettings } from 'Settings/advancedSettingsStore';
 import settingsStyles from 'Settings/Settings.module.css';
 import SettingsPage from 'Settings/SettingsPage';
@@ -21,7 +21,6 @@ import { InputChanged } from 'typings/inputs';
 import { SettingsStateChange } from 'typings/Settings/SettingsState';
 import translate from 'Utilities/String/translate';
 import Naming from './Naming/Naming';
-import AddRootFolder from './RootFolder/AddRootFolder';
 import {
   MediaManagementSettingsModel,
   useManageMediaManagementSettings,
@@ -473,13 +472,15 @@ function MediaManagement() {
           ) : null}
 
           <SectionHeading
-            title={translate('RootFolders')}
-            description={translate('RootFoldersCaption')}
+            title={translate('PlatformFolders')}
+            description={translate('PlatformFoldersCaption')}
           />
 
-          <RootFolders />
-
-          <AddRootFolder />
+          <div>
+            <Button to="/settings/profiles">
+              {translate('ChoosePlatformFolders')}
+            </Button>
+          </div>
         </div>
       </PageContentBody>
     </SettingsPage>

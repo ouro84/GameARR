@@ -1,7 +1,5 @@
-using System.Linq;
 using NzbDrone.Common.Disk;
 using NzbDrone.Core.Platforms;
-using NzbDrone.Core.RootFolders;
 
 namespace NzbDrone.Core.Download
 {
@@ -15,12 +13,10 @@ namespace NzbDrone.Core.Download
     // GameARR for some clients, deletes everything under the output path: it must not be the library.
     public class DownloadRemovalService : IDownloadRemovalService
     {
-        private readonly IRootFolderService _rootFolderService;
         private readonly IPlatformFolderService _platformFolderService;
 
-        public DownloadRemovalService(IRootFolderService rootFolderService, IPlatformFolderService platformFolderService)
+        public DownloadRemovalService(IPlatformFolderService platformFolderService)
         {
-            _rootFolderService = rootFolderService;
             _platformFolderService = platformFolderService;
         }
 
@@ -34,8 +30,8 @@ namespace NzbDrone.Core.Download
             downloadClient.RemoveItem(item, true);
         }
 
-        // A download next to the games, in a root folder, is not part of the library. Everything in the
-        // folder of a Platform is.
+        // A download next to the folder of a Platform is not part of the library. Everything in that folder is,
+        // and a download that holds it would take it away.
         public bool IsInLibrary(OsPath path)
         {
             if (path.IsEmpty)
@@ -43,8 +39,7 @@ namespace NzbDrone.Core.Download
                 return false;
             }
 
-            return _platformFolderService.FindOverlap(path.FullPath) != null ||
-                   _rootFolderService.All().Any(rootFolder => path.Contains(new OsPath(rootFolder.Path)));
+            return _platformFolderService.FindOverlap(path.FullPath) != null;
         }
     }
 }

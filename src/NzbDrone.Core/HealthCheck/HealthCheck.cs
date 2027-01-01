@@ -61,7 +61,6 @@ namespace NzbDrone.Core.HealthCheck
         DownloadClientCheckUnableToCommunicate,
         DownloadClientPlatformFolder,
         DownloadClientRemovesCompletedDownloads,
-        DownloadClientRootFolder,
         DownloadClientSorting,
         DownloadClientStatusAllClients,
         DownloadClientStatusSingleClient,

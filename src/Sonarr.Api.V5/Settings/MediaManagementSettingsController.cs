@@ -18,8 +18,6 @@ public class MediaManagementSettingsController : SettingsController<MediaManagem
         FolderWritableValidator folderWritableValidator,
         StartupFolderValidator startupFolderValidator,
         SystemFolderValidator systemFolderValidator,
-        RootFolderAncestorValidator rootFolderAncestorValidator,
-        RootFolderValidator rootFolderValidator,
         PlatformFolderOverlapValidator platformFolderOverlapValidator)
         : base(configFileProvider, configService)
     {
@@ -31,9 +29,7 @@ public class MediaManagementSettingsController : SettingsController<MediaManagem
 
         SharedValidator.RuleFor(c => c.RecycleBin).IsValidPath()
                                                   .SetValidator(folderWritableValidator)
-                                                  .SetValidator(rootFolderValidator)
                                                   .SetValidator(pathExistsValidator)
-                                                  .SetValidator(rootFolderAncestorValidator)
                                                   .SetValidator(startupFolderValidator)
                                                   .SetValidator(systemFolderValidator)
                                                   .SetValidator(platformFolderOverlapValidator)
